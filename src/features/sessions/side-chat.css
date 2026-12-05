@@ -1,0 +1,29 @@
+/* The Side chat tab fills the right sidebar below its tabs. */
+.side-chat {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+.side-chat-note {
+	margin: 0;
+	padding: 10px 14px 0;
+	color: #8d8d8d;
+	font-size: 12px;
+	line-height: 1.4;
+}
+/* The same chat view as Main fills the tab. */
+.side-chat-body {
+	--chat-gutter: var(--composer-gutter, 12px);
+	padding: 0 var(--chat-gutter) var(--composer-bottom, 8px);
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+.side-chat-body > .session-launcher {
+	flex: 1;
+	min-height: 0;
+	height: 100%;
+}

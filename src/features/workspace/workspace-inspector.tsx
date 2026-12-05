@@ -1,0 +1,379 @@
+import { Check, ListTodo, Plus, X } from "lucide-react";
+import { DropdownMenu } from "radix-ui";
+import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
+import type { AgentProviderId } from "#/domain/agent-provider";
+import type { CanvasThread } from "#/domain/canvas";
+import type { FileChangeEntry } from "#/domain/session-item";
+import type { WorkspaceDesktop } from "#/domain/workspace-desktop";
+import { CanvasInspector } from "../canvas/canvas-inspector";
+import type { CanvasFocus } from "../canvas/canvas-open-context";
+import { DesktopInspector } from "./desktop-inspector";
+import { DiffInspector } from "./diff-inspector";
+import { FilesInspector } from "./files-inspector";
+import type { PullRequestSummary } from "./pull-request-detail-query";
+import type { PullRequestRepository } from "./pull-request-inspector";
+import type { PullRequestChat } from "./pull-request-marks";
+import { TerminalInspector } from "./terminal-inspector";
+import { VIEW_ICONS } from "./view-icons";
+
+// The pull request and issue panels (code and styles) load when one opens.
+const PullRequestInspector = lazy(() =>
+	import("./pull-request-inspector").then((module) => ({
+		default: module.PullRequestInspector,
+	})),
+);
+const IssuesInspector = lazy(() =>
+	import("./issues-inspector").then((module) => ({
+		default: module.IssuesInspector,
+	})),
+);
+const panelLoading = (
+	<section className="inspector-empty" aria-busy="true">
+		<p>Loading…</p>
+	</section>
+);
+
+export type ToolsView =
+	| "files"
+	| "diff"
+	| "pr"
+	| "issues"
+	| "terminal"
+	| "desktop"
+	| "side"
+	| "canvas";
+export type InspectorView = ToolsView | "overview";
+
+const views = {
+	files: {
+		label: "Files",
+		icon: VIEW_ICONS.files,
+		title: "No files yet.",
+		description: "The workspace tree will appear here.",
+	},
+	diff: {
+		label: "Diff",
+		icon: VIEW_ICONS.diff,
+		title: "No changes yet.",
+		description: "Changes from this turn will appear here.",
+	},
+	pr: {
+		label: "Pull request",
+		icon: VIEW_ICONS.pr,
+		title: "No repository connected.",
+		description:
+			"Connect this project to a GitHub repository to review its pull requests here.",
+	},
+	issues: {
+		label: "Issues",
+		icon: VIEW_ICONS.issues,
+		title: "No repository connected.",
+		description:
+			"Connect this project to a GitHub repository to work on its issues here.",
+	},
+	terminal: {
+		label: "Terminal",
+		icon: VIEW_ICONS.terminal,
+		title: "No terminal connected.",
+		description: "Start a workspace to use the terminal.",
+	},
+	desktop: {
+		label: "Desktop",
+		icon: VIEW_ICONS.desktop,
+		title: "Shared desktop",
+		description:
+			"This is the desktop the agent uses for QA. You watch and control the same screen.",
+	},
+	side: {
+		label: "Side chat",
+		icon: VIEW_ICONS.side,
+		title: "Side chat",
+		description: "Open a chat first; the side chat talks beside it.",
+	},
+	canvas: {
+		label: "Canvas",
+		icon: VIEW_ICONS.canvas,
+		title: "No canvas yet.",
+		description:
+			"When an agent shares a design (mockups, options side by side, a flow), it opens here to review, annotate and compare.",
+	},
+} as const;
+
+export function WorkspaceInspector({
+	collapsed,
+	activeView,
+	onActiveViewChange,
+	fileChanges = [],
+	selectedFilePath,
+	onSelectFilePath,
+	desktop,
+	desktopBusy,
+	onStartDesktop,
+	projectId,
+	sessionId,
+	harnessId,
+	modelId,
+	onReviewStarted,
+	pullRequestChats,
+	onOpenChat,
+	overview,
+	overviewIcon,
+	pullRequest,
+	pullRequestSummary,
+	onViewIntent,
+	sideChat,
+	canvases = [],
+	canvasFocus,
+	onCanvasFocusChange,
+	onCanvasCompose,
+}: {
+	/** The chat's canvases (canvas.ts), shown in the Canvas tab. */
+	canvases?: readonly CanvasThread[];
+	/** The canvas and revision the Canvas tab shows; the latest when absent. */
+	canvasFocus?: CanvasFocus;
+	onCanvasFocusChange?: (focus: CanvasFocus) => void;
+	/** Puts a canvas's notes or prompt in the chat's message box (not sent). */
+	onCanvasCompose?: (text: string, mode: "append" | "replace") => void;
+	/** The side chat beside Main, shown in the Side chat tab. */
+	sideChat?: ReactNode;
+	/** The pointer or focus reached a view's entry: it may open next. */
+	onViewIntent?: (view: ToolsView) => void;
+	collapsed: boolean;
+	activeView: InspectorView;
+	onActiveViewChange: (view: InspectorView) => void;
+	fileChanges?: readonly FileChangeEntry[];
+	selectedFilePath?: string;
+	onSelectFilePath?: (path: string) => void;
+	desktop: WorkspaceDesktop;
+	desktopBusy: boolean;
+	onStartDesktop: () => void;
+	projectId?: string;
+	sessionId?: string;
+	harnessId?: AgentProviderId;
+	modelId?: string;
+	/** Opens the new chat a pull-request review started. */
+	onReviewStarted?: (sessionId: string) => void;
+	pullRequestChats?: ReadonlyMap<string, PullRequestChat>;
+	onOpenChat?: (chatId: string) => void;
+	overview: ReactNode;
+	/** The Overview tab's icon when the chat has its own (Y²'s mark). */
+	overviewIcon?: ReactNode;
+	pullRequest?: PullRequestRepository;
+	/** What the Overview knows about pullRequest.number, painted before its details load. */
+	pullRequestSummary?: PullRequestSummary;
+}) {
+	const [linkedPull, setLinkedPull] = useState<{
+		repositoryId: number;
+		number: number;
+	} | null>(null);
+	const linkedNumber =
+		linkedPull?.repositoryId === pullRequest?.repositoryId
+			? linkedPull?.number
+			: undefined;
+	// The tab it opens on (a saved panel) is open from the server's render.
+	const [openedViews, setOpenedViews] = useState<ToolsView[]>(() =>
+		activeView === "overview" ? [] : [activeView],
+	);
+	useEffect(() => {
+		if (activeView !== "overview")
+			setOpenedViews((current) =>
+				current.includes(activeView) ? current : [...current, activeView],
+			);
+	}, [activeView]);
+	const currentView = activeView === "overview" ? null : views[activeView];
+	return (
+		<aside
+			id="workspace-inspector"
+			className="workspace-inspector"
+			aria-label="Workspace inspector"
+			inert={collapsed}
+			aria-hidden={collapsed}
+		>
+			<div className="inspector-toolbar">
+				<div className="inspector-tabs">
+					<button
+						type="button"
+						aria-pressed={activeView === "overview"}
+						onClick={() => onActiveViewChange("overview")}
+					>
+						{overviewIcon ?? <ListTodo size={16} />}
+						Overview
+					</button>
+					{openedViews.map((view) => (
+						<div
+							className="inspector-side-tab"
+							key={view}
+							data-active={activeView === view}
+						>
+							<button
+								type="button"
+								key={view}
+								aria-pressed={activeView === view}
+								onPointerEnter={() => onViewIntent?.(view)}
+								onClick={() => onActiveViewChange(view)}
+							>
+								<TabIcon view={view} />
+								{views[view].label}
+							</button>
+							<button
+								type="button"
+								className="inspector-side-close"
+								aria-label={`Close ${views[view].label}`}
+								onClick={() => {
+									setOpenedViews((current) =>
+										current.filter((item) => item !== view),
+									);
+									if (activeView === view) onActiveViewChange("overview");
+								}}
+							>
+								<X size={14} />
+							</button>
+						</div>
+					))}
+					<DropdownMenu.Root
+						onOpenChange={(open) => {
+							// Most of the menu's views need the chat's machine: wake it now.
+							if (open) onViewIntent?.("terminal");
+						}}
+					>
+						<DropdownMenu.Trigger asChild>
+							<button
+								type="button"
+								className="inspector-new-tab"
+								aria-label="Open workspace view"
+							>
+								<Plus size={16} />
+							</button>
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Portal>
+							<DropdownMenu.Content
+								className="recovery-menu inspector-view-menu"
+								sideOffset={6}
+								align="start"
+							>
+								{(Object.keys(views) as ToolsView[]).map((view) => {
+									const Icon = views[view].icon;
+									const active = activeView === view;
+									return (
+										<DropdownMenu.Item
+											key={view}
+											data-selected={active || undefined}
+											onFocus={() => onViewIntent?.(view)}
+											onSelect={() => onActiveViewChange(view)}
+										>
+											<Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+											<span className="menu-row-label">
+												{views[view].label}
+											</span>
+											<span className="menu-row-check">
+												{active ? (
+													<Check
+														size={14}
+														strokeWidth={1.5}
+														aria-hidden="true"
+													/>
+												) : null}
+											</span>
+										</DropdownMenu.Item>
+									);
+								})}
+							</DropdownMenu.Content>
+						</DropdownMenu.Portal>
+					</DropdownMenu.Root>
+				</div>
+			</div>
+			{activeView === "overview" ? (
+				overview
+			) : activeView === "files" ? (
+				<FilesInspector
+					changes={fileChanges}
+					selectedPath={selectedFilePath}
+					onSelectPath={onSelectFilePath ?? (() => undefined)}
+					projectId={projectId}
+					sessionId={sessionId}
+					active={!collapsed && activeView === "files"}
+				/>
+			) : activeView === "diff" && fileChanges.length > 0 ? (
+				<DiffInspector
+					changes={fileChanges}
+					selectedPath={selectedFilePath}
+					projectId={projectId}
+					sessionId={sessionId}
+				/>
+			) : activeView === "pr" && pullRequest ? (
+				<Suspense fallback={panelLoading}>
+					<PullRequestInspector
+						key={`${pullRequest.repositoryId}:${linkedNumber ?? pullRequest.number ?? ""}`}
+						repository={{
+							...pullRequest,
+							number: linkedNumber ?? pullRequest.number,
+						}}
+						summary={pullRequestSummary}
+						projectId={projectId}
+						harnessId={harnessId}
+						modelId={modelId}
+						currentSessionId={sessionId}
+						onReviewStarted={onReviewStarted}
+						pullRequestChats={pullRequestChats}
+						onOpenChat={onOpenChat}
+					/>
+				</Suspense>
+			) : activeView === "issues" && pullRequest ? (
+				<Suspense fallback={panelLoading}>
+					<IssuesInspector
+						key={pullRequest.repositoryId}
+						repository={pullRequest}
+						projectId={projectId}
+						harnessId={harnessId}
+						modelId={modelId}
+						onChatStarted={onReviewStarted}
+						onOpenPullRequest={(number) => {
+							setLinkedPull({ repositoryId: pullRequest.repositoryId, number });
+							onActiveViewChange("pr");
+						}}
+					/>
+				</Suspense>
+			) : activeView === "canvas" ? (
+				<CanvasInspector
+					canvases={canvases}
+					focus={canvasFocus}
+					onFocusChange={onCanvasFocusChange ?? (() => undefined)}
+					onCompose={onCanvasCompose}
+				/>
+			) : activeView === "side" && sideChat ? (
+				sideChat
+			) : activeView === "desktop" && !collapsed ? (
+				<DesktopInspector
+					key={`${projectId ?? ""}:${sessionId ?? ""}`}
+					desktop={desktop}
+					busy={desktopBusy}
+					projectId={projectId}
+					sessionId={sessionId}
+					onStart={onStartDesktop}
+					active
+				/>
+			) : activeView === "terminal" ? (
+				<TerminalInspector
+					key={`${projectId ?? ""}:${sessionId ?? ""}`}
+					projectId={projectId}
+					sessionId={sessionId}
+					active={!collapsed && activeView === "terminal"}
+				/>
+			) : currentView ? (
+				<section
+					className="inspector-empty"
+					data-kind={activeView}
+					aria-live="polite"
+				>
+					<h2>{currentView.title}</h2>
+					<p>{currentView.description}</p>
+				</section>
+			) : null}
+		</aside>
+	);
+}
+
+function TabIcon({ view }: { view: ToolsView }) {
+	const Icon = views[view].icon;
+	return <Icon size={16} aria-hidden="true" />;
+}

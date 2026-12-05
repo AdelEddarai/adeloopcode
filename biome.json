@@ -1,0 +1,76 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"includes": [
+			"src/**",
+			"scripts/**",
+			"packages/*/src/**",
+			"packages/*/build.mjs",
+			"!scripts/setup-github-app.mjs",
+			"*.json",
+			"vite.config.ts",
+			"vitest.config.ts",
+			"!src/routeTree.gen.ts",
+			"!src/**/*.py",
+			"!scripts/smoke/hard-tasks/*/files",
+			"tests/**",
+			"benchmarks/evaluation/**",
+			"evals/**",
+			"!evals/**/*.py"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"src/components/ui/field.tsx",
+				"src/components/ui/input-group.tsx",
+				"src/components/ui/slider.tsx"
+			],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"useSemanticElements": "off",
+						"useKeyWithClickEvents": "off"
+					},
+					"suspicious": {
+						"noArrayIndexKey": "off",
+						"noDoubleEquals": "off"
+					}
+				}
+			}
+		}
+	],
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	}
+}

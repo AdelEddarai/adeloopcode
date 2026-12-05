@@ -1,0 +1,138 @@
+.work-page {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	width: 100%;
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 28px 24px 0;
+	box-sizing: border-box;
+}
+.work-page-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 0 12px;
+}
+.work-page-header h1 {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+.work-page-repo {
+	color: #8a8a8a;
+	font-size: 12px;
+}
+.work-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 8px 4px 4px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: #bbb;
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+.work-back:hover {
+	background: #ffffff0a;
+	color: #eee;
+}
+.work-page-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	border: 1px solid #ffffff12;
+	border-bottom: 0;
+	border-radius: 10px 10px 0 0;
+	overflow: hidden;
+	background: #101010;
+}
+.work-page-body > .pr {
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	max-width: none;
+}
+.work-repo-filter {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 8px 0 10px;
+	border: 1px solid #ffffff1f;
+	border-radius: 7px;
+	background: #161616;
+	color: #ccc;
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+.work-repo-filter:hover {
+	background: #1d1d1d;
+	color: #eee;
+}
+.work-repo-menu {
+	min-width: 200px;
+}
+.gh-table-repo {
+	color: #aaa;
+	white-space: nowrap;
+}
+.gh-partial {
+	margin: 0;
+	padding: 6px 14px;
+	color: #d6a65f;
+	font-size: 12px;
+}
+
+@media (max-width: 600px) {
+	.work-page {
+		padding: 10px 0 0;
+	}
+	.work-page-header {
+		padding: 0 14px 10px;
+	}
+	.work-page-header h1 {
+		font-size: 18px;
+	}
+	.work-page-body {
+		border-width: 1px 0 0;
+		border-radius: 0;
+	}
+	.work-repo-filter {
+		min-height: 44px;
+	}
+}
+
+/* The left sidebar's toggle sits top left of the page while the sidebar is
+   closed (styles.css): the header starts clear of it and lines up with it, as
+   the chat's title row does. */
+:where(:root:not([data-sidebar="open"])) .work-page-header {
+	padding-left: 48px;
+}
+.work-page-header {
+	min-height: 44px;
+	box-sizing: border-box;
+}
+@media (max-width: 600px) {
+	.work-page {
+		padding-top: max(6px, env(safe-area-inset-top));
+	}
+	:where(:root:not([data-sidebar="open"])) .work-page-header {
+		padding-left: 54px;
+	}
+	.work-page-header {
+		padding-top: 0;
+	}
+}
+@media (min-width: 601px) {
+	.work-page {
+		padding-top: 6px;
+	}
+}

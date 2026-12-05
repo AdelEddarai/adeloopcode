@@ -1,0 +1,115 @@
+import { isDevelopmentEnvironment } from "./development-environment";
+import { TURN_BOX_HANDOFF_HISTORY_BYTES } from "./turn-box-protocol";
+
+export type TurnExecutor = "node" | "durable-object";
+
+export function configuredTurnExecutor(
+	value: string | undefined,
+): TurnExecutor {
+	if (value === undefined || value === "node") return "node";
+	if (value === "durable-object") return value;
+	throw new Error("Invalid model turn executor selection.");
+}
+
+/** The users whose API turns may run on the turn runner boxes (comma separated ids; "*" is everyone). */
+export function boxTurnUsers(value: string | undefined): ReadonlySet<string> {
+	return new Set(
+		(value ?? "")
+			.split(",")
+			.map((id) => id.trim())
+			.filter(Boolean),
+	);
+}
+
+/**
+ * Where a new turn runs. The boxes take it only when the deployment runs
+ * turns in Durable Objects, the user is enabled for boxes, the turn is an API
+ * connection's (not a Codex or Claude subscription's), and a box was seen
+ * lately: with none, the turn runs in its chat's object as before, so a
+ * down fleet never strands a turn.
+ */
+export function chooseTurnExecutor(input: {
+	readonly configured: TurnExecutor;
+	readonly userId: string;
+	readonly boxUsers: ReadonlySet<string>;
+	readonly eligible: boolean;
+	readonly boxAlive: boolean;
+}): TurnExecutor {
+	if (input.configured !== "durable-object") return input.configured;
+	const enabled = input.boxUsers.has("*") || input.boxUsers.has(input.userId);
+	return enabled && input.eligible && input.boxAlive
+		? "node"
+		: input.configured;
+}
+
+/**
+ * Whether a chat's history (its base turn's messages as JSON text, counted in
+ * the database) is small enough to send to a box. A longer one is queued for
+ * its chat's object: a box would claim it, find it too long and hand it back,
+ * and every claim and the object's own load read the row in full.
+ *
+ * A Claude Code turn always fits: its prompt is the last messages, and the
+ * `claude` process keeps its own session on the VM, so the box is sent a
+ * bounded tail of the messages (`TURN_BOX_CLAUDE_MESSAGE_TAIL`) and the turn's
+ * own items, never the chat.
+ */
+export function historyFitsBox(bytes: number | undefined, claudeCode = false) {
+	return (
+		claudeCode || bytes === undefined || bytes <= TURN_BOX_HANDOFF_HISTORY_BYTES
+	);
+}
+
+/**
+ * What keeps one turn off the boxes even though its user is enabled
+ * (docs/turn-runner-boxes.md, "Routing"). Decided when the turn is queued,
+ * from facts read about its chat; null means the box may run it.
+ *
+ * - `subagent`: a child chat without a role (a side chat); helpers with a
+ *   role run on boxes.
+ * - `evaluation`: harness evaluation runs stay in Durable Objects.
+ * - `lead-fusion`: harness variant lead=fusion; its sidekick's round, state
+ *   and retirement are not served to a box.
+ *
+ * Runtime secrets no longer keep a turn off a box: the edge writes the
+ * project's secrets file onto the VM and the VM redacts its own output
+ * (turn-box-vm-routes.ts `ensure`, vm-secret-redaction.ts); only a VM that
+ * cannot redact (no python3, an unreadable env file) hands the turn back.
+ *
+ * A project's Y² chat and helpers with a role run on boxes (their tools and
+ * reports go through the edge: turn-box-y-squared-port.ts,
+ * turn-box-helper-port.ts).
+ */
+export type BoxTurnBlock = "subagent" | "evaluation" | "lead-fusion";
+
+export function boxTurnBlock(facts: {
+	readonly subagent: boolean;
+	readonly evaluation: boolean;
+	readonly ySquared?: boolean;
+	/** Harness variant lead=fusion (its sidekick work is not served to a box). */
+	readonly leadFusion?: boolean;
+}): BoxTurnBlock | null {
+	if (facts.subagent) return "subagent";
+	if (facts.evaluation) return "evaluation";
+	if (facts.leadFusion) return "lead-fusion";
+	return null;
+}
+
+/**
+ * Development only (`YTIMESY_LOCAL_TURNS=1` on a development server, never a
+ * production build): a Y² turn, which needs no machine, runs in this Node
+ * process instead of on the deployed edge, so new turn code can be tried on
+ * localhost without deploying (src/server/jobs/local-turn.ts).
+ */
+export function localTurnsEnabled(
+	env: {
+		readonly YTIMESY_LOCAL_TURNS?: string;
+		readonly YTIMESY_ENVIRONMENT?: string;
+		readonly NODE_ENV?: string;
+	} = process.env,
+): boolean {
+	return (
+		env.YTIMESY_LOCAL_TURNS === "1" &&
+		isDevelopmentEnvironment(env) &&
+		env.NODE_ENV !== "production"
+	);
+}

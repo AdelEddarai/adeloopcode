@@ -1,0 +1,69 @@
+.model-connection-item + .model-connection-item {
+	border-top: 1px solid #1f1f1f;
+}
+.model-connection-verify {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 14px 12px;
+}
+.model-connection-select {
+	flex: 1;
+	min-width: 0;
+}
+@media (max-width: 600px) {
+	.model-connection-verify {
+		flex-wrap: wrap;
+	}
+}
+.model-failover-order {
+	margin-top: 8px;
+}
+.model-failover-move {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	padding: 0;
+}
+
+/* The provider of a new key, by logo (model-connections.tsx). */
+.provider-choices {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.provider-choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	padding: 0 12px;
+	border: 1px solid #ffffff1a;
+	border-radius: 9px;
+	background: #ffffff05;
+	color: #d4d4d4;
+	font-size: 13px;
+	cursor: pointer;
+	transition:
+		border-color 120ms ease-out,
+		background-color 120ms ease-out;
+}
+.provider-choice svg {
+	fill: currentColor;
+}
+.provider-choice:hover:not(:disabled) {
+	border-color: #ffffff38;
+}
+.provider-choice[aria-pressed="true"] {
+	border-color: #ededed;
+	background: #ffffff10;
+	color: #fff;
+}
+.provider-choice:disabled:not([aria-pressed="true"]) {
+	opacity: 0.45;
+	cursor: default;
+}

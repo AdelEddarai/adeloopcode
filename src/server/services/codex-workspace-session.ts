@@ -1,0 +1,54 @@
+import type { AgentConnection } from "#/domain/agent-connection";
+import type { CodexUsage } from "#/domain/codex-usage";
+import type { ListedModel } from "#/domain/listed-model";
+import type { MachineSizeId } from "#/domain/machine-size";
+import type { SendBlocker } from "#/domain/send-blocked";
+import type { SessionItem, SessionTurnStatus } from "#/domain/session-item";
+
+export type PublicCodexSession = {
+	readonly usage?: CodexUsage;
+	readonly snapshotAvailable: boolean;
+	readonly workspaceId: string | null;
+	readonly agentSessionId: string | null;
+	readonly selectedBranch?: string | null;
+	readonly connection: AgentConnection;
+	readonly models: readonly ListedModel[];
+	readonly listedModelId: string;
+	readonly blockedListedModelIds: readonly string[];
+	readonly canSend: boolean;
+	/** What the server knows stops a send (send-blocked.ts); absent when nothing does. */
+	readonly sendBlockers?: readonly SendBlocker[];
+	readonly turnStatus: SessionTurnStatus;
+	/** The browser gets the chat's last turns (transcript-page.ts). */
+	readonly items: readonly SessionItem[];
+	/** The chat holds turns before `items`; the reader loads them by scrolling up. */
+	readonly hasOlderItems?: boolean;
+};
+
+export type CodexSessionScope = {
+	readonly userId: string;
+	readonly projectId?: string;
+	readonly sessionId?: string;
+	readonly createNew?: boolean;
+	/** A new thread's machine size (the Super agent's choice); applied when the chat is created. */
+	readonly machineSize?: MachineSizeId;
+};
+
+const disconnected: AgentConnection = { status: "disconnected" };
+
+export function emptyCodexSession(
+	snapshotAvailable = false,
+): PublicCodexSession {
+	return {
+		snapshotAvailable,
+		workspaceId: null,
+		agentSessionId: null,
+		connection: disconnected,
+		models: [],
+		listedModelId: "",
+		blockedListedModelIds: [],
+		canSend: false,
+		turnStatus: "idle",
+		items: [],
+	};
+}
