@@ -99,7 +99,22 @@ jobs:
           # public half of the same pair the edge holds.
           PUBLIC_KEY="$(node --env-file=.env.cloudflare --import tsx scripts/workspace-host-keys.ts \
             | sed -n 's/^WORKSPACE_HOST_PUBLIC_KEY=//p')"
+          # The URL the repository secret already carries, before this run
+          # writes anything: empty means ENV_CLOUDFLARE_B64 has no host block.
+          HAD_URL="$(grep -m1 '^YTIMESY_DAYTONA_HOST_URL=' .env.cloudflare || true)"
           pnpm daytona:host --public-key "$PUBLIC_KEY" --write-env
+          URL="$(sed -n 's/^YTIMESY_DAYTONA_HOST_URL=//p' .env.cloudflare | tail -1)"
+          # A URL written only here lives in this run's temporary file, so the
+          # next push would deploy without it and no turn could reach a host.
+          # Stop instead, before the deploy, and say how to make it permanent.
+          if [ -z "$HAD_URL" ]; then
+            echo "::error::The workspace host is up at $URL, but ENV_CLOUDFLARE_B64 has no YTIMESY_DAYTONA_HOST_URL. Add the block printed above to .env.cloudflare, put the file's base64 back in ENV_CLOUDFLARE_B64, then re-run this workflow."
+            exit 1
+          fi
+          if [ "${HAD_URL#*=}" != "$URL" ]; then
+            echo "::error::The sandbox URL is now $URL (the secret has ${HAD_URL#*=}). Update .env.cloudflare on the machine that runs the host, base64 it into ENV_CLOUDFLARE_B64 again, then re-run."
+            exit 1
+          fi
 
       - name: Pack the Worker secrets
         run: node --env-file=.env.cloudflare --import tsx scripts/deploy-adeloopcode.ts

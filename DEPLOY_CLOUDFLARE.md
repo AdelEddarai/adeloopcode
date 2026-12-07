@@ -164,6 +164,12 @@ Short version:
 5. Import a **small** repository and send a first message. The first turn may
    build the project's environment inside the VM (its own `pnpm install`).
 
+With the GitHub workflow (section 10), the host block `--write-env` adds must
+also reach the `ENV_CLOUDFLARE_B64` secret: after step 3, base64 the updated
+`.env.cloudflare` again. The workflow stops before deploying when the sandbox
+URL is not in the secret or no longer matches it, because the next push would
+otherwise deploy an edge that cannot reach any host.
+
 For local development, put the same lines in `.env` and run `pnpm dev`; the app
 on your machine still creates every chat machine in the Daytona VM.
 
