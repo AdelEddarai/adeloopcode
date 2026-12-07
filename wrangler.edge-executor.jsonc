@@ -1,12 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ytimesy-edge-executor-development",
+  "name": "adeloopcode-edge",
   "main": ".ytimesy/edge-executor.mjs",
   "build": { "command": "node --import tsx scripts/build-edge-executor.ts" },
-  "account_id": "00000000000000000000000000000000",
+  "account_id": "9ea585a6e5735c8e3e227cb39610d690",
   "compatibility_date": "2026-10-08",
   "compatibility_flags": ["nodejs_compat", "durable_object_io_tasks_do_not_prevent_eviction"],
-  "vpc_networks": [{ "binding": "CODEX_EGRESS", "network_id": "cf1:network", "remote": true }],
+  // CODEX_EGRESS (VPC) omitted: only needed for a Codex subscription.
   "durable_objects": {
     "bindings": [
       { "name": "MODEL_CONVERSATIONS", "class_name": "ModelConversation" },
@@ -29,14 +29,12 @@
     // Each Y project's crew status and Y² wakes (src/server/edge/y-squared-crew.ts).
     { "tag": "v5", "new_sqlite_classes": ["YSquaredCrew"] }
   ],
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000001", "localConnectionString": "postgres://test:test@127.0.0.1:1/test" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ddda25ff7031437b8f2e36658061991e", "localConnectionString": "postgres://test:test@127.0.0.1:1/test" }],
   "secrets": { "required": [] },
   "observability": { "enabled": true, "traces": { "enabled": true } },
   "triggers": { "crons": ["* * * * *"] },
-  // Auth email (verification, password reset) without an API token.
-  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@ytimesy.com"] }],
   // Cross-chat memory: one private Git repo per user, and line embeddings for recall.
-  "artifacts": [{ "binding": "ARTIFACTS", "namespace": "ytimesy-memory-development" }],
+  // ARTIFACTS (cross-chat memory) is a paid-plan product, so it is not bound.
   "ai": { "binding": "AI" },
   "workers_dev": true,
   "env": {
@@ -48,8 +46,8 @@
     // deploy script like the other flags: a vars block here changes the generated
     // ProcessEnv type and breaks the executor typecheck.
     "production": {
-      "name": "ytimesy-edge-executor-production",
-      "vpc_networks": [{ "binding": "CODEX_EGRESS", "network_id": "cf1:network", "remote": true }],
+      "name": "adeloopcode-edge",
+      // CODEX_EGRESS (VPC) omitted: only needed for a Codex subscription.
       "durable_objects": {
         "bindings": [
           { "name": "MODEL_CONVERSATIONS", "class_name": "ModelConversation" },
@@ -60,14 +58,11 @@
         ],
         "code_update_strategy": { "mode": "deferred", "max_delay": 900 }
       },
-      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000001" }],
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ddda25ff7031437b8f2e36658061991e" }],
       "secrets": { "required": [] },
       "triggers": { "crons": ["* * * * *"] },
-      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@ytimesy.com"] }],
-      "artifacts": [{ "binding": "ARTIFACTS", "namespace": "ytimesy-memory-production" }],
       "ai": { "binding": "AI" },
-      "routes": [{ "pattern": "edge.ytimesy.com", "custom_domain": true }],
-      "workers_dev": false
+      "workers_dev": true
     }
   }
 }

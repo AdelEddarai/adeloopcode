@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ytimesy-realtime-development",
+  "name": "adeloopcode-realtime",
   "main": "src/realtime/worker.ts",
   "compatibility_date": "2026-10-01",
   "durable_objects": {

@@ -151,7 +151,9 @@ describe("the plan guard on the origin stack", () => {
 				stage: "production",
 				adopting: false,
 			}),
-		).toEqual(["OriginFleet/Binding would lose a binding."]);
+		).toEqual([
+			"OriginFleet/Binding would lose a binding (re-run with --allow-unbind if that is intended).",
+		]);
 	});
 
 	it("never adopts an existing resource unless asked to", () => {

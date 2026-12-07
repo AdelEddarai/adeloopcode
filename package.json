@@ -8,9 +8,12 @@
 	},
 	"scripts": {
 		"dev": "node --env-file-if-exists=.env --import tsx scripts/development-server.ts",
+		"daytona:host": "node --env-file-if-exists=.env.cloudflare --env-file-if-exists=.env --import tsx scripts/daytona-host.ts",
+		"daytona:keys": "node --env-file-if-exists=.env.cloudflare --env-file-if-exists=.env --import tsx scripts/workspace-host-keys.ts",
 		"generate-routes": "tsr generate",
 		"previews": "node --import tsx scripts/update-previews.ts",
 		"build": "vite build",
+		"build:cloudflare": "node --import tsx scripts/build-cloudflare.ts",
 		"build:node": "YTIMESY_TARGET=node vite build && node --import tsx scripts/build-node-output.ts",
 		"start:node": "node --env-file-if-exists=.env .output/server/index.mjs",
 		"preview": "vite preview",

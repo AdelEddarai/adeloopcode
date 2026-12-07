@@ -69,8 +69,15 @@ describe("infrastructure plan guard", () => {
 			"BoxFleet would be replaced.",
 			"BoxLogs would be deleted.",
 			"Old would be orphaned.",
-			"Web/EXECUTOR would lose a binding.",
+			"Web/EXECUTOR would lose a binding (re-run with --allow-unbind if that is intended).",
 		]);
+	});
+
+	it("applies a binding removal only when --allow-unbind asks for it", () => {
+		const output = "Plan: 1 to unbind\n[Web/ARTIFACTS] unbind";
+		const base = { output, stage: "development", adopting: false } as const;
+		expect(planProblems(base)).toHaveLength(1);
+		expect(planProblems({ ...base, allowingUnbind: true })).toEqual([]);
 	});
 
 	it("refuses creating a production resource that already exists", () => {

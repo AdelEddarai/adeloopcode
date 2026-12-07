@@ -40,6 +40,8 @@ export function planProblems(input: {
 	readonly output: string;
 	readonly stage: "development" | "production";
 	readonly adopting: boolean;
+	/** Accept a deliberate binding removal, e.g. dropping a paid-plan product. */
+	readonly allowingUnbind?: boolean;
 }): string[] {
 	const text = input.output.replace(ANSI, "");
 	const summary = text.match(/Plan: (.*)/)?.[1];
@@ -53,8 +55,10 @@ export function planProblems(input: {
 			problems.push(
 				`${row.resource} would be ${row.action === "orphaned" ? "orphaned" : `${row.action}d`}.`,
 			);
-		else if (row.action === "unbind")
-			problems.push(`${row.resource} would lose a binding.`);
+		else if (row.action === "unbind" && !input.allowingUnbind)
+			problems.push(
+				`${row.resource} would lose a binding (re-run with --allow-unbind if that is intended).`,
+			);
 		else if (row.action === "adopted" && !input.adopting)
 			problems.push(
 				`${row.resource} would be adopted without --adopt-existing.`,

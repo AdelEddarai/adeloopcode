@@ -19,11 +19,13 @@
  * Flags: --build (cloudflare: bundle the edge and build the web for the
  * stage first; deploy does it unless --prebuilt), --secrets-file PATH
  * (cloudflare: `{ edge: {...}, web: {...} }`), --plan-only-local (plan with
- * throwaway local state: reads only, never creates the shared state store).
+ * throwaway local state: reads only, never creates the shared state store),
+ * --allow-unbind (cloudflare: accept a plan that removes a Worker binding,
+ * for a paid-plan product this self-host does not use).
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { acquireDeployLock } from "./deploy-lock";
 import { planProblems } from "./infra-plan-guard";
 import {
@@ -75,9 +77,19 @@ if (command === "deploy" && localState)
 		"--plan-only-local is for plans: a deploy must record its state in the shared store.",
 	);
 
-const directory = join(import.meta.dirname, "..", "infra", "alchemy");
+const root = join(import.meta.dirname, "..");
+const directory = join(root, "infra", "alchemy");
 // Alchemy's own entry under this Node (a .bin shim is a .cmd on Windows).
 const alchemy = join(directory, "node_modules", "alchemy", "bin", "alchemy.js");
+// The workspace CLIs run under this Node as well: `execFile("pnpm")` cannot
+// launch the pnpm shim on Windows, so call each package entry directly.
+const workspaceBin = (packageName: string, entry: string) =>
+	join(root, "node_modules", packageName, entry);
+// Node loads TypeScript on its own only from 22.18; the stack entries are .ts,
+// so an older Node (22.15 here) needs the loader flag for the Alchemy child.
+const typeScriptLoader = process.features.typescript
+	? []
+	: ["--disable-warning=ExperimentalWarning", "--experimental-transform-types"];
 if (!existsSync(alchemy))
 	throw new Error(
 		"Install the infra package first: pnpm --dir infra/alchemy install --ignore-workspace --frozen-lockfile",
@@ -132,7 +144,16 @@ async function stackEnvironment(): Promise<Record<string, string>> {
 		env.AWS_REGION = "us-east-1";
 	}
 	const secretsFile = value("--secrets-file");
-	if (secretsFile) env.YTIMESY_INFRA_SECRETS_FILE = secretsFile;
+	if (secretsFile) {
+		// Alchemy runs with infra/alchemy as its working directory, so a path
+		// typed here (from the repository root) must be made absolute first.
+		const absolute = resolve(secretsFile);
+		if (!existsSync(absolute))
+			throw new Error(
+				`${secretsFile} does not exist; create it with node --env-file=.env.cloudflare --import tsx scripts/deploy-adeloopcode.ts`,
+			);
+		env.YTIMESY_INFRA_SECRETS_FILE = absolute;
+	}
 	return env;
 }
 
@@ -140,10 +161,9 @@ async function stackEnvironment(): Promise<Record<string, string>> {
 function buildCloudflare() {
 	const env = stage === "production" ? ["--env", "production"] : ["--env", ""];
 	execFileSync(
-		"pnpm",
+		process.execPath,
 		[
-			"exec",
-			"wrangler",
+			workspaceBin("wrangler", "bin/wrangler.js"),
 			"deploy",
 			"--dry-run",
 			"--outdir",
@@ -152,16 +172,23 @@ function buildCloudflare() {
 			"wrangler.edge-executor.jsonc",
 			...env,
 		],
-		{ stdio: "inherit" },
+		{ cwd: root, stdio: "inherit" },
 	);
-	execFileSync("pnpm", ["exec", "vite", "build"], {
-		stdio: "inherit",
-		env: {
-			...process.env,
-			YTIMESY_TARGET: "cloudflare",
-			...(stage === "production" ? { CLOUDFLARE_ENV: "production" } : {}),
+	execFileSync(
+		process.execPath,
+		[workspaceBin("vite", "bin/vite.js"), "build"],
+		{
+			cwd: root,
+			stdio: "inherit",
+			env: {
+				...process.env,
+				YTIMESY_TARGET: "cloudflare",
+				...(stage === "production"
+					? { CLOUDFLARE_ENV: "production" }
+					: {}),
+			},
 		},
-	});
+	);
 }
 
 /** Runs the Alchemy CLI; returns its output (also shown, secrets never are). */
@@ -172,6 +199,7 @@ function runAlchemy(
 	const result = spawnSync(
 		process.execPath,
 		[
+			...typeScriptLoader,
 			alchemy,
 			action,
 			stack.file,
@@ -227,7 +255,12 @@ const release =
 		: () => {};
 try {
 	const plan = runAlchemy("plan", env);
-	const problems = planProblems({ output: plan, stage, adopting });
+	const problems = planProblems({
+		output: plan,
+		stage,
+		adopting,
+		allowingUnbind: flag("--allow-unbind"),
+	});
 	if (problems.length)
 		throw new Error(
 			`The ${stackName} plan for ${stage} is refused; nothing was applied:\n- ${problems.join("\n- ")}`,

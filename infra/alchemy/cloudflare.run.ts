@@ -51,20 +51,20 @@ const path = (relative: string) => join(repository, relative);
 const stage: InfraStage = cloudflareStage(process.env.ALCHEMY_STAGE);
 const settings = {
 	development: {
-		edge: "ytimesy-edge-executor-development",
-		web: "ytimesy-web-development",
-		hyperdrive: "ytimesy-development-postgres",
-		memory: "ytimesy-memory-development",
+		edge: "adeloopcode-edge",
+		web: "adeloopcode-web",
+		hyperdrive: "adeloopcode-postgres",
+		memory: "adeloopcode-memory",
 		edgeDomain: undefined,
 		edgeWorkersDev: true,
 	},
 	production: {
-		edge: "ytimesy-edge-executor-production",
-		web: "ytimesy-web-production",
-		hyperdrive: "ytimesy-production-postgres",
-		memory: "ytimesy-memory-production",
-		edgeDomain: "edge.ytimesy.com",
-		edgeWorkersDev: false,
+		edge: "adeloopcode-edge",
+		web: "adeloopcode-web",
+		hyperdrive: "adeloopcode-postgres",
+		memory: "adeloopcode-memory",
+		edgeDomain: undefined,
+		edgeWorkersDev: true,
 	},
 }[stage];
 
@@ -145,7 +145,8 @@ const workspaceHostTunnels = Effect.gen(function* () {
 });
 
 const compatibility = { date: "2026-10-08", flags: ["nodejs_compat"] };
-const codexEgress = { type: "vpc_network", networkId: "cf1:network" } as const;
+// No CODEX_EGRESS VPC binding for a self-host on the free plan: API-key
+// model sources work without it; only a Codex subscription would need it.
 
 export default Alchemy.Stack(
 	"ytimesy-cloudflare",
@@ -154,10 +155,11 @@ export default Alchemy.Stack(
 		// Created outside the stack (the origin password is write-only):
 		// looked up by name, never created, updated or deleted.
 		const hyperdrive = Cloudflare.Hyperdrive.Connection.lookup({ name: settings.hyperdrive });
-		const memory = yield* Cloudflare.Artifacts.Namespace("Memory", { namespace: settings.memory });
-		const email = yield* Cloudflare.Email.SendEmail("Email", {
-			allowedSenderAddresses: ["noreply@ytimesy.com"],
-		});
+		// Cloudflare Artifacts (cross-chat memory) is a paid-plan product, so no
+		// namespace is declared. The app reads `env.ARTIFACTS` as optional and
+		// simply reports memory as unavailable.
+		// Email Sending needs an onboarded domain. On workers.dev, sign-in is
+		// OAuth-only, so the EMAIL binding is omitted.
 		const hostTunnels = workspaceHostTunnelsEnabled(process.env) ? yield* workspaceHostTunnels : {};
 
 		const edge = yield* Cloudflare.Worker("Edge", {
@@ -179,9 +181,6 @@ export default Alchemy.Stack(
 				USER_HUBS: Cloudflare.Workers.DurableObject("UserHub"),
 				Y_SQUARED_CREWS: Cloudflare.Workers.DurableObject("YSquaredCrew"),
 				HYPERDRIVE: hyperdrive,
-				CODEX_EGRESS: codexEgress,
-				EMAIL: email,
-				ARTIFACTS: memory,
 				AI: Cloudflare.Workers.AI(),
 				...hostTunnels,
 				...secretsFor("edge"),
@@ -196,16 +195,11 @@ export default Alchemy.Stack(
 			compatibility,
 			observability: { enabled: true },
 			placement: WEB_PLACEMENT[stage],
-			// Not public until launch: no workers.dev URL and no preview URLs.
-			// No `domain`: the public app route stays unmanaged here (the deploy
-			// script's YTIMESY_GO_LIVE gate owns it), and omitting it never
-			// detaches it.
-			workersDev: false,
+			// workers.dev host: the app is reachable at <name>.<subdomain>.workers.dev
+			// until a custom domain is added.
+			workersDev: true,
 			env: {
 				HYPERDRIVE: hyperdrive,
-				CODEX_EGRESS: codexEgress,
-				EMAIL: email,
-				ARTIFACTS: memory,
 				...webBuildVars(),
 				...secretsFor("web"),
 			},
@@ -219,7 +213,7 @@ export default Alchemy.Stack(
 
 		if (stage === "development") {
 			yield* Cloudflare.Worker("Realtime", {
-				name: "ytimesy-realtime-development",
+				name: "adeloopcode-realtime",
 				main: path("src/realtime/worker.ts"),
 				compatibility: { date: "2026-10-01" },
 				observability: { enabled: true },

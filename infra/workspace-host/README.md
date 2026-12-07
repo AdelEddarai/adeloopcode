@@ -11,11 +11,13 @@ request, are used for one clone or push, and stay in memory.
 |---|---|
 | `server.mjs` | HTTP(S) server, request signatures, spot-notice and SIGTERM shutdown |
 | `workspaces.mjs` | Docker operations (argv only, never a shell string with user input), id and path validation |
+| `workspaces-local.mjs` | `WORKSPACE_HOST_BACKEND=local`: workspaces as plain directories in a private mount namespace, no Docker (used by a Daytona sandbox; no terminal or port previews) |
 | `Dockerfile` | `ytimesy-workspace:base`: `WORKSPACE_HOST_IMAGE` (default `ubuntu:24.04`) plus git, curl, sudo, Node 22 and user `agent` |
 | `user-data.sh` | cloud-init for an Ubuntu 24.04 host: Docker, gVisor `runsc`, Node 22, the agent as a systemd service on 127.0.0.1:8443 with self-signed TLS, `enroll.mjs` before it |
 | `enroll.mjs` | boot-time enrollment (root): instance identity to the edge, the slot's tunnel (`cloudflared`), the agent download |
 | `enroll.test.mjs` | enrollment against a fake IMDS and a fake edge |
 | `server.test.mjs` | unit tests (docker mocked) |
+| `workspaces-local.test.mjs` | the Docker-free backend (create/read/write/fork/snapshot/templates), no Docker and no Linux needed |
 | `integration.test.mjs` | against the local Docker, only with `WORKSPACE_HOST_INTEGRATION=1` |
 
 ## Protocol: workspace host v1
@@ -121,6 +123,7 @@ it serves HTTPS on 0.0.0.0.
 
 ```sh
 node --test infra/workspace-host/server.test.mjs
+node --test infra/workspace-host/workspaces-local.test.mjs
 WORKSPACE_HOST_INTEGRATION=1 node --test infra/workspace-host/integration.test.mjs
 ```
 

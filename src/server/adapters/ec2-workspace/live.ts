@@ -26,6 +26,8 @@ const HOST_LIST_FOR_MS = 10_000;
 
 type Ec2Settings = {
 	readonly YTIMESY_EC2_WORKSPACE_HOSTS?: string;
+	/** One public URL of a signed workspace host running in a Daytona sandbox. */
+	readonly YTIMESY_DAYTONA_HOST_URL?: string;
 	readonly YTIMESY_WORKSPACE_HOST_SIGNING_KEY?: string;
 	readonly YTIMESY_WORKSPACE_HOSTS_FROM_DATABASE?: string;
 	readonly BETTER_AUTH_SECRET?: string;
@@ -73,8 +75,8 @@ function enrolledHostList(run: RunInDatabase) {
  * The EC2 hosts and key, or null when this deployment has no EC2 workspaces
  * configured. With YTIMESY_WORKSPACE_HOSTS_FROM_DATABASE=1 the hosts are the
  * enrolled ones (listHosts); otherwise the fixed YTIMESY_EC2_WORKSPACE_HOSTS
- * list (tests, development). The key is derived from the signing root unless
- * set explicitly.
+ * and YTIMESY_DAYTONA_HOST_URL lists (tests, development, a Daytona VM). The
+ * key is derived from the signing root unless set explicitly.
  */
 export function ec2WorkspaceHostConfig(
 	env: Ec2Settings,
@@ -96,7 +98,12 @@ export function ec2WorkspaceHostConfig(
 			signingKey,
 			...preview,
 		};
-	const hosts = ec2WorkspaceHosts(env.YTIMESY_EC2_WORKSPACE_HOSTS);
+	const hosts = [
+		...new Set([
+			...ec2WorkspaceHosts(env.YTIMESY_EC2_WORKSPACE_HOSTS),
+			...ec2WorkspaceHosts(env.YTIMESY_DAYTONA_HOST_URL),
+		]),
+	];
 	return hosts.length ? { hosts, signingKey, ...preview } : null;
 }
 

@@ -51,6 +51,31 @@ describe("withEc2Workspaces", () => {
 		expect(withEc2Workspaces(freestyle, { env })).not.toBe(freestyle);
 	});
 
+	it("accepts a Daytona host URL as a fixed host", () => {
+		const env = {
+			YTIMESY_DAYTONA_HOST_URL: "https://8443-s1.proxy.daytona.work",
+			YTIMESY_WORKSPACE_HOST_SIGNING_KEY: signingKey,
+		};
+		expect(ec2WorkspaceHostConfig(env)).toEqual({
+			hosts: ["https://8443-s1.proxy.daytona.work"],
+			signingKey,
+		});
+		expect(
+			ec2WorkspaceHostConfig({
+				YTIMESY_EC2_WORKSPACE_HOSTS: "https://h.test",
+				YTIMESY_DAYTONA_HOST_URL: "https://8443-s1.proxy.daytona.work",
+				YTIMESY_WORKSPACE_HOST_SIGNING_KEY: signingKey,
+			})?.hosts,
+		).toEqual(["https://h.test", "https://8443-s1.proxy.daytona.work"]);
+		// An invalid value never becomes a host.
+		expect(
+			ec2WorkspaceHostConfig({
+				YTIMESY_DAYTONA_HOST_URL: "not a url",
+				YTIMESY_WORKSPACE_HOST_SIGNING_KEY: signingKey,
+			}),
+		).toBeNull();
+	});
+
 	it("remembers an EC2 machine, asks again about another after a while, and falls back to Freestyle when the lookup fails", async () => {
 		const lookup = databaseMachineProviderLookup();
 		query.mockResolvedValueOnce({ rows: [{ "?column?": 1 }] });

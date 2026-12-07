@@ -30,6 +30,7 @@ type PlacementSettings = {
 	readonly YTIMESY_EC2_WORKSPACE_USERS?: string;
 	readonly YTIMESY_EC2_PREFER_USERS?: string;
 	readonly YTIMESY_EC2_WORKSPACE_HOSTS?: string;
+	readonly YTIMESY_DAYTONA_HOST_URL?: string;
 	readonly YTIMESY_WORKSPACE_HOST_SIGNING_KEY?: string;
 	readonly YTIMESY_WORKSPACE_HOSTS_FROM_DATABASE?: string;
 	readonly BETTER_AUTH_SECRET?: string;

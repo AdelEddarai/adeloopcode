@@ -4,11 +4,11 @@
 // every request, /health and WebSocket upgrades included, is signed exactly
 // like the Claude runner box's (runnerSignedMaterial). Git tokens arrive per
 // request and live only in memory. README.md has the protocol.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
-import { totalmem } from "node:os";
-import { dirname } from "node:path";
+import { totalmem, homedir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verify } from "node:crypto";
 import { runnerPublicKey, runnerSignedMaterial } from "../claude-runner-box/server.mjs";
@@ -33,6 +33,7 @@ import {
 	parseReadRequest,
 	parseWriteRequest,
 } from "./workspaces.mjs";
+import { createLocalWorkspaces } from "./workspaces-local.mjs";
 
 export const VERSION = "workspace-host-v1/1.2.0";
 export const EXPIRY_HEADER = "x-ytimesy-delivery-expires";
@@ -418,8 +419,12 @@ async function main() {
 	const publicKey = process.env.WORKSPACE_HOST_PUBLIC_KEY ?? "";
 	if (!publicKey) throw new Error("WORKSPACE_HOST_PUBLIC_KEY is required.");
 	const directory = dirname(fileURLToPath(import.meta.url));
-	const runtime = await detectRuntime(dockerCli);
-	await ensureBaseImage(dockerCli, { directory, baseImage: process.env.WORKSPACE_HOST_IMAGE || "ubuntu:24.04" });
+	// WORKSPACE_HOST_BACKEND=local runs workspaces as plain directories (no
+	// Docker): see workspaces-local.mjs for what that gives up.
+	const local = process.env.WORKSPACE_HOST_BACKEND === "local";
+	const runtime = local ? "runc" : await detectRuntime(dockerCli);
+	if (!local)
+		await ensureBaseImage(dockerCli, { directory, baseImage: process.env.WORKSPACE_HOST_IMAGE || "ubuntu:24.04" });
 	// Admission follows the host's real memory and disk (density.mjs); a fixed number only caps memory-resident workspaces.
 	const capacity = process.env.WORKSPACE_HOST_CAPACITY ? Number(process.env.WORKSPACE_HOST_CAPACITY) : undefined;
 	// Mirrors of repositories (repo-cache.mjs) live beside the host's state, outside every workspace; WORKSPACE_HOST_REPO_CACHE=off disables them.
@@ -430,7 +435,20 @@ async function main() {
 					directory: process.env.WORKSPACE_HOST_REPO_CACHE_DIR || "/var/lib/workspace-host/repo-cache",
 					maxBytes: process.env.WORKSPACE_HOST_REPO_CACHE_GIB ? Number(process.env.WORKSPACE_HOST_REPO_CACHE_GIB) * 1024 ** 3 : undefined,
 				});
-	const workspaces = createWorkspaces({ runtime, capacity, repoCache, diskQuota: process.env.WORKSPACE_HOST_DISK_QUOTA === "1" });
+	const workspaces = local
+		? createLocalWorkspaces({
+				root: process.env.WORKSPACE_HOST_ROOT || join(homedir(), ".ytimesy", "workspaces"),
+				templatesRoot: process.env.WORKSPACE_HOST_TEMPLATES_DIR || join(homedir(), ".ytimesy", "templates"),
+				capacity,
+			})
+		: createWorkspaces({ runtime, capacity, repoCache, diskQuota: process.env.WORKSPACE_HOST_DISK_QUOTA === "1" });
+	if (local && !existsSync("/workspace"))
+		console.warn(
+			JSON.stringify({
+				level: "warn",
+				message: "/workspace does not exist: agent commands will run but see no /workspace. Run infra/workspace-host/setup-local.sh once (it creates it with sudo).",
+			}),
+		);
 	// Idle workspaces are stopped (disk kept) so a host carries far more workspaces than it can run at once.
 	setInterval(() => {
 		workspaces.reapIdle().catch((error) => console.error(JSON.stringify({ level: "error", message: "Idle reaper failed", error: String(error?.message ?? error) })));
