@@ -7,9 +7,10 @@
 		"#/*": "./src/*"
 	},
 	"scripts": {
-		"dev": "node --env-file-if-exists=.env --import tsx scripts/development-server.ts",
+		"dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/development-server.ts",
 		"daytona:host": "node --env-file-if-exists=.env.cloudflare --env-file-if-exists=.env --import tsx scripts/daytona-host.ts",
 		"daytona:keys": "node --env-file-if-exists=.env.cloudflare --env-file-if-exists=.env --import tsx scripts/workspace-host-keys.ts",
+		"env:local": "node --env-file=.env.cloudflare --import tsx scripts/local-env.ts",
 		"generate-routes": "tsr generate",
 		"previews": "node --import tsx scripts/update-previews.ts",
 		"build": "vite build",

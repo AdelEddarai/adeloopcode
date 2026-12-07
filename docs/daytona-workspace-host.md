@@ -122,14 +122,15 @@ node --import tsx scripts/infra.ts deploy cloudflare --stage development --prebu
 ## Local development
 
 The app can run on your machine while every chat machine still lives in
-Daytona. Start from the deployment file and change the app URL:
+Daytona, and turns keep executing on the deployed edge (the local server has no
+Workers bindings). One command writes the `.env`:
 
 ```bash
-cp .env.cloudflare .env
-# then set APP_URL=http://localhost:3000 in .env
+pnpm env:local     # .env from .env.cloudflare, APP_URL=http://localhost:3000
+pnpm dev           # http://localhost:3000
 ```
 
-Keep the same host lines:
+Keep the same host lines (they are copied from `.env.cloudflare` unchanged):
 
 ```dotenv
 YTIMESY_DAYTONA_HOST_URL=https://8443-<id>.proxy.daytona.work
@@ -141,10 +142,10 @@ YTIMESY_EC2_WORKSPACE_HOSTS=https://8443-<id>.proxy.daytona.work
 YTIMESY_WORKSPACE_HOST_SIGNING_KEY=<base64 PKCS#8>
 ```
 
-then run `pnpm dev` yourself. `process.env` is populated from `.env` by the dev
-script (`--env-file-if-exists=.env`), so no cloud deploy is needed to test the
-VM path. The app's own database still has to be reachable; point
-`DATABASE_URL` at your Supabase project.
+`pnpm dev` loads `.env` and then `.env.local` (hand-written overrides, e.g. a
+GitHub OAuth app for localhost). The database is the same Supabase project as
+the live site, so data is shared. Full setup, including sign-in, is in
+[DEPLOY_CLOUDFLARE.md, "Work on it locally"](../DEPLOY_CLOUDFLARE.md#11-work-on-it-locally).
 
 Do not run the app or a build from this documentation; the user runs it.
 

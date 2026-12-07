@@ -229,3 +229,46 @@ a CI deploy write the same Alchemy state, so do not run both at the same time.
 > `.env.cloudflare.example` are placeholders and are pushed to GitHub — a real
 > `DATABASE_URL`, `CLOUDFLARE_DEPLOY_TOKEN` or `BETTER_AUTH_SECRET` pasted there
 > becomes public.
+
+## 11. Work on it locally
+
+```sh
+pnpm env:local   # writes .env from .env.cloudflare
+pnpm dev         # http://localhost:3000
+```
+
+`pnpm env:local` copies `.env.cloudflare` and appends a local block (in an env
+file the later line wins): `APP_URL=http://localhost:3000`, `DATABASE_URL` with
+`sslmode=verify-full`, `DATABASE_SSL_CA` from `SUPABASE_CA_CERT`,
+`YTIMESY_DEV_EDGE_ORIGIN` pointing at your edge,
+`YTIMESY_DEV_ALLOW_LOCAL_DATABASE=1`, and the realtime secret derived the way
+the deploy derives it. Re-run it whenever `.env.cloudflare` changes.
+
+What runs where: the web app (routes, components, server functions) is on your
+machine; model turns, environment builds, git and realtime go to your deployed
+edge, and chat machines to your Daytona host. A local session therefore needs
+the deployment up, but nothing agent-side starts on this computer.
+
+The database is the same Supabase project as the live site, so chats, settings
+and sessions are shared. Use a second Supabase project if you want isolation
+(update `DATABASE_URL`, run the migrations, then `pnpm env:local`).
+
+Sign in: Better Auth sends the browser to
+`http://localhost:3000/api/auth/callback/github`, which the live OAuth app does
+not allow. Create a second, free OAuth app (GitHub → Settings → Developer
+settings → OAuth Apps → New OAuth App) with exactly that Authorization callback
+URL, then put its pair in `.env.local`:
+
+```dotenv
+GITHUB_OAUTH_CLIENT_ID=...
+GITHUB_OAUTH_CLIENT_SECRET=...
+```
+
+`pnpm dev` loads `.env.local` after `.env`, so those win, and `pnpm env:local`
+never overwrites them. Signing in with the same GitHub account shows the same
+projects; "Connect GitHub" and repository import still use the GitHub App, whose
+callback stays on the live host.
+
+Pushing still deploys (section 10), so the loop is edit → `pnpm vitest run
+tests/...` → `pnpm dev` for the UI → push. `pnpm lint` checks Biome; `pnpm
+typecheck` runs a full `tsc` that needs more than a 4 GB machine has.
