@@ -126,6 +126,23 @@ describe("Daytona client", () => {
 		});
 	});
 
+	it("appends the sandbox id when the toolbox URL is a bare proxy base", async () => {
+		// The live endpoint answers …/toolbox with no sandbox segment; without
+		// the id the execute call lands on /toolbox/process/execute (401).
+		const fetcher = vi
+			.fn()
+			.mockResolvedValueOnce(json({ url: "https://proxy-eu.test/toolbox" }))
+			.mockResolvedValueOnce(json({ exitCode: 0, result: "ok" }));
+		const client = clientWith(fetcher as unknown as typeof fetch);
+		expect(await client.exec("s1", "true")).toEqual({
+			exitCode: 0,
+			result: "ok",
+		});
+		expect(fetcher.mock.calls[1]?.[0]).toBe(
+			"https://proxy-eu.test/toolbox/s1/process/execute",
+		);
+	});
+
 	it("caches the toolbox URL for the sandbox's life", async () => {
 		const fetcher = vi
 			.fn()

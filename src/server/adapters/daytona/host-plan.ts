@@ -162,13 +162,17 @@ export function startStep(nodeDir = NODE_DIR, hostDir = HOST_DIR): HostStep {
 	return {
 		name: "start",
 		command: [
-			`pkill -f '${hostDir}/server.mjs' 2>/dev/null || true`,
+			// Anchored: an unanchored -f pattern also matches this shell, whose
+			// own command line contains the launch script (pkill exits 143).
+			`pkill -f '^${nodeDir}/bin/node ${hostDir}/server.mjs$' 2>/dev/null || true`,
 			"sleep 1",
 			"set -a; . /root/.ytimesy/agent.env; set +a",
 			`setsid nohup ${nodeDir}/bin/node ${hostDir}/server.mjs >>/root/.ytimesy/host.log 2>&1 </dev/null &`,
 			"sleep 2",
 			"echo started",
-		].join("; "),
+			// Newlines, not "; ": the launch above ends with "&", and "&;" is a
+			// syntax error in bash (caught on the first live bootstrap).
+		].join("\n"),
 		timeoutMs: 90_000,
 	};
 }

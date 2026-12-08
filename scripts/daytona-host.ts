@@ -155,11 +155,36 @@ async function ensureSandbox() {
 	return running;
 }
 
+/** Single-quote a shell command for `sudo bash -lc '…'` (eu container sandboxes). */
+function shellQuote(value: string): string {
+	return `'${value.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * Container-class snapshots (the only ones in some regions, e.g. eu) run
+ * commands as an unprivileged user who cannot write /root or create a user
+ * namespace; VM snapshots run as root. When the sandbox user is not root,
+ * every bootstrap step runs through passwordless sudo instead, which gives
+ * the same /root layout and the unshare the local backend needs.
+ */
+let useSudo = false;
+async function execBundled(
+	sandboxId: string,
+	command: string,
+	timeoutMs?: number,
+): Promise<Awaited<ReturnType<typeof client.exec>>> {
+	return client.exec(
+		sandboxId,
+		useSudo ? `sudo -n bash -lc ${shellQuote(command)}` : command,
+		timeoutMs,
+	);
+}
+
 async function runStep(
 	sandbox: DaytonaSandbox,
 	step: { name: string; command: string; timeoutMs: number },
 ) {
-	const result = await client.exec(sandbox.id, step.command, step.timeoutMs);
+	const result = await execBundled(sandbox.id, step.command, step.timeoutMs);
 	if (result.exitCode !== 0)
 		throw new Error(
 			`${step.name} failed (exit ${result.exitCode}):\n${result.result.slice(-1500)}`,
@@ -172,6 +197,10 @@ let sandbox: DaytonaSandbox;
 try {
 	sandbox = await ensureSandbox();
 	console.log(`sandbox ${sandbox.id} is ${sandbox.state}`);
+	useSudo =
+		(await client.exec(sandbox.id, "id -u", 30_000)).result.trim() !== "0";
+	if (useSudo)
+		console.log("  sandbox user is not root; bootstrap runs through sudo");
 
 	if (!urlOnly) {
 		for (const step of installSteps()) await runStep(sandbox, step);
@@ -194,7 +223,7 @@ try {
 			await runStep(sandbox, step);
 		await runStep(sandbox, dependencyStep());
 		await runStep(sandbox, startStep());
-		const health = await client.exec(sandbox.id, healthCommand(port), 90_000);
+		const health = await execBundled(sandbox.id, healthCommand(port), 90_000);
 		if (health.exitCode !== 0)
 			throw new Error(`the host did not become healthy:\n${health.result}`);
 		console.log("  host: listening, unsigned /health -> 403");

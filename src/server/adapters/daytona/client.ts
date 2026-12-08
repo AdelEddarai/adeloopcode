@@ -225,7 +225,16 @@ export function createDaytonaClient(config: DaytonaConfig) {
 				"toolbox url",
 				`${sandboxPath(idOrName)}/toolbox-proxy-url`,
 			)
-				.then((answer) => (answer.url ?? fallback).replace(/\/+$/, ""))
+				.then((answer) => {
+					const base = (answer.url ?? fallback).replace(/\/+$/, "");
+					// The live endpoint answers a bare proxy base (…/toolbox) with no
+					// sandbox segment; posting to …/toolbox/process/execute is a 401.
+					// Append the id unless the answer already ends with it.
+					const segment = encodeURIComponent(idOrName);
+					return base.endsWith(`/${segment}`) || base.endsWith(`/${idOrName}`)
+						? base
+						: `${base}/${segment}`;
+				})
 				// An older API without the endpoint still has the proxy path.
 				.catch((error) => {
 					if (
