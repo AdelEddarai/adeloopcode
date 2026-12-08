@@ -195,6 +195,46 @@ it("does not touch a VM for an unchanged environment and records preflight failu
 		requestId: "00000000-0000-4000-8000-000000000009",
 	});
 	await runAlarm(object);
-	expect(build.failEnvironmentPreflight).toHaveBeenCalledWith(workspaceId);
+	// The resolve catch records it first; the alarm's catch records it again
+	// (best-effort, idempotent failEnvironmentPreflight). Both name the workspace.
+	expect(build.failEnvironmentPreflight).toHaveBeenCalledWith(
+		workspaceId,
+		expect.any(String),
+	);
 	expect(build.claimEnvironmentBuild).not.toHaveBeenCalled();
+});
+
+it("records a pre-claim runtime failure on the workspace instead of looping silently", async () => {
+	// Anything between resolve and the build claim that throws (provider
+	// choice, EC2 runtime creation) used to leave the workspace queued with
+	// no build, no error and an alarm that only rescheduled. The alarm now
+	// records it through the preflight failure path and finishes the request.
+	build.claimEnvironmentBuild.mockRejectedValueOnce(
+		new Error("runtime exploded before claim"),
+	);
+	const { object, requestState } = fixture();
+	await object.start(request);
+	await runAlarm(object);
+	expect(build.failEnvironmentPreflight).toHaveBeenCalledTimes(1);
+	expect(build.failEnvironmentPreflight.mock.calls[0]?.[0]).toBe(workspaceId);
+	expect(
+		String(build.failEnvironmentPreflight.mock.calls[0]?.[1] ?? ""),
+	).toContain("runtime exploded");
+	expect(requestState()).toBe("done");
+});
+
+it("fails a wedged once-stage visibly instead of replaying it forever", async () => {
+	const { object, state } = fixture();
+	await object.start(request);
+	// A previous alarm died after inserting `started` for claim-build.
+	state.ctx.storage.sql.exec(
+		"insert into environment_stage values(?,'claim-build','started',null)",
+		request.requestId,
+	);
+	await runAlarm(object);
+	expect(build.claimEnvironmentBuild).not.toHaveBeenCalled();
+	expect(build.failEnvironmentPreflight).toHaveBeenCalledTimes(1);
+	expect(
+		String(build.failEnvironmentPreflight.mock.calls[0]?.[1] ?? ""),
+	).toContain("was interrupted");
 });

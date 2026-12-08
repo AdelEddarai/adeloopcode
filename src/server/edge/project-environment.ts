@@ -9,12 +9,12 @@ import {
 	environmentWorkflowRequest,
 } from "../../domain/environment-workflow";
 import { backgroundJobId } from "../adapters/background-job-dispatch";
+import { withCodexSubscriptionEgress } from "../adapters/codex-subscription-transport";
+import { withDatabaseScope } from "../adapters/database-scope";
 import {
 	buildsOnEc2,
 	ec2EnvironmentBuildRuntime,
 } from "../adapters/ec2-workspace/environment-live";
-import { withCodexSubscriptionEgress } from "../adapters/codex-subscription-transport";
-import { withDatabaseScope } from "../adapters/database-scope";
 import { databaseBuildSteps } from "../adapters/environment-build-steps";
 import { boundedFreestyleFetch } from "../adapters/freestyle/bounded-fetch";
 import { environmentFreestyleFetch } from "../adapters/freestyle/environment-fetch";
@@ -146,6 +146,23 @@ export class ProjectEnvironment extends DurableObject<EdgeExecutorEnvironment> {
 					? { machine: machineFailureDetail(error.cause) }
 					: {}),
 			});
+			// A failure before the build was claimed (resolve, provider choice,
+			// runtime creation) leaves nothing for the UI to show: the workspace
+			// stays queued and the stale-queue sweep is the only witness. Record
+			// it where the person looks — the workspace row — best-effort, so
+			// the alarm still completes and the request does not loop forever.
+			await withDatabaseScope(
+				this.env.HYPERDRIVE.connectionString,
+				() =>
+					failEnvironmentPreflight(
+						request.workspaceId,
+						redactSecrets(
+							error instanceof Error ? error.message : String(error),
+							300,
+						),
+					).catch(() => undefined),
+				null,
+			).catch(() => undefined);
 		}
 		this.ctx.storage.sql.exec(
 			"update environment_request set state='done' where request_id=?",
@@ -198,10 +215,15 @@ export class ProjectEnvironment extends DurableObject<EdgeExecutorEnvironment> {
 				)
 				.toArray()[0];
 			if (stage?.state === "done") return JSON.parse(stage.result ?? "null");
-			if (stage && policy === "once")
+			if (stage && policy === "once") {
+				// A previous alarm died mid-stage (eviction, a deploy, a throw
+				// after the stage row landed). Replaying can never succeed and
+				// the request would loop forever with nothing recorded anywhere,
+				// so fail this request and let the alarm's catch record why.
 				throw new Error(
-					`Environment stage ${name} was interrupted; its outcome is unknown.`,
+					`Environment stage ${name} was interrupted; its outcome is unknown. Retry the setup.`,
 				);
+			}
 			this.ctx.storage.sql.exec(
 				"insert into environment_stage values(?,?,'started',null) on conflict do nothing",
 				request.requestId,
