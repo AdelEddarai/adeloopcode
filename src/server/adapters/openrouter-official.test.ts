@@ -38,6 +38,34 @@ it("refuses a model that is not on the list before contacting OpenRouter", async
 	expect(fetch).not.toHaveBeenCalled();
 });
 
+it("passes a user-typed unlisted model through unpinned on the user's word", async () => {
+	const fetch = vi.fn(async () => new Response("{}"));
+	await openRouterOfficialFetch(fetch, undefined, true)(
+		"https://openrouter.ai/api/v1/chat",
+		{
+			method: "POST",
+			body: JSON.stringify({ model: "vendor/typed-model", messages: [] }),
+		},
+	);
+	expect(fetch).toHaveBeenCalledTimes(1);
+	// Unpinned: no provider routing is injected for a model with no listing.
+	expect(sent(fetch).provider).toBeUndefined();
+});
+
+it("still refuses a faster speed for an unlisted model, typed or not", async () => {
+	const fetch = vi.fn(async () => new Response("{}"));
+	await expect(
+		openRouterOfficialFetch(fetch, "ultrafast", true)(
+			"https://openrouter.ai/api/v1/chat",
+			{
+				method: "POST",
+				body: JSON.stringify({ model: "vendor/typed-model", messages: [] }),
+			},
+		),
+	).rejects.toThrow("has no ultrafast endpoint");
+	expect(fetch).not.toHaveBeenCalled();
+});
+
 it("pins a faster speed to the maker's own tiered endpoint", async () => {
 	const fetch = vi.fn(async () => new Response("{}"));
 	await openRouterOfficialFetch(fetch, "ultrafast")(

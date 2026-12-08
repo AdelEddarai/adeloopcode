@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import { turnPublicationRole } from "#/domain/agent-task";
+import { localModeEnabled } from "#/domain/local-mode";
 import { publicFailureMessage } from "#/domain/project-workspace";
 import {
 	type Project,
@@ -137,6 +138,18 @@ async function commitChatTurn(
 	const turn = turnIdentity(session, items);
 	const description = turnDescription(session, items);
 	const body = turnRequestBody(items);
+	// Desktop local mode: commit on the user's own folder with their git
+	// identity, and never publish (there is no GitHub side). The cloud path
+	// below (locked python commit + push + draft PR) is POSIX/VM-only.
+	if (localModeEnabled())
+		return commitLocalChatTurn(
+			session,
+			turn,
+			[`Agent: ${description || "Update workspace"}`, body]
+				.filter(Boolean)
+				.join("\n\n"),
+			signal,
+		);
 	const humanCoAuthor = githubAccessToken(session.userId)
 		.then(githubCommitIdentityForToken)
 		.catch(() => null);
@@ -220,6 +233,83 @@ async function commitChatTurn(
 			}
 		},
 	};
+}
+
+/**
+ * Desktop local mode's turn-end commit: plain git in the user's folder, with
+ * the user's own git identity, and no publication. Mirrors the managed
+ * script's contract (conflict pause, base ref, idempotent turn ref) without
+ * its POSIX lock or authored-by-bot identity. The argv steps are joined by
+ * the runtime adapter into one shell command, so each step is a single git
+ * invocation whose arguments survive PowerShell quoting (single-quoted
+ * paths); the message's apostrophes are typographic for the same reason.
+ */
+async function commitLocalChatTurn(
+	session: AgentSessionRecord & { providerRef: string },
+	turn: string,
+	message: string,
+	signal?: AbortSignal,
+): Promise<CommittedTurn> {
+	const { localMachines, localWorkspaceRoot } = await import(
+		"../adapters/local-workspace/machines"
+	);
+	const { findGit } = await import("../adapters/local-workspace/exec");
+	let directory: string;
+	try {
+		directory = localWorkspaceRoot(session.providerRef);
+	} catch {
+		return {
+			notice:
+				"Changes stay in this folder but were not committed: its workspace is not registered on this machine.",
+		};
+	}
+	// PowerShell single-quoted literal (apostrophes doubled). The cloud path
+	// joins argv with POSIX quoting, which PowerShell cannot execute — one
+	// reason the local commit drives the machine backend directly.
+	const psString = (value: string) => `'${value.replace(/'/g, "''")}'`;
+	const git = async (args: string[]) => {
+		const quoted = args
+			.map((arg) => (/^[A-Za-z0-9._/-]+$/.test(arg) ? arg : psString(arg)))
+			.join(" ");
+		return localMachines.exec(
+			session.providerRef,
+			`& ${psString(findGit())} -C ${psString(directory)} ${quoted}`,
+			60_000,
+		);
+	};
+	const fail = (stderr: string, stdout: string): CommittedTurn => ({
+		notice: `Changes stay in this folder but were not committed: ${(stderr || stdout).trim().slice(0, 300) || "check Git status in Terminal."}`,
+	});
+	signal?.throwIfAborted();
+	const unmerged = await git(["ls-files", "--unmerged"]);
+	if (unmerged.exitCode !== 0) return fail(unmerged.stderr, unmerged.stdout);
+	if (unmerged.stdout.trim())
+		return {
+			notice:
+				"Changes stay in this folder but were not committed: automatic commit paused while Git has unresolved conflicts.",
+		};
+	const turnRef = `refs/ytimesy/turn-commits/${turn}`;
+	const existing = await git(["show-ref", "--verify", "--quiet", turnRef]);
+	if (existing.exitCode === 0) return {};
+	const base = await git([
+		"show-ref",
+		"--verify",
+		"--quiet",
+		"refs/ytimesy/base",
+	]);
+	if (base.exitCode !== 0)
+		await git(["update-ref", "refs/ytimesy/base", "HEAD"]);
+	const added = await git(["add", "-A", "--", "."]);
+	if (added.exitCode !== 0) return fail(added.stderr, added.stdout);
+	const status = await git(["status", "--porcelain"]);
+	if (status.stdout.trim()) {
+		const committed = await git(["commit", "-m", message.replace(/'/g, "’")]);
+		if (committed.exitCode !== 0)
+			return fail(committed.stderr, committed.stdout);
+	}
+	const marked = await git(["update-ref", turnRef, "HEAD"]);
+	if (marked.exitCode !== 0) return fail(marked.stderr, marked.stdout);
+	return {};
 }
 
 /**

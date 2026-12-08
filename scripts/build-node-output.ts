@@ -10,8 +10,14 @@ import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 const dist = resolve(root, "dist");
 const output = resolve(root, ".output");
-if (!existsSync(resolve(dist, "server/server-node.js")))
-	throw new Error("Run `YTIMESY_TARGET=node vite build` first.");
+// Which server entry the build produced: server-node (Node origin) or
+// server-entry (desktop). YTIMESY_SERVER_ENTRY names it; the launcher imports
+// the same file either way.
+const entryName = process.env.YTIMESY_SERVER_ENTRY ?? "server-node";
+if (!existsSync(resolve(dist, `server/${entryName}.js`)))
+	throw new Error(
+		`Run the matching vite build first (expected dist/server/${entryName}.js).`,
+	);
 
 rmSync(output, { recursive: true, force: true });
 mkdirSync(resolve(output, "server"), { recursive: true });
@@ -26,7 +32,7 @@ writeFileSync(
 	`// Launcher of the ytimesy Node origin. Configuration is the environment
 // (docs/web-node-origin.md); static files come from ../public.
 import { fileURLToPath } from "node:url";
-import { startNodeOrigin } from "./app/server-node.js";
+import { startNodeOrigin } from "./app/${entryName}.js";
 
 const origin = await startNodeOrigin({
 	YTIMESY_PUBLIC_DIR: fileURLToPath(new URL("../public", import.meta.url)),

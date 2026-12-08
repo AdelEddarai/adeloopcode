@@ -34,3 +34,12 @@ dist/
 
 # Generated announcement images
 /gemini-*.png
+
+# Desktop build output and local data
+desktop/release/
+desktop/dist/
+desktop/dist-electron/
+desktop/build/
+desktop/*.log
+stage-electron/
+.adeloopcode-desktop/

@@ -9,6 +9,7 @@
 		"includes": [
 			"src/**",
 			"scripts/**",
+			"desktop/**",
 			"packages/*/src/**",
 			"packages/*/build.mjs",
 			"!scripts/setup-github-app.mjs",

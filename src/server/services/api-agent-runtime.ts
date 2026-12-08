@@ -171,6 +171,9 @@ async function prepareApiModel<T>(
 					apiKey: access.apiKey,
 					modelId: input.modelId,
 					speed: input.speed,
+					allowUnlistedModel: connection.models.some(
+						(row) => row.id === input.modelId && row.manual,
+					),
 					alternateContext: input.alternateContext === true,
 					...(connection.subscription
 						? { subscription: connection.subscription }
@@ -235,6 +238,11 @@ export async function apiModelRuntime(
 		apiKey: string;
 		modelId: string;
 		speed?: ApiModelSpeedId;
+		/**
+		 * The user typed this model ID on their own connection: OpenRouter
+		 * does not refuse it for being unlisted.
+		 */
+		allowUnlistedModel?: boolean;
 		/**
 		 * On a route with a long-context price tier (apiContextWindowOption),
 		 * true budgets within that tier; otherwise the full window, as always.

@@ -33,10 +33,15 @@ export function isFreeOpenRouterModel(modelId: string): boolean {
  * when the model has none. In development with the any-model flag, an
  * unlisted `:free` variant passes through unpinned (its free hosts are not a
  * maker's own); paid unlisted models stay refused.
+ *
+ * `allowUnlisted` is the caller's word that the user typed this model ID on
+ * their own connection: it passes through unpinned (OpenRouter's default
+ * routing for that model, on the user's key). Listed models stay pinned.
  */
 export function openRouterOfficialFetch(
 	fetch: typeof globalThis.fetch,
 	speed?: ApiModelSpeedId,
+	allowUnlisted = false,
 ): typeof globalThis.fetch {
 	return async (url, init) => {
 		if (typeof init?.body !== "string") return fetch(url, init);
@@ -46,8 +51,8 @@ export function openRouterOfficialFetch(
 		if (
 			!routing &&
 			!speed &&
-			isFreeOpenRouterModel(body.model) &&
-			devAllowsAnyModel()
+			(allowUnlisted ||
+				(isFreeOpenRouterModel(body.model) && devAllowsAnyModel()))
 		)
 			return fetch(url, init);
 		if (!routing)

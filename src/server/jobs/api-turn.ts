@@ -48,6 +48,7 @@ import {
 	type TurnControl,
 } from "#/domain/conversation-turn-control";
 import { isDevelopmentEnvironment } from "#/domain/development-environment";
+import { localModeEnabled } from "#/domain/local-mode";
 import { SETUP_CAUGHT_UP_NOTICE } from "#/domain/fresh-machine-setup";
 import { fusionPairFor } from "#/domain/fusion-pairs";
 import { nextGoalStep } from "#/domain/goal";
@@ -4724,6 +4725,17 @@ function withCodeMode(
 	return primaryCodeModeTools(offered, tools);
 }
 
+/**
+ * Desktop local mode (Windows): the harness's tool instructions and the
+ * model's habits assume bash and `/workspace`; commands here run in
+ * PowerShell on the user's own folder. Say so plainly, once, in the prompt.
+ */
+const LOCAL_WINDOWS_INSTRUCTIONS = `Platform: this workspace runs on the user's Windows machine, and commands execute in PowerShell 5.1 — not bash.
+- Separate commands with ; (PowerShell 5.1 has no && or ||). Environment variables are $env:NAME.
+- The repository root is the working directory. Paths use backslashes (C:\\repo\\file); forward slashes work in most tools.
+- There is no /workspace and no sudo. Stay inside the repository folder.
+- Prefer native commands (git, node, pnpm). Aliases like cat/ls/cp exist, but Get-Content, Get-ChildItem and Copy-Item are the reliable forms.`;
+
 /** The system prompt: the builder's instructions, then memory's. */
 function turnInstructions(
 	agent: Parameters<typeof agentTurnInstructions>[0],
@@ -4733,7 +4745,7 @@ function turnInstructions(
 	/** The pull request the platform opened for this chat (pullRequestNote). */
 	pullRequest: string | null = null,
 ) {
-	return `${agentTurnInstructions(agent)}${pullRequest ? `\n${pullRequest}` : ""}${memory ? `\n${memory.instructions}` : ""}${handoffHistory ? `\n${HANDOFF_HISTORY_INSTRUCTIONS}` : ""}`;
+	return `${agentTurnInstructions(agent)}${pullRequest ? `\n${pullRequest}` : ""}${memory ? `\n${memory.instructions}` : ""}${handoffHistory ? `\n${HANDOFF_HISTORY_INSTRUCTIONS}` : ""}${localModeEnabled() ? `\n${LOCAL_WINDOWS_INSTRUCTIONS}` : ""}`;
 }
 
 function modelSwitchItem(

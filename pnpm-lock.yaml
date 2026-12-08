@@ -149,6 +149,9 @@ importers:
       next-themes:
         specifier: 0.4.6
         version: 0.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      node-pty:
+        specifier: ^1.1.0
+        version: 1.1.0
       octokit:
         specifier: ^5.0.5
         version: 5.0.5
@@ -5054,6 +5057,9 @@ packages:
     resolution: {integrity: sha512-s+w+rBWnpTMwSFbaE0UXsRlg7hU4FjekKU4eyAih5T8nJuNZT1nNsskXpxmeqSK9UzkBl6UgRlnKc8hz8IEqOw==}
     hasBin: true
 
+  node-pty@1.1.0:
+    resolution: {integrity: sha512-20JqtutY6JPXTUnL0ij1uad7Qe1baT46lyolh2sSENDd4sTzKZ4nmAFkeAARDKwmlLjPx6XKRlwRUxwjOy+lUg==}
+
   node-releases@2.0.55:
     resolution: {integrity: sha512-mIrE/Cw9y+9Au6dS5vDKDhQza9YvG6w+ZrS6X+ZzA7yFW/soAeaups4Qzn1bL6g5FVy8WtP79+0j82oPIbqRjQ==}
     engines: {node: '>=18'}
@@ -7102,12 +7108,12 @@ snapshots:
 
   '@drizzle-team/brocli@0.10.2': {}
 
-  '@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)':
+  '@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@4.1.5)':
     dependencies:
       '@effect/platform': 0.96.1(effect@3.22.2)
       '@effect/rpc': 0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
       '@effect/sql': 0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5)
-      '@effect/workflow': 0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2)
+      '@effect/workflow': 0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)
       effect: 4.1.5
       kubernetes-types: 1.30.0
 
@@ -7117,11 +7123,11 @@ snapshots:
       effect: 3.22.2
       uuid: 11.1.1
 
-  '@effect/platform-bun@0.89.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)':
+  '@effect/platform-bun@0.89.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)':
     dependencies:
-      '@effect/cluster': 0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)
+      '@effect/cluster': 0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@4.1.5)
       '@effect/platform': 0.96.1(effect@3.22.2)
-      '@effect/platform-node-shared': 0.59.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)
+      '@effect/platform-node-shared': 0.59.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)
       '@effect/rpc': 0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
       '@effect/sql': 0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5)
       effect: 3.22.2
@@ -7130,9 +7136,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node-shared@0.59.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)':
+  '@effect/platform-node-shared@0.59.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)':
     dependencies:
-      '@effect/cluster': 0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)
+      '@effect/cluster': 0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@4.1.5)
       '@effect/platform': 0.96.1(effect@3.22.2)
       '@effect/rpc': 0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
       '@effect/sql': 0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5)
@@ -7164,12 +7170,12 @@ snapshots:
       effect: 4.1.5
       uuid: 11.1.1
 
-  '@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2)':
+  '@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)':
     dependencies:
       '@effect/experimental': 0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
       '@effect/platform': 0.96.1(effect@3.22.2)
       '@effect/rpc': 0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
-      effect: 3.22.2
+      effect: 4.1.5
 
   '@electric-sql/pglite-age@0.0.8(@electric-sql/pglite@0.5.8)':
     dependencies:
@@ -9070,13 +9076,13 @@ snapshots:
 
   '@rigkit/sdk@0.3.0(@cloudflare/workers-types@5.20261002.1)(@electric-sql/pglite@0.5.8)(@types/pg@8.23.1)(kysely@0.29.5)(pg@8.23.0)':
     dependencies:
-      '@effect/cluster': 0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)
+      '@effect/cluster': 0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@4.1.5)
       '@effect/experimental': 0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
       '@effect/platform': 0.96.1(effect@3.22.2)
-      '@effect/platform-bun': 0.89.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)
+      '@effect/platform-bun': 0.89.0(@effect/cluster@0.58.2(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(@effect/workflow@0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2))(effect@3.22.2))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/sql@0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2))(effect@3.22.2)
       '@effect/rpc': 0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@3.22.2)
       '@effect/sql': 0.51.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5)
-      '@effect/workflow': 0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@3.22.2)
+      '@effect/workflow': 0.18.1(@effect/experimental@0.60.0(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(@effect/platform@0.96.1(effect@4.1.5))(@effect/rpc@0.75.1(@effect/platform@0.96.1(effect@4.1.5))(effect@4.1.5))(effect@4.1.5)
       '@rigkit/engine': 0.3.0(@cloudflare/workers-types@5.20261002.1)(@electric-sql/pglite@0.5.8)(@types/pg@8.23.1)(kysely@0.29.5)(pg@8.23.0)
       '@rigkit/runtime-client': 0.3.0
       effect: 3.22.2
@@ -11385,6 +11391,10 @@ snapshots:
     dependencies:
       detect-libc: 2.1.2
     optional: true
+
+  node-pty@1.1.0:
+    dependencies:
+      node-addon-api: 7.1.1
 
   node-releases@2.0.55: {}
 

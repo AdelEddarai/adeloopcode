@@ -67,7 +67,18 @@ export function connectApiModels(userId: string, raw: unknown) {
 		const id = input.id ?? randomUUID();
 		const transport = modelEndpointTransport(input.baseUrl);
 		try {
-			const models = await discoverConnectionModels(input, transport.fetch);
+			// Models the user typed by name replace discovery entirely: the
+			// endpoint may have no catalog, and the names are the user's word.
+			// The key is still sealed; tool support is proven per model by the
+			// verification probe, not at save time.
+			const models = input.models?.length
+				? input.models.map((id) => ({
+						id,
+						label: id,
+						toolStreamingVerified: false,
+						manual: true,
+					}))
+				: await discoverConnectionModels(input, transport.fetch);
 			if (!models.length) throw new Error("This provider returned no models.");
 			await saveModelConnection(
 				userId,
@@ -158,7 +169,14 @@ export function verifyApiModel(
 				transport.fetch,
 			);
 			const model = connectedLanguageModel(
-				{ ...connection, apiKey: access.apiKey, modelId },
+				{
+					...connection,
+					apiKey: access.apiKey,
+					modelId,
+					allowUnlistedModel: connection.models.some(
+						(row) => row.id === modelId && row.manual,
+					),
+				},
 				access.fetch,
 			);
 			const result = streamText({

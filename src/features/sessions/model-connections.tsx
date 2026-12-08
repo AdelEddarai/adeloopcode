@@ -82,6 +82,7 @@ export function ModelConnections({
 	const [label, setLabel] = useState("");
 	const [apiKey, setApiKey] = useState("");
 	const [baseUrl, setBaseUrl] = useState("");
+	const [modelIds, setModelIds] = useState("");
 	const [replacing, setReplacing] = useState<string>();
 	const [selected, setSelected] = useState<Record<string, string>>({});
 	function update(rows: PublicModelConnection[]) {
@@ -92,7 +93,15 @@ export function ModelConnections({
 			saveConnection({
 				data: {
 					id: replacing,
-					...keyChoiceConnection(choice, { label, apiKey, baseUrl }),
+					...keyChoiceConnection(choice, {
+						label,
+						apiKey,
+						baseUrl,
+						models: modelIds
+							.split(/[\n,]+/)
+							.map((model) => model.trim())
+							.filter(Boolean),
+					}),
 				},
 			}),
 		onSuccess: (rows) => {
@@ -102,6 +111,7 @@ export function ModelConnections({
 			setReplacing(undefined);
 			setLabel("");
 			setBaseUrl("");
+			setModelIds("");
 		},
 	});
 	const remove = useMutation(
@@ -123,6 +133,7 @@ export function ModelConnections({
 		setApiKey("");
 		setLabel("");
 		setBaseUrl("");
+		setModelIds("");
 	}
 	return (
 		<section
@@ -301,7 +312,7 @@ export function ModelConnections({
 					</label>
 					{choice === CUSTOM_CHOICE ? (
 						<label className="settings-field settings-field-wide">
-							<span>Public HTTPS base URL</span>
+							<span>Base URL</span>
 							<input
 								type="url"
 								required
@@ -323,6 +334,22 @@ export function ModelConnections({
 							value={apiKey}
 							onChange={(event) => setApiKey(event.target.value)}
 						/>
+					</label>
+					<label className="settings-field settings-field-wide">
+						<span>Model IDs (optional)</span>
+						<textarea
+							rows={3}
+							value={modelIds}
+							placeholder={
+								"One per line, e.g.\ndeepseek/deepseek-chat\nllama3.1"
+							}
+							spellCheck={false}
+							onChange={(event) => setModelIds(event.target.value)}
+						/>
+						<span className="settings-field-hint">
+							Leave empty to discover the provider's models. Typed names are
+							offered as-is, beyond the curated list.
+						</span>
 					</label>
 					<div className="settings-form-actions">
 						<button

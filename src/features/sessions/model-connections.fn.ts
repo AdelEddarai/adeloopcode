@@ -38,6 +38,10 @@ export const saveModelConnectionFn = createServerFn({ method: "POST" })
 				label: z.string().min(1).max(80),
 				apiKey: z.string().min(8).max(4096),
 				baseUrl: z.string().max(2048).optional(),
+				models: z
+					.array(z.string().trim().min(1).max(512))
+					.max(200)
+					.optional(),
 			})
 			.strict()
 			.parse(data),

@@ -1,6 +1,7 @@
 import { Effect, Result } from "effect";
 import { MachineNotResponding } from "#/domain/api-turn-failure";
 import { guestMetadataGuardCommand } from "#/domain/guest-network-guard";
+import { localModeEnabled } from "#/domain/local-mode";
 import { WorkspaceId } from "#/domain/ids";
 import { DEFAULT_MACHINE_PROVIDER } from "#/domain/machine-provider";
 import {
@@ -511,6 +512,10 @@ export async function blockGuestMetadata(
 	retryDelays: readonly number[] = METADATA_GUARD_RETRY_MS,
 	command: string = guestMetadataGuardCommand("freestyle"),
 ) {
+	// Desktop local mode: the "guest" is the user's own machine. There is no
+	// cloud metadata service to block (and no sudo/iptables to block it
+	// with); the workspace confinement is the local backend's path checks.
+	if (localModeEnabled()) return;
 	let lastFailure: unknown;
 	for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
 		if (attempt > 0) {

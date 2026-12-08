@@ -1,3 +1,5 @@
+import { isLoopbackHostname } from "./local-mode";
+
 type LocalQaUserCandidate = {
 	readonly id: string;
 	readonly github: boolean;
@@ -15,17 +17,23 @@ function hostnameFromHostHeader(host: string | undefined) {
 }
 
 export function hostIsLoopback(host: string | undefined) {
-	const hostname = hostnameFromHostHeader(host);
-	return (
-		hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1"
-	);
+	return isLoopbackHostname(hostnameFromHostHeader(host));
 }
 
 export function localQaIdentityAllowed(input: {
 	readonly nodeEnv?: string;
 	readonly host?: string;
+	/**
+	 * The desktop app serves its own loopback origin and has no sign-in, so it
+	 * asks for the local identity explicitly (`ADELOOPCODE_LOCAL_MODE=1`). The
+	 * loopback check still applies: a tunnel or a LAN address never gets it.
+	 */
+	readonly localMode?: boolean;
 }) {
-	return input.nodeEnv === "development" && hostIsLoopback(input.host);
+	return (
+		(input.localMode === true || input.nodeEnv === "development") &&
+		hostIsLoopback(input.host)
+	);
 }
 
 export function authGetSessionPath(pathname: string) {

@@ -28,6 +28,11 @@ export function connectedLanguageModel(
 		modelId: string;
 		/** Faster maker endpoints: OpenRouter's tiered ones, or xAI's priority tier. */
 		speed?: ApiModelSpeedId;
+		/**
+		 * The user typed this model ID on their own connection: on OpenRouter
+		 * it is not refused for being unlisted (it still pins when listed).
+		 */
+		allowUnlistedModel?: boolean;
 	},
 	transport: typeof globalThis.fetch,
 ): LanguageModel {
@@ -51,6 +56,7 @@ export function connectedLanguageModel(
 								? openRouterCacheFetch(fetch)
 								: fetch,
 							input.speed,
+							input.allowUnlistedModel === true,
 						),
 					),
 				})(input.modelId),

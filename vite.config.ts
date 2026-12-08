@@ -100,9 +100,12 @@ function buildIdentity(): Plugin {
 }
 
 // The local dev server runs on Node; YTIMESY_TARGET=cloudflare builds the web Worker;
-// YTIMESY_TARGET=node builds the plain Node origin (src/server/node/).
+// YTIMESY_TARGET=node builds the plain Node origin (src/server/node/);
+// YTIMESY_TARGET=desktop builds the same origin from the desktop entry
+// (desktop/server-entry.ts: local machines and the in-process job runner).
 const cloudflareTarget = process.env.YTIMESY_TARGET === "cloudflare";
 const nodeBuildTarget = process.env.YTIMESY_TARGET === "node";
+const desktopBuildTarget = process.env.YTIMESY_TARGET === "desktop";
 
 /**
  * Node origin build: Workers-only module specifiers the web code reaches are
@@ -138,9 +141,15 @@ const config = defineConfig({
 					workerWebSockets(),
 				]
 			: []),
-		...(nodeBuildTarget ? [nodeTarget()] : []),
+		...((nodeBuildTarget || desktopBuildTarget) ? [nodeTarget()] : []),
 		tanstackStart(
-			nodeBuildTarget ? { server: { entry: "./server-node.ts" } } : undefined,
+			// Entries resolve from the src directory (resolve-entries in the
+			// start plugin), hence "../" for the desktop entry outside src/.
+			desktopBuildTarget
+				? { server: { entry: "../desktop/server-entry.ts" } }
+				: nodeBuildTarget
+					? { server: { entry: "./server-node.ts" } }
+					: undefined,
 		),
 		viteReact(),
 		tailwindcss(),

@@ -45,3 +45,11 @@ it.each(["0", "21", "NaN", "1.5", "-2"])(
 		expect(() => serverConfig()).toThrow("DATABASE_POOL_MAX");
 	},
 );
+
+it("accepts the desktop's loopback database only behind its own flag", () => {
+	configure(undefined);
+	vi.stubEnv("DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5432/postgres");
+	expect(() => serverConfig()).toThrow("DATABASE_URL");
+	vi.stubEnv("ADELOOPCODE_LOCAL_DATABASE", "1");
+	expect(serverConfig().DATABASE_URL).toContain("127.0.0.1");
+});

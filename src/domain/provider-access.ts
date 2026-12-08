@@ -56,16 +56,24 @@ export function providerKeyConnection(author: string, apiKey: string) {
 export function apiPickerSections(
 	connections: readonly PublicModelConnection[],
 ): readonly string[] {
-	return connections.some(isCustomConnection)
-		? [...apiModelSections(), CUSTOM_SECTION]
-		: apiModelSections();
+	const hasCustom =
+		connections.some(isCustomConnection) ||
+		connections.some((connection) =>
+			connection.models.some((model) => model.manual),
+		);
+	return hasCustom ? [...apiModelSections(), CUSTOM_SECTION] : apiModelSections();
 }
 
 export function providerConnections(
 	author: string,
 	connections: readonly PublicModelConnection[],
 ) {
-	if (author === CUSTOM_SECTION) return connections.filter(isCustomConnection);
+	if (author === CUSTOM_SECTION)
+		return connections.filter(
+			(connection) =>
+				isCustomConnection(connection) ||
+				connection.models.some((model) => model.manual),
+		);
 	const serving = connections.filter(
 		(connection) =>
 			connection.provider === "openrouter" ||
@@ -145,7 +153,13 @@ export function keyProviderChoices(): readonly KeyProviderChoice[] {
 /** The connection to save for a key added under a Settings choice. */
 export function keyChoiceConnection(
 	choice: string,
-	input: { label: string; apiKey: string; baseUrl: string },
+	input: {
+		label: string;
+		apiKey: string;
+		baseUrl: string;
+		/** Model IDs typed by the user; empty means discover from the endpoint. */
+		models?: readonly string[];
+	},
 ) {
 	const apiKey = input.apiKey.trim();
 	const base =
@@ -159,7 +173,12 @@ export function keyChoiceConnection(
 						baseUrl: input.baseUrl.trim(),
 					}
 				: providerKeyConnection(choice, apiKey);
-	return { ...base, label: input.label.trim() || base.label };
+	const models = (input.models ?? []).filter((model) => model.trim());
+	return {
+		...base,
+		label: input.label.trim() || base.label,
+		...(models.length ? { models } : {}),
+	};
 }
 
 /** The Settings choice a saved connection belongs to. */

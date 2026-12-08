@@ -144,6 +144,42 @@ describe("custom OpenAI-compatible endpoints", () => {
 			}),
 		).toBe(false);
 	});
+
+	it("puts models typed by name under Custom, whatever the provider", () => {
+		const gateway = {
+			...custom,
+			id: "66666666-6666-4666-8666-666666666666",
+			provider: "openrouter",
+			baseUrl: "https://openrouter.ai/api/v1",
+			models: [
+				{
+					id: "vendor/typed-model",
+					label: "vendor/typed-model",
+					toolStreamingVerified: false,
+					manual: true,
+				},
+			],
+		} as PublicModelConnection;
+		expect(apiPickerSections([gateway])).toContain("custom");
+		expect(
+			providerConnections("custom", [gateway]).map((row) => row.id),
+		).toEqual([gateway.id]);
+		expect(connectionModels(gateway, []).map((model) => model.id)).toEqual([
+			"vendor/typed-model",
+		]);
+		// A connection whose models were only discovered gains no Custom section.
+		const discovered = {
+			...gateway,
+			models: [
+				{
+					id: "vendor/typed-model",
+					label: "vendor/typed-model",
+					toolStreamingVerified: false,
+				},
+			],
+		} as PublicModelConnection;
+		expect(apiPickerSections([discovered])).not.toContain("custom");
+	});
 });
 
 describe("Settings key choices", () => {

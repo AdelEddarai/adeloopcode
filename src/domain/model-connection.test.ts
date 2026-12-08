@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	apiContextWindowOption,
 	apiModelReasoning,
 	availableConnectionModels,
 	connectionModelSpeeds,
+	connectionModels,
 	modelConnectionInput,
 	modelRouteId,
 	officialProviderEndpoint,
@@ -41,6 +42,67 @@ describe("model connections", () => {
 		).toEqual({ connectionId, modelId: "vendor/model:version" });
 		expect(parseModelRouteId("api/wrong/model")).toBeNull();
 		expect(parseModelRouteId(`api/${connectionId}/%xx`)).toBeNull();
+	});
+	it("accepts a loopback endpoint only behind the explicit allowance", () => {
+		// Default: a local model server is not a public endpoint.
+		expect(() => publicModelEndpoint("http://127.0.0.1:11434/v1")).toThrow();
+		expect(publicModelEndpoint("http://127.0.0.1:11434/v1", {
+			allowLoopback: true,
+		})).toBe("http://127.0.0.1:11434/v1");
+		expect(publicModelEndpoint("http://localhost:1234/v1/", {
+			allowLoopback: true,
+		})).toBe("http://localhost:1234/v1");
+		// The allowance never widens to credentials or remote hosts.
+		expect(() =>
+			publicModelEndpoint("http://user:secret@127.0.0.1:11434/v1", {
+				allowLoopback: true,
+			}),
+		).toThrow();
+		expect(() =>
+			publicModelEndpoint("http://example.com/v1", { allowLoopback: true }),
+		).toThrow();
+	});
+	describe("local endpoints and typed models", () => {
+		afterEach(() => vi.unstubAllEnvs());
+		it("admits a loopback base URL and dedupes typed models in local mode", () => {
+			const input = {
+				provider: "compatible" as const,
+				label: "Ollama",
+				apiKey: "fixture-key",
+				baseUrl: "http://127.0.0.1:11434/v1",
+				models: ["llama3.1", "llama3.1", "qwen2.5"],
+			};
+			expect(() => modelConnectionInput.parse(input)).toThrow();
+			vi.stubEnv("ADELOOPCODE_LOCAL_MODE", "1");
+			const parsed = modelConnectionInput.parse(input);
+			expect(parsed.baseUrl).toBe("http://127.0.0.1:11434/v1");
+			expect(parsed.models).toEqual(["llama3.1", "qwen2.5"]);
+		});
+		it("offers typed models beyond the list, never unlisted discovered ones", () => {
+			const connection = {
+				id: "55555555-5555-4555-8555-555555555555",
+				provider: "openrouter",
+				label: "OpenRouter",
+				baseUrl: "https://openrouter.ai/api/v1",
+				revision: "r",
+				models: [
+					{
+						id: "vendor/typed-model",
+						label: "vendor/typed-model",
+						toolStreamingVerified: false,
+						manual: true,
+					},
+					{
+						id: "vendor/discovered-model",
+						label: "vendor/discovered-model",
+						toolStreamingVerified: false,
+					},
+				],
+			} as Parameters<typeof connectionModels>[0];
+			expect(connectionModels(connection, []).map((m) => m.id)).toEqual([
+				"vendor/typed-model",
+			]);
+		});
 	});
 });
 

@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { copiedAgentMachineRef } from "#/domain/agent-session";
 import { WorkspaceId } from "#/domain/ids";
+import { localModeEnabled } from "#/domain/local-mode";
 import {
 	ec2WorkspacePtyCommand,
 	terminalConnectBlockedReason,
@@ -33,6 +34,10 @@ type ConnectedTerminal = { pty: WorkspacePty; release(): Promise<void> };
 export async function connectWorkspaceTerminal(
 	input: TerminalRequest,
 ): Promise<ConnectedTerminal> {
+	// Desktop local mode: the terminal is a PTY on the user's own machine.
+	// Dynamic import keeps the local backend (node-pty) out of the cloud
+	// bundle's static graph, like the machine layer's branch.
+	if (localModeEnabled()) return connectLocalWorkspaceTerminal(input);
 	// Independent reads: opening the terminal waits on all of them.
 	const [workspace, peeked] = await Promise.all([
 		readyWorkspaceForOwner(input.userId, input.projectId),
@@ -102,6 +107,36 @@ export async function connectWorkspaceTerminal(
 				}).catch(() => null)
 			: Promise.resolve(null);
 	return { pty, release: async () => (await git)?.stop() };
+}
+
+/**
+ * Desktop local mode: a PTY on the user's own machine, in the folder the
+ * chat is bound to. Plain git in the terminal uses the user's own
+ * credentials, so no broker warm-up is needed (release is a no-op).
+ */
+async function connectLocalWorkspaceTerminal(
+	input: TerminalRequest,
+): Promise<ConnectedTerminal> {
+	const peeked = await peekAgentSessionMachine({
+		userId: input.userId,
+		projectId: input.projectId,
+		sessionId: input.sessionId,
+	});
+	if (input.sessionId && peeked.session?.projectId !== input.projectId)
+		throw new Error("The terminal session is not in this project.");
+	if (!peeked.providerRef)
+		throw new Error("Connect an agent before opening the terminal.");
+	const { openLocalPty } = await import("../adapters/local-workspace/machines");
+	const pty = await openLocalPty(
+		WorkspaceId(peeked.providerRef),
+		{
+			directory: input.directory,
+			cols: input.cols,
+			rows: input.rows,
+		},
+		{ onData: input.onData, onError: input.onError },
+	);
+	return { pty, release: async () => {} };
 }
 
 /**

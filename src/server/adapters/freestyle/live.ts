@@ -1,4 +1,5 @@
 import { Effect, Layer } from "effect";
+import { localModeEnabled } from "#/domain/local-mode";
 import { WorkspaceMachineService } from "#/server/services/capabilities";
 import type { WorkspaceMachines } from "#/server/services/workspace-machines";
 import { withEc2Workspaces } from "../ec2-workspace/live";
@@ -37,6 +38,15 @@ export function sharedFreestyleWorkspaceMachines(apiKey: string) {
 export const FreestyleWorkspaceMachinesLive = Layer.effect(
 	WorkspaceMachineService,
 	Effect.gen(function* () {
+		// Desktop local mode: the machine is the user's folder, served by the
+		// local backend (no Freestyle key exists there). Dynamic import so
+		// the cloud build never pulls in the child-process machinery.
+		if (localModeEnabled()) {
+			const { localMachines } = yield* Effect.tryPromise(
+				() => import("../local-workspace/machines"),
+			);
+			return localMachines;
+		}
 		const apiKey = yield* readFreestyleApiKey();
 		return withEc2Workspaces(sharedFreestyleWorkspaceMachines(apiKey));
 	}),

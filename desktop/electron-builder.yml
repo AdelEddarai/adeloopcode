@@ -1,0 +1,27 @@
+appId: dev.adeloopcode.desktop
+productName: Adeloopcode
+# The stage intentionally has no electron module (it is a dev dependency of
+# desktop/); pin the version so the builder need not discover it there.
+electronVersion: 45.6.1
+# node-pty ships a prebuild that loads under this Electron's Node; rebuilding
+# from source needs a Windows SDK this machine does not have.
+nodeGypRebuild: false
+npmRebuild: false
+directories:
+  app: ../stage-electron
+  output: release
+files:
+  - "**/*"
+  - "!**/*.map"
+win:
+  target:
+    - nsis
+    - portable
+  icon: build/icon-256.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Adeloopcode
+portable:
+  artifactName: Adeloopcode-${version}-portable.exe

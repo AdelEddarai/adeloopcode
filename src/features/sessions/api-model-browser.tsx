@@ -106,13 +106,17 @@ export function ApiModelBrowser({
 				: [];
 		return sources.flatMap((connection) =>
 			connectionModels(connection, catalog.data ?? [])
-				.filter(
-					(model) =>
-						connection.provider !== "openrouter" ||
-						API_MODEL_LIST.some(
-							(entry) =>
-								entry.openRouterId === model.id && entry.author === modelAuthor,
-						),
+				.filter((model) =>
+					// Models the user typed by name live in the Custom section,
+					// beyond the curated list; discovered models follow the list.
+					model.manual
+						? modelAuthor === CUSTOM_SECTION
+						: connection.provider !== "openrouter" ||
+							API_MODEL_LIST.some(
+								(entry) =>
+									entry.openRouterId === model.id &&
+									entry.author === modelAuthor,
+							),
 				)
 				.map((model) => ({
 					...model,

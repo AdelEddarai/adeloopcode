@@ -1,6 +1,7 @@
 import { lookup } from "node:dns/promises";
 import ipaddr from "ipaddr.js";
 import { Agent, fetch as transportFetch } from "undici";
+import { isLoopbackHostname, localModeEnabled } from "#/domain/local-mode";
 import { publicModelEndpoint } from "#/domain/model-connection";
 
 type ModelEndpointTransport = {
@@ -31,7 +32,30 @@ export function isPublicModelAddress(address: string): boolean {
 export function modelEndpointTransport(baseUrl: string, userId?: string) {
 	const scoped = endpointFactory.getStore();
 	if (scoped) return scoped(baseUrl, userId);
-	const allowed = new URL(publicModelEndpoint(baseUrl));
+	// Desktop local mode: a model server on this machine (loopback HTTP) is
+	// the user's own process. The origin pin below still applies; the
+	// public-address DNS guard is for remote hosts only.
+	const loopback =
+		localModeEnabled() &&
+		isLoopbackHostname(new URL(baseUrl).hostname);
+	const allowed = new URL(
+		publicModelEndpoint(baseUrl, { allowLoopback: loopback }),
+	);
+	if (loopback) {
+		const fetch: typeof globalThis.fetch = async (input, init) => {
+			const target = new URL(
+				input instanceof Request ? input.url : String(input),
+			);
+			if (
+				target.origin !== allowed.origin ||
+				target.username ||
+				target.password
+			)
+				throw new Error("Model endpoint origin changed.");
+			return globalThis.fetch(target, init);
+		};
+		return { fetch, close: async () => {} };
+	}
 	const dispatcher = new Agent({
 		// Bound the wait for a response to start and silence between streamed
 		// chunks, not the whole response: max-effort reasoning steps often stream

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check, FolderGit2, RefreshCw, Search } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { Check, FolderGit2, FolderOpen, RefreshCw, Search } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "#/components/ui/button";
 import {
 	addProjectCopy,
@@ -16,6 +16,15 @@ import {
 } from "./api";
 import { useGithubConnectionNotice } from "./github-connection-notice";
 import "./add-project-form.css";
+
+/** The desktop shell's bridge (Electron preload), when running in the app. */
+type DesktopBridge = { pickFolder: () => Promise<unknown> };
+
+function desktopBridge(): DesktopBridge | null {
+	if (typeof window === "undefined") return null;
+	const bridge = (window as { adeloopcode?: DesktopBridge }).adeloopcode;
+	return bridge && typeof bridge.pickFolder === "function" ? bridge : null;
+}
 
 export function AddProjectForm({
 	variant,
@@ -74,6 +83,11 @@ export function AddProjectForm({
 		[query, repositories.data?.repositories],
 	);
 	const compact = variant !== "page";
+	// The desktop shell's folder picker, only after mount (the server render
+	// has no bridge; showing the button then would mismatch hydration).
+	const [bridge, setBridge] = useState<DesktopBridge | null>(null);
+	const [picking, setPicking] = useState(false);
+	useEffect(() => setBridge(desktopBridge()), []);
 
 	return (
 		<div
@@ -113,6 +127,23 @@ export function AddProjectForm({
 					</Button>
 				) : null}
 			</div>
+			{bridge ? (
+				<button
+					type="button"
+					className="setup-primary"
+					disabled={picking}
+					onClick={() => {
+						setPicking(true);
+						void bridge
+							.pickFolder()
+							.catch(() => undefined)
+							.finally(() => setPicking(false));
+					}}
+				>
+					<FolderOpen size={14} aria-hidden="true" />{" "}
+					{picking ? "Opening…" : "Open a folder on this computer"}
+				</button>
+			) : null}
 			{connectionNotice ? <p role="alert">{connectionNotice}</p> : null}
 			{phase === "loading" ? <p role="status">Loading repositories…</p> : null}
 			{phase === "retry" ? (

@@ -6,6 +6,7 @@ import {
 	secretHint,
 } from "#/domain/encrypted-secret";
 import type { WorkspaceId } from "#/domain/ids";
+import { localModeEnabled } from "#/domain/local-mode";
 import {
 	findPastedSecrets,
 	messageWithSecretsAsVariables,
@@ -208,6 +209,14 @@ export async function writeAgentProjectSecrets(
 	vm: WorkspaceId,
 	secrets: AgentProjectSecrets,
 ) {
+	// Desktop local mode: the directory/digest/ownership shell steps are
+	// POSIX-only (modes, sha256sum). The local backend holds the env file in
+	// memory instead (see local-workspace/machines.ts); redaction is
+	// server-side either way.
+	if (localModeEnabled()) {
+		await machines.writeTextFile(vm, AGENT_SECRETS_ENV_PATH, secrets.envFile);
+		return;
+	}
 	const directory = await prepareAgentSecretsOperation(
 		machines,
 		vm,

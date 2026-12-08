@@ -12,6 +12,7 @@ import {
 	type ListedContextWindow,
 	listedContextWindow,
 } from "./context-window-option";
+import { isLoopbackHostname, localModeEnabled } from "./local-mode";
 import { knownModelLimits } from "./model-context-windows";
 import type { XaiSubscriptionStatus } from "./xai-subscription";
 
@@ -51,8 +52,34 @@ export function officialProviderEndpoint(connection: {
 	}
 }
 
-export function publicModelEndpoint(value: string): string {
+/**
+ * A public model endpoint: HTTPS, no credentials, query or custom port — the
+ * SSRF guard's first line (the transport re-checks at socket time).
+ *
+ * `allowLoopback` (desktop local mode only) also accepts plain HTTP on a
+ * loopback host with any port: a model server on the user's own machine
+ * (Ollama, LM Studio). The server is the user's machine there, so the
+ * loopback target is the user's own process, never a remote victim.
+ */
+export function publicModelEndpoint(
+	value: string,
+	options?: { readonly allowLoopback?: boolean },
+): string {
 	const url = new URL(value);
+	if (options?.allowLoopback && isLoopbackHostname(url.hostname)) {
+		if (
+			(url.protocol !== "https:" && url.protocol !== "http:") ||
+			url.username ||
+			url.password ||
+			url.search ||
+			url.hash
+		) {
+			throw new Error(
+				"Use a loopback base URL without credentials, query parameters, or a hash.",
+			);
+		}
+		return url.href.replace(/\/+$/, "");
+	}
 	if (
 		url.protocol !== "https:" ||
 		url.username ||
@@ -75,13 +102,25 @@ export const modelConnectionInput = z
 		label: z.string().trim().min(1).max(80),
 		apiKey: z.string().trim().min(8).max(4096),
 		baseUrl: z.string().trim().max(2048).optional(),
+		/**
+		 * Model IDs to use instead of discovering them from the endpoint:
+		 * names the user typed (any provider, any host). At most 200, deduped.
+		 */
+		models: z
+			.array(z.string().trim().min(1).max(512))
+			.max(200)
+			.optional(),
 	})
 	.strict()
 	.transform((input) => ({
 		...input,
 		baseUrl: publicModelEndpoint(
 			MODEL_PROVIDERS[input.provider].baseUrl ?? input.baseUrl ?? "",
+			{ allowLoopback: localModeEnabled() },
 		),
+		...(input.models
+			? { models: [...new Set(input.models)] }
+			: {}),
 	}));
 
 export type ConnectedModel = {
@@ -89,6 +128,12 @@ export type ConnectedModel = {
 	readonly label: string;
 	readonly toolStreamingVerified: boolean;
 	readonly contextWindow?: number;
+	/**
+	 * The user typed this model ID instead of discovering it: offered beyond
+	 * the curated list (and routed unpinned on OpenRouter), because the user
+	 * asked for exactly it.
+	 */
+	readonly manual?: boolean;
 };
 export type PublicModelConnection = {
 	readonly id: string;
@@ -356,7 +401,7 @@ export function connectionModels(
 	const saved = new Map(connection.models.map((model) => [model.id, model]));
 	const browsed = new Map(browseModels.map((model) => [model.id, model]));
 	const author = directAuthor(connection);
-	return (
+	const listed = (
 		options?.includeRetired ? API_MODEL_LIST : OFFERED_API_MODELS
 	).flatMap((entry) => {
 		const id =
@@ -384,6 +429,13 @@ export function connectionModels(
 			},
 		];
 	});
+	// Models the user typed by name are offered beyond the list, on every
+	// provider kind (the picker shows them under Custom).
+	const included = new Set(listed.map((model) => model.id));
+	const manual = connection.models.filter(
+		(model) => model.manual && !included.has(model.id),
+	);
+	return [...listed, ...manual];
 }
 
 export function parseModelRouteId(

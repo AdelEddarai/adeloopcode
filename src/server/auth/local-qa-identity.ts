@@ -3,6 +3,7 @@ import {
 	localQaIdentityAllowed,
 	preferLocalQaUser,
 } from "#/domain/local-qa-identity";
+import { localModeEnabled } from "#/domain/local-mode";
 import { database } from "../adapters/database";
 
 type LocalQaUser = {
@@ -19,6 +20,7 @@ export function requestAllowsLocalQaIdentity(headers: Headers) {
 	return localQaIdentityAllowed({
 		nodeEnv: process.env.NODE_ENV,
 		host: headers.get("host") ?? undefined,
+		localMode: localModeEnabled(),
 	});
 }
 

@@ -1,4 +1,5 @@
 import { ENVIRONMENT_SETUP_TITLE } from "#/domain/environment-setup";
+import { localModeEnabled } from "#/domain/local-mode";
 import type { Project } from "#/domain/projects";
 import { GITHUB_SEND_BLOCK_MESSAGE } from "#/domain/send-blocked";
 import {
@@ -65,6 +66,20 @@ export async function commitChatBranchForSubmission(input: {
 			session.id,
 			sessionTitleFromText(input.text),
 		);
+	// Desktop local mode: no GitHub repository to branch from. The working
+	// branch is the folder's own branch (the project's), recorded so the
+	// rest of the turn reads the same shape as a cloud chat.
+	if (localModeEnabled()) {
+		if (session.workingBranch) return session;
+		const localProject = await projectForOwner(input.userId, input.projectId);
+		if (!localProject) throw new Error("This project is not available.");
+		return saveSessionWorkingBranch(
+			input.userId,
+			session.id,
+			localProject.branch,
+			localProject.branch,
+		);
+	}
 	if (
 		session.workingBranch &&
 		(!session.selectedBranch ||

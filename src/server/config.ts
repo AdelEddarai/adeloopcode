@@ -21,6 +21,10 @@ const configuration = z.object({
 	// On Workers connections come from Hyperdrive per request; the URL is unused.
 	DATABASE_URL: z.string().refine((value) => {
 		if (process.env.YTIMESY_DATABASE_VIA_HYPERDRIVE === "1") return true;
+		// The desktop app's embedded Postgres (PGlite) listens on loopback
+		// without TLS. A named flag beats reusing the Hyperdrive one, which
+		// would misdescribe the connection path.
+		if (process.env.ADELOOPCODE_LOCAL_DATABASE === "1") return true;
 		try {
 			const url = new URL(value);
 			return (

@@ -1,3 +1,4 @@
+import { localModeEnabled } from "#/domain/local-mode";
 import { chatSendNeedsGithub } from "#/domain/send-blocked";
 import { sessionItemsFromUnknown } from "#/domain/session-item";
 import type { AgentSessionRecord } from "../adapters/agent-sessions";
@@ -11,6 +12,9 @@ export async function githubSendBlocked(
 		"parentSessionId" | "workingBranch" | "selectedBranch" | "items"
 	> | null,
 ): Promise<boolean> {
+	// Desktop local mode has no GitHub connection by design: local projects
+	// never publish, so a send never needs one.
+	if (localModeEnabled()) return false;
 	const needsGithub = chatSendNeedsGithub(
 		chat && {
 			parentSessionId: chat.parentSessionId,

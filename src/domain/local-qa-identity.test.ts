@@ -33,6 +33,33 @@ describe("local QA identity", () => {
 			}),
 		).toBe(false);
 		expect(hostIsLoopback("[::1]:3000")).toBe(true);
+		expect(hostIsLoopback("app.localhost:3000")).toBe(true);
+		expect(hostIsLoopback("localhost.example.com:3000")).toBe(false);
+	});
+
+	it("opens for the desktop's loopback origin without a development build", () => {
+		expect(
+			localQaIdentityAllowed({
+				nodeEnv: "production",
+				host: "127.0.0.1:3100",
+				localMode: true,
+			}),
+		).toBe(true);
+		// The flag never widens the host check: a tunnel address is still refused.
+		expect(
+			localQaIdentityAllowed({
+				nodeEnv: "production",
+				host: "adeloopcode.example.com",
+				localMode: true,
+			}),
+		).toBe(false);
+		// Without the flag a production origin stays signed out.
+		expect(
+			localQaIdentityAllowed({
+				nodeEnv: "production",
+				host: "127.0.0.1:3100",
+			}),
+		).toBe(false);
 	});
 
 	it("prefers the GitHub-connected project owner", () => {
