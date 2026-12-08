@@ -27,10 +27,22 @@ import {
 	startLocalDatabase,
 } from "../common/local-database.ts";
 
-export const repoRoot = resolve(
-	dirname(fileURLToPath(import.meta.url)),
-	"../..",
-);
+function findRepoRoot(): string {
+	const here = dirname(fileURLToPath(import.meta.url));
+	// Dev (tsx from desktop/server): repo root is ../.. . Packaged (bundled
+	// into resources/app/dist-electron/main.js): the app root is .. . The
+	// right one is the first that holds the migrations or the bundle.
+	for (const candidate of [resolve(here, ".."), resolve(here, "../..")]) {
+		if (
+			existsSync(join(candidate, "supabase", "migrations")) ||
+			existsSync(join(candidate, ".output", "server", "index.mjs"))
+		)
+			return candidate;
+	}
+	return resolve(here, "../..");
+}
+
+export const repoRoot = findRepoRoot();
 
 function freePort(): Promise<number> {
 	return new Promise((done, fail) => {

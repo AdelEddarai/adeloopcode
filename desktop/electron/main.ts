@@ -33,8 +33,14 @@ import {
 app.setName("Adeloopcode");
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, "../..");
-const serverEntry = join(repoRoot, ".output", "server", "index.mjs");
+// Dev runs from desktop/dist-electron (repo root is ../..); packaged runs
+// from resources/app/dist-electron (the app root is ..). Try packaged first.
+const appRootCandidates = [resolve(here, ".."), resolve(here, "../..")];
+const serverRoot =
+	appRootCandidates.find((root) =>
+		existsSync(join(root, ".output", "server", "index.mjs")),
+	) ?? appRootCandidates[1];
+const serverEntry = join(serverRoot, ".output", "server", "index.mjs");
 
 let prepared: LocalEnvironment | undefined;
 let serverChild: ChildProcess | undefined;
@@ -82,7 +88,7 @@ async function spawnServer(env: LocalEnvironment): Promise<void> {
 		ELECTRON_RUN_AS_NODE: "1",
 	});
 	serverChild = spawn(process.execPath, [serverEntry], {
-		cwd: repoRoot,
+		cwd: serverRoot,
 		env: childEnv,
 		stdio: ["ignore", "pipe", "pipe"],
 		windowsHide: true,

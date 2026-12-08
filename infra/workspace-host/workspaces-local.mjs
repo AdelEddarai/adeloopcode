@@ -12,14 +12,15 @@
 //   - no container isolation: commands run as the host's user, sharing $HOME
 //     and /tmp (one laptop, one person: acceptable, and the README says so);
 //   - no gVisor, no disk quota, no memory ceilings;
-//   - the terminal (PTY), port previews and the desktop are refused: they need
-//     Docker's process and network plumbing. Chat turns, exec, files, git
-//     checkouts and checkpoints are the supported surface.
+//   - the desktop is refused: there is no display server to share. Chat
+//     turns, exec, files, git checkouts, checkpoints, the terminal (PTY) and
+//     port previews are the supported surface.
 //
 // Templates are directories under <templatesRoot>/<name>: snapshot copies the
 // workspace there, and a create that names `ytimesy-template:<name>` copies it
 // back (the same contract the Docker backend implements with images).
 import { spawn } from "node:child_process";
+import { createConnection } from "node:net";
 import {
 	chmodSync,
 	cpSync,
@@ -140,8 +141,8 @@ function copyDirectory(from, to) {
 /**
  * The workspace runtime without containers. `root` holds one directory per
  * workspace, `templatesRoot` one directory per template; both are created when
- * missing. Everything the protocol calls is here; the terminal and the port
- * relay throw a 501 the edge shows as "not available on this host".
+ * missing. Everything the protocol calls is here; only the desktop (no display
+ * server without containers) is refused with a 501.
  */
 export function createLocalWorkspaces({
 	root,
@@ -216,6 +217,128 @@ export function createLocalWorkspaces({
 
 	const runScript = async (script, argv, timeoutMs, env = {}) =>
 		runProcess("bash", shellOf(script, argv), { input: envOnStdin(env), timeoutMs });
+
+	// script(1) makes the pseudo-terminal (like the Docker backend's PTY_OUTER
+	// script): resize is a separate `stty -F` on the slave the inner script
+	// recorded, hangup is a SIGHUP to that terminal.
+	const ptyRunning = new Set();
+
+	const openPty = async (id, request) => {
+		const ws = mustExist(id);
+		if (ptyRunning.has(request.session))
+			throw new WorkspaceError(409, "terminal session already open");
+		const stateDir = join(workspaceDirectory(id), "pty", request.session);
+		mkdirSync(stateDir, { recursive: true });
+		const cwd = execCwd(request.cwd ?? "/workspace", ws);
+		const inner = [
+			"mount --make-rprivate / 2>/dev/null || true",
+			'if mount --bind "$YTIMESY_WS" /workspace 2>/dev/null; then cd -- "$YTIMESY_CWD"; else echo "workspace host: /workspace is not mountable; run infra/workspace-host/setup-local.sh (it creates it with sudo)" >&2; cd -- "$YTIMESY_FALLBACK"; fi || exit 1',
+			'tty > "$YTIMESY_PTY_DIR/tty"',
+			'stty cols "$YTIMESY_PTY_COLS" rows "$YTIMESY_PTY_ROWS" 2>/dev/null || true',
+			'exec bash -lc "$YTIMESY_PTY_COMMAND"',
+		].join("; ");
+		// Every value rides as argv/env (never spliced into a quoted script, or
+		// a shell function in the user's command would corrupt the quoting).
+		// script(1) allocates the pseudo-terminal; unshare gives it the
+		// /workspace bind, exactly like exec.
+		const outerScript = [
+			'export SHELL=/bin/bash YTIMESY_PTY_DIR="$6" YTIMESY_PTY_COLS="$7" YTIMESY_PTY_ROWS="$8" YTIMESY_PTY_COMMAND="$4" YTIMESY_WS="$1" YTIMESY_CWD="$2" YTIMESY_FALLBACK="$3"',
+			'exec timeout --kill-after=5 60m unshare -rm script -qefc "$5" /dev/null',
+		].join("; ");
+		const child = spawn(
+			"bash",
+			shellOf(outerScript, [
+				ws,
+				cwd,
+				hostPath(request.cwd ?? "/workspace", ws),
+				request.command ?? "bash",
+				inner,
+				stateDir,
+				String(request.cols ?? 80),
+				String(request.rows ?? 24),
+			]),
+			{
+				env: { ...process.env, TERM: "xterm-256color" },
+				stdio: ["pipe", "pipe", "pipe"],
+			},
+		);
+		ptyRunning.add(request.session);
+		// A killed child can surface ECONNRESET/EPIPE on its stdio sockets;
+		// unhandled, that takes the whole host down.
+		child.stdin.on("error", () => {});
+		child.stdout.on("error", () => {});
+		child.stderr.on("error", () => {});
+		let finished = false;
+		const exited = new Promise((resolve) => {
+			const finish = (code) => {
+				if (finished) return;
+				finished = true;
+				ptyRunning.delete(request.session);
+				resolve(code);
+			};
+			child.once("error", () => finish(null));
+			child.once("close", (code) => finish(code));
+		});
+		child.stderr.on("data", (chunk) => child.stdout.write(chunk));
+		let closed = false;
+		return {
+			output: child.stdout,
+			exited,
+			write: (bytes) => {
+				if (!closed && !child.stdin.destroyed)
+					child.stdin.write(bytes, () => {});
+			},
+			resize: async (cols, rows) => {
+				const ttyFile = join(stateDir, "tty");
+				if (!existsSync(ttyFile)) return;
+				const tty = readFileSync(ttyFile, "utf8").trim();
+				if (!/^\/dev\/pts\/\d+$/.test(tty)) return;
+				await runProcess("stty", ["-F", tty, "cols", String(cols), "rows", String(rows)], {
+					timeoutMs: 15_000,
+				}).catch(() => undefined);
+			},
+			close: async () => {
+				if (closed) return;
+				closed = true;
+				try {
+					const ttyFile = join(stateDir, "tty");
+					if (existsSync(ttyFile)) {
+						const tty = readFileSync(ttyFile, "utf8").trim();
+						if (/^\/dev\/pts\/\d+$/.test(tty))
+							await runProcess("pkill", ["-HUP", "-t", tty.slice(5)], {
+								timeoutMs: 15_000,
+							}).catch(() => undefined);
+					}
+				} finally {
+					rmSync(stateDir, { recursive: true, force: true });
+					child.stdin.end();
+					child.kill("SIGTERM");
+				}
+			},
+		};
+	};
+
+	/** A byte stream to a port the workspace itself listens on (its loopback). */
+	const connectPort = async (id, port) => {
+		mustExist(id);
+		return new Promise((resolve, reject) => {
+			const socket = createConnection({ host: "127.0.0.1", port });
+			const fail = (error) => {
+				socket.destroy();
+				reject(
+					new WorkspaceError(
+						502,
+						`the workspace port could not be reached (${error?.code ?? error?.message})`,
+					),
+				);
+			};
+			socket.once("connect", () => {
+				socket.removeAllListeners("error");
+				resolve(socket);
+			});
+			socket.once("error", fail);
+		});
+	};
 
 	const create = async (spec) => {
 		const directory = workspaceDirectory(spec.id);
@@ -403,13 +526,10 @@ export function createLocalWorkspaces({
 					}
 				}),
 			),
-		// The terminal and the port relay need Docker's plumbing; the edge waits
-		// for the workspace forever if these hang, so refuse at once.
-		openPty: async () => {
-			throw new WorkspaceError(501, "The terminal needs a Docker workspace host.");
-		},
-		connectPort: async () => {
-			throw new WorkspaceError(501, "Port previews need a Docker workspace host.");
-		},
+		// The terminal is a real PTY (script(1) inside exec's mount namespace);
+		// port previews reach the workspace's own loopback. Only the desktop
+		// stays refused: there is no display server to share without containers.
+		openPty,
+		connectPort,
 	};
 }

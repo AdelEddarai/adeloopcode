@@ -1,8 +1,11 @@
 // The Docker-free backend on a plain directory: create/read/write/fork/
-// snapshot/template/remove and admission, with no Docker, no unshare and no
-// network. Runs on Windows and Linux alike; the exec path (which needs a
+// snapshot/template/remove, the PTY (script(1) needs a Linux host, so the
+// live echo/resize checks skip elsewhere) and admission, with no Docker and
+// no network. Runs on Windows and Linux alike; the exec path (which needs a
 // Linux mount namespace) is covered by integration.test.mjs on a Linux host.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createServer } from "node:net";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -169,14 +172,76 @@ describe("local workspaces", () => {
 		assert.deepEqual(health.templates, ["snap-test-0001"]);
 	});
 
-	it("refuses the terminal and port previews instead of hanging", async () => {
+	it("refuses a terminal in a missing workspace instead of hanging", async () => {
 		await assert.rejects(
-			workspaces.openPty(ONE),
-			(error) => error.status === 501,
+			workspaces.openPty("ws-test-0099", {
+				session: "deadbeef",
+				cols: 80,
+				rows: 24,
+				cwd: "/workspace",
+				command: "bash",
+			}),
+			(error) => error.status === 404,
+		);
+	});
+
+	it("connects port previews to the workspace's own loopback", async () => {
+		const server = createServer((socket) => {
+			socket.on("data", () => socket.end("HTTP/1.1 404 Not Found\r\n\r\n"));
+		});
+		await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+		try {
+			const { port } = server.address();
+			const socket = await workspaces.connectPort(ONE, port);
+			const answer = await new Promise((resolve) => {
+				socket.once("data", (chunk) => resolve(chunk.toString()));
+				socket.write("GET / HTTP/1.1\r\nHost: x\r\n\r\n");
+			});
+			assert.match(answer, /^HTTP\/1\.1 404/);
+			socket.destroy();
+		} finally {
+			server.close();
+		}
+		await assert.rejects(
+			workspaces.connectPort(ONE, 1),
+			(error) => error.status === 502,
 		);
 		await assert.rejects(
-			workspaces.connectPort(ONE, 3000),
-			(error) => error.status === 501,
+			workspaces.connectPort("ws-test-0099", 3000),
+			(error) => error.status === 404,
+		);
+	});
+
+	// A real PTY needs Linux (script(1) + unshare); on other platforms the
+	// same code path is covered by the live sandbox smoke (see DEPLOY notes).
+	const linuxPty =
+		process.platform === "linux" &&
+		spawnSync("bash", ["-c", "command -v script unshare bash"], {
+			encoding: "utf8",
+		}).status === 0;
+
+	it("runs a terminal on a real PTY: echo, cwd and resize", { skip: !linuxPty }, async () => {
+		const pty = await workspaces.openPty(ONE, {
+			session: "pty-test-0001",
+			cols: 80,
+			rows: 24,
+			cwd: "/workspace",
+			command: "bash",
+		});
+		const seen = [];
+		pty.output.on("data", (chunk) => seen.push(chunk.toString()));
+		await pty.resize(111, 33);
+		pty.write("echo hello-$((6*7)) $(pwd)\r");
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		const text = seen.join("");
+		assert.match(text, /hello-42/);
+		assert.match(text, /✓|workspace/);
+		await pty.close();
+		const code = await pty.exited;
+		assert.equal(typeof code === "number" || code === null, true);
+		assert.equal(
+			existsSync(join(root, ONE, "pty", "pty-test-0001")),
+			false,
 		);
 	});
 });

@@ -58,6 +58,11 @@ writeFileSync(
 	"utf8",
 );
 cpSync(join(root, ".output"), join(stage, ".output"), { recursive: true });
+// The embedded database applies these at first boot; without them the
+// packaged server cannot start (the repo checkout is not shipped).
+cpSync(join(root, "supabase", "migrations"), join(stage, "supabase", "migrations"), {
+	recursive: true,
+});
 cpSync(join(desktopDir, "dist-electron"), join(stage, "dist-electron"), {
 	recursive: true,
 });
