@@ -80,6 +80,28 @@ test("a verified machine links, reports tools, and answers calls for its owner o
   links.closeAll();
 });
 
+test("hello/tools frames report the inventory through onTools (for DB persistence)", async () => {
+  const links = registry();
+  const seen: { id: string; tools: unknown[] }[] = [];
+  links.onTools = (id, tools) => seen.push({ id, tools: tools as unknown[] });
+
+  const ws = await connect(links, "good-token", "Sara's MBP");
+  assert.equal(seen.length, 1, "hello tools reported");
+  assert.equal(seen[0]?.id, "machine-1");
+  assert.equal((seen[0]?.tools[0] as { tool?: string })?.tool, "codex");
+
+  ws.emit(
+    "message",
+    JSON.stringify({ kind: "tools", tools: [{ tool: "opencode", name: "OpenCode", path: "/usr/bin/opencode", loggedIn: true, source: "cli" }] }),
+  );
+  await tick();
+  assert.equal(seen.length, 2, "later tools frame reported too");
+  assert.equal((seen[1]?.tools[0] as { tool?: string })?.tool, "opencode");
+  assert.equal(links.status("machine-1").tools?.[0]?.tool, "opencode");
+
+  links.closeAll();
+});
+
 test("an unverified token is refused and never linked", async () => {
   const links = registry();
   const ws = await connect(links, "bad-token", "Mystery Box");

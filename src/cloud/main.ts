@@ -74,6 +74,27 @@ export async function startCloud() {
         : async () => null,
     log: (line) => console.log(line),
   });
+  if (pool) {
+    // Persist what a machine says about itself (platform + tool inventory —
+    // status only, never secrets) so the dashboard's Machines list is real.
+    const dbq = archiveDb!;
+    links.onHello = (machineId, hello) => {
+      void dbq
+        .query("update machines set platform = $1, last_seen_at = now(), updated_at = now() where id = $2", [
+          hello.platform || null,
+          machineId,
+        ])
+        .catch(() => {});
+    };
+    links.onTools = (machineId, tools) => {
+      void dbq
+        .query("update machines set tools = $1, last_seen_at = now(), updated_at = now() where id = $2", [
+          JSON.stringify(tools),
+          machineId,
+        ])
+        .catch(() => {});
+    };
+  }
 
   const app = await createApp({
     port: Number(process.env.PORT || 8080),

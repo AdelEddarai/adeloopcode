@@ -18,7 +18,28 @@ export const auth = betterAuth({
     : memoryAdapter({}),
   emailAndPassword: {
     enabled: true,
+    // Dev only: mail delivery (Resend/SMTP) is a later deploy step. In
+    // production this logs NOTHING usable — wire a real mailer before
+    // offering reset links (see README.md).
+    sendResetPassword: async ({ user, url }) => {
+      if (process.env.NODE_ENV === "production") {
+        console.warn(`[auth] password reset requested for ${user.email} (no mailer configured)`);
+      } else {
+        console.info(`[auth:dev] password reset for ${user.email}: ${url}`);
+      }
+    },
   },
+  // Set ACODE_COOKIE_DOMAIN=.acode.example in production so the session
+  // cookie is sent to the app subdomain too (the proxy forwards it to
+  // /api/auth/get-session). Unset locally: host-only cookie on localhost.
+  advanced: process.env.ACODE_COOKIE_DOMAIN
+    ? {
+        crossSubDomainCookies: {
+          enabled: true,
+          domain: process.env.ACODE_COOKIE_DOMAIN,
+        },
+      }
+    : undefined,
   socialProviders: {
     github: {
       clientId: process.env.GITHUB_CLIENT_ID ?? "",

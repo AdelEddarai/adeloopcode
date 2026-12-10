@@ -48,6 +48,8 @@ export class CloudLinks {
   private conns = new Map<string, Conn>();
   onLinked: ((id: string) => void) | null = null;
   onHello: ((id: string, hello: { host: string; platform: string; address: string }) => void) | null = null;
+  /** A machine's tool inventory arrived (hello, or a later `tools` frame) — for persisting it (main.ts). */
+  onTools: ((id: string, tools: MachineTool[]) => void) | null = null;
   onGone: ((id: string) => void) | null = null;
   onChange: (() => void) | null = null;
   private termPages = new Map<string, { id: string; send: (m: unknown) => void; gone?: (why: string) => void }>();
@@ -115,6 +117,7 @@ export class CloudLinks {
         ws.send(JSON.stringify({ kind: "linked", owner: { id: userId, name: userName } }));
         this.log(`[cloud-links] ${name} linked for ${userName}${address ? ` from ${address}` : ""}`);
         this.onHello?.(machineId, { host, platform, address });
+        if (Array.isArray(m.tools)) this.onTools?.(machineId, conn.tools);
         this.onLinked?.(machineId);
         this.onChange?.();
         return;
@@ -126,7 +129,10 @@ export class CloudLinks {
         if (page && page.id === conn.machineId) page.send(m);
         return;
       }
-      if (m.kind === "tools" && Array.isArray(m.tools)) conn.tools = m.tools;
+      if (m.kind === "tools" && Array.isArray(m.tools)) {
+        conn.tools = m.tools;
+        this.onTools?.(conn.machineId, conn.tools);
+      }
       else if ((m.kind === "result" || m.kind === "progress") && typeof m.id === "string") {
         const w = conn.waits.get(m.id);
         if (!w) return;

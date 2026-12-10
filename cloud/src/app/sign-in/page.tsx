@@ -114,6 +114,14 @@ export default function SignInPage() {
         </button>
       </form>
 
+      {mode === "sign-in" && (
+        <p className="mt-4 text-center text-sm">
+          <a href="/forgot-password" className="font-medium underline underline-offset-4">
+            Forgot password?
+          </a>
+        </p>
+      )}
+
       <p className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
         {mode === "sign-in" ? "New to ACode? " : "Already have an account? "}
         <button
