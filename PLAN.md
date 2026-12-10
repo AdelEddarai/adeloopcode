@@ -96,22 +96,68 @@ They open ACode in the phone browser, check the summary and diff, tap **Approve*
 cloud sandbox; the laptop later opens the same session already done. If a session is local-only
 and its machine is offline, mobile shows "Shift to cloud to continue from here?" instead.
 
-## Build order
+## Build order — MVP first (no rate limits, no payments yet)
 
-- **Phase 0 — Foundation:** Friday code in root (done, this plan). Keep `LICENSE` notice.
-  Project rename (`friday-work` → `adeloopcode` in `package.json`, appId, updater publish repo,
-  `TEAM_URL`), own GitHub/Google OAuth apps. Verify `npm start` / `npm test` pass from root.
-- **Phase 1 — Web brain (single-tenant dev):** static UI on Cloudflare Pages; one small Node
-  brain process on an always-on free VM (e.g. Oracle Cloud Always Free) with Upstash Redis +
-  Supabase; implement `SessionArchive` on Postgres. Goal: open the web UI from any device.
-- **Phase 2 — Linked hands:** token-authenticated link registry; my laptop joins as a linked
-  computer; sessions on the brain, execution local. Goal: close the page, work continues.
-- **Phase 3 — One-click shift + sandbox hands:** Daytona/E2B snapshot (Node 22 + git + CLIs),
-  sandbox joins as linked computer with BYOK env keys; "Continue in cloud" button wired to
-  `move.pack` + conversation carry (+ reverse shift back to laptop). Goal: laptop closed →
-  work continues in cloud, controllable from mobile web.
-- **Phase 4 — Multi-tenant product:** Better Auth sign-up, per-user workspaces/prefixes,
-  sandbox lifecycle (create/stop/resume, idle cost control), GitHub App for repo access.
+**MVP promise:** sign in from any browser → connect your desktop once → start/steer sessions
+from web or phone while the agents run on your own machine with the tools and plugins you
+already connected there (GitHub via `gh`, Notion/other MCP servers, Claude Code/Codex/OpenCode
+subscriptions, your own models). Local desktop keeps working 100% as before, with or without
+an account. Money, quotas, hosted models and cloud VMs are explicitly **later**.
+
+What "sync" means in the MVP (brain-led, execution stays on the user's machine):
+
+- **Syncs to cloud:** sessions + messages + board/tasks, crew/teammate configs, automations,
+  machine list with tool inventory and sign-in *status*, connected-plugin *metadata* (names,
+  which are on), preferences, usage counters.
+- **Never syncs (secrets stay on the machine):** API keys, OAuth/subscription tokens, MCP
+  server env values, `gh` credentials. Plugins therefore run where they already run (on the
+  linked machine, via `callHost`); the cloud only learns *that* they are connected, never
+  their secrets. This is also why a plugin connected on the desktop "just works" from web/phone.
+- **Not in MVP:** importing pre-link local sessions (they stay local-only; cloud sessions are
+  brain-led from creation), and continuing execution with the laptop asleep/off (runs wait and
+  resume — honest UI state; cloud hands come in Phase 3 below).
+
+- **M0 — Baseline:** branch `cloud`; `npm install`, typecheck, relevant tests green; manual
+  desktop session (Codex/OpenCode) still works. Done when the untouched app runs from root.
+- **M1 — Web auth + dashboard:** Supabase project (Better Auth tables + `profiles`,
+  `api_tokens`, `machines`); Next.js dashboard (`dashboard/`) deployed on a free tier:
+  sign in/up/out (GitHub/Google/email), overview page, **Connect a computer** page issuing a
+  machine token (shown once, stored hashed), devices list with revoke. Done when a phone
+  browser can sign in and create a machine token.
+- **M2 — Cloud brain hosted wiring:** small additive options on `createApp` (defaults preserve
+  today's behavior): `identity(req)` → Better Auth session → `Account` + per-user workspace
+  via existing tenant scaffolding (replaces hardwired `localNamed`, `src/app.ts:1229-1241`);
+  `archive` → Postgres `SessionArchive` on Supabase (replaces `null`, `app.ts:595`);
+  `links` → token registry implementing the `LocalLinks` surface (`connected/owner/call/…`,
+  used at `app.ts:1300-1317`, replaces `NoLinks`, `app.ts:3231`). Brain runs as one Node
+  process on a free always-on VM (e.g. Oracle Cloud Always Free) with Upstash Redis
+  (per-workspace prefix), serving the existing SPA behind an auth-checking proxy.
+  Done when: signed-in browser opens ACode Web, creates a session, data survives a brain restart.
+  Status: code done and tested (identity/links/archive seams + auth-proxy Worker in
+  `cloud/proxy/`, deploy runbook in `deploy/acode-brain/`); pending owner installs only —
+  `pg` in the root app (archive), `drizzle-kit` + `@types/pg` in `cloud/` (migrations).
+- **M3 — Desktop connects (the sync moment):** dashboard token pasted once in desktop
+  Settings ("Connect to ACode Cloud", reusing the existing link flow — machine dials the
+  brain's `/link` with its token, `src/runner/host.ts:160`). Machine appears in dashboard +
+  web with live inventory: tools found/logged-in (from its `hello`), folders, plugins/MCP
+  connections status (metadata only). Revoking in dashboard disconnects it. Done when: a
+  session started **from the web/phone** runs Codex on the laptop, streams to the browser,
+  and a GitHub/Notion action by the agent works through the already-connected tool.
+- **M4 — Phone web shell v1:** PWA under ~768px per the Mobile UX section above (Sessions ·
+  Needs You · chat/approve/diff-read · Board read), same APIs, queued sends while offline,
+  web-push v1 if cheap (else polling badge). Done when: the bus scenario works with the
+  laptop plugged in at home (approve from phone; close laptop lid → session shows "waiting
+  for your computer", resumes on wake/hand-off).
+- **M5 — MVP hardening:** sign-out/revoke everywhere, delete session/machine from web,
+  secrets audit (grep synced payloads: no keys/env values ever leave the machine), local-mode
+  regression pass (no account → unchanged behavior).
+
+**Later (explicitly after MVP):** rate limits/credits/usage ledger enforcement + Stripe
+billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);
+Daytona/E2B sandbox hands + one-click shift for laptop-off execution; import of pre-link
+local sessions; team sharing/workspaces; native phone app; package rename
+(`friday-work` → `adeloopcode`, appId/updater/`FRIDAY_*` env prefix) — display name is
+already ACode in `README.md`/`plan.md`.
 
 ## Cost target
 

@@ -184,7 +184,7 @@ import type { Attachment, Thinking } from "./types.js";
 import { laneName, SessionCore, type Command } from "./session/core.js";
 import { buildDigest } from "./session/digest.js";
 import { can, canDriveLane, driverOf, pendingFor, project, roleOf, runOf, type SessionState } from "./session/projection.js";
-import { SessionStore, WorkspaceClosing } from "./session/store.js";
+import { SessionStore, WorkspaceClosing, type SessionArchive } from "./session/store.js";
 import type { DiffFile, ImportedTurn, Member, PresenceMember, RepoCall, SessionEvent } from "./types.js";
 import { whoseWork } from "./own-plan.js";
 import { NoLinks } from "./local/no-links.js";
@@ -567,6 +567,31 @@ export interface AppOptions {
      */
     toolUpdates?: boolean;
   };
+  /**
+   * Cloud composition (src/cloud/main.ts, ACode): who a request is for, their workspace, where
+   * sessions are archived for good, and which linked machines answer. All optional — unset, the
+   * server behaves exactly as the open-source edition did (local user, no archive, no links).
+   */
+  identity?: (req: http.IncomingMessage) => Promise<Account | null>;
+  workspaceFor?: (me: Account) => Workspace;
+  archive?: SessionArchive | null;
+  links?: {
+    tokenFor(_userId: string): string | null;
+    connected(_token: string): boolean;
+    status(_token: string): { connected: boolean; tools?: MachineTool[] };
+    owner(_token: string): Promise<{ id: string; name: string } | null>;
+    machineToken(_userId: string, _id: string): Promise<{ token: string; label: string } | null>;
+    call<T = unknown>(
+      _token: string,
+      _method: string,
+      _params: Record<string, unknown>,
+      _ms?: number,
+      _onProgress?: (v: unknown) => void,
+      _signal?: AbortSignal,
+    ): Promise<T>;
+    /** A linked machine's socket (cloud registry; the local edition's phone listener hands its own instead). */
+    accept?: (ws: WebSocket, req: http.IncomingMessage) => void;
+  };
   /** Where teammates' own folders go when none is picked (teammates.ts defaultFolder): the home folder unless said, as tests do. */
   teammatesHome?: string;
 }
@@ -592,7 +617,7 @@ export async function createApp(o: AppOptions) {
     });
     conn.on("ready", () => (redisDown = false));
   }
-  const archive = null;
+  const archive = o.archive ?? null;
   const store = new SessionStore(redis, o.prefix, undefined, archive);
   // On someone's own computer, the sessions that had something going are kept on a list, for the next start (app.ts restored).
   if (o.local) store.liveIndex = `${o.prefix}live`;
@@ -1227,8 +1252,9 @@ export async function createApp(o: AppOptions) {
   /** The open-source edition's one person (local/identity.ts), by the name they gave themselves in Settings, if they did. */
   const localNamed = async () => localAccount({ id: o.local!.user.id, name: (await redis.get(`${o.prefix}local:name`).catch(() => null)) || o.local!.user.name });
   const identity: (req: http.IncomingMessage) => Promise<Account | null> =
-    // The open-source edition: the person at this computer, always.
-    localNamed;
+    // Cloud composition (src/cloud): a signed-in account, verified by the auth proxy.
+    // Otherwise the open-source edition: the person at this computer, always.
+    o.identity ?? (o.local ? localNamed : async () => null);
   /**
    * Who is asking, and whose workspace they are in. Everything scoped hangs
    * off this: a person with no membership of a workspace never gets its
@@ -1238,7 +1264,18 @@ export async function createApp(o: AppOptions) {
     const me = await identity(req);
     if (!me) return null;
     // The open-source edition has the one workspace, on Solo (local/identity.ts).
-    return { me, workspace: LOCAL_WORKSPACE, t: tenant(LOCAL_WORKSPACE.id) };
+    // Cloud: one personal workspace per account until team workspaces land (src/cloud/main.ts).
+    if (o.local) return { me, workspace: LOCAL_WORKSPACE, t: tenant(LOCAL_WORKSPACE.id) };
+    const workspace: Workspace = o.workspaceFor
+      ? o.workspaceFor(me)
+      : {
+          id: `u:${me.id}`,
+          name: me.name ? `${me.name}'s workspace` : "My workspace",
+          plan: "free",
+          personal: true,
+          createdAt: me.createdAt || Date.now(),
+        };
+    return { me, workspace, t: tenant(workspace.id) };
   }
   // Scan for the person's repos now, so the first time someone opens the
   // workspace picker the list is already there.
@@ -3228,7 +3265,7 @@ export async function createApp(o: AppOptions) {
     }, 5 * 60_000).unref();
   }
   // Your other computers, linked to this one's Friday (local/computers.ts); NoLinks where there is no person here to own them.
-  const links = o.local ? new LocalLinks(o.local.user) : new NoLinks();
+  const links = o.links ?? (o.local ? new LocalLinks(o.local.user) : new NoLinks());
   /** The local edition's other computers, when this is it (the hosted registry is something else). */
   const localLinks = (links as unknown) instanceof LocalLinks ? (links as unknown as LocalLinks) : null;
   /**
@@ -13928,7 +13965,11 @@ export async function createApp(o: AppOptions) {
     });
 
   // A paired computer's link, handed over by the device listener (local/phone.ts → local/computers.ts).
-  linkWss.on("connection", (ws, req) => (localLinks ? localLinks.accept(ws, req) : ws.close(4003, "No other computer links here.")));
+  linkWss.on("connection", (ws, req) => {
+    if (localLinks) return localLinks.accept(ws, req);
+    if (o.links?.accept) return o.links.accept(ws, req);
+    ws.close(4003, "No other computer links here.");
+  });
 
   ops.gauge("runners", () => runnerWss.clients.size);
   ops.gauge("links", () => linkWss.clients.size);

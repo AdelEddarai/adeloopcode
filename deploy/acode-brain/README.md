@@ -1,0 +1,45 @@
+# Deploying the ACode Cloud brain (runbook)
+
+The brain is one Node process (`src/cloud/main.ts`) + Redis. It must **never**
+be reachable directly — all public traffic enters through the auth proxy
+(`cloud/proxy/`), which verifies the dashboard sign-in and signs identity
+headers. Desktop/local mode is unaffected by any of this.
+
+## 1. VM (one small always-on machine is enough to start)
+
+- Any Ubuntu 24.04 VM (Oracle Cloud Always Free ARM works): user `acode`,
+  Node.js 22+, git. Clone this repo to `/opt/adeloopcode`, `npm install`
+  there (owner-run install step — the agent never installs).
+- Copy `brain.env.example` to `/etc/acode-brain.env`, fill secrets
+  (`openssl rand -base64 48`), `chmod 600`.
+- Install the unit: `sudo cp acode-brain.service /etc/systemd/system/`,
+  `sudo systemctl daemon-reload && sudo systemctl enable --now acode-brain`,
+  `journalctl -u acode-brain -f`.
+
+## 2. Redis
+
+Upstash (free tier) `rediss://` URL into `REDIS_URL`. For production scale,
+keep one brain deployment per region with its own prefix
+(`ACODE_REDIS_PREFIX`), never share a prefix across deployments.
+
+## 3. Auth proxy (public entry)
+
+Deploy `cloud/proxy/` as a Cloudflare Worker on the brain hostname
+(`app.acode.example`), with `DASHBOARD_URL`, `BRAIN_URL=http://<vm>:8080`
+(or a private tunnel to it), and `ACODE_CLOUD_SECRET` set as a Worker
+secret — **the same value** as the brain's env. Firewall the VM so port
+8080 is reachable only from the proxy/tunnel. Details: `cloud/proxy/README.md`.
+
+## 4. Session archive (later, needs installs)
+
+`npm i pg` in the root app (owner-run), apply `src/cloud/archive-schema.sql`
+in Supabase, set `DATABASE_URL` + `ACODE_ARCHIVE=1` in the env file.
+Until then sessions live in Redis with a TTL only.
+
+## 5. Machine tokens (dev bridge → DB later)
+
+Set `ACODE_TOKENS_FILE` to a JSON file of
+`{tokenHash,userId,userName,machineId,machineName?}` entries
+(`src/cloud/token-verifier.ts`). The dashboard stores the same SHA-256
+hashes in Supabase (`cloud/src/lib/schema.ts`); swapping the file verifier
+for a DB lookup is a one-function change in `src/cloud/main.ts`.

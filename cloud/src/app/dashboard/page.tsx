@@ -1,0 +1,95 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { desc, eq } from "drizzle-orm";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { apiTokens } from "@/lib/schema";
+import { ConnectComputer } from "@/components/connect-computer";
+import { RevokeTokenButton } from "@/components/revoke-token-button";
+import { SignOutButton } from "@/components/sign-out-button";
+
+export default async function DashboardPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/sign-in");
+
+  const user = session.user;
+  const tokens = db
+    ? await db
+        .select()
+        .from(apiTokens)
+        .where(eq(apiTokens.userId, user.id))
+        .orderBy(desc(apiTokens.createdAt))
+    : [];
+
+  return (
+    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            Signed in as {user.name} ({user.email})
+          </p>
+        </div>
+        <span className="flex items-center gap-3">
+          {process.env.NEXT_PUBLIC_ACODE_WEB_URL && (
+            <a
+              href={process.env.NEXT_PUBLIC_ACODE_WEB_URL}
+              className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:opacity-90"
+            >
+              Open ACode Cloud
+            </a>
+          )}
+          <SignOutButton />
+        </span>
+      </header>
+
+      <section className="mt-10 grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Plan</h2>
+          <p className="mt-2 text-xl font-semibold">Free</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Limits and payments come later.</p>
+        </div>
+        <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Allowance</h2>
+          <p className="mt-2 text-xl font-semibold">Coming soon</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">ACode model credits will show here.</p>
+        </div>
+        <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Connected computers</h2>
+          <p className="mt-2 text-xl font-semibold">{tokens.length > 0 ? `${tokens.length} token${tokens.length === 1 ? "" : "s"}` : "None yet"}</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Link your desktop to sync sessions here.</p>
+        </div>
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+        <h2 className="text-lg font-semibold">Connect a computer</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+          Create a token, then paste it once in the ACode desktop app (step M3). Your tools —
+          Codex, OpenCode, GitHub, Notion… — stay on that computer; the token only proves
+          which account it belongs to, and can be revoked here anytime.
+          {!db && " Note: no database is configured yet (set DATABASE_URL — see README.md), so tokens cannot be saved."}
+        </p>
+        <ConnectComputer />
+
+        {tokens.length > 0 && (
+          <ul className="mt-6 flex flex-col divide-y divide-black/5 dark:divide-white/10">
+            {tokens.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="text-sm">
+                  <span className="font-medium">{t.name}</span>{" "}
+                  <code className="font-mono text-zinc-500 dark:text-zinc-400">{t.tokenPrefix}</code>
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {" "}· created {t.createdAt.toLocaleDateString()}
+                    {t.revokedAt ? " · revoked" : ""}
+                    {t.lastUsedAt ? ` · last used ${t.lastUsedAt.toLocaleDateString()}` : ""}
+                  </span>
+                </div>
+                {!t.revokedAt && <RevokeTokenButton tokenId={t.id} />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

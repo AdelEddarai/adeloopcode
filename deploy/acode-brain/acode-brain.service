@@ -1,0 +1,18 @@
+[Unit]
+Description=ACode Cloud brain
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=acode
+WorkingDirectory=/opt/adeloopcode
+EnvironmentFile=/etc/acode-brain.env
+ExecStart=/usr/bin/npx --yes tsx src/cloud/main.ts
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
