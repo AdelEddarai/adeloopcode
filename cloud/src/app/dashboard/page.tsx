@@ -7,6 +7,7 @@ import { apiTokens, machines, profiles } from "@/lib/schema";
 import { ConnectComputer } from "@/components/connect-computer";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
 import { SignOutButton } from "@/components/sign-out-button";
+import { deleteMachine, revokeAllTokens } from "./actions";
 
 export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -81,6 +82,17 @@ export default async function DashboardPage() {
         </p>
         <ConnectComputer />
 
+        {tokens.some((t) => !t.revokedAt) && (
+          <form action={revokeAllTokens} className="mt-4">
+            <button
+              type="submit"
+              className="rounded-full border border-red-500/40 px-4 py-1.5 text-sm font-medium text-red-600 hover:bg-red-500/10 dark:text-red-400"
+            >
+              Revoke all tokens
+            </button>
+          </form>
+        )}
+
         {tokens.length > 0 && (
           <ul className="mt-6 flex flex-col divide-y divide-black/5 dark:divide-white/10">
             {tokens.map((t) => (
@@ -112,6 +124,15 @@ export default async function DashboardPage() {
                   <span className="text-zinc-500 dark:text-zinc-400">
                     {m.platform ?? "computer"} · last seen {m.lastSeenAt.toLocaleString()}
                   </span>
+                  <form action={deleteMachine}>
+                    <input type="hidden" name="id" value={m.id} />
+                    <button
+                      type="submit"
+                      className="rounded-full border border-black/10 px-3 py-1 text-xs font-medium hover:bg-red-500/10 hover:text-red-600 dark:border-white/15 dark:hover:text-red-400"
+                    >
+                      Delete (revokes its token)
+                    </button>
+                  </form>
                 </li>
               ))}
             </ul>

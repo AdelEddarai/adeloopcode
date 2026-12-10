@@ -36,6 +36,24 @@ secret — **the same value** as the brain's env. Firewall the VM so port
 in Supabase, set `DATABASE_URL` + `ACODE_ARCHIVE=1` in the env file.
 Until then sessions live in Redis with a TTL only.
 
+## Security checklist (M5)
+
+- **Brain port never public.** Only the auth proxy signs identity headers
+  (`x-acode-*`, HMAC + 60s freshness); the proxy strips any client-supplied
+  `x-acode-*` headers first. Firewall 8080 to the proxy/tunnel only.
+- **Secrets never sync.** API keys, OAuth/subscription tokens, MCP env
+  values and `gh` credentials stay on the user's machine. Synced metadata
+  is: sessions/board/crew/automations, machine + tool/plugin *status*,
+  preferences. Session events are redacted by the store (`hideSecretsIn`)
+  before the archive ever sees them.
+- **Token revocation** is instant at the DB (dashboard revoke / revoke-all /
+  delete-machine also revokes its token) and effective at the machine's
+  next connect; a live socket stays up until it next checks in or
+  disconnects (`CloudLinks.forget` drops it immediately in-process).
+- **Logs** print machine/user names and flags only — never tokens, headers,
+  or env values. Rotate `ACODE_CLOUD_SECRET` + `ACODE_BRAIN_SECRET` together
+  (invalidates all signed headers immediately; machine tokens unaffected).
+
 ## 5. Machine tokens (dev bridge → DB later)
 
 Set `ACODE_TOKENS_FILE` to a JSON file of

@@ -157,6 +157,9 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
 - **M5 — MVP hardening:** sign-out/revoke everywhere, delete session/machine from web,
   secrets audit (grep synced payloads: no keys/env values ever leave the machine), local-mode
   regression pass (no account → unchanged behavior).
+  Status: revoke token / revoke-all / delete-machine (revokes its token) on the dashboard;
+  security audit test + checklist (`deploy/acode-brain/README.md`) done. Remaining: full
+  upstream test-suite pass on a quiet machine + first live deploy (owner installs/accounts).
 
 **Later (explicitly after MVP):** rate limits/credits/usage ledger enforcement + Stripe
 billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);
