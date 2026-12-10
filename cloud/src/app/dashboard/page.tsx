@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { apiTokens, profiles } from "@/lib/schema";
+import { apiTokens, machines, profiles } from "@/lib/schema";
 import { ConnectComputer } from "@/components/connect-computer";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -22,6 +22,13 @@ export default async function DashboardPage() {
         .from(apiTokens)
         .where(eq(apiTokens.userId, user.id))
         .orderBy(desc(apiTokens.createdAt))
+    : [];
+  const machineRows = db
+    ? await db
+        .select()
+        .from(machines)
+        .where(eq(machines.userId, user.id))
+        .orderBy(desc(machines.lastSeenAt))
     : [];
 
   return (
@@ -91,6 +98,24 @@ export default async function DashboardPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        {machineRows.length > 0 && (
+          <div className="mt-8">
+            <h3 className="text-sm font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+              Connected computers
+            </h3>
+            <ul className="mt-3 flex flex-col divide-y divide-black/5 dark:divide-white/10">
+              {machineRows.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                  <span className="font-medium">{m.name}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {m.platform ?? "computer"} · last seen {m.lastSeenAt.toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
     </main>

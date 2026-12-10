@@ -6,7 +6,7 @@ import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { freeScrollInPopups } from "./scroll-free.js";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { App } from "./App.js";
+import { EntryShell } from "./mobile/MobileShell.js";
 import { tellDesktopTheme } from "./storage.js";
 import { applyPrefs } from "./prefs.js";
 import { applyFonts, applyTheme, readFonts, readTheme } from "./theme.js";
@@ -50,8 +50,9 @@ if (!bare) installPointKey();
 // Saving failing, or the saved state found unreadable at the start, said on screen (SaveBanner.tsx): its own root, beside the app.
 if (!bare) void import("./SaveBanner.js").then((m) => m.mountSaveBanner());
 
-// What the window draws when it isn't a small page of its own.
-let page = <App />;
+// What the window draws when it isn't a small page of its own: the phone web
+// shell on a phone browser, the full app everywhere else (EntryShell decides).
+let page = <EntryShell />;
 
 createRoot(document.getElementById("root")!, {
   onUncaughtError: (error, info) => {

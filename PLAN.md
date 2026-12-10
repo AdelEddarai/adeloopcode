@@ -150,6 +150,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   web-push v1 if cheap (else polling badge). Done when: the bus scenario works with the
   laptop plugged in at home (approve from phone; close laptop lid → session shows "waiting
   for your computer", resumes on wake/hand-off).
+  Status: shell coded (`src/client/mobile/`, viewport-gated so the desktop app always gets
+  the full UI; PWA manifest in `public/manifest.webmanifest`) with guard tests green;
+  first real-device check happens at deploy time. Also done: DB token verifier mints the
+  `machines` row on first connect and the dashboard lists connected computers from the DB.
 - **M5 — MVP hardening:** sign-out/revoke everywhere, delete session/machine from web,
   secrets audit (grep synced payloads: no keys/env values ever leave the machine), local-mode
   regression pass (no account → unchanged behavior).
