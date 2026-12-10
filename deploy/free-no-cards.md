@@ -1,0 +1,155 @@
+# ACode on free hosts, no domain, no credit card
+
+Everything below is on a free tier that does **not** ask for a card and needs
+**no custom domain**. You end up with three addresses:
+
+| piece | what it is | free host | address looks like |
+| --- | --- | --- | --- |
+| Dashboard | Next.js app (`cloud/`) — sign in, tokens, phones | Netlify | `https://acode-dash.netlify.app` |
+| App (brain) | the Node server (`src/cloud/main.ts`) | Render | `https://acode-brain.onrender.com` |
+| Auth proxy | Cloudflare Worker (`cloud/proxy/`) | Cloudflare Workers | `https://acode-proxy.<you>.workers.dev` |
+
+Plus two free data services (no card): **Supabase** (Postgres, already
+migrated) and **Upstash** (Redis).
+
+The phone only ever opens the proxy address. The proxy checks who you are and
+signs the request for the brain; the brain is never public.
+
+> Why a pairing code instead of "log in on the phone": without one domain,
+> the dashboard's cookie cannot be sent to the app address (different sites).
+> So the dashboard shows a short code once, the phone types it at the app's
+> own address, and the proxy keeps a **first-party** session cookie there.
+> See `src/cloud/pair-token.ts` and the `/pair` route in `cloud/proxy/src/index.ts`.
+
+---
+
+## 1. Postgres (already done)
+
+Supabase → SQL, or from `cloud/`:
+
+```
+node scripts/migrate.mjs
+```
+
+This applies `drizzle/0000_acode.sql`, `drizzle/0001_pairing.sql` (pairing
+codes) and `src/cloud/archive-schema.sql`. Expect `10/10` tables.
+
+## 2. Redis — Upstash (free, no card)
+
+Create a Redis database, copy the `rediss://…` URL. That is `REDIS_URL`.
+
+## 3. Brain — Render (free web service, no card)
+
+- New → Web Service → your repo. Root directory: repo root.
+- Build: `npm ci` (installs the app; the owner runs this — it is the one
+  install the brain needs).
+- Start: `npx tsx src/cloud/main.ts` (or `node --import tsx src/cloud/main.ts`).
+- Health check path: `/`.
+
+Environment:
+
+```
+REDIS_URL=rediss://…                     # Upstash
+ACODE_CLOUD_SECRET=<openssl rand -hex 32>
+ACODE_BRAIN_SECRET=<openssl rand -hex 32>
+APP_URL=https://acode-proxy.<you>.workers.dev   # public address = the Worker
+DATABASE_URL=postgresql://…              # Supabase pooler
+ACODE_TOKENS_DB=1                        # machine tokens from the DB
+ACODE_ARCHIVE=1                          # sessions archived to Postgres
+ACODE_DATA_DIR=/var/data/acode           # optional; attach a disk if you want uploads kept
+PREVIEW_ORIGIN=                          # leave unset: previews stay off
+```
+
+Install `pg` in the repo root once (needed by `ACODE_TOKENS_DB`/`ACODE_ARCHIVE`):
+
+```
+npm i pg
+```
+
+Free-tier reality: Render spins the service down after ~15 minutes idle. The
+first request afterwards takes ~30–60 s and the phone shows the page loading;
+opening it wakes the brain. Linked desktops reconnect by themselves when the
+brain answers again.
+
+Never make the brain's Render URL public in a tweet or a client — only the
+Worker should reach it (the Worker also strips spoofed `x-acode-*` headers).
+
+## 4. Auth proxy — Cloudflare Worker (free, no card)
+
+From `cloud/proxy/`:
+
+```
+npx wrangler deploy            # first run asks you to log in to Cloudflare
+npx wrangler secret put ACODE_CLOUD_SECRET
+```
+
+`wrangler.toml` — copy `wrangler.toml.example`:
+
+```toml
+name = "acode-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+DASHBOARD_URL = "https://acode-dash.netlify.app"
+BRAIN_URL     = "https://acode-brain.onrender.com"
+ACODE_TICKET_DAYS = "30"
+```
+
+No route/zone needed: the `*.workers.dev` address is enough.
+
+## 5. Dashboard — Netlify (free, no card)
+
+New site from the repo. Base directory `cloud`, and let Netlify detect Next.js
+(install the official Next.js runtime when it offers it).
+
+Environment:
+
+```
+DATABASE_URL=postgresql://…              # Supabase pooler
+BETTER_AUTH_SECRET=<openssl rand -base64 32>
+BETTER_AUTH_URL=https://acode-dash.netlify.app
+NEXT_PUBLIC_ACODE_WEB_URL=https://acode-proxy.<you>.workers.dev
+# ACODE_COOKIE_DOMAIN: leave UNSET (it only helps with one shared domain)
+# GITHUB_/GOOGLE_ client ids: optional, callbacks are https://<site>/api/auth/callback/<provider>
+```
+
+Password resets: there is no mailer on the free path yet, so
+`/forgot-password` logs the link in the Netlify function log (production logs
+only that a reset was requested — nothing usable). Keep the account password
+somewhere safe, or add a free Resend key later (`sendResetPassword` in
+`cloud/src/lib/auth.ts` is the one place to change).
+
+## 6. Pair the phone
+
+1. Sign in to the dashboard, press **Connect a phone** → an 8-character code.
+2. On the phone, open the Worker address (`https://acode-proxy.<you>.workers.dev`).
+3. Type the code → you land in the phone shell (Sessions · Needs You · Board).
+
+The code works once, for 10 minutes. Signing the phone out later: open
+`https://acode-proxy.<you>.workers.dev/unpair`. Changing `ACODE_CLOUD_SECRET`
+signs out every phone at once (rotate it with the brain's copy).
+
+## 7. Link your desktop
+
+Dashboard → **Connect a computer** → copy the token (shown once) → paste it in
+the desktop app's cloud settings (the connect screen is step M3 and is not
+built yet; until then the token can be used by the CLI/bridge described in
+`deploy/acode-brain/README.md`).
+
+## Check it works
+
+- `https://acode-brain.onrender.com/` — the brain answers directly (this is
+  only for you to see it awake; phones use the Worker).
+- `https://acode-proxy.<you>.workers.dev/` signed out — the pairing page.
+- Dashboard → machines list — a linked computer's platform/tools appear after
+  it connects.
+
+## What the free path deliberately does not do
+
+- No custom domain, so no shared cookies: password sign-in happens on the
+  dashboard, the phone uses a pairing code.
+- No mailer: password resets need a mailer (or the server log in dev).
+- No always-on brain: Render sleeps when idle.
+- No model gateway, quotas, payments or cloud sandboxes yet — those come with
+  the paid tiers later.

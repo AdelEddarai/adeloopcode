@@ -134,9 +134,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   (per-workspace prefix), serving the existing SPA behind an auth-checking proxy.
   Done when: signed-in browser opens ACode Web, creates a session, data survives a brain restart.
   Status: code done and tested (identity/links/archive seams + auth-proxy Worker in
-  `cloud/proxy/`, deploy runbook in `deploy/acode-brain/`); **database migrated and live-tested**
-  (9 tables in Supabase via hand-written SQL + `cloud/scripts/migrate.mjs`, auth + archive
-  smoke passing). Pending owner installs only — `pg` in the root app (enables the archive);
+  `cloud/proxy/`, deploy runbooks in `deploy/acode-brain/` and the no-domain free path in
+  `deploy/free-no-cards.md`); **database migrated and live-tested** (10 tables in Supabase
+  via hand-written SQL + `cloud/scripts/migrate.mjs`, auth + archive + pairing smoke
+  passing). Pending owner installs only — `pg` in the root app (enables the archive);
   `drizzle-kit` in `cloud/` only for future schema changes (not needed for this migration).
 - **M3 — Desktop connects (the sync moment):** dashboard token pasted once in desktop
   Settings ("Connect to ACode Cloud", reusing the existing link flow — machine dials the
@@ -154,6 +155,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   the full UI; PWA manifest in `public/manifest.webmanifest`) with guard tests green;
   first real-device check happens at deploy time. Also done: DB token verifier mints the
   `machines` row on first connect and the dashboard lists connected computers from the DB.
+  Phone sign-in on free hosts (no domain): dashboard shows a single-use code
+  (`pairing_codes`, hashed, 10 min), the phone types it at the app's own address and the
+  Worker mints a first-party 30-day ticket (`src/cloud/pair-token.ts` ↔
+  `cloud/proxy/src/ticket.ts`, byte-identical, tested) — no cross-site cookies.
 - **M5 — MVP hardening:** sign-out/revoke everywhere, delete session/machine from web,
   secrets audit (grep synced payloads: no keys/env values ever leave the machine), local-mode
   regression pass (no account → unchanged behavior).

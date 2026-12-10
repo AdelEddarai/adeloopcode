@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { apiTokens, machines, profiles } from "@/lib/schema";
 import { ConnectComputer } from "@/components/connect-computer";
+import { ConnectPhone } from "@/components/connect-phone";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { deleteMachine, revokeAllTokens } from "./actions";
@@ -138,6 +139,15 @@ export default async function DashboardPage() {
             </ul>
           </div>
         )}
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+        <h2 className="text-lg font-semibold">Use ACode on your phone</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+          Same sessions, from anywhere. The phone signs in with a short code — nothing to install,
+          no custom domain required, and your desktop still does the work.
+        </p>
+        <ConnectPhone appUrl={process.env.NEXT_PUBLIC_ACODE_WEB_URL} />
       </section>
     </main>
   );

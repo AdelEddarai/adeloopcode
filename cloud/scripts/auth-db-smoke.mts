@@ -13,6 +13,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
 import pg from "pg";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -77,6 +78,28 @@ try {
   const tokenRow = await pool.query("select name from api_tokens where id = $1 and user_id = $2", [tokenId, userId]);
   assert.equal(tokenRow.rows[0]?.name, "Smoke computer");
   console.log("✓ api_tokens insert/select");
+
+  // 3b) Pairing codes (0001_pairing.sql): claimed exactly once, expired ones never.
+  const code = "ABCD2345";
+  const codeHash = createHash("sha256").update(code).digest("hex");
+  const claimSql =
+    "update pairing_codes set used_at = now() where code_hash = $1 and used_at is null and expires_at > now() returning user_id";
+  await pool.query(
+    "insert into pairing_codes (id, user_id, code_hash, expires_at) values ($1,$2,$3, now() + interval '10 minutes')",
+    [randomUUID(), userId, codeHash],
+  );
+  const claimed = await pool.query(claimSql, [codeHash]);
+  assert.equal(claimed.rowCount, 1, "the code pairs once");
+  assert.equal(claimed.rows[0]?.user_id, userId);
+  assert.equal((await pool.query(claimSql, [codeHash])).rowCount, 0, "a used code never pairs again");
+
+  const expiredHash = createHash("sha256").update("ZZZZ9999").digest("hex");
+  await pool.query(
+    "insert into pairing_codes (id, user_id, code_hash, expires_at) values ($1,$2,$3, now() - interval '1 minute')",
+    [randomUUID(), userId, expiredHash],
+  );
+  assert.equal((await pool.query(claimSql, [expiredHash])).rowCount, 0, "expired codes never pair");
+  console.log("✓ pairing_codes single-use + expiry");
 
   // 4) Session archive round-trip against the real tables.
   const archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params as unknown[]) });

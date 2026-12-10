@@ -112,6 +112,23 @@ export const machines = pgTable("machines", {
     .$onUpdate(() => new Date()),
 });
 
+/**
+ * Single-use codes that pair a phone with an account (no custom domain, so
+ * the dashboard's cookie cannot reach the app origin). Only the hash is
+ * stored; the code itself is shown once for 10 minutes.
+ */
+export const pairingCodes = pgTable("pairing_codes", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** SHA-256 hex of the code as typed (upper-cased, separators stripped). */
+  codeHash: text("code_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
   identifier: text("identifier").notNull(),

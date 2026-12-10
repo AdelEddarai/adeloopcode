@@ -2,8 +2,11 @@
 
 The brain is one Node process (`src/cloud/main.ts`) + Redis. It must **never**
 be reachable directly — all public traffic enters through the auth proxy
-(`cloud/proxy/`), which verifies the dashboard sign-in and signs identity
-headers. Desktop/local mode is unaffected by any of this.
+(`cloud/proxy/`), which verifies the sign-in and signs identity headers.
+Desktop/local mode is unaffected by any of this.
+
+> Free path, no domain, no card (Netlify + Render + Cloudflare Workers +
+> Supabase + Upstash): `deploy/free-no-cards.md`. This file is the VM route.
 
 ## 1. VM (one small always-on machine is enough to start)
 
@@ -24,11 +27,13 @@ keep one brain deployment per region with its own prefix
 
 ## 3. Auth proxy (public entry)
 
-Deploy `cloud/proxy/` as a Cloudflare Worker on the brain hostname
-(`app.acode.example`), with `DASHBOARD_URL`, `BRAIN_URL=http://<vm>:8080`
-(or a private tunnel to it), and `ACODE_CLOUD_SECRET` set as a Worker
-secret — **the same value** as the brain's env. Firewall the VM so port
-8080 is reachable only from the proxy/tunnel. Details: `cloud/proxy/README.md`.
+Deploy `cloud/proxy/` as a Cloudflare Worker on the app's public hostname
+(a `*.workers.dev` subdomain is enough — no custom domain needed), with
+`DASHBOARD_URL`, `BRAIN_URL=http://<vm>:8080` (or a private tunnel to it), and
+`ACODE_CLOUD_SECRET` set as a Worker secret — **the same value** as the
+brain's env. Firewall the VM so port 8080 is reachable only from the
+proxy/tunnel. Phones pair once with a code from the dashboard, so no cookie
+has to cross domains. Details: `cloud/proxy/README.md`.
 
 ## 4. Session archive (later, needs installs)
 
@@ -50,6 +55,9 @@ Until then sessions live in Redis with a TTL only.
   delete-machine also revokes its token) and effective at the machine's
   next connect; a live socket stays up until it next checks in or
   disconnects (`CloudLinks.forget` drops it immediately in-process).
+- **Phone sessions** are stateless tickets (`acode_web` cookie, 30 days).
+  Sign one out with `/unpair` on that phone; rotate `ACODE_CLOUD_SECRET` to
+  sign out every phone at once. Dashboard "sign out" does not reach them.
 - **Logs** print machine/user names and flags only — never tokens, headers,
   or env values. Rotate `ACODE_CLOUD_SECRET` + `ACODE_BRAIN_SECRET` together
   (invalidates all signed headers immediately; machine tokens unaffected).

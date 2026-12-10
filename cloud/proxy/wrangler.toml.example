@@ -1,0 +1,17 @@
+# Copy to wrangler.toml and fill in (wrangler.toml itself may be committed;
+# keep secrets out of it — set them with `wrangler secret put`).
+name = "acode-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Dashboard origin (Netlify/Vercel/…). Used for the pairing-code exchange and,
+# only when the cookie is actually shared, the fallback session check.
+DASHBOARD_URL = "https://acode-dash.netlify.app"
+# Brain origin (Render/VPS). Never expose this publicly on its own.
+BRAIN_URL = "https://acode-brain.onrender.com"
+# How long a paired phone stays signed in (days). Default 30.
+ACODE_TICKET_DAYS = "30"
+
+# ACODE_CLOUD_SECRET — set out of band, same value as the brain's:
+#   npx wrangler secret put ACODE_CLOUD_SECRET
