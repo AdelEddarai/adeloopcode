@@ -17,6 +17,8 @@ export default async function DashboardPage() {
   if (!session) redirect("/sign-in");
 
   const user = session.user;
+  // The app's public address (the auth proxy): "Open ACode Cloud", phone links.
+  const appUrl = (process.env.NEXT_PUBLIC_ACODE_WEB_URL ?? "").replace(/\/$/, "");
   const profile = db
     ? (await db.select().from(profiles).where(eq(profiles.userId, user.id)))[0]
     : undefined;
@@ -77,9 +79,9 @@ export default async function DashboardPage() {
           </p>
         </div>
         <span className="flex items-center gap-3">
-          {process.env.NEXT_PUBLIC_ACODE_WEB_URL && (
+          {appUrl && (
             <a
-              href={process.env.NEXT_PUBLIC_ACODE_WEB_URL}
+              href={appUrl}
               className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:opacity-90"
             >
               Open ACode Cloud
@@ -120,17 +122,30 @@ export default async function DashboardPage() {
           </p>
         ) : (
           <ul className="mt-4 flex flex-col divide-y divide-black/5 dark:divide-white/10">
-            {recentSessions.map((s) => (
-              <li key={s.sid} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <span className="font-medium">{titles.get(s.sid) ?? "Untitled session"}</span>
-                <span className="text-zinc-500 dark:text-zinc-400">{ago(s.at)}</span>
-              </li>
-            ))}
+            {recentSessions.map((s) => {
+              const title = titles.get(s.sid) ?? "Untitled session";
+              return (
+                <li key={s.sid} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                  {appUrl ? (
+                    <a
+                      href={`${appUrl}/?sid=${encodeURIComponent(s.sid)}`}
+                      className="font-medium underline underline-offset-4 hover:opacity-80"
+                      title="Open on your phone"
+                    >
+                      {title}
+                    </a>
+                  ) : (
+                    <span className="font-medium">{title}</span>
+                  )}
+                  <span className="text-zinc-500 dark:text-zinc-400">{ago(s.at)}</span>
+                </li>
+              );
+            })}
           </ul>
         )}
-        {process.env.NEXT_PUBLIC_ACODE_WEB_URL && recentSessions.length > 0 && (
+        {appUrl && recentSessions.length > 0 && (
           <a
-            href={process.env.NEXT_PUBLIC_ACODE_WEB_URL}
+            href={appUrl}
             className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
           >
             Open them on your phone
@@ -184,23 +199,34 @@ export default async function DashboardPage() {
               Connected computers
             </h3>
             <ul className="mt-3 flex flex-col divide-y divide-black/5 dark:divide-white/10">
-              {machineRows.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span className="font-medium">{m.name}</span>
-                  <span className="text-zinc-500 dark:text-zinc-400">
-                    {m.platform ?? "computer"} · last seen {m.lastSeenAt.toLocaleString()}
-                  </span>
-                  <form action={deleteMachine}>
-                    <input type="hidden" name="id" value={m.id} />
-                    <button
-                      type="submit"
-                      className="rounded-full border border-black/10 px-3 py-1 text-xs font-medium hover:bg-red-500/10 hover:text-red-600 dark:border-white/15 dark:hover:text-red-400"
-                    >
-                      Delete (revokes its token)
-                    </button>
-                  </form>
-                </li>
-              ))}
+              {machineRows.map((m) => {
+                // A machine checking in lately is online now (last seen is the only
+                // liveness the dashboard can see; the live socket lives in the brain).
+                const online = Date.now() - m.lastSeenAt.getTime() < 5 * 60_000;
+                return (
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    <span className="flex items-center gap-2 font-medium">
+                      <span
+                        aria-label={online ? "online" : "offline"}
+                        className={`inline-block h-2 w-2 rounded-full ${online ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-600"}`}
+                      />
+                      {m.name}
+                    </span>
+                    <span className="text-zinc-500 dark:text-zinc-400">
+                      {m.platform ?? "computer"} · last seen {m.lastSeenAt.toLocaleString()}
+                    </span>
+                    <form action={deleteMachine}>
+                      <input type="hidden" name="id" value={m.id} />
+                      <button
+                        type="submit"
+                        className="rounded-full border border-black/10 px-3 py-1 text-xs font-medium hover:bg-red-500/10 hover:text-red-600 dark:border-white/15 dark:hover:text-red-400"
+                      >
+                        Delete (revokes its token)
+                      </button>
+                    </form>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -212,7 +238,7 @@ export default async function DashboardPage() {
           Same sessions, from anywhere. The phone signs in with a short code — nothing to install,
           no custom domain required, and your desktop still does the work.
         </p>
-        <ConnectPhone appUrl={process.env.NEXT_PUBLIC_ACODE_WEB_URL} />
+        <ConnectPhone appUrl={appUrl} />
       </section>
     </main>
   );

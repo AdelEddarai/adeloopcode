@@ -4,6 +4,7 @@ import type { Identity } from "../storage.js";
 import type { SessionEvent } from "../../types.js";
 import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
+import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
 
 /**
@@ -82,6 +83,9 @@ export function MobileShell() {
   const [working, setWorking] = useState<Set<string>>(new Set());
   const [cards, setCards] = useState<BoardCardLite[]>([]);
   const [open, setOpen] = useState<MineSession | null>(null);
+  const [pendingSid, setPendingSid] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : wantedSid(window.location.search),
+  );
   const [events, setEvents] = useState<SessionEvent[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -142,6 +146,15 @@ export function MobileShell() {
     setEvents([]);
     void loadHistory(s);
   };
+
+  // A link from the dashboard (`?sid=…`) opens that session once it is in the list.
+  useEffect(() => {
+    if (!pendingSid || open) return;
+    const wanted = sessions.find((s) => s.sid === pendingSid);
+    if (!wanted) return;
+    setPendingSid(null);
+    openSession(wanted);
+  }, [pendingSid, sessions, open]);
 
   const send = async () => {
     const text = draft.trim();
