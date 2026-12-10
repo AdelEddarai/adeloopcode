@@ -1,9 +1,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, like } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { acodeSessionEvents, acodeSessionIndex } from "@/lib/archive-tables";
 import { apiTokens, machines, profiles } from "@/lib/schema";
+import { ago, titleFromEventRaw } from "@/lib/sessions-view";
 import { ConnectComputer } from "@/components/connect-computer";
 import { ConnectPhone } from "@/components/connect-phone";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
@@ -32,6 +34,38 @@ export default async function DashboardPage() {
         .where(eq(machines.userId, user.id))
         .orderBy(desc(machines.lastSeenAt))
     : [];
+
+  // Sessions the brain archived for this account (index table), titled from
+  // the `session.created` event — the same rows the phone shell lists.
+  const recentSessions = db
+    ? await db
+        .select({ sid: acodeSessionIndex.sid, at: acodeSessionIndex.listedAtMs })
+        .from(acodeSessionIndex)
+        .where(and(eq(acodeSessionIndex.userId, user.id), eq(acodeSessionIndex.hidden, false)))
+        .orderBy(desc(acodeSessionIndex.listedAtMs))
+        .limit(20)
+    : [];
+  const titles = new Map<string, string>();
+  if (db && recentSessions.length > 0) {
+    const rows = await db
+      .select({ sid: acodeSessionEvents.sid, raw: acodeSessionEvents.raw })
+      .from(acodeSessionEvents)
+      .where(
+        and(
+          inArray(
+            acodeSessionEvents.sid,
+            recentSessions.map((s) => s.sid),
+          ),
+          like(acodeSessionEvents.raw, '%"type":"session.created"%'),
+        ),
+      )
+      .orderBy(acodeSessionEvents.sid, acodeSessionEvents.seq);
+    for (const row of rows) {
+      if (titles.has(row.sid)) continue;
+      const title = titleFromEventRaw(row.raw);
+      if (title) titles.set(row.sid, title);
+    }
+  }
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
@@ -68,9 +102,40 @@ export default async function DashboardPage() {
         </div>
         <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Connected computers</h2>
-          <p className="mt-2 text-xl font-semibold">{tokens.length > 0 ? `${tokens.length} token${tokens.length === 1 ? "" : "s"}` : "None yet"}</p>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Link your desktop to sync sessions here.</p>
+          <p className="mt-2 text-xl font-semibold">
+            {machineRows.length > 0 ? `${machineRows.length} linked` : tokens.length > 0 ? `${tokens.length} token${tokens.length === 1 ? "" : "s"}` : "None yet"}
+          </p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            {machineRows.length > 0 ? "Your agents run there, not in the cloud." : "Link your desktop to sync sessions here."}
+          </p>
         </div>
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+        <h2 className="text-lg font-semibold">Recent sessions</h2>
+        {recentSessions.length === 0 ? (
+          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+            Nothing archived yet. Sessions appear here once your computer is linked and has something
+            to remember.
+          </p>
+        ) : (
+          <ul className="mt-4 flex flex-col divide-y divide-black/5 dark:divide-white/10">
+            {recentSessions.map((s) => (
+              <li key={s.sid} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <span className="font-medium">{titles.get(s.sid) ?? "Untitled session"}</span>
+                <span className="text-zinc-500 dark:text-zinc-400">{ago(s.at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {process.env.NEXT_PUBLIC_ACODE_WEB_URL && recentSessions.length > 0 && (
+          <a
+            href={process.env.NEXT_PUBLIC_ACODE_WEB_URL}
+            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+          >
+            Open them on your phone
+          </a>
+        )}
       </section>
 
       <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">

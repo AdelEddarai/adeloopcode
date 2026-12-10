@@ -5,6 +5,11 @@ dashboard for ACode: sign in from any browser, later connect the desktop app for
 (step M3 in the root `../plan.md`). Rate limits, payments, hosted models, and cloud
 sandboxes are deliberately **later** phases.
 
+> Deploying for free with no domain and no credit card (Netlify + Render +
+> Cloudflare Workers + Supabase + Upstash): `../deploy/free-no-cards.md`.
+> Phones sign in with a single-use pairing code (`/pair` on the app origin),
+> because the dashboard's cookie cannot cross to a different free host.
+
 ## Stack
 
 - **Framework:** Next.js 16 (App Router, TypeScript, Tailwind CSS 4)
@@ -19,27 +24,30 @@ sandboxes are deliberately **later** phases.
 |---|---|
 | `/` | Landing with sign-in / dashboard links |
 | `/sign-in` | Sign in or create account (email, GitHub, Google) |
-| `/dashboard` | Server-guarded (redirects to `/sign-in` when logged out): user, plan/allowance placeholders, **Connect a computer** (create/revoke machine tokens) |
+| `/forgot-password` | Ask for a reset link (no mailer on the free path yet: dev logs the link) |
+| `/reset-password` | Set a new password from that link |
+| `/dashboard` | Server-guarded (redirects to `/sign-in` when logged out): user, plan/allowance placeholders, recent sessions (from the archive), **Connect a computer** (create/revoke machine tokens, delete machines), **Connect a phone** (pairing code) |
 | `/api/auth/*` | Better Auth handler (`src/app/api/auth/[...all]/route.ts`) |
 | `/api/machines/token` | `POST` (signed-in only): issue a machine token — plain token returned once, SHA-256 hash stored in `api_tokens` |
+| `/api/pair/[code]` | `GET`, called by the auth proxy (not a browser): claims a single-use pairing code and answers with the account it belongs to |
 
 App tables live beside the auth tables in `src/lib/schema.ts`: `profiles` (plan),
-`api_tokens` (hashed machine tokens), `machines` (linked computers + tool inventory JSON).
+`api_tokens` (hashed machine tokens), `machines` (linked computers + tool inventory JSON),
+`pairing_codes` (hashed single-use phone codes, 10 minutes). The dashboard reads the
+archive's `acode_session_index` / `acode_session_events` (`src/lib/archive-tables.ts`).
 
 ## Setup (when you're ready — nothing here is needed for typecheck/lint)
 
 1. Create a free Supabase project; copy the **pooler** connection string.
 2. `cp .env.example .env.local` and fill in values (secret: `openssl rand -base64 32`).
-3. **Install step (when ready — tell the agent, don't rush it):**
-   `npm i -D drizzle-kit @types/pg` inside `cloud/`. Everything else (next, react,
-   better-auth, drizzle-orm, pg) is already installed. After `@types/pg` lands,
-   delete the stub `src/lib/pg.d.ts`.
-4. Auth schema is already hand-written in `src/lib/schema.ts` (matching the installed
-   `@better-auth/core` definitions — no CLI package needed) and wired into
-   `drizzleAdapter(db, { provider: "pg", schema })`. Remaining: create the tables in
-   Supabase with `npx drizzle-kit generate && npx drizzle-kit migrate` (needs step 3,
-   plus a `drizzle.config.ts` pointing at `src/lib/schema.ts` / `./drizzle`).
-5. Run it: `npm run dev` (http://localhost:3000) — or deploy to Vercel free tier.
+3. Create the tables — hand-written SQL, no `drizzle-kit` needed: `node scripts/migrate.mjs`
+   (applies `drizzle/0000_acode.sql`, `drizzle/0001_pairing.sql`, `src/cloud/archive-schema.sql`).
+   `drizzle-kit` in `cloud/` is only for generating future schema diffs.
+4. Auth schema is hand-written in `src/lib/schema.ts` (matching the installed
+   `@better-auth/core` definitions) and wired into
+   `drizzleAdapter(db, { provider: "pg", schema })`.
+5. Run it: `npm run dev` (http://localhost:3000) — or deploy free, see
+   `../deploy/free-no-cards.md`.
 
 ## Status
 

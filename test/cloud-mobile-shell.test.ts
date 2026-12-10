@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isMobileWebShell, MOBILE_SHELL_MAX } from "../src/client/mobile/shell-guard.js";
+import { answerBody } from "../src/client/mobile/attention-answer.js";
 
 test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
   assert.equal(isMobileWebShell({ innerWidth: 390 }), true);
@@ -15,4 +16,17 @@ test("wide windows and the desktop app always get the full app", () => {
   assert.equal(isMobileWebShell({ innerWidth: MOBILE_SHELL_MAX + 1 }), false);
   assert.equal(isMobileWebShell({ innerWidth: 390, fridayDesktop: {} }), false, "Electron bridge wins at any width");
   assert.equal(isMobileWebShell({ innerWidth: 1440, fridayDesktop: {} }), false);
+});
+
+test("a Needs You row answers through the session's answer route", () => {
+  // A permission request: the body the route takes (lane only when one agent asked).
+  assert.deepEqual(answerBody({ approval: "appr-1", lane: "main" }, true), {
+    lane: "main",
+    id: "appr-1",
+    approve: true,
+  });
+  assert.deepEqual(answerBody({ approval: "appr-1" }, false), { id: "appr-1", approve: false });
+  // Questions, decisions, mentions and stopped runs have no approval id: they open the session.
+  assert.equal(answerBody({}, true), null);
+  assert.equal(answerBody({ approval: "   " }, true), null);
 });

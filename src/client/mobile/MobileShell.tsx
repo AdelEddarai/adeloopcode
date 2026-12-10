@@ -3,6 +3,7 @@ import { api, type ApiInit } from "../api.js";
 import type { Identity } from "../storage.js";
 import type { SessionEvent } from "../../types.js";
 import { App } from "../App.js";
+import { answerBody } from "./attention-answer.js";
 import { useMobileWebShell } from "./shell-guard.js";
 
 /**
@@ -31,6 +32,15 @@ interface AttentionItem {
   kind: string;
   text: string;
   lane?: string;
+  agent?: string;
+  /** A permission request's id, answerable without opening the session. */
+  approval?: string;
+  /** What the request is for: a command to run. */
+  command?: boolean;
+  /** A command to look at before saying yes. */
+  careful?: boolean;
+  items?: string[];
+  forTask?: boolean;
 }
 
 interface BoardCardLite {
@@ -75,6 +85,7 @@ export function MobileShell() {
   const [events, setEvents] = useState<SessionEvent[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [answering, setAnswering] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const openRef = useRef<MineSession | null>(null);
   openRef.current = open;
@@ -83,13 +94,15 @@ export function MobileShell() {
     const got = await api<{ events: SessionEvent[] }>(
       ME,
       `/api/sessions/${encodeURIComponent(s.sid)}/history?invite=${encodeURIComponent(s.invite)}&limit=60`,
+      // A sleeping free host can take a minute to answer; the phone waits.
+      { timeout: 60_000 },
     ).catch(() => null);
     if (got && openRef.current?.sid === s.sid) setEvents(got.events);
   }, []);
 
   const loadAll = useCallback(async () => {
     try {
-      const mine = await api<{ sessions: MineSession[] }>(ME, "/api/sessions/mine");
+      const mine = await api<{ sessions: MineSession[] }>(ME, "/api/sessions/mine", { timeout: 60_000 });
       const list = mine.sessions ?? [];
       setSessions(list);
       setError(null);
@@ -152,6 +165,27 @@ export function MobileShell() {
   };
 
   const sessionOf = (sid: string) => sessions.find((s) => s.sid === sid);
+
+  /** Allow / Don't from the list itself (POST /api/sessions/:sid/answer) — no need to open the session. */
+  const answer = async (n: AttentionItem, approve: boolean) => {
+    const s = sessionOf(n.sid);
+    const body = answerBody(n, approve);
+    if (!s || !body || answering) return;
+    setAnswering(`${n.sid}:${n.seq}`);
+    setError(null);
+    try {
+      await api(
+        ME,
+        `/api/sessions/${encodeURIComponent(n.sid)}/answer?invite=${encodeURIComponent(s.invite)}`,
+        { method: "POST", body: JSON.stringify(body) } satisfies ApiInit,
+      );
+      await loadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send that. Try again.");
+    } finally {
+      setAnswering(null);
+    }
+  };
 
   if (open) {
     return (
@@ -251,17 +285,46 @@ export function MobileShell() {
             {needs.length === 0 && <li className="py-8 text-center text-sm text-zinc-500">Nothing waiting on you. 🎉</li>}
             {needs.map((n) => {
               const s = sessionOf(n.sid);
+              const key = `${n.sid}:${n.seq}`;
+              const busy = answering === key;
               return (
-                <li key={`${n.sid}:${n.seq}`}>
-                  <button
-                    type="button"
-                    className="w-full rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-left"
-                    onClick={() => s && openSession(s)}
-                  >
-                    <span className="text-xs font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">{WHY[n.kind] ?? n.kind}</span>
+                <li key={key} className="rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-3">
+                  <button type="button" className="w-full text-left" onClick={() => s && openSession(s)}>
+                    <span className="text-xs font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">
+                      {WHY[n.kind] ?? n.kind}
+                      {n.agent ? ` · ${n.agent}` : ""}
+                    </span>
                     <span className="mt-1 block truncate text-sm font-medium">{s?.title ?? n.sid}</span>
                     <span className="mt-0.5 line-clamp-2 block text-sm text-zinc-500">{n.text}</span>
                   </button>
+                  {n.approval && (
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
+                          n.careful
+                            ? "border border-black/15 dark:border-white/20"
+                            : "bg-emerald-600 text-white"
+                        }`}
+                        onClick={() => void answer(n, true)}
+                      >
+                        {busy ? "…" : n.command ? "Run it" : "Allow"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
+                          n.careful
+                            ? "bg-foreground text-background"
+                            : "border border-black/15 dark:border-white/20"
+                        }`}
+                        onClick={() => void answer(n, false)}
+                      >
+                        Don't
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}

@@ -25,6 +25,7 @@
   "main": "dist/main.mjs",
   "scripts": {
     "start": "node bin/friday.mjs",
+    "cloud": "tsx src/cloud/main.ts",
     "desktop": "tsx scripts/build-local-desktop.mts && electron .",
     "desktop:dist": "tsx scripts/build-local-desktop.mts && electron-builder",
     "build:css": "tailwindcss -i src/client/styles/globals.css -o public/tailwind.css --minify",

@@ -41,10 +41,9 @@ Create a Redis database, copy the `rediss://…` URL. That is `REDIS_URL`.
 ## 3. Brain — Render (free web service, no card)
 
 - New → Web Service → your repo. Root directory: repo root.
-- Build: `npm ci` (installs the app; the owner runs this — it is the one
-  install the brain needs).
-- Start: `npx tsx src/cloud/main.ts` (or `node --import tsx src/cloud/main.ts`).
-- Health check path: `/`.
+- Build command: `npm ci`
+- Start command: `npm run cloud` (that is `tsx src/cloud/main.ts`)
+- Health check path: `/`
 
 Environment:
 
