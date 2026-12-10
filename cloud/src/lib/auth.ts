@@ -29,6 +29,21 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     },
   },
+  databaseHooks: {
+    user: {
+      create: {
+        // Every account gets its ACode profile (plan) at sign-up. DB-mode only;
+        // the in-memory fallback has nowhere to keep it.
+        after: async (user) => {
+          if (!db) return;
+          await db
+            .insert(schema.profiles)
+            .values({ userId: user.id })
+            .onConflictDoNothing();
+        },
+      },
+    },
+  },
   plugins: [nextCookies()],
 });
 

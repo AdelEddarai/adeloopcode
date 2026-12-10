@@ -14,21 +14,23 @@
  *   ACODE_REDIS_PREFIX   Redis key prefix per deployment (default "acode:")
  *   ACODE_DATA_DIR       attachments folder (default: server's own uploads/)
  *   ACODE_TOKENS_FILE    dev bridge: JSON file of machine-token hashes
- *                        (token-verifier.ts). Unset: no machine can link.
- *                        Production verifies tokens against Supabase instead.
- *   ACODE_ARCHIVE=1      archive sessions to Postgres (archive.ts; needs the
- *                        `pg` package in this app + DATABASE_URL + the tables
- *                        in archive-schema.sql). Unset: Redis TTL only.
+ *                        (token-verifier.ts). Unset: no machine can link
+ *                        (unless ACODE_TOKENS_DB=1). Production uses the DB.
+ *   ACODE_TOKENS_DB=1    verify machine tokens against Postgres `api_tokens`
+ *                        (db-token-verifier.ts; needs `pg` + DATABASE_URL)
+ *   ACODE_ARCHIVE=1      archive sessions to Postgres (archive.ts; needs
+ *                        `pg` + DATABASE_URL + archive-schema.sql tables)
  *
  * Until the next steps land, models are the honest MVP set: NO_MODELS base
  * (own-harness lanes on ACode models arrive with the gateway, later) —
- * machine links already work through the CloudLinks registry, and the
- * session archive sits behind ACODE_ARCHIVE=1. Local desktop is unaffected.
+ * machine links and the archive sit behind the env flags above. Local
+ * desktop mode is completely unaffected.
  */
 import { createApp } from "../app.js";
 import { NO_MODELS } from "../local/no-models.js";
-import { PostgresSessionArchive } from "./archive.js";
+import { PostgresSessionArchive, type ArchiveDb } from "./archive.js";
 import { CloudLinks } from "./links.js";
+import { dbTokenVerifier } from "./db-token-verifier.js";
 import { proxyIdentity } from "./proxy-auth.js";
 import { fileTokenVerifier } from "./token-verifier.js";
 
@@ -38,27 +40,41 @@ function need(name: string): string {
   return v;
 }
 
+interface PgPool {
+  query(sql: string, params: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
+  end(): Promise<void>;
+}
+
 export async function startCloud() {
   const identitySecret = need("ACODE_CLOUD_SECRET");
   const tokensFile = process.env.ACODE_TOKENS_FILE?.trim();
+  const wantTokensDb = process.env.ACODE_TOKENS_DB?.trim() === "1";
+  const wantArchive = process.env.ACODE_ARCHIVE?.trim() === "1";
+
+  // One shared Postgres pool, built only when a flag needs it. Without the
+  // `pg` package the brain still runs (Redis-only, file-verified links).
+  let pool: PgPool | null = null;
+  let poolEnd: (() => Promise<void>) | null = null;
+  if (wantTokensDb || wantArchive) {
+    const pg = (await import("pg" as string).catch(() => null)) as {
+      Pool: new (cfg: { connectionString?: string }) => PgPool;
+    } | null;
+    if (!pg) throw new Error("ACode Cloud: ACODE_TOKENS_DB/ACODE_ARCHIVE=1 needs the 'pg' package in the root app (npm i pg — see plan.md)");
+    pool = new pg.Pool({ connectionString: need("DATABASE_URL") });
+    poolEnd = () => pool!.end();
+  }
+  const archiveDb: ArchiveDb | null = pool;
+  const archive = wantArchive && pool ? new PostgresSessionArchive(archiveDb!) : null;
+
   const links = new CloudLinks({
-    verify: tokensFile ? fileTokenVerifier(tokensFile) : async () => null,
+    verify: wantTokensDb && pool
+      ? dbTokenVerifier(archiveDb!)
+      : tokensFile
+        ? fileTokenVerifier(tokensFile)
+        : async () => null,
     log: (line) => console.log(line),
   });
-  let archive: PostgresSessionArchive | null = null;
-  let poolEnd: (() => Promise<void>) | null = null;
-  if (process.env.ACODE_ARCHIVE?.trim() === "1") {
-    const pg = (await import("pg" as string).catch(() => null)) as {
-      Pool: new (cfg: { connectionString?: string }) => {
-        query(sql: string, params: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
-        end(): Promise<void>;
-      };
-    } | null;
-    if (!pg) throw new Error("ACode Cloud: ACODE_ARCHIVE=1 needs the 'pg' package in the root app (npm i pg — see plan.md)");
-    const pool = new pg.Pool({ connectionString: need("DATABASE_URL") });
-    poolEnd = () => pool.end();
-    archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params) });
-  }
+
   const app = await createApp({
     port: Number(process.env.PORT || 8080),
     redisUrl: need("REDIS_URL"),
@@ -78,7 +94,11 @@ export async function startCloud() {
 }
 
 const { app, links, poolEnd } = await startCloud();
-console.log(`[acode-cloud] brain listening (proxy-auth identity, machine links ${process.env.ACODE_TOKENS_FILE ? "on (token file)" : "off (no ACODE_TOKENS_FILE)"})`);
+console.log(
+  `[acode-cloud] brain listening (proxy-auth identity, machine links ${
+    process.env.ACODE_TOKENS_DB?.trim() === "1" ? "on (DB tokens)" : process.env.ACODE_TOKENS_FILE ? "on (token file)" : "off"
+  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"})`,
+);
 let stopping = false;
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
   process.on(sig, async () => {

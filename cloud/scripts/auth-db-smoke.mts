@@ -57,6 +57,11 @@ try {
   assert.ok(Number(accountCount.rows[0].n) >= 1, "credential account row exists");
   console.log("✓ user + account rows in DB");
 
+  // 1b) Sign-up auto-created the ACode profile (databaseHooks in lib/auth.ts).
+  const profileRow = await pool.query("select plan from profiles where user_id = $1", [userId]);
+  assert.equal(profileRow.rows[0]?.plan, "free", "profile auto-created with free plan");
+  console.log("✓ profiles row auto-created (plan=free)");
+
   // 2) Wrong password rejected, correct password signs in as same user.
   await assert.rejects(() => auth.api.signInEmail({ body: { email, password: "wrong-password-456!" } }));
   const signedIn = await auth.api.signInEmail({ body: { email, password } });

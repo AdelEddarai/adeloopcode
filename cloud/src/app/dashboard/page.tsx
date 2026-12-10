@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { apiTokens } from "@/lib/schema";
+import { apiTokens, profiles } from "@/lib/schema";
 import { ConnectComputer } from "@/components/connect-computer";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -13,6 +13,9 @@ export default async function DashboardPage() {
   if (!session) redirect("/sign-in");
 
   const user = session.user;
+  const profile = db
+    ? (await db.select().from(profiles).where(eq(profiles.userId, user.id)))[0]
+    : undefined;
   const tokens = db
     ? await db
         .select()
@@ -46,7 +49,7 @@ export default async function DashboardPage() {
       <section className="mt-10 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Plan</h2>
-          <p className="mt-2 text-xl font-semibold">Free</p>
+          <p className="mt-2 text-xl font-semibold capitalize">{profile?.plan ?? "free"}</p>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Limits and payments come later.</p>
         </div>
         <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
