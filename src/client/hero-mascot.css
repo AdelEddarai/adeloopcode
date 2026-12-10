@@ -1,0 +1,33 @@
+/* The new session's mascot (HeroMascot.tsx): its head over the box's top edge, near the right end, the rest of it behind the box.
+   The box's own surface hides nothing here: the clip at the edge does, so it reads the same on light, dark and frosted. */
+.home .composer-card:has(> .hero-mascot) { position: relative; }
+.home .composer-card > .hero-mascot {
+  position: absolute; bottom: 100%; right: 28px; width: 62px; height: 40px; z-index: 0;
+  clip-path: inset(-64px -64px 0 -64px);
+}
+/* Always there, its head over the edge; it lifts a touch to look at a new line, and higher, upper body and arm showing, while it
+   waves. The clip also cuts its hit area at the edge, so the box under it takes every click. */
+.hero-mascot > button {
+  all: unset; display: block; position: absolute; left: 0; top: 0; width: 84px; height: 80px; cursor: pointer;
+  transition: transform .27s steps(3, end);
+}
+.hero-mascot[data-look] > button { transform: translateY(-3px); }
+.hero-mascot[data-wave] > button { transform: translateY(-16px); }
+/* Writing in the box: it perks up a little and hops on a quick run of keys (HeroMascot's typing reaction). */
+.hero-mascot[data-typing] > button { transform: translateY(-2px); }
+.hero-mascot[data-typing][data-hop] > button { transform: translateY(-6px); transition-duration: .12s; }
+.hero-mascot svg { display: block; image-rendering: pixelated; shape-rendering: crispEdges; overflow: visible; }
+.hero-mascot svg g { transition: transform .12s steps(1, end); }
+/* The agent panel's new-session view is the box alone. */
+.ia-new .hero-mascot { display: none; }
+
+/* The turning line: a quick fade, nothing that moves far. */
+.hero-title .hero-line { display: inline-block; transition: opacity .16s ease, transform .2s ease; }
+.hero-title .hero-line[data-out] { opacity: 0; transform: translateY(-4px); }
+
+html.reduce-motion :is(.hero-mascot > button, .hero-mascot svg g, .hero-title .hero-line) { transition: none; }
+html.reduce-motion .hero-mascot > button { cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-mascot > button, .hero-mascot svg g, .hero-title .hero-line { transition: none; }
+  .hero-mascot > button { cursor: default; }
+}

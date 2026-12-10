@@ -1,0 +1,6 @@
+/**
+ * What a page says is under the part the person marked on it in the Canvas (canvas-pane.tsx; spec 18): the element the marked box
+ * covers, as a few words (its tag, id or class, the start of its text), so the note sent to the agent names it. Asked by the page
+ * around it with the box in the frame's own pixels; it answers only that, and only to the page around it.
+ */
+export const PICK_JS = `addEventListener("message",function(e){var d=e.data;if(e.source!==parent||!d||d.type!=="friday-pick")return;var cx=d.x+d.w/2,cy=d.y+d.h/2,el=document.elementFromPoint(cx,cy);if(!el)return parent.postMessage({type:"friday-picked",id:d.id,what:""},"*");var fits=function(n){var r=n.getBoundingClientRect();return r.left>=d.x-24&&r.top>=d.y-24&&r.right<=d.x+d.w+24&&r.bottom<=d.y+d.h+24};while(el.parentElement&&el.parentElement!==document.body&&fits(el.parentElement))el=el.parentElement;var name=el.tagName.toLowerCase()+(el.id?"#"+el.id:typeof el.className==="string"&&el.className.trim()?"."+el.className.trim().split(/\\s+/)[0]:"");var t=(el.innerText||el.textContent||"").replace(/\\s+/g," ").trim().slice(0,80);parent.postMessage({type:"friday-picked",id:d.id,what:name+(t?" \\u201c"+t+"\\u201d":"")},"*")});`;

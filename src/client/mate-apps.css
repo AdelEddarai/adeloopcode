@@ -1,0 +1,57 @@
+/* A crew mate's apps (mate-apps.tsx), after the crew-powers mock's frame 3: one card of rows (the app's mark, its name and where or
+   how far, a compact Read / Draft / Act), the note on Act, and three tiles to connect more. The card in the chat follows the
+   artifact cards' hairline card (work-embeds.css). */
+.mapps { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mapps-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mapps-h { margin: 0; padding: 0 2px; color: var(--text-muted); font: 500 12px/16px var(--font); }
+.mapps-h-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mapps-rows { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); overflow: hidden; }
+.mapps-rows > li + li { border-top: 1px solid var(--border); }
+.mapps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 52px; padding: 8px 8px 8px 12px; }
+.mapps-row[data-off] .mapps-what b { color: var(--ink-2); }
+.mapps-row[data-off] .mdir-mark { opacity: .55; }
+.mapps-what { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }
+.mapps-what b { overflow: hidden; color: var(--ink); font: 500 13px/18px var(--font); text-overflow: ellipsis; white-space: nowrap; }
+.mapps-sub { overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.mapps-seg.segmented { flex: none; padding: 2px; }
+.mapps-seg.segmented button { height: 24px; padding: 0 9px; font-size: 12px; }
+.mapps-more { flex: none; margin-left: -4px; }
+.mapps-scope { display: flex; flex-basis: 100%; flex-direction: column; gap: 4px; padding: 2px 0 2px 38px; color: var(--text-muted); font-size: 12px; }
+.mapps-scope input { height: 30px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--bg); color: var(--ink); font: 13px var(--font); outline: none; }
+.mapps-scope input:focus { border-color: var(--ink-2); }
+.mapps-all { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.mapps-all p { flex: 1; margin: 0; color: var(--ink-2); font-size: 13px; line-height: 18px; }
+.mapps-all b { color: var(--ink); font-weight: 500; }
+.mapps-btn { flex: none; height: 28px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--ink); font: 500 13px var(--font); cursor: pointer; }
+.mapps-btn:hover { background: var(--hover); }
+.mapps-btn:disabled { opacity: .5; cursor: default; }
+.mapps-note { margin: 0; padding: 0 2px; color: var(--ink-2); font-size: 13px; line-height: 19px; text-wrap: pretty; }
+.mapps-note b { color: var(--ink); font-weight: 500; }
+.mapps-link { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; cursor: pointer; }
+.mapps-link:hover { text-decoration-color: currentColor; }
+.mapps-count { color: var(--text-muted); font-size: 12px; font-weight: 400; text-decoration: none; white-space: nowrap; }
+.mapps-count:hover { color: var(--ink); }
+.mapps-empty { margin: 0; padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.mapps-err, .maa-err { margin: 0; color: var(--red); font-size: 12px; }
+.mapps-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mapps-tile { display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); font: 500 13px var(--font); text-align: left; cursor: pointer; transition: border-color var(--t-hover, .12s) ease; }
+.mapps-tile:hover { border-color: var(--border-strong); }
+.mapps-tile span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.maa-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-width: 640px; }
+.maa { overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .04); font-size: 14px; }
+.maa-head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.maa[data-done] .maa-head { border-bottom: 0; }
+.maa-head > b { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.maa-where { flex: none; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.maa-why { margin: 0; padding: 10px 14px 0; color: var(--ink-2); font-size: 13px; line-height: 19px; }
+.maa-level { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px 12px; border-bottom: 1px solid var(--border); }
+.maa-level > span { flex: 1 1 220px; min-width: 0; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.maa-foot { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px 8px 14px; }
+.maa-foot > span { flex: 1; min-width: 0; color: var(--text-muted); font-size: 13px; line-height: 17px; }
+.maa-btn { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink); font: 500 13px var(--font); cursor: pointer; }
+.maa-btn:hover { background: var(--hover); }
+.maa-btn.primary { border: 1px solid var(--acc); background: var(--acc); color: var(--on-acc); }
+.maa-btn.primary:hover { opacity: .9; background: var(--acc-hover); }
+.maa-btn:disabled { opacity: .55; cursor: default; }
+.maa-err { padding: 0 14px 10px; }

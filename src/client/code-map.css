@@ -1,0 +1,130 @@
+/* Deep Dive's code map as a repo map (CodeMap.tsx; Arun, 2026-11-28, mockup A): the parts as tiles tinted by where they sit, a
+   picked part's links in the gaps, and its files and code at the side. Friday's own tokens, both themes; still at rest (nothing
+   loops), and the only movement is a fade as a part is pointed at. */
+
+/* Where a part sits and which way a link runs, in the accent and the ink ladder only: green, amber and violet are states (done,
+   needs you, in review), so "Rests on" read as done and "Used by" as needs you (2026-12-07 audit). The front in the accent, the
+   middle and the base a step and two lighter in ink; what it uses in the accent, what uses it in ink. */
+.cm {
+  --cm-uses: var(--acc-text); --cm-by: var(--ink-2);
+  --cm-start: var(--acc-text); --cm-middle: var(--ink-2); --cm-base: var(--text-muted); --cm-apart: var(--ink-4);
+  --cm-ease: var(--ease-out, cubic-bezier(.2, .8, .2, 1));
+  display: flex; flex-direction: column; gap: 14px; height: calc(100cqh - 24px); min-height: 520px; padding-bottom: 12px;
+}
+
+/* Heading: its name and size, the sentence saying how the code runs, and the file search. */
+.cm-head { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.cm-title { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.cm-title h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--ink); font: 500 16px/24px var(--font); }
+.cm-title h2 span { overflow: hidden; color: var(--text-muted); font-size: 12px; font-weight: 400; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-title p { max-width: 96ch; margin: 0; color: var(--ink-2); font-size: 13px; line-height: 20px; text-wrap: balance; }
+.cm-tools { display: flex; flex: none; align-items: center; gap: 8px; }
+
+.cm-find { position: relative; display: flex; width: 210px; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: var(--r-md); background: var(--card); color: var(--text-muted); box-shadow: var(--ia-ring, 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05)); transition: box-shadow .14s ease; }
+.cm-find:focus-within { box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); }
+.cm-find input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: 400 13px/18px var(--font); }
+.cm-find input::placeholder { color: var(--text-muted); }
+.cm-find-list { position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 6; margin: 0; padding: 4px; border: 0; border-radius: var(--r-md); background: var(--glass-float, var(--card)); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 12px 28px -10px rgb(0 0 0 / .16), 0 1px 2px rgb(0 0 0 / .05); list-style: none; }
+.cm-find-list button { display: flex; width: 100%; min-height: 36px; flex-direction: column; justify-content: center; align-items: flex-start; padding: 4px 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 12.5px/17px var(--font); text-align: left; cursor: pointer; transition: background-color .09s ease-out; }
+.cm-find-list [aria-selected="true"] button, .cm-find-list button:hover { background: var(--hover); }
+.cm-file-dir { min-width: 0; overflow: hidden; color: var(--text-muted); font: 400 12px/16px var(--font); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Body: the map in its frame, and the picked part beside it. */
+.cm-body { display: flex; flex: 1; gap: 12px; min-height: 0; }
+.cm-frame { position: relative; display: flex; flex: 1; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); }
+.cm-legend { display: flex; flex: none; gap: 6px; padding: 12px 12px 0; }
+.cm-stage { position: relative; flex: 1; min-height: 0; padding: 8px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.cm-plane { position: relative; }
+
+/* Chips: 4px corners, 20px tall, a band's colour on its own soft tint. */
+.cm-chip { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 6px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--text-muted); font: 500 12px/1 var(--font); white-space: nowrap; }
+.cm-chip[data-band="start"] { background: color-mix(in srgb, var(--cm-start) 15%, transparent); color: var(--cm-start); }
+.cm-chip[data-band="middle"] { background: color-mix(in srgb, var(--cm-middle) 15%, transparent); color: var(--cm-middle); }
+.cm-chip[data-band="base"] { background: color-mix(in srgb, var(--cm-base) 15%, transparent); color: var(--cm-base); }
+button.cm-chip { cursor: pointer; }
+button.cm-chip:disabled { cursor: default; opacity: .5; }
+.cm-chip.is-uses { background: color-mix(in srgb, var(--cm-uses) 15%, transparent); color: var(--cm-uses); }
+.cm-chip.is-by { background: color-mix(in srgb, var(--cm-by) 15%, transparent); color: var(--cm-by); }
+.cm-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+
+/* Tiles: the part's band as a tint over the card, its name, its lines, and what it does when there is room. */
+.cm-tile { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 9px; overflow: hidden; border: 0; border-radius: var(--r-sm); background: var(--card); color: var(--ink); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--border); transition: opacity .2s var(--cm-ease), box-shadow .2s var(--cm-ease), background-color .2s var(--cm-ease); }
+.cm-tile[data-band="start"] { background: color-mix(in srgb, var(--cm-start) 11%, var(--card)); }
+.cm-tile[data-band="middle"] { background: color-mix(in srgb, var(--cm-middle) 10%, var(--card)); }
+.cm-tile[data-band="base"] { background: color-mix(in srgb, var(--cm-base) 10%, var(--card)); }
+.cm-tile[data-band="apart"] { justify-content: center; padding: 0 9px; }
+.cm-tile b { max-width: 100%; overflow: hidden; font: 500 12.5px/17px var(--font); text-overflow: ellipsis; white-space: nowrap; }
+.cm-tile-n { color: var(--text-muted); font: 400 11px/15px var(--font-mono, ui-monospace, monospace); }
+.cm-tile-say { display: -webkit-box; max-width: 100%; overflow: hidden; color: var(--ink-2); font: 400 12px/16px var(--font); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cm-tile:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.cm-tile:focus-visible { outline: 2px solid var(--border-focus, var(--live)); outline-offset: 1px; }
+.cm-tile.is-focus { box-shadow: inset 0 0 0 1.5px var(--ink), 0 6px 18px rgb(0 0 0 / .14); z-index: 2; }
+.cm-tile.is-uses { box-shadow: inset 0 0 0 1.5px var(--cm-uses); }
+.cm-tile.is-by { box-shadow: inset 0 0 0 1.5px var(--cm-by); }
+.cm-tile.is-dim { opacity: .35; }
+.cm-tile-more { justify-content: center; cursor: default; color: var(--text-muted); background: color-mix(in srgb, var(--ink) 4%, var(--card)); }
+.cm-tile-more b { color: var(--text-muted); }
+
+/* The links: lines in the gaps, a dot where each lands, over the tiles but never across one. */
+.cm-wires { position: absolute; top: 0; left: 0; z-index: 3; overflow: visible; pointer-events: none; }
+.cm-wires path { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-opacity: .85; }
+.cm-wires .uses path { stroke: var(--cm-uses); }
+.cm-wires .by path { stroke: var(--cm-by); }
+.cm-wires .uses circle { fill: var(--cm-uses); }
+.cm-wires .by circle { fill: var(--cm-by); }
+
+.cm-foot { flex: none; margin: 0; padding: 8px 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; line-height: 16px; }
+
+/* The picked part, at the side. */
+.cm-side { display: flex; width: 320px; flex: none; flex-direction: column; overflow: hidden auto; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); scrollbar-width: thin; }
+.cm-side-head { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+.cm-side-top { display: flex; align-items: center; justify-content: space-between; }
+.cm-side-top .icon-btn { margin: -2px -6px 0 0; }
+.cm-side-head h3 { margin: 0; color: var(--ink); font: 600 14px/20px var(--font); }
+.cm-side-head p { margin: 0; color: var(--ink-2); font-size: 12.5px; line-height: 18px; }
+.cm-side-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cm-read { display: flex; align-items: center; gap: 8px; height: 30px; margin-top: 2px; padding: 0 10px; border: 0; border-radius: var(--r-md); background: var(--hover); color: var(--ink); font: 500 12.5px/18px var(--font); cursor: pointer; transition: background-color var(--t-hover, .12s); }
+.cm-read span { flex: 1; text-align: left; }
+.cm-read svg { flex: none; color: var(--text-muted); }
+.cm-read:hover { background: var(--hover-strong); }
+.cm-side-list { display: flex; flex-direction: column; gap: 1px; margin: 2px -6px 0; padding: 0; list-style: none; }
+.cm-side-list button { display: flex; width: 100%; align-items: center; gap: 8px; height: 28px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 12.5px/1 var(--font); text-align: left; cursor: pointer; }
+.cm-side-list button:hover { background: var(--hover); }
+.cm-dot { width: 7px; height: 7px; flex: none; border-radius: 2px; background: var(--cm-apart); }
+.cm-dot[data-band="start"] { background: var(--cm-start); }
+.cm-dot[data-band="middle"] { background: var(--cm-middle); }
+.cm-dot[data-band="base"] { background: var(--cm-base); }
+.cm-side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-side-n { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+
+/* Its files, as the kit's Tree View. */
+.cm-tree { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-top: 1px solid var(--border); }
+.cm-tree-row { position: relative; display: flex; align-items: center; gap: 6px; height: 26px; padding-right: 8px; border-radius: var(--r-sm); color: var(--ink-2); font-size: 12.5px; cursor: pointer; outline: none; }
+.cm-tree-row:hover { background: var(--hover); }
+.cm-tree-row:focus-visible { box-shadow: inset 0 0 0 1.5px var(--border-focus, var(--live)); }
+.cm-tree-row.is-sel { background: var(--hover); color: var(--ink); }
+.cm-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.cm-tree-chev { flex: none; color: var(--text-muted); transition: transform .15s var(--cm-ease); }
+.cm-tree-chev.open { transform: rotate(90deg); }
+.cm-tree-pad { width: 11px; flex: none; }
+.cm-tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-tree-n { flex: none; color: var(--text-muted); font: 400 11px/1 var(--font-mono, ui-monospace, monospace); }
+
+/* The picked file's top, as the kit's Code Block. */
+.cm-code { margin: 8px 10px 12px; overflow: hidden; border-radius: var(--r-md); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .05); }
+.cm-code-head { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 10px; border-bottom: 1px solid var(--border); }
+.cm-code-path { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); font: 400 12px/1 var(--font-mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.cm-code-btn { height: 24px; padding: 0 7px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 12px/1 var(--font); cursor: pointer; }
+.cm-code-btn:hover { background: var(--hover); color: var(--ink); }
+.cm-code-body { max-height: 320px; margin: 0; padding: 8px 0; overflow: auto; color: var(--ink-2); font: 400 12px/18px var(--font-mono, ui-monospace, monospace); scrollbar-width: thin; }
+.cm-code-line { display: block; padding-right: 12px; white-space: pre; }
+.cm-code-n { display: inline-block; width: 34px; padding-right: 10px; color: var(--text-muted); text-align: right; user-select: none; }
+.cm-code-more { display: block; padding: 6px 12px 0 44px; color: var(--text-muted); font-family: var(--font); }
+.cm-code-quiet { margin: 0; padding: 12px; color: var(--text-muted); font-size: 12px; }
+
+@media (max-width: 900px) {
+  .cm-body { flex-direction: column; }
+  .cm-side { width: auto; max-height: 50vh; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-tile, .cm-tree-chev { transition: none; } }
+html.reduce-motion .cm-tile, html.reduce-motion .cm-tree-chev { transition: none; }

@@ -1,0 +1,81 @@
+/* ── A Captain's settings page (CaptainSettingsPage.tsx): the Settings page's rail and cards, inside the Captains page's centre
+   column under its header. Only what differs from settings/settings.css lives here. ── */
+
+.cps-ctr > .cset { flex: 1; min-height: 0; overflow-y: auto; --set-top: 0px; }
+:root .cset.set-page .set-shell { grid-template-columns: 184px minmax(0, 1fr); gap: 40px; max-width: 920px; padding: 20px 28px 64px; }
+.cset .set-nav { padding-top: 0; }
+.cset-err { margin: -12px 0 16px; font-size: 13px; color: var(--danger); }
+
+/* A tool's row: order arrows, its model and its switch on one line. */
+.cset-tool-ctl { display: flex; align-items: center; gap: 8px; }
+.cset-tool-ctl .menu-pill.pick { min-width: 150px; }
+.cset-order { display: inline-flex; gap: 2px; }
+
+/* A role: its name, tool, model and remove on one line; a role of your own adds what it does under them. */
+.cset .set-row2.cset-role { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; }
+.cset-role-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; min-width: 0; }
+.cset-role-top > .ui-tfc, .cset .cset-role > .cset-role-brief { width: 100%; max-width: none; margin: 0; }
+.cset-role-top .menu-pill.pick { max-width: 210px; }
+
+/* A stacked row (its control under its label): the label takes only its line, not the kit's 200px basis. */
+.cset .set-row2.set-row-stack .set-row-text { flex: none; }
+
+/* Paths kept out: chips with an x; the field to add one. */
+.cset-globs { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+.cset-glob { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 8px; border-radius: var(--r-md, 6px); background: var(--sp-f4); box-shadow: inset 0 0 0 1px var(--border); }
+.cset-glob code { font: 500 12px/1 var(--font-mono, ui-monospace, monospace); color: var(--ink); }
+.cset-glob button { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; color: var(--text-muted); }
+.cset-glob button:hover { background: var(--sp-f6); color: var(--ink); }
+.cset-add { display: flex; align-items: center; gap: 8px; }
+.cset-add input { width: 200px; }
+.cset-short { width: 200px; }
+
+/* Project rules: a plain multi-line field in the kit's look. */
+.cset-text {
+  width: 100%; min-height: 96px; padding: 8px 10px; border: 0; border-radius: var(--r-md); resize: vertical;
+  background: var(--card); box-shadow: var(--sp-ring); font: 13px/1.5 var(--font); color: var(--ink);
+}
+.cset-text:focus { outline: 0; box-shadow: var(--sp-focus); }
+.cset-text::placeholder { color: var(--faint); }
+
+/* Works on: seven rounded squares. */
+.cset-days { display: inline-flex; gap: 4px; }
+.cset-days > button {
+  width: 28px; height: 28px; border-radius: var(--r-md); font: 500 12px/1 var(--font); color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--border); transition: background-color .14s ease, color .14s ease;
+}
+.cset-days > button:hover { background: var(--sp-f3); color: var(--ink); }
+.cset-days > button[aria-pressed="true"] { background: var(--acc); color: var(--on-acc); box-shadow: none; }
+.cset-days > button:focus-visible { outline: 0; box-shadow: var(--sp-focus); }
+
+.cset-note .set-row-name { font-weight: 400; }
+
+/* Narrow: the rail goes on top as a row of rounded squares. */
+@media (max-width: 900px) {
+  :root .cset.set-page .set-shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px 48px; }
+  /* Never see-through (frosted glass and backdrops make --bg clear); its pills scroll sideways with a fade at an edge that has more,
+     as Settings' own (settings.css set-tabs-fade). */
+  .cset .set-nav { position: sticky; top: 0; z-index: 3; max-height: none; overflow: visible; margin: 0 -16px 16px; padding: 12px 16px 10px; background: var(--glass-float, var(--bg)); box-shadow: 0 1px 0 var(--border); }
+  html.glass .cset .set-nav { -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+  .cset .set-nav-list {
+    flex-direction: row; gap: 4px; margin: 0 -16px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none;
+    --tabs-l: 0px; --tabs-r: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tabs-l), #000 calc(100% - var(--tabs-r)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--tabs-l), #000 calc(100% - var(--tabs-r)), transparent);
+    animation: set-tabs-fade linear both; animation-timeline: scroll(self inline);
+  }
+  .cset .set-nav-list::-webkit-scrollbar { display: none; }
+  .cset .set-nav-group { flex-direction: row; gap: 4px; }
+  .cset .set-nav-group:not([data-first]) { margin: 0; padding: 0; border: 0; }
+  .cset .set-nav-item { flex: none; height: 30px; padding: 0 10px; border-radius: var(--r-md); }
+  .cset .set-nav-item svg { display: none; }
+  .cset .set-nav-label { overflow: visible; }
+  .cset-role-top { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* The header's "Use for new Captains" keeps the page's 16px gutter (it touched the window's edge at 420), never wraps, and the
+   breadcrumb gives way first. */
+:root .cps .cps-hd:has(> [data-testid="cset-keep"]) { padding-right: 16px; }
+.cps-hd > [data-testid="cset-keep"] { flex: none; white-space: nowrap; }
+/* The crew's one tool can't be turned off, but it is on: drawn on at full strength, not washed out as if off-limits. */
+.ui-swc.cset-tool-kept[data-disabled] .ui-swc__row { opacity: 1; }

@@ -1,0 +1,55 @@
+/* A run line's opened steps, each kind with its mark (run-line.tsx GroupIcon): the mark in the label's own muted ink, so the rows
+   read by kind at a glance without colour carrying the meaning. The label column widens for the mark beside "Looked at". */
+.rl-row:has(.rl-icon) { grid-template-columns: 108px minmax(0, 1fr) auto; align-items: center; }
+.rl-label:has(.rl-icon) { display: inline-flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-icon { flex: none; width: 14px; height: 14px; stroke-width: 1.8; color: var(--ink-3); }
+.rl-row:hover .rl-icon, .rl-row[aria-expanded="true"] .rl-icon { color: var(--ink-2); }
+/* A coding session's turn (the redesign of 2026-11-27). While it works, a small box says what it is doing, the words shining
+   across and changing in place, its clock beside them. */
+.rl .rl-think { display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 2px 0 8px; font: 500 13px/20px var(--font); color: var(--text-muted); }
+.rl .rl-think > .rl-now { min-width: 0; }
+/* The words alone in their box, no spinner (Arun, 2026-11-27: "get rid of the spinny blue circle thing"): the shine says it moves. */
+.rl .rl-think .ui-tlc__icon { display: none; }
+.rl .rl-think .ui-tlc[data-size="sm"] { padding: 0 8px; }
+/* Its tool calls, the kit's Tool Call Group (components/affect): its rows are the kinds, each the run line's own row. */
+/* Its one column never wider than the reply: the kit's grid takes an auto column, which grew to the whole unbroken line ("Read
+   README.md, edited README.md, ran a command · 1.0s") and ran it off a narrow panel's edge, uncut. At 0 the line ends in "…". */
+.rl .rl-tools { max-width: 680px; grid-template-columns: minmax(0, 1fr); }
+.rl .rl-tools .rl-group { padding: 0 4px; }
+.rl .rl-tools .rl-row { min-height: 28px; margin-left: 0; border-radius: var(--r-sm); }
+.rl .rl-tools .rl-group > .rsp-steps { margin: 2px 0 6px 8px; }
+/* While the kit loads (a moment, once a session): the group's line alone, in its place. */
+.rl .rl-wait { display: flex; align-items: center; max-width: 680px; height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: calc(var(--r-md) + 2px); background: var(--card); color: var(--text-muted); font: 400 13px/20px var(--font); }
+/* Done with nothing to open: the line alone, quiet. */
+.rl-quiet { color: var(--text-muted); font-size: 13px; line-height: 20px; }
+
+/* An agent's question to you, in the chat under the reply that asked (Activity.tsx RunBlock), the same card as over the box. */
+.rsp-ask-inline { max-width: 620px; margin-top: 8px; }
+
+/* A crew mate's steps under its working line (Activity.tsx RunBlock; Arun, 2026-11-17: "show me the steps in the room"): no head of
+   their own, the line over them says the step under way; the kinds sit on a thin rule from under the name. */
+.rl.bare { margin-top: 6px; }
+.rl.bare > .rl-body { margin-left: 2px; padding-left: 12px; border-left: 1.5px solid var(--border); }
+
+/* An agent's question at the chat's end, when the reply that asked isn't here (Activity.tsx FeedQuestion): in the chat with the
+   rest, never over it (Arun, 2026-11-17: "make sure like the decisions card thing is on the chat and not hovering above it"). */
+.feed-ask { max-width: 620px; margin: 6px 0 10px; padding-left: 44px; }
+.feed-ask-who { display: flex; align-items: center; gap: 8px; margin: 0 0 8px -32px; color: var(--ink-3); font-size: 13px; line-height: 20px; }
+.feed-ask-who b { color: var(--ink); font-weight: 600; }
+.feed-ask-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--card-2); }
+@media (max-width: 640px) { .feed-ask { padding-left: 0; } .feed-ask-who { margin-left: 0; } }
+/* The group's clip had no room at its sides, so each card's ring was shaved off at both ends (Arun, 2026-11-27: "these are being
+   off of too on the ends"): a few pixels of room around the cards, the cards where they were. */
+/* Room for the rings drawn outside the box rather than a wider box: a negative margin pushed the chat 4px past its width, and it
+   scrolled sideways (Arun, 2026-11-27: "THERE SHOULD BE NO HORINZTONAL SCROLL BAR IN THE CODING SESSIONS TOO"). */
+.ui-tclc-group > .ui-tclc__body > .ui-tclc__clip { overflow: clip; overflow-clip-margin: 4px; }
+.ui-tclc-group > .ui-tclc__body > .ui-tclc__clip > .ui-tclc-group__list { padding-bottom: 4px; }
+
+/* Done: the reply's steps fold to one quiet line that opens to them, its mark on the left (2026-12-05 mock). While it works, the old
+   working line and its steps as they come (Arun, 2026-12-05: "BRING BACK THE OLD WORKING UI COMPONENT"). */
+.rl:not(.live) .rl-tools > .ui-tclc-group__head { gap: 6px; min-height: 26px; color: var(--text-muted); }
+.rl:not(.live) .rl-tools > .ui-tclc-group__head:hover { color: var(--ink); }
+.rl:not(.live) .rl-tools > .ui-tclc-group__head .ui-tclc-group__stack { display: none; }
+.rl:not(.live) .rl-tools > .ui-tclc-group__head .ui-tclc-group__label { font-weight: 400; }
+.rl:not(.live) .rl-tools > .ui-tclc-group__head .ui-tclc__chevron { order: -1; transform: rotate(-90deg); }
+.rl:not(.live) .rl-tools[data-open] > .ui-tclc-group__head .ui-tclc__chevron { transform: none; }

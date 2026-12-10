@@ -1,5 +1,5 @@
 # Code of conduct
 
-Be respectful and constructive. Harassment, personal attacks and discrimination are not tolerated. Maintainers may edit or remove contributions and block participants who break this rule. Report problems to support@ytimesy.com.
+Friday follows the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). In short: be kind, assume good intent, and keep discussion about the work.
 
-This project follows the spirit of the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
+Report anything that crosses the line to **hello@tryfridaywork.com**. Reports are read by the maintainers only and kept confidential.

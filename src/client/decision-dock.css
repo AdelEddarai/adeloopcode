@@ -1,0 +1,118 @@
+/* Decisions pinned over the box (DecisionDock.tsx): one card in the kit's Decision Card style (components/affect-pro/decision-card.tsx,
+   rebuilt): a white card with a hairline and a soft lift, a head (Needs you, who asks, the pager, Later), the question wrapping in
+   full, numbered rows, the field for your own words. Never wider than the box, never taller than about half the window. */
+.dkd { margin: 0 0 8px; min-width: 0; }
+.dkc {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; max-height: 45vh; padding: 6px; border-radius: var(--r-lg); background: var(--card);
+  box-shadow: var(--aui-shadow-card, 0 0 0 1px var(--border-strong)), 0 1px 2px rgb(0 0 0 / .05), 0 10px 28px -12px rgb(0 0 0 / .16);
+  color: var(--text-muted); font: 400 13px/20px var(--font); animation: dkc-in .26s ease;
+}
+html.dark .dkc { box-shadow: var(--aui-shadow-card, 0 0 0 1px var(--border-strong)), 0 12px 28px -10px rgb(0 0 0 / .6); }
+@keyframes dkc-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* The head: the amber badge, who asks and how long ago (wrapping under a narrow box, never cut), the pager and Later at the end. */
+.dkd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; min-height: 28px; padding: 0 2px 0 6px; font-size: 12px; line-height: 18px; }
+.dkc-badge { flex: none; padding: 0 6px; border-radius: var(--r-sm); background: var(--amber-soft); color: var(--amber); font-size: 11px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+.dkd-who { display: flex; flex: 1 1 160px; flex-wrap: wrap; align-items: center; gap: 0 5px; min-width: 0; color: var(--ink-3); }
+.dkd-who b { min-width: 0; color: var(--ink-2); font-weight: 500; overflow-wrap: anywhere; }
+.dkd-mark { display: grid; flex: none; place-items: center; width: 16px; height: 16px; }
+.dkd-mark > * { max-width: 16px; max-height: 16px; }
+.dkd-age { flex: none; font-variant-numeric: tabular-nums; }
+.dkc-tools { display: flex; flex: none; align-items: center; gap: 4px; margin-left: auto; }
+.dkc-pager { display: flex; align-items: center; gap: 2px; color: var(--ink-3); }
+.dkc-count { min-width: 6ch; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dkc-page { display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); cursor: pointer; }
+.dkc-link { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 12px/1 var(--font); white-space: nowrap; cursor: pointer; }
+.dkc-page:hover, .dkc-link:hover { background: var(--hover); color: var(--ink); }
+.dkc-page:focus-visible, .dkc-link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+
+/* The middle scrolls inside the card: long questions and many rows never push the box off screen. Every word wraps. */
+.dkd-body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; outline: none; overflow-wrap: anywhere; animation: dkc-in .26s ease; }
+.dkd-body > .dq, .dkd-body .apv, .dkd-body .apv-kit, .dkd-body .agent-question { max-width: none; margin: 0; }
+.dkd-body:focus-visible { border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--border-focus); }
+
+/* An open decision: the question as the title, the agent's pick under it, then the rows. */
+.dkc-dec { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dkc-q { margin: 0; padding: 4px 6px 0; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; text-wrap: pretty; }
+.dkc-qs { display: grid; gap: 6px; margin: 0; padding: 4px 6px 2px 26px; list-style: decimal; }
+.dkc-qs > .dkc-q { padding: 0 0 0 2px; }
+.dkc-qs > .dkc-q::marker { color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.dkc-rec { margin: 0; padding: 0 6px 2px; color: var(--text-muted); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.dkc-rows { display: grid; min-width: 0; }
+.dkc-opt { display: flex; align-items: flex-start; gap: 10px; min-width: 0; min-height: 36px; padding: 7px 8px 7px 6px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink); font: 500 13px/20px var(--font); text-align: left; cursor: pointer; transition: background-color .12s; }
+.dkc-opt:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; background: var(--hover); }
+.dkc-key { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink-3); font: 500 12px/16px var(--font); font-variant-numeric: tabular-nums; transition: background-color .12s, box-shadow .12s; }
+.dkc-opt .dkc-key { margin-top: -1px; }
+.dkc-title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.dkc-detail { display: block; margin-top: 1px; color: var(--ink-2); font-weight: 400; font-size: 13px; line-height: 18px; }
+.dkc-tag { flex: none; padding: 0 6px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink-3); font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+@media (hover: hover) {
+  .dkc-opt:hover { background: var(--hover); }
+  .dkc-opt:hover .dkc-key, .dkc-opt:focus-visible .dkc-key { background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .08); }
+}
+
+/* Your own words, the kit's Text Area: no ring, only a firmer edge; Enter sends. */
+.dkc-own { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 4px 6px; }
+.dkc-own > .dkc-key { margin-top: 4px; }
+.dkc-field { flex: 1 1 0; min-width: 0; }
+.dkc-field .ui-tac__box { background: transparent; box-shadow: none; }
+.dkc-field .ui-tac__box:hover { box-shadow: 0 0 0 var(--hair) var(--border-strong); }
+.dkc-field .ui-tac__box:focus-within { background: color-mix(in srgb, var(--ink) 2.7%, transparent); box-shadow: 0 0 0 1px var(--border-strong); }
+.dkc-field .ui-tac__input { padding: 5px 8px; color: var(--ink); font: 400 13px/20px var(--font); }
+.dkc-send { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin-top: 2px; border: 0; border-radius: var(--r-md); background: var(--acc); color: var(--on-acc); cursor: pointer; transition: opacity .14s; }
+.dkc-send:disabled { opacity: 0; pointer-events: none; }
+
+/* Answered: what went, and that it went. */
+.dkc-sent { display: flex; align-items: center; gap: 8px; padding: 6px 8px 8px; color: var(--ink); }
+.dkc-tick { flex: none; color: var(--green); font-weight: 600; }
+.dkc-sent .ring-spin { width: 12px; height: 12px; }
+.dkc-sent-text { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.dkc-sent-word { margin-left: auto; color: var(--ink-3); font-size: 12px; }
+
+/* A command to run, a question or a coding tool's question card: the feed's own card, flattened into this one, its words wrapping. */
+.dkd-body .ui-apc { --ui-apc-r: 10px; }
+.dkd-body .ui-apc__card { padding: 8px 6px 4px; background: none; box-shadow: none; }
+.dkd-body .ui-apc__title, .dkd-body .ui-apc__desc, .dkd-body .ui-apc__label { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+.dkd-body .ui-apc__preview { max-height: none; overflow: visible; }
+.dkd-body .ui-apc__custom pre { padding: 8px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 3%, transparent); box-shadow: inset 0 0 0 var(--hair) var(--border-strong); }
+.dkd-body .dq { box-shadow: none; }
+/* A command wraps at its spaces, a word broken only when it is longer than the line on its own ("move the mo / use" broke a word that fit). */
+.dkd-body code, .dkd-body pre { white-space: pre-wrap; overflow-wrap: break-word; }
+/* Its answers always in sight: where the card is capped and its middle scrolls, the foot (Don't, Run it) stays at its bottom edge
+   rather than scrolling out of the card (a 290px column showed the command and no way to answer it). */
+/* The card's own overflow clips rather than hides: hidden made it a scroller of its own, which kept the foot from sticking. */
+.dkd-body .ui-apc { overflow: clip; }
+.dkd-body .ui-apc__foot { position: sticky; bottom: 0; z-index: 1; padding: 6px 0 2px; background: var(--card); }
+/* A narrow card: the risk chip goes under the title rather than beside it, so the title and why keep the card's width (at 290px
+   they wrapped a word a line beside "Deletes files", which also ran into Show in chat and Later). */
+@container (max-width: 360px) {
+  .dkd-body .ui-apc__head { grid-template-columns: 32px minmax(0, 1fr); row-gap: 6px; }
+  .dkd-body .ui-apc__risk { grid-column: 2; justify-self: start; }
+}
+
+/* What else you can do, quiet, at the card's foot. */
+.dkd-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; padding: 2px 0 0; }
+.dkd-sp { flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .dkc, .dkd-body, .dkc-opt, .dkc-key { animation: none; transition: none; } }
+
+/* Folded while you type (frame 2): one pill over the box, never gone by itself. */
+.dkd-pill-row { display: flex; justify-content: center; margin: 0 0 8px; }
+.dkd-pill { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 34px; padding: 0 5px 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / .18); color: var(--ink); font: 500 13px/1 var(--font); white-space: nowrap; }
+:root[data-theme="light"] .dkd-pill { box-shadow: 0 6px 18px rgb(0 0 0 / .06); }
+.dkd-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+.dkd-pill-age { color: var(--ink-3); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.dkd-pill-open { height: 24px; border-radius: 999px; }
+
+/* Where a pinned card was, in the feed: one thin line (frame 1), pressed to bring it up over the box. */
+.dkd-line { display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 2px 0 6px; padding: 2px 0; border: 0; background: none; color: var(--ink-3); font: 400 12px/18px var(--font); text-align: left; cursor: pointer; }
+.dkd-line:hover .dkd-line-text { color: var(--ink-2); }
+.dkd-line:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 4px; }
+.dkd-line-bar { flex: none; align-self: stretch; width: 3px; min-height: 14px; border-radius: 2px; background: var(--amber); }
+.dkd-line-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkd-line-text b { color: var(--ink-2); font-weight: 500; }
+.dkd-line-where { flex: none; }
+
+@media (max-width: 600px) {
+  .dkd-line-where { display: none; }
+  .dkd-pill-age { display: none; }
+}

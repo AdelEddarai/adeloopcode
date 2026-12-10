@@ -1,0 +1,11 @@
+/* A server's own screen in the chat (mcp-app.tsx; MCP Apps). */
+/* Inside the reply already: no indent of its own. */
+.gu-wrap[data-kind="app"] { margin: 6px 0 10px; max-width: min(680px, 100%); }
+.mcp-app-from { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.mcp-app-frame { display: block; width: calc(100% - 24px); margin: 0 12px 12px; border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); transition: height 180ms var(--ease-out); }
+.mcp-app-frame.borderless { box-shadow: none; }
+.mcp-app-ask { display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 16px; border-top: 1px solid var(--border); background: var(--panel); font-size: 13px; }
+.mcp-app-ask > span { flex: 1; min-width: 0; color: var(--ink-2); }
+.mcp-app-ask code { padding: 1px 5px; border-radius: var(--r-sm); background: var(--hover); font: 12px var(--mono); }
+.mcp-app-said { margin: 0; padding: 0 16px 10px; color: var(--ink-3); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .mcp-app-frame { transition: none; } }

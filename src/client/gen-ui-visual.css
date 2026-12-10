@@ -1,0 +1,115 @@
+/* What an agent showed (gen-ui-visual.tsx; spec 18): one item large, a row of cards, takes to pick from, and the Canvas's full size. */
+
+/* One item, large: the thing itself under the card's head. */
+.gu-wrap[data-kind="visual"] { max-width: min(680px, calc(100% - var(--gu-indent, 44px))); }
+.gc-visual .gc-aside { gap: 2px; }
+.vz-facts { margin-right: 6px; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.gb.vz-icon { width: 28px; height: 28px; padding: 0; }
+.vz-stage { position: relative; margin: 0 12px 12px; border-radius: var(--r-md); background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.vz-stage.vz-as-audio, .vz-stage.vz-as-url { background: none; box-shadow: none; overflow: visible; }
+.vz-img.vz-inline { display: block; width: 100%; max-height: 440px; object-fit: contain; }
+.vz-video.vz-inline { display: block; width: 100%; max-height: 420px; background: #000; }
+.vz-audio { display: block; width: 100%; }
+.vz-pdf, .vz-page { display: block; width: 100%; border: 0; background: #fff; }
+.vz-pdf.vz-inline, .vz-page.vz-inline { height: 420px; }
+.vz-doc.vz-inline { max-height: 340px; overflow: hidden; padding: 18px 24px 0; background: var(--card); -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+/* A doc in the chat at the chat's own scale: Work's reading size is for a page of its own. */
+.vz-doc.vz-inline .work-prose { max-width: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.6; }
+.vz-doc.vz-inline .work-prose h1 { margin: 0 0 10px !important; font-size: 20px !important; }
+.vz-doc.vz-inline .work-prose h2 { margin: 18px 0 6px !important; padding-top: 0; border-top: 0; font-size: 16px !important; }
+.vz-doc.vz-inline .work-prose h3 { margin: 14px 0 4px !important; font-size: 14px !important; }
+.vz-text { margin: 0; padding: 12px 14px; overflow: auto; color: var(--ink-2); font: 12px/1.6 var(--mono); white-space: pre-wrap; }
+.vz-text.vz-inline { max-height: 340px; }
+.vz-wait.vz-inline { height: 220px; background: linear-gradient(90deg, transparent, var(--hover), transparent) 0 0 / 200% 100% var(--bg); animation: vz-shimmer 1.4s linear infinite; }
+.vz-wait.vz-big { flex: 1; }
+@keyframes vz-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .vz-wait { animation: none; } }
+.vz-gone { display: flex; align-items: center; gap: 8px; padding: 14px; color: var(--ink-3); font-size: 13px; }
+.vz-sheet { overflow: auto; background: var(--card); }
+.vz-sheet table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.vz-sheet th, .vz-sheet td { padding: 7px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.vz-sheet th { color: var(--ink-3); font-weight: 500; background: var(--panel); }
+.vz-sheet td { color: var(--ink-2); }
+.vz-sheet tr:last-child td { border-bottom: 0; }
+.vz-more { margin: 0; padding: 7px 12px; border-top: 1px solid var(--border); color: var(--ink-3); font-size: 12px; }
+.vz-url-open { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink); font: 500 13px var(--font); text-align: left; cursor: pointer; }
+.vz-url-open:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.vz-url-open > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12.5px; font-weight: 400; }
+.vz-url-go { color: var(--ink-3); font-weight: 400; }
+
+/* Several: a row of result cards, each a preview, its name, one line of facts, and what can be done. */
+.vz-row { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; padding: 0 12px 12px; }
+.vz-row[data-n="1"] { --n: 1; } .vz-row[data-n="2"] { --n: 2; } .vz-row[data-n="3"] { --n: 3; }
+@container (max-width: 520px) { .vz-row { --n: 2 !important; } }
+@media (max-width: 640px) { .vz-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.vz-card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.vz-tile { position: relative; display: grid; place-items: center; height: 124px; padding: 0; border: 0; border-bottom: 1px solid var(--border); background: var(--bg); color: var(--ink-3); overflow: hidden; cursor: pointer; }
+.vz-tile:hover { background: color-mix(in srgb, var(--bg) 70%, var(--hover)); }
+.vz-tile:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.vz-card-text { display: flex; flex-direction: column; min-width: 0; padding: 9px 12px 0; }
+.vz-card-text b { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 19px; text-overflow: ellipsis; white-space: nowrap; }
+.vz-card-text span { overflow: hidden; color: var(--ink-3); font-size: 12px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.vz-card-acts { display: flex; gap: 4px; padding: 8px 8px 9px 12px; }
+.vz-card-acts .gb { height: 26px; padding: 0 9px; font-size: 13px; }
+.vz-card-acts .gb:first-child { margin-left: -1px; }
+.vz-card-acts .vz-icon { width: 26px; margin-left: auto; padding: 0; }
+
+/* A tile's preview of each kind. */
+.vz-img.vz-tile, .pc-take .vz-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.vz-video-tile { position: absolute; inset: 0; display: grid; place-items: center; background: #0b0b0c; }
+.vz-video-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.vz-play { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(255 255 255 / .16); color: #fff; backdrop-filter: blur(4px); }
+.vz-paper { display: flex; flex-direction: column; gap: 4px; width: 78px; height: 100px; margin-top: 18px; padding: 10px 9px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .1), 0 6px 16px rgb(0 0 0 / .1); }
+.vz-paper b { height: 6px; width: 60%; margin-bottom: 4px; border-radius: 2px; background: #1a1a1a; }
+.vz-paper i { height: 3px; border-radius: 2px; background: #d6d6d6; } .vz-paper i.s { width: 68%; }
+.vz-doc.vz-tile { align-self: stretch; justify-self: stretch; margin: 12px 14px 0; overflow: hidden; padding: 10px 12px; border-radius: 6px 6px 0 0; background: var(--card); box-shadow: 0 0 0 1px var(--border); text-align: left; }
+.vz-doc.vz-tile .work-prose { max-width: none; margin: 0; padding: 0; font-size: 9px; line-height: 1.45; pointer-events: none; }
+.vz-doc.vz-tile .work-prose * { font-size: inherit; }
+.vz-doc.vz-tile .work-prose :is(h1, h2, h3) { margin: 0 0 4px !important; padding: 0; border: 0; font-size: 12px !important; line-height: 1.3; }
+.vz-doc.vz-tile .work-prose :is(p, ul, ol) { margin: 0 0 4px; }
+.vz-sheet.vz-tile { align-self: start; justify-self: stretch; margin: 12px 12px 0; overflow: hidden; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--border); pointer-events: none; }
+.vz-sheet.vz-tile table { table-layout: fixed; }
+.vz-sheet.vz-tile th, .vz-sheet.vz-tile td { padding: 4px 8px; font-size: 12px; }
+.vz-page-tile { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+.vz-page-tile .art-thumb-frame { position: absolute; top: 0; left: 0; width: 400%; height: 400%; border: 0; transform: scale(.25); transform-origin: 0 0; pointer-events: none; background: #fff; }
+.vz-text.vz-tile { align-self: stretch; justify-self: stretch; padding: 10px 12px; overflow: hidden; font-size: 10px; text-align: left; }
+.vz-url.vz-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 12px var(--mono); }
+.vz-gone.vz-tile { flex-direction: column; text-align: center; font-size: 12px; }
+
+/* Takes to pick from (GenUI Pictures): each take drawn as itself, opening big from its corner. */
+.pc-take { display: grid; place-items: center; color: var(--ink-3); }
+.pc-open { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-md); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); opacity: 0; transition: opacity .12s; cursor: pointer; }
+.pc-open svg { width: 13px; height: 13px; }
+.pc-opt:hover .pc-open, .pc-opt:focus-visible .pc-open { opacity: 1; }
+.pc-open:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--border-strong); }
+@media (hover: none) { .pc-open { opacity: 1; } }
+
+/* The side panel's Canvas (canvas-pane.tsx): the head, the thing full size, and a box and note to point at a part. */
+.cv { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); }
+.cv-empty { display: grid; place-items: center; height: 100%; color: var(--ink-3); font-size: 13px; }
+.cv-head { display: flex; flex: none; align-items: center; gap: 8px; height: 46px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--border); }
+.cv-title { min-width: 0; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.cv-takes { flex: none; }
+.cv-sp { flex: 1; }
+.cv-said { color: var(--ink-3); font-size: 12px; }
+.cv-head .btn.on { background: var(--hover); color: var(--ink); }
+.cv-stage { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: auto; background: var(--sidebar, var(--bg)); }
+.cv-stage > .vz-img.vz-big { flex: 1; min-height: 0; width: 100%; height: 100%; object-fit: contain; padding: 20px; }
+.cv-stage > .vz-video.vz-big { width: 100%; max-height: 100%; margin: auto 0; background: #000; }
+.cv-stage > .vz-audio { margin: auto 20px; width: auto; }
+.cv-stage > .vz-pdf.vz-big, .cv-stage > .vz-page.vz-big { flex: 1; min-height: 0; height: 100%; }
+.cv-stage > .vz-doc.vz-big { padding: 28px 36px; background: var(--card); min-height: 100%; }
+.cv-stage > .vz-text.vz-big { padding: 18px 20px; background: var(--card); min-height: 100%; }
+.cv-stage > .sheet, .cv-stage > div:has(> .sheet) { background: var(--card); }
+.cv-stage.cv-as-sheet { background: var(--card); }
+.cv-stage > .vz-url, .cv-stage > .vz-gone { margin: auto; }
+.cv-stage.marking { cursor: crosshair; }
+.cv-layer { position: absolute; inset: 0; z-index: 2; cursor: crosshair; touch-action: none; }
+.cv-mark { position: absolute; z-index: 3; border: 2px solid var(--live); border-radius: var(--r-md); background: color-mix(in srgb, var(--live) 7%, transparent); pointer-events: none; }
+.cv-pin { position: absolute; top: -11px; left: -11px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--live); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 0 0 2px var(--card); }
+.cv-note { position: absolute; z-index: 4; width: 290px; padding: 8px; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-pop); }
+.cv-note textarea { display: block; width: 100%; min-height: 44px; padding: 4px 6px; border: 0; background: none; color: var(--ink); font: 14px/1.45 var(--font); resize: none; outline: none; }
+.cv-note-foot { display: flex; align-items: center; gap: 8px; padding: 4px 0 0 6px; }
+.cv-what { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.vz-doc.vz-inline .work-prose :is(p, li, td, th, blockquote) { font-size: 14px !important; line-height: 1.6 !important; }
+.vz-doc.vz-inline .work-prose :is(p, ul, ol) { margin: 0 0 10px !important; }

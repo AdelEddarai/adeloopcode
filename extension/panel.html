@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Friday</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header class="top">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M 38.68 1.24 C36.65 1.88 35.24 3.07 32.04 6.8 C24.56 15.54 14.7 25.77 8.88 30.84 C4.19 34.91 3.18 36.23 2.55 39.11 C1.04 45.91 7.91 48.8 18.85 45.96 C31.99 42.54 42.92 31.29 46.23 17.75 C47.12 14.13 47.35 8.54 46.72 6.2 C45.54 1.85 42.54 0 38.68 1.24M55.99 1.22 C53.19 2.32 51.84 5.43 51.86 10.74 C51.95 28.14 66.72 44.5 84.45 46.82 C94.18 48.1 98.96 43.76 95.57 36.73 C94.8 35.13 93.98 34.22 90.41 31.04 C84.55 25.82 78.89 20.13 73.02 13.57 C71.89 12.3 70.16 10.38 69.17 9.29 C68.19 8.2 66.71 6.54 65.88 5.6 C64.32 3.82 63 2.59 61.99 1.98 C60.27 0.93 57.59 0.6 55.99 1.22M8.62 53.67 C4.37 54.42 2.36 56.4 2.39 59.83 C2.42 63.02 3.63 65.06 7.49 68.41 C9.81 70.43 17.12 77.35 18.97 79.28 C24.13 84.65 28.11 88.95 31.75 93.1 C35.39 97.26 36.39 98.09 38.53 98.75 C42.57 100 45.71 97.96 46.69 93.44 C48.34 85.85 45.35 75.8 39.14 68.04 C37.71 66.25 34.25 62.83 32.38 61.34 C25.5 55.9 15.1 52.54 8.62 53.67M84.74 53.59 C75.34 54.89 65.7 60.44 59.7 68 C55.8 72.92 52.97 79.05 52.12 84.41 C51.71 87 51.71 91.83 52.12 93.48 C53.04 97.2 55 99.09 57.93 99.09 C61.1 99.08 63.18 97.69 67.3 92.85 C72.31 86.94 83.74 75.14 88.5 70.94 C89.67 69.91 91.32 68.45 92.17 67.69 C98.34 62.2 97.93 55.65 91.32 53.85 C90.1 53.52 86.32 53.37 84.74 53.59"/></svg></span>
+    <b class="brand">Friday</b>
+    <span class="link" id="link" role="status" hidden><i></i><span id="linkText"></span></span>
+    <span class="grow"></span>
+    <button class="stopall" id="stopAll" type="button" hidden>Stop all</button>
+    <button class="ib" id="openFriday" type="button" aria-label="Open Friday" title="Open Friday" hidden><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h-3v9h9v-3M9 3.5h3.5V7M12.5 3.5 7 9"/></svg></button>
+    <button class="ib" id="more" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg></button>
+    <div class="menu" id="menu" role="menu" hidden>
+      <button type="button" role="menuitem" id="forget">Disconnect this Chrome</button>
+    </div>
+  </header>
+
+  <section id="pair" class="pair" hidden>
+    <div class="pair-in">
+      <div class="pair-faces" aria-hidden="true"><span class="face s36" style="--fc:#9a7cf0"></span><span class="face s36" style="--fc:#5b8def"></span><span class="face s36" style="--fc:#4fb07f"></span></div>
+      <h1>Connect to Friday</h1>
+      <p id="pairSay">Looking for Friday on this computer…</p>
+      <div class="pair-acts">
+        <button class="btn pri" type="button" id="retry">Connect</button>
+      </div>
+      <p class="err" id="pairErr" role="alert"></p>
+      <details class="code" id="codeBox">
+        <summary>Use a pairing code instead</summary>
+        <form id="pairForm" autocomplete="off">
+          <p>In Friday, open <b>Settings › Chrome</b> and type the code it shows.</p>
+          <label class="field"><span>Code</span><input id="code" name="code" placeholder="ABCD-EFGH" maxlength="12" spellcheck="false" autocapitalize="characters" required /></label>
+          <label class="field"><span>Friday's address</span><input id="addr" name="addr" placeholder="127.0.0.1:4321" spellcheck="false" /></label>
+          <button class="btn" type="submit" id="pairBtn">Pair</button>
+        </form>
+      </details>
+    </div>
+    <p class="fine">Crew mates work in their own tab groups, and in tabs you share. Passwords and card fields are never typed or read.</p>
+  </section>
+
+  <section id="app" class="app" hidden>
+    <nav class="targets" id="targets" role="tablist" aria-label="Who to talk to"></nav>
+    <div class="live" id="live" aria-live="polite"></div>
+    <div class="tabs" id="tabs" aria-label="Their tabs"></div>
+    <div class="banner" id="banner" role="status" hidden></div>
+    <main class="feed" id="feed" aria-live="polite"></main>
+    <footer class="box" id="box">
+      <textarea id="msg" rows="1" aria-label="Message" placeholder="Message your crew…"></textarea>
+      <div class="bar">
+        <div class="tab" id="tabLine"></div>
+        <span class="grow"></span>
+        <button class="send" type="button" id="send" aria-label="Send" disabled><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+      </div>
+    </footer>
+  </section>
+
+  <script src="safety.js"></script>
+  <script src="link.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

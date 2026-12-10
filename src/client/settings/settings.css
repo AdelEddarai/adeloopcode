@@ -1,0 +1,368 @@
+/* ── Settings, the redesign (Arun, 2026-12-04, approving the mock in Friday Work HQ/product/designs/settings-redesign) ──
+   A side list that stays put (title, search, eight pages), and a column of pages made of cards of rows: label left, control right,
+   headings above the cards, More at a card's foot, a "?" for the long words. Loaded with the Settings page only. Friday's tokens,
+   so light, dark and frosted all follow. */
+
+:root .set-page { padding: 0 !important; }
+:root .set-page .set-shell {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px;
+  max-width: 960px; margin: 0 auto; padding: 28px 32px 64px; min-height: 100%;
+}
+html[data-band="page"] .set-page .set-shell { padding-top: 16px; }
+
+/* ── The side list: sticky, never taller than the window, so title and search stay in view ── */
+/* Stuck where it starts, the shell's own top padding, so it never moves as the page scrolls (Arun, 2026-12-04: "make sure the
+   settings rail on the left doesnt move... as you scroll down"). */
+.set-page .set-nav {
+  position: sticky; top: calc(var(--set-top, 28px) - 3px); align-self: start; display: flex; flex-direction: column; gap: 12px;
+  max-height: calc(100vh - var(--set-top, 28px)); overflow-y: auto; scrollbar-width: none; padding: 3px 3px 24px; margin: -3px -3px 0; /* 3px of room for the search box's focus ring, which the scroll area would clip */
+}
+html[data-band="page"] .set-page { --set-top: 16px; }
+.set-page .set-nav::-webkit-scrollbar { display: none; }
+.set-page .set-nav-title { margin: 0; padding: 0 8px; font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: 0; color: var(--ink); }
+.set-page .set-search {
+  position: relative; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; border-radius: var(--r-md);
+  background: var(--card); box-shadow: var(--sp-ring); transition: box-shadow .16s ease;
+}
+.set-page .set-search:focus-within { box-shadow: var(--sp-focus); }
+.set-page .set-search-icon { flex: none; width: 15px; height: 15px; color: var(--text-muted); }
+.set-page .set-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; color: var(--ink); }
+.set-page .set-search input::placeholder { color: var(--faint); opacity: .9; }
+.set-page .set-search-key {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--r-sm);
+  background: var(--sp-f4); box-shadow: var(--sp-in6); font: 500 11px/16px var(--font); color: var(--text-muted);
+}
+.set-page .set-search-clear { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-sm); color: var(--text-muted); }
+.set-page .set-search-clear:hover { background: var(--sp-f6); color: var(--ink); }
+.set-page .set-search-clear svg { width: 14px; height: 14px; }
+
+.set-page .set-nav-list { display: flex; flex-direction: column; gap: 0; }
+.set-page .set-nav-group { display: flex; flex-direction: column; gap: 2px; }
+.set-page .set-nav-group:not([data-first]) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.set-page .set-nav-item {
+  display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px; border-radius: var(--r-md); text-align: left;
+  font-size: 13px; line-height: 20px; color: var(--ink-2); transition: background-color .14s ease, color .14s ease, opacity .16s ease;
+}
+.set-page .set-nav-item svg { flex: none; color: var(--text-muted); transition: color .14s ease; }
+.set-page .set-nav-item:hover:not([data-active]) { background: var(--sp-f3); color: var(--ink); }
+.set-page .set-nav-item[data-active] { background: var(--sp-f6); color: var(--ink); font-weight: 500; }
+.set-page .set-nav-item[data-active] svg { color: var(--acc-text); }
+.set-page .set-nav-item:focus-visible { outline: 0; box-shadow: var(--sp-focus); }
+.set-page .set-nav-item[data-dim] { opacity: .42; }
+.set-page .set-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-page .set-nav-count { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+/* ── A page: its title, then its cards ── */
+.set-page .set-main { min-width: 0; overflow-x: clip; overflow-clip-margin: 6px; }
+.set-page .set-page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin: 0 0 24px; }
+.set-page .set-page-title { margin: 0; font-size: 24px; font-weight: 600; line-height: 32px; letter-spacing: -.015em; color: var(--ink); outline: 0; }
+.set-page .set-page-body { display: flex; flex-direction: column; gap: 28px; }
+.set-page .set-missing { margin: -12px 0 16px; font-size: 13px; color: var(--text-muted); }
+
+.set-page .set-sec { display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 16px; }
+.set-page .set-sec-head { display: flex; align-items: center; gap: 8px; min-height: 24px; padding: 0 2px; }
+.set-page .set-sec-title { margin: 0; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--ink); }
+.set-page .set-sec-title.set-sec-quiet { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.set-page .set-sec-action { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.set-page .set-card2 { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sp-ring); overflow: clip; }
+.set-page .set-card2[data-tone="danger"] { box-shadow: 0 0 0 var(--hair) color-mix(in srgb, var(--red) 55%, transparent), 0 1px 2px var(--sp-drop); }
+.set-page .set-card2 > * + * { border-top: 1px solid var(--border); }
+.set-page .set-card-note { margin: 0; padding: 10px 16px; font-size: 12px; }
+
+/* ── A row ── */
+.set-page .set-row2 { display: flex; align-items: center; gap: 8px 20px; min-height: 56px; padding: 12px 16px; min-width: 0; transition: background-color .5s ease; }
+.set-page .set-row2.set-row-stack { flex-direction: column; align-items: stretch; }
+.set-page .set-row-icon {
+  flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md);
+  background: var(--sp-f4); box-shadow: var(--sp-in6); color: var(--ink-2);
+}
+.set-page .set-glyph { font-size: 14px; line-height: 1; }
+/* A control that fits beside its label stays there; a wide one goes under it, never squeezing the label (audit 2026-12-04). */
+.set-page .set-row2:not(.set-row-stack) { flex-wrap: wrap; }
+.set-page .set-row-text { flex: 1 1 200px; min-width: 0; }
+/* Stacked, the label sits over the control: its 200px basis would be a height there (a blank band under the label). */
+.set-page .set-row-stack > .set-row-text { flex: none; }
+.set-page .set-row-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 20px; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); }
+.set-page .set-row-label > label { cursor: default; }
+.set-page .set-row-meta { font-weight: 400; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-page .set-row-sub { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-muted); overflow-wrap: anywhere; }
+.set-page .set-row-sub-bad { color: var(--red); }
+.set-page .set-row-ctl { flex: none; margin-left: auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.set-page .set-row-wide { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.set-page .set-row-hit { background: color-mix(in srgb, var(--amber) 12%, transparent); }
+.set-page .set-hl { padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--amber) 22%, transparent); color: inherit; }
+.set-page .set-result .set-row-sub { margin-top: 0; }
+.set-page .set-go { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); }
+.set-page .set-go:hover { background: var(--sp-f6); color: var(--ink); }
+.set-page .set-go:focus-visible { outline: 0; box-shadow: var(--sp-focus); }
+.set-page .set-play { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); }
+.set-page .set-play:hover { background: var(--sp-f6); color: var(--ink); }
+.set-page .set-kbd-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+/* A path cut at its start (rtl), its words still read left to right (the mark before them makes "~/" keep its place). */
+.set-page .set-path::before { content: "\200E"; }
+.set-page .set-path { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; font: 12px/16px var(--mono); color: var(--text-muted); }
+
+/* The "?" beside a label, and its tooltip's words. */
+.set-page .set-help { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: -2px; border-radius: 50%; color: var(--faint); transition: color .14s ease; }
+.set-page .set-help:hover, .set-page .set-help:focus-visible { color: var(--ink-2); outline: 0; }
+.set-help-tip { display: block; max-width: 300px; white-space: normal; font-size: 12px; line-height: 17px; }
+
+/* One status style. */
+.set-page .set-status { font-weight: 500; }
+
+/* ── More: a quiet line at a card's foot, with how many it holds ── */
+.set-page .set-more > summary { list-style: none; }
+.set-page .set-more > summary::-webkit-details-marker { display: none; }
+.set-page .set-more-sum {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; cursor: pointer; user-select: none;
+  font-size: 13px; color: var(--text-muted); transition: color .14s ease, background-color .14s ease;
+}
+.set-page .set-more-sum:hover { color: var(--ink); background: var(--sp-f3); }
+.set-page .set-more-sum:focus-visible { outline: 0; box-shadow: inset var(--sp-focus); }
+.set-page .set-more-chev { transition: transform .2s var(--sp-expo); }
+.set-page .set-more[open] > .set-more-sum .set-more-chev { transform: rotate(90deg); }
+.set-page .set-more-n { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.set-page .set-more-in { display: flex; flex-direction: column; }
+.set-page .set-more-in > * { border-top: 1px solid var(--border); }
+
+/* ── Parts that draw their own cards, under a heading of ours (dass SettingsGroup, the older set-card) ── */
+.set-page .set-sec-loose > :is(.tray.tray-group, [data-setting] > .tray.tray-group) .tray-head { display: none; }
+.set-page .set-sec-loose > :not(.set-sec-head) + :not(.set-sec-head) { margin-top: 2px; }
+.set-page .tray.tray-group { --tray-r: 12px; border-radius: var(--r-lg) !important; }
+.set-page .tray-group > .tray-head { min-height: 0; padding: 0 2px 10px; border-bottom: 0; background: transparent; }
+.set-page .tray.tray-group:has(> .tray-head) { box-shadow: none !important; background: transparent !important; overflow: visible; }
+.set-page .tray.tray-group:has(> .tray-head) > .tray-in { border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sp-ring); overflow: clip; }
+.set-page .tray-group > .tray-head > h3 { font-size: 16px; font-weight: 600; }
+.set-page [data-set-row]:not(.set-row2) > .min-w-0 > :first-child + div { font-size: 12px; line-height: 16px; }
+.set-page .set-card2 > .set-mark-row, .set-page .set-card2 > .set-gh2 > .set-mark-row { padding: 12px 16px; }
+.set-page .set-card2 .set-mark-row .set-mark { border: 0; background: var(--sp-f4); box-shadow: var(--sp-in6); }
+.set-page .set-card2 .set-state { height: 20px; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; background: var(--sp-f6); }
+.set-page .set-card2 .set-state.on { background: color-mix(in srgb, var(--st-done) 12%, transparent); }
+.set-page .set-card2 .set-state::before { width: 6px; height: 6px; }
+.set-page .set-gh2 .gh-connect.compact { padding: 12px 16px; }
+.set-page .set-gh2 .gh-mark { width: 32px; height: 32px; }
+
+/* Dialogs opened from a row (shortcuts, backdrops, Chrome): the settings look inside them too. */
+.set-dialog-body { padding: 0 !important; height: auto !important; overflow: visible !important; }
+
+/* Selects in rows keep a steady width. */
+.set-page .set-row-ctl .set-select-review, .set-page .set-row-ctl .set-select-backdrop, .set-page .set-row-ctl .voice-select { min-width: 180px; }
+
+@property --tabs-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tabs-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes set-tabs-fade {
+  0% { --tabs-l: 0px; --tabs-r: 32px; }
+  8% { --tabs-l: 32px; }
+  92% { --tabs-r: 32px; }
+  100% { --tabs-l: 32px; --tabs-r: 0px; }
+}
+
+/* The page scrolls, never the window's frame around it: a scroll into view at the page's foot also scrolled .main (overflow hidden is
+   still scrollable by script), lifting the sticky search and pills under the top strip (2026-12-07 audit, c1-settings at 420). */
+:root .main:has(> .settings-page.set-page) { overflow: clip; }
+
+/* ── A phone's width: the search on top, the pages one row of pills that scrolls sideways ── */
+@media (max-width: 760px) {
+  :root .set-page .set-shell { display: block; padding: 0 16px 48px; }
+  .set-page .set-nav {
+    position: sticky; top: 0; z-index: 3; max-height: none; overflow: visible; gap: 10px;
+    margin: 0 -16px 20px; padding: 16px 16px 10px; box-shadow: 0 1px 0 var(--border);
+    /* Never see-through: on frosted glass and under a backdrop --bg is clear, and the page's words showed through the search and
+       the pills (2026-12-07 audit). Frosted as anything else that floats over the page. */
+    background: var(--glass-float, var(--bg));
+  }
+  html.glass .set-page .set-nav { -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+  .set-page .set-nav-title { display: none; }
+  /* A setting scrolled to lands under the sticky search and pills, not behind them. */
+  :root .set-page { scroll-padding-top: 112px; }
+  .set-page .set-nav-list { flex-direction: row; gap: 6px; margin: 0 -16px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .set-page .set-nav-list::-webkit-scrollbar { display: none; }
+  /* More pills past an edge: that edge fades (scroll-driven, so a row that fits has none), and the page showing is scrolled into
+     view (Settings.tsx). The last pill was cut mid-word with nothing to say there were more (2026-12-07 audit). */
+  .set-page .set-nav-list {
+    --tabs-l: 0px; --tabs-r: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--tabs-l), #000 calc(100% - var(--tabs-r)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--tabs-l), #000 calc(100% - var(--tabs-r)), transparent);
+    animation: set-tabs-fade linear both; animation-timeline: scroll(self inline);
+  }
+  .set-page .set-nav-group { flex-direction: row; gap: 6px; }
+  .set-page .set-nav-group:not([data-first]) { margin: 0; padding: 0; border: 0; }
+  .set-page .set-nav-item { flex: none; height: 30px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border); }
+  .set-page .set-nav-item svg { display: none; }
+  .set-page .set-nav-item[data-active] { box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .set-page .set-nav-label { overflow: visible; }
+  .set-page .set-page-head { margin-bottom: 16px; }
+  .set-page .set-page-title { font-size: 20px; line-height: 28px; }
+  .set-page .set-row-text { flex-basis: 150px; }
+}
+
+/* ── Coding tools (MachineBadge's design A) under our heading: no summary cards, "Add a coding tool" folded like More ── */
+.set-page .set-tools-list section.cdt-sec[aria-label="Coding tools on this computer"] > .cdt-lbl { display: none; }
+.set-page .set-tools-list .cdt-sec { margin-top: 12px; }
+.set-page .set-tools-list .mb-inline > .cdt-sec:first-child { margin-top: 0; }
+.set-page .cdt-addtool { display: block; align-self: stretch; width: 100%; padding: 0 !important; border: 0 !important; border-radius: var(--r-lg); background: none !important; box-shadow: none !important; }
+.set-page .cdt-addtool > summary { list-style: none; }
+.set-page .cdt-addtool > summary::-webkit-details-marker { display: none; }
+.set-page .cdt-addtool-sum {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: var(--r-lg); cursor: pointer; user-select: none;
+  background: var(--card); box-shadow: var(--sp-ring); font-size: 13px; color: var(--text-muted); transition: color .14s ease;
+}
+.set-page .cdt-addtool-sum:hover { color: var(--ink); }
+.set-page .cdt-addtool-sum:focus-visible { outline: 0; box-shadow: var(--sp-focus); }
+.set-page .cdt-addtool-chev { transition: transform .2s var(--sp-expo); }
+.set-page .cdt-addtool[open] > .cdt-addtool-sum .cdt-addtool-chev { transform: rotate(90deg); }
+.set-page .cdt-addtool-n { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.set-page .cdt-addtool[open] > .cdt-grid { margin-top: 10px; }
+.set-page .bd-maker-row { padding: 16px; background: var(--sp-f3); }
+
+/* ── Dialogs opened from a row (SetDialog), and the older rows (dass SettingsRow) inside our cards ── */
+.set-dialog .set-dialog-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.set-page .set-card2 > [data-set-row]:not(.set-row2), .set-page .set-card2 > .set-plain { padding-left: 16px; padding-right: 16px; }
+.set-page .set-does { margin: 0; padding: 12px 16px; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.set-page .set-does li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.set-page .set-does li svg { flex: none; margin-top: 2px; color: var(--text-muted); }
+.set-page .set-brand { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--sp-in10); }
+.set-page .set-row-icon:has(.set-brand) { background: none; box-shadow: none; }
+.set-page .set-dialog-foot { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+
+/* Other computers' card (ComputersSettings): its older pieces as rows of it; the adding in its dialog without a second title. */
+.set-page .computers-set2 > .computers-join > [data-set-row] { padding: 12px 16px; }
+.set-page .computers-set2 > .computers-join > .computers-paste { padding: 0 16px 12px; }
+.set-page .computers-set2 > .computers-list { margin: 0; padding: 4px 16px; }
+.set-page .computers-set2 > .computers-remove, .set-page .computers-set2 > .phone-error { margin: 0; padding: 12px 16px; }
+.set-page .computers-map-in { padding: 0 16px 14px; }
+.set-dialog .computers-add-title { display: none; }
+.set-dialog .computers-add { padding: 0; }
+.set-page .set-row-label > .computers-rename { height: 28px; }
+
+/* ── Coding tools as the mock's compact rows (MachineBadge, tool-meters, Accounts): one card, a 56px row per tool, its name and
+   who it is on one line, the tightest limit as a short bar and a number, its one action and its ⋯; a tool with several accounts
+   opens to a row per account ── */
+:root .set-page .cdt-page .cdt-one { border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sp-ring); overflow: clip; }
+:root .set-page .cdt-page .cdt-one > * + * { border-top: 1px solid var(--border); }
+:root .set-page .cdt-page .cdt-one .mb-tools { margin: 0; padding: 0; border: 0; background: none; gap: 0; }
+:root .set-page .cdt-page .cdt-one .mb-tool { min-height: 56px; gap: 6px 14px; padding: 10px 12px 10px 16px; }
+:root .set-page .cdt-page .cdt-one .mb-tool-line { flex: 1 1 220px; gap: 12px; }
+:root .set-page .cdt-page .cdt-one .mb-tool-mark { width: 32px; height: 32px; border-radius: var(--r-md); }
+:root .set-page .cdt-page .cdt-one .mb-tool-id { flex-direction: row; align-items: baseline; gap: 8px; min-width: 0; }
+:root .set-page .cdt-page .cdt-one .mb-tool-name { flex: none; font-size: 13px; font-weight: 500; }
+:root .set-page .cdt-page .cdt-one .mb-tool-id > .mb-tool-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-muted); }
+:root .set-page .cdt-page .cdt-one .mb-tool.out .mb-tool-id > .mb-tool-state { color: var(--amber); }
+:root .set-page .cdt-page .cdt-one .cdt-head { min-height: 56px; border-bottom: 0; }
+:root .set-page .cdt-page .cdt-one .cdt-head .mb-tool-name { font-size: 13px; font-weight: 500; }
+.set-page .cdt-mini { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.set-page .cdt-mini .cdt-bar { width: 80px; height: 4px; }
+.set-page .cdt-mini b { min-width: 34px; font-size: 12px; font-weight: 500; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.set-page .cdt-meters-none { width: auto; font-size: 12px; color: var(--faint); }
+/* Several accounts: the tool's row opens and folds them. */
+.set-page .cdt-multi > summary { list-style: none; display: flex; align-items: center; padding-right: 14px; cursor: pointer; }
+.set-page .cdt-multi > summary::-webkit-details-marker { display: none; }
+.set-page .cdt-multi > summary > .mb-tools { flex: 1; min-width: 0; }
+.set-page .cdt-multi > summary:hover { background: var(--sp-f3); }
+.set-page .cdt-multi > summary:focus-visible { outline: 0; box-shadow: inset var(--sp-focus); }
+.set-page .cdt-multi-chev { flex: none; color: var(--text-muted); transform: rotate(-90deg); transition: transform .2s var(--sp-expo); }
+.set-page .cdt-multi[open] > summary .cdt-multi-chev { transform: none; }
+.set-page .cdt-multi > .cdt-accts { background: var(--sp-f3); border-top: 1px solid var(--border); }
+:root .set-page .cdt-page .cdt-one .cdt-acct { padding: 8px 14px 8px 60px; }
+:root .set-page .cdt-page .cdt-one .cdt-accts li + li { border-top: 1px solid var(--border); }
+.set-page .cdt-one .cdt-acct .acct-mark { display: none; }
+/* An account's row (Accounts.tsx AccountRows, 2026-12-04 audit): who it is, its name and plan, its status badge, all on one line that
+   cuts its words short and never its badge; then its limits or what to do, its one action and its ⋯. */
+.set-page .cdt-one .cdt-who { flex-direction: row; align-items: center; gap: 8px; }
+.set-page .cdt-one .cdt-who > b { flex: 0 1 auto; min-width: 0; }
+.set-page .cdt-one .cdt-who > .cdt-who-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-muted); }
+.set-page .cdt-one .cdt-who > .cdt-who-sub:empty { display: none; }
+.set-page .cdt-acct-badge, .set-page .cdt-acct-new { flex: none; white-space: nowrap; gap: 5px; }
+.set-page .cdt-pill.t-info { background: color-mix(in srgb, var(--live) 12%, transparent); color: var(--live); }
+.set-page .cdt-pill.t-danger { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+.set-page .cdt-pill.t-warning { background: color-mix(in srgb, var(--amber) 13%, transparent); color: var(--amber); }
+.set-page .cdt-one .cdt-acct:is(.st-off, .st-failed, .st-expired) .cdt-who > b { color: var(--text-muted); }
+/* Who it is gets its whole width first and what to do takes the rest (2026-12-07 audit: "Work" showed as "Wo…" with 100px free, a
+   shrink share of a fraction of a pixel enough to cut it); the note keeps 96px before the name gives way. Two lines at most, so
+   a tool's reason reads whole more often; all of it on hover. */
+@container (min-width: 561px) { :root .set-page .cdt-page .cdt-one .cdt-acct-row:has(> .cdt-acct-note) > .cdt-who { flex: 0 1 auto; } }
+.set-page .cdt-acct-note { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 96px; font-size: 12px; line-height: 16px; color: var(--text-muted); white-space: normal; }
+.set-page .cdt-acct-note > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+/* One line, wide: what it says shrinks, cut short, before its action or ⋯ would wrap under it. */
+:root .set-page .cdt-page .cdt-one .cdt-acct-row { flex-wrap: nowrap; }
+/* The one-account row's own lines (adding one, a sign-in under way) start under the tool's name, past its 32px mark. */
+:root .set-page .cdt-page .cdt-one .mb-tool .acct { padding-left: 44px; }
+.set-page .cdt-acct.st-failed .cdt-acct-note { color: var(--red); }
+.set-page .cdt-acct-note .link-btn { flex: none; font-size: 12px; }
+.set-page .cdt-one .cdt-acct-end { width: auto; min-width: 0; }
+.set-page .cdt-one .cdt-acct-end .btn.small { height: 28px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.set-page .cdt-one .cdt-accts .cdt-add { padding: 10px 14px 11px 60px; font-size: 13px; }
+.set-page .cdt-one .cdt-accts .acct-confirm { margin: 8px 0 2px; }
+.set-page .cdt-one .cdt-accts .acct-confirm-text { flex: 1 1 240px; min-width: 0; }
+/* Adding one: a row of the card, as the rows above it, not a boxed card of its own inside it. */
+.set-page .cdt-one .cdt-accts > form.acct-add-row { margin: 0; padding: 10px 14px 12px 60px; gap: 6px; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.set-page .cdt-one .cdt-accts > .cdt-accts-err { margin: 0; padding: 0 14px 12px 60px; }
+@media (max-width: 760px) {
+  :root .set-page .cdt-page .cdt-one .cdt-acct { padding-left: 16px; }
+  .set-page .cdt-one .cdt-accts .cdt-add { padding-left: 16px; }
+  .set-page .cdt-one .cdt-accts > form.acct-add-row, .set-page .cdt-one .cdt-accts > .cdt-accts-err { padding-left: 16px; }
+  :root .set-page .cdt-page .cdt-one .mb-tool-id { flex-wrap: wrap; }
+}
+/* The design A narrow rules (a container query under 760px, which Settings' column always is) put the limits on a line of their
+   own; compact, they stay in the row, and wrap only when the row does. */
+:root .set-page .cdt-page .cdt-one .cdt-row > .cdt-meters, :root .set-page .cdt-page .cdt-one .cdt-acct-row > .cdt-meters { order: 0; flex: none; padding-left: 0; }
+:root .set-page .cdt-page .cdt-one .cdt-acct-row .cdt-who { order: 0; flex: 1 1 auto; }
+:root .set-page .cdt-page .cdt-one .cdt-acct-row .cdt-acct-end, :root .set-page .cdt-page .cdt-one .cdt-acct-row .acct-menu { order: 0; }
+/* Narrow (the 420px window, Settings' column under 560px): who it is, its action and ⋯ on the first line; its limits or what to do
+   on the second, under its name. It wrapped into a pill cut to "Signe" and an action under the name (2026-12-04 audit). */
+@container (max-width: 560px) {
+  :root .set-page .cdt-page .cdt-one .cdt-acct-row { flex-wrap: wrap; row-gap: 2px; }
+  :root .set-page .cdt-page .cdt-one .cdt-acct-row .cdt-who { order: 1; flex: 1 1 0; }
+  :root .set-page .cdt-page .cdt-one .cdt-acct-row .cdt-acct-end { order: 2; }
+  :root .set-page .cdt-page .cdt-one .cdt-acct-row .acct-menu { order: 3; }
+  :root .set-page .cdt-page .cdt-one .cdt-acct-row > :is(.cdt-meters, .cdt-meters-none, .cdt-acct-note) { order: 4; flex: 1 0 100% !important; }
+  .set-page .cdt-one .cdt-who > .cdt-who-sub { display: none; }
+  /* One account's adding form starts at the card's edge, as it does with several (it sat 44px further in, 2026-12-07 audit). */
+  :root .set-page .cdt-page .cdt-one .mb-tool .acct { padding-left: 0; }
+  /* One account and a newer version out: Update joins + Account and ⋯ at the end of the second line, not alone under the mark. */
+  :root .set-page .cdt-page .cdt-one .cdt-row > .mb-tool-upd-btn { margin-left: auto; }
+}
+.set-dialog .computers-add-head > .link-btn { display: none; }
+.set-page .computers-set2 > .computers-join { border-top: 1px solid var(--border) !important; margin: 0; padding: 0; }
+.set-page .set-does > li + li { border-top: 0 !important; }
+/* Agent slots (MachinePool.tsx): the record of what ran where, and a pairing code to type there. */
+.set-page .pool-runs { list-style: none; margin: 0; padding: 4px 16px 12px; display: grid; gap: 4px; font-size: 12px; line-height: 18px; }
+.set-page .pool-run-what { font-weight: 500; }
+.set-page .pool-code { font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: 0.08em; }
+
+/* General › Beside you: the apps Friday never reads, as small removable tags, and a field to add one. */
+.bsd-never { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; max-width: 340px; }
+.bsd-app { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 9px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font-size: 12.5px; }
+.bsd-app button { display: grid; place-items: center; width: 18px; height: 18px; border: 0; border-radius: 4px; background: none; color: var(--text-muted); cursor: default; }
+.bsd-app button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.bsd-add { width: 130px; height: 26px; }
+.bsd-habits { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.bsd-habit { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 2px 0; }
+.bsd-habit + .bsd-habit { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.bsd-habit > span { min-width: 0; overflow: hidden; color: var(--ink-2); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.bsd-quiet { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 12.5px; }
+.bsd-time { width: 112px; height: 28px; }
+html.dark .bsd-time { color-scheme: dark; }
+.bsd-added { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 2px; color: var(--text-muted); font-size: 12.5px; }
+.bsd-added svg { color: var(--green); }
+/* Where Friday sits: three small screens, each showing Friday where it would sit (black at the notch, a pill over the Dock, a card
+   at the corner), the chosen one ringed in the accent. */
+.bsd-places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.bsd-place { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 8px 8px 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, transparent); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink); font: 13px/1.35 var(--font); text-align: left; cursor: default; }
+.bsd-place:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.bsd-place.on { box-shadow: inset 0 0 0 1.5px var(--acc); }
+.bsd-place:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px var(--acc), 0 0 0 3px color-mix(in srgb, var(--acc) 25%, transparent); }
+.bsd-place > b { margin-top: 6px; font-weight: 600; }
+.bsd-place > span:last-child { color: var(--text-muted); font-size: 12px; }
+.bsd-screen { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 7px; background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 14%, var(--card)), var(--card)); box-shadow: inset 0 0 0 1px var(--border); }
+.bsd-screen::before { position: absolute; inset: 0 0 auto; height: 7px; background: color-mix(in srgb, var(--ink) 8%, transparent); content: ""; }
+.bsd-screen.win::before { inset: auto 0 0; height: 9px; }
+.bsd-screen::after { position: absolute; bottom: 4px; left: 50%; width: 44%; height: 8px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); transform: translateX(-50%); content: ""; }
+.bsd-screen.win::after, .bsd-screen.notch::after, .bsd-screen.corner::after { display: none; }
+.bsd-screen > i { position: absolute; display: block; }
+.bsd-screen.notch > i { top: 0; left: 50%; width: 38%; height: 12px; border-radius: 0 0 5px 5px; background: #000; transform: translateX(-50%); }
+.bsd-screen.dock > i { bottom: 15px; left: 50%; width: 30%; height: 8px; border-radius: 4px; background: var(--ink); opacity: .75; transform: translateX(-50%); }
+.bsd-screen.dock.win > i { right: 5px; bottom: 13px; left: auto; transform: none; border-radius: 2px; }
+.bsd-screen.corner > i { top: 11px; right: 5px; width: 30%; height: 22px; border-radius: 4px; background: var(--ink); opacity: .7; }
+@media (max-width: 560px) { .bsd-places { grid-template-columns: 1fr; } }

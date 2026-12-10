@@ -1,0 +1,43 @@
+/* A local model's Context in Settings › Your models (OwnContext.tsx): the local-models mock's 2A. Rows of a label on the left and
+   its control on the right; segmented controls are rounded squares, the memory bar has a mark for what the GPU may use. */
+.oc { display: flex; flex-direction: column; margin: 4px 0 10px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
+.oc-loading, .oc-err { padding: 12px 14px; color: var(--text-muted); font-size: 13px; }
+.oc-err { color: var(--red); }
+.oc-row { display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr); gap: 16px; padding: 14px 16px; }
+.oc-row + .oc-row { border-top: 1px solid var(--border); }
+.oc-label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.oc-label b { color: var(--ink); font-size: 13px; font-weight: 500; }
+.oc-label span { color: var(--text-muted); font-size: 12px; line-height: 17px; }
+.oc-ctl { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.oc-seg { display: inline-flex; flex-wrap: wrap; align-self: flex-start; gap: 2px; padding: 2px; border-radius: var(--r-md); background: var(--hover); }
+.oc-seg > button { height: 28px; padding: 0 11px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; cursor: pointer; }
+.oc-seg > button:hover:not(:disabled) { color: var(--ink); }
+.oc-seg > button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent); }
+.oc-seg > button.tight { color: var(--amber); }
+.oc-seg > button:disabled { opacity: .4; cursor: not-allowed; }
+.oc-seg > button:focus-visible, .oc-select:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.oc-bar { position: relative; display: flex; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--hover); }
+.oc-bar > i { display: block; height: 100%; }
+.oc-bar > i:first-child { border-radius: 4px 0 0 4px; }
+.oc .m { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.oc .c { background: var(--accent); }
+.oc .w { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.oc-bar > em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+.oc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.oc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.oc-legend i { width: 9px; height: 9px; border-radius: 2px; }
+.oc-note { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 17px; text-wrap: pretty; }
+.oc-select { align-self: flex-start; height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; }
+.oc-foot { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 2.5%, var(--card)); color: var(--ink-2); font-size: 13px; }
+.oc-foot p { margin: 0; line-height: 18px; }
+.oc-foot code, .oc-change pre { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; }
+.oc-foot code { padding: 1px 5px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink); }
+.oc-change { display: flex; flex-direction: column; gap: 6px; }
+.oc-change pre { margin: 0; padding: 8px 10px; overflow-x: auto; border-radius: var(--r-md); background: var(--hover); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.oc-said { color: var(--ink); }
+.oc-acts { display: flex; justify-content: flex-end; gap: 6px; }
+@media (max-width: 640px) { .oc-row { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+/* A window to fit to, for a server that doesn't say one (OwnContext.tsx). */
+.oc-fit { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2, var(--ink)); }
+.oc-fit input { width: 96px; height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; }
+.oc-fit input:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }

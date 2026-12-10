@@ -1,0 +1,86 @@
+/* The split, reworked (split-layout.tsx; Arun, 2026-12-06: "4 threads in view ... customizable but also clean and visible"): a slim
+   header on each other thread's pane, a quiet outline on the pane with the keyboard, amber only where a thread needs you, and a
+   compact message box in a narrow pane. */
+
+/* ── the pane with the keyboard: a hairline outline, only with two threads or more in view ── */
+.tg-root:not([data-panes="0"]):not([data-panes="1"]) .tg-group.focus::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.tg-root[data-max] .tg-group.focus::after { display: none; }
+
+/* ── another thread's pane: its header ── */
+.tg-bar.sl-head { padding: 0; }
+.sl-head .sl-grip {
+  display: flex; align-items: center; gap: 7px; flex: 1 1 auto; min-width: 0; padding: 0 6px 0 12px; cursor: grab;
+  color: var(--text-muted); font: 500 13px/1 var(--font); user-select: none; -webkit-user-select: none;
+}
+.sl-head .sl-grip:active { cursor: grabbing; }
+.sl-head.focus .sl-grip { color: var(--ink); }
+.sl-head .sl-ring { display: inline-flex; flex: none; }
+.sl-head .sl-faces { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.sl-head .sl-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 16px; }
+.sl-head .sl-word { flex: none; margin-left: auto; padding-left: 8px; color: var(--faint); font-weight: 400; font-size: 12px; }
+.sl-head .sl-word.live { color: var(--text-muted); }
+.sl-head .sl-word.needs { color: var(--amber); font-weight: 500; }
+.sl-head .sl-word.failed { color: var(--danger); font-weight: 500; }
+.sl-head > .tg-fill { flex: 0 0 4px; }
+.sl-head .sl-more { flex: none; width: 28px; height: 28px; margin: 0 6px 0 0; border-radius: var(--r-sm); align-self: center; color: var(--text-muted); }
+.sl-head .sl-more:hover { background: var(--hover); color: var(--ink); }
+.sl-head .sl-more { margin-right: 2px; }
+.sl-head .sl-x {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 6px 0 0;
+  padding: 0; border: 0; border-radius: var(--r-sm); align-self: center; background: none; color: var(--text-muted); cursor: pointer;
+}
+.sl-head .sl-x:hover { background: var(--hover); color: var(--ink); }
+.sl-head .sl-x:focus-visible { outline: 2px solid var(--ring, var(--ink)); outline-offset: -2px; }
+
+/* Needs you, without the keyboard: the header in amber, never anything louder. */
+.tg-bar.sl-head.needs, .tg-group.sl-needs > .tg-bar {
+  --tg-bar-bg: color-mix(in srgb, #f59e0b 13%, color-mix(in srgb, var(--sidebar) 55%, var(--bg)));
+  border-bottom-color: color-mix(in srgb, var(--amber) 50%, var(--line));
+}
+.tg-group.sl-needs > .tg-bar { box-shadow: inset 0 2px 0 var(--amber); }
+
+/* The side views showing another thread (the pane with the keyboard last): one quiet line saying which. */
+.sl-follow {
+  margin: 0; padding: 5px 12px; flex: none; border-bottom: 1px solid var(--line); background: var(--bg); color: var(--text-muted);
+  font: 400 12px/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sl-follow b { color: var(--ink); font-weight: 500; }
+
+/* ── the band's Layout control ── */
+.sl-btn { position: relative; }
+.sl-btn .sl-glyph { display: block; }
+.sl-btn.fit .sl-glyph rect { stroke-dasharray: 2.2 1.4; }
+.sl-dot { position: absolute; top: 5px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 2px var(--bg); }
+.sl-fit-note { margin: 0; padding: 2px 10px 6px; color: var(--text-muted); font: 400 12px/1.35 var(--font); white-space: normal; }
+.sl-glyph { flex: none; color: currentColor; }
+
+/* ── a narrow pane ── */
+/* Each thread's pane is a container, so what is in it fits the pane, not the window. */
+.tg-pane.tg-chat, .tg-pane.tg-chat[data-on] { container: sl-pane / size; }
+/* A decision pinned over the box keeps to half the pane, not half the window: in a pane of a grid it pushed the box out of sight. */
+.tg-pane.tg-chat .dkc { max-height: max(150px, min(45vh, 46cqh)); }
+/* Its head never squeezed under its question (it wrapped over it in a narrow pane), and a few lines of the question always show. */
+.tg-pane.tg-chat .dkd-head { flex: none; }
+.tg-pane.tg-chat .dkd-body { min-height: 56px; }
+/* Long output and cards keep to the pane: wide content scrolls inside its own box, never the page. */
+.tg-root:not([data-panes="0"]):not([data-panes="1"]) .tg-pane.tg-chat :is(pre, table) { max-width: 100%; }
+/* Narrow, or short (a row of Rows, a pane of a grid in a low window). */
+@container sl-pane (max-width: 419px) or (max-height: 359px) {
+  /* The message box folds to one line until it has the keyboard (or holds words): its controls come back with it. Empty is the
+     composer's data-blank (Activity.tsx), not `:has(textarea:placeholder-shown)`: that :has() with `> :not(.composer-send)` after it
+     made Chrome restyle every element of the page on each streamed word (2026-12-06). `div` and `:not(#_)` keep the old selector's
+     weight (an id, three classes, a tag), so what it beat it still beats. Not while a press that began with the keyboard in it is held (data-keep, split-layout.tsx):
+     folding under the pointer lost the click. */
+  div.composer[data-blank]:not([data-keep]):not(:focus-within):not(#_) :is(.composer-caption, .composer-under) { display: none; }
+  div.composer[data-blank]:not([data-keep]):not(:focus-within):not(#_) [data-slot="input-group"] { flex-direction: row; align-items: center; }
+  div.composer[data-blank]:not([data-keep]):not(:focus-within):not(#_) .prompt-field { flex: 1 1 0; min-width: 0; width: auto !important; }
+  div.composer[data-blank]:not([data-keep]):not(:focus-within):not(#_) textarea#composer-input { min-height: 40px !important; height: 40px !important; max-height: 40px; overflow: hidden; resize: none; }
+  .composer:not(:focus-within) textarea#composer-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  div.composer[data-blank]:not([data-keep]):not(:focus-within):not(#_) [data-slot="input-group-addon"][data-align="block-end"] { width: auto; flex: none; padding-top: 0; padding-bottom: 0; }
+  div.composer[data-blank]:not([data-keep]):not(:focus-within):not(#_) [data-slot="input-group-addon"][data-align="block-end"] > :not(.composer-send) { display: none; }
+  /* Its tools, when shown, wrap rather than run over each other. */
+  .composer [data-slot="input-group-addon"][data-align="block-end"] { flex-wrap: wrap; row-gap: 4px; }
+}

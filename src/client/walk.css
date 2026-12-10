@@ -1,0 +1,142 @@
+/* A web walk's evidence (WalkPlayer.tsx; spec 19 mock frames 2, 3 and 6): the video in a browser's frame, the step timeline, the
+   switches, the failing moment, the steps and the facts line. In the app's tokens, so both themes follow. */
+
+.wkp { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 12px 4px; container: wkp / inline-size; }
+.wkp.big { padding: 0; gap: 12px; }
+
+/* The browser's frame: a quiet bar with its three dots and the address, then the page as recorded. */
+.wkp-frame { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--card-2); box-shadow: 0 0 0 1px var(--border); }
+.wkp-bar { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-bottom: 1px solid var(--border); background: var(--card-2); }
+.wkp-dots { display: flex; gap: 5px; flex: none; }
+.wkp-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-4, var(--border-strong)); opacity: .55; }
+.wkp-url { min-width: 0; overflow: hidden; padding: 2px 9px; border-radius: var(--r-sm); background: var(--card); color: var(--ink-2); font: 500 12px/18px var(--font); text-overflow: ellipsis; white-space: nowrap; }
+.wkp-paused { margin-left: auto; flex: none; color: var(--red); font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wkp-screen { position: relative; display: grid; place-items: center; background: #fff; }
+.wkp-screen video, .wkp-still { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800; object-fit: contain; background: #fff; cursor: pointer; }
+.wkp.is-phone .wkp-screen { background: var(--bg); }
+.wkp.is-phone .wkp-screen video, .wkp.is-phone .wkp-still { width: auto; max-width: 100%; height: 340px; aspect-ratio: 390 / 844; }
+.wkp.big.is-phone .wkp-screen video, .wkp.big.is-phone .wkp-still { height: min(62vh, 560px); }
+.wkp-still { position: absolute; inset: 0; margin: auto; }
+.wkp.is-phone .wkp-still { position: absolute; }
+
+/* The controls: play, the clock, and the timeline of steps under the video. */
+.wkp-controls { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wkp-play { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; }
+.wkp-play:hover { background: var(--hover); }
+.wkp-play:focus-visible, .wkp-seg:focus-visible, .wkp-step:focus-visible, .wkp-icon:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.wkp-clock { flex: none; color: var(--text-muted); font: 12px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wkp-line { position: relative; flex: 1; min-width: 60px; height: 20px; }
+.wkp-line::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 3px, transparent 3px 6px); }
+.wkp-seg { position: absolute; top: 0; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.wkp-seg::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; border-radius: 2px; background: var(--green); opacity: .8; }
+.wkp-seg.failed::before { background: var(--red); opacity: 1; }
+.wkp-seg.skipped { display: none; }
+.wkp-dot { position: absolute; left: -5px; top: 5px; width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--green); border-radius: 50%; background: var(--card); }
+.wkp-seg.failed .wkp-dot { border-color: var(--red); }
+.wkp-seg:hover .wkp-dot { transform: scale(1.2); }
+.wkp-rest { position: absolute; top: 5px; width: 10px; height: 10px; margin-left: -5px; box-sizing: border-box; border: 1.5px solid var(--ink-4, var(--border-strong)); border-radius: 50%; background: var(--card); }
+.wkp-head { position: absolute; top: 2px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--ink); pointer-events: none; }
+
+.wkp-switches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.wkp-note { color: var(--text-muted); font-size: 12px; }
+.wkp-sp { flex: 1; }
+.wkp-icon { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.wkp-icon:hover { background: var(--hover); color: var(--ink); }
+
+/* The failing moment: Step, Expected, Saw, Console, Network, as two columns on a red tint. */
+.wkp-moment { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); border-radius: var(--r-md); background: var(--red-soft); font: 400 13px/19px var(--font); }
+.wkp-moment dt { color: var(--text-muted); }
+.wkp-moment dd { min-width: 0; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.wkp-moment dd.mono { font: 12px/19px var(--mono); color: var(--ink-2); }
+
+/* The steps as rows that follow the video, the one under the playhead marked. */
+.wkp-steps { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.wkp-step { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; padding: 4px 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 400 13px/20px var(--font); text-align: left; cursor: pointer; }
+.wkp-step:hover:not(:disabled) { background: var(--hover); }
+.wkp-step.on { background: var(--hover); }
+.wkp-step.bad .wkp-st { color: var(--red); }
+.wkp-step:disabled { color: var(--text-muted); cursor: default; }
+.wkp-st { min-width: 0; overflow-wrap: anywhere; }
+.wkp-at { color: var(--text-muted); font: 12px/20px var(--mono); font-variant-numeric: tabular-nums; }
+.wkp-step .vf-mark { margin-top: 2px; }
+
+.wkp-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 2px 6px 4px; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.wkp-facts .ok { color: var(--green); }
+.wkp-facts .warn { color: var(--amber); }
+
+/* The check line's thumbnail: a still of the walk, 40 by 24. */
+.evc-thumb { flex: none; width: 40px; height: 24px; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+.evc-thumb video, .evc-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; pointer-events: none; }
+/* The live line's thin bar of steps done. */
+.evc-bar { height: 2px; margin: 0 1px; border-radius: 0 0 10px 10px; background: var(--card-2); overflow: hidden; }
+.evc-bar > i { display: block; height: 100%; background: var(--blue, var(--ink-2)); transition: width .4s ease; }
+.evc[data-open] .evc-bar { display: none; }
+
+/* What went back to the agent, folded: one line, then the message as it was sent. */
+.wkb { margin: 0 12px 4px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-md); }
+.wkb-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 12px; border: 0; background: none; color: var(--ink); font: 400 13px/18px var(--font); text-align: left; cursor: pointer; }
+.wkb-head:hover { background: var(--hover); }
+.wkb-head > span:first-of-type { flex: 1; min-width: 0; }
+.wkb-try { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.wkb-head .evc-chev { transform: none; }
+.wkb[data-open] .wkb-head .evc-chev { transform: rotate(180deg); }
+.wkb-text { margin: 0; padding: 10px 12px 12px; border-top: 1px solid var(--border); background: var(--bg); color: var(--ink-2); font: 12px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.wkb-frame { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0; padding: 3px 8px 3px 3px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--card); }
+.wkb-frame img { width: 34px; height: 22px; object-fit: cover; border-radius: 3px; }
+
+/* The tries, as chips: "Try 1 · step 5", "Try 2 · Claude Code is fixing it". */
+.wkt { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 4px 12px 2px; list-style: none; }
+.wkt li { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 6px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink-2); font-size: 13px; }
+.wkt li .vf-mark { margin: 0; }
+
+@container wkp (max-width: 460px) {
+  .wkp-moment { grid-template-columns: 1fr; gap: 0; }
+  .wkp-moment dd { margin-bottom: 6px; }
+  .wkp-clock { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .evc-bar > i { transition: none; } }
+
+/* The Check panel's tabs and its walk (VerifyPane.tsx; mock frame 6). */
+.vfp-tabs { padding: 0 12px; border-bottom: 1px solid var(--border); }
+.vfp-tabs > * { margin-bottom: -1px; }
+.vfp-sub { display: block; color: var(--text-muted); font-size: 12px; line-height: 17px; }
+.vfp-stage:disabled { cursor: default; }
+.vfp-stage.dim { cursor: default; }
+.vfp-stage.dim:hover { background: none; }
+.vfp-steps { margin: 0 0 4px; padding: 0; list-style: none; }
+.vfp-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; width: 100%; padding: 4px 16px 4px 42px; border: 0; border-radius: 0; background: none; color: var(--ink-2); font: 400 13px/19px var(--font); text-align: left; cursor: pointer; }
+.vfp-step > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vfp-step:hover:not(:disabled) { background: var(--hover); }
+.vfp-step.on { background: var(--hover); color: var(--ink); }
+.vfp-step.bad { color: var(--red); }
+.vfp-step:disabled { color: var(--text-muted); cursor: default; }
+.vfp-step .vf-side { font-family: var(--mono); font-size: 12px; }
+.vfp-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 4px; }
+.vfp-pad { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 12px 16px 16px; }
+.vfp-pad .vfp-says { padding: 0 0 10px; }
+.vfp-outs .vfp-sec { padding-left: 0; padding-right: 0; }
+.vfp-outs .vfp-h, .vfp-outs .vfp-sec .vfp-out { margin-left: 0; margin-right: 0; padding-left: 0; }
+.vfp-outs .vfp-h code { font: 12px/18px var(--mono); color: var(--ink-2); }
+.vfp-outs .vfp-term { border-radius: var(--r-md); border: 1px solid var(--border); }
+.vfp-walkview { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+.vfp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.vfp-card { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); }
+.vfp-card h5 { margin: 0 0 4px; color: var(--text-muted); font: 500 12px/17px var(--font); }
+.vfp-card h5 + p + h5 { margin-top: 8px; }
+.vfp-card p { margin: 0; color: var(--ink); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
+.vfp-card p.mono { font: 12px/18px var(--mono); color: var(--ink-2); }
+.vfp-card p + p { margin-top: 6px; }
+.vfp-card p small { display: block; color: var(--text-muted); font: 12px/17px var(--mono); }
+.vfp-card p.quiet { color: var(--text-muted); }
+.vfp-runs { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 10px 0; list-style: none; }
+.vfp-run { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 16px; font: 400 13px/20px var(--font); color: var(--ink); }
+.vfp-run small { display: block; color: var(--text-muted); font-size: 12px; line-height: 17px; }
+@container vfp (max-width: 620px) {
+  .vfp-cards { grid-template-columns: 1fr; }
+}
+@container vfp (max-width: 620px) {
+  .vfp-stages { max-height: 280px; }
+}
+/* The scope's sticky count sits on the pane's very top, over its 12px of padding, so no file shows through above it (Arun,
+   2026-12-05: "fix this gap thing"). */
+.vfp-pad .vfp-sticky { top: -12px; }

@@ -1,0 +1,24 @@
+/* The quiet project suggestion (ProjectHint.tsx; spec 26 item 1): one muted line, the name a quiet button, easy to ignore. */
+.p-hint { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 24px; color: var(--text-muted); font: 400 12px/16px var(--font); }
+.p-hint-use { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 22px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font: inherit; cursor: default; }
+.p-hint-name { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-hint-use b { font-weight: 500; }
+.p-hint-use svg { color: var(--text-muted); }
+.p-hint-use:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.p-hint-use:focus-visible, .p-hint-x:focus-visible { outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+.p-hint-why { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-hint kbd { display: inline-grid; flex: none; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; background: var(--card); box-shadow: 0 0 0 var(--hair, 1px) var(--border-strong); color: var(--ink-2); font: 10.5px var(--font); }
+.p-hint-x { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--text-muted); opacity: 0; transition: opacity .12s ease; cursor: default; }
+.p-hint:hover .p-hint-x, .p-hint-x:focus-visible { opacity: 1; }
+.p-hint-x:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+@media (hover: none) { .p-hint-x { opacity: 1; } }
+/* In the ⌘⇧Space box: its own row under the chips, in line with them. */
+.qs .p-hint.qs-hint { display: flex; padding: 0 14px 6px 16px; }
+/* On Home: beside the folder pill, after a hair. */
+html .home .composer-below .p-hint { margin-left: 8px; }
+@media (max-width: 560px) { html .home .composer-below .p-hint-why { display: none; } }
+/* How it works here, in the folder menu (FolderMenu.tsx; spec 26 item 3): what the repo's own commands and conventions are. */
+.fmenu-way { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 24px; padding: 0 8px; font-size: 12px; }
+.fmenu-way > span:first-child { color: var(--text-muted); }
+.fmenu-way > span:last-child { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.fmenu-way .mono { font: 11.5px/16px var(--mono); }

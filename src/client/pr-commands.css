@@ -1,0 +1,26 @@
+/* Settings › Connections › /friday in PR comments (PrCommandsSettings.tsx): the commands as code chips over their meaning, who can
+   start work as two bordered options with a dot, the repositories as the kit's tags, the last asks as hairline rows. Tokens only. */
+.prc-status { color: var(--text-muted); }
+.prc-status[data-trouble] { color: var(--amber, var(--text-muted)); }
+.prc-verbs { display: grid; gap: 6px; margin: 0; }
+.prc-verbs > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.prc-verbs dt code { display: inline-block; min-width: 148px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--hover); font: 12.5px/20px var(--font-mono, ui-monospace, monospace); color: var(--ink); }
+.prc-verbs dd { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-2); }
+.prc-who { display: grid; gap: 6px; }
+.prc-opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--r-md); text-align: left; transition: background-color .14s ease, border-color .14s ease; }
+.prc-opt:hover { background: var(--hover); }
+.prc-opt[aria-checked="true"] { border-color: var(--border-strong); background: var(--hover); }
+.prc-opt:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.prc-dot { flex: none; width: 16px; height: 16px; margin-top: 2px; border: 1.5px solid var(--border-strong); border-radius: 50%; }
+.prc-opt[aria-checked="true"] .prc-dot { border: 5px solid var(--ink); }
+.prc-opt-text { display: flex; min-width: 0; flex-direction: column; }
+.prc-opt-text > span:first-child { font-size: 13px; line-height: 20px; color: var(--ink); }
+.prc-opt-text > span:last-child { font-size: 12px; line-height: 18px; color: var(--text-muted); }
+.prc-repos { width: 100%; }
+.prc-jobs { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.prc-jobs li { display: flex; align-items: center; gap: 12px; min-height: 32px; font-size: 13px; }
+.prc-jobs li + li { border-top: 1px solid var(--border); }
+.prc-job-what { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.prc-job-state { flex: none; font-size: 12px; color: var(--text-muted); }
+/* A stacked row's label takes its own height, not the 200px a side-by-side row's label grows to. */
+#set-pr-commands .set-row-stack .set-row-text { flex: none; }

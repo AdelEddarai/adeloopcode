@@ -1,0 +1,10 @@
+/* Under a person's message the agent hasn't come to yet (SendNowRow.tsx): a quiet line, its one action a small violet word. */
+.delivery.sn-row { gap: 6px; color: var(--faint); }
+.delivery.sn-row .pulse-dot { flex: none; }
+.sn-sep { color: var(--faint); opacity: .7; }
+.sn-btn { border: 0; background: none; padding: 2px 6px; margin: -2px -6px; border-radius: var(--r-pill, 999px); color: var(--violet); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.sn-btn:hover:not(:disabled) { background: var(--violet-soft); }
+.sn-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+.sn-btn:disabled { color: var(--faint); cursor: default; }
+.sn-why { color: var(--faint); }
+@media (prefers-reduced-motion: reduce) { .sn-btn { transition: none; } }

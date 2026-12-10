@@ -1,0 +1,244 @@
+/* ── Code Review measured to the shared kit (affect-pro SPEC.md "review-center" and §1, 2026-11-27) ──────────────────────────
+   The queue is review-center's left pane: a filter strip of 24px segments (the picked one raised on a ring), rows of 56 at radius 8
+   inside a 4px inset, the open one raised the same way, title 13/500/18 over meta 12/400/16. The open pull request is its detail
+   pane: title 15/500/24, a 13/400/20 line of facts, cards at radius 10 drawn by a ring rather than a border, file rows of 36,
+   buttons 28 tall at radius 6 with the primary's key in a 16px kbd, small actions 24 at 12/500, chips 18 at radius 5. Entrances
+   rise on the SHEET curve; hovers .14s. Friday's colours and Geist stay; the queue keeps its own panel and the pull request reads
+   on the page (the open-source layout Arun prefers), so the two panes are not one card as in the reference. */
+.review-page {
+  --rv-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05);
+  --rv-sheet: cubic-bezier(.32, .72, .24, 1);
+  --rv-expo: cubic-bezier(.22, 1, .36, 1);
+  font-variant-numeric: tabular-nums;
+}
+html.dark .review-page { --rv-ring: 0 0 0 var(--hair) rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); }
+
+/* Cards: radius 10, the ring for an edge. */
+.review-page .rv-box { margin: 0; padding: 0; list-style: none; border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--rv-ring); }
+
+/* The kit's buttons (components/affect/button) carry their own geometry; the primary's key sits in its own 16px kbd, lit for the
+   dark fill, and the shadcn icon buttons that open menus and tooltips take the kit's 28px square. */
+.review-page .rv-key .ui-kbdc { margin-left: 2px; background: color-mix(in srgb, var(--on-accent) 16%, transparent); box-shadow: none; color: color-mix(in srgb, var(--on-accent) 72%, transparent); }
+.review-page .rv-icon { width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); transition: background-color .14s ease, color .14s ease; }
+.review-page .rv-icon:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.review-page .rv-icon svg { width: 16px; height: 16px; }
+/* A row's own small action (Re-run, Fix in a session, Try again): ghost, 24 tall, 12/500. */
+.review-page .rv-act { height: 24px; padding: 0 8px; border-radius: var(--r-sm); background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 500; line-height: 20px; transition: background-color .14s ease, color .14s ease; }
+.review-page .rv-act:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+
+/* Chips come from the kit (components/affect/badge); a finding's level is its 20px size at a fixed width, so titles line up. */
+.review-page .rv-sev2 { justify-content: center; min-width: 58px; }
+.review-page .rv-person b { font-weight: 500; color: var(--text-muted); }
+.review-page .rv-label { margin-right: 2px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.review-page .rv-empty[data-tone="bad"] .ui-estc__icon { color: var(--red); }
+.review-page .rv-empty .ui-estc__icon svg { width: 18px; height: 18px; }
+
+/* ── the queue ── */
+.review-page .rv-split { gap: 20px; }
+.review-page .rv-queue { border: 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--ink) 1.6%, var(--panel)); box-shadow: var(--rv-ring); }
+html.glass .review-page .rv-queue { background: color-mix(in srgb, var(--card) 55%, transparent); }
+.review-page .rv-tools { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--border); }
+.review-page .rv-search { height: 32px; padding: 0 32px; border: 0; border-radius: var(--r-md); background: var(--card); box-shadow: var(--rv-ring); color: var(--ink); font-size: 13px; line-height: 20px; transition: box-shadow .14s ease; }
+.review-page .rv-search::placeholder { color: var(--text-muted); }
+.review-page .rv-search:focus-visible { box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); outline: none; }
+/* The filter strip: 41 tall, segments 24 at radius 6, the picked one raised; the count a step quieter than its label. */
+.review-page .rv-filters { gap: 2px; height: 41px; box-sizing: border-box; align-items: center; padding: 8px; border-bottom: 1px solid var(--border); }
+.review-page .rv-filter { gap: 5px; height: 24px; padding: 0 10px; border-radius: var(--r-sm); color: var(--text-muted); font: 500 12px/16px var(--font); transition: background-color .16s ease, color .16s ease, box-shadow .16s ease; }
+.review-page .rv-filter:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.review-page .rv-filter[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: var(--rv-ring); }
+.review-page .rv-filter-n { color: var(--ink-4); font-size: 12px; font-weight: 500; line-height: 16px; }
+.review-page .rv-filter[aria-checked="true"] .rv-filter-n { color: var(--text-muted); }
+.review-page .rv-filter[data-kind="review"] .rv-filter-n { color: var(--dass-needs); }
+.review-page .rv-queue > .rv-queue-list { padding: 4px; }
+.review-page .rv-rows { display: flex; flex-direction: column; gap: 2px; }
+/* A row: 56 tall at radius 8; the title on one line with its age, then whose, where, its size and where it stands. */
+.review-page .rv-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%; min-width: 0; min-height: 56px; box-sizing: border-box; padding: 8px 10px; border-radius: var(--r-md); text-align: left; transition: background-color .16s ease, box-shadow .2s ease; }
+.review-page .rv-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.review-page .rv-row[aria-current="true"] { background: var(--card); box-shadow: var(--rv-ring); }
+.review-page .rv-row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.review-page .rv-row-top { display: flex; min-width: 0; align-items: baseline; gap: 8px; }
+.review-page .rv-row-t { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.review-page .rv-row-age { flex: none; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.review-page .rv-row-meta { display: flex; min-width: 0; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.review-page .rv-row-st { display: inline-flex; min-width: 0; align-items: center; gap: 6px; margin-left: auto; font-weight: 500; }
+.review-page .rv-row-meta .ui-bdgc { flex: none; }
+.review-page .rv-diff2 { display: inline-flex; flex: none; gap: 4px; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.review-page .rv-diff2 > :first-child { color: var(--green); }
+.review-page .rv-diff2 > :last-child { color: var(--red); }
+/* Rows open into the list at their place, 50ms apart; a stale read says so in one quiet line. */
+@keyframes rv-row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes rv-rise { from { opacity: 0; transform: translateY(5px); filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .review-page .rv-rows > .rv-row { animation: rv-row-in .46s var(--rv-sheet) both; }
+  .review-page .rv-rows > .rv-row:nth-child(2) { animation-delay: 50ms; }
+  .review-page .rv-rows > .rv-row:nth-child(3) { animation-delay: 100ms; }
+  .review-page .rv-rows > .rv-row:nth-child(4) { animation-delay: 150ms; }
+  .review-page .rv-rows > .rv-row:nth-child(5) { animation-delay: 200ms; }
+  .review-page .rv-rows > .rv-row:nth-child(n+6) { animation-delay: 250ms; }
+  .review-page .rv-detail { animation: rv-rise .42s var(--rv-sheet) both; }
+}
+.review-page .rv-stale { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px 6px 12px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.review-page .rv-load2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.review-page .rv-auto2 { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px 16px; }
+
+/* ── the open pull request ── */
+.review-page .rv-detail { display: flex; flex-direction: column; gap: 24px; padding: 2px 8px 48px; }
+.review-page .rv-detail-head { display: flex; flex-direction: column; gap: 8px; }
+.review-page .rv-title { flex: 1; min-width: 0; margin: 4px 0 0; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: 0; text-wrap: pretty; }
+.review-page .rv-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.review-page .rv-facts .rv-diff2 { font-size: 13px; line-height: 20px; }
+.review-page .rv-sess { height: 20px; gap: 5px; padding: 0 7px 0 5px; border: 0; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font-size: 12px; font-weight: 500; line-height: 16px; box-shadow: none; }
+.review-page .rv-sess:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+.review-page .rv-sess[data-live] { background: color-mix(in srgb, var(--dass-live) 12%, transparent); color: var(--dass-live); }
+/* What happens next: a card, its head 13/500/20 with the buttons at the end of the row, a 44px line for each part beneath. */
+.review-page .rv-next-head { display: flex; flex-direction: column; gap: 2px; padding: 12px 12px 12px 16px; }
+.review-page .rv-next-t { flex: 1; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; }
+.review-page .rv-next-b { padding-left: 18px; color: var(--text-muted); font-size: 13px; line-height: 20px; text-wrap: pretty; }
+.review-page .rv-next2[data-tone="bad"] { box-shadow: 0 0 0 var(--hair) color-mix(in srgb, var(--red) 45%, transparent), 0 1px 2px rgb(0 0 0 / .05); }
+.review-page .rv-next2[data-tone="needs"] { box-shadow: 0 0 0 var(--hair) color-mix(in srgb, var(--dass-needs) 50%, transparent), 0 1px 2px rgb(0 0 0 / .05); }
+.review-page .rv-ask2 { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px 34px; }
+.review-page .rv-textarea { min-height: 80px; border: 0; border-radius: var(--r-md); background: var(--card); box-shadow: var(--rv-ring); font-size: 13px; line-height: 20px; }
+.review-page .rv-textarea:focus-visible { box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); }
+.review-page .rv-note2 { margin: 0; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; line-height: 20px; }
+.review-page .rv-steps2 { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.review-page .rv-step2 { display: flex; min-width: 0; min-height: 44px; box-sizing: border-box; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 10px 6px 16px; font-size: 13px; line-height: 20px; }
+.review-page .rv-step2 + .rv-step2 { border-top: 1px solid var(--border); }
+.review-page .rv-step2 > span:nth-child(2) { flex: 1 1 12rem; min-width: 0; }
+/* Section heads: 13/500/20 with a 12/400/16 count. */
+.review-page .rv-h3 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; }
+.review-page .rv-h3-meta { color: var(--text-muted); font-size: 12px; line-height: 16px; }
+/* Files: rows of 36, the folder quiet and the name in ink, the lines changed at the end. */
+.review-page .rv-files2, .review-page .rv-finds, .review-page .rv-ready { display: flex; flex-direction: column; overflow: hidden; }
+.review-page .rv-file { display: flex; min-width: 0; height: 36px; box-sizing: border-box; align-items: center; gap: 8px; padding: 0 12px 0 16px; font-size: 13px; line-height: 20px; }
+.review-page .rv-file + .rv-file, .review-page .rv-find + .rv-find, .review-page .rv-ready-row + .rv-ready-row { border-top: 1px solid var(--border); }
+.review-page .rv-file-p { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.review-page .rv-file .rv-diff2 { font-size: 12px; line-height: 20px; }
+.review-page .rv-find { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; }
+.review-page .rv-find p { line-height: 20px; }
+/* Ready to ship (no GitHub yet): 48px rows in one card, each agent's mark on a 28px tile at radius 7. */
+.review-page .rv-ready-row { min-height: 48px; box-sizing: border-box; padding: 8px 12px 8px 16px; }
+.review-page .rv-tile { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--rv-ring); color: var(--text-muted); }
+.review-page .rv-tile svg { width: 14px; height: 14px; }
+
+/* ── the Connect GitHub empty state, as the kit's EmptyState: a 42px tile at radius 11, the title 13/500 under it, a 13/400 line,
+   the buttons 18 below. The other empty states take the same type. */
+.review-page .gh-empty { gap: 0; padding: 72px 24px 76px; }
+.review-page .gh-empty .int-empty-mark { width: 42px; height: 42px; margin: 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.review-page .gh-empty .int-empty-mark svg { width: 18px; height: 18px; }
+.review-page .gh-empty h2 { margin-top: 16px; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: 0; }
+.review-page .gh-empty p { max-width: 430px; margin-top: 4px; font-size: 13px; line-height: 20px; text-wrap: balance; }
+.review-page .gh-empty .int-empty-actions { margin-top: 18px; }
+.review-page .gh-empty .btn { height: 28px; padding: 0 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; }
+.review-page .gh-empty .btn.ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* The status bar's keys: 16px kbds at radius 4. */
+.review-page .rv-status-keys kbd { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: 4px; box-shadow: inset 0 0 0 var(--hair) var(--border-strong); font: 500 10px/10px var(--font); }
+/* Connect GitHub over the agents' ready branches: a card like the rest, GitHub's mark on a 28px tile at radius 7, the title 13/500/20
+   over a 13/400/20 line, the buttons 28 tall. */
+.review-page .rv-nogh .gh-connect:not(.bare):not(.compact) { gap: 12px; padding: 12px 12px 12px 16px; border: 0; border-radius: var(--r-lg); box-shadow: var(--rv-ring); }
+.review-page .rv-nogh .gh-mark { width: 28px; height: 28px; border-radius: var(--r-md); }
+.review-page .rv-nogh .gh-mark svg { width: 16px; height: 16px; }
+.review-page .rv-nogh .gh-title { font-size: 13px; font-weight: 500; line-height: 20px; }
+.review-page .rv-nogh .gh-sub { font-size: 13px; line-height: 20px; }
+.review-page .rv-nogh .gh-connect .btn { height: 28px; padding: 0 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; }
+.review-page .rv-nogh .gh-connect .btn.ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* ── The guided tour, as review-center's card: a 48px head with a 6px progress track and "3 of 8 read", the reading plan as its
+   tinted queue (rows of 32 at radius 6, the one in front raised), the detail's "Why" line in 13/400/20, each finding as the agent's
+   note (a 10/500 uppercase amber label, its text 13/400/20, the line as a chip), the file as a diff card (a 36px file row, lines of 20
+   in mono 13 with the number gutter, removed and added on 5-6% tints, a flagged line's text marked amber), and a 53px action bar
+   with each move's key. */
+.review-page .rt { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--rv-ring); }
+@media (prefers-reduced-motion: no-preference) { .review-page .rt { animation: rv-rise .42s var(--rv-sheet) both; } }
+.review-page .rt-head { display: flex; min-width: 0; height: 48px; box-sizing: border-box; align-items: center; gap: 8px 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--border); }
+.review-page .rt-title { color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; }
+.review-page .rt-track { position: relative; flex: none; width: 80px; height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.review-page .rt-track > span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: color-mix(in srgb, var(--live) 14%, transparent); box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, var(--live) 45%, transparent); transition: width .7s var(--rv-sheet); }
+.review-page .rt-count { color: var(--text-muted); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.review-page .rt-count b { color: var(--ink); font-weight: 500; }
+.review-page .rt-x { width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); }
+.review-page .rt-x:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.review-page .rt-x svg { width: 16px; height: 16px; }
+.review-page .rt-body { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 620px) { .review-page .rt-body { grid-template-columns: 220px minmax(0, 1fr); } }
+.review-page .rt-plan { display: none; max-height: 560px; flex-direction: column; gap: 2px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; border-right: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 1.6%, transparent); }
+@container (min-width: 620px) { .review-page .rt-plan { display: flex; } }
+.review-page .rt-step { display: flex; width: 100%; min-width: 0; height: 32px; box-sizing: border-box; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--r-sm); color: var(--ink-2); font-size: 13px; line-height: 18px; text-align: left; transition: background-color .16s ease, box-shadow .2s ease, color .16s ease; }
+.review-page .rt-step:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); }
+.review-page .rt-step[aria-current="true"] { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: var(--rv-ring); }
+.review-page .rt-detail { display: flex; min-width: 0; flex-direction: column; gap: 16px; padding: 18px 20px 20px; }
+.review-page .rt-why { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.review-page .rt-why b { color: var(--ink-2); font-weight: 500; }
+.review-page .rt-why-risk { color: var(--ink-2); }
+.review-page .rt-quiet { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.review-page .rt-center { padding: 24px 12px; text-align: center; }
+.review-page .rt-notes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.review-page .rt-note { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 12px 28px -10px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .05); }
+html.dark .review-page .rt-note { box-shadow: 0 0 0 var(--hair) rgb(255 255 255 / .12), 0 12px 28px -10px rgb(0 0 0 / .6); }
+.review-page .rt-note-l { display: inline-flex; align-items: center; gap: 4px; color: var(--amber); font-size: 12px; font-weight: 500; line-height: 16px; }
+.review-page .rt-note-l svg { width: 12px; height: 12px; }
+.review-page .rt-note-t { color: var(--ink-2); font-size: 13px; line-height: 20px; }
+.review-page .rt-note-chip { height: 20px; margin-top: 4px; padding: 0 6px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font-size: 12px; line-height: 20px; transition: background-color .14s ease; }
+.review-page .rt-note-chip:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
+.review-page .rt-diff { min-width: 0; overflow: hidden; border-radius: var(--r-md); background: var(--card); box-shadow: var(--rv-ring); }
+.review-page .rt-file { display: flex; min-width: 0; height: 36px; box-sizing: border-box; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--border); color: var(--ink); font-size: 13px; line-height: 20px; }
+.review-page .rt-n { flex: none; font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.review-page .rt-lines { max-height: 440px; overflow: auto; }
+.review-page .rt-lines table { width: 100%; border-collapse: collapse; font: 400 13px/20px var(--mono); }
+.review-page .rt-lines td { padding: 0 8px; vertical-align: top; }
+.review-page .rt-lines td:first-child { width: 40px; padding-right: 10px; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; user-select: none; }
+.review-page .rt-lines td:last-child { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-page .rt-lines tr[data-kind="add"] { background: color-mix(in srgb, var(--green) 7%, transparent); }
+.review-page .rt-lines tr[data-kind="del"] { background: color-mix(in srgb, var(--red) 6%, transparent); }
+.review-page .rt-sign { display: inline-block; width: 12px; margin-right: 4px; color: transparent; font-size: 12px; user-select: none; }
+.review-page tr[data-kind="add"] .rt-sign { color: var(--green); }
+.review-page tr[data-kind="del"] .rt-sign { color: var(--red); }
+.review-page .rt-hunk { background: color-mix(in srgb, var(--ink) 3%, transparent); color: var(--text-muted); }
+.review-page .rt-hunk td:last-child { color: var(--text-muted); }
+.review-page .rt-lines mark { padding: 1px; border-radius: 3px; background: color-mix(in srgb, var(--amber) 20%, transparent); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--amber) 55%, transparent); color: var(--amber); }
+.review-page .rt-foot { display: flex; min-width: 0; height: 53px; box-sizing: border-box; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.review-page .rt-foot .ui-kbdc { margin-left: 2px; }
+/* Auto-review under the empty pane's "Nobody is waiting on your review", centred with it: .rv-box's margin: 0 above outweighed
+   its mx-auto, and it sat at the pane's left edge (Arun, 2026-11-27: "wait fix this too"). */
+.review-page .rv-pane > .rv-auto2.rv-box { margin: 24px auto 0; }
+
+/* ── The change in tabs: Changes, Summary, Commits (Arun, 2026-12-08). ── */
+.review-page .rv-tab-n { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.review-page .rv-quiet { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 20px; }
+/* A file row opens into its diff. */
+.review-page .rv-file-wrap + .rv-file-wrap { border-top: 1px solid var(--border); }
+.review-page button.rv-file { all: unset; box-sizing: border-box; display: flex; width: 100%; min-width: 0; height: 36px; align-items: center; gap: 8px; padding: 0 12px 0 10px; font-size: 13px; line-height: 20px; cursor: pointer; }
+.review-page button.rv-file:hover { background: var(--hover); }
+.review-page button.rv-file:focus-visible { outline: 2px solid var(--aui-focus, var(--border-hover)); outline-offset: -2px; }
+.review-page .rv-file-chev { width: 14px; height: 14px; flex: none; color: var(--text-muted); transform: rotate(-90deg); transition: transform var(--dass-fast, .12s) ease; }
+.review-page .rv-file-wrap[data-open] .rv-file-chev { transform: none; }
+.review-page .rv-file-wrap[data-open] > .rv-file { border-bottom: 1px solid var(--border); }
+.review-page .rv-file-diff { max-height: 520px; padding: 4px 0; }
+.review-page .rv-diff-msg { padding: 10px 16px; }
+/* What its author wrote, then its facts. */
+.review-page .rv-sum { padding: 14px 18px; }
+.review-page .rv-sum .work-prose { max-width: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.65; }
+/* A pull request's description is not a Work doc: its heads in the app's own type, no rule above each (Work's serif heads and
+   rules use !important, so these must too). */
+.review-page .rv-sum .work-prose :is(h1, h2, h3, h4) { margin: 18px 0 6px !important; padding-top: 0; border-top: 0; color: var(--ink); font-family: var(--font) !important; font-size: 14px !important; line-height: 20px; font-weight: 600 !important; letter-spacing: 0; }
+.review-page .rv-sum .work-prose p, .review-page .rv-sum .work-prose :is(ul, ol) { margin: 0 0 10px !important; }
+.review-page .rv-sum .work-prose hr { margin: 14px 0 !important; }
+.review-page .rv-sum .work-prose > div > :first-child, .review-page .rv-sum .work-prose > div > hr:first-child + * { margin-top: 0 !important; }
+.review-page .rv-sum .work-prose > div > hr:first-child { display: none; }
+.review-page .rv-sum .md-doc > :first-child { margin-top: 0; }
+.review-page .rv-sum .md-doc > :last-child { margin-bottom: 0; }
+.review-page .rv-sum-facts { margin: 0; display: flex; flex-direction: column; }
+.review-page .rv-sum-fact { display: flex; gap: 12px; min-height: 36px; align-items: center; padding: 0 16px; font-size: 13px; }
+.review-page .rv-sum-fact + .rv-sum-fact { border-top: 1px solid var(--border); }
+.review-page .rv-sum-fact dt { width: 104px; flex: none; color: var(--text-muted); }
+.review-page .rv-sum-fact dd { margin: 0; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+/* The commits, one row each. */
+.review-page .rv-commits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.review-page .rv-commit { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 16px; }
+.review-page .rv-commit + .rv-commit { border-top: 1px solid var(--border); }
+.review-page .rv-commit-t { display: block; overflow: hidden; color: var(--ink); font-size: 13px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.review-page .rv-commit-m { display: block; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.review-page .rv-commit-dot { width: 20px; height: 20px; flex: none; border-radius: 999px; background: var(--hover); }
+.review-page .rv-sha { all: unset; flex: none; padding: 2px 6px; border-radius: 6px; color: var(--text-muted); font: 400 12px/16px var(--mono); cursor: pointer; }
+.review-page .rv-sha:hover { background: var(--hover); color: var(--ink); }
+.review-page .rv-sha:focus-visible { outline: 2px solid var(--aui-focus, var(--border-hover)); outline-offset: 1px; }

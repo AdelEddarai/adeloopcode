@@ -1,0 +1,78 @@
+/* Settings › Coding tools › Models › On this computer (LocalModels.tsx): the settings kit's rows, a thin progress line under a row
+   that is loading or downloading, the log, Start options and Get a model. Friday's tokens, so both themes follow. */
+
+.set-page .lm-item { display: flex; flex-direction: column; min-width: 0; }
+.set-page .lm-item + .lm-item, .set-page .set-card2 > .lm-item + * { border-top: 1px solid var(--border); }
+.set-page .lm-row { min-height: 60px; }
+.set-page .lm-name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.set-page .lm-row .set-row-label { flex-wrap: nowrap; }
+.set-page .lm-row .set-row-label > .set-row-name { min-width: 0; overflow: hidden; }
+/* The name keeps its room; its facts give way first. */
+.set-page .lm-row .set-row-label > .set-row-name { flex: 0 1 auto; }
+.set-page .lm-row .set-row-meta { flex: 0 100 auto; min-width: 24px; font-variant-numeric: tabular-nums; }
+.set-page .lm-status { font-variant-numeric: tabular-nums; }
+.set-page .lm-bad { color: var(--red); }
+.set-page .lm-note { color: var(--text-muted); }
+.set-page .lm-item[data-phase="running"] .set-row-icon { color: var(--green); }
+.set-page .lm-row .set-row-ctl { gap: 4px; }
+
+.set-page .lm-bar { height: 2px; margin: -1px 16px 10px 64px; border-radius: 2px; background: var(--sp-f6); overflow: hidden; }
+.set-page .lm-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--acc); transition: width .4s ease; }
+.set-page .lm-bar[data-paused] > span { background: var(--text-muted); }
+
+.set-page .lm-log, .set-dialog .lm-log {
+  margin: 0 16px 12px; padding: 10px 12px; max-height: 220px; overflow: auto; border-radius: var(--r-md);
+  background: var(--sp-f3); box-shadow: var(--sp-in6); font: 12px/16px var(--mono); color: var(--ink-2);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.set-page .set-card2 > .lm-log { margin-top: 0; border-top: 0; }
+.set-page .lm-empty { padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.set-page .lm-foot { font-variant-numeric: tabular-nums; }
+
+/* Start options */
+.lm-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.lm-opts .lm-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lm-opts .lm-field:first-child, .lm-opts .lm-wide, .lm-opts .error, .lm-opts .lm-actions { grid-column: 1 / -1; }
+.lm-opts .lm-label { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.lm-opts .lm-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lm-opts .lm-num { width: 120px; }
+.lm-opts .lm-wide .set-field { width: 100%; }
+.lm-opts .lm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.lm-opts .lm-chip {
+  height: 24px; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-2);
+  background: var(--sp-f3); box-shadow: var(--sp-in6); transition: background-color .14s ease, color .14s ease;
+}
+.lm-opts .lm-chip:hover { background: var(--sp-f6); color: var(--ink); }
+.lm-opts .lm-chip[data-on] { background: var(--ink); color: var(--card); box-shadow: none; }
+.lm-opts .lm-hint { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.lm-opts .lm-warn { color: var(--amber); }
+.lm-opts .lm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* Get a model */
+.lm-get { display: flex; flex-direction: column; gap: 12px; min-height: 320px; }
+.lm-get .lm-search { display: flex; gap: 8px; }
+.lm-get .lm-search .set-field { flex: 1; }
+.lm-get .lm-list { display: flex; flex-direction: column; border-radius: var(--r-md); background: var(--card); box-shadow: var(--sp-ring); overflow: clip; }
+.lm-get .lm-list > * + * { border-top: 1px solid var(--border); }
+.lm-get .lm-list-head { padding: 8px 12px; font-size: 12px; color: var(--text-muted); }
+.lm-get .lm-pad { padding: 12px; }
+.lm-get .lm-pick { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; text-align: left; color: var(--ink); }
+.lm-get button.lm-pick:hover { background: var(--sp-f3); }
+.lm-get .lm-pick > svg { flex: none; color: var(--text-muted); }
+.lm-get .lm-pick-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lm-get .lm-pick-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-get .lm-pick-sub { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-get .lm-pick-meta { flex: none; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lm-get .lm-best { padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; line-height: 18px; color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
+.lm-get .lm-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.lm-get .lm-back:hover { background: var(--sp-f3); color: var(--ink); }
+
+@media (max-width: 560px) {
+  /* The name first, whole where it fits; its facts on a line of their own. */
+  .set-page .lm-row .set-row-label { flex-wrap: wrap; }
+  .set-page .lm-row .set-row-meta { flex-basis: 100%; }
+  .lm-opts { grid-template-columns: 1fr; }
+  .set-page .lm-bar { margin-left: 16px; }
+  .lm-get .lm-pick { flex-wrap: wrap; }
+  .lm-get .lm-pick-main { flex-basis: 100%; }
+}

@@ -1,0 +1,62 @@
+/* The crew, always on (always-on.tsx, spec 24): the Crew page's where-it-lives chip, the card while it runs on another computer,
+   the open-at-login question, and the move dialog. Cards in the clean one-row style (work-embeds.css .emb-head); one blue accent,
+   green only for online, amber for out of reach (Cobalt, 2026-12-06). */
+
+/* The header chip: a dot and the words, as a quiet pill. */
+.ao-chip { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 8px 0 9px; border: 0; border-radius: var(--r-md); background: none; color: var(--text-muted); font: inherit; font-size: 12.5px; line-height: 16px; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.ao-chip:hover, .ao-chip.on { background: var(--hover); color: var(--ink); }
+.ao-chip:focus-visible { outline: 2px solid var(--border-focus, var(--ink)); outline-offset: 1px; }
+.ao-chip-words { overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.ao-chip-caret { flex: none; color: var(--faint); }
+.ao-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.ao-chip.ao-here .ao-dot { background: var(--accent); }
+.ao-chip.ao-on .ao-dot { background: var(--green); }
+.ao-chip.ao-off .ao-dot { background: var(--amber); }
+.ao-chip.ao-busy .ao-dot { background: var(--accent); animation: ao-pulse 1.2s ease-in-out infinite; }
+@keyframes ao-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ao-chip.ao-busy .ao-dot { animation: none; } }
+
+/* A card, as an artifact's in the chat: a ring for an edge, one row, actions at its end. */
+.ao-card { overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .04); font-size: 14px; }
+.ao-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; min-height: 52px; }
+.ao-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-md); background: var(--card-2); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); }
+.ao-ic.ao-on { color: var(--green); }
+.ao-ic.ao-off { color: var(--amber); }
+.ao-ic.ao-busy { color: var(--accent); }
+.ao-tt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ao-title { font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-line { font-size: 12.5px; line-height: 18px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-acts { display: flex; align-items: center; gap: 6px; flex: none; }
+.ao-said { margin: 0; color: var(--text-muted); font-size: 12.5px; line-height: 18px; }
+.ao-card > .ao-said { padding: 0 16px 12px; }
+.ao-said.ao-err { color: var(--red); }
+.ao-away { display: flex; flex-direction: column; gap: 12px; }
+.ao-away .ao-steps { padding: 4px 16px 14px 56px; }
+
+/* A move's steps, as a host's setup lists them. */
+.ao-steps { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 2px 0; list-style: none; }
+.ao-step { display: flex; align-items: center; gap: 9px; color: var(--ink); font-size: 13px; line-height: 18px; }
+.ao-step.waiting { color: var(--text-muted); }
+.ao-step.failed { color: var(--red); }
+.ao-mark { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; }
+.ao-mark.done { color: var(--st-done); background: color-mix(in srgb, var(--st-done) 14%, transparent); }
+.ao-mark.failed { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+.ao-mark.waiting { border: 1.5px solid var(--border-strong); }
+.ao-mark.doing { border: 2px solid var(--st-working); border-right-color: transparent; animation: spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ao-mark.doing { animation: none; } }
+
+/* The move dialog: the computer, what moves, what's in the way, folders to map or skip. */
+.ao-move { display: flex; flex-direction: column; gap: 12px; min-height: 80px; }
+.ao-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ao-row-label { font-size: 13px; font-weight: 500; color: var(--ink); }
+.ao-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ao-empty p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 19px; }
+.ao-problem { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--amber) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 30%, transparent); }
+.ao-problem-text { color: var(--ink); font-size: 13px; line-height: 18px; }
+.ao-cmd { align-self: flex-start; padding: 2px 7px; border-radius: 5px; background: var(--hover); color: var(--ink); font: 12px/18px var(--mono); user-select: all; }
+.ao-folders { display: flex; flex-direction: column; gap: 8px; }
+.ao-folder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 10px; }
+.ao-folder-from { display: flex; flex-direction: column; min-width: 0; color: var(--ink); font: 12.5px/17px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-folder-who { color: var(--text-muted); font: 11.5px/16px var(--font); }
+.ao-folder-to { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ao-folder-to > :first-child { flex: 1; min-width: 0; }

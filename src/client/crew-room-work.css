@@ -1,0 +1,47 @@
+/* A task one crew mate hands another, as one card in the room (crew-room-work.tsx). */
+
+/* ── A handed task ── */
+.tcard { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 4px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: border-color var(--t-hover) var(--ease-out); }
+.tcard:hover { border-color: var(--border-hover); }
+.tcard:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.tcard[data-how="needs"] { border-color: color-mix(in srgb, var(--amber) 45%, var(--border)); }
+.tcard-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tcard-head > b { flex: none; font-weight: 500; }
+.tcard-title { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.tcard-title::before { content: "· "; }
+.tcard-pill { flex: none; padding: 1px 7px; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tcard[data-how="work"] .tcard-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.tcard[data-how="needs"] .tcard-pill { background: var(--amber-soft); color: var(--amber); }
+.tcard[data-how="done"] .tcard-pill { background: var(--hover); color: var(--text-muted); }
+.tcard-bar { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--hover); }
+.tcard-bar > b { display: block; height: 100%; border-radius: 2px; background: var(--acc); transition: width 300ms var(--ease-out); }
+.tcard-foot { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-muted); font-size: 12px; }
+.tcard-foot > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcard-open { flex: none; }
+
+/* A row with nothing drawn in it takes no room. */
+.feed-item.agent-lane:empty { display: none; }
+
+/* ── The handed task on the shared kit's Agent Crew card (affect-pro SPEC.md, 2026-11-27): radius 10 with a ring for an edge, padding
+   10 10 9 10, gap 6; who and what 13/500 over the faint task; where it stands an 18px chip at radius 5, 11/500 in its colour on its
+   tint; a 3px bar at radius 2 that grows on the SHEET curve; the foot 12/400/16. A card that needs you keeps an amber ring. */
+.tcard { gap: 6px; padding: 10px 10px 9px; border: 0; border-radius: var(--r-lg); box-shadow: var(--aui-shadow-card, 0 0 0 1px var(--border)), 0 1px 2px rgb(0 0 0 / .05); transition: box-shadow .2s ease; }
+.tcard:hover { box-shadow: 0 0 0 1px var(--border-strong); }
+.tcard[data-how="needs"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 45%, var(--border)); }
+.tcard-head { line-height: 20px; }
+.tcard-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; line-height: 16px; }
+.tcard-bar > b { transition: width .6s cubic-bezier(.32, .72, .24, 1); }
+.tcard-foot { line-height: 16px; color: var(--faint, var(--text-muted)); }
+html.glass .tcard { background: var(--glass-float, var(--card)); }
+
+/* ── The handed task as one line (2026-11-30): from → to, what, where it stands. Quiet until it needs you. */
+.tline { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; margin: 2px 0; padding: 5px 8px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink-2); font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.tline:hover { background: var(--hover); }
+.tline:focus-visible { outline: 2px solid var(--border-focus, var(--ink-2)); outline-offset: 1px; }
+.tline > b { flex: none; color: var(--ink); font-weight: 500; }
+.tline-arrow { flex: none; color: var(--faint, var(--text-muted)); }
+.tline-title { flex: 1; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.tline-pill { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tline[data-how="work"] .tline-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.tline[data-how="needs"] .tline-pill { background: var(--amber-soft); color: var(--amber); }
+.tline[data-how="needs"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 40%, var(--border)); }

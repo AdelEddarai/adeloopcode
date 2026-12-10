@@ -1,0 +1,99 @@
+/* What a reply changed (RunReview.tsx ReviewCard) and a second agent's read of it, measured to the shared kit (affect-pro SPEC.md §1
+   and "review-center", 2026-11-27): a card at radius 10 drawn by a ring, its 44px head 13/500/20, chips 18 tall at radius 5 (never a
+   pill), buttons 28 tall at radius 6 and 13/500 with the secondary on a ring, file rows of 36 with the folder quiet and the name in ink
+   in 13/400/20, a few changed lines in 12/20 mono on 6-7% tints, a 44px foot; the second review's levels as 20px chips at radius 5 and
+   its waiting block a well at radius 8 with an amber ring, not a tinted border. Nothing heavier than 500. Loaded with the session
+   screen as CSS only (no script), so the first screen's budget is untouched; app.css comes before style.css, so each rule is one
+   class stronger than the one it measures. */
+.change-card.change-card {
+  --cc-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05);
+  border: 0; border-radius: var(--r-lg); box-shadow: var(--cc-ring); font-variant-numeric: tabular-nums;
+}
+html.dark .change-card.change-card { --cc-ring: 0 0 0 var(--hair) rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); }
+.change-card.change-card.settled { box-shadow: 0 0 0 var(--hair) var(--border); }
+.change-set > .change-card.change-card { box-shadow: none; }
+.change-card .cc-head { padding: 8px 8px 8px 12px; font-size: 13px; line-height: 20px; }
+.change-card .cc-head > b, .change-card .cc-toggle > b { font-weight: 500; }
+.change-card .cc-toggle { border-radius: var(--r-sm); transition: background-color .14s ease; }
+.change-card .cc-tests, .change-card .cc-warn, .change-card .cc-also { height: 18px; padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; line-height: 18px; }
+.change-card .cc-outcome { font-size: 12px; line-height: 16px; }
+.change-card .cc-btn { height: 28px; padding: 0 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; line-height: 20px; transition: background-color .14s ease, color .14s ease, transform .14s cubic-bezier(.22, 1, .36, 1); }
+.change-card .cc-btn:active:not(:disabled) { transform: scale(.98); }
+.change-card .cc-btn.line { background: var(--card); box-shadow: var(--cc-ring, 0 0 0 var(--hair) var(--border-strong)); }
+.change-card .cc-btn.pri:not(.cc-split > *) { box-shadow: none; }
+.change-card .cc-split, .change-card .cc-split > .cc-btn:first-child { border-radius: 6px 0 0 6px; }
+.change-card .cc-split { border-radius: var(--r-sm); }
+.change-card .cc-split > .cc-split-more { border-radius: 0 6px 6px 0; }
+.change-card .cc-row { gap: 8px; padding: 0 12px 0 16px; transition: background-color .14s ease; }
+.change-card .cc-path { color: var(--text-muted); font: 400 13px/20px var(--font); }
+.change-card .cc-n, .change-card .cc-n .diff-add, .change-card .cc-n .diff-del { font: 400 12px/20px var(--font); font-variant-numeric: tabular-nums; }
+.change-card .cc-st { font-weight: 500; }
+.change-card .cc-car { transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.change-card .cc-ln.add { background: color-mix(in srgb, var(--green) 7%, transparent); }
+.change-card .cc-ln.del { background: color-mix(in srgb, var(--red) 6%, transparent); }
+.change-card .cc-mini-foot, .change-card .cc-more { font-size: 12px; }
+.change-card .cc-mini-foot .link-btn { font-weight: 500; }
+.change-card .cc-foot { min-height: 44px; box-sizing: border-box; padding: 8px 8px 8px 16px; font-size: 12px; line-height: 16px; }
+.change-card .cc-foot > .cc-btn { height: 28px; }
+.change-card .cc-explain { padding: 0 16px 12px; font-size: 13px; line-height: 20px; }
+/* The second review. */
+.sr-block .sr-line { font-size: 13px; line-height: 20px; }
+.sr-block.sr-open { padding: 10px 12px; border: 0; border-radius: var(--r-md); background: color-mix(in srgb, var(--amber) 6%, transparent); box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, var(--amber) 45%, transparent); }
+.sr-block .sr-sev { width: 58px; min-width: 58px; height: 20px; padding: 0 7px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; line-height: 20px; }
+.sr-block .sr-findings li { font-size: 13px; line-height: 20px; }
+.sr-block .sr-body b { font-weight: 500; }
+.sr-block .sr-act { width: 28px; height: 28px; border-radius: var(--r-sm); transition: background-color .14s ease, color .14s ease; }
+.sr-block .sr-done, .sr-block .sr-hidden { font-size: 12px; line-height: 16px; }
+
+/* The reply's one card (Activity turn-card, 2026-12-05 mock, "good to build"): the check on top (EvidenceCard), the files it changed
+   listed under it, then a quiet foot with the count and Review, Commit or Fix it (ReviewCard listed). One ring, one radius; the
+   pieces inside lose their own. Under it, a quiet line of how many times Friday sent it back (TriesLine). */
+.turn-card {
+  --cc-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05);
+  display: flex; flex-direction: column; width: 100%; max-width: 600px; min-width: 0; margin: 12px 0 2px;
+  border-radius: var(--r-lg); background: var(--card); box-shadow: var(--cc-ring); overflow: hidden; font-variant-numeric: tabular-nums;
+}
+html.dark .turn-card { --cc-ring: 0 0 0 var(--hair) rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); }
+.turn-card > .evc, .turn-card .change-set, .turn-card .change-card.change-card, .turn-card .mr-strip-wrap { max-width: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.turn-card .evc-head, .turn-card .evc[data-open] .evc-head { border-radius: 0; min-height: 36px; }
+.turn-card .evc-word { font-weight: 600; }
+.turn-card .evc-foot:not(:has(> :not(.evc-sp))) { display: none; }
+.turn-card.both .change-set { border-top: .5px solid var(--border); }
+.turn-card.both .cc-tests { display: none; }
+.turn-card .change-card.listed { display: flex; flex-direction: column; }
+.turn-card .change-card.listed > * { order: 1; }
+.turn-card .change-card.listed > .cc-head { order: 5; min-height: 38px; padding-top: 5px; padding-bottom: 5px; border-top: .5px solid var(--border); background: color-mix(in srgb, var(--ink) 2.5%, transparent); }
+.turn-card .change-card.listed > .cc-files > li:first-child { border-top: 0; }
+/* Folded, the card is its line alone; opened, the files and what was said about them open under that line (Arun, 2026-12-07:
+   "the one card thing with the files changed appear below when you click on it"). */
+.turn-card .change-card.listed:not(.folded) > :not(.cc-head) { order: 6; }
+.turn-card .change-card.listed:not(.folded) > .cc-head { border-bottom: .5px solid var(--border); }
+.turn-card:not(.both) .change-card.listed > .cc-head { border-top: 0; }
+.turn-card .change-card.listed > .cc-files > li { border-top: 0; }
+.turn-card .change-card.listed .cc-row { height: 26px; }
+/* Compact (Arun, 2026-12-06: "also make this compact please!!"): smaller file rows, buttons and type in the reply's card. */
+.turn-card .change-card.listed .cc-path { font-size: 12.5px; }
+.turn-card .change-card.listed .cc-more { height: 24px; }
+.turn-card .change-card .cc-btn, .turn-card .change-card .cc-foot > .cc-btn { height: 24px; padding: 0 8px; font-size: 12px; }
+.turn-card .evc-rows { gap: 0; padding: 4px 0 2px; }
+.turn-card .evc-row { padding: 1px 12px; font-size: 12.5px; line-height: 18px; }
+.turn-card .evc-foot { padding: 2px 8px 6px 6px; }
+.turn-card .evc-foot .rvw .rvw-pill, .turn-card .evc-details { height: 24px; }
+.turn-card .change-card.listed > :is([role="alert"], .cc-err) { order: 6; }
+.turn-card .cc-split.second > .cc-btn { box-shadow: var(--cc-ring); }
+.turn-card .cc-fix { display: inline-flex; align-items: center; gap: 6px; }
+.turn-tries { display: flex; align-items: center; gap: 6px; margin: 8px 0 0 2px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+/* Narrow (a phone, a side column): the foot's count keeps its words and the buttons wrap under it; the check's clock steps aside so
+   its sum has the room. */
+.turn-card .change-card.listed > .cc-head { flex-wrap: wrap; row-gap: 6px; }
+.turn-card .change-card.listed > .cc-head > .cc-toggle { flex: none; }
+@media (max-width: 600px) { .turn-card .evc-time { display: none; } }
+
+/* The arrow at a file row's end unfolds its lines there; the row itself opens the file's change as a tab beside the chat, where
+   the session has tab groups (TabGroups.tsx; Arun, 2026-12-05). Over the row's own arrow, so the row looks as it did. */
+.cc-files > li { position: relative; }
+.cc-car-btn { position: absolute; top: 0; right: 0; width: 40px; height: 36px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; cursor: pointer; }
+.turn-card .change-card.listed .cc-car-btn { height: 26px; }
+.cc-files > li:has(> .cc-car-btn:hover) > .cc-row { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.cc-files > li:has(> .cc-car-btn:hover) .cc-car { color: var(--ink); }
+.cc-car-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }

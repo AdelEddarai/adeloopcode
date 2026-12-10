@@ -1,0 +1,80 @@
+/*
+ * The session's side panels on the affectUI look (Arun, 2026-12-05: "rework the side panels too to use the affectUI components",
+ * mock Q3gqzArAzw9fwjF6SjZtQ8, row "Side panels"): the
+ * Changes panel's files as a folder tree over one diff; Tasks as agent cards over the plan; the Check panel's verdict up top and
+ * its actions at the foot.
+ */
+
+/* The tab strip stays the app's own (Arun, 2026-12-05: "bring back the old side panel header things please"). */
+
+/* ── Changes: the view switch, the header, the tree, one diff ───────── */
+.chg .chg-views {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  margin: 10px 16px 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.chg .chg-views .chg-view {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font: 500 12px var(--font);
+}
+.chg .chg-views .chg-view[aria-selected="true"]::after { display: none; }
+.chg .chg-views { height: auto; }
+.tkx-plan .ui-plc { max-width: none; width: 100%; }
+.chg .chg-views .chg-view[aria-selected="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.chx-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px 8px; min-width: 0; }
+.chx-head b { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.chx-head .diff-add, .chx-head .diff-del { font: 500 12px var(--mono, ui-monospace, monospace); }
+.chx-head .chx-gap { flex: 1; }
+.chx-head .chx-agents { flex: none; }
+
+.chx-tree { padding: 0 8px; }
+.chx-tree .ui-tvc__row { height: 30px; }
+.chx-meta { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono, ui-monospace, monospace); }
+.chx-meta .diff-add { color: var(--green); }
+.chx-meta .diff-del { color: var(--red); min-width: 22px; }
+.chx-st { width: 12px; text-align: center; font: 500 12px var(--font); }
+.chx-st.m { color: var(--amber); }
+.chx-st.a { color: var(--green); }
+.chx-st.d { color: var(--red); }
+.chx-st.r { color: var(--text-muted); }
+
+/* The file's diff under its row: the file's own card and nothing around it (Arun, 2026-12-05: "what is this random thing here",
+   on a frame holding only the unified/split switch over the file's card). The switch and the rest live in the diff's own tab. */
+.chx-diff { margin: 8px 16px 12px; }
+.chx-diff .dp-tools { display: none; }
+.chx-diff > .diff-card { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.chx-who { display: inline-flex; align-items: center; gap: 4px; }
+.chx-branch { display: flex; align-items: center; padding: 8px 16px 0; border-top: 1px solid var(--border); }
+
+/* Tasks stays the app's own panel (Arun, 2026-12-05: "and the old tasks panel back too"). */
+
+/* ── Check: the verdict up top, the actions at the foot ─────────────── */
+.vfp .vfp-verdict { display: flex; align-items: center; gap: 8px; }
+.vfp .vfp-verdict-word { font-size: 14px; font-weight: 600; color: var(--ink); }
+.vfp .vfp-verdict .vfp-mark { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; flex: none; }
+.vfp .vfp-verdict .vfp-mark.pass { background: var(--green); }
+.vfp .vfp-verdict .vfp-mark.fail { background: var(--red); }
+.vfp .vfp-verdict .vfp-mark.warn { background: var(--amber); }
+.vfp .vfp-verdict .vfp-mark.live { background: transparent; color: var(--text-muted); }
+.vfp .vfp-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--card); }
+.vfp .vfp-foot:not(:has(button)) { display: none; }
+.vfp .vfp-tabs { padding: 10px 16px; }
+.vfp .vfp-tabs > * { margin-bottom: 0; }
+.vfp .vfp-titles .vfp-verdict { margin-bottom: 6px; }
+.vfp .vfp-foot .vfp-foot-gap { flex: 1; }

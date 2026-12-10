@@ -1,0 +1,166 @@
+/* The side panel's Pull request (PrPanel.tsx), as Arun's mock of 2026-12-05 draws it: which one and its small facts, the description
+   near the top and folded by its heading, Checks · Review · Merge as three bars, Friday seeing it through as one switch row, then
+   flat sections (Reviewers, Checks, Commits, Files) of 30px rows under a quiet heading. */
+
+.prp {
+  --prp-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05);
+  display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: auto; font: 400 13px/1.45 var(--font); color: var(--ink-2);
+}
+html.dark .prp { --prp-ring: 0 0 0 var(--hair) rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); }
+.prp > * { flex-shrink: 0; }
+.prx-grow { flex: 1; min-width: 0; }
+.prx-quiet { margin: 0; padding: 12px 16px; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+
+/* Which one. */
+.prx-head { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.prx-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.prx-num { color: var(--text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.prx-icon { display: grid; place-items: center; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); cursor: pointer; text-decoration: none; }
+.prx-icon:hover { background: var(--hover); color: var(--ink); }
+.prx-back { margin-left: -6px; color: var(--ink-2); }
+.prx-gh { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 6px; border-radius: var(--r-sm); color: var(--text-muted); font-size: 13px; text-decoration: none; }
+.prx-gh:hover { background: var(--hover); color: var(--ink); }
+.prx-icon:focus-visible, .prx-gh:focus-visible, .prx-more:focus-visible, .prx-item:focus-visible, .prx-pr:focus-visible, .prx-desc-head button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.prx-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 21px; letter-spacing: -0.01em; text-wrap: pretty; overflow-wrap: anywhere; }
+.prx-branch { flex-wrap: wrap; row-gap: 6px; }
+.prx-ref { max-width: 100%; min-width: 0; overflow: hidden; padding: 2px 7px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font: 12px/16px var(--mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.prx-to { flex: none; color: var(--faint); }
+.prx-lines { display: inline-flex; gap: 6px; flex: none; font: 12px/16px var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.prx-lines .add { color: var(--green); }
+.prx-lines .del { color: var(--red); }
+.prx-facts { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; color: var(--text-muted); font-size: 12px; line-height: 17px; }
+.prx-facts > span + span::before { content: "·"; margin: 0 6px; color: var(--faint); }
+.prx-tags { flex-wrap: wrap; row-gap: 6px; }
+.prx-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); font-size: 12px; line-height: 20px; text-decoration: none; white-space: nowrap; }
+a.prx-tag:hover { background: var(--hover); color: var(--ink); }
+.prx-label { --label: #888; }
+.prx-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--label); }
+.prx-merge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.prx-merge.ok { color: var(--green); }
+.prx-merge.wait { color: var(--amber); }
+.prx-merge.bad { color: var(--red); }
+
+/* Its description: near the top, folded by its heading; open, the first lines and Show all. */
+.prx-desc-sec { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 14px; border-bottom: 1px solid var(--border); }
+.prx-desc-head { margin: 0; }
+.prx-desc-head button { display: inline-flex; align-items: center; gap: 6px; margin-left: -2px; padding: 2px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-2); font: 600 12px/16px var(--font); cursor: pointer; }
+.prx-desc-head button:hover { color: var(--ink); }
+.prx-desc-head svg { color: var(--text-muted); }
+.prp .prp-desc :is(h1, h2, h3, h4, h5, h6) { margin: 10px 0 2px; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.prp .prp-desc > * > :first-child, .prp .prp-desc :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+.prp .prp-desc :is(p, ul, ol) { margin-block: 2px 6px; }
+.prp .prp-desc ul { list-style: disc; padding-left: 18px; }
+.prp .prp-desc ol { list-style: decimal; padding-left: 20px; }
+.prp .prp-desc li::marker { color: var(--text-muted); }
+.prp-desc { position: relative; color: var(--ink-2); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+/* Folded, it fades out at its foot whatever the panel's ground. */
+.prp-desc.folded { max-height: 120px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+
+/* Where it stands: Checks · Review · Merge, a colored bar over each name and its one word. */
+.prx-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 14px 16px; list-style: none; border-bottom: 1px solid var(--border); }
+.prx-step { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.prx-bar { height: 3px; border-radius: 2px; background: var(--border); }
+.prx-step.ok .prx-bar { background: var(--green); }
+.prx-step.bad .prx-bar { background: var(--red); }
+.prx-step.wait .prx-bar { background: var(--amber); }
+.prx-step.merged .prx-bar { background: var(--pr-merged); }
+.prx-step-name { color: var(--ink); font-size: 13px; font-weight: 600; line-height: 16px; }
+.prx-step.todo .prx-step-name, .prx-step.none .prx-step-name { color: var(--text-muted); }
+.prx-step-word { overflow: hidden; color: var(--ink-2); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.prx-step.bad .prx-step-word { color: var(--red); }
+.prx-step.wait .prx-step-word { color: color-mix(in srgb, var(--amber) 85%, var(--ink)); }
+.prx-step.todo .prx-step-word, .prx-step.none .prx-step-word { color: var(--faint); }
+
+/* Friday seeing it through: one row, its mark, its name over the last thing it did, the switch. */
+.prx-see { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.prx-see-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.prx-see-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.prx-see.on .prx-see-mark { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.prx-see-switch { flex: 1; min-width: 0; }
+.prx-see-switch .ui-swc { width: 100%; }
+.prx-see-switch .ui-swc__label, .prx-see-text b { color: var(--ink); font-size: 13px; font-weight: 500; line-height: 18px; }
+.prx-see-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.prx-see-text span { color: var(--text-muted); font-size: 12px; line-height: 17px; }
+.prx-see-now { display: flex; flex-direction: column; gap: 4px; margin-left: 42px; }
+.prx-see-now p { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 18px; }
+.prx-see-now p.bad { color: var(--red); }
+.prx-see-now p.ok { color: var(--green); }
+.prx-see-now p.prx-see-meters { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.prx-see-log { display: flex; flex-direction: column; gap: 4px; margin-left: 42px; }
+.prx-see-log ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.prx-see-log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 5px 0; font-size: 12.5px; line-height: 18px; }
+.prx-see-log li + li { border-top: 1px solid var(--border); }
+.prx-see-log li[data-tone="bad"] .prx-see-log-text { color: var(--red); }
+.prx-see-log-text { min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.prx-see-log-text a { text-decoration: none; }
+.prx-see-log-text code { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font: 11px/16px var(--mono, ui-monospace, monospace); }
+.prx-see-log time { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Sections: a quiet heading and its count, the rows flat under it. */
+.prx-sec { display: flex; flex-direction: column; padding: 14px 16px 6px; }
+.prx-sec + .prx-sec { padding-top: 10px; }
+.prx-sec-head { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 4px; }
+.prx-sec-head h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink-2); font-size: 12px; font-weight: 600; line-height: 16px; }
+.prx-count { color: var(--faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+.prx-acts { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.prx-link { color: var(--text-muted); font-size: 12px; text-decoration: none; }
+.prx-link:hover { color: var(--ink); }
+.prx-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.prx-item { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; margin: 0 -6px; padding: 0 6px; border-radius: var(--r-sm); color: var(--ink); font-size: 13px; line-height: 18px; text-decoration: none; }
+a.prx-item:hover { background: var(--hover); }
+.prx-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prx-more { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin: 2px 0 0; padding: 2px 0; border: 0; background: none; color: var(--text-muted); font: 400 13px/18px var(--font); text-decoration: none; cursor: pointer; }
+.prx-more:hover { color: var(--ink); }
+
+.prx-review { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.prx-review.approved { color: var(--green); }
+.prx-review.changes, .prx-review.pending { color: color-mix(in srgb, var(--amber) 85%, var(--ink)); }
+.prx-said { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 2px 0 8px 28px; padding: 10px 12px; border-radius: var(--r-md); box-shadow: var(--prp-ring); background: var(--card); }
+.prx-said p { margin: 0; color: var(--ink); font-size: 13px; line-height: 19px; white-space: pre-line; overflow-wrap: anywhere; }
+
+.prx-mark { display: grid; place-items: center; flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--border-strong); color: var(--bg); }
+.prx-check.pass .prx-mark { background: var(--green); }
+.prx-check.fail .prx-mark { background: var(--red); }
+.prx-check.pending .prx-mark { background: none; }
+.prx-check.skip .prx-mark, .prx-check.neutral .prx-mark { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--text-muted); }
+.prx-log { flex: none; color: var(--text-muted); font-size: 12px; text-decoration: none; }
+.prx-log:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.prx-took { flex: none; min-width: 44px; color: var(--faint); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.prx-check.fail .prx-took { color: var(--red); }
+.prp-spin { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--amber) 30%, transparent); border-top-color: var(--amber); animation: prp-spin 1s linear infinite; }
+@keyframes prp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .prp-spin { animation: none; } }
+
+.prx-sha { flex: none; color: var(--faint); font: 12px/16px var(--mono, ui-monospace, monospace); }
+.prx-file { justify-content: space-between; }
+.prx-path { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-2); font: 12px/16px var(--mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.prx-dir { color: var(--text-muted); }
+.prx-file.deleted .prx-path { text-decoration: line-through; text-decoration-color: var(--faint); }
+
+/* Every pull request of the session: its mark, its title over its number and a word, the one shown a shade darker. */
+.prx-list-head { padding: 16px 16px 8px; }
+.prx-list-head h3 { display: inline-flex; gap: 6px; margin: 0; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 20px; }
+.prx-prs { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0 8px 12px; list-style: none; }
+.prx-pr { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 8px; border: 0; border-radius: var(--r-md); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prx-pr:hover { background: var(--hover); }
+.prx-pr[aria-current="true"] { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.prx-pr-mark { display: grid; place-items: center; flex: none; color: var(--acc-text); }
+.prx-pr-mark.merged { color: var(--pr-merged); }
+.prx-pr-mark.closed { color: var(--red); }
+.prx-pr-mark.draft { color: var(--text-muted); }
+.prx-pr-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.prx-pr-title { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.prx-pr-sub { color: var(--text-muted); font-size: 12px; line-height: 16px; }
+
+/* None yet: the kit's empty state, a 42px tile at radius 11, the title 13/500 under it, a 13/400/20 line, the button 18 below. */
+.prp-empty { align-items: center; justify-content: center; gap: 0; padding: 48px 24px 52px; text-align: center; }
+.prp-empty-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--text-muted); }
+.prp-empty-mark svg { width: 18px; height: 18px; }
+.prp-empty h3 { margin: 16px 0 0; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; }
+.prp-empty p { max-width: 300px; margin: 4px 0 0; color: var(--text-muted); font-size: 13px; line-height: 20px; text-wrap: balance; }
+.prp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; height: 28px; margin-top: 18px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--prp-ring); color: var(--ink); font: 500 13px/20px var(--font); cursor: pointer; }
+.prp-btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
+.prp-btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.prp-btn:focus-visible, .prp-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.prp-link { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.prp-link:hover { color: var(--ink); }

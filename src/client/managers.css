@@ -1,0 +1,1352 @@
+/* The project Managers in the coding sidebar (Managers.tsx; spec 14, sidebar A3). The app's own tokens, so both themes follow. */
+
+.mgr-face { position: relative; display: inline-grid; place-items: center; flex: none; }
+.mgr-face > :first-child { width: 100%; height: 100%; }
+
+/* The Captains at the top (2026-11-25: "collapsable… with still the agent faces… too big on the side bar"): one 34px row, folded,
+   with the faces in it and + at its end; unfolded, the faces with their names under that row. */
+.mgr-bar { margin: 2px 6px 6px; padding: 3px 4px 3px 3px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.mgr-bar-head { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+.mgr-bar-fold { display: flex; align-items: center; gap: 6px; flex: none; height: 26px; padding: 0 7px 0 5px; border-radius: var(--r-md); color: var(--faint); font-size: 12px; white-space: nowrap; }
+.mgr-bar-fold:hover { background: var(--hover); color: var(--text-muted); }
+.mgr-bar-fold:focus-visible, .mgr-bar-add:focus-visible, .mgr-bar-face:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-bar-fold b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.mgr-bar.unfolded .mgr-bar-chev { rotate: 90deg; }
+.mgr-bar-fold span { color: var(--text-muted); }
+.mgr-bar-asks { color: var(--needs, var(--amber)) !important; font-weight: 500; }
+/* Folded: the faces in the row itself, one after another, scrolling if there are many. */
+.mgr-bar-row { display: flex; align-items: center; gap: 1px; flex: 1; min-width: 0; justify-content: flex-end; overflow-x: auto; scrollbar-width: none; }
+.mgr-bar-row::-webkit-scrollbar { display: none; }
+.mgr-bar-face { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; border-radius: var(--r-md); color: var(--text-muted); font-size: 12px; }
+.mgr-bar-face.mini { justify-content: center; width: 26px; height: 26px; }
+.mgr-bar-face:hover { background: var(--hover); color: var(--ink); }
+.mgr-bar-face.off .mgr-face { opacity: .5; }
+.mgr-bar-pic { position: relative; display: grid; place-items: center; }
+.mgr-bar-face.mini .mgr-bar-pic { padding-top: 2px; }
+.mgr-bar-dot { position: absolute; right: -2px; top: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--needs, var(--amber)); box-shadow: 0 0 0 1.5px var(--card); }
+.mgr-bar-add { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-left: auto; border-radius: var(--r-md); color: var(--faint); }
+.mgr-bar-row + .mgr-bar-add { margin-left: 2px; }
+.mgr-bar-add:hover { background: var(--hover); color: var(--ink); }
+/* Unfolded: each face with its project's name and ring under it. */
+.mgr-bar-faces { display: flex; gap: 2px; padding: 4px 0 2px; overflow-x: auto; scrollbar-width: none; }
+.mgr-bar-faces::-webkit-scrollbar { display: none; }
+.mgr-bar-faces .mgr-bar-face { width: 58px; padding: 5px 2px 4px; }
+.mgr-bar-faces .mgr-bar-pic { width: 30px; height: 30px; padding-top: 3px; }
+.mgr-badge { position: absolute; right: -4px; top: 0; min-width: 15px; height: 15px; padding: 0 4px; border-radius: var(--r-md); background: var(--amber); color: var(--on-amber); font: 600 10px/15px var(--font, inherit); text-align: center; box-shadow: 0 0 0 2px var(--card); }
+.mgr-bar-name { display: flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; min-width: 0; }
+.mgr-bar-name .state-ring { flex: none; }
+/* The name centred under the face, its ring hanging off to the left (2026-11-25: "fixing the project text line up with the captain"). */
+.mgr-bar-name:has(> .state-ring) { position: relative; }
+.mgr-bar-name > .state-ring { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); }
+
+/* A project's tile with its Manager's face on the corner, all inside the tile's own box: the row's name truncates, which clips
+   anything that hangs outside it (2026-11-24: "also being cutoff"). */
+.mgr-tile { position: relative; display: inline-block; flex: none; width: 23px; height: 20px; }
+.mgr-tile > .sb-tile { position: absolute; left: 0; top: 0; }
+.mgr-tile-face { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--card, var(--sidebar)); background: var(--card, var(--sidebar)); }
+.sb-tray:not(.sb-card) .mgr-tile-face { box-shadow: 0 0 0 1.5px var(--sidebar); background: var(--sidebar); }
+
+/* Its one line under the project's name. */
+.sb-card-facts:has(> .mgr-line) { overflow: visible; }
+.mgr-line { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; height: 20px; margin-left: -4px; padding: 0 5px 0 4px; border-radius: var(--r-sm); color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.mgr-line:hover { background: var(--hover); color: var(--ink); }
+.mgr-line b { font-weight: 500; color: var(--ink); }
+.mgr-line > span { overflow: hidden; text-overflow: ellipsis; }
+.mgr-line .mgr-asks { color: var(--needs, var(--amber)); }
+.mgr-setup-link { display: inline-flex; align-items: center; gap: 4px; height: 20px; margin-left: -4px; padding: 0 6px; border-radius: var(--r-sm); border: 1px dashed var(--border-strong); color: var(--text-muted); font-size: 12px; }
+.mgr-setup-link:hover { color: var(--ink); border-color: var(--text-muted); }
+
+/* Its panel (2026-11-24: "more compact and simplier", "better typography"): one column, 14px gutters, sections split by hairlines. */
+.mgr-pop { max-height: min(600px, calc(100vh - 32px)); overflow-y: auto; }
+.mgr-panel { font-size: 13px; line-height: 1.4; color: var(--ink); }
+.mgr-p-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 14px; }
+.mgr-p-id { flex: 1; min-width: 0; }
+.mgr-p-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; letter-spacing: -.005em; }
+.mgr-panel.is-off .mgr-p-sec { opacity: .55; }
+.mgr-p-sec { padding: 10px 14px; border-top: 1px solid var(--border); }
+.mgr-p-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--faint); font-size: 12px; font-weight: 500; }
+.mgr-p-label > span { color: var(--text-muted); font-weight: 400; }
+.mgr-p-hint { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; }
+.mgr-p-toggles { margin-top: 8px; display: grid; gap: 2px; }
+.mgr-tg { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 13px; cursor: default; }
+/* Its questions for you, each answerable. */
+.mgr-p-asks { display: grid; gap: 6px; padding: 0 12px 10px; }
+.mgr-ask { padding: 8px 10px 9px; border-radius: var(--r-md); background: color-mix(in srgb, var(--needs, var(--amber)) 9%, transparent); border: 1px solid color-mix(in srgb, var(--needs, var(--amber)) 28%, transparent); }
+.mgr-ask-q { margin: 2px 0 8px; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.mgr-ask-form { display: flex; align-items: center; gap: 6px; }
+.mgr-ask-form input { flex: 1; min-width: 0; height: 28px; padding: 0 9px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; }
+.mgr-ask-form input:focus { outline: none; border-color: var(--border-focus); }
+.mgr-send { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--r-md); background: var(--accent); color: var(--on-accent); }
+.mgr-send:disabled { opacity: .35; }
+/* Queue. */
+.mgr-q { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.mgr-q-n { display: grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px dashed var(--border-strong); color: var(--faint); font-size: 9.5px; }
+.mgr-q-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-x { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: var(--r-sm); color: var(--faint); }
+.mgr-x:hover { background: var(--hover); color: var(--ink); }
+.mgr-q-add { display: flex; align-items: center; gap: 8px; height: 28px; margin-top: 2px; padding: 0 2px; color: var(--faint); }
+.mgr-q-add input { flex: 1; min-width: 0; height: 28px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.mgr-q-add input::placeholder { color: var(--faint); }
+.mgr-q-add input:focus { outline: none; }
+.mgr-q-add:focus-within { color: var(--ink); }
+.mgr-error { margin: 6px 0 0; color: var(--red); font-size: 12px; }
+/* Recently: what it did, the time on the right. */
+.mgr-log { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; }
+.mgr-log-x { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--ink); }
+.mgr-log-t { flex: none; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Foot: model, today's budget, the rule it keeps, Remove. */
+.mgr-p-foot { display: flex; align-items: center; gap: 6px; padding: 9px 14px 11px; border-top: 1px solid var(--border); color: var(--faint); font-size: 12px; white-space: nowrap; }
+.mgr-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); flex: none; }
+.mgr-p-guard { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--text-muted); }
+.mgr-remove { margin-left: 4px; color: var(--text-muted); font-size: 12px; }
+.mgr-remove:hover { color: var(--red); }
+
+/* The setup sheet: a header, then label / control rows on one 64px label column. */
+.mgr-setup { overflow: hidden; }
+.mgr-s-head { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; }
+.mgr-s-title { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.mgr-s-sub { margin-top: 2px; color: var(--text-muted); font-size: 13px; line-height: 1.4; }
+.mgr-s-none { margin: 0 18px 14px; color: var(--text-muted); line-height: 1.5; }
+.mgr-s-body { display: grid; gap: 2px; padding: 4px 18px 14px; border-top: 1px solid var(--border); }
+.mgr-s-row { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 6px 0; }
+.mgr-s-row.top { align-items: flex-start; }
+.mgr-s-row.top > .mgr-s-k { padding-top: 6px; }
+.mgr-s-k { width: 84px; flex: none; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.mgr-s-grow { flex: 1; min-width: 0; }
+.mgr-s-pick { max-width: 100%; }
+.mgr-s-limits { display: flex; flex-wrap: wrap; gap: 6px; }
+.mgr-s-err { margin: 0 18px 10px; }
+.mgr-s-foot { display: flex; align-items: center; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid var(--border); }
+.mgr-s-foot .mgr-p-guard { flex: 1; margin-left: 0; color: var(--faint); font-size: 12px; }
+
+/* Its mascot: picked from ten or shuffled, in the setup sheet and in the panel's Settings. */
+.mgr-looks { display: flex; flex-wrap: wrap; gap: 2px; }
+.mgr-looks > button { display: grid; place-items: center; width: 31px; height: 31px; border-radius: var(--r-md); }
+.mgr-looks > button:hover { background: var(--hover); }
+.mgr-looks > button.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mgr-looks > button:focus-visible { outline: 2px solid var(--border-focus); }
+.mgr-shuffle { color: var(--text-muted); border: 1px dashed var(--border-strong); }
+.mgr-shuffle:hover { color: var(--ink); }
+
+/* Its strip in the project's card (the B layout): between the facts and the threads, the tree hanging from under it. */
+.mgr-strip { display: flex; align-items: center; gap: 9px; width: calc(100% - 12px); margin: 0 6px 4px; padding: 6px 8px 6px 7px; border-radius: var(--r-lg); border: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 3%, transparent); text-align: left; }
+.mgr-strip:hover { background: var(--hover); }
+.mgr-strip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-strip.off .mgr-face { opacity: .55; }
+.mgr-strip-x { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.mgr-strip-t { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.mgr-strip-t b { font-weight: 600; color: var(--ink); }
+.mgr-strip-lv { padding: 0 6px; height: 17px; display: inline-flex; align-items: center; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.mgr-strip-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 12px; }
+.mgr-strip-q { flex: none; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--r-sm); background: color-mix(in srgb, var(--needs, var(--amber)) 14%, transparent); color: var(--needs, var(--amber)); font-size: 12px; font-weight: 500; }
+/* The tree's line hangs from the strip's foot, never through it, and the strip's mascot sits on that line (2026-11-25: "make sure
+   the vertical thread line doesnt go into the captain card", "the mascot is lined up with it too"). The strip spans the card's
+   inner width and its 1px border and 5.75px inset put the 28px face's middle on the rail, 20.25px in from the tree (sidebar-cards.css). */
+
+/* What it runs on: its tool, its model and its step-up, in the setup sheet and opened from its panel's foot. */
+.mgr-runs { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1; }
+.mgr-runs > .mgr-runs-tool, .mgr-runs > .mgr-runs-model { flex: 1 1 0; min-width: 0; }
+.mgr-panel .mgr-runs .menu-pill.pick { height: 30px; padding: 0 7px 0 9px; gap: 6px; font-size: 13px; }
+.mgr-runs > .mgr-runs-up { flex: 1 1 100%; min-width: 0; }
+.mgr-p-runs { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; margin-left: -6px; border-radius: var(--r-sm); color: inherit; max-width: 96px; }
+.mgr-p-runs > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-p-runs:hover, .mgr-p-runs.on { background: var(--hover); color: var(--ink); }
+.mgr-p-runs:focus-visible { outline: 2px solid var(--border-focus); }
+/* Its suggested next steps sit in the queue (.mgr-q.suggested). */
+
+/* Finished work, checked and ready for the person (spec 14 P2): a result card, its tile toned by how risky it reads. */
+.mgr-strip-q.ready { background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); }
+.mgr-ready { position: relative; display: flex; gap: 9px; padding: 9px 8px 9px 9px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.mgr-ready + .mgr-ready { margin-top: 6px; }
+.mgr-ready-tile { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-md); background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
+.mgr-ready.medium .mgr-ready-tile { background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
+.mgr-ready.high .mgr-ready-tile { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+.mgr-ready-x { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mgr-ready-t { min-width: 0; padding: 0; margin-right: 18px; text-align: left; font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-ready-t:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mgr-ready-f { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-ready-a { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.mgr-risk { flex: 1; min-width: 0; font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-ready.high .mgr-risk { color: var(--red); }
+.mgr-ready-go { flex: none; height: 24px; padding: 0 9px; border-radius: var(--r-md); border: 1px solid var(--border-strong); font-size: 12px; font-weight: 500; color: var(--ink); background: var(--card); }
+.mgr-ready-go:hover { background: var(--hover); }
+.mgr-ready > .mgr-x { position: absolute; top: 6px; right: 6px; }
+
+/* ── The panel, compact (2026-11-25: "better and more compact"): Now and Settings in one popover ── */
+.mgr-p-head { gap: 9px; padding: 10px 10px 9px 12px; }
+.mgr-p-name { font-size: 13px; }
+.mgr-p-gear { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: var(--r-md); color: var(--faint); }
+.mgr-p-gear:hover { background: var(--hover); color: var(--ink); }
+.mgr-p-gear.on { background: var(--hover); color: var(--ink); }
+.mgr-p-gear:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-p-sec { padding: 8px 12px 9px; }
+h3.mgr-p-label { margin: 0 0 4px; font-size: 12px; line-height: 18px; letter-spacing: .01em; }
+.mgr-p-asks { gap: 5px; padding: 0 10px 9px; }
+.mgr-ask { position: relative; padding: 7px 8px 8px 10px; }
+.mgr-ask-q { margin: 0 20px 7px 0; font-size: 13px; line-height: 1.4; }
+.mgr-ask-x { position: absolute; top: 5px; right: 5px; }
+.mgr-ask-form input { height: 26px; }
+.mgr-send { width: 26px; height: 26px; }
+.mgr-q { min-height: 24px; gap: 7px; }
+.mgr-q.suggested .mgr-q-n { border-style: solid; border-color: transparent; background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
+.mgr-q.suggested .mgr-q-t { color: var(--text-muted); }
+.mgr-x.take { color: var(--text-muted); }
+.mgr-q-add { height: 26px; }
+.mgr-log { padding: 2px 0; }
+.mgr-log-x { display: block; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
+.mgr-ready-list { display: grid; gap: 5px; }
+.mgr-ready { padding: 7px 7px 7px 8px; gap: 8px; }
+.mgr-ready + .mgr-ready { margin-top: 0; }
+.mgr-ready-tile { width: 22px; height: 22px; border-radius: var(--r-sm); }
+.mgr-ready-x { gap: 1px; }
+.mgr-ready-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.mgr-ready-t { flex: 1; margin-right: 0; }
+.mgr-ready-a { margin-top: 3px; }
+.mgr-ready-go { height: 22px; padding: 0 8px; font-size: 12px; }
+.mgr-p-foot { gap: 5px; padding: 7px 12px 8px; }
+.mgr-p-runs { gap: 5px; max-width: 110px; }
+.mgr-p-guard.first { margin-left: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mgr-known { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.mgr-known li { font-size: 12px; line-height: 1.4; color: var(--text-muted); padding-left: 10px; position: relative; }
+.mgr-known li::before { content: ""; position: absolute; left: 1px; top: .6em; width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+.mgr-panel[data-view="settings"] .mgr-looks { flex-wrap: nowrap; gap: 2px; justify-content: space-between; }
+.mgr-panel[data-view="settings"] .mgr-looks > button { width: 24px; height: 24px; flex: none; }
+
+/* How much it does, as three plain choices (2026-11-25: "even I'm confused on how the captains work"). */
+.mgr-levels { display: grid; gap: 4px; }
+.mgr-level { border: 1px solid var(--border); border-radius: var(--r-md); }
+.mgr-level.on { border-color: var(--border-strong); background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.mgr-level-b { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 7px 10px; text-align: left; border-radius: var(--r-md); }
+.mgr-level-b:hover { background: var(--hover); }
+.mgr-level-b:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-level-dot { flex: none; width: 13px; height: 13px; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--border-strong); }
+.mgr-level.on .mgr-level-dot { border: 4px solid var(--ink); }
+.mgr-level-x { display: grid; gap: 1px; min-width: 0; }
+.mgr-level-x b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.mgr-level-x span { font-size: 12px; line-height: 1.35; color: var(--text-muted); }
+.mgr-level .mgr-p-toggles { margin: 0; padding: 0 10px 6px 32px; }
+
+/* The panel's Settings, compact (2026-11-25: "i dont want it to be so tall... need it to be more compact"): the levels as one
+   switch with the chosen one's line under it, the Run switches as tight rows, and 28px pickers. */
+.mgr-panel .mgr-seg { display: flex; padding: 2px; }
+.mgr-panel .mgr-seg button { flex: 1; height: 24px; padding: 0 8px; font-size: 13px; }
+.mgr-level-sub { margin: 5px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.35; }
+.mgr-panel .mgr-p-toggles { margin-top: 6px; gap: 0; }
+.mgr-panel .mgr-tg { min-height: 26px; font-size: 13px; }
+.mgr-panel[data-view="settings"] .mgr-runs { gap: 5px; }
+.mgr-panel[data-view="settings"] .mgr-runs .menu-pill.pick { height: 28px; }
+
+/* The app's own tool-and-model picker in a Captain's Runs on, full width. */
+.mgr-runs-pick { flex: 1 1 100%; min-width: 0; display: flex; }
+.mgr-runs-pick > .agent-pill { flex: 1; min-width: 0; justify-content: flex-start; }
+/* Its chevron at the field's end, as the select under it (2026-12-07 audit: it sat beside the words). */
+.mgr-runs-pick > .agent-pill > .menu-pill-caret { margin-left: auto; }
+.mgr-panel .mgr-runs-pick > .agent-pill { height: 28px; }
+
+/* Its settings modal (2026-11-25: "make it a modal instead"): the setup sheet's rows, a little more room. */
+.mgr-settings .mgr-s-head { padding-bottom: 16px; }
+.mgr-settings .mgr-s-row { min-height: 44px; }
+.mgr-settings .mgr-s-k { width: 60px; }
+.mgr-settings .mgr-runs { flex: 1; }
+.mgr-settings .mgr-known { padding-top: 6px; }
+.mgr-settings .mgr-s-foot .mgr-p-guard { flex: 1; }
+.mgr-remove-btn:hover { color: var(--red); }
+.mgr-settings .mgr-s-head { padding-right: 52px; }
+.mgr-settings .mgr-runs-pick .agent-pill { width: 100%; flex: 1; justify-content: flex-start; height: 32px; }
+.mgr-settings .mgr-s-body { padding-bottom: 10px; }
+/* Runs on in one line, the picker and its step-up side by side; the Does cards a little taller (2026-11-25: "put these in the same
+   line and make the does button cards slightly bigger in height"). */
+.mgr-setup .mgr-runs { flex-wrap: nowrap; }
+.mgr-setup .mgr-runs > .mgr-runs-pick, .mgr-setup .mgr-runs > .mgr-runs-up { flex: 1 1 0; min-width: 0; }
+.mgr-setup .mgr-runs-pick .agent-pill, .mgr-setup .mgr-runs > .mgr-runs-up { height: 32px; }
+.mgr-setup .mgr-runs-pick .agent-pill { width: 100%; justify-content: flex-start; overflow: hidden; }
+.mgr-setup .mgr-level-b { min-height: 40px; padding: 9px 12px; }
+.mgr-setup .mgr-runs > .mgr-runs-pick { flex: 1.35 1 0; }
+/* More room between a level's name and its line (2026-11-25: "add space between the main text and secondary text"). */
+.mgr-setup .mgr-level-x b { margin-right: 10px; }
+/* Less room above the foot (2026-11-25: "fix the spacing at the bottom... reduce it"). */
+.mgr-setup .mgr-s-body, .mgr-settings .mgr-s-body { padding-bottom: 4px; }
+.mgr-setup .mgr-s-foot { padding-top: 10px; padding-bottom: 12px; }
+/* A tighter header on its settings and the New Captain sheet (2026-11-25: "reduce the space here too"). */
+.mgr-setup .mgr-s-head { padding-top: 14px; padding-bottom: 10px; }
+.mgr-settings .mgr-s-head { padding-bottom: 10px; }
+
+/* The Captain's band across its project card's top (2026-11-25: H, refined, "keep it clean"): flush with the card's edges, tinted in
+   its state, one line: face, Captain and mode, how it stands. */
+/* The Captain as its card's top line (Arun, 2026-11-27, the approved mock): one 30px row with a hairline under it, its face 16px,
+   "Captain" and its mode, how it stands at the end, a chip when something works, asks or is ready, else in a word. */
+:is(.sb-tray.sb-card, .sb-card.sb-proj-card) .mgr-band { display: flex; align-items: center; gap: 7px; width: 100%; height: 30px; margin: 0; padding: 0 10px; border: 0; border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; background: none; color: var(--text-muted); font-size: 12px; text-align: left; }
+:is(.sb-tray.sb-card, .sb-card.sb-proj-card) .mgr-band:hover { background: var(--hover); }
+:is(.sb-tray.sb-card, .sb-card.sb-proj-card) .mgr-band:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+:is(.sb-tray.sb-card, .sb-card.sb-proj-card) .mgr-band.off .mgr-face { opacity: .55; }
+.mgr-band-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; font-size: 12px; white-space: nowrap; }
+.mgr-band-t b { font-weight: 500; color: var(--ink); }
+.mgr-band-lv { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: 12px; }
+.mgr-band-s { flex: none; color: var(--text-muted); font-size: 12px; }
+.mgr-band-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--needs, var(--amber)) 15%, transparent); color: var(--needs, var(--amber)); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.mgr-band-pill::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+/* Ready for you to look at: the accent, not done green (2026-12-07 colour pass). */
+.mgr-band-pill.ready { background: var(--acc-soft); color: var(--acc-text); }
+.mgr-band-pill.work { background: color-mix(in srgb, var(--live) 12%, transparent); color: var(--live); }
+.mgr-band-pill.fail { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+.mgr-band .mgr-band-s { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Does, redrawn (2026-11-25: "the run thing is getting stuffed with so much stuff"): three tiles in a row, the chosen one's line,
+   and Run's options as on/off chips that wrap. */
+.mgr-lv { display: grid; gap: 7px; }
+.mgr-lv-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mgr-lv-tile { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: var(--r-md); border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; font-weight: 500; }
+.mgr-lv-tile:hover:not(.on) { background: var(--hover); color: var(--ink); }
+.mgr-lv-tile.on { border-color: var(--border-strong); background: color-mix(in srgb, var(--ink) 6%, var(--card)); color: var(--ink); box-shadow: var(--shadow-xs); }
+.mgr-lv-tile:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-lv-sub { margin: 0; padding: 0 2px; color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+.mgr-chips { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 2px; }
+.mgr-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px 0 8px; border-radius: var(--r-md); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; }
+.mgr-chip:hover { border-color: var(--border-strong); color: var(--ink); }
+.mgr-chip.on { border-color: color-mix(in srgb, var(--green) 40%, transparent); background: color-mix(in srgb, var(--green) 10%, transparent); color: var(--ink); }
+.mgr-chip.on > :first-child { color: var(--green); }
+.mgr-chip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.mgr-setup .mgr-s-row.top > .mgr-s-k { padding-top: 9px; }
+.mgr-known li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+
+/* ── The popover's Now as one timeline (2026-11-25: design A, every state) ── */
+/* On top: its questions, work ready, Away. */
+.mgr-panel .mgr-p-asks { padding: 2px 12px 8px; gap: 6px; }
+.mgr-now-ready { padding: 2px 12px 8px; }
+/* The timeline: Now, Today (or Earlier), Up next; each row an icon, what it did with its thread in the row's weight, the time. */
+.mgr-tl { padding: 8px 8px 6px; border-top: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr); }
+.mgr-panel > .mgr-tl:first-of-type, .mgr-p-head + .mgr-tl { border-top: 0; padding-top: 2px; }
+.mgr-tl-h { display: flex; align-items: center; gap: 6px; margin: 2px 4px 3px; font-size: 12px; font-weight: 500; color: var(--faint); }
+.mgr-tl-h > span { color: var(--text-muted); font-weight: 400; }
+.mgr-ev { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 26px; padding: 0 4px; border-radius: var(--r-md); text-align: left; font-size: 13px; color: var(--text-muted); }
+.mgr-ev > :first-child { justify-self: center; color: var(--faint); }
+.mgr-ev-x { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-ev-x b { font-weight: 500; color: var(--ink); }
+.mgr-ev-t { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.mgr-ev:not(:disabled):hover { background: var(--hover); }
+.mgr-ev:disabled { cursor: default; }
+.mgr-ev.ok > :first-child { color: var(--green); }
+.mgr-ev.ask > :first-child { color: var(--needs, var(--amber)); }
+.mgr-ev.live { color: var(--text); }
+.mgr-tl-empty { margin: 2px 4px 4px; font-size: 13px; line-height: 1.45; color: var(--text-muted); text-wrap: pretty; }
+.mgr-tl .mgr-q { padding: 0 4px; min-height: 26px; }
+/* Queue a task, then a quiet foot: when queued work starts, and what it runs on with today's check-ins (opens its settings). */
+.mgr-compose { padding: 8px 12px 10px; border-top: 1px solid var(--border); }
+.mgr-compose-box { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: color-mix(in srgb, var(--ink) 2.5%, var(--card)); color: var(--faint); }
+.mgr-compose-box:focus-within { border-color: var(--border-focus); color: var(--ink); }
+.mgr-compose-box input { flex: 1; min-width: 0; height: 30px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.mgr-compose-box input::placeholder { color: var(--faint); }
+.mgr-compose-box input:focus { outline: none; }
+.mgr-compose-box kbd { font: 500 10.5px/1 var(--font, inherit); color: var(--faint); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 2px 5px; }
+.mgr-compose-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 12px; color: var(--faint); white-space: nowrap; }
+.mgr-compose-foot > span { overflow: hidden; text-overflow: ellipsis; }
+.mgr-compose-foot .mgr-p-runs { max-width: none; margin: 0 -6px 0 0; color: var(--text-muted); }
+/* Away on: a quiet band under the header. */
+.mgr-away-on { display: flex; align-items: flex-start; gap: 9px; margin: 0 12px 8px; padding: 9px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 4%, var(--card)); }
+.mgr-away-on > :first-child { flex: none; margin-top: 1px; color: var(--text-muted); }
+.mgr-away-on > div { display: grid; gap: 2px; min-width: 0; }
+.mgr-away-on b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.mgr-away-on span { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+/* Back from Away, refined: when, the counts as small tags, what it decided as rows, Got it. */
+.mgr-away { margin: 0 12px 8px; padding: 10px 10px 9px; border-radius: var(--r-md); border: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 3%, var(--card)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.mgr-away-head { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; }
+.mgr-away-head > :first-child { flex: none; color: var(--amber); }
+.mgr-away-head b { font-weight: 600; color: var(--ink); }
+.mgr-away-head span { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mgr-away-stats { display: flex; flex-wrap: wrap; gap: 4px; }
+.mgr-away-stats span { height: 19px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.mgr-away-stats .ok { background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); }
+.mgr-away-stats .ask { background: color-mix(in srgb, var(--needs, var(--amber)) 15%, transparent); color: var(--needs, var(--amber)); }
+.mgr-away-row { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 24px; padding: 0 4px; margin: 0 -4px; border-radius: var(--r-sm); text-align: left; font-size: 13px; color: var(--text); }
+.mgr-away-row > :first-child { flex: none; color: var(--green); }
+.mgr-away-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-away-row:not(:disabled):hover { background: var(--hover); color: var(--ink); }
+.mgr-away-ok { justify-self: end; height: 24px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--border-strong); font-size: 12px; font-weight: 500; color: var(--ink); }
+.mgr-away-ok:hover { background: var(--hover); }
+/* Off: one line, why it's safe, Turn on. */
+.mgr-off { display: grid; justify-items: start; gap: 4px; padding: 4px 14px 14px; }
+.mgr-off-t { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.mgr-off-s { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: var(--text-muted); text-wrap: pretty; }
+.mgr-ev:disabled { opacity: 1; }
+.mgr-ev { color: var(--text); }
+
+/* ── The advanced Captain (2026-11-25): goals, talking to it, what it noticed, getting started ── */
+/* Goals it owns: a quiet card each, title and status, its progress, its threads, Give up. */
+.mgr-goal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0 0 6px; padding: 8px 8px 6px 10px; border-radius: var(--r-lg); border: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 2.5%, var(--card)); }
+.mgr-goal-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.mgr-goal-top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink); }
+.mgr-goal-st { flex: none; height: 18px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.mgr-goal.ready .mgr-goal-st { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.mgr-goal.stuck .mgr-goal-st { background: color-mix(in srgb, var(--needs, var(--amber)) 15%, transparent); color: var(--needs, var(--amber)); }
+.mgr-goal-line { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.mgr-goal-t { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 24px; padding: 0 4px; margin: 0 -4px; border-radius: var(--r-sm); text-align: left; font-size: 12px; color: var(--text); }
+.mgr-goal-t > :first-child { flex: none; color: var(--faint); }
+.mgr-goal-t.ready > :first-child, .mgr-goal-t.shipped > :first-child { color: var(--green); }
+.mgr-goal-t.stuck > :first-child { color: var(--needs, var(--amber)); }
+.mgr-goal-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-goal-t:hover { background: var(--hover); }
+/* Talking to it: your lines as small bubbles on the right, its answers as plain text, line breaks kept. */
+.mgr-chat { gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+.mgr-msg { max-width: 92%; font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); padding: 0 4px; }
+.mgr-msg.you { justify-self: end; padding: 6px 10px; border-radius: 12px 12px 4px 12px; background: color-mix(in srgb, var(--ink) 8%, var(--card)); color: var(--ink); }
+.mgr-msg.thinking { color: var(--text-muted); animation: mgr-think 1.4s ease-in-out infinite; }
+@keyframes mgr-think { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .mgr-msg.thinking { animation: none; } }
+/* What it noticed. */
+.mgr-ev.notice > :first-child { color: var(--text-muted); }
+.mgr-ev.notice.risky > :first-child, .mgr-ev.notice.waiting > :first-child { color: var(--needs, var(--amber)); }
+/* Up next's own add row. */
+.mgr-tl .mgr-q-add { margin: 2px 4px 0; height: 26px; }
+/* "You can talk to it at every level." under a level's line. */
+.mgr-lv-sub span { color: var(--faint); }
+.mgr-ev-t { white-space: nowrap; }
+.mgr-ev-x { min-width: 0; }
+
+/* ── The Captain as a modal (2026-11-25: "into a modal as well so we have more space") ── */
+.mgr-modal.mgr-pop { max-height: min(640px, calc(100vh - 48px)); overflow: hidden; display: flex; flex-direction: column; border-radius: var(--r-lg); }
+.mgr-modal .mgr-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.mgr-modal .mgr-p-head { padding: 14px 14px 12px 18px; border-bottom: 1px solid var(--border); gap: 10px; }
+.mgr-modal .mgr-p-name { font-size: 14px; }
+.mgr-modal .mgr-p-close { margin-left: 2px; }
+.mgr-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); flex: 1; min-height: 0; }
+.mgr-col { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 10px 0 0; }
+.mgr-col-side { border-left: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 1.5%, transparent); padding-bottom: 8px; }
+.mgr-col-grow { flex: 1; min-height: 8px; }
+.mgr-modal .mgr-tl { padding: 8px 12px 8px; }
+.mgr-col-side > .mgr-tl:first-child { border-top: 0; }
+.mgr-col-main > .mgr-tl:first-child, .mgr-col-main > :first-child { border-top: 0; }
+.mgr-modal .mgr-chat { max-height: none; }
+.mgr-modal .mgr-compose { position: sticky; bottom: 0; background: var(--card); padding: 10px 14px 12px; }
+.mgr-modal .mgr-p-asks, .mgr-modal .mgr-now-ready, .mgr-modal .mgr-away, .mgr-modal .mgr-away-on { margin-left: 14px; margin-right: 14px; padding-left: 0; padding-right: 0; }
+.mgr-modal .mgr-away, .mgr-modal .mgr-away-on { padding: 10px 12px; }
+.mgr-modal .mgr-off { padding: 18px 18px 20px; }
+@media (max-width: 640px) { .mgr-cols { grid-template-columns: minmax(0, 1fr); } .mgr-col-side { border-left: 0; border-top: 1px solid var(--border); } }
+
+/* The Captain window, redesigned (2026-11-25: "make it slightly taller... and completely redesign it to be more better"): the threads
+   it minds and the conversation on the left, with the message box at its foot; what needs you, goals, up next and today on the right;
+   one footer across both. A fixed height, and each column scrolls on its own. */
+.mgr-modal.mgr-pop { height: min(500px, calc(100vh - 48px)); max-height: none; }
+.mgr-cols { grid-template-rows: minmax(0, 1fr) auto; }
+.mgr-col { overflow: hidden; padding: 0; }
+.mgr-col-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 6px; overscroll-behavior: contain; }
+.mgr-col-side { padding-bottom: 0; }
+.mgr-modal .mgr-tl { padding: 6px 12px 8px; }
+.mgr-modal .mgr-tl + .mgr-tl { border-top: 0; }
+.mgr-modal .mgr-tl-h { margin: 4px 6px 4px; }
+.mgr-tl-live { margin-left: auto; font-style: normal; font-weight: 400; color: var(--text-muted); font-size: 12px; }
+
+/* Threads: ring, title on one line, tool, state word on the right. */
+.mgr-th { display: grid; grid-template-columns: 16px minmax(0, 1fr) 14px auto; align-items: center; column-gap: 9px; width: 100%; min-height: 30px; padding: 0 6px; border-radius: var(--r-md); text-align: left; font-size: 13px; color: var(--ink); }
+.mgr-th > :first-child { justify-self: center; }
+.mgr-th:hover { background: var(--hover); }
+.mgr-th:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-th-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-th-tool { opacity: 0.85; }
+.mgr-th-s { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mgr-th.working .mgr-th-s { color: var(--text-muted); }
+.mgr-th.needs .mgr-th-s, .mgr-th.stuck .mgr-th-s { color: var(--needs, var(--amber)); font-weight: 500; }
+.mgr-th.ready .mgr-th-s { color: var(--green); font-weight: 500; }
+.mgr-th.idle, .mgr-th.stopped { color: var(--text); }
+.mgr-more { display: block; margin: 2px 0 0; padding: 3px 6px 3px 31px; text-align: left; border-radius: var(--r-sm); font-size: 12px; color: var(--text-muted); }
+.mgr-more:hover { background: var(--hover); color: var(--ink); }
+.mgr-modal .mgr-chat { margin: 4px 12px 0; padding: 10px 6px 4px; border-top: 1px solid var(--border); }
+
+/* Something to say first, above the message box. */
+.mgr-modal .mgr-compose { position: static; border-top: 0; padding: 6px 14px 12px; background: transparent; }
+.mgr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.mgr-chip { flex: none; height: 26px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--card); font-size: 12px; color: var(--text); white-space: nowrap; }
+.mgr-chip:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.mgr-chip:focus-visible { outline: 2px solid var(--border-focus); }
+
+/* The right column: For you, Goals, Up next, Noticed, Today. */
+.mgr-modal .mgr-foryou .mgr-p-asks, .mgr-modal .mgr-foryou .mgr-now-ready { margin: 0; }
+.mgr-modal .mgr-foryou .mgr-p-asks + .mgr-now-ready { margin-top: 6px; }
+.mgr-goal-line { display: flex; align-items: center; gap: 8px; }
+.mgr-dots { display: inline-flex; gap: 3px; }
+.mgr-gdot { width: 7px; height: 7px; padding: 0; border-radius: 50%; background: var(--border-strong); }
+.mgr-gdot.running { background: var(--live); }
+.mgr-gdot.ready { background: var(--green); }
+.mgr-gdot.shipped { background: color-mix(in srgb, var(--green) 55%, var(--card)); }
+.mgr-gdot.stuck { background: var(--needs, var(--amber)); }
+.mgr-ev-what { color: var(--faint); }
+.mgr-ev-n { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mgr-ev.notice .mgr-ev-what, .mgr-ev .mgr-ev-what { font-weight: 400; }
+
+/* One footer across both columns. */
+.mgr-modal-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; padding: 0 12px 0 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--faint); white-space: nowrap; }
+.mgr-modal-foot > span { overflow: hidden; text-overflow: ellipsis; }
+.mgr-modal-foot .mgr-p-runs { max-width: none; margin: 0; color: var(--text-muted); }
+
+/* Stacked when the window itself is under 640px wide, however wide the screen. */
+.mgr-modal .mgr-panel { container-type: inline-size; }
+@container (max-width: 640px) {
+  .mgr-cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; overflow-y: auto; }
+  .mgr-col, .mgr-col-scroll { overflow: visible; min-height: auto; flex: none; }
+  .mgr-col-scroll { padding-bottom: 2px; }
+  .mgr-col-side { border-left: 0; border-top: 1px solid var(--border); }
+  .mgr-modal-foot .mgr-p-runs > span { max-width: 52vw; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* The columns start right at the header's line (Arun, 2026-11-25: "flush with the header horizontal line no gap"): no second rule
+   under it, no space above the first section's border. */
+.mgr-modal .mgr-p-head { border-bottom: 1px solid var(--border); }
+.mgr-modal .mgr-col-scroll { padding-top: 0; }
+.mgr-modal .mgr-col-scroll > :first-child { border-top: 0; margin-top: 0; padding-top: 12px; }
+
+/* The conversation as a chat (2026-11-25): a Chat heading with past conversations and +, its answers formatted and lined up with
+   the Threads list's left edge, your lines as bubbles on the right, Thinking… shining. */
+.mgr-modal .mgr-chat { margin: 0; padding: 6px 12px 8px; border-top: 0; gap: 8px; }
+.mgr-chat-h { justify-content: space-between; margin-bottom: 0; }
+.mgr-chat-acts { display: inline-flex; gap: 2px; margin-right: -6px; }
+.mgr-chat-btn { width: 24px; height: 24px; margin: -4px 0; }
+.mgr-chat-btn:disabled { opacity: .4; cursor: default; }
+.mgr-modal .mgr-msg { padding: 0 6px; max-width: 100%; }
+.mgr-modal .mgr-msg.you { max-width: 85%; padding: 6px 10px; margin-right: 6px; }
+.mgr-msg.captain.md { white-space: normal; font-size: 13px; line-height: 1.55; color: var(--text); }
+.mgr-msg.captain.md > :first-child { margin-top: 0; }
+.mgr-msg.captain.md > :last-child { margin-bottom: 0; }
+.mgr-msg.captain.md p, .mgr-msg.captain.md ul, .mgr-msg.captain.md ol { margin: 0 0 6px; }
+.mgr-msg.captain.md ul, .mgr-msg.captain.md ol { padding-left: 18px; }
+.mgr-msg.captain.md code { font-size: 12px; padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); overflow-wrap: anywhere; }
+.mgr-msg.thinking { animation: none; color: var(--text-muted); }
+
+/* Settings: a back arrow to its window, and less space above its line (2026-11-25). */
+.mgr-settings .mgr-s-head { padding-top: 14px; padding-bottom: 10px; }
+.mgr-s-back { margin-left: -6px; margin-right: -4px; }
+
+/* Its box is a coding session's (2026-11-25): the same composer, its row with what it runs on and how much it does. */
+.mgr-modal .mgr-composer { margin: 0; }
+.mgr-composer-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.mgr-composer-pill:hover { background: var(--hover); color: var(--ink); }
+.mgr-composer-pill:focus-visible { outline: 2px solid var(--border-focus); }
+.mgr-composer-pill > svg, .mgr-composer-pill > span:first-child { flex: none; }
+.mgr-composer .mgr-composer-pill { width: auto !important; min-width: max-content; height: 28px !important; padding: 0 9px !important; }
+/* Slimmer than a session's (2026-11-25: "make the chat slimmer in height"): one line to start, growing as you write. */
+.mgr-composer .mgr-composer-ta { min-height: 34px !important; padding-top: 10px !important; padding-bottom: 0 !important; }
+.mgr-composer [data-slot="input-group-addon"][data-align="block-end"] { padding-top: 2px !important; padding-bottom: 6px !important; }
+.mgr-composer .mgr-composer-pill { height: 26px !important; }
+.mgr-composer .composer-send button { width: 28px !important; height: 28px !important; }
+
+/* The Captain's message box as one slim line (2026-11-25: "make the input chat slim but still function the same"): the send button
+   sits in the line, at its end, and the box grows upward as you write. */
+.mgr-composer { position: relative; }
+.mgr-composer .mgr-composer-ta { min-height: 40px !important; padding: 10px 44px 10px 14px !important; }
+.mgr-composer [data-slot="input-group-addon"][data-align="block-end"] { position: absolute; right: 6px; bottom: 6px; width: auto; padding: 0 !important; }
+
+/* The right column as tabs (2026-11-25, mockup B): Now, Threads, Goals, Activity, ruled under, the chosen one underlined in ink; a
+   count beside each, amber on Now when something needs you. Now ends in one quiet line that opens the rest. */
+.mgr-tabs { display: flex; gap: 2px; flex: none; padding: 0 10px; border-bottom: 1px solid var(--border); }
+.mgr-tab { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 9px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.mgr-tab:hover { color: var(--ink); }
+.mgr-tab:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -4px; border-radius: var(--r-sm); }
+.mgr-tab.on { color: var(--ink); border-bottom-color: var(--ink); }
+.mgr-tab-n { min-width: 17px; height: 17px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
+.mgr-tab-n.ask { background: color-mix(in srgb, var(--needs, var(--amber)) 20%, transparent); color: var(--needs, var(--amber)); }
+.mgr-th.goal .mgr-th-t { color: var(--text); }
+.mgr-now-empty { margin-top: 6px; }
+.mgr-now-foot { display: flex; align-items: center; gap: 6px; margin: 10px 12px 2px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 12px; color: var(--faint); }
+.mgr-now-foot button { color: var(--text-muted); font-size: 12px; }
+.mgr-now-foot button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+/* The tabs share the column's width, each label centred in its share (2026-11-25: "center these"). */
+.mgr-tabs { padding: 0; }
+.mgr-tab { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+/* Measured centred (2026-11-25: "make sure the button and placeholder text is centered properly"): the line's middle and the send
+   button's middle both on the box's own middle, at one line; the button stays at the foot as the box grows. */
+.mgr-modal .mgr-composer textarea.mgr-composer-ta { min-height: 40px !important; padding: 11px 44px 8px 16px !important; line-height: 21px !important; }
+.mgr-modal .mgr-composer [data-slot="input-group-addon"][data-align="block-end"] { bottom: 9px !important; right: 7px !important; }
+
+/* Ready for you as a result card (2026-11-25: "redesign this better"; the cards he likes, 2026-11-19): a preview tile on top,
+   tinted by how it stands (green-grey checked, amber-grey medium risk, red-grey high, grey not checked) with two faint bars and its
+   icon; the title in bold, up to two lines; one muted line of facts; a filled Review & ship and an outlined Put away. */
+.mgr-rc { display: grid; gap: 0; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); }
+.mgr-rc + .mgr-rc { margin-top: 8px; }
+.mgr-rc-tile { --t: var(--text-muted); position: relative; display: grid; place-items: center; height: 64px; margin-bottom: 10px; border-radius: var(--r-lg); border: 1px solid color-mix(in srgb, var(--t) 18%, var(--border)); background: linear-gradient(160deg, color-mix(in srgb, var(--t) 16%, var(--card)), color-mix(in srgb, var(--t) 6%, var(--card))); color: color-mix(in srgb, var(--t) 80%, var(--ink)); cursor: pointer; overflow: hidden; }
+.mgr-rc-tile > i { position: absolute; left: 14px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.mgr-rc-tile > i:nth-child(1) { top: 13px; width: 46%; }
+.mgr-rc-tile > i:nth-child(2) { top: 25px; width: 70%; }
+.mgr-rc.ok .mgr-rc-tile { --t: var(--green); }
+.mgr-rc.warn .mgr-rc-tile { --t: var(--needs, var(--amber)); }
+.mgr-rc.risk .mgr-rc-tile { --t: var(--red); }
+.mgr-rc-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 0 2px; text-align: left; font-size: 14px; line-height: 19px; font-weight: 600; color: var(--ink); word-break: break-word; }
+.mgr-rc-t:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+.mgr-rc-f { margin-top: 3px; padding: 0 2px; font-size: 12px; line-height: 17px; color: var(--text-muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-rc-risk { color: var(--needs, var(--amber)); }
+.mgr-rc.risk .mgr-rc-risk { color: var(--red); }
+.mgr-rc-a { display: flex; gap: 6px; margin-top: 10px; }
+.mgr-rc-go, .mgr-rc-no { height: 28px; padding: 0 12px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; }
+.mgr-rc-go { background: var(--accent); color: var(--on-accent); }
+.mgr-rc-go:hover { background: var(--accent-hover); }
+.mgr-rc-no { border: 1px solid var(--border-strong); color: var(--ink); }
+.mgr-rc-no:hover { background: var(--hover); }
+.mgr-rc :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Goals (2026-11-25: "make goals more advanced and better for the user"): ask for one at the top; each a card with its state and
+   time, its title and your words, a bar with a segment per piece (shipped solid green, ready light green, working blue, stuck amber,
+   waiting faint), one line counting them, and its pieces as rows with their tool; finished goals folded under. */
+.mgr-goals { display: grid; gap: 8px; padding: 2px 10px 6px; }
+.mgr-goal-new { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 11px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); color: var(--faint); }
+.mgr-goal-new:focus-within { border-style: solid; border-color: var(--border-focus); }
+.mgr-goal-new input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; font-size: 13px; color: var(--ink); }
+.mgr-goal-new input::placeholder { color: var(--faint); }
+.mgr-goal-add { flex: none; height: 26px; padding: 0 11px; border-radius: var(--r-md); background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 500; }
+.mgr-goals-empty { margin: 2px 2px 0; font-size: 13px; line-height: 18px; color: var(--text-muted); }
+.mgr-goal2 { display: grid; padding: 11px 12px 10px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); }
+.mgr-goal2-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.mgr-goal2-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); font-variant-numeric: tabular-nums; }
+.mgr-goal2.ready .mgr-goal2-pill { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--green); }
+.mgr-goal2.stuck .mgr-goal2-pill { background: color-mix(in srgb, var(--needs, var(--amber)) 16%, transparent); color: var(--needs, var(--amber)); }
+.mgr-goal2-t { font-size: 14px; line-height: 19px; font-weight: 600; color: var(--ink); }
+.mgr-goal2-ask { margin: 2px 0 0; font-size: 12px; line-height: 17px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-goal2-bar { display: flex; gap: 3px; height: 6px; margin: 10px 0 6px; }
+.mgr-goal2-bar > i { flex: 1; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.mgr-goal2-bar > i.shipped { background: var(--green); }
+.mgr-goal2-bar > i.ready { background: color-mix(in srgb, var(--green) 55%, transparent); }
+.mgr-goal2-bar > i.running { background: var(--live); }
+.mgr-goal2-bar > i.stuck { background: var(--needs, var(--amber)); }
+.mgr-goal2-bar > i.planning { background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--ink) 14%, transparent), color-mix(in srgb, var(--ink) 6%, transparent)); background-size: 200% 100%; }
+@media (prefers-reduced-motion: no-preference) { .mgr-goal2-bar > i.planning { animation: mgr-plan 1.6s linear infinite; } }
+@keyframes mgr-plan { to { background-position: -200% 0; } }
+.mgr-goal2-sum { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mgr-goal2-acts { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+/* Missions (missions.ts): what done means under its name, and one line of where it stands (paused, judged, today's report). */
+.mgr-mission-done { margin: 2px 0 0; font-size: 12px; line-height: 17px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-mission-note { margin: 6px 0 0; font-size: 12px; line-height: 17px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.mgr-goal2-rows { display: grid; margin: 8px -6px 0; padding-top: 6px; border-top: 1px solid var(--border); }
+.mgr-goal2-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) 14px auto; align-items: center; column-gap: 9px; min-height: 28px; padding: 0 6px; border-radius: var(--r-md); text-align: left; font-size: 13px; color: var(--ink); }
+.mgr-goal2-row:not(:disabled):hover { background: var(--hover); }
+.mgr-goal2-row.waiting { color: var(--text-muted); }
+.mgr-goal2-rt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-goal2-rs { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.mgr-goal2-row.running .mgr-goal2-rs { color: var(--live); }
+.mgr-goal2-row.ready .mgr-goal2-rs, .mgr-goal2-row.shipped .mgr-goal2-rs { color: var(--green); }
+.mgr-goal2-row.stuck .mgr-goal2-rs { color: var(--needs, var(--amber)); }
+.mgr-goal2-dot { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.mgr-goal2-dot.shipped { background: var(--green); }
+.mgr-goal2-dot.ready { background: color-mix(in srgb, var(--green) 55%, transparent); }
+.mgr-goal2-dot.running { background: var(--live); }
+.mgr-goal2-dot.stuck { background: var(--needs, var(--amber)); }
+.mgr-goal2 .mgr-rc-a { margin-top: 9px; }
+.mgr-goals-done { display: grid; gap: 2px; }
+.mgr-goals-done .mgr-more { display: inline-flex; align-items: center; gap: 4px; padding-left: 2px; }
+.mgr-goal-donerow { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 26px; padding: 0 4px; font-size: 13px; color: var(--text-muted); }
+.mgr-goal-donerow svg { color: var(--green); }
+.mgr-goal-donerow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.mgr-goal-donerow em { font-style: normal; font-size: 12px; color: var(--faint); }
+.mgr-goals-off { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 4px 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-lg); color: var(--text-muted); }
+.mgr-goals-off > svg { margin: 0; }
+.mgr-goals-off p { margin: 0; font-size: 13px; line-height: 18px; }
+.mgr-goals-off p b { color: var(--ink); font-weight: 600; }
+.mgr-goals-off button { margin: 0; }
+/* The tile's two faint bars keep to its top, clear of the icon in its middle. */
+.mgr-rc-tile > i { height: 5px; }
+.mgr-rc-tile > i:nth-child(1) { top: 10px; }
+.mgr-rc-tile > i:nth-child(2) { top: 19px; width: 62%; }
+.mgr-rc-tile > svg { margin-top: 12px; }
+/* Thinking… lines up with the Chat title and the Captain's answers (2026-11-25: "line up the thinking with the chat title"): the
+   app's own .thinking rule (style.css, a session's reasoning block) gave it a 30px margin. */
+.mgr-modal .mgr-msg.thinking { margin: 0; }
+/* A goal with nothing running: its pill grey, not blue. */
+.mgr-goal2.idle .mgr-goal2-pill { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--text-muted); }
+.mgr-goal2-bar > i.quiet { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.mgr-goal2-dot.quiet { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+
+/* ── The simple window (2026-11-25: "make it so easy but so good and understandable"): one column, what needs you pinned on top,
+   what it sees and the next step, the conversation with each ask as a card, the box at the foot. ── */
+.mgr-modal.mgr-one-modal.mgr-pop { height: min(580px, calc(100vh - 48px)); }
+.mgr-one-modal .mgr-p-head { padding: 14px 12px 12px 16px; border-bottom: 1px solid var(--border); }
+.mgr-one-modal .mgr-p-id { display: flex; align-items: baseline; gap: 9px; }
+.mgr-one-modal .mgr-p-name { font-size: 14px; }
+.mgr-p-state { flex: none; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.mgr-one { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.mgr-one-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 12px; }
+.mgr-one-foot { flex: none; padding: 10px 14px 14px; }
+.mgr-one-foot .mgr-composer { margin: 0; }
+/* Pinned: one row each, the thing and its one action. */
+.mgr-pins { display: grid; gap: 6px; }
+.mgr-pins .mgr-ask { margin: 0; }
+.mgr-pin { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 8px 8px 13px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--card); text-align: left; }
+.mgr-pin.ready { border-color: color-mix(in srgb, var(--green) 28%, transparent); background: color-mix(in srgb, var(--green) 8%, var(--card)); }
+.mgr-pin.ask { border-color: color-mix(in srgb, var(--needs, var(--amber)) 30%, transparent); background: color-mix(in srgb, var(--needs, var(--amber)) 7%, var(--card)); }
+.mgr-pin.quiet { min-height: 36px; color: var(--text-muted); }
+.mgr-pin-t { flex: 1; min-width: 0; display: grid; font-size: 13px; font-weight: 500; color: var(--ink); }
+.mgr-pin-t, .mgr-pin-t em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-pin-t em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--text-muted); }
+.mgr-pin.quiet .mgr-pin-t { font-weight: 400; color: var(--text-muted); }
+.mgr-pin .mgr-x { flex: none; }
+/* What it sees. */
+.mgr-hello { display: grid; gap: 10px; }
+.mgr-hello p { margin: 0; font-size: 14px; line-height: 21px; color: var(--text); }
+.mgr-hello p b { font-weight: 600; color: var(--ink); }
+.mgr-hello-a { display: flex; flex-wrap: wrap; gap: 6px; }
+.mgr-hello-a .mgr-rc-go, .mgr-hello-a .mgr-rc-no { height: 32px; padding: 0 14px; font-size: 13px; }
+/* The conversation. */
+.mgr-talk { display: grid; gap: 10px; }
+.mgr-talk .mgr-msg { max-width: 100%; padding: 0; font-size: 14px; line-height: 1.55; }
+.mgr-talk .mgr-msg.you { justify-self: end; max-width: 82%; padding: 7px 12px; border-radius: 14px 14px 4px 14px; }
+.mgr-talk .mgr-msg.thinking { margin: 0; }
+.mgr-talk .mgr-goal2 { padding: 12px 13px; border-radius: var(--r-lg); }
+.mgr-wait { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto auto; align-items: center; gap: 9px; min-height: 40px; padding: 0 8px 0 13px; border: 1px dashed var(--border-strong); border-radius: var(--r-lg); font-size: 13px; color: var(--text); }
+.mgr-wait span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-wait em { font-style: normal; font-size: 12px; color: var(--text-muted); }
+.mgr-one .mgr-off { padding: 24px 18px; }
+/* Settings, simple: three rows with a word under each, the rest under More. */
+.mgr-settings .mgr-s-row { gap: 14px; }
+.mgr-s-kk { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.mgr-s-kk b { font-size: 13px; font-weight: 500; color: var(--ink); }
+.mgr-s-kk span { font-size: 12px; color: var(--text-muted); }
+.mgr-settings .mgr-s-row[aria-label="Runs on"] .mgr-runs { flex: 0 1 260px; }
+.mgr-s-more { border-top: 1px solid var(--border); margin-top: 4px; }
+.mgr-s-more > summary { display: inline-flex; align-items: center; gap: 4px; list-style: none; cursor: pointer; padding: 11px 0 9px; font-size: 13px; font-weight: 500; color: var(--text-muted); border-radius: var(--r-sm); }
+.mgr-s-more > summary::-webkit-details-marker { display: none; }
+.mgr-s-more > summary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+/* The app's own chevron, turned down when open (2026-11-27: "add an actual chevron svg icon"). */
+.mgr-s-more-chev { flex: none; transition: transform .18s var(--ease-out, ease-out); }
+.mgr-s-more[open] > summary .mgr-s-more-chev { transform: rotate(90deg); }
+.mgr-s-more > summary:hover { color: var(--ink); }
+.mgr-s-spend { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* The window's threads, live (2026-11-25 "add more QoL features and polish this up"): what needs you first, each opens its thread,
+   an idle one has its own Finish on Run. */
+.mgr-ths { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 1px; border-top: 1px solid var(--border); padding-top: 8px; }
+.mgr-th { position: relative; display: flex; align-items: center; border-radius: var(--r-md); }
+.mgr-th:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.mgr-th-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--r-md); }
+.mgr-th-open:focus-visible { outline: 2px solid var(--focus, var(--live)); outline-offset: -2px; }
+.mgr-th-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.mgr-th.working .mgr-th-dot { background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 18%, transparent); }
+.mgr-th.needs .mgr-th-dot { background: var(--needs, var(--amber)); }
+.mgr-th.ready .mgr-th-dot { background: var(--green); }
+.mgr-th-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink); }
+.mgr-th-tool { flex: none; display: inline-flex; opacity: .8; }
+.mgr-th-s { flex: none; min-width: 30px; text-align: right; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mgr-th.working .mgr-th-s { color: var(--live); }
+.mgr-th.needs .mgr-th-s { color: var(--needs, var(--amber)); }
+.mgr-th.ready .mgr-th-s { color: var(--green); }
+.mgr-th-go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 24px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.mgr-th:hover .mgr-th-go, .mgr-th-go:focus-visible { opacity: 1; pointer-events: auto; }
+.mgr-th-go:hover { background: color-mix(in srgb, var(--ink) 8%, var(--card)); }
+@media (hover: none) { .mgr-th-go { position: static; transform: none; opacity: 1; pointer-events: auto; margin-right: 6px; } }
+
+/* Quick asks above the box while nothing's said: fill the box, never send by themselves. */
+.mgr-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 2px 8px; }
+.mgr-quick button { height: 28px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.mgr-quick button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+/* A reply's copy, on hover. */
+.mgr-say { position: relative; }
+.mgr-copy { position: absolute; right: -4px; bottom: -20px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); cursor: pointer; opacity: 0; transition: opacity .12s; }
+.mgr-say:hover .mgr-copy, .mgr-copy:focus-visible { opacity: 1; }
+.mgr-copy:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.mgr-talk .mgr-say { padding-bottom: 6px; }
+
+/* Runs on, whole (2026-11-25 "fix the runs on cards"): its name above, the tool and the step-up side by side across the row. */
+.mgr-settings .mgr-s-row[aria-label="Runs on"], .mgr-setup .mgr-s-row[aria-label="Runs on"] { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 10px; }
+.mgr-settings .mgr-s-row[aria-label="Runs on"] .mgr-runs, .mgr-setup .mgr-s-row[aria-label="Runs on"] .mgr-runs { flex: none; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mgr-s-row[aria-label="Runs on"] .mgr-runs > .mgr-runs-pick, .mgr-s-row[aria-label="Runs on"] .mgr-runs > .mgr-runs-up { min-width: 0; width: 100%; }
+.mgr-s-row[aria-label="Runs on"] .mgr-runs-pick .agent-pill, .mgr-s-row[aria-label="Runs on"] .mgr-runs > .mgr-runs-up { height: 34px; width: 100%; }
+
+/* No sideways scroll (2026-11-25 "i dont want horizontal scroll"): the first line's grid track and the rows give way to the window's
+   width, a long title ends in "…" with its tool and time still showing; the rows' dots line up with the text above. */
+.mgr-one-scroll { overflow-x: hidden; }
+.mgr-one-scroll > * { min-width: 0; }
+.mgr-hello { grid-template-columns: minmax(0, 1fr); }
+.mgr-ths { min-width: 0; margin-left: -8px; margin-right: -8px; border-top: 0; padding-top: 2px; }
+.mgr-ths::before { content: ""; display: block; height: 1px; margin: 0 8px 6px; background: var(--border); }
+.mgr-th, .mgr-th-open { min-width: 0; max-width: 100%; }
+
+/* A row with its own Finish (2026-11-25: "when you hover the coding tool icon and stuff shouldn't be there since the finish button is
+   there"): on hover the tool and time give way to Finish, which sits in their place, clear of the title; rows without one keep theirs. */
+.mgr-th.can-finish .mgr-th-s { min-width: 46px; }
+.mgr-th.can-finish:hover .mgr-th-tool, .mgr-th.can-finish:hover .mgr-th-s,
+.mgr-th.can-finish:has(.mgr-th-go:focus-visible) .mgr-th-tool, .mgr-th.can-finish:has(.mgr-th-go:focus-visible) .mgr-th-s { visibility: hidden; }
+@media (hover: none) { .mgr-th.can-finish .mgr-th-tool, .mgr-th.can-finish .mgr-th-s { display: none; } }
+
+/* The sidebar's Captains, C (2026-11-25 "Build C"): a row each with what it's doing now under its name; how it stands on the right. */
+.mgr-crows { display: grid; gap: 1px; padding: 3px 0 1px; }
+.mgr-crow { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 9px; row-gap: 1px; align-items: center; width: 100%; padding: 6px 6px 6px 5px; border-radius: var(--r-md); text-align: left; color: inherit; font: inherit; }
+.mgr-crow:hover { background: var(--hover); }
+.mgr-crow:focus-visible, .mgr-cnow:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mgr-crow-face { grid-row: 1 / span 2; display: grid; place-items: center; padding-top: 2px; }
+.mgr-crow.off .mgr-face { opacity: .45; }
+.mgr-crow-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--ink); }
+.mgr-crow.off .mgr-crow-name { color: var(--text-muted); font-weight: 400; }
+.mgr-crow-r { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mgr-crow-r .state-ring { width: 12px; height: 12px; }
+.mgr-crow-pill { height: 20px; padding: 0 7px; border-radius: var(--r-sm); display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; }
+.mgr-crow-pill.needs { background: color-mix(in srgb, var(--needs, var(--amber)) 15%, transparent); color: var(--needs, var(--amber)); }
+.mgr-crow-pill.ready { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.mgr-crow-line { grid-column: 2 / span 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 15px; color: var(--text-muted); }
+.mgr-crow-line .shine { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-crow.working .mgr-crow-line { color: var(--text); }
+.mgr-crow.needs .mgr-crow-line { color: var(--needs, var(--amber)); }
+.mgr-crow.ready .mgr-crow-line { color: var(--green); }
+.mgr-cnow { display: flex; align-items: center; gap: 7px; width: 100%; margin: 2px 0 1px; padding: 6px 7px; border-radius: var(--r-md); text-align: left; font: inherit; font-size: 12px; color: var(--text); background: color-mix(in srgb, var(--needs, var(--amber)) 9%, transparent); }
+.mgr-cnow.ready { background: color-mix(in srgb, var(--green) 9%, transparent); }
+.mgr-cnow:hover { background: color-mix(in srgb, var(--needs, var(--amber)) 14%, transparent); }
+.mgr-cnow.ready:hover { background: color-mix(in srgb, var(--green) 14%, transparent); }
+.mgr-cnow .mgr-face { flex: none; }
+.mgr-cnow-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-cnow-t b { font-weight: 500; color: var(--needs, var(--amber)); }
+.mgr-cnow.ready .mgr-cnow-t b { color: var(--green); }
+.mgr-bar-dot.working { background: var(--live); }
+.mgr-bar.unfolded .mgr-bar-head { min-height: 26px; }
+
+/* A Run Captain's box (2026-11-27, one way in, look C): what you want in the box's own type, "Done when" as an optional line of its
+   own, what it will do once done is said, and its settings as pills. */
+.mgr-mbox { display: grid; gap: 4px; padding: 9px 10px 9px 12px; }
+.mgr-mbox-ask { width: 100%; padding: 4px 0 2px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; resize: none; }
+.mgr-mbox-ask::placeholder, .mgr-mbox-done input::placeholder { color: var(--text-muted); opacity: .8; font-weight: 400; }
+.mgr-mbox-ask:focus, .mgr-mbox-done input:focus { outline: none; }
+.mgr-mbox-done { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted); cursor: text; }
+.mgr-mbox-done > svg { flex: none; color: var(--green); }
+.mgr-mbox-done > span { flex: none; font-weight: 500; }
+.mgr-mbox-done input { flex: 1; min-width: 0; height: 30px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.mgr-mbox-done:focus-within { border-top-color: var(--border-strong); }
+.mgr-mbox-sum { margin: 0 0 2px; font-size: 12px; line-height: 17px; color: var(--text-muted); text-wrap: pretty; }
+.mgr-mbox-foot { display: flex; align-items: center; gap: 6px; padding-top: 4px; flex-wrap: wrap; }
+.mgr-mpill { height: 26px !important; font-size: 13px !important; }
+/* Send, as the message box's own: a round key at the row's end. */
+.mgr-mbox-send { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: auto; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); cursor: pointer; transition: opacity .15s ease; }
+.mgr-mbox-send:disabled { opacity: .3; cursor: default; }
+.mgr-mbox-send:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+}
+/* It takes the message box's own frame (style.css .prompt input-group), so the box is the same box, now a mission. */
+.mgr-mbox { background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--r-xl); box-shadow: 0 1px 2px rgb(0 0 0 / .18); transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+.mgr-mbox:hover { border-color: var(--border-hover); }
+.mgr-mbox:focus-within { border-color: var(--border-focus); background: var(--card-2); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 20px rgb(0 0 0 / .22); }
+.mgr-mpill.on { color: var(--ink); border-color: var(--border-focus); background: var(--hover); }
+
+/* ── The polish pass (2026-11-27, "complete UI polish ... go all out"): state reads at a glance. A status icon whose shape says the
+   state without its colour, one status chip on the right, buttons and chips as rounded squares, never pills; colour only for state.
+   The app's tokens only, so dark, light and glass all follow (glass's see-through card shows through the icons' cut-outs). ── */
+.mgr-si { position: relative; display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; }
+.mgr-si.working { border: 1.75px solid color-mix(in srgb, var(--live) 22%, transparent); border-top-color: var(--live); animation: spin .9s linear infinite; }
+.mgr-si.needs { border: 1.75px solid var(--amber); }
+.mgr-si.needs::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
+/* Done and failed: a filled disc with the mark cut out of it, so the mark is whatever the disc lies on, in every look. */
+.mgr-si.done, .mgr-si.failed { -webkit-mask: var(--m) center / 9px 9px no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: var(--m) center / 9px 9px no-repeat exclude, linear-gradient(#000 0 0); }
+.mgr-si.done { background: var(--green); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.mgr-si.failed { background: var(--red); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.6v4.2M6 9.3v.01' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.mgr-si.idle { border: 1.5px dashed var(--border-hover); }
+.mgr-si.queued { border: 1.5px dashed var(--amber); }
+/* The status chip: a rounded square with a small mark; working is a ring, never blue words (style.css: --live is a ring, not text). */
+.mgr-st { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 20px; padding: 0 7px; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mgr-st > i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+.mgr-st.working { color: var(--ink-2); }
+.mgr-st-ring { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--live) 25%, transparent); border-top-color: var(--live); animation: spin .9s linear infinite; }
+.mgr-st.needs { background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
+.mgr-st.ready { background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); }
+.mgr-st.ready-n { background: var(--acc-soft); color: var(--acc-text); }
+.mgr-st.failed { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .mgr-si.working, .mgr-st-ring { animation: none; } }
+.mgr-add { color: var(--green); font-family: var(--mono); font-size: .95em; }
+.mgr-del { color: var(--red); font-family: var(--mono); font-size: .95em; }
+/* Small buttons: the accent one ends its row; the plain one a hairline square. */
+.mgr-rc-go.sm, .mgr-rc-no.sm { flex: none; height: 26px; padding: 0 10px; border-radius: var(--r-md); font-size: 13px; white-space: nowrap; }
+.mgr-rc-go:disabled { opacity: .5; cursor: default; }
+
+/* The header: its name, then what's for you as chips. */
+.mgr-one-modal .mgr-p-id { align-items: center; }
+.mgr-p-state { display: inline-flex; align-items: center; gap: 6px; }
+
+/* A question as a decision card: what needs you and where, the question, your answer in the card's own row, Later. */
+.mgr-pins .mgr-ask.mgr-dc { display: grid; gap: 8px; padding: 11px 12px 12px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--card); }
+.mgr-dc-h { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--text-muted); }
+.mgr-dc-about { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-dc-later { flex: none; margin-left: auto; height: 24px; padding: 0 8px; border-radius: var(--r-sm); color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.mgr-dc-later:hover { background: var(--hover); color: var(--ink); }
+.mgr-dc .mgr-ask-q { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.mgr-dc .mgr-ask-form { gap: 4px; height: 34px; padding: 0 4px 0 10px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: transparent; }
+.mgr-dc .mgr-ask-form:focus-within { border-color: var(--border-focus); }
+.mgr-dc .mgr-ask-form input { height: 32px; padding: 0; border: 0; background: transparent; font-size: 13px; }
+.mgr-dc .mgr-ask-form input::placeholder { color: var(--faint); }
+.mgr-dc .mgr-send { width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--hover-strong); color: var(--faint); }
+.mgr-dc .mgr-send.on { background: var(--accent); color: var(--on-accent); }
+.mgr-dc .mgr-send:disabled { opacity: 1; }
+.mgr-pins .mgr-ask.mgr-dc.folded { display: flex; align-items: center; gap: 9px; padding: 7px 8px 7px 12px; }
+.mgr-dc-fold { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-muted); }
+
+/* Ready to ship: one quiet card, its state as a chip, not a green box. */
+.mgr-pin.ready { gap: 10px; padding: 9px 9px 9px 12px; border-color: var(--border); background: var(--card); border-radius: var(--r-lg); }
+.mgr-pin.ready .mgr-pin-t em { font-variant-numeric: tabular-nums; }
+.mgr-pin.quiet { min-height: 34px; padding: 6px 12px; border-style: dashed; background: transparent; }
+
+/* What's left, and its next step, in one line; the button ends it. */
+.mgr-hello-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mgr-hello-row p { flex: 1; min-width: 0; font-size: 14px; }
+
+/* Threads: status icon, title and where it is, one chip or its age on the right; hovered, its one action in the chip's place. */
+.mgr-ths { gap: 1px; }
+.mgr-ths > .mgr-th { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 46px; border-radius: var(--r-md); }
+.mgr-ths .mgr-th-open { width: 100%; justify-content: stretch; display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; row-gap: 1px; align-items: center; height: auto; min-height: 46px; padding: 6px 4px 6px 8px; }
+.mgr-th-open > .mgr-si { grid-row: 1; justify-self: center; }
+.mgr-ths .mgr-th-t { grid-column: 2; font-size: 13px; font-weight: 500; line-height: 18px; }
+.mgr-th-l { grid-column: 2; display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.mgr-th-lt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-ths .mgr-th-tool, .mgr-th.can-finish:hover .mgr-th-tool { visibility: visible; display: inline-flex; flex: none; opacity: 1; }
+.mgr-th-r { display: grid; grid-auto-flow: column; align-items: center; gap: 2px; padding-right: 8px; }
+.mgr-th-r > .mgr-th-s, .mgr-th-r > .mgr-th-go { grid-row: 1; grid-column: 1; justify-self: end; }
+.mgr-ths .mgr-th-s { min-width: 0; font-size: 12px; color: var(--faint); }
+.mgr-ths .mgr-th-go { position: static; transform: none; height: 26px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--card); }
+.mgr-th:hover .mgr-th-go, .mgr-th:focus-within .mgr-th-go { opacity: 1; pointer-events: auto; }
+.mgr-th.has-go:hover .mgr-th-s, .mgr-th.has-go:focus-within .mgr-th-s { visibility: hidden; }
+.mgr-th-caret { grid-column: 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm); color: var(--faint); }
+.mgr-th-caret:hover { background: var(--hover-strong); color: var(--ink); }
+.mgr-th-caret svg { transition: transform var(--t-open) var(--ease-out); }
+.mgr-th.open .mgr-th-caret svg { transform: rotate(90deg); }
+.mgr-ths > .mgr-th.open { background: var(--card); box-shadow: 0 0 0 1px var(--border); }
+.mgr-th-steps { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0 12px 10px 34px; display: grid; gap: 2px; }
+.mgr-th-steps li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 22px; font-size: 13px; color: var(--text-muted); }
+.mgr-th-steps li > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-th-steps li.now { color: var(--ink); font-weight: 500; }
+@media (hover: none) { .mgr-ths .mgr-th-tool { display: inline-flex; } .mgr-th.has-go .mgr-th-s { visibility: hidden; } }
+
+/* Quick asks: rounded squares with an icon, never pills (Arun, 2026-11-14). */
+.mgr-quick button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--card); color: var(--ink-2); }
+.mgr-quick button > svg { color: var(--faint); }
+.mgr-quick button:hover { background: var(--hover); border-color: var(--border-strong); color: var(--ink); }
+
+/* The mission box: its settings as snug rounded-square menus with an icon each, the chosen value in ink, the defaults in grey; the
+   plan in one short line; send quiet until there's something to send, then the primary key with its shortcut. */
+.mgr-mbox-foot { gap: 2px; }
+.mgr-mtb { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.mgr-mtb > svg { flex: none; opacity: .85; }
+.mgr-mtb b { font-weight: 500; color: var(--ink); }
+.mgr-mtb:hover, .mgr-mtb.on, .mgr-mtb[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
+.mgr-mtb.set { color: var(--ink); }
+.mgr-mtb:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.mgr-mtb-caret { color: var(--faint); transition: transform var(--t-open) var(--ease-out); }
+.mgr-mtb[aria-expanded="true"] .mgr-mtb-caret { transform: rotate(180deg); }
+.mgr-mtb:first-child { margin-left: -4px; }
+.mgr-mbox-sum { display: flex; align-items: flex-start; gap: 7px; }
+.mgr-mbox-sum > svg { flex: none; margin-top: 2.5px; color: var(--faint); }
+.mgr-mbox-kbd { margin-left: auto; margin-right: 6px; }
+.mgr-mbox-send { border-radius: var(--r-md); background: var(--hover-strong); color: var(--faint); }
+.mgr-mbox-send.on { background: var(--accent); color: var(--on-accent); }
+.mgr-mbox-send:disabled { opacity: 1; }
+.mgr-mbox-kbd + .mgr-mbox-send { margin-left: 0; }
+/* Inside its menus: threads at once as a 1 to 4 control, and a line saying what the choice does. */
+.mgr-seg { display: flex; gap: 2px; margin: 0 -4px; padding: 2px; border-radius: var(--r-md); background: var(--hover); }
+.mgr-seg button { flex: 1; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mgr-seg button:hover:not(.on) { color: var(--ink); }
+.mgr-seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--border-strong); }
+.mgr-seg button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.mgr-mpop-f { margin: 0 -4px; padding: 7px 4px 2px; border-top: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--text-muted); }
+
+/* The sidebar's Captains, polished: name and how it stands on one line (the session tab's ring while it works, else one chip), the
+   thread whole on the next, and while it works, where it runs and a dot per thread. Its face stays bare: the ring is the tab's
+   small one beside it, never round the mascot (Arun, 2026-11-24). */
+.mgr-crow { row-gap: 2px; }
+.mgr-crow-face { align-self: start; }
+.mgr-crow-r .mgr-st { height: 18px; padding: 0 6px; font-size: 12px; }
+.mgr-crow-step { grid-column: 2 / span 2; display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 15px; color: var(--faint); }
+.mgr-crow-step > svg { flex: none; }
+.mgr-crow-step-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-crow-dots { display: inline-flex; gap: 2px; flex: none; margin-left: auto; }
+.mgr-crow-dots i { width: 5px; height: 5px; border-radius: 1.5px; background: var(--border-hover); }
+.mgr-crow-dots i.working { background: var(--live); }
+.mgr-crow-dots i.needs { background: var(--amber); }
+.mgr-crow-dots i.ready { background: var(--green); }
+.mgr-crow-dots i.failed { background: var(--red); }
+.mgr-bar .mgr-crow.failed .mgr-crow-line { color: var(--red); }
+.mgr-crow.working .mgr-crow-line { color: var(--ink-2); }
+
+/* The mission card, polished: a label and one chip, the title, what done means in a quiet box, its threads in their stages as rows
+   with a status icon and chip, the judge's rounds as small squares with the latest reason, the budget as a meter. */
+.mgr-talk .mgr-goal2 { display: grid; gap: 10px; padding: 12px 14px 13px; border-radius: var(--r-lg); }
+.mgr-goal2-top { margin-bottom: 0; justify-content: flex-start; gap: 8px; }
+.mgr-goal2-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--faint); }
+.mgr-goal2-t { font-size: 14px; line-height: 20px; letter-spacing: -.005em; margin-top: -2px; }
+/* One line of text, not a flex row, so it reads (and copies) as "Done when the readme…". */
+.mgr-goal2 .mgr-mission-done { display: block; margin: 0; padding: 7px 10px; border-radius: var(--r-md); background: var(--hover); font-size: 13px; line-height: 18px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-dw-l { margin-right: 3px; color: var(--text-muted); }
+.mgr-dw-l > svg { display: inline-block; vertical-align: -1px; margin-right: 5px; color: var(--green); }
+.mgr-goal2-plan { margin: 0; font-size: 13px; color: var(--text-muted); }
+.mgr-goal2 .mgr-goal2-rows { display: grid; gap: 1px; margin: 0 -6px; padding: 0; border-top: 0; }
+.mgr-stage { display: flex; align-items: center; gap: 8px; margin: 4px 6px 2px; font-size: 12px; font-weight: 500; color: var(--faint); }
+.mgr-stage::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.mgr-goal2 .mgr-goal2-row { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; min-height: 36px; padding: 5px 6px 5px 8px; border-radius: var(--r-md); font-size: 13px; }
+.mgr-goal2-row > .mgr-si { grid-row: 1; justify-self: center; }
+.mgr-goal2-row .mgr-goal2-rt { grid-column: 2; font-weight: 500; }
+.mgr-goal2-rl { grid-column: 2; display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-muted); white-space: nowrap; }
+.mgr-goal2-row .mgr-goal2-rs { grid-column: 3; grid-row: 1 / span 2; }
+.mgr-goal2-row.waiting .mgr-goal2-rt { color: var(--text-muted); font-weight: 400; }
+.mgr-judge { display: grid; gap: 6px; padding: 9px 10px; border-radius: var(--r-md); border: 1px solid var(--border); }
+.mgr-judge-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.mgr-judge-top b { font-weight: 500; color: var(--ink); }
+.mgr-rounds { display: inline-flex; gap: 3px; }
+.mgr-rd { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--chart-track); color: var(--on-accent); }
+.mgr-rd.no { background: var(--red); }
+.mgr-rd.yes { background: var(--green); }
+.mgr-rd.now { background: transparent; box-shadow: inset 0 0 0 1.5px var(--live); }
+.mgr-goal2 .mgr-mission-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted); }
+.mgr-goal2-fold { margin: 0 -6px; border-radius: var(--r-md); }
+.mgr-goal2-fold.open { background: var(--hover); }
+.mgr-goal2-foldb { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 8px; border-radius: var(--r-md); text-align: left; font-size: 13px; color: var(--ink); }
+.mgr-goal2-foldb:hover { background: var(--hover); }
+.mgr-goal2-foldb > span:not(.mgr-si) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-goal2-caret { flex: none; color: var(--faint); transition: transform var(--t-open) var(--ease-out); }
+.mgr-goal2-fold.open .mgr-goal2-caret { transform: rotate(90deg); }
+.mgr-goal2-fold .mgr-goal2-rows { margin: 0; padding: 0 0 4px; }
+.mgr-goal2-f { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 11px; border-top: 1px solid var(--border); }
+.mgr-budget { display: grid; gap: 5px; flex: 1; min-width: 130px; font-size: 12px; color: var(--text-muted); }
+.mgr-budget > div:first-child { display: flex; justify-content: space-between; gap: 8px; }
+.mgr-budget-n { font-variant-numeric: tabular-nums; color: var(--faint); }
+.mgr-budget-n b { font-weight: 500; color: var(--ink); }
+.mgr-meter { height: 5px; border-radius: 3px; overflow: hidden; background: var(--chart-track); }
+.mgr-meter > i { display: block; height: 100%; border-radius: 3px; background: var(--acc); transition: width .5s var(--ease-out); }
+.mgr-meter.warn > i { background: var(--amber); }
+.mgr-meter.bad > i { background: var(--red); }
+.mgr-goal2-guard { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mgr-goal2-f > .mgr-rc-go { margin-left: auto; }
+.mgr-goal2-f > .mgr-budget + .mgr-goal2-guard { flex: none; }
+
+/* While you were away, as one card: how long and the counts in its head, a row each with its one action, Got it at its foot; once
+   seen, a one-line divider with Show. */
+.mgr-pin.mgr-aw { display: grid; gap: 0; padding: 0; align-items: stretch; }
+.mgr-aw-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 12px 6px; font-size: 13px; }
+.mgr-aw-h b { font-weight: 600; color: var(--ink); }
+.mgr-aw-for { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.mgr-aw-cnts { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; margin-left: auto; }
+.mgr-aw-cnt { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.mgr-aw-cnt i { width: 6px; height: 6px; border-radius: 2px; background: var(--border-hover); }
+.mgr-aw-cnt.needs i { background: var(--amber); }
+.mgr-aw-cnt.failed i { background: var(--red); }
+.mgr-aw-cnt.ready i { background: var(--green); }
+.mgr-aw-rows { display: grid; gap: 1px; padding: 0 4px 4px; }
+.mgr-aw-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px; border-radius: var(--r-md); }
+.mgr-aw-row:hover { background: var(--hover); }
+.mgr-aw-row > .mgr-si { align-self: center; }
+.mgr-aw-row .mgr-pin-t { font-size: 13px; }
+.mgr-aw-ghost { flex: none; height: 26px; padding: 0 10px; border-radius: var(--r-md); color: var(--text-muted); font-size: 13px; font-weight: 500; }
+.mgr-aw-ghost:hover { background: var(--hover-strong); color: var(--ink); }
+.mgr-aw-f { display: flex; justify-content: flex-end; padding: 6px 8px 8px; border-top: 1px solid var(--border); }
+.mgr-aw-f .mgr-rc-no { display: inline-flex; align-items: center; gap: 6px; }
+.mgr-aw-fold { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--faint); }
+.mgr-aw-fold::before, .mgr-aw-fold::after { content: ""; flex: 1; height: 1px; background: var(--border-strong); }
+.mgr-aw-fold button { color: var(--text-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--border-strong); }
+.mgr-aw-fold button:hover { color: var(--ink); }
+
+/* ── The Captain surfaces measured to the shared kit's spec (affect-pro SPEC.md, 2026-11-27): titles and buttons 13/500/20, body
+   13/400/20, meta 12/400/16, chips 11/500/18 at 18px with radius 5, uppercase labels 10/500/16 with 0.5px tracking; cards 10
+   (the decision card 14, the away card 12), inputs 8, buttons and rows 6; buttons 28 tall, padding 0 10; rows 44/48; a card's
+   edge a soft ring in its shadow rather than a border; entrances on the EXPO curve, hovers .15s. Friday's colours and Geist stay. */
+.mgr-one { --mgr-expo: cubic-bezier(.22, 1, .36, 1); --mgr-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05); }
+@keyframes mgr-in { from { opacity: 0; transform: translateY(4px); filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mgr-pins > *, .mgr-talk > .mgr-goal2, .mgr-th-steps { animation: mgr-in .38s var(--mgr-expo, ease-out) both; }
+}
+/* Chips. */
+.mgr-st { height: 18px; padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; line-height: 18px; }
+.mgr-st:has(> .mgr-st-ring) { border-radius: 4px; padding: 0 6px 0 4px; gap: 4px; }
+/* Buttons: 28 tall, radius 6, 13/500; the small ones 24 tall, 12/500. */
+.mgr-one :is(.mgr-rc-go, .mgr-rc-no).sm { height: 28px; padding: 0 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; line-height: 20px; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; }
+.mgr-one .mgr-rc-no.sm { border: 0; background: var(--card); box-shadow: var(--mgr-ring); }
+.mgr-one .mgr-rc-no.sm:hover { background: var(--hover); }
+.mgr-one .mgr-x { border-radius: var(--r-sm); transition: background-color .15s ease, color .15s ease; }
+/* The header's chips sit on its title's line. */
+.mgr-one-modal .mgr-p-name { font-size: 16px; font-weight: 500; line-height: 24px; }
+/* Cards: the ring, not a border. */
+.mgr-pins .mgr-pin, .mgr-talk .mgr-goal2 { border: 0; box-shadow: var(--mgr-ring); }
+.mgr-pin.quiet { box-shadow: none; border: 1px dashed var(--border-strong); }
+/* The decision card: radius 14, padding 6, raised; header 28, the question 14/500/20, your own words in a 36px row. */
+.mgr-pins .mgr-ask.mgr-dc { gap: 2px; padding: 6px; border-radius: var(--r-lg); border: 0; box-shadow: 0 0 0 var(--hair) var(--border-strong); }
+.mgr-dc-h { height: 28px; padding: 0 2px 0 6px; font-size: 12px; line-height: 20px; }
+.mgr-dc-later { height: 24px; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; line-height: 20px; transition: background-color .15s ease, color .15s ease; }
+.mgr-dc .mgr-ask-q { padding: 4px 6px 2px; font-size: 14px; line-height: 20px; }
+.mgr-dc .mgr-ask-form { height: 36px; margin-top: 4px; padding: 4px 6px 4px 10px; gap: 10px; border-radius: var(--r-md); border: 0; background: var(--hover); }
+.mgr-dc .mgr-ask-form:focus-within { box-shadow: inset 0 0 0 1px var(--border-focus); }
+.mgr-dc .mgr-ask-form input { height: 28px; font-size: 13px; line-height: 20px; }
+.mgr-dc .mgr-send { width: 24px; height: 24px; border-radius: var(--r-sm); transition: background-color .14s ease, color .14s ease, transform .18s cubic-bezier(.23, 1, .32, 1); }
+.mgr-pins .mgr-ask.mgr-dc.folded { padding: 6px 6px 6px 12px; border-radius: var(--r-md); }
+/* Ready to ship: a 10-radius card, its title 13/500/20 and facts 12/400/16. */
+.mgr-pin.ready { min-height: 48px; padding: 8px 10px 8px 12px; border-radius: var(--r-lg); }
+.mgr-pin-t { font-size: 13px; font-weight: 500; line-height: 20px; }
+.mgr-pin-t em { font-size: 12px; line-height: 16px; }
+/* Threads: two-line rows of 48 with radius 6, title 13/500/20 over meta 12/400/16; the hover action a raised square. */
+.mgr-ths > .mgr-th, .mgr-ths .mgr-th-open { min-height: 48px; border-radius: var(--r-sm); }
+.mgr-ths > .mgr-th { transition: background-color .15s ease, box-shadow .2s ease; }
+.mgr-ths .mgr-th-t { line-height: 20px; }
+.mgr-th-l { line-height: 16px; }
+.mgr-ths .mgr-th-go { height: 26px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--mgr-ring); font-size: 12px; font-weight: 500; line-height: 16px; transition: opacity .15s ease, background-color .15s ease; }
+.mgr-ths .mgr-th-go:hover { background: var(--hover); }
+.mgr-th-caret { border-radius: var(--r-sm); }
+.mgr-th-caret svg, .mgr-goal2-caret, .mgr-mtb-caret, .mgr-s-more-chev { transition-timing-function: cubic-bezier(.22, 1, .36, 1); transition-duration: .22s; }
+.mgr-ths > .mgr-th.open { box-shadow: var(--mgr-ring); }
+.mgr-th-steps li { font-size: 13px; line-height: 18px; }
+.mgr-hello-row p { font-size: 13px; line-height: 20px; }
+/* Quick asks: 28 tall, radius 6, 12/500. */
+.mgr-quick button { height: 28px; padding: 0 10px 0 8px; border: 0; border-radius: var(--r-sm); box-shadow: var(--mgr-ring); font-size: 12px; font-weight: 500; transition: background-color .15s ease, color .15s ease; }
+.mgr-quick button:hover { border: 0; }
+/* The mission card, as a plan: radius 10, a 10/500 uppercase label, the title 15/500/24, its rows 44, the foot 12/400/16. */
+.mgr-talk .mgr-goal2 { padding: 14px 16px 0; border-radius: var(--r-lg); gap: 10px; }
+.mgr-goal2-lbl, .mgr-stage { font-size: 10px; font-weight: 500; line-height: 16px; letter-spacing: .5px; }
+.mgr-goal2-t { font-size: 14px; font-weight: 500; line-height: 24px; }
+.mgr-goal2 .mgr-mission-done { border-radius: var(--r-md); font-size: 13px; line-height: 20px; }
+.mgr-goal2 .mgr-goal2-row { min-height: 44px; border-radius: var(--r-sm); transition: background-color .15s ease; }
+.mgr-goal2-row .mgr-goal2-rt { line-height: 20px; }
+.mgr-goal2-rl { line-height: 16px; }
+.mgr-judge { border: 0; border-radius: var(--r-md); box-shadow: inset 0 0 0 var(--hair) var(--border-strong); }
+.mgr-rd { width: 14px; height: 14px; }
+.mgr-goal2 .mgr-mission-note { font-size: 12px; line-height: 16px; }
+.mgr-goal2-foldb { border-radius: var(--r-sm); min-height: 36px; font-size: 13px; }
+.mgr-goal2-f { min-height: 48px; margin: 0 -16px; padding: 8px 10px 8px 16px; gap: 12px; border-top: 1px solid var(--border); }
+.mgr-goal2-guard, .mgr-budget { font-size: 12px; line-height: 16px; }
+.mgr-meter, .mgr-meter > i { height: 4px; border-radius: 2px; }
+.mgr-meter > i { transition: width .6s cubic-bezier(.32, .72, .24, 1); }
+/* The mission box, as the composer: radius 16, the ask 13/400/20, toolbar buttons 28 tall radius 8 with a 16px gap of icon. */
+.mgr-mbox { border-radius: var(--r-xl); padding: 14px 10px 10px 14px; }
+.mgr-mbox-ask { font-size: 13px; line-height: 20px; }
+.mgr-mtb { height: 28px; gap: 6px; padding: 0 10px 0 8px; border-radius: var(--r-md); font-size: 13px; line-height: 20px; transition: background-color .16s ease, color .16s ease; }
+.mgr-mtb:has(.mgr-mtb-caret) { padding: 0 6px 0 8px; }
+.mgr-mbox-send { width: 28px; height: 28px; border-radius: var(--r-md); transition: background-color .16s ease, color .16s ease; }
+.mgr-mbox-kbd { min-width: 20px; height: 20px; padding: 0 5px; border: 0; border-radius: var(--r-sm); box-shadow: inset 0 0 0 var(--hair) var(--border-hover); font-size: 11px; font-weight: 500; line-height: 16px; color: var(--faint); }
+.mgr-seg { padding: 2px; border-radius: var(--r-md); }
+.mgr-seg button { height: 28px; border-radius: var(--r-sm); font-size: 13px; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+.mgr-seg button.on { box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .08); }
+.mgr-mpop-f { font-size: 12px; line-height: 16px; }
+/* While you were away: radius 12; a 40px head over a hairline, title 13/500 with its duration 13/400; rows 48 radius 8; each
+   row's action 26 tall, ghost unless it's the row's main one (raised); Got it a 28px ghost at the foot. */
+.mgr-pin.mgr-aw { border-radius: var(--r-lg); }
+.mgr-aw-h { min-height: 40px; padding: 10px 14px 9px; border-bottom: 1px solid var(--border); gap: 2px 12px; }
+.mgr-aw-h b { font-size: 13px; font-weight: 500; line-height: 20px; }
+.mgr-aw-for { margin-left: -6px; font-size: 13px; line-height: 20px; }
+.mgr-aw-cnts { gap: 6px; }
+.mgr-aw-cnt { font-size: 12px; line-height: 16px; }
+.mgr-aw-cnt + .mgr-aw-cnt::before { content: "·"; margin-right: 1px; color: var(--ink-4); }
+.mgr-aw-rows { padding: 4px; }
+.mgr-aw-row { min-height: 48px; padding: 0 8px 0 10px; gap: 10px; border-radius: var(--r-md); transition: background-color .14s ease; }
+.mgr-aw-row .mgr-rc-go.sm { height: 26px; padding: 0 10px; font-size: 12px; line-height: 16px; background: var(--card); color: var(--ink); box-shadow: var(--mgr-ring); }
+.mgr-aw-row .mgr-rc-go.sm:hover { background: var(--hover); }
+.mgr-aw-row .mgr-rc-no.sm { height: 26px; font-size: 12px; line-height: 16px; background: transparent; box-shadow: none; color: var(--text-muted); }
+.mgr-aw-row .mgr-rc-no.sm:hover { background: var(--hover-strong); color: var(--ink); }
+.mgr-aw-ghost { height: 26px; border-radius: var(--r-sm); font-size: 12px; line-height: 16px; transition: background-color .14s ease, color .14s ease; }
+.mgr-aw-f { min-height: 39px; padding: 4px 6px 6px; }
+.mgr-aw-f .mgr-rc-no.sm { height: 28px; padding: 0 10px 0 8px; gap: 6px; background: transparent; box-shadow: none; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.mgr-aw-f .mgr-rc-no.sm:hover { background: var(--hover); color: var(--ink); }
+.mgr-aw-fold { font-size: 12px; line-height: 16px; }
+.mgr-aw-fold::before, .mgr-aw-fold::after { height: .5px; background: var(--border-hover); }
+.mgr-aw-fold button { height: 28px; padding: 0 8px; border-radius: var(--r-sm); text-decoration: none; font-size: 12px; transition: background-color .14s ease; }
+.mgr-aw-fold button:hover { background: var(--hover); }
+/* The sidebar's Captains: name 13/500, the thread 12/400/16, where it runs 11/400/14; chips 18 tall. */
+.mgr-crow-name { font-size: 13px; line-height: 16px; }
+.mgr-crow-line { font-size: 12px; line-height: 16px; }
+.mgr-crow-step { font-size: 12px; line-height: 14px; }
+.mgr-crow { border-radius: var(--r-sm); transition: background-color .15s ease; }
+.mgr-crow-r .mgr-st { height: 18px; padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; line-height: 18px; }
+.mgr-talk .mgr-goal2:not(:has(> .mgr-goal2-f)) { padding-bottom: 14px; }
+/* The judge's line: "Done?", its rounds, its answer at the end; the reason under it, muted. */
+.mgr-judge-top .mgr-st { margin-left: auto; }
+.mgr-judge-top { min-height: 20px; }
+
+/* ── The sidebar's Captains as the polish mock drew them (Arun, 2026-11-27: "Captains in the sidebar — you didnt do this properly as
+   the same thing you sent in the artifact...."). A card each at radius 9, the working one raised on the ring shadow: a 30px face
+   with a 2px progress ring round the 20px mascot, name 13/600 and one chip, the thread 12px, then 11.5px where it is with a dot per
+   thread. Folded: "Captains" and a running-now chip; it opens the Running now list. ── */
+.mgr-crows { gap: 2px; padding: 4px 0 1px; }
+.mgr-bar .mgr-crow { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 9px; row-gap: 1px; align-items: center; padding: 8px; border-radius: var(--r-md); transition: background-color .15s ease, box-shadow .2s ease; }
+.mgr-bar .mgr-crow.on { background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05); }
+.mgr-bar .mgr-crow.on:hover { background: var(--card); }
+.mgr-bar .mgr-crow.off { opacity: .7; }
+.mgr-bar .mgr-crow-face { position: relative; grid-row: 1 / span 3; align-self: start; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; }
+.mgr-pr circle:last-child { transition: stroke-dashoffset .6s cubic-bezier(.32, .72, .24, 1); }
+.mgr-pr.spin { animation: spin 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .mgr-pr.spin { animation: none; } }
+.mgr-bar .mgr-crow-name { font-size: 13px; font-weight: 600; line-height: 18px; }
+.mgr-bar .mgr-crow.off .mgr-crow-name { font-weight: 600; }
+.mgr-bar .mgr-crow-r .mgr-st { height: 18px; }
+.mgr-bar .mgr-crow-line { grid-column: 2 / span 2; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.mgr-bar .mgr-crow.off .mgr-crow-line { color: var(--text-muted); }
+.mgr-bar .mgr-crow.needs .mgr-crow-line, .mgr-bar .mgr-crow.ready .mgr-crow-line, .mgr-bar .mgr-crow.working .mgr-crow-line { color: var(--ink-2); }
+.mgr-bar .mgr-crow-step { grid-column: 2 / span 2; display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 12px; line-height: 16px; color: var(--faint); }
+.mgr-crow-clock { font-variant-numeric: tabular-nums; }
+.mgr-crow-act { flex: none; margin-left: auto; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: var(--r-sm); background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05); color: var(--ink); font-size: 12px; font-weight: 500; }
+button.mgr-crow-act:hover { background: var(--hover); }
+/* Folded: one line, its running-now chip at the right. */
+.mgr-bar:not(.unfolded) .mgr-bar-head { gap: 6px; }
+.mgr-rn { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 22px; margin-left: auto; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-2); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background-color .15s ease; }
+.mgr-rn:hover, .mgr-rn[aria-expanded="true"] { background: var(--hover); }
+.mgr-rn > span { display: inline-flex; align-items: center; gap: 6px; }
+/* Narrow, with working, needs you and failed all showing, each says its count alone (its words stay in the chip's title). */
+.mgr-bar-head { container-type: inline-size; }
+.mgr-rn > span { gap: 4px; }
+@container (max-width: 300px) { .mgr-rn:has(> .mgr-rn-fail):has(> span:nth-of-type(3)) .mgr-rn-w { display: none; } }
+.mgr-rn .mgr-st-ring { width: 10px; height: 10px; }
+.mgr-rn-sep { width: 1px; height: 10px; background: var(--border-strong); }
+.mgr-rn-dot { width: 6px; height: 6px; border-radius: 2px; background: var(--amber); }
+.mgr-rn-fail .mgr-rn-dot { background: var(--red); }
+.mgr-rn + .mgr-bar-add { margin-left: 0; }
+/* Running now: a popover under the bar, rows of 44 with a 16px ring, the title and "project · what it's doing", how far, its action. */
+.mgr-bar { position: relative; }
+/* Placed by the kit's Popover (top layer, beside the bar); drawn here as the mock's popover. */
+.mgr-run-pop { display: grid; gap: 1px; padding: 4px; border-radius: var(--r-lg); border: 1px solid var(--border-strong); background: var(--card); color: var(--ink); box-shadow: var(--shadow-pop); }
+html.glass .mgr-run-pop { background: var(--glass-float); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6); border-color: var(--glass-edge); }
+.mgr-run-h { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--faint); }
+.mgr-run-h span { color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.mgr-run-row { display: flex; align-items: center; gap: 4px; min-height: 44px; padding-right: 6px; border-radius: var(--r-sm); transition: background-color .14s ease; }
+.mgr-run-row:hover { background: var(--hover); }
+.mgr-run-open { flex: 1; min-width: 0; display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 5px 6px 5px 9px; text-align: left; border-radius: var(--r-sm); }
+.mgr-run-open > :first-child { grid-row: 1 / span 2; justify-self: center; }
+.mgr-run-open > svg.mgr-pr { transform: rotate(-90deg); }
+.mgr-run-open > svg.mgr-pr.spin { transform: none; }
+.mgr-run-t { font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-run-s { font-size: 12px; line-height: 16px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-run-n { flex: none; font-size: 12px; line-height: 16px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.mgr-run-ib { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); transition: background-color .14s ease, color .14s ease; }
+.mgr-run-ib:hover { background: var(--hover-strong); color: var(--ink); }
+.mgr-run-row > * { flex: none; }
+.mgr-run-row > .mgr-run-open { flex: 1; }
+
+/* ── The Captain window after the wave-1 audit (2026-11-27): room for the list, the threads filter, the question card's counter,
+   numbered answers and Undo, the working row's live clock, and Working chips in the live colour as the mock draws them. ── */
+/* As tall as what it holds, up to room for a long list (Arun, 2026-11-27: "make this shorter in height": two threads left a
+   tall empty gap over the box); the list fades at its foot when there's more below. */
+.mgr-modal.mgr-one-modal.mgr-pop { height: auto; max-height: min(760px, calc(100vh - 48px)); }
+.mgr-one-modal .mgr-panel, .mgr-one-modal .mgr-one, .mgr-one-modal .mgr-one-scroll { flex: 1 1 auto; }
+.mgr-one-scroll { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); padding-bottom: 20px; }
+/* Quick asks on one line, sideways when narrow, never two. */
+.mgr-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+/* Scrolling sideways makes the row clip, and lets the window's column squeeze it: kept its own height, with room for the buttons'
+   ring at the top (Arun, 2026-11-27: "their top parts are being cutoff"). */
+.mgr-quick { flex: none; padding-top: 2px; }
+.mgr-quick::-webkit-scrollbar { display: none; }
+.mgr-quick button { flex: none; }
+/* Working in the live colour, a tint behind it (the mock's .t-work). */
+.mgr-st.working { background: color-mix(in srgb, var(--live) 12%, transparent); color: var(--live); }
+.mgr-clock { font-family: var(--mono); font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+/* The idle line: the count in ink, the rest muted, Finish with its key inside it. */
+.mgr-hello-m { color: var(--text-muted); }
+.mgr-kbd-in { min-width: 0; height: 18px; margin: 0 -4px 0 6px; padding: 0 5px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--on-accent) 16%, transparent); color: color-mix(in srgb, var(--on-accent) 72%, transparent); font-size: 11px; font-weight: 500; }
+.mgr-rc-go:has(.mgr-kbd-in) { display: inline-flex; align-items: center; }
+/* Threads: the label and its filter on one line above the list. */
+.mgr-ths-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.mgr-lbl { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--faint); }
+.mgr-ths::before { display: none; }
+.mgr-ths { padding-top: 0; margin-top: -4px; }
+.mgr-th-caret svg { transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.mgr-th.open .mgr-th-caret svg { transform: rotate(180deg); }
+.mgr-th-more { grid-column: 1 / -1; display: grid; gap: 8px; padding: 0 12px 10px 34px; }
+.mgr-th-more .mgr-th-steps { padding: 0; }
+.mgr-th-steps li.now { grid-template-columns: 14px minmax(0, 1fr) auto; }
+.mgr-th-acts { display: flex; justify-content: flex-end; }
+/* Put away on hover only, so at rest a card is the mock's. */
+.mgr-hover-x { opacity: 0; transition: opacity .15s ease; }
+:is(.mgr-pin, .mgr-dc):hover .mgr-hover-x, .mgr-hover-x:focus-visible { opacity: 1; }
+@media (hover: none) { .mgr-hover-x { opacity: 1; } }
+/* The question card: "1 of N" and its pager; its answers numbered, the recommended one marked; your own words last. */
+.mgr-dc-pager { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mgr-dc-pager + .mgr-dc-later { margin-left: 4px; }
+.mgr-dc-pg { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-sm); color: var(--text-muted); }
+.mgr-dc-pg:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.mgr-dc-pg:disabled { opacity: .4; cursor: default; }
+.mgr-flip { transform: rotate(180deg); }
+.mgr-dc-later { display: inline-flex; align-items: center; gap: 5px; }
+.mgr-dc-opts { display: grid; gap: 2px; padding: 2px 0; }
+.mgr-dc-o { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 36px; padding: 4px 6px; border-radius: var(--r-md); text-align: left; font-size: 13px; line-height: 20px; color: var(--ink); transition: background-color .12s ease; }
+.mgr-dc-o:hover, .mgr-dc-o:focus-visible { background: var(--hover); }
+.mgr-dc-num { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); font-size: 12px; font-weight: 500; transition: background-color .12s ease, box-shadow .12s ease; }
+.mgr-dc-o:hover .mgr-dc-num { background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05); color: var(--ink); }
+.mgr-dc-rec { font-size: 12px; font-weight: 500; color: var(--green); }
+.mgr-dc .mgr-ask-form.numbered { padding-left: 6px; background: transparent; }
+.mgr-dc .mgr-ask-form.numbered:focus-within { background: var(--hover); box-shadow: none; }
+.mgr-dc-fold b { font-weight: 500; color: var(--ink); }
+
+/* The mission box after the audit: a white card as the mock (focus no longer greys it), a dashed rule under what you want, the
+   mock's glyphs, and threads at once as the kit's segmented control with its gliding fill. */
+.mgr-mbox, .mgr-mbox:focus-within { background: var(--card); }
+.mgr-mbox { border: 1px solid var(--border-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+.mgr-mbox:focus-within { border-color: var(--border-hover); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+.mgr-mbox-done { border-top: 1px dashed var(--border-strong); }
+.mgr-mbox-done:focus-within { border-top-color: var(--border-hover); }
+.mgr-mtb > svg { opacity: .9; }
+.mgr-seg-kit { margin: 0 -4px; }
+
+/* The mission card after the audit: its clock and More menu at the top right, "up to 6 rounds" on the judge's line, the checked
+   threads folded in a bordered box with a square caret, each with its own diff once opened, and Pause / Diff with their icons. */
+.mgr-goal2-acts { gap: 8px; }
+.mgr-goal2-acts .icon-btn { width: 28px; height: 28px; border-radius: var(--r-sm); }
+.mgr-judge-max { margin-left: auto; font-size: 12px; color: var(--faint); }
+.mgr-goal2-fold, .mgr-goal2-fold.open { margin: 0; border-radius: var(--r-md); background: transparent; box-shadow: inset 0 0 0 var(--hair) var(--border-strong); }
+.mgr-goal2-foldb { align-items: flex-start; min-height: 0; padding: 8px 8px 8px 10px; }
+.mgr-goal2-foldb:hover { background: transparent; }
+.mgr-goal2-foldb > .mgr-si { margin-top: 3px; }
+.mgr-goal2-foldt { display: grid; flex: 1; min-width: 0; }
+.mgr-goal2-foldt b { font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); }
+.mgr-goal2-foldt em { font-style: normal; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.mgr-goal2-caretb { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); }
+.mgr-goal2-foldb:hover .mgr-goal2-caretb { background: var(--hover-strong); color: var(--ink); }
+.mgr-goal2-fold.open .mgr-goal2-caret { transform: rotate(180deg); }
+.mgr-goal2-done { list-style: none; margin: 0; padding: 0 10px 10px 34px; display: grid; gap: 2px; }
+.mgr-goal2-done li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 26px; font-size: 13px; color: var(--ink); }
+.mgr-goal2-done li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-goal2-d { font-size: 12px; }
+.mgr-ib-btn { display: inline-flex; align-items: center; gap: 6px; }
+.mgr-goal2-f > .mgr-rc-no { margin-left: auto; }
+.mgr-goal2-f > .mgr-rc-no + .mgr-rc-go { margin-left: 0; }
+
+/* The away card after the audit: its time away as a small line with a mark per event and the times under it; "N things" at the
+   foot beside Got it; the folded line as a ruled divider. */
+.mgr-aw-line { padding: 6px 14px 0; }
+.mgr-aw-line svg { display: block; width: 100%; height: 46px; overflow: visible; }
+.mgr-aw-area { fill: var(--chart-track); }
+.mgr-aw-stroke { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.mgr-aw-dot { fill: var(--text-muted); }
+.mgr-aw-dot.done { fill: var(--green); }
+.mgr-aw-dot.failed { fill: var(--red); }
+.mgr-aw-dot.needs { fill: var(--amber); }
+.mgr-aw-ax { display: flex; justify-content: space-between; padding: 2px 0 2px; font-size: 10.5px; line-height: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.mgr-aw-f { justify-content: space-between; align-items: center; padding-left: 14px; }
+.mgr-aw-n { font-size: 12px; color: var(--faint); }
+.mgr-aw-f .mgr-rc-no.sm { background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05); color: var(--ink); }
+.mgr-aw-h { border-bottom: 0; padding-bottom: 0; }
+.mgr-goal2-foldb > span.mgr-goal2-caretb { flex: none; width: 28px; }
+/* Decide is the row's primary, in the accent, as the mock draws it. */
+.mgr-aw-row .mgr-rc-go.sm { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.mgr-aw-row .mgr-rc-go.sm:hover { background: var(--accent-hover); }
+
+/* ── The sidebar's Captains, compact (Arun, 2026-11-27: "we need to make this more compact"): a quiet row is its face beside two
+   tight lines, 40px; a working or asking row keeps its third line and the ring. */
+.mgr-crows { gap: 0; padding: 2px 0 0; }
+.mgr-bar .mgr-crow { column-gap: 8px; row-gap: 0; padding: 4px 6px; }
+.mgr-bar .mgr-crow-name { line-height: 16px; }
+.mgr-bar .mgr-crow-line { line-height: 16px; }
+.mgr-bar .mgr-crow:not(.working, .needs) { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.mgr-bar .mgr-crow:not(.working, .needs) .mgr-crow-face { grid-row: 1 / span 2; align-self: center; width: 24px; height: 24px; }
+.mgr-bar .mgr-crow:is(.working, .needs) { padding: 6px; }
+.mgr-bar .mgr-crow-step { min-height: 20px; }
+
+/* What's pinned at the top of the Captain window keeps to the window's width: its cards' grid tracks took their longest line's
+   width, so a long thread name or note ran the question and ready cards off the right edge (Arun, 2026-11-27: "fix...."). */
+.mgr-pins { grid-template-columns: minmax(0, 1fr); }
+.mgr-pins > *, .mgr-pins .mgr-ask.mgr-dc > * { min-width: 0; }
+.mgr-pins .mgr-ask.mgr-dc { grid-template-columns: minmax(0, 1fr); }
+.mgr-pin-t, .mgr-dc-h, .mgr-dc .mgr-ask-q { min-width: 0; overflow-wrap: anywhere; }
+
+/* What waits on you (questions to answer, ready work, notes) sits at the window's foot, over the box, the conversation above it,
+   and the window opens there (Arun, 2026-11-27: "make sure the answer stuff is pinned to the bottom of the chat and not at the top"). */
+.mgr-one-scroll > .mgr-pins { order: 99; }
+/* The box, slimmer (Arun, 2026-11-27: "make this slimmer too"): tighter padding, a shorter Done when row, 24px controls. */
+.mgr-mbox { gap: 2px; padding: 6px 8px 6px 12px; }
+.mgr-mbox-ask { padding: 3px 0 1px; }
+.mgr-mbox-done { min-height: 26px; }
+.mgr-mbox-done input { height: 24px; font-size: 13px; }
+.mgr-mbox-foot { padding-top: 2px; gap: 4px; }
+.mgr-mpill { height: 24px !important; font-size: 12px !important; }
+.mgr-mbox-send { width: 26px; height: 26px; }
+.mgr-one-foot { padding: 8px 12px 12px; }
+
+/* A Captain's autonomy as the kit's Autonomy Dial (kit experiment, 2026-11-28): the card full width in the settings. */
+.mgr-s-dial { padding: 4px 0 8px; }
+.mgr-s-dial .ui-adlc { max-width: none; }
+
+/* Captain settings, compact (Arun, 2026-11-28: "this needs to be more compact cannot be so tall"): the dial without its own title
+   (the levels say it), no empty "Runs on its own" group, tighter rows; the sheet's rows 36px. */
+.mgr-settings .mgr-s-row { min-height: 36px; padding: 3px 0; }
+.mgr-s-dial .ui-adlc__head { display: none; }
+.mgr-s-dial .ui-adlc__levels { padding: 8px; }
+.mgr-s-dial .ui-adlc__segmented { gap: 4px; }
+.mgr-s-dial .ui-adlc__groups { gap: 6px; padding: 8px 6px 6px; }
+.mgr-s-dial .ui-adlc__group:has(.ui-adlc__empty) { display: none; }
+.mgr-s-dial .ui-adlc__row { min-height: 26px; }
+.mgr-s-dial .ui-adlc__name { padding: 2px 0; }

@@ -1,0 +1,103 @@
+/* Ticket → PR and the CI fixer (Tickets.tsx): the Captains page's Tickets list as hairline rows under its section heading, a
+   six-step track per ticket, the plan card, a ticket's one-line strip above its chat, and the From a ticket dialog. Tokens only, so
+   both looks follow; nothing wraps at 420. */
+
+.tk-sec { flex: none; }
+.tk-empty { margin: 8px 4px 0; max-width: 640px; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
+.tk-list { margin-top: 8px; border-top: 1px solid var(--border); }
+.tk-row { border-bottom: 1px solid var(--border); }
+.tk-main { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 10px; text-align: left; border-radius: 0; min-width: 0; }
+.tk-main:hover { background: var(--tint, var(--hover)); }
+.tk-main:focus-visible { outline: 2px solid var(--aui-focus, var(--border-focus)); outline-offset: -2px; }
+.tk-l1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; height: 20px; white-space: nowrap; }
+.tk-key { flex: none; font: 500 12px/20px var(--mono, ui-monospace, monospace); color: var(--ink-2); }
+.tk-key.link { padding: 0; background: none; border: 0; cursor: pointer; }
+.tk-key.link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.tk-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 500; color: var(--ink); }
+.tk-l2, .tk-l3 { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; }
+.tk-l3 { color: var(--ink-2); }
+.tk-l3.tk-note { color: var(--amber, var(--ink-2)); height: auto; white-space: normal; }
+.tk-dot { color: var(--faint, var(--text-muted)); }
+.tk-muted { color: var(--text-muted); }
+.tk-agent { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); }
+.tk-stage { color: var(--ink-2); font-weight: 500; }
+.tk-stage[data-stage="needs"] { color: var(--amber, var(--ink)); }
+.tk-stage[data-stage="merged"] { color: var(--green, var(--ink)); }
+.tk-pr { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.tk-ci { overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+.tk-ci[data-ci="fixing"], .tk-ci[data-ci="rerunning"], .tk-ci[data-ci="pushed"] { color: var(--ink); }
+.tk-ci[data-ci="gave-up"] { color: var(--amber, var(--ink)); }
+.tk-ci[data-ci="fixed"] { color: var(--green, var(--ink)); }
+.tk-l3 .tk-ci::before { content: "·"; margin-right: 6px; color: var(--faint, var(--text-muted)); }
+.tk-l3 .tk-ci:first-child::before { content: none; }
+
+/* Six steps, 14×3 each: done filled, the current one marked (breathing while an agent works), Needs you amber. */
+.tk-track { display: inline-flex; gap: 2px; flex: none; }
+.tk-track i { width: 14px; height: 3px; border-radius: 2px; background: var(--border-strong); }
+.tk-track i[data-on="done"] { background: var(--ink-2); }
+.tk-track i[data-on="now"] { background: var(--ink); }
+.tk-track i[data-on="live"] { background: var(--ink); animation: tk-breathe 1.6s ease-in-out infinite; }
+.tk-track i[data-on="need"] { background: var(--amber, var(--ink)); }
+.tk-track[data-stage="merged"] i { background: var(--green, var(--ink-2)); }
+@keyframes tk-breathe { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .tk-track i[data-on="live"] { animation: none; } }
+
+/* The plan card: under its row while it plans, and in the dialog. */
+.tk-plan { display: flex; flex-direction: column; gap: 8px; padding: 2px 10px 12px 10px; }
+.tk-dialog .tk-plan { padding: 4px 0 0; }
+.tk-what { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink); max-width: 72ch; }
+.tk-files { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.tk-files code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--hover); font: 12px/18px var(--mono, ui-monospace, monospace); color: var(--ink-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-done { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 10px; font-size: 13px; }
+.tk-k { color: var(--text-muted); font-size: 12px; line-height: 20px; }
+.tk-done ul { margin: 0; padding: 0; list-style: none; }
+.tk-done li { position: relative; padding-left: 14px; line-height: 20px; color: var(--ink-2); }
+.tk-done li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.tk-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--amber, var(--ink-2)); }
+.tk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tk-row > .tk-acts { padding: 0 10px 10px; }
+.tk-acts[data-compact] { flex-wrap: nowrap; }
+.tk-row > .tk-acts[data-compact] { flex-wrap: wrap; }
+.tk-ask { display: flex; gap: 6px; flex: 1 1 260px; min-width: 0; }
+.tk-ask input, .tk-field input { flex: 1; min-width: 0; height: 28px; padding: 0 9px; border-radius: var(--r-md); border: 0; box-shadow: 0 0 0 1px var(--border-strong); background: var(--card, var(--bg)); color: var(--ink); font: 13px var(--font); }
+.tk-ask input:focus-visible, .tk-field input:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus, var(--ink-2)), 0 0 0 3px var(--hover); }
+.tk-err { font-size: 12px; color: var(--red, var(--ink)); }
+
+/* The strip above a ticket's chat: one line, no card. */
+.tk-strip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; flex: none; }
+.tk-strip > svg { flex: none; color: var(--text-muted); }
+.tk-strip .tk-stage { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tk-strip .tk-ci::before { content: "·"; margin-right: 8px; color: var(--faint, var(--text-muted)); }
+.tk-strip .tk-ci:nth-child(1)::before { content: none; }
+.tk-sp { flex: 1; }
+@media (max-width: 560px) {
+  .tk-strip { flex-wrap: wrap; padding: 6px 12px; row-gap: 4px; }
+  .tk-strip .tk-sp { display: none; }
+  .tk-done { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* From a ticket */
+.tk-form { display: flex; flex-direction: column; gap: 12px; }
+.tk-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+/* The ticket field: a link mark, the link, and which ticket it read as. The box draws the ring, the input none of its own. */
+.tk-in { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 11px; border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--border-strong); background: var(--card, var(--bg)); color: var(--text-muted); font-weight: 400; transition: box-shadow 120ms ease; }
+.tk-in > svg { flex: none; }
+.tk-in:focus-within { box-shadow: 0 0 0 1px var(--border-focus, var(--ink-2)), 0 0 0 3px var(--hover); }
+.tk-field .tk-in input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; box-shadow: none; background: none; color: var(--ink); font: 13px var(--font); text-overflow: ellipsis; }
+.tk-field .tk-in input:focus-visible { outline: none; box-shadow: none; }
+.tk-field .tk-in input::placeholder { color: var(--text-muted); }
+.tk-in.ok > svg { color: var(--ink-2); }
+.tk-in-chip { flex: none; display: inline-flex; align-items: baseline; gap: 3px; max-width: 45%; height: 24px; line-height: 24px; padding: 0 8px; border-radius: calc(var(--r-md) - 2px); background: var(--hover); color: var(--ink-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-in-chip b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tk-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 480px) { .tk-pair { grid-template-columns: minmax(0, 1fr); } }
+.tk-foot { display: flex; justify-content: flex-end; }
+.tk-read { display: flex; flex-direction: column; gap: 6px; }
+.tk-read .tk-l1 { height: auto; white-space: normal; }
+.tk-branch { display: flex; align-items: center; gap: 5px; margin: 0; font: 12px var(--mono, ui-monospace, monospace); }
+
+/* Under "Give a project a Captain" when there are no Captains yet: tickets need none. */
+.cps-empty > .cps-empty-tk { max-width: 640px; }
+.cps-empty-tk .sec { margin-top: 28px; }
+/* Settings: a stacked row's label takes its own height (as /friday in PR comments' does), so nothing gapes at 420. */
+#set-ci-fixer .set-row-stack .set-row-text, #set-tickets .set-row-stack .set-row-text { flex: none; }

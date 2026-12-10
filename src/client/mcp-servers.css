@@ -1,0 +1,242 @@
+/* MCP servers (McpServers.tsx): the directory, with the Claude Code switch and Custom server beside its search. */
+.msv { display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 0 48px; }
+.msv-h2 { display: flex; align-items: baseline; gap: 7px; margin: 0 0 8px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.msv-h2 > span { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.msv-card { margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); list-style: none; }
+
+/* Custom server's sheet: Remote or Runs here, then plain fields, each with a line under it; a config pasted whole one link away. */
+.msv-fields { display: flex; flex-direction: column; gap: 14px; }
+.msv-fields .mdir-field > span:first-child { color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.msv-fields .mdir-field em { margin-left: 4px; color: var(--text-muted); font-style: normal; font-weight: 400; }
+.msv-fields .mdir-field small { color: var(--text-muted); font-size: 12px; line-height: 16px; text-wrap: pretty; }
+.msv-fields .mdir-field input { height: 34px; }
+.msv-mono { font-family: var(--mono, ui-monospace, monospace) !important; font-size: 12.5px !important; }
+.msv-env { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.msv-env > input { height: 34px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.msv-env > input:focus { border-color: var(--border-focus); outline: none; }
+.msv-seg { display: inline-flex; align-self: flex-start; gap: 2px; padding: 2px; border-radius: var(--r-md); background: var(--hover); }
+.msv-seg > button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.msv-seg > button:hover { color: var(--ink); }
+.msv-seg > button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent); }
+.msv-seg > button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.msv-trust { margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--hover); color: var(--text-muted); font-size: 12px; line-height: 17px; text-wrap: pretty; }
+.msv-dlg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.msv-dlg-foot > .link-btn, .msv-switch { color: var(--ink-2); font-size: 13px; }
+.msv-switch { align-self: flex-start; }
+
+/* The box. */
+.msv-add { display: flex; flex-direction: column; gap: 8px; }
+.msv-add > form { padding: 10px 10px 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--card); transition: border-color var(--t-hover) var(--ease-out); }
+.msv-add > form:focus-within { border-color: var(--border-focus); }
+.msv-paste { display: block; width: 100%; min-height: 60px; padding: 2px 0; border: 0; background: transparent; color: var(--ink); font: 13px/19px var(--mono, ui-monospace, monospace); resize: vertical; outline: none; }
+.msv-paste::placeholder { color: var(--text-muted); font-family: var(--font); font-size: 13px; }
+.msv-add-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.msv-hint { min-width: 0; color: var(--text-muted); font-size: 12px; }
+.msv-acts { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+
+/* Reviewing what was pasted: its name, what it runs, and what it asks for. */
+.msv-review { display: flex; flex-direction: column; gap: 10px; }
+.msv-draft { display: flex; flex-direction: column; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.msv-draft:last-of-type { padding-bottom: 2px; border-bottom: 0; }
+.msv-draft-head { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.msv-name { min-width: 0; max-width: 260px; height: 26px; padding: 0 7px; border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; }
+.msv-name:hover, .msv-name:focus { border-color: var(--border-strong); outline: none; }
+.msv-kind { margin-left: auto; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.msv-line { display: block; overflow: hidden; padding: 6px 8px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink-2); font: 12px/17px var(--mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.msv-need { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; }
+.msv-need > span { overflow: hidden; color: var(--ink-2); font-family: var(--mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.msv-need > span em { color: var(--text-muted); font-family: var(--font); font-style: normal; }
+.msv-need > input { height: 30px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.msv-need > input:focus { border-color: var(--border-focus); outline: none; }
+
+/* What happened. */
+.msv-said, .msv-error { margin: 0; font-size: 13px; line-height: 18px; }
+.msv-said.ok { color: var(--green); }
+.msv-said.bad, .msv-error { color: var(--red); }
+
+@media (max-width: 640px) {
+  .msv-need { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* The directory (mcp-directory.tsx), as the approved Customize mock draws it (2026-11-27), in the kit's measurements: one header
+   line, a 184px rail of 30px rows (Yours, then Add more), and the services as cards with one button each. The kit's ring is a
+   hairline and a soft shadow, not a border; it lifts a little when pointed at. */
+:root { --cz-ring: 0 0 0 var(--hair) rgb(0 0 0 / .12), 0 1px 2px rgb(0 0 0 / .05); --cz-ring-up: 0 0 0 var(--hair) rgb(0 0 0 / .14), 0 2px 6px -2px rgb(0 0 0 / .12); }
+html.dark { --cz-ring: 0 0 0 var(--hair) rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); --cz-ring-up: 0 0 0 var(--hair) rgb(255 255 255 / .16), 0 2px 8px -2px rgb(0 0 0 / .6); }
+/* The directory uses the page's width: four or five cards a row on a wide window. */
+.msv-page .msv { max-width: 1320px; }
+/* Its first row as high as the Agent Board's (Arun, 2026-11-19: "the same layout height as for example the agent board page"): the
+   page's own padding is the room above it, not this as well. */
+.msv-page .msv { padding-top: 0; }
+.mdir { display: flex; flex-direction: column; gap: 18px; }
+.mdir-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mdir-head .msv-h2 { margin: 0; }
+/* The page's actions at the end of the line: the Claude Code switch as a quiet button, then Custom server, the white one. */
+.mdir-head-acts { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mdir-cc { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 10px; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--cz-ring); color: var(--ink); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: box-shadow var(--t-hover) var(--ease-out); }
+.mdir-cc:hover { box-shadow: var(--cz-ring-up); }
+.mdir-custom-btn { flex: none; }
+/* Customize's switch (customize-switch.tsx): the kit's tray, its counts a quiet number after each label. */
+.cz-switch.ui-segc { flex: none; --ui-segc-fs: 12.5px; --ui-segc-icon: 13px; --ui-segc-track: var(--hover); --ui-segc-card: var(--card); --ui-segc-card-shadow: var(--cz-ring); }
+.cz-switch .ui-segc__count { min-width: 0; height: auto; padding: 0; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--faint) !important; font-size: 13px; font-weight: 400; animation: none; }
+.mdir-search { display: flex; flex: 0 1 300px; align-items: center; gap: 8px; min-width: 0; height: 32px; padding: 0 8px 0 10px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--cz-ring); color: var(--faint); transition: box-shadow var(--t-hover) var(--ease-out); }
+.mdir-search:focus-within { box-shadow: 0 0 0 1px var(--border-focus); }
+.mdir-search > svg { flex: none; }
+.mdir-search > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; outline: none; }
+.mdir-search > input::placeholder { color: var(--faint); }
+.mdir-kbd { display: grid; flex: none; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--faint); font: 500 11px/1 var(--font); }
+.mdir-body { display: grid; grid-template-columns: 184px minmax(0, 1fr); align-items: start; gap: 20px; }
+.mdir-filters { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 1px; }
+.mdir-rail-label { padding: 10px 8px 4px; color: var(--faint); font-size: 12px; font-weight: 500; line-height: 16px; }
+.mdir-rail-label:first-child { padding-top: 0; }
+.mdir-filter { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.mdir-filter > svg { flex: none; width: 14px; height: 14px; color: var(--mdir-ico, var(--faint)); transition: color var(--t-hover) var(--ease-out); }
+.mdir-filter:hover { --mdir-ico: var(--ink); }
+.mdir-filter[aria-pressed="true"] > svg { color: var(--ink); }
+.mdir-filter > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mdir-filter:hover { background: var(--hover); color: var(--ink); }
+.mdir-filter[aria-pressed="true"] { background: var(--hover-strong); color: var(--ink); font-weight: 500; }
+.mdir-filter:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+/* While searching, the counts are the matches; a kind with none is faded. */
+.mdir-filter.none:not([aria-pressed="true"]) { opacity: .55; }
+.mdir-count { flex: none; color: var(--faint); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* Needs sign in counts in amber: the one place the rail says something needs you. */
+.mdir-count.is-amber { color: var(--amber); font-weight: 500; }
+.mdir-sep { height: 1px; margin: 6px 8px; background: var(--border); }
+.mdir-list { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+/* A card a service: its logo, name and how it connects along the top, what it does in two lines, and one small button at its foot,
+   the line beside it saying what the button does (pointed at) or, connected, how many tools and who gets them. */
+.mdir-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mdir-card { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; min-width: 0; min-height: 132px; padding: 12px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--cz-ring); color: var(--ink); cursor: pointer; transition: box-shadow var(--t-hover) var(--ease-out); }
+.mdir-card:hover { box-shadow: var(--cz-ring-up); }
+.mdir-card-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mdir-name { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.mdir-blurb { display: -webkit-box; align-self: start; overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 17px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: pretty; }
+.mdir-card-foot { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mdir-card-hint { flex: 1; min-width: 0; overflow: hidden; color: var(--faint); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity var(--t-hover) var(--ease-out); }
+.mdir-card-hint.is-on, .mdir-card:hover .mdir-card-hint, .mdir-card:focus-within .mdir-card-hint { opacity: 1; }
+.mdir-act { flex: none; margin-left: auto; }
+/* Pointed at, a card's way in turns white, the one thing to press. */
+.mdir-card:hover .mdir-act[data-variant="secondary"], .mdir-card:focus-within .mdir-act[data-variant="secondary"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+/* How it connects (Your app, Runs here) or its state, as a chip: grey, green connected, amber when it needs you. */
+.mdir-how { display: inline-flex; flex: none; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.mdir-how > i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+.mdir-how.on { background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); }
+.mdir-how.signin, .mdir-how.bad { background: color-mix(in srgb, var(--amber) 15%, transparent); color: var(--amber); }
+.mdir-mark { position: relative; display: grid; flex: none; place-items: center; border-radius: var(--r-md); background: #fff; box-shadow: var(--cz-ring); color: var(--ink-2); overflow: hidden; }
+.mdir-mark > img { position: absolute; inset: 0; margin: auto; object-fit: contain; opacity: 0; transition: opacity .15s ease; }
+.mdir-mark > img.loaded { opacity: 1; }
+html.dark .mdir-mark { background: color-mix(in srgb, var(--ink) 6%, var(--bg)); }
+html.dark .mdir-mark > img.mdir-invert { filter: invert(1) brightness(1.6); }
+.mdir-drawer-head .mdir-mark, .mdir-sheet-head .mdir-mark { border-radius: var(--r-md); }
+/* A server of one's own: a drawn mark, and what it runs in place of a description. */
+.mdir-mark.mdir-own { background: var(--card); }
+html.dark .mdir-mark.mdir-own { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+.mdir-own-line { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; word-break: break-all; }
+.mdir-sheet .mdir-own-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mdir-empty { margin: 4px 2px; color: var(--text-muted); font-size: 13px; }
+/* A search that found nothing: what to do instead, in a dashed box. */
+.mdir-none { display: grid; justify-items: center; gap: 8px; padding: 40px 16px; border: 1px dashed var(--border-strong); border-radius: var(--r-lg); color: var(--text-muted); font-size: 12px; text-align: center; }
+.mdir-none > b { color: var(--ink); font-size: 13px; font-weight: 500; }
+
+/* Yours (Connected and Needs sign in): a heading with its count and what it means, then the servers as rows in one card. */
+.mdir-yours { gap: 16px; }
+.mdir-yours > .mdir-group { display: flex; flex-direction: column; gap: 10px; }
+.mdir-sec-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.mdir-sec-h > b { color: var(--ink); font-size: 13px; font-weight: 500; }
+.mdir-sec-n { font-variant-numeric: tabular-nums; }
+.mdir-rows { margin: 0; padding: 0; overflow: hidden; border-radius: var(--r-md); background: var(--card); box-shadow: var(--cz-ring); list-style: none; }
+.mdir-rows > li + li { border-top: 1px solid var(--border); }
+.mdir-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out); }
+.mdir-row:hover { background: var(--hover); }
+.mdir-row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.mdir-row.is-static { grid-template-columns: 28px minmax(0, 1fr) auto; cursor: default; }
+.mdir-row.is-static:hover { background: transparent; }
+.mdir-row-text { display: grid; min-width: 0; }
+.mdir-row-text > b { overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.mdir-row-text > span { overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.mdir-row-chev { color: var(--faint); }
+/* Before the list is read (Directory, servers null): the kinds and the cards in their places, still, in the placeholder's tone. */
+.mdir-skel-filters { gap: 18px; padding: 9px 8px; }
+.mdir-skel-filters .mdir-sep { margin: -9px 0; }
+.mdir-card.mdir-card-skel { cursor: default; }
+.mdir-card.mdir-card-skel:hover { box-shadow: var(--cz-ring); }
+.mdir-card-skel .mdir-card-foot { justify-content: flex-end; }
+/* The real cards rise into the placeholders' room once, as the list lands, and again as the rail picks another view. */
+.mdir-landed .mdir-list { animation: tm-rise var(--t-open) var(--ease-out) both; }
+/* Read before, and not read again just now: said over the cards, which stay. */
+.msv-stale { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border: 1px solid color-mix(in srgb, var(--red) 28%, var(--border)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--red) 4%, var(--card)); color: var(--ink-2); font-size: 13px; line-height: 18px; }
+.msv-stale > svg { color: var(--red); }
+.msv-stale > span { flex: 1; min-width: 0; }
+.msv-failed { padding-top: 56px; }
+@media (prefers-reduced-motion: reduce) { .mdir-landed .mdir-list { animation: none; } }
+.mdir-more { align-self: flex-start; font-size: 13px; }
+.mdir-note { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 18px; text-wrap: pretty; }
+/* A narrow window: the rail is a row above the cards that scrolls sideways, its labels left out. */
+@media (max-width: 900px) {
+  .mdir-body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mdir-filters { position: static; flex-direction: row; flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .mdir-filters::-webkit-scrollbar { display: none; }
+  .mdir-filter { flex: none; }
+  .mdir-sep, .mdir-rail-label { display: none; }
+  .mdir-skel-filters { gap: 10px; padding: 9px 4px; overflow: hidden; }
+  .mdir-skel-filters .sk { width: 64px !important; }
+  .mdir-head { flex-wrap: wrap; }
+  .mdir-search { flex: 1 1 200px; }
+  .mdir-head > .mdir-grow { display: none; }
+  .mdir-head-acts { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .mdir-cards { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .mdir-cc > span { display: none; }
+}
+
+/* A connected service's drawer, from the right (the approved mock, 2026-11-27): its head, who gets it, its tools, then its actions. */
+.mdir-drawer[data-slot="sheet-content"] { top: 8px; right: 8px; bottom: 8px; width: 400px; max-width: calc(100vw - 16px); height: auto; gap: 14px; padding: 16px; overflow-y: auto; border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--cz-ring-up), 0 24px 60px -24px rgb(0 0 0 / .35); }
+.mdir-drawer-head { display: flex; align-items: center; gap: 10px; min-width: 0; padding-right: 30px; }
+.mdir-drawer-title { display: grid; flex: 1; min-width: 0; }
+.mdir-drawer-title > h2 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; }
+.mdir-drawer-title > p { margin: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.mdir-manage { display: flex; flex-direction: column; gap: 10px; }
+.mdir-drawer .mdir-manage { gap: 10px; }
+.mdir-lbl { margin-top: 4px; color: var(--faint); font-size: 12px; font-weight: 500; line-height: 16px; }
+.mdir-num { margin-left: 2px; font-variant-numeric: tabular-nums; }
+.mdir-box { display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--cz-ring); list-style: none; }
+.mdir-box-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 12px; color: var(--ink); font-size: 13px; }
+.mdir-box > * + * { border-top: 1px solid var(--border); }
+.mdir-box-row code { overflow: hidden; font: 12px/18px var(--mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.mdir-box-more { width: 100%; justify-content: flex-start; gap: 6px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.mdir-box-more:hover { color: var(--ink); background: var(--hover); }
+.mdir-faint { color: var(--faint); font-size: 12px; }
+.mdir-toggle { cursor: pointer; }
+.mdir-why { margin: 0; padding: 8px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--amber) 10%, transparent); color: var(--ink-2); font-size: 13px; line-height: 18px; }
+.mdir-manage-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.mdir-grow { flex: 1; }
+.mdir-danger { color: var(--red); }
+.mdir-danger:hover { background: color-mix(in srgb, var(--red) 10%, transparent); color: var(--red); }
+/* Disconnect, asked first: a quiet red panel in the actions' place, the question and what it does, then Keep and Disconnect. */
+.mdir-confirm { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid color-mix(in srgb, var(--red) 28%, var(--border)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--red) 6%, var(--card)); }
+.mdir-confirm-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mdir-confirm-text > b { color: var(--ink); font-size: 13px; font-weight: 600; line-height: 18px; }
+.mdir-confirm-text > span { color: var(--ink-2); font-size: 13px; line-height: 18px; text-wrap: pretty; }
+.mdir-confirm-acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+/* A service's sheet. The dialog is a grid, and its column grew to the tools line's one-line width (nowrap), so the box ran out past
+   the sheet's edge (Arun, 2026-11-17, Notion's sheet: "fix this"): the column is the sheet's width, and what is in it shortens. */
+.mdir-sheet { grid-template-columns: minmax(0, 1fr); }
+.mdir-sheet > *, .mdir-manage, .mdir-manage-top, .mdir-tools { min-width: 0; }
+.mdir-sheet-head { display: flex; align-items: flex-start; gap: 12px; text-align: left; }
+.mdir-sheet-head p { margin-top: 2px; }
+.mdir-form { display: flex; flex-direction: column; gap: 10px; }
+.mdir-form > button { align-self: flex-start; }
+.mdir-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.mdir-field > input, .mdir-copy > input { height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.mdir-field > input:focus, .mdir-copy > input:focus { border-color: var(--border-focus); outline: none; }
+.mdir-copy { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mdir-copy > code { flex: 1; min-width: 0; overflow: hidden; padding: 6px 8px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink-2); font: 12px/17px var(--mono, ui-monospace, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.mdir-copy > input { flex: 1; min-width: 0; }
+.mdir-or { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+.mdir-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--ink-2); font-size: 13px; }
+.mdir-state { margin: 0; color: var(--text-muted); font-size: 13px; }
+.mdir-state.ok { color: var(--green); }
+.mdir-state.bad { color: var(--red); }
+.mdir-foot { margin: 4px 0 0; color: var(--text-muted); font-size: 12px; line-height: 16px; }

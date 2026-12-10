@@ -1,0 +1,186 @@
+/* The Code sidebar's projects as cards (Arun, 2026-11-24: "making the project things into cards with info and threads nested in
+   them"), drawn again from the mock he approved (Arun, 2026-11-27: "ok go with the sidebar design thing and get rid of the day groups
+   stuff i dont like that"): one card per project on the sidebar's ground, its Captain as its top line, a head of tile, name, chevron
+   and count, a facts line, then its threads as the kit's two-line rows. No card inside a card, no rail down the side, no folder name
+   on every row, no day labels. Folded, a card is its head with the most pressing state as a chip. */
+
+.sb-tray.sb-card, .sb-card.sb-proj-card {
+  margin: 0 0 8px;
+  padding: 0 !important;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: 0 0 0 var(--hair) var(--border-strong);
+  overflow: clip;
+}
+html.dark :is(.sb-tray.sb-card, .sb-card.sb-proj-card) { box-shadow: 0 0 0 var(--hair) var(--border-strong); }
+.sb-card.sb-card-drop { box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 55%, transparent); }
+
+/* The head: a 20px tile, the name 13/500 with its chevron just after it, the count faint at the right; 38px, the whole of a folded
+   card. */
+.sb-tray.sb-card [data-sidebar="group-label"] { height: 38px; padding: 0 6px 0 10px !important; color: var(--ink); font-size: 13px; font-weight: 500; }
+/* The count stays under the filter button above the list (Arun, 2026-11-19: "line up the filter button with the numbers"), so the head
+   is 6px in on its right where the mock had 10. */
+.sb-tray.sb-card [data-sidebar="group-label"]:hover, .sb-card.sb-proj-card > .dass-row:hover { background: var(--hover) !important; color: var(--ink); }
+.sb-tray.sb-card [data-sidebar="group-label"] > span:first-child { flex: 0 1 auto; gap: 9px; }
+.sb-tray.sb-card [data-sidebar="group-label"] .sb-fold-chev { margin-left: 4px; color: var(--faint); }
+.sb-tray.sb-card [data-sidebar="group-label"] .sb-group-count { color: var(--faint); font-size: 12px; font-weight: 400; }
+.sb-tray.sb-card .sb-tile, .sb-proj-card .sb-proj-mark { width: 20px; height: 20px; border-radius: var(--r-sm); font-size: 12px; font-weight: 600; }
+.sb-tray.sb-card { container: sb-card / inline-size; }
+.sb-tray.sb-card [data-sidebar="group-label"] { min-width: 0; }
+/* Its controls on hover, in the count's place: New thread, 22px. */
+.sb-tray.sb-card .sb-thr-add { top: 8px !important; right: 8px; width: 22px; height: 22px; border-radius: var(--r-sm); color: var(--faint); }
+.sb-tray.sb-card .sb-thr-add:hover { background: var(--hover); color: var(--ink); }
+
+/* Open, the count; folded, the most pressing state as a chip (asking over working), else the count. */
+.sb-card:not([data-folded]) .sb-gstate, .sb-card .sb-gstate.needs ~ .sb-gstate.live { display: none; }
+.sb-card[data-folded] :has(> .sb-gstate) > .sb-group-count { display: none; }
+html .sb-panel-inner .sb-card .sb-gstate { gap: 4px; height: 18px; padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; line-height: 18px; }
+.sb-card .sb-gstate::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+.sb-card .sb-gstate .sb-gspin { display: none; }
+html .sb-panel-inner .sb-card .sb-gstate.live { background: color-mix(in srgb, var(--live) 12%, transparent); color: var(--live); }
+html .sb-panel-inner .sb-card .sb-gstate.needs { background: color-mix(in srgb, var(--amber) 15%, transparent); color: var(--amber); }
+
+/* The facts line under the name, in the name's column (10px in, the 20px tile, 9px), folding away with the threads. */
+.sb-card-facts { display: flex; align-items: center; min-width: 0; height: 16px; margin: -9px 0 0; padding: 0 10px 0 39px; overflow: hidden; box-sizing: content-box; padding-bottom: 8px; color: var(--text-muted); font-size: 12px; line-height: 16px; white-space: nowrap; }
+/* Under the pointer the head's tint runs down behind the facts line, as one head (the line sits 9px up into the head's row, over it). */
+.sb-card-facts { position: relative; }
+.sb-card:has(> [data-slot="collapsible"] [data-sidebar="group-label"]:hover) .sb-card-facts, .sb-proj-card:has(> .dass-row:hover) .sb-card-facts { background: var(--hover); }
+.sb-card-facts > * { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+.sb-card-facts > * + *::before { content: "·"; margin: 0 6px; color: var(--faint); font: 400 12px var(--font); }
+.sb-card-facts .sb-changes { gap: 5px; }
+.sb-card-facts > .sb-changes::before { margin-right: 1px; }
+/* Lines changed in the card's own face, figures in columns, as the mock has them. */
+.sb-card .sb-changes { font: 500 12px/16px var(--font); font-variant-numeric: tabular-nums; }
+.sb-card-facts .sb-changes .add { color: var(--green); }
+.sb-card-facts .sb-changes .del { color: var(--red); }
+.sb-card-facts svg { width: 12px; height: 12px; }
+
+/* A project you made: the same head, its folder in the tile's place, its New thread and ⋯ on hover in its count's place. */
+.sb-card.sb-proj-card > .dass-row { min-height: 38px; gap: 0; padding: 0 6px 0 10px !important; border-radius: var(--r-lg); background: none !important; box-shadow: none !important; }
+.sb-proj-card .sb-proj-mark { display: inline-grid; flex: none; place-items: center; margin-right: 9px; background: var(--hover); color: var(--text-muted); }
+.sb-card.sb-proj-card > .dass-row .dass-row-title { color: var(--ink); font-size: 13px; font-weight: 500; }
+.sb-proj-card > .dass-row .sb-fold-chev { margin-left: 4px; color: var(--faint); }
+.sb-proj-card > .dass-row .sb-proj-end { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding-left: 8px; }
+.sb-proj-card > .dass-row .sb-group-count { color: var(--faint); font-size: 12px; }
+.sb-proj-card > .dass-row .dass-row-act { display: none; gap: 2px; }
+.sb-proj-card > .dass-row .dass-row-act :is(button, .icon-btn) { width: 24px; height: 24px; border-radius: var(--r-sm); color: var(--faint); }
+.sb-proj-card > .dass-row .dass-row-act :is(button, .icon-btn):hover { background: var(--hover); color: var(--ink); }
+.sb-proj-card > .dass-row:is(:hover, :focus-within) .dass-row-act { display: inline-flex; }
+/* Its state and count by name: a hover rule ending in :not() restyled everything under any element the pointer entered (globals.css). */
+.sb-proj-card > .dass-row:is(:hover, :focus-within) .sb-proj-end > :is(.sb-gstate, .sb-group-count) { display: none; }
+
+/* The threads: the kit's two-line row, 44px, its state in a 14px slot, the title 13 in ink, the time faint; the line under it in the
+   title's column. Under the pointer the hover tint, the open one a step stronger, an asking one a faint amber wash. */
+.sb-card .sb-tree { position: relative; width: auto !important; margin: 0; padding: 0 4px 4px !important; border: 0; gap: 1px; }
+html .sb-panel-inner .sb-scroll .sb-card .sb-tree .dass-row.sb-row { min-height: 44px; row-gap: 0; padding: 4px 8px !important; border-radius: var(--r-md); }
+.sb-card .sb-tree .sb-row > .flex { line-height: 20px; }
+.sb-card .sb-tree .sb-row + .sb-row { margin-top: 0; }
+.sb-card .sb-tree .sb-row .sb-lead { width: 14px; margin: 0 1px 0 0; }
+.sb-card .sb-tree .sb-row > .dass-row-sub { padding-left: 23px !important; line-height: 16px; }
+.sb-card .sb-tree .sb-row .dass-row-title { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.sb-card .sb-tree .sb-row[data-unread] .dass-row-title { font-weight: 600; }
+.sb-card .sb-tree .sb-row .dass-row-time { color: var(--faint); }
+.sb-card .sb-tree .sb-unread-dot { left: -6px; }
+html .sb-scroll .sb-card .sb-tree .sb-row[data-needs]:not([data-active="true"]) { background: color-mix(in srgb, var(--amber) 7%, transparent); }
+html .sb-scroll .sb-card .sb-tree .sb-row:not([data-active="true"]):hover { background: var(--hover); }
+html .sb-scroll .sb-card .sb-tree .sb-row[data-active="true"]:not(:focus-visible) { background: var(--hover-strong) !important; box-shadow: none !important; }
+
+/* Many threads: five, then "Show N more", which opens the rest in place. */
+.sb-more { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0 8px 0 31px; border-radius: var(--r-md); color: var(--text-muted); font-size: 12px; text-align: left; }
+.sb-more:hover { background: var(--hover); color: var(--ink); }
+.sb-more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.sb-more .sb-fold-chev { width: 12px; height: 12px; margin-left: -18px; color: var(--faint); }
+.sb-more-rows { display: grid; gap: 1px; }
+
+/* A project with nothing in it: one dashed slot and New thread. */
+.sb-card-empty { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 4px; padding: 10px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); color: var(--text-muted); font-size: 12px; }
+.sb-card-empty button { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: var(--r-sm); background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong); color: var(--ink); font: 500 12px var(--font); }
+.sb-card-empty button:hover { background: var(--hover); }
+.sb-card-empty button svg { width: 12px; height: 12px; }
+
+/* A narrow sidebar (Arun, 2026-11-24: "please allow design for when the side bar window is smaller"): the name shortens before the
+   count leaves the card, and past a certain narrowness a row's agents' marks give way to its change. */
+@container sb-card (max-width: 250px) {
+  .sb-tray.sb-card [data-sidebar="group-label"] { padding-left: 8px !important; }
+  .sb-card-facts { padding-left: 37px; }
+}
+@container sb-sub (max-width: 120px) {
+  .sb-tree .sb-where-tools { display: none; }
+  .sb-tree .sb-where-end { padding-left: 4px; }
+}
+/* A project card's head has no hover band: its New thread and ⋯ say it is live. The head's band and the facts line's under it were
+   two pieces with a seam between them, a band across the card in the frosted look (Arun, 2026-11-27: "frosted theme bug"). */
+.sb-card.sb-proj-card > .dass-row:hover, .sb-tray.sb-card [data-sidebar="group-label"]:hover { background: none !important; }
+.sb-card:has(> [data-slot="collapsible"] [data-sidebar="group-label"]:hover) .sb-card-facts, .sb-proj-card:has(> .dass-row:hover) .sb-card-facts { background: none !important; }
+.sb-card.sb-proj-card > .dass-row:hover .dass-row-title { color: var(--ink); }
+
+/* A row's agents as a stack of small tiles, each overlapping the one before, so three or four fit beside the change at any sidebar
+   width (Arun, 2026-11-27: "be able to handle to show like 3-4 coding tool icons if possible at all side bar sizes"); only the
+   narrowest folds to the first two and how many more. */
+.sb-where-tools.sb-crew-tools { gap: 0; }
+.sb-where-tools.sb-crew-tools > span:not(.sb-crew-more):not(.sb-crew-rest) { width: 16px; height: 16px; border-radius: 4px; background: var(--card); box-shadow: 0 0 0 1.5px var(--sidebar, var(--bg)); }
+.sb-where-tools.sb-crew-tools > span:not(.sb-crew-more):not(.sb-crew-rest) + span:not(.sb-crew-more):not(.sb-crew-rest) { margin-left: -4px; }
+.sb-where-tools.sb-crew-tools > :is(.sb-crew-more, .sb-crew-rest) { margin-left: 4px; font: 500 11px/16px var(--mono); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+@container sb-sub (max-width: 250px) {
+  .sb-where-tools > span:not(:first-child) { display: grid; }
+  .sb-where-tools > span.sb-crew-more { display: inline; }
+  .sb-where-tools > span.sb-crew-rest { display: none; }
+}
+/* With no lines added and removed on the row, four marks fit at the sidebar's least width too (Arun, 2026-11-28: "show the coding
+   tools used (up to 4)"): they fold to the first and how many more only when there's truly no room. */
+@container sb-sub (max-width: 120px) {
+  .sb-where-tools > span:nth-child(n+3):not(.sb-crew-rest) { display: none; }
+  .sb-where-tools > span.sb-crew-rest { display: inline; }
+}
+
+/* A row with nothing but its coding tools to say: the marks beside its time on its one line (Arun, 2026-11-28: "too much empty
+   space"); a project with nothing to say under it has no facts line. */
+.sb-head-tools { flex: none; margin-left: auto; margin-right: 6px; }
+.sb-card-facts:empty { display: none; }
+/* At the sidebar's least widths the title keeps its room (at least 90px, sidebar-cards spec): the marks on its one line fold to the
+   first and how many more; wider, all four show. */
+.sb-tree .dass-row.sb-row { container: sb-rowc / inline-size; }
+@container sb-rowc (max-width: 160px) {
+  .sb-end-tools > span:not(:first-child):not(.sb-crew-rest) { display: none; }
+  .sb-end-tools.sb-crew-tools > .sb-crew-rest { display: inline; margin-left: 4px; font: 500 11px/16px var(--mono); color: var(--text-muted); }
+}
+
+/* The row's end slot holds its coding tools now, not a time (Arun, 2026-11-28): as wide as four marks and +N, the pin and ⋯ over it
+   on hover. */
+.sb-row .sb-row-end { width: auto; min-width: 50px; }
+.sb-end-tools { display: inline-flex; align-items: center; }
+
+/* One line each, slimmer (Arun, 2026-11-28: "i just want on line like this also make it slimmer ... reduce the padding"). */
+html .sb-panel-inner .sb-scroll .sb-card .sb-tree .dass-row.sb-row { min-height: 30px; padding: 2px 6px 2px 8px !important; }
+html .sb-panel-inner .sb-scroll .dass-row.sb-row { min-height: 30px; padding: 2px 6px 2px 8px !important; }
+.sb-tray.sb-card .sb-cap-add { right: 34px; }
+
+/* Every project card can get a Captain (Arun, 2026-12-05: "Build it", projects + Captains mock). Two shown projects with one name say
+   their parent folder after it, faint ("web  acme"), only then. */
+.sb-dup-word { flex: 0 1 auto; min-width: 0; overflow: hidden; margin-left: 6px; color: var(--faint); font-size: 13px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.sb-tray.sb-card [data-sidebar="group-label"] > span:first-child > .sb-dup-word { margin-left: -3px; }
+/* Its rocket and + stay while "Where does it live?" is open from them. */
+.sb-proj-card > .dass-row[data-menu] .dass-row-act { display: inline-flex; }
+.sb-proj-card > .dass-row[data-menu] .sb-proj-end > :is(.sb-gstate, .sb-group-count) { display: none; }
+/* The menu's ~/Friday/Projects beside "Make a new one", and a recent folder's tile in an icon's place. */
+.menu .sb-where-at { margin-left: auto; padding-left: 10px; color: var(--faint); font-size: 12px; font-weight: 400; }
+.menu-label-line:has(> .sb-where-at) { display: flex; }
+.menu .menu-mark:has(> .sb-tile) { width: 16px; height: 16px; }
+.menu .menu-mark > .sb-tile { width: 16px; height: 16px; border-radius: 4px; font-size: 9.5px; }
+
+/* Threads dragged into a project, out to Recent, or into another place in Pinned (thread-drag.ts; Arun, 2026-12-06: "be able to drag
+   threads into projects or around as well please"). The target under the pointer is marked on the element (data-drop-on), never by
+   a redraw; while a thread is carried the page says so (data-thread-drag), and Recent and New project show as places to drop. */
+:root .sb-card.sb-proj-card[data-drop-on], :root .sb-folder-drop[data-drop-on] > .sb-tray.sb-card { box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 5px var(--accent-soft); }
+.sb-card.sb-proj-card[data-drop-on] .sb-card-empty { border-color: var(--accent); color: var(--ink); }
+.sb-recent-drop[data-idle-hidden] { display: none; }
+html[data-thread-drag] .sb-recent-drop[data-idle-hidden] { display: block; }
+.sb-recent-drop[data-drop-on] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.sb-scroll .sb-drop-new { display: none; }
+html[data-thread-drag] .sb-scroll .sb-drop-new { display: flex; }
+.sb-drop-new[data-drop-on] { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.sb-pin-zone .dass-row[data-drop-on="before"] { box-shadow: inset 0 2px 0 var(--accent); }
+.sb-pin-zone .dass-row[data-drop-on="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
+/* The small image carried under the pointer: the thread's name on a pill, drawn off screen for the moment it is taken. */
+.sb-drag-ghost { position: fixed; top: -100px; left: 0; max-width: 220px; padding: 5px 10px; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong), 0 4px 12px rgb(0 0 0 / .14); color: var(--ink); font: 500 12px/18px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

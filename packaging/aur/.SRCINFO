@@ -1,0 +1,23 @@
+pkgbase = friday-bin
+	pkgdesc = One app for all your coding agents: Claude Code, Codex, Cursor and more, side by side, on your own computer
+	pkgver = 0.4.13
+	pkgrel = 1
+	url = https://github.com/splashxmoon/friday-code
+	arch = x86_64
+	license = MIT
+	depends = alsa-lib
+	depends = gtk3
+	depends = mesa
+	depends = nss
+	optdepends = libnotify: desktop notifications
+	provides = friday
+	conflicts = friday
+	noextract = Friday-0.4.13-x86_64.AppImage
+	options = !strip
+	options = !debug
+	source = LICENSE-0.4.13::https://raw.githubusercontent.com/splashxmoon/friday-code/v0.4.13/LICENSE
+	sha256sums = a18343685dd04ccfd2369f3cc810de6ab52e6eaf6ee8192ff2287025f74ebd1d
+	source_x86_64 = Friday-0.4.13-x86_64.AppImage::https://github.com/splashxmoon/friday-code/releases/download/v0.4.13/Friday-x86_64.AppImage
+	sha256sums_x86_64 = 5b75e7578e5d439b23406835a510260eadd0dc0c02aa0bb678103a6aacf47653
+
+pkgname = friday-bin

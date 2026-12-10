@@ -1,0 +1,32 @@
+/* What's on my plate (Plate.tsx; spec 26 item 2): a few quiet rows under the box, the result-card row's shape (work-embeds.css
+   .emb-head: 32px mark, title over one muted line, one small action). No badge, no count, no colour but the ink's. */
+.plate { width: 100%; max-width: 656px; margin-top: 18px; }
+.plate-h { margin: 0 0 4px 10px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.plate-list { margin: 0; padding: 0; list-style: none; }
+.plate-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 8px 8px 10px; border-radius: var(--r-md, 8px); }
+.plate-row:hover { background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
+.plate-ic { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md, 8px); background: var(--card-2, var(--card)); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); }
+.plate-tt { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.plate-title { overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.plate-title:hover { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.plate-line { overflow: hidden; color: var(--text-muted); font-size: 12.5px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.plate-go { display: inline-flex; flex: none; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r-md, 8px); background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: default; }
+.plate-go:hover:not(:disabled) { background: var(--hover); }
+.plate-go:disabled { opacity: .55; }
+.plate-x { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-muted); opacity: 0; transition: opacity .12s ease; cursor: default; }
+.plate-row:hover .plate-x, .plate-x:focus-visible { opacity: 1; }
+.plate-x:hover { background: var(--hover); color: var(--ink); }
+.plate :is(.plate-go, .plate-x, .plate-more, .plate-title):focus-visible { outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+.plate-more { margin: 2px 0 0 10px; padding: 2px 4px; border: 0; border-radius: 5px; background: none; color: var(--text-muted); font: inherit; font-size: 12px; cursor: default; }
+.plate-more:hover { color: var(--ink); }
+@media (hover: none) { .plate-x { opacity: 1; } }
+@media (max-width: 520px) { .plate-row { gap: 10px; padding-left: 6px; } .plate-ic { width: 28px; height: 28px; } }
+/* Back from parked, over a chat's box (Parked.tsx BackLine): one quiet line, one press. */
+.park-back { display: flex; align-items: center; gap: 8px; min-height: 28px; margin: 0 0 6px; padding: 0 6px 0 10px; color: var(--text-muted); font-size: 12.5px; }
+.park-back > svg { flex: none; }
+.park-back-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.park-back-t code { color: var(--ink-2); font: 11.5px var(--mono); }
+.park-back-go { flex: none; height: 24px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 500; cursor: default; }
+.park-back-go:hover { background: var(--hover); }
+.park-back .park-back-x { opacity: 1; display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--text-muted); }
+.park-back-x:hover { background: var(--hover); color: var(--ink); }

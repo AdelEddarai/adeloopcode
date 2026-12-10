@@ -1,0 +1,63 @@
+/* A run's steps in Arun's own build (RichSteps.tsx): a line each that says how it went, opening to the thing itself. */
+.rs-step .rsp-step-row { gap: 8px; }
+.rs-sum { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex: none; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rs-sum.muted { color: var(--text-muted); }
+.rs-pill { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--r-sm, 6px); font-size: 12px; font-weight: 500; }
+.rs-pill:has(> svg:only-child) { width: 18px; padding: 0; justify-content: center; }
+.rs-pill.good { color: var(--st-done); background: color-mix(in srgb, var(--st-done) 14%, transparent); }
+.rs-pill.bad { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+.rs-count { color: var(--text-muted); }
+.rs-time { color: var(--text-muted); }
+.rs-add { color: var(--st-done); font-weight: 500; }
+.rs-del { color: var(--red); font-weight: 500; }
+.rs-chev { flex: none; color: var(--text-muted); transition: transform var(--t-hover, .15s) var(--ease-out, ease); }
+.rs-sum + .rs-chev { margin-left: 0; }
+.rsp-step-row > .rs-chev:not(.rs-sum + .rs-chev) { margin-left: auto; }
+.rs-step.open .rs-chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .rs-chev { transition: none; } }
+
+.rs-body { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px 26px; }
+
+/* a command: the terminal it ran in */
+.rs-term { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--code-bg); }
+.rs-term-cmd { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--ink); font: 12.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rs-term-cmd span { color: var(--text-muted); user-select: none; }
+.rs-term-out { max-height: 280px; margin: 0; padding: 8px 10px; overflow: auto; color: var(--ink-2); font: 12px/1.5 var(--mono); white-space: pre; }
+.rs-term-more { color: var(--text-muted); }
+
+/* a test run: its counts, then what failed */
+.rs-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rs-tiles li { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--text-muted); font-size: 12px; }
+.rs-tiles b { color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rs-tiles li.good b { color: var(--st-done); }
+.rs-tiles li.bad b { color: var(--red); }
+.rs-fails { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.rs-fails li { display: flex; align-items: center; gap: 6px; color: var(--ink); font: 12.5px/1.45 var(--mono); }
+.rs-fails svg { flex: none; color: var(--red); }
+
+/* an edit: its lines out and in */
+.rs-diff { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-md); }
+.rs-diff-path { padding: 6px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); font: 12px/1.4 var(--mono); overflow-wrap: anywhere; }
+.rs-diff pre { max-height: 320px; margin: 0; padding: 6px 0; overflow: auto; font: 12px/1.55 var(--mono); }
+.rs-diff pre span { display: block; padding: 0 10px; white-space: pre; }
+.rs-diff .del { color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+.rs-diff .add { color: var(--st-done); background: color-mix(in srgb, var(--st-done) 8%, transparent); }
+.rs-err { margin: 0; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--red); font-size: 13px; }
+
+/* a search: the files it found */
+.rs-files { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--r-md); }
+.rs-files li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 10px; font-size: 13px; }
+.rs-files li + li { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.rs-files code { min-width: 0; color: var(--ink); font: 12px/1.45 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-files span { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* anything else: its output, plainly */
+.rs-plain { max-height: 240px; margin: 0; padding: 8px 10px; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); color: var(--ink-2); font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+
+/* Buttons and chips are rounded squares, never pills, everywhere (Arun, 2026-11-14: "stop switching between like completely
+   rounded buttons and only stick the square ones ... FOLLOW MY DESIGN LANGUAGE"). Dots, faces, switches and counts stay round. */
+.rs-pill { border-radius: var(--r-sm, 6px); }
+/* A command's output and a diff wrap their long lines: no sideways scrollbar in a session (Arun, 2026-11-28). */
+.rs-term-out { overflow-x: hidden; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rs-diff pre span { white-space: pre-wrap; overflow-wrap: anywhere; }

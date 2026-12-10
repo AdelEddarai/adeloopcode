@@ -1,0 +1,300 @@
+/* Tab groups in a coding session's work area (TabGroups.tsx; Arun, 2026-12-05, approved mocks orca-o1 to o4): groups side by side
+   or stacked, each a bar of tabs over what its tab in front shows. A bar is the side panel's header's height, so their lines run
+   straight across (37px in a browser, the band's 39px on a Mac); a tab fills it, the one in front in the page's colour, running
+   into the page under it, with a 2px line on top in the group that has the keyboard. */
+
+.tg-root { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; --tg-bar-h: 37px; }
+.tg-area { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; }
+.tg-split { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+.tg-split.col { flex-direction: column; }
+.tg-cell { min-width: 0; min-height: 0; display: flex; }
+.tg-group { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
+
+/* ── a bar ── */
+.tg-bar {
+  position: relative; box-sizing: border-box; flex: none; display: flex; align-items: stretch; min-width: 0; height: var(--tg-bar-h);
+  --tg-bar-bg: color-mix(in srgb, var(--sidebar) 55%, var(--bg));
+  background: var(--tg-bar-bg); border-bottom: 1px solid var(--line);
+}
+/* Tabs give way first, down to a short name each (Orca's and a browser's do); only past that does the bar scroll, and then always to
+   a whole tab at its start: never a tab cut at the left (TabGroups.tsx pads its end so the last stop is a tab's start too). */
+.tg-tabs {
+  position: relative; display: flex; align-items: stretch; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+}
+.tg-tabs::-webkit-scrollbar { display: none; }
+.tg-tabs > * { scroll-snap-align: start; }
+.tg-tabs::after { content: ""; flex: none; width: var(--tg-pad, 0px); }
+/* The Thread tab stays at the bar's start, the others scrolling under it (Arun, 2026-12-05: "I need this to be the main focus";
+   2026-12-07, its group dragged narrow and it scrolled out of sight). TabGroups.tsx fitBar stops the others after it. */
+.tg-tabs { scroll-padding-left: var(--tg-pin, 0px); }
+/* More tabs than room: the strip's end fades out, so a tab cut there reads as more to scroll to (TabGroups.tsx fitBar data-over). */
+.tg-tabs[data-over] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
+.tg-tabs[data-pin] > .tg-tab[data-tab="card:card"]:first-child { position: sticky; left: 0; z-index: 2; }
+.tg-tabs[data-pin] > .tg-tab[data-tab="card:card"]:first-child:not(.on) { background: var(--tg-bar-bg); }
+.tg-tabs[data-pin] > .tg-tab[data-tab="card:card"]:first-child:not(.on):hover { background: color-mix(in srgb, var(--hover) 60%, var(--tg-bar-bg)); }
+
+.tg-tab {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 88px; max-width: 240px;
+  padding: 0 10px 0 12px; border-right: 1px solid var(--line); color: var(--text-muted); font: 400 13px/1 var(--font);
+  white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none;
+  transition: background-color .12s ease, color .12s ease;
+}
+.tg-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--hover) 60%, transparent); }
+.tg-tab.on { min-width: 104px; background: var(--bg); color: var(--ink); font-weight: 500; }
+/* The tab in front runs into the page under it: the bar's line is covered under it. */
+.tg-tab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--bg); }
+/* The group with the keyboard: a line on top of its tab in front. */
+.tg-bar.focus .tg-tab.on::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--acc); }
+.tg-tab:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+.tg-tab .tg-ic { flex: none; color: var(--text-muted); }
+.tg-tab.on .tg-ic { color: var(--ink-2, var(--ink)); }
+/* Files, changes and pages in blue, as the mock has them; the terminal and the side panel's views in the ink. */
+.tg-tab:is([data-tab^="file:"], [data-tab^="diff:"], [data-tab^="browser:"]) .tg-ic { color: var(--acc-text); }
+.tg-tab .tg-mark, .tg-ghost .tg-mark { flex: none; }
+.tg-tab .state-ring { flex: none; }
+/* Room after the last letter: a slanted one (a preview's) leans past its box, and was cut there: "README.md (diff" (2026-12-05). */
+.tg-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 2px 2px 2px 0; line-height: 16px; }
+/* Opened by a single press and not kept yet: in italics, the next one opened that way takes its place. */
+.tg-tab.preview .tg-name { font-style: italic; padding-right: 3px; }
+
+/* Close: always on the tab in front, on another under the pointer, keeping its room so nothing moves. */
+.tg-x {
+  display: grid; place-items: center; flex: none; width: 18px; height: 18px; margin-left: auto; padding: 0; border: 0; border-radius: var(--r-sm);
+  background: none; color: var(--faint); cursor: pointer; visibility: hidden;
+}
+.tg-tab.on .tg-x, .tg-tab:hover .tg-x, .tg-tab:focus-visible .tg-x { visibility: visible; }
+.tg-x:hover { background: var(--hover); color: var(--ink); }
+/* A tab behind keeps no room for its ×: it comes up over the name's end under the pointer, so a shrunk tab keeps more of its name. */
+.tg-tab:not(.on) .tg-x { position: absolute; top: 50%; right: 6px; margin-top: -9px; background: var(--tg-bar-bg); box-shadow: -10px 0 8px -2px var(--tg-bar-bg); }
+.tg-tab:not(.on) .tg-x:hover { background: linear-gradient(var(--hover), var(--hover)), var(--tg-bar-bg); }
+
+/* + and ···: the kit's ghost icon buttons, rounded squares. */
+.tg-acts { display: flex; align-items: center; gap: 2px; flex: none; padding: 0 6px; }
+.tg-plus-wrap { display: contents; }
+.tg-bar .tg-act { width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-muted); }
+.tg-bar .tg-act:hover, .tg-bar .tg-act.on { background: var(--hover); color: var(--ink); }
+
+/* The header's buttons, at the end of the top right bar where no window band holds them. */
+.tg-end:empty { display: none; }
+.tg-end { display: flex; align-items: center; flex: 0 0 auto; margin-left: auto; padding: 0 8px 0 4px; min-width: 0; }
+.tg-end .tb-right-wrap { display: flex; align-items: center; min-width: 0; }
+.tg-end .tb-right { gap: 2px; }
+.tg-end .tb-right > .icon-btn, .tg-end .tb-right > * > .icon-btn { width: 28px; height: 28px; border-radius: var(--r-sm); }
+
+/* The marker where a dragged tab would land. */
+.tg-insert { position: absolute; top: 6px; bottom: 6px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--acc); pointer-events: none; z-index: 2; }
+
+/* ── the project's threads, as the chat's bar's first tabs (threads.tsx in bar mode) ── */
+/* Tabs keep their names: past the bar's end it scrolls, as Orca's does; only the threads' own strip gives way, down to a tab or so,
+   and lists the rest under All threads, as it did in the header. */
+.tg-bar .thr-tabs { flex: 0 1 auto; align-self: stretch; min-width: 136px; margin: 0; }
+.tg-bar .thr-strip { align-self: stretch; align-items: stretch; gap: 0; padding: 0; }
+.tg-bar .thr-tab {
+  box-sizing: border-box; height: auto; min-width: 112px; max-width: 240px; gap: 7px; padding: 0 10px 0 12px; border-radius: 0;
+  border-right: 1px solid var(--line); background: none; box-shadow: none; color: var(--text-muted); font: 400 13px/1 var(--font);
+}
+.tg-bar .thr-tab:hover { background: color-mix(in srgb, var(--hover) 60%, transparent); color: var(--ink); }
+.tg-bar .thr-tab.on { background: var(--bg); color: var(--ink); font-weight: 500; box-shadow: none; }
+.tg-bar .thr-tab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--bg); }
+.tg-bar.focus .thr-tab.on::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--acc); }
+.tg-bar .thr-tab:focus-visible { box-shadow: inset var(--focus-ring); }
+.tg-bar .thr-name { line-height: 16px; padding: 2px 0; }
+.tg-bar .thr-tab.on .thr-x { margin: 0 -4px 0 auto; }
+.tg-bar .thr-all { align-self: center; margin: 0 2px 0 6px; }
+.tg-bar .thr-strip[data-r] { mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+.tg-bar .tg-rename { align-self: center; margin: 0 8px; min-width: 160px; }
+
+/* ── what a group shows ── */
+.tg-bodies { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; }
+.tg-pane { display: none; flex: 1 1 auto; min-width: 0; min-height: 0; flex-direction: column; }
+.tg-pane[data-on] { display: flex; }
+.tg-pane > .tg-pane-body { flex: 1 1 auto; min-width: 0; min-height: 0; }
+.tg-chat > .sv-main { flex: 1 1 auto; }
+/* Another thread's chat beside this one (mock o3): its own screen, the chat alone, filling the group. */
+.tg-chat > .session-view.beside { flex: 1 1 auto; height: auto; min-width: 0; min-height: 0; }
+/* The browser's own row of pages only once it has a second: its tab in the bar names the one page (mock o1). */
+.tg-pane[data-kind="browser"] .bw-tabs:not(:has(.bw-tab ~ .bw-tab)) { display: none; }
+/* Web and iOS in the address bar, at its end (Preview.tsx, in a tab); its ··· only once a narrow group folds buttons into it. */
+.tg-pane[data-kind="browser"] .browser-bar .bw-kinds { display: flex; align-items: center; flex: none; }
+.tg-pane[data-kind="browser"] .browser-bar .bw-kinds:empty { display: none; }
+/* The iOS side keeps it in the very same place, so pressing it never moves it (Arun, 2026-11-24): its row the address bar's height,
+   the switch at its end, 5px down and 10px in, as in the bar. */
+.tg-pane[data-kind="browser"] .ios-bar-lead { justify-content: flex-end; min-height: 43px; padding: 5px 10px 10px; box-sizing: border-box; }
+.tg-pane[data-kind="browser"] .ios-preview { padding-top: 2px; }
+.tg-pane[data-kind="browser"] .ios-bar > .preview-kind { order: 99; margin-left: auto; }
+.tg-pane[data-kind="browser"] .browser-bar .bw-more { display: none; }
+.tg-pane[data-kind="browser"] .preview-body { container: tg-browser / inline-size; }
+/* Under 360px the address would be squeezed to "localho": point, Web and iOS, the servers, stop and open elsewhere go in the ···,
+   and the address keeps 140px or more. */
+@container tg-browser (max-width: 360px) {
+  .tg-pane[data-kind="browser"] .browser-bar .bw-fold { display: none; }
+  .tg-pane[data-kind="browser"] .browser-bar .bw-more { display: inline-flex; }
+}
+
+/* A file or a change: its path over it, the folders quiet. */
+.tg-file { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
+.tg-path {
+  box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line);
+  font: 12px/1 var(--mono); color: var(--ink); min-width: 0;
+}
+/* A long path gives up its folders first, never the file's name. */
+.tg-path-text { display: flex; min-width: 0; white-space: nowrap; }
+.tg-path-dir { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+.tg-path-name { flex: none; }
+.tg-path .tg-open-code { flex: none; margin: 0 -8px 0 auto; width: 26px; height: 26px; border-radius: var(--r-md); color: var(--text-muted); }
+.tg-path .tg-open-code:hover { background: var(--hover); color: var(--ink); }
+.tg-file > :not(.tg-path) { flex: 1 1 auto; min-height: 0; }
+.tg-diff { overflow: auto; }
+.tg-diff > * { border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
+.tg-none { margin: 0; padding: 24px 16px; color: var(--text-muted); font-size: 13px; }
+.tg-wait { padding: 16px; }
+
+/* ── seams ── */
+/* Between groups: a hairline in the page's line colour, its grip 9px wide around it; on hover, while dragged and with the keyboard
+   on it, the side panel's own seam (style.css .resizer): 3px of the accent. It runs the whole height, through the bars' line. */
+.tg-div { position: relative; flex: none; background: var(--line); z-index: 3; touch-action: none; outline: none; }
+.tg-div.row { width: 1px; cursor: col-resize; }
+.tg-div.col { height: 1px; cursor: row-resize; }
+.tg-div::before { content: ""; position: absolute; }
+.tg-div.row::before { top: 0; bottom: 0; left: -4px; right: -4px; }
+.tg-div.col::before { left: 0; right: 0; top: -4px; bottom: -4px; }
+.tg-div::after { content: ""; position: absolute; background: transparent; border-radius: 2px; transition: background-color .15s ease; pointer-events: none; }
+.tg-div.row::after { top: 0; bottom: 0; left: -1px; width: 3px; }
+.tg-div.col::after { left: 0; right: 0; top: -1px; height: 3px; }
+.tg-div:hover::after, .tg-div[data-drag]::after, .tg-div:focus-visible::after { background: var(--accent); }
+/* While a seam is dragged, a page in a browser tab (a frame of its own) never takes the pointer from it. */
+body.resizing .tg-root .tg-pane { pointer-events: none; }
+
+/* A count after a view's name (Changes' files, Tasks' done of all), as the side panel's header had it. */
+.tg-tab .tg-badge { flex: none; }
+
+/* ── dragging a tab ── */
+/* A sheet over every group while a tab is dragged: a page in the browser would take the drag for itself. */
+.tg-catch { position: absolute; inset: 0; z-index: 4; }
+.tg-drop {
+  position: absolute; z-index: 5; display: grid; place-items: center; pointer-events: none; box-sizing: border-box;
+  background: var(--acc-soft); border: 2px dashed var(--acc-line); border-radius: var(--r-sm); color: var(--acc-text); font: 500 13px/1.3 var(--font);
+}
+.tg-drop.right { top: 4px; right: 4px; bottom: 4px; width: calc(50% - 6px); }
+.tg-drop.down { left: 4px; right: 4px; bottom: 4px; height: calc(50% - 6px); }
+.tg-drop.here { inset: 4px; }
+.tg-ghost {
+  position: fixed; z-index: 1000; display: flex; align-items: center; gap: 7px; padding: 6px 12px; pointer-events: none;
+  background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-pop, 0 8px 20px rgb(0 0 0 / .16));
+  font: 500 13px/16px var(--font); white-space: nowrap; max-width: 260px; transform: rotate(-2deg);
+}
+.tg-ghost .tg-ic { color: var(--text-muted); }
+.tg-ghost > span { overflow: hidden; text-overflow: ellipsis; }
+.tg-root.dragging .tg-tab { cursor: grabbing; }
+
+/* ── a tab's card on hover ── */
+.tg-tip { z-index: 95; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: var(--r-md); font: 400 13px/1.4 var(--font); color: var(--ink); pointer-events: none; }
+.tg-tip-name { font-weight: 600; overflow-wrap: anywhere; }
+.tg-tip-line { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+.tg-tip-line.row { display: flex; align-items: center; gap: 6px; }
+
+/* ── narrow: one group at a time, every group's tabs in one bar ── */
+.tg-root.narrow .tg-group[data-off] { display: none; }
+.tg-root.narrow .tg-cell:not(:has(.tg-group:not([data-off]))) { display: none; }
+.tg-root.narrow .tg-div { display: none; }
+/* The one group in sight fills the room, whatever width it keeps for when there is room again. */
+.tg-root.narrow .tg-cell { flex: 1 1 0px !important; }
+.tg-root.narrow > .tg-bar .tg-tab.on::before, .tg-root.narrow > .tg-bar .thr-tab.on::before { display: none; }
+
+@media (max-width: 560px) {
+  .tg-tab { max-width: 170px; padding: 0 8px 0 10px; }
+  .tg-bar .thr-tab { min-width: 96px; max-width: 170px; padding: 0 8px 0 10px; }
+  .tg-bar .thr-tabs { min-width: 120px; }
+  .tg-acts { padding: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-tab, .tg-div::after { transition: none; }
+}
+
+/* ── the desktop app on a Mac: the bars run up into the window's top row, beside its lights, as the side panel's header does ── */
+/* The threads were the band's (#band-left); now they lead the chat's bar, so the band keeps only its buttons (#band-slot), and the
+   bars stand where the band's row is: their line on the page's top line, 39px down, with the side panel's (style.css). */
+html.desktop-mac[data-band="session"][data-tabs] #band-left { display: none !important; }
+html.desktop-mac[data-band="session"][data-tabs] .main:has(.tg-root[data-up]) { overflow: visible; }
+html.desktop-mac[data-band="session"] .tg-root[data-up] { --tg-bar-h: 39px; margin-top: -39px; z-index: 6; }
+/* Over the window's drag strip: the bar's empty room still moves the window, its tabs and buttons take a press. */
+/* The bar never drags; only its empty room (.tg-fill) does. A drag region with no-drag holes let the window take presses meant for
+   the nav, the band's buttons and the bar's own + and ··· (Arun, 2026-12-05: "everything other than the tab button thing in the
+   header ... is not clickable if you close the side bar"). */
+.tg-fill { flex: 1 1 0; min-width: 0; align-self: stretch; }
+html.desktop-mac[data-band="session"] .tg-root[data-up] .tg-bar, html.desktop-mac[data-band="session"] .tg-root[data-up] .tg-bar * { -webkit-app-region: no-drag; }
+html.desktop-mac[data-band="session"] .tg-root[data-up] .tg-bar > .tg-fill { -webkit-app-region: drag; }
+/* A seam where it runs up through the window's top row takes a press as a seam, never as a window drag. */
+html.desktop-mac[data-band="session"] .tg-root[data-up] .tg-div { -webkit-app-region: no-drag; }
+/* Clear of the window's own buttons on the left (the lights and the nav, with the sidebar folded) and the band's on the right.
+   TabGroups.tsx sets both on .tg-root, and each fold or open of the sidebar changes --tg-lead there. Inherited, as custom
+   properties are, that restyled every element under it, the whole conversation: 8,000 to 11,000 elements and 65 ms in Arun's
+   window (2026-12-07, "sidebar still feels laggy"). So they are not inherited, and only the wrappers down to the bars and their
+   end spacer take them from their parent. */
+@property --tg-lead { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tg-trail { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.tg-root :is(.tg-area, .tg-split, .tg-cell, .tg-group, .tg-bar, .tg-trail) { --tg-lead: inherit; --tg-trail: inherit; }
+html.desktop-mac[data-band="session"] .tg-root[data-up] .tg-bar[data-lead] { padding-left: var(--tg-lead, 0px); }
+/* The band's buttons stand over the bar's end: the room kept there is a no-drag spacer (.tg-trail), and the band draws above the
+   bars, so a press on them is theirs, not a window drag (Arun, 2026-12-05: "i cannot click on these buttons !!"). */
+.tg-trail { display: none; }
+html.desktop-mac[data-band="session"] .tg-root[data-up] .tg-bar[data-trail] .tg-trail { display: block; flex: none; align-self: stretch; width: var(--tg-trail, 0px); -webkit-app-region: no-drag; }
+html.desktop-mac[data-band="session"][data-tabs] #band-slot :is(button, a, [role="button"]) { -webkit-app-region: no-drag; }
+
+/* Tasks as a tab: its body starts where the bar's tabs do (12px), and its head stays one line, the count giving way before the
+   button does, so Clear finished never drops to a line of its own at the right edge. */
+.tg-pane[data-kind="tasks"] .doc-scroll.tasks { padding: 10px 12px 24px; }
+.tg-root .tg-pane[data-kind="tasks"] .tasks-head { flex-wrap: nowrap; padding: 0 0 6px; }
+.tg-root .tg-pane[data-kind="tasks"] .tasks-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-root .tg-pane[data-kind="tasks"] .tasks-head .rsp-text-btn { flex: none; }
+
+/* A narrow group's side views (Changes, Tasks, Terminal, Files, PR, Check): their icon and count, the whole name on hover (TabTip),
+   never a word cut to "Chan…" (TabGroups.tsx shortBar). The name stays for screen readers. */
+.tg-bar[data-short] .tg-tab[data-view]:not(.on) { flex: none; min-width: 0; padding: 0 10px; }
+.tg-bar[data-short] .tg-tab[data-view]:not(.on) .tg-name { max-width: 0; padding: 0; margin-right: -7px; }
+/* The tab in front keeps its name even then: a bar of bare marks left no way to tell which view was open (2026-12-06). */
+/* It doesn't give way to the tabs beside it (the bar scrolls to it instead: giving way, it went to a letter, or 19px with its × over
+   its icon, 2026-12-07), but it is never wider than the bar's room for tabs, its name cut and its × kept: held wider it ran under
+   the bar's + and …, and its × could not be reached (local-thread-tab, 2026-12-06). */
+.tg-bar[data-short] .tg-tab[data-view].on { flex: none; width: auto; min-width: 60px; max-width: min(168px, 100%); }
+.tg-bar[data-short] .tg-tab[data-view].on { padding: 0 8px 0 10px; }
+.tg-bar[data-short] .tg-tab[data-view].on .tg-x { flex: none; }
+/* Its count gives way first: the view itself shows it. */
+.tg-bar[data-short] .tg-tab[data-view].on .tg-badge { display: none; }
+
+/* The Thread tab (TabGroups.tsx; Arun, 2026-12-05, board B: "I like B"): the thread card as it is, its rows and agents unchanged,
+   filling its group's width and scrolling in it; the chrome it had over the chat (its place, width, frame, corners and shadow) let go. */
+.tg-pane[data-kind="card"] { overflow-y: auto; overscroll-behavior: contain; }
+.tg-pane[data-kind="card"] > .tc { position: static; z-index: auto; flex: none; width: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: none; }
+/* Its group collapsed: out of sight, with the seam that led to it, the chat taking the room (tab-layout.ts collapse). */
+.tg-cell[data-hidden] { display: none !important; }
+
+/* The Thread tab never gives up its name to the tabs beside it: they shrink or scroll first, the group dragged as narrow as it goes
+   (Arun, 2026-12-05: "also allow for this to be dragged to be smaller in widht too"). */
+.tg-tab[data-tab="card:card"] { flex: none; }
+/* One width for every tab in a bar, threads and views alike, as a browser's are: each 200px, all giving way together as the bar
+   fills, a long name cut with an ellipsis (Arun, 2026-12-06: "should these tabs all be one consistent size???? like in width"). */
+.tg-tab, .tg-bar .thr-tab { flex: 0 1 200px; width: 200px; min-width: 72px; max-width: 200px; }
+/* The thread strip and the other tabs give way together in a narrow pane, rather than the strip holding its 136px. */
+.tg-bar .thr-tabs { min-width: 72px; }
+/* A thread's tab gives way only to where its name still reads: its ring and its agent's mark come first, and at 72px the name was
+   gone ("Q…", "H…", one tab only its ×). Past this the strip scrolls and All threads lists them (threads.tsx useOverflow; the
+   live-session walk at 420px, 2026-12-07). */
+.tg-bar .thr-tab { min-width: 104px; }
+.tg-bar .thr-name { flex: 1 1 auto; white-space: nowrap; }
+.tg-bar[data-short] .tg-tab[data-view]:not(.on) { width: auto; max-width: none; }
+/* The Thread tab is one of the bar's equal tabs too, giving way last: never under its mark, name and count (max-content: a fixed
+   96px was 17px short of them, and cut it to "Th…" with its group dragged narrow; Arun, 2026-12-07). */
+.tg-tab[data-tab="card:card"] { flex: 0 1 200px; min-width: max-content; }
+/* Not gone short, a side view keeps its whole name: the bar goes to marks before any name loses a letter (13px tab type). */
+@media (min-width: 561px) { .tg-bar:not([data-short]) .tg-tab[data-view] { min-width: max-content; } }
+/* A narrow window (420 and the like): the tab in front keeps its whole name and the others fold to their marks, where each was cut
+   to "HO…" and "S…" at its smallest (the ADE audit, 2026-12-06). Their names are their tips. */
+@media (max-width: 560px) {
+  .tg-tab { min-width: 0; }
+  .tg-tab:not(.on) { flex: none; width: 44px; min-width: 44px; max-width: 44px; padding-right: 8px; }
+  .tg-tab:not(.on) .tg-name, .tg-tab:not(.on) .tg-x { display: none; }
+  .tg-tab.on { flex: 0 1 auto; width: auto; min-width: 96px; max-width: min(36vw, 160px); }
+  .tg-bar .tg-tabs { gap: 3px; }
+}

@@ -1,0 +1,56 @@
+/* Artifacts in the chat (work-embeds.tsx), after the v3 mocks: a white card on a hairline, its head with title, kind and what's
+   new, its body as the kind shows it, its foot with the person's next step. */
+.art-embeds { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-width: 640px; }
+.art-embed { overflow: hidden; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .04); font-size: 14px; }
+.art-embed.is-live { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--who) 55%, var(--border)), 0 1px 2px rgb(0 0 0 / .04); }
+.art-embed .art-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-md); background: var(--hover); color: var(--ink-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.art-embed .art-badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: var(--r-md); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.art-embed .art-badge.green, .art-embed .art-tint.green { color: var(--t-green); background: color-mix(in srgb, var(--t-green) 12%, transparent); }
+.art-embed .art-badge.amber, .art-embed .art-tint.amber { color: var(--t-amber); background: color-mix(in srgb, var(--t-amber) 13%, transparent); }
+.art-embed .art-badge.blue, .art-embed .art-tint.blue { color: var(--t-blue); background: color-mix(in srgb, var(--t-blue) 11%, transparent); }
+.art-embed .art-tint.red { color: var(--t-red); background: color-mix(in srgb, var(--t-red) 11%, transparent); }
+.art-embed .art-tint.purple { color: var(--t-purple); background: color-mix(in srgb, var(--t-purple) 12%, transparent); }
+.art-embed .art-tint:is(.pink, .teal, .gray) { color: var(--ink-2); background: var(--hover); }
+.art-embed .art-tint { display: inline-flex; align-items: center; height: 21px; padding: 0 7px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; }
+.art-embed .art-badge.live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; animation: emb-spin .9s linear infinite; }
+@keyframes emb-spin { to { transform: rotate(360deg); } }
+.art-embed .art-sp { flex: 1; }
+/* The head after affectUI's clean Card: a kind tile, title over one quiet line, Open; the title's button covers the card. */
+.art-embed { position: relative; }
+.emb-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; }
+.emb-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-md); background: var(--card-2); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); }
+.emb-tt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.emb-title { all: unset; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.emb-title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.emb-title:focus-visible::after { box-shadow: 0 0 0 2px var(--focus, var(--t-blue)); }
+.emb-line { font-size: 12.5px; line-height: 18px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.art-embed:has(> .emb-head .emb-title) { transition: box-shadow .16s ease; }
+.art-embed:not(.is-live):has(.emb-title:hover) { box-shadow: 0 0 0 1px var(--border-strong, var(--border)), 0 2px 8px rgb(0 0 0 / .06); }
+.art-embed :is(button, a, input, textarea, select):not(.emb-title) { position: relative; z-index: 1; }
+.emb-sub { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.emb-open { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--ink-2); font: 13px var(--font); cursor: pointer; }
+.emb-open svg { color: var(--text-muted); }
+.emb-open:hover { background: var(--hover); }
+.emb-foot { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px 8px 16px; border-top: 1px solid var(--border); }
+.emb-foot.emb-sub { min-height: 40px; }
+.emb-q { color: var(--ink-2); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emb-said { margin: 0; padding: 6px 16px 10px; color: var(--text-muted); font-size: 12px; }
+.emb-doc { max-height: 220px; overflow: hidden; padding: 14px 18px; line-height: 1.6; -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent); mask-image: linear-gradient(to bottom, #000 75%, transparent); }
+.emb-doc :is(h1, h2, h3) { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.emb-doc p { margin: 0 0 8px; }
+.emb-doc.is-live { -webkit-mask-image: none; mask-image: none; }
+.emb-doc.is-live .art-caret { display: inline-block; width: 1.5px; height: 1.05em; vertical-align: -.15em; background: var(--who); animation: emb-blink 1s steps(2) infinite; }
+@keyframes emb-blink { 50% { opacity: 0; } }
+.emb-diff { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; }
+.emb-diff p { display: flex; gap: 10px; margin: 0; align-items: baseline; }
+.emb-diff p > span { color: var(--text-muted); width: 8px; }
+.emb-diff del { padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--t-red) 10%, transparent); color: var(--t-red); }
+.emb-diff ins { padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--t-green) 11%, transparent); color: var(--t-green); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .art-embed .art-badge.live::before, .emb-doc.is-live .art-caret { animation: none; } }
+.emb-foot { flex-wrap: wrap; row-gap: 6px; }
+.emb-foot > .emb-sub, .emb-foot > .emb-q { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emb-foot > .btn, .emb-foot .menu-pill { flex: none; }
+
+.emb-head .emb-more { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: var(--r-md); color: var(--text-muted); }
+.emb-head .emb-more:hover { background: var(--hover); color: var(--ink); }
+.emb-head .emb-send { flex: none; }

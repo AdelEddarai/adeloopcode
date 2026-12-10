@@ -1,0 +1,138 @@
+/* A Canvas, in affectUI's Workflow Builder look on Friday's own tokens (canvas-draw.tsx; 2026-11-30): a dotted board, clean cards,
+   small caps tags, curves between hollow port dots, labels in pills, a floating toolbar and a palette. Both themes. */
+
+.art-canvas-vp, .art-world, .wl { --cv-line: color-mix(in srgb, var(--ink) 26%, transparent); --cv-card: var(--card); }
+html.dark :is(.art-canvas-vp, .art-world, .wl) { --cv-line: color-mix(in srgb, var(--ink) 30%, transparent); --cv-card: color-mix(in srgb, var(--card) 92%, #fff 8%); }
+
+/* The board. */
+.art-canvas { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.art-canvas-vp, .cv-board { background-color: color-mix(in srgb, var(--bg) 60%, var(--card)); background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 17%, transparent) 1px, transparent 1.3px); }
+.art-canvas-vp { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; container-type: inline-size; }
+.art-canvas-vp:active { cursor: grabbing; }
+.art-canvas-vp:not(.tool-select) { cursor: crosshair; }
+.art-canvas-layer { position: absolute; inset: 0; min-height: 0; }
+.art-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+/* Lines: smooth curves, a hollow dot at each end, labels in pills. */
+.art-links { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.art-link { fill: none; stroke: var(--cv-line); stroke-width: 1.5; stroke-linecap: round; transition: stroke .15s ease; }
+.art-link-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.art-link-g.pick:hover .art-link { stroke: color-mix(in srgb, var(--t-blue) 55%, var(--cv-line)); }
+.art-link-g.on .art-link { stroke: var(--t-blue); stroke-width: 2; }
+.art-port-dot { fill: var(--cv-card); stroke: var(--cv-line); stroke-width: 1.5; }
+.art-link-g.on .art-port-dot { stroke: var(--t-blue); }
+.art-link-ghost { stroke: var(--t-blue); stroke-dasharray: 5 4; }
+.art-link-pill { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: var(--radius); background: var(--cv-card); box-shadow: 0 0 0 1px var(--border); color: var(--ink-2); font: 500 12px/1 var(--font); letter-spacing: .02em; white-space: nowrap; pointer-events: none; }
+.art-link-pill.on { box-shadow: 0 0 0 1.5px var(--t-blue); color: var(--t-blue); }
+
+/* Items: clean cards. */
+.art-item-c { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); font-size: 14px; line-height: 1.35; color: var(--ink); cursor: default; box-sizing: border-box; transition: box-shadow .15s ease; }
+.art-item-c.t-step { background: var(--cv-card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .04), 0 4px 10px -6px rgb(0 0 0 / .1); }
+.art-item-c.t-step:hover { box-shadow: 0 0 0 1px var(--border-strong), 0 1px 2px rgb(0 0 0 / .05), 0 6px 14px -6px rgb(0 0 0 / .14); }
+.art-item-c.on, .art-item-c.t-step.on { box-shadow: 0 0 0 1.5px var(--t-blue), 0 0 0 5px color-mix(in srgb, var(--t-blue) 14%, transparent) !important; }
+.art-item-c.linking { box-shadow: 0 0 0 1.5px var(--t-amber), 0 0 0 5px color-mix(in srgb, var(--t-amber) 16%, transparent) !important; }
+.art-item-c.drop { box-shadow: 0 0 0 1.5px var(--t-blue), 0 0 0 6px color-mix(in srgb, var(--t-blue) 18%, transparent) !important; }
+.art-tag { position: absolute; left: 0; top: -23px; display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: var(--r-sm); font: 600 12px/1 var(--font); white-space: nowrap; pointer-events: none; }
+.art-tag.tint-blue { color: var(--t-blue); background: color-mix(in srgb, var(--t-blue) 10%, transparent); }
+.art-tag.tint-green { color: var(--t-green); background: color-mix(in srgb, var(--t-green) 11%, transparent); }
+.art-tag.tint-amber { color: var(--t-amber); background: color-mix(in srgb, var(--t-amber) 12%, transparent); }
+.art-tag.tint-purple { color: var(--t-purple); background: color-mix(in srgb, var(--t-purple) 11%, transparent); }
+.art-tag.tint-red { color: var(--t-red); background: color-mix(in srgb, var(--t-red) 10%, transparent); }
+.art-tag.tint-pink { color: var(--t-pink); background: color-mix(in srgb, var(--t-pink) 10%, transparent); }
+.art-tag.tint-teal { color: var(--t-teal); background: color-mix(in srgb, var(--t-teal) 10%, transparent); }
+.art-tag.tint-gray { color: var(--ink-2); background: var(--hover); }
+.art-step-ic { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--r-md); background: var(--hover); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); }
+.art-step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3, var(--text-muted)); }
+.art-item-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.art-item-t { overflow-wrap: anywhere; white-space: pre-wrap; }
+.art-item-c.t-step .art-item-t { font-size: 14px; font-weight: 500; letter-spacing: -.005em; }
+.art-item-words small { color: var(--text-muted); font-size: 12px; }
+
+.art-item-c.t-note { align-items: flex-start; padding: 14px 15px; border-radius: var(--r-md); background: #fbeeb8; color: #2b2416; box-shadow: 0 1px 1px rgb(0 0 0 / .05), 0 6px 14px -8px rgb(0 0 0 / .22); font-size: 14px; }
+.art-item-c.t-note.c-pink { background: #f9dae3; } .art-item-c.t-note.c-blue { background: #dbe8fb; } .art-item-c.t-note.c-green { background: #d8f1e3; } .art-item-c.t-note.c-purple { background: #e7e0fa; } .art-item-c.t-note.c-gray { background: #ebe9e6; }
+html.dark .art-item-c.t-note { color: var(--ink); background: color-mix(in srgb, #e8b400 20%, var(--card)); box-shadow: 0 0 0 1px color-mix(in srgb, #e8b400 26%, transparent), 0 6px 14px -8px rgb(0 0 0 / .5); }
+html.dark .art-item-c.t-note.c-pink { background: color-mix(in srgb, #ff6f9c 18%, var(--card)); box-shadow: 0 0 0 1px color-mix(in srgb, #ff6f9c 24%, transparent); }
+html.dark .art-item-c.t-note.c-blue { background: color-mix(in srgb, #6f9cff 18%, var(--card)); box-shadow: 0 0 0 1px color-mix(in srgb, #6f9cff 24%, transparent); }
+html.dark .art-item-c.t-note.c-green { background: color-mix(in srgb, #4fcf8f 16%, var(--card)); box-shadow: 0 0 0 1px color-mix(in srgb, #4fcf8f 22%, transparent); }
+html.dark .art-item-c.t-note.c-purple { background: color-mix(in srgb, #a98bff 18%, var(--card)); box-shadow: 0 0 0 1px color-mix(in srgb, #a98bff 24%, transparent); }
+html.dark .art-item-c.t-note.c-gray { background: color-mix(in srgb, var(--ink) 9%, var(--card)); box-shadow: 0 0 0 1px var(--border); }
+.art-item-c.t-text { padding: 4px 2px; background: none; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.art-item-c.t-shape { justify-content: center; text-align: center; font-size: 14px; font-weight: 500; background: color-mix(in srgb, var(--t-blue) 8%, var(--cv-card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t-blue) 40%, transparent); }
+.art-item-c.t-shape.s-ellipse { border-radius: 50%; }
+.art-item-c.t-shape.s-diamond { border-radius: var(--r-md); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.art-item-c.t-shape.c-yellow { background: color-mix(in srgb, #e8b400 14%, var(--cv-card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #e8b400 45%, transparent); }
+.art-item-c.t-shape.c-pink { background: color-mix(in srgb, var(--t-pink) 12%, var(--cv-card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t-pink) 40%, transparent); }
+.art-item-c.t-shape.c-green { background: color-mix(in srgb, var(--t-green) 12%, var(--cv-card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t-green) 40%, transparent); }
+.art-item-c.t-shape.c-purple { background: color-mix(in srgb, var(--t-purple) 12%, var(--cv-card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t-purple) 40%, transparent); }
+.art-item-c.t-shape.c-gray { background: color-mix(in srgb, var(--ink) 6%, var(--cv-card)); box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.art-item-c.t-frame { align-items: flex-start; padding: 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--cv-card) 55%, transparent); box-shadow: 0 0 0 1px var(--border); }
+.art-item-c.t-frame:hover { box-shadow: 0 0 0 1px var(--border-strong); }
+.art-frame-label { position: absolute; top: -24px; left: 2px; color: var(--ink-2); font: 600 12px/1.4 var(--font); white-space: nowrap; }
+.art-item-c.t-image { padding: 0; overflow: hidden; border-radius: var(--radius); background: linear-gradient(135deg, #1f4d38, #2e9e6a); box-shadow: 0 0 0 1px var(--border); }
+.art-item-c.t-image.c-pink { background: linear-gradient(135deg, #f5e3d6, #de7a4a); } .art-item-c.t-image.c-blue { background: linear-gradient(135deg, #cfe0ff, #3b6fd8); } .art-item-c.t-image.c-purple { background: linear-gradient(135deg, #e5dcfb, #7a4fd1); }
+.art-item-c.t-image img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.art-img-ph { width: 100%; height: 100%; }
+.art-item-in { width: 100%; height: 100%; min-height: 22px; border: 0; outline: none; resize: none; background: transparent; color: inherit; font: inherit; }
+
+/* The editor's handles: ports to drag a line from, the size handle, add the next step. */
+.art-port { position: absolute; z-index: 2; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--cv-card); box-shadow: inset 0 0 0 1.5px var(--cv-line); opacity: 0; cursor: crosshair; transition: opacity .12s ease, box-shadow .12s ease, transform .12s ease; }
+.art-item-c:hover > .art-port, .art-item-c.on > .art-port, .art-canvas-vp.tool-link .art-item-c > .art-port { opacity: 1; }
+.art-port:hover { box-shadow: inset 0 0 0 2px var(--t-blue); transform: scale(1.25); }
+.art-port.p-top { left: 50%; top: 0; } .art-port.p-bottom { left: 50%; top: 100%; } .art-port.p-left { left: 0; top: 50%; } .art-port.p-right { left: 100%; top: 50%; }
+.art-item-c.t-frame > .art-port { display: none; }
+.art-size { position: absolute; right: -5px; bottom: -5px; z-index: 2; width: 10px; height: 10px; border-radius: 3px; background: var(--cv-card); box-shadow: 0 0 0 1.5px var(--t-blue); cursor: nwse-resize; }
+.art-add-next { position: absolute; left: 50%; top: calc(100% + 18px); z-index: 2; display: grid; place-items: center; width: 20px; height: 20px; margin-left: -10px; padding: 0; border: 0; border-radius: 50%; background: var(--t-blue); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-blue) 18%, transparent); cursor: pointer; }
+.art-add-next::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 13px; margin-left: -.75px; background: color-mix(in srgb, var(--t-blue) 45%, transparent); }
+html.dark .art-add-next { color: #0b1530; }
+
+/* The floating toolbar at the foot: add, select, connect, comment · fit, zoom · snap. */
+.art-tools { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 5px; border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .05), 0 12px 28px -12px rgb(0 0 0 / .25); white-space: nowrap; }
+.art-tools > button { display: grid; place-items: center; flex: none; width: 30px; height: 28px; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--ink-2); cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+.art-tools > button:hover { background: var(--hover); color: var(--ink); }
+.art-tools > button.on { background: var(--hover); color: var(--ink); }
+.art-tools > button.is-add.on, .art-tools > button.is-add:hover { color: var(--t-blue); background: color-mix(in srgb, var(--t-blue) 11%, transparent); }
+.art-tools > button.art-zoom-n { width: auto; min-width: 46px; padding: 0 4px; font: 12px var(--font); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.art-tool-g { font-size: 14px; line-height: 1; }
+.art-tools-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--border); flex: none; }
+/* A narrow board: the toolbar keeps adding, selecting, joining and zoom; comment and snap give way. */
+@container (max-width: 420px) { .art-tools > .is-extra { display: none; } .art-palette { width: 168px; } }
+html.dark .art-tools { box-shadow: 0 0 0 1px var(--border), 0 12px 28px -12px rgb(0 0 0 / .7); }
+
+/* The palette of kinds to drag in. */
+.art-palette { position: absolute; top: 14px; left: 14px; z-index: 6; display: flex; flex-direction: column; width: 188px; padding: 6px; border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .05), 0 12px 28px -12px rgb(0 0 0 / .22); }
+.art-palette-head { display: flex; align-items: center; justify-content: space-between; height: 26px; padding: 0 4px 0 8px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.art-palette-h { padding: 8px 8px 3px; color: var(--text-muted); font: 600 12px/1 var(--font); }
+.art-palette-row { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink-2); font: 13px var(--font); text-align: left; cursor: grab; touch-action: none; }
+.art-palette-row:hover { background: var(--hover); color: var(--ink); }
+.art-palette-row.on { background: var(--hover); color: var(--ink); }
+.art-palette-row > .art-pal-ic { display: grid; place-items: center; width: 18px; flex: none; color: var(--ink-2); }
+.art-palette-row > span:nth-child(2) { flex: 1; }
+.art-palette-row > kbd { color: var(--text-muted); font: 11px var(--font); }
+html.dark .art-palette { box-shadow: 0 0 0 1px var(--border), 0 12px 28px -12px rgb(0 0 0 / .7); }
+.art-drag-ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .92; transform: translate(-50%, -50%) scale(.9); }
+
+.art-float { position: absolute; z-index: 8; display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 6px; border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 10px 26px -8px rgb(0 0 0 / .24); pointer-events: auto; white-space: nowrap; }
+.art-float input { width: 220px; height: 28px; padding: 0 8px; border: 0; outline: none; background: none; color: var(--ink); font: 13px var(--font); }
+.art-swatch { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); flex: none; }
+.art-swatch.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+.art-swatch.c-yellow { background: #fbeeb8; } .art-swatch.c-pink { background: #f9dae3; } .art-swatch.c-blue { background: #dbe8fb; } .art-swatch.c-green { background: #d8f1e3; } .art-swatch.c-purple { background: #e7e0fa; } .art-swatch.c-gray { background: #ebe9e6; }
+.art-float-sep { width: 1px; height: 18px; margin: 0 2px; background: var(--border); flex: none; }
+.art-canvas-empty { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 300px; color: var(--text-muted); font-size: 13px; pointer-events: none; text-align: center; }
+.art-canvas-empty b { color: var(--ink); font-size: 14px; font-weight: 500; }
+.art-canvas-tip { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 6px 12px; border-radius: var(--r-md); background: #141414; color: #fff; font-size: 13px; pointer-events: none; white-space: nowrap; }
+html.dark .art-canvas-tip { background: #f2f2f2; color: #141414; }
+
+/* Coming in live (work-live.tsx): items rise in, lines draw themselves, a change lands in the mate's colour. */
+.art-item-c.is-new { animation: cv-rise .42s cubic-bezier(.2, .8, .2, 1) both; }
+.art-link-g.is-new .art-link { animation: cv-draw .6s cubic-bezier(.4, 0, .2, 1) both; }
+.art-link-g.is-new .art-port-dot { animation: cv-fade .3s ease .45s both; }
+.art-link-pill.is-new { animation: cv-fade .3s ease .4s both; }
+.art-item-c.is-changed { box-shadow: 0 0 0 2px var(--who, var(--t-blue)), 0 0 0 7px color-mix(in srgb, var(--who, var(--t-blue)) 18%, transparent) !important; }
+.art-item-c.is-ghost { opacity: .32; }
+@keyframes cv-rise { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes cv-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes cv-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .art-item-c.is-new, .art-link-g.is-new .art-link, .art-link-g.is-new .art-port-dot, .art-link-pill.is-new { animation: none; }
+  .art-port, .art-item-c { transition: none; }
+}

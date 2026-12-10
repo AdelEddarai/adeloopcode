@@ -1,0 +1,257 @@
+/* The quick start's box (QuickStart.tsx, desktop-quick.ts): the window is the box. A line for the task, the guesses as chips, what
+   to carry on instead, and the keys. Theme tokens throughout; its own solid surface, so it reads the same on Windows and Linux,
+   where the window has no vibrancy behind it. */
+html.quick-view, html.quick-view body { margin: 0; overflow: hidden; background: transparent; }
+html.quick-view #root { display: block; }
+
+.qs { margin: 1px; border-radius: 14px; background: var(--ch-pop, var(--card)); box-shadow: 0 0 0 var(--hair) var(--border-strong); color: var(--ink); font: 13px/1.45 var(--font); overflow: hidden; }
+
+.qs-in { display: flex; align-items: flex-start; gap: 11px; padding: 16px 18px 12px; }
+.qs-mark { display: grid; flex: none; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--acc); color: var(--acc-text, var(--acc)); }
+.qs-text { flex: 1; min-width: 0; min-height: 26px; max-height: 96px; margin: 0; padding: 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: 400 18px/26px var(--font); letter-spacing: -.01em; caret-color: var(--acc); }
+.qs-text::placeholder { color: var(--text-muted); }
+
+.qs-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; padding: 0 18px 14px; }
+.qs-chip { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; max-width: min(260px, 100%); height: 26px; padding: 0 9px; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); font: inherit; font-size: 12.5px; cursor: default; }
+.qs-chip:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.qs-chip:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--acc), 0 0 0 2px color-mix(in srgb, var(--acc) 25%, transparent); }
+.qs-chip > svg { flex: none; color: var(--text-muted); }
+.qs-chip.new > svg { color: var(--acc-text, var(--acc)); }
+.qs-chip b { overflow: hidden; color: var(--ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.qs-chip b.mono { font: 500 12px/1 var(--mono); }
+.qs-route { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 12px 13px 50px; color: var(--text-muted); font-size: 12.5px; white-space: nowrap; }
+.qs-route-t { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.qs-route-t > b { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--ink); font-weight: 500; }
+.qs-route-sep { color: var(--text-muted); }
+.qs-route-change { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 24px; margin-left: auto; padding: 0 7px 0 4px; border: 0; border-radius: 6px; background: none; color: var(--text-muted); font: inherit; cursor: default; }
+.qs-route-change:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.qs-route-change:focus-visible { outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+.qs-route-change kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong); color: var(--ink-2); font: 10.5px var(--font); }
+.qs-why { overflow: hidden; margin-left: 4px; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+.qs-carry { padding: 4px 0 6px; border-top: 1px solid var(--border); }
+.qs-carry-h { padding: 6px 18px 3px; color: var(--text-muted); font-size: 11.5px; }
+.qs-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 18px; border: 0; background: none; color: var(--ink-2); font: inherit; text-align: left; cursor: default; }
+.qs-row.sel { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.qs-row-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-row em { flex: none; color: var(--text-muted); font-size: 12px; font-style: normal; }
+.qs-ring { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.qs-ring.working { box-shadow: inset 0 0 0 1.5px var(--live); }
+.qs-ring.working::after { content: ""; display: block; width: 6px; height: 6px; margin: 3px; border-radius: 50%; background: var(--live); }
+.qs-ring.needs { box-shadow: inset 0 0 0 1.5px var(--amber); }
+.qs-ring.needs::after { content: ""; display: block; width: 6px; height: 6px; margin: 3px; border-radius: 50%; background: var(--amber); }
+
+/* A chip's choices (QuickStart.tsx PickPanel): in the box, under the chips. Coding tools as two columns of tiles, crew mates and
+   projects as rows with a muted second line; the one chosen marked with a check, the one the keys are on lightly filled. */
+.qs-pick { max-height: 320px; padding: 6px 8px 8px; overflow: auto; border-top: 1px solid var(--border); outline: 0; scrollbar-width: thin; -webkit-app-region: no-drag; }
+.qs-pick-h { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 6px; color: var(--text-muted); font-size: 11.5px; }
+.qs-pick-h kbd { padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 6%, transparent); font: 10.5px/16px var(--font); }
+.qs-pick-g + .qs-pick-g { margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.qs-pick-gl { padding: 2px 10px 4px; color: var(--text-muted); font-size: 11px; font-weight: 500; }
+.qs-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.qs-pick-list { display: flex; flex-direction: column; gap: 1px; }
+.qs-pick-o { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 32px; padding: 5px 10px; border-radius: 8px; color: var(--ink-2); cursor: default; }
+.qs-pick-list .qs-pick-o:has(small) { min-height: 42px; }
+.qs-pick-o.at { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.qs-pick-o.on { color: var(--ink); }
+.qs-pick-i { display: grid; flex: none; place-items: center; width: 22px; height: 22px; color: var(--text-muted); }
+.qs-pick-t { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }
+.qs-pick-t b { overflow: hidden; color: inherit; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.qs-pick-t small { overflow: hidden; color: var(--text-muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.qs-pick-c { flex: none; color: var(--acc-text, var(--acc)); }
+
+.qs-started { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 18px; border-top: 1px solid var(--border); color: var(--ink-2); }
+.qs-started > svg { flex: none; color: var(--green); }
+.qs-started > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-started b { color: var(--ink); font-weight: 500; }
+
+.qs-foot { display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 12px 0 18px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 2%, transparent); color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.qs-foot kbd { display: inline-grid; place-items: center; min-width: 20px; height: 19px; margin-right: 4px; padding: 0 5px; border-radius: 5px; background: var(--card); box-shadow: 0 0 0 var(--hair) var(--border-strong); color: var(--ink-2); font: 11px var(--font); }
+.qs-err { overflow: hidden; color: var(--red); text-overflow: ellipsis; }
+.qs-go { display: inline-flex; align-items: center; gap: 2px; height: 28px; margin-left: auto; padding: 0 10px 0 6px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 12.5px var(--font); cursor: default; }
+.qs-go:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.qs-go:disabled { color: var(--text-muted); }
+
+/* Beside you (spec 23): what you were on in the app in front, one quiet chip over the line; dropped with its × or ⌫ on an empty line. */
+.qs-seen-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 0; }
+.qs-seen { display: inline-flex; align-items: center; gap: 0; min-width: 0; max-width: 100%; height: 26px; padding: 0 4px 0 10px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+.qs-seen > b { flex: none; color: var(--ink); font-weight: 500; }
+.qs-seen > span { overflow: hidden; text-overflow: ellipsis; }
+.qs-seen > span::before { content: "·"; margin: 0 6px; color: var(--text-muted); }
+.qs-seen > span.bad { flex: none; color: var(--red); }
+.qs-seen-x { display: grid; flex: none; place-items: center; width: 20px; height: 20px; margin-left: 6px; border: 0; border-radius: 5px; background: none; color: var(--text-muted); cursor: default; }
+.qs-seen-x:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+.qs-seen-row + .qs-in { padding-top: 10px; }
+.qs-shot { padding-left: 3px; }
+.qs-shot > img { flex: none; width: 30px; height: 20px; margin-right: 7px; border-radius: 4px; object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--border); }
+.qs-shot > b { overflow: hidden; text-overflow: ellipsis; }
+.qs-shot-add { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border: 0; border-radius: 7px; background: none; box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); font: inherit; font-size: 12.5px; cursor: default; }
+.qs-shot-add:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); }
+.qs-shot-add:disabled { opacity: 0.6; }
+.qs-shot-add:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--border), 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+.qs-shot-said { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 16px 0; color: var(--text-muted); font-size: 12.5px; }
+.qs-shot-said button { padding: 0; border: 0; background: none; color: var(--acc); font: inherit; cursor: default; }
+.qs-shot-said button:hover { text-decoration: underline; }
+
+/* The side card (BesideCard.tsx): a crew mate's work and answer at the screen's corner, its own small window. */
+.bc { margin: 1px; border-radius: 14px; background: var(--ch-pop, var(--card)); box-shadow: 0 0 0 var(--hair) var(--border-strong); color: var(--ink); font: 13px/1.45 var(--font); overflow: hidden; }
+.bc-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 0 14px; }
+.bc-face { width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bc-who { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; }
+.bc-who > b { flex: none; font-weight: 600; }
+.bc-state { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.bc-state.done { color: var(--green); }
+.bc-state.stopped { color: var(--red); }
+.bc-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--live, var(--acc)); animation: bc-pulse 1.4s ease-in-out infinite; }
+@keyframes bc-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bc-dot { animation: none; } }
+.bc-x { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: default; }
+.bc-x:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+.bc-ask { margin: 8px 14px 0 46px; overflow: hidden; color: var(--ink-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.bc-answer { max-height: 320px; margin: 10px 14px 0; padding: 10px 12px; overflow: auto; border-radius: 9px; background: color-mix(in srgb, var(--ink) 3.5%, transparent); color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+.bc-answer > :first-child { margin-top: 0; }
+.bc-answer > :last-child { margin-bottom: 0; }
+.bc-answer p { margin: 0 0 8px; }
+.bc-answer code { font: 12px var(--mono); }
+.bc-err { margin: 8px 14px 0; color: var(--red); font-size: 12px; }
+.bc-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 8px 8px 14px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--ink) 2%, transparent); }
+.bc-reply { flex: 1; min-width: 0; height: 28px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 13px var(--font); caret-color: var(--acc); }
+.bc-reply::placeholder { color: var(--text-muted); }
+.bc-open { flex: none; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--acc-text, var(--acc)); font: 500 12.5px var(--font); cursor: default; }
+.bc-open:hover { background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.bc-open:focus-visible, .bc-x:focus-visible, .qs-seen-x:focus-visible { outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+
+/* Dragged by any empty part (Arun, 2026-12-08: "also be able to drag this too please"): the box and the card are the drag
+   region, everything you type in or press is not. The region is the container itself, under its controls, never a strip
+   drawn over them (an Electron drag strip above a button wins over the button's no-drag). */
+/* Beside you's corner window (BesidePill.tsx): its cards stacked with a little air, each its own; a thread or a failed command is one
+   line of title and one of what happened, its actions at the end. */
+.bp { display: flex; flex-direction: column; gap: 8px; padding: 1px; }
+.bp > .bc { margin: 0; }
+.bp-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 9px 8px 9px 12px; }
+.bp-mark { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); }
+.bp-mark.needs { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.bp-mark.done { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.bp-mark.failed { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+.bp-text { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }
+.bp-text > b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.bp-line { overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.bp-line.mono { font: 11.5px var(--mono); }
+.bp-ask .bp-text > b, .bp-ask .bp-line { white-space: normal; text-wrap: pretty; }
+.bp-row .bc-open { padding: 0 9px; }
+.bc-open.quiet { color: var(--ink-2); }
+.bc-open.quiet:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+.qs, .bc { -webkit-app-region: drag; }
+.qs textarea, .qs button, .qs input, .qs kbd, .qs-row, .qs-carry,
+.bc button, .bc input, .bc a, .bc-answer { -webkit-app-region: no-drag; }
+
+/* Friday beside you as an island (phase 5; Arun, 2026-12-08: "an option to switch between like mac notch at the top or in the dock
+   as well"). At the notch it is the notch grown: always black, flush with the top of the screen, Friday's face and the counts either
+   side of the notch, opening down into the list. Above the Dock or taskbar it is a small themed pill that opens up into the list.
+   The window grows first and the page follows, so only the page moves. */
+.isle { --isle-r: 22px; gap: 0; padding: 0; overflow: hidden; color: var(--ink); font: 13px/1.45 var(--font); transition: border-radius var(--t-open) var(--ease-out); }
+.isle-notch { --ink: #ededed; --ink-2: #b5b5b5; --text-muted: #929292; --card: #1b1b1b; --ch-pop: #1b1b1b; --border: rgb(255 255 255 / .07); --border-strong: rgb(255 255 255 / .1); --hair: 1px; background: #000; }
+.isle-dock { border-radius: var(--isle-r); background: var(--ch-pop, var(--card)); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.isle-head { display: flex; flex: none; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 8px; }
+.isle-face { display: grid; flex: none; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); cursor: default; }
+.isle-face:hover { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.isle-face:focus-visible { outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 45%, transparent); }
+.isle-name { font-weight: 600; }
+.isle-gap { flex: 1; }
+.isle-line { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.isle.open .isle-name + .isle-counts, .isle.open .isle-gap + .isle-counts { margin-left: auto; }
+.isle-counts { display: inline-flex; flex: none; align-items: center; gap: 9px; margin-left: auto; font: 600 12px var(--font); font-variant-numeric: tabular-nums; }
+.isle-n { display: inline-flex; align-items: center; gap: 5px; }
+.isle-n > i { width: 7px; height: 7px; border-radius: 50%; }
+.isle-n.working { color: var(--ink-2); }
+.isle-n.working > i { background: var(--live, var(--acc)); animation: bc-pulse 1.4s ease-in-out infinite; }
+.isle-n.needs { color: var(--amber); }
+.isle-n.needs > i { background: var(--amber); }
+.isle-news { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
+.isle-news.failed { background: var(--red); }
+.isle-news.needs { background: var(--amber); }
+.isle-news.done { background: var(--green); }
+.isle-news.working { background: var(--live, var(--acc)); }
+.isle-paused { display: inline-grid; place-items: center; color: var(--text-muted); }
+.isle .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.isle-body { display: flex; flex-direction: column; gap: 6px; padding: 2px 8px 8px; animation: isle-in var(--t-open) var(--ease-out); }
+.isle-body > .bc { margin: 0; border-radius: 14px; }
+.isle-empty { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 4px 2px 10px; color: var(--ink-2); font-size: 12.5px; }
+.isle-empty > span { flex: 1; }
+.isle-empty kbd { margin-left: 6px; color: var(--text-muted); font: 11px var(--font); }
+@keyframes isle-in { from { opacity: 0; transform: translateY(var(--isle-from, -6px)); } }
+
+/* At the notch: the head is the menu bar's own height, the face left of the notch and the counts right of it; the hardware notch
+   (about 200pt) sits in the gap. Its lower corners curve like the notch's. */
+.isle-notch.notched .isle-head { height: var(--band); padding: 0 12px 0 8px; }
+.isle-notch.notched .isle-face { width: calc(var(--band) - 8px); height: calc(var(--band) - 8px); max-width: 26px; max-height: 26px; }
+.isle-notch.notched.rest .isle-line { color: #b5b5b5; font-size: 12px; }
+.isle-notch.gap .isle-head { display: grid; grid-template-columns: 1fr 200px 1fr; padding: 0 14px 0 12px; }
+.isle-notch.gap .isle-face { justify-self: start; }
+.isle-notch.gap .isle-counts { justify-self: end; margin: 0; }
+.isle-notch.notched.rest { height: var(--band); border-radius: 0 0 12px 12px; }
+.isle-notch.notched.open { border-radius: 0 0 var(--isle-r) var(--isle-r); }
+/* No notch (another screen, Windows, Linux): a small black island under the top bar. */
+.isle-notch:not(.notched).rest { height: 32px; border-radius: 16px; }
+.isle-notch:not(.notched).rest .isle-head { height: 32px; padding: 0 12px 0 4px; }
+.isle-notch:not(.notched).rest .isle-face { width: 24px; height: 24px; }
+.isle-notch:not(.notched).open { border-radius: var(--isle-r); }
+
+/* Above the Dock or taskbar: it opens upward, the list over the head, so the head stays where your eye was. */
+.isle-dock { --isle-from: 6px; display: flex; flex-direction: column-reverse; }
+.isle-dock.rest { height: 40px; border-radius: 20px; }
+.isle-dock.rest .isle-head { padding: 0 14px 0 7px; }
+.isle-dock .isle-body { padding: 8px 8px 2px; }
+/* Windows 11's own flyouts are 8px-cornered panels, not pills. */
+.isle-dock.win { --isle-r: 10px; }
+.isle-dock.win.rest { border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .isle, .isle-body { transition: none; animation: none; }
+  .isle-n.working > i { animation: none; }
+}
+
+/* The island on its stage (Mac, Windows): the window keeps its size and lets the mouse through everywhere but here; this one
+   shape grows from its rest size to its open size and back, anchored where it lives (the top edge at the notch, the bottom above
+   the Dock), with a soft spring opening it and a quicker ease resting it. Its rest face and its open list are two layers that
+   crossfade: the face goes as it starts to open, the list comes in once there's room for it, and the reverse on the way back. */
+.isle-stage { --isle-open: cubic-bezier(.3, 1.14, .48, 1); --isle-close: cubic-bezier(.45, 0, .25, 1); position: fixed; inset: 0; pointer-events: none; }
+.isle-stage > .isle { position: absolute; left: 50%; display: block; max-height: var(--max-h); pointer-events: auto; transform: translateX(-50%); will-change: width, height; transition: width .3s var(--isle-close), height .3s var(--isle-close), border-radius .3s var(--isle-close), box-shadow .25s ease; }
+.isle-stage > .isle.open { transition: width .46s var(--isle-open), height .46s var(--isle-open), border-radius .46s var(--isle-open), box-shadow .35s ease .05s; }
+.isle-stage.at-notch > .isle { top: 0; }
+.isle-stage.at-dock > .isle { bottom: 0; }
+.isle-stage.align-right > .isle { right: var(--pad); left: auto; transform: none; }
+.isle-stage.align-left > .isle { left: var(--pad); transform: none; }
+.isle-stage > .isle.open { box-shadow: 0 16px 34px -14px rgb(0 0 0 / .55), 0 2px 8px -2px rgb(0 0 0 / .25); }
+.isle-stage > .isle-dock.open { box-shadow: inset 0 0 0 1px var(--border-strong), 0 -10px 34px -14px rgb(0 0 0 / .4), 0 2px 8px -2px rgb(0 0 0 / .18); }
+/* Rest corners and open corners: the notch's shallow curve grows into a deeper one. */
+.isle-stage > .isle-notch.notched.rest { border-radius: 0 0 12px 12px; }
+.isle-stage > .isle-notch.notched.open { border-radius: 0 0 26px 26px; }
+.isle-stage > .isle-notch:not(.notched).rest { border-radius: 16px; }
+.isle-stage > .isle-notch:not(.notched).open { border-radius: 24px; }
+.isle-stage > .isle-dock.rest { border-radius: 20px; }
+.isle-stage > .isle-dock.open { border-radius: 24px; }
+.isle-stage > .isle-dock.win { border-radius: 10px; }
+/* The layers: each centred (or kept to the island's end) at its own width, so the island's growing edges uncover the list. */
+.isle-layer { position: absolute; left: 50%; transform: translateX(-50%); }
+.isle-stage.align-right .isle-layer { right: 0; left: auto; transform: none; }
+.isle-stage.align-left .isle-layer { left: 0; transform: none; }
+.at-notch .isle-layer { top: 0; }
+.at-dock .isle-layer { bottom: 0; }
+.isle-rest-l { width: var(--rest-w); transition: opacity .16s ease .2s; }
+.isle-stage .isle-rest-l .isle-head { height: var(--rest-h); }
+.isle-stage.at-dock .isle-rest-l .isle-head { padding: 0 14px 0 7px; }
+.isle.open .isle-rest-l { opacity: 0; transition: opacity .1s ease; }
+.isle-open-l { display: flex; flex-direction: column; width: 440px; max-height: var(--max-h); opacity: 0; transition: opacity .1s ease, transform .1s ease; }
+.at-dock .isle-open-l { flex-direction: column-reverse; }
+.isle-open-l .isle-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; animation: none; }
+.isle.open .isle-open-l { opacity: 1; transition: opacity .24s ease .12s; }
+/* The notch's open head is the menu bar's height either side of the notch (grid set above for .gap); without one, 40px. */
+.isle-stage .isle-open-l .isle-head { height: var(--open-head); }
+.isle-stage .isle-head .isle-counts { margin-left: auto; }
+.isle-stage .isle-notch.gap .isle-head .isle-counts { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .isle-stage > .isle, .isle-stage > .isle.open, .isle-rest-l, .isle.open .isle-rest-l, .isle-open-l, .isle.open .isle-open-l { transition: none; }
+}
+.qs-ring.parked { box-shadow: inset 0 0 0 1.5px var(--border-strong); }

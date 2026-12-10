@@ -1,0 +1,480 @@
+/* Deep Dive (DeepDive.tsx): laid out the way people read a repo wiki, after DeepWiki (Arun, 2026-11-12: "design it like devins
+   to an extent"): the pages down the left, the page in the middle, what's on it down the right, the question box floating at
+   the foot. Friday's own tokens throughout, so it sits with the Board and Needs you in both themes. */
+
+.page.conns-page.dd-page > .page-inner { max-width: 780px; margin: 0 auto; }
+.page.conns-page.dd-page.dd-page-repo > .page-inner { max-width: 1320px; }
+.dd-page.dd-page-repo { padding-top: 20px; }
+/* A repo's header stays put and only what's under it scrolls, its scrollbar starting under the header at the page's right edge
+   (Arun, 2026-11-12: "make sure the right scroll bar thing is for the page content like the section and not the entire page").
+   The column keeps its 1320px, centred by padding, so the scroller itself can run to the edge. */
+.page.dd-page.dd-page-repo { --dd-gut: 24px; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0 !important; }
+.main .page.dd-page.dd-page-repo { scrollbar-gutter: auto; }
+.page.conns-page.dd-page.dd-page-repo > .page-inner { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: none; min-height: 0; }
+.dd-page-repo .dd-repo { flex: 1; min-height: 0; }
+.dd-page-repo .dd-top { padding-inline: max(0px, calc((100% - 1320px) / 2)); }
+.dd-page-repo .dd-grid { flex: 1; min-height: 0; overflow-y: auto; container-type: size; margin-right: calc(-1 * var(--dd-gut)); padding-left: max(0px, calc((100% - 1320px) / 2)); padding-right: calc(var(--dd-gut) + max(0px, calc((100% - 1320px) / 2))); scrollbar-width: thin; }
+.dd-page-repo .dd-side, .dd-page-repo .dd-toc { max-height: 100cqh; }
+.dd-page-repo .dd-code { max-height: calc(100cqh - 36px); }
+.dd-page-repo .dd-main { min-height: 100cqh; }
+@media (max-width: 640px) { .page.dd-page.dd-page-repo { --dd-gut: 16px; } }
+@media (max-width: 760px) { .dd-page-repo .dd-main { min-height: 0; } .dd-page-repo .dd-side { max-height: none; } }
+
+.dd-spin { flex: none; width: 12px; height: 12px; border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); border-top-color: var(--ink); border-radius: 50%; animation: dd-spin 0.8s linear infinite; }
+@keyframes dd-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dd-spin { animation-duration: 2.4s; } }
+.dd-loading { display: flex; align-items: center; gap: 8px; padding: 16px 0; color: var(--text-muted); font-size: 13px; }
+
+/* While it is written: the steps and what each found, over grey lines at the page's own sizes (Arun, 2026-11-12: "add better
+   loading state too"). The lines breathe; with reduced motion they hold still. */
+.dd-skel { display: flex; flex-direction: column; }
+.dd-skel > span { display: block; height: 10px; border-radius: var(--r-sm); background: var(--hover-strong); animation: dd-breathe 1.6s ease-in-out infinite; }
+.dd-skel > span:nth-child(2n) { animation-delay: 0.2s; }
+.dd-skel > span:nth-child(3n) { animation-delay: 0.4s; }
+@keyframes dd-breathe { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .dd-skel > span { animation: none; } }
+.dd-skel-nav { gap: 18px; padding: 9px 8px; }
+.dd-skel-nav > span { height: 9px; }
+.dd-skel-nav > span:nth-child(odd) { width: 72%; }
+.dd-skel-nav > span:nth-child(even) { width: 54%; }
+.dd-skel-nav > span:first-child { width: 40%; }
+.dd-skel-title > span { width: 46%; height: 22px; border-radius: var(--r-md); }
+.dd-skel-purpose { gap: 10px; margin: 14px 0 30px; }
+.dd-skel-purpose > span { height: 11px; }
+.dd-skel-purpose > span:last-child { width: 62%; }
+.dd-skel-prose { gap: 14px; }
+.dd-skel-prose > span:nth-child(4n) { width: 78%; }
+.dd-skel-prose > span:nth-child(5n) { width: 52%; margin-bottom: 14px; }
+.dd-pending .dd-loading { padding: 4px 0 18px; }
+.dd-building { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding-bottom: 40px; }
+.dd-steps { display: flex; flex-direction: column; gap: 2px; margin: 0 0 14px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-lg); list-style: none; }
+.dd-steps li { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: var(--r-md); color: var(--text-muted); font-size: 14px; }
+.dd-steps li.on { background: var(--hover); color: var(--ink); }
+.dd-steps li.done { color: var(--ink-2); }
+.dd-step-mark { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--border-strong); border-radius: 50%; }
+.dd-steps li.done .dd-step-mark { border-color: transparent; background: var(--ink); color: var(--bg); }
+.dd-steps li.on .dd-step-mark { border-color: transparent; }
+.dd-steps li.on .dd-spin { width: 14px; height: 14px; }
+.dd-step-name { font-weight: 500; white-space: nowrap; }
+.dd-step-said { min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 13px; text-align: right; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dd-building-note { margin: 0 0 36px; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+@media (max-width: 760px) { .dd-steps li { grid-template-columns: 22px 1fr; } .dd-step-said { grid-column: 2; padding-bottom: 8px; text-align: left; } }
+.dd-error { margin: 0; color: var(--red); font-size: 13px; line-height: 18px; }
+/* A repo or the list that couldn't be read: why and Try again, where the pages would be. */
+.dd-failed { padding-top: 56px; }
+/* Opening a repo (Repo, before it is read): its name in the header, in the placeholder's grey. */
+.dd-skel-name { flex: 0 1 200px; }
+.dd-skel-name > span { height: 14px; border-radius: var(--r-sm); }
+.dd-quiet { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.dd-count { color: var(--text-muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.dd-mark { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+.dd-mark.warn { background: var(--amber); }
+.dd-mark.bad { background: var(--red); }
+
+/* A thin bar for how far the writing has got. */
+.dd-bar { display: block; height: 2px; margin-top: 8px; overflow: hidden; border-radius: 2px; background: var(--hover-strong); }
+.dd-bar > span { display: block; height: 100%; background: var(--acc); transform-origin: left; transition: transform 600ms var(--ease-out); }
+
+/* ── The repos ───────────────────────────────────────────────────── */
+.dd-home { display: flex; flex-direction: column; }
+.dd-home-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 32px; }
+.dd-home-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.005em; }
+.dd-lede { max-width: 560px; margin: 4px 0 20px; color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.dd-tool { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: var(--r-md); color: var(--ink); font-size: 13px; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out); }
+.dd-tool:hover, .dd-tool[data-state="open"] { background: var(--hover); }
+.dd-tool:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.dd-tool-label { color: var(--text-muted); }
+.dd-tool-chev { width: 14px; height: 14px; color: var(--text-muted); }
+.dd-h2 { margin: 0 0 8px; color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 16px; }
+.dd-start { margin-top: 32px; }
+
+/* The repos list (Arun, 2026-11-12: "design this better too, needs to be nicely designed"): the explained ones as a shelf of
+   cards, the ones that could be as a quiet list to pick from, the first time a small picture of what it makes. */
+.dd-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dd-card { display: flex; flex-direction: column; gap: 10px; width: 100%; height: 100%; padding: 14px 14px 12px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transition: border-color var(--t-hover) var(--ease-out), background-color var(--t-hover) var(--ease-out); }
+.dd-card:hover { border-color: var(--border-strong); }
+.dd-card:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.dd-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dd-card-head > svg { flex: none; color: var(--text-muted); opacity: var(--dd-go, 0); transform: var(--dd-shift, none); transition: opacity var(--t-hover) var(--ease-out), transform var(--t-hover) var(--ease-out); }
+.dd-card:is(:hover, :focus-visible) { --dd-go: 1; --dd-shift: translateX(2px); }
+.dd-card-icon { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: var(--r-md); background: var(--hover); color: var(--ink-2); }
+.dd-card-title { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.dd-card-owner { overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.dd-card-name { overflow: hidden; font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: -0.005em; text-overflow: ellipsis; white-space: nowrap; }
+.dd-card-meta { color: var(--ink-2); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.dd-card-meta.bad { color: var(--red); }
+.dd-card-state { display: flex; flex-direction: column; }
+.dd-card-state .dd-bar { margin-top: 6px; }
+.dd-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.dd-card-by { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-card-foot .dd-sha { color: var(--text-muted); }
+.dd-card-skel { min-height: 118px; cursor: default; }
+.dd-skel-card { gap: 12px; padding-top: 4px; }
+.dd-skel-card > span:first-child { width: 55%; height: 14px; }
+.dd-skel-card > span:nth-child(2) { width: 30%; }
+.dd-skel-card > span:last-child { width: 80%; margin-top: 18px; }
+
+/* The finder: a field-like button that opens the folder and repo picker sessions use (Workspace.tsx WorkspaceCard), and a few
+   recent repos under it to start at once, in place of the long list (Arun, 2026-11-17). */
+.dd-find { display: flex; align-items: center; gap: 10px; width: 100%; height: 42px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--r-lg, 12px); background: var(--card); color: var(--text-muted); font: inherit; font-size: 14px; text-align: left; cursor: text; transition: border-color var(--t-hover) var(--ease-out); }
+.dd-find:hover { border-color: var(--border-focus, var(--ink-3)); }
+.dd-find[aria-expanded="true"] { border-color: var(--border-focus, var(--ink-2)); }
+.dd-find:focus-visible { outline: 2px solid var(--border-focus, var(--ink-2)); outline-offset: 2px; }
+.dd-find > svg { flex: none; }
+.dd-find > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-find-hint { flex: none; font-size: 12px; color: var(--text-muted); opacity: .8; }
+.dd-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.dd-recent-label { margin-right: 2px; color: var(--text-muted); font-size: 12px; }
+.dd-recent-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 220px; height: 26px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--r-sm, 6px); background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.dd-recent-chip:hover { background: var(--hover); color: var(--ink); }
+.dd-recent-chip > svg { flex: none; color: var(--text-muted); }
+.dd-home-empty .dd-recent { justify-content: center; }
+@media (max-width: 520px) { .dd-find-hint { display: none; } }
+.dd-skel-picks { gap: 26px; padding: 14px 10px; }
+.dd-skel-picks > span:nth-child(odd) { width: 46%; }
+.dd-skel-picks > span:nth-child(even) { width: 38%; }
+
+.dd-intro { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 28px; margin: 8px 0 4px; padding: 22px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); }
+.dd-intro-title { margin: 0 0 6px; color: var(--ink); font-size: 18px; font-weight: 600; line-height: 24px; letter-spacing: -0.01em; }
+.dd-intro-text p { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; line-height: 21px; }
+.dd-intro-facts { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.dd-intro-facts li { display: flex; align-items: center; gap: 8px; }
+.dd-intro-facts svg { flex: none; color: var(--ink-2); }
+/* The picture: a Deep Dive in miniature, its pages down the side and a page with a citation and a diagram. */
+.dd-intro-art { display: grid; grid-template-columns: 56px 1fr; gap: 12px; height: 150px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); overflow: hidden; }
+.dd-art-side { display: flex; flex-direction: column; gap: 9px; padding-top: 2px; }
+.dd-art-side > span { display: block; width: 80%; height: 5px; border-radius: 3px; background: var(--hover-strong); }
+.dd-art-side > span:nth-child(even) { width: 62%; }
+.dd-art-side > span.on { width: 100%; background: var(--text-muted); }
+.dd-art-page { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dd-art-title { display: block; width: 58%; height: 9px; border-radius: 4px; background: var(--ink-2); }
+.dd-art-line { display: flex; align-items: center; height: 5px; border-radius: 3px; background: var(--hover-strong); }
+.dd-art-line.short { width: 70%; height: 14px; background: none; }
+.dd-art-line.short::before { content: ""; flex: 0 0 38%; height: 5px; border-radius: 3px; background: var(--hover-strong); }
+.dd-art-chip { flex: none; margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: var(--hover-strong); color: var(--ink-2); font-family: var(--mono); font-size: 8px; line-height: 12px; white-space: nowrap; }
+.dd-art-box { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; margin-top: 2px; border: 1px solid var(--border); border-radius: var(--r-sm); }
+.dd-art-box > span { width: 26px; height: 14px; border: 1px solid var(--border-strong); border-radius: 3px; }
+.dd-art-box > i { width: 10px; height: 1px; background: var(--border-strong); }
+/* Nothing explained yet: one centred column in the middle of the page, the picture over the words, the repos under them
+   (Arun, 2026-11-12: "center it"). */
+.dd-home-empty { min-height: calc(100vh - 104px); }
+.main .page.dd-page:has(.dd-home-empty) { scrollbar-gutter: auto; }
+@media (max-width: 640px) { .dd-home-empty { min-height: calc(100vh - 128px); } }
+.dd-home-empty > .dd-home-head { justify-content: flex-end; }
+.dd-home-empty > .dd-home-head > .dd-home-title { display: none; }
+.dd-home-empty > .dd-intro, .dd-home-empty > .dd-start { width: 100%; max-width: 520px; margin-inline: auto; }
+.dd-home-empty > .dd-intro { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 22px; margin-top: auto; padding: 0; border: 0; background: none; text-align: center; }
+.dd-home-empty .dd-intro-art { width: 260px; height: 160px; }
+.dd-home-empty .dd-intro-title { font-size: 20px; line-height: 28px; }
+.dd-home-empty .dd-intro-text p { margin-bottom: 16px; }
+.dd-home-empty .dd-intro-facts { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
+.dd-home-empty > .dd-start { margin-bottom: auto; padding-bottom: 48px; }
+.dd-home-empty .dd-h2 { text-align: center; }
+@media (max-width: 640px) {
+  .dd-intro { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px; }
+  .dd-intro-art { height: 130px; }
+}
+
+/* ── One repo ────────────────────────────────────────────────────── */
+.dd-repo { display: flex; flex-direction: column; }
+.dd-top { display: flex; align-items: center; gap: 10px; min-height: 36px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.dd-back { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--r-md); color: var(--text-muted); cursor: pointer; }
+.dd-back:hover { background: var(--hover); color: var(--ink); }
+.dd-back:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.dd-top-name { min-width: 0; margin: 0; overflow: hidden; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.005em; text-overflow: ellipsis; white-space: nowrap; }
+.dd-top-state { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.dd-top-state.bad { color: var(--red); }
+.dd-top-gap { flex: 1; }
+.dd-top-bar { margin: -1px 0 0; height: 2px; border-radius: 0; }
+.dd-repo > .dd-error { margin-top: 12px; }
+
+.dd-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; align-items: start; }
+.dd-repo.with-toc .dd-grid { grid-template-columns: 232px minmax(0, 1fr) 200px; }
+.dd-repo.with-code .dd-grid { grid-template-columns: 216px minmax(0, 1fr) minmax(320px, 42%); gap: 28px; }
+
+/* The pages and questions, down the left. */
+.dd-side { position: sticky; top: 0; display: flex; flex-direction: column; max-height: calc(100vh - 120px); padding: 20px 0 24px; overflow-y: auto; scrollbar-width: thin; }
+.dd-sha { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.dd-side-label { margin: 18px 8px 6px; color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 16px; }
+.dd-side-list { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.dd-side-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 5px 8px; border-radius: var(--r-md); color: var(--ink-2); font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.dd-side-item > span:first-child { flex: 1; min-width: 0; }
+.dd-side-q > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The pages as a book's contents: a number and a name on one line each, quiet until read (Arun, 2026-11-12: "they seem crowded
+   and a lot of stuff to process"). The whole title is the tooltip and the page's own heading. */
+.dd-side-list[aria-label="Pages"] { gap: 0; }
+.dd-side-page { gap: 10px; min-height: 28px; padding: 4px 8px; color: var(--text-muted); }
+.dd-side-item.dd-side-page > .dd-side-n { flex: none; width: 14px; color: var(--faint, var(--text-muted)); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.dd-side-item.dd-side-page > .dd-side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-side-page[aria-current] { color: var(--ink); }
+.dd-side-page[aria-current] > .dd-side-n { color: var(--text-muted); }
+.dd-side > .dd-side-label:first-child { margin-top: 0; }
+
+/* A question's delete: beside it in the list, shown on hover or when it is open. */
+.dd-side-qrow { position: relative; }
+.dd-side-qrow > .dd-side-q { padding-right: 30px; }
+.dd-side-x { position: absolute; top: 50%; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-sm); color: var(--text-muted); opacity: 0; transform: translateY(-50%); cursor: pointer; transition: opacity var(--t-hover) var(--ease-out), background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.dd-side-qrow:hover > .dd-side-x, .dd-side-x:focus-visible, .dd-side-q[aria-current] + .dd-side-x { opacity: 1; }
+.dd-side-x:hover { background: var(--hover-strong); color: var(--ink); }
+.dd-side-x:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+@media (hover: none) { .dd-side-x { opacity: 1; } }
+.dd-answer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.dd-answer-del { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-right: -8px; border-radius: var(--r-md); color: var(--text-muted); font-size: 13px; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.dd-answer-del:hover { background: var(--hover); color: var(--red); }
+.dd-answer-del:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.dd-more-btn { flex: none; }
+
+/* Previous and next at a page's foot. */
+.dd-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 720px; margin: 0 auto 8px; padding-top: 20px; border-top: 1px solid var(--border); }
+.dd-pager-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-lg); text-align: left; cursor: pointer; transition: border-color var(--t-hover) var(--ease-out), background-color var(--t-hover) var(--ease-out); }
+.dd-pager-btn.next { grid-column: 2; align-items: flex-end; text-align: right; }
+.dd-pager-btn:hover { border-color: var(--border-strong); background: var(--hover); }
+.dd-pager-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.dd-pager-dir { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.dd-pager-name { max-width: 100%; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.dd-side-item:hover { background: var(--hover); color: var(--ink); }
+.dd-side-item[aria-current] { background: var(--hover-strong); color: var(--ink); font-weight: 500; }
+.dd-side-item:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.dd-side-foot { align-self: flex-start; margin: 16px 8px 0; padding: 0; color: var(--text-muted); font-size: 12px; line-height: 16px; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; cursor: pointer; }
+.dd-side-foot:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+/* The page, in the middle. */
+.dd-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: calc(100vh - 150px); padding-top: 28px; }
+.dd-article { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding-bottom: 40px; }
+.dd-title { margin: 0; color: var(--ink); font-size: 28px; font-weight: 600; line-height: 34px; letter-spacing: -0.015em; text-wrap: balance; }
+.dd-question { font-size: 20px; line-height: 30px; }
+.dd-purpose { margin: 6px 0 20px; color: var(--text-muted); font-size: 14px; line-height: 22px; }
+.dd-warn { display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; padding: 10px 12px; border-radius: var(--r-md); background: var(--amber-soft, color-mix(in srgb, var(--amber) 12%, transparent)); color: var(--ink); font-size: 13px; line-height: 19px; }
+.dd-warn.bad { background: var(--red-soft, color-mix(in srgb, var(--red) 10%, transparent)); }
+.dd-warn .dd-mark { transform: translateY(-1px); }
+
+/* "Relevant source files", as DeepWiki opens each page. */
+.dd-files { margin: 0 0 24px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.dd-files > summary { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; color: var(--ink-2); font-size: 13px; line-height: 18px; list-style: none; cursor: pointer; user-select: none; }
+.dd-files > summary::-webkit-details-marker { display: none; }
+.dd-files > summary svg { flex: none; color: var(--text-muted); transition: transform 160ms var(--ease-out); }
+.dd-files[open] > summary svg { transform: rotate(90deg); }
+.dd-files > summary:hover { color: var(--ink); }
+.dd-files > summary:focus-visible { border-radius: var(--r-md); outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.dd-files ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 2px 12px 12px; list-style: none; }
+.dd-file { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 26px; padding: 0 8px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink); cursor: pointer; transition: background-color var(--t-hover) var(--ease-out); }
+.dd-file:hover { background: var(--hover-strong); }
+.dd-file:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.dd-file code { overflow: hidden; font-family: var(--mono); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The page's words. */
+.dd-prose { color: var(--ink); font-size: 14px; line-height: 1.72; }
+.dd-prose > * > :first-child { margin-top: 0; }
+.dd-prose h2 { margin: 36px 0 10px; font-size: 20px; font-weight: 600; line-height: 26px; letter-spacing: -0.01em; scroll-margin-top: 24px; }
+.dd-prose h3 { margin: 24px 0 6px; font-size: 15.5px; font-weight: 600; line-height: 22px; }
+.dd-prose p { margin: 0 0 14px; }
+.dd-prose del { color: var(--text-muted); text-decoration-color: var(--red); }
+/* A citation, as DeepWiki draws one: the file, then its lines as a segment of their own. */
+.dd-prose .file-chip { gap: 5px; margin: 0 1px; padding: 0 0 0 6px; overflow: hidden; vertical-align: -0.15em; border: 0; border-radius: var(--r-sm); background: var(--hover); line-height: 22px; }
+.dd-prose .file-chip:hover { background: var(--hover-strong); border-color: transparent; }
+.dd-prose .file-chip .file-icon { width: 13px; height: 13px; }
+.dd-prose .file-chip code { display: inline-flex; align-items: stretch; font-size: 12px; line-height: 22px; overflow-wrap: normal; white-space: nowrap; }
+/* The chip says whether it has a range through a variable, not a :has() rule ending in "code::after", which restyled every <code> in
+   the feed on each streamed word. */
+.dd-prose .file-chip code::after { content: ""; display: var(--fc-tail, inline-block); width: 6px; }
+.dd-prose .file-chip:has(.file-chip-range) { --fc-tail: none; }
+.dd-prose .file-chip-colon { display: none; }
+.dd-prose .file-chip-range { margin-left: 6px; padding: 0 6px; background: var(--hover-strong); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dd-prose .file-chip:hover .file-chip-range { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+/* "Sources:" closing a section: smaller, so the reading line keeps its rhythm. */
+.dd-prose p.dd-sources { margin: -4px 0 18px; color: var(--text-muted); font-size: 13px; line-height: 26px; }
+
+/* What no page covers, closing the Overview. */
+.dd-uncovered { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+.dd-uncovered h2 { margin: 0 0 4px; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 22px; }
+.dd-uncovered p { margin: 0 0 12px; color: var(--text-muted); font-size: 13px; line-height: 19px; }
+.dd-uncovered ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--r-md); }
+.dd-uncovered li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 12px; font-size: 13px; line-height: 18px; }
+.dd-uncovered li + li { border-top: 1px solid var(--border); }
+.dd-uncovered code { min-width: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; }
+.dd-uncovered li > span { flex: none; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* The question box, floating at the foot of the page as DeepWiki's does. */
+/* What scrolls under it fades out above it, so no words show round its edges. */
+/* Above what a page draws (a diagram's or code block's toolbar and zoom controls are z-index 10–20, streamdown), so scrolled under
+   the box they don't show through it (Arun, 2026-11-17: "fix this random shawdow thing behind the input box"); under the narrow
+   code panel (30) and anything full screen. */
+.dd-askwrap { position: sticky; bottom: 0; z-index: 25; width: 100%; max-width: 736px; margin: 0 auto; padding: 28px 8px 20px; background: linear-gradient(to bottom, transparent, var(--bg) 26px); }
+.dd-askbar { width: 100%; margin: 0; padding: 10px 10px 8px 14px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.14), 0 1px 2px rgb(0 0 0 / 0.06); transition: border-color var(--t-hover) var(--ease-out); }
+.dd-askbar:focus-within { border-color: var(--border-focus); }
+/* In frosted, the card colour is see-through, so the page's words read through the box (Arun, 2026-11-17: "fix this, it is still
+   see through"): solid there, in the frosted theme's own colours. The fade around it stays the page's own see-through ground, and
+   the box casts no shadow there: a solid band and the shadow read as a dark frame round it ("there is a weird shadow around the
+   input box"). */
+html.glass .dd-askbar { background: #ffffff; box-shadow: none; }
+html.glass.dark .dd-askbar { background: #232327; }
+.dd-askbar textarea { display: block; width: 100%; min-height: 24px; max-height: 160px; padding: 2px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 22px; resize: none; field-sizing: content; outline: none; }
+.dd-askbar textarea::placeholder { color: var(--text-muted); }
+.dd-askbar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.dd-askbar-tool { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+/* The model a question is answered with, picked in the box (Arun, 2026-11-12: "be able to swap models ... for asking questions"). */
+.dd-askbar-model { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 26px; margin-left: -6px; padding: 0 6px; border-radius: var(--r-md); color: var(--text-muted); font-size: 12px; white-space: nowrap; cursor: pointer; transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out); }
+.dd-askbar-model > span { overflow: hidden; text-overflow: ellipsis; }
+.dd-askbar-model:hover, .dd-askbar-model[data-state="open"] { background: var(--hover); color: var(--ink); }
+.dd-askbar-model:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.dd-model-opt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dd-model-opt > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.dd-model-tag { padding: 0 5px; border-radius: 4px; background: var(--hover-strong); color: var(--text-muted); font-size: 10.5px; font-weight: 500; line-height: 16px; }
+.dd-model-blurb { color: var(--text-muted); font-size: 12px; font-weight: 400; line-height: 16px; }
+.dd-send { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--r-md); background: var(--acc); color: var(--on-acc); cursor: pointer; transition: opacity var(--t-hover) var(--ease-out); }
+.dd-send:disabled { background: var(--hover-strong); color: var(--text-muted); cursor: default; }
+.dd-send:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.dd-send .dd-spin { border-color: color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; }
+.dd-askbar-error { margin: 0 0 6px; color: var(--red); font-size: 12px; line-height: 16px; }
+
+/* "On this page", down the right. */
+.dd-toc { position: sticky; top: 0; max-height: calc(100vh - 120px); padding: 28px 0 24px; overflow-y: auto; scrollbar-width: thin; }
+.dd-toc .dd-side-label { margin: 0 0 8px; }
+.dd-toc ul { margin: 0; padding: 0; border-left: 1px solid var(--border); list-style: none; }
+.dd-toc button { display: block; width: 100%; margin-left: -1px; padding: 4px 0 4px 12px; border-left: 1px solid transparent; color: var(--text-muted); font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; transition: color var(--t-hover) var(--ease-out), border-color var(--t-hover) var(--ease-out); }
+.dd-toc button:hover { color: var(--ink); }
+.dd-toc button[aria-current] { border-left-color: var(--ink); color: var(--ink); }
+.dd-toc button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+
+/* The code a citation points at, in place of "On this page". */
+.dd-code { position: sticky; top: 16px; display: flex; flex-direction: column; max-height: calc(100vh - 140px); margin-top: 20px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
+.dd-code-head { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--border); }
+.dd-code-head > svg, .dd-code-head > .file-icon { flex: none; }
+.dd-code-file { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-family: var(--mono); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
+.dd-code-dir { color: var(--text-muted); }
+.dd-code-range { flex: none; padding: 0 6px; border-radius: 4px; background: var(--hover-strong); color: var(--ink-2); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.dd-code-lines { position: relative; flex: 1; margin: 0; padding: 6px 0; overflow: auto; font-family: var(--mono); font-size: 12px; line-height: 19px; tab-size: 2; }
+.dd-code-lines > div { display: flex; padding-right: 14px; }
+.dd-code-lines > div.on { background: color-mix(in srgb, var(--accent, var(--ink)) 9%, transparent); }
+.dd-code-lines > div.on .n { color: var(--ink); }
+.dd-code-lines .n { flex: none; width: 46px; padding-right: 14px; color: var(--text-muted); text-align: right; user-select: none; }
+/* Long lines wrap under themselves, beside their number, so the code reads without scrolling sideways (Arun, 2026-11-12:
+   "make sure this is able to viewed without having to use horizontal scroll"). */
+.dd-code-lines .t { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dd-code-lines { overflow-x: hidden; }
+.dd-code .dd-warn { margin: 12px; }
+
+/* Narrower: no "On this page"; the code still opens beside the page. */
+@media (max-width: 1180px) {
+  .dd-repo.with-toc .dd-grid { grid-template-columns: 216px minmax(0, 1fr); gap: 32px; }
+  .dd-toc { display: none; }
+  .dd-repo.with-code .dd-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); }
+  .dd-repo.with-code .dd-side { display: none; }
+}
+/* Phone width: the pages as a row to swipe, the code as a sheet from the foot. */
+@media (max-width: 760px) {
+  .dd-grid, .dd-repo.with-toc .dd-grid, .dd-repo.with-code .dd-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .dd-repo.with-code .dd-side { display: flex; }
+  .dd-side { position: static; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; max-height: none; padding: 10px 0; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .dd-side::-webkit-scrollbar { display: none; }
+  .dd-side-foot { display: none; }
+  .dd-side-list { flex-direction: row; gap: 4px; }
+  .dd-side-label { margin: 0 4px 0 8px; white-space: nowrap; }
+  .dd-side-item { width: auto; white-space: nowrap; }
+  .dd-side-q > span:first-child { max-width: 180px; }
+  .dd-main { padding-top: 20px; }
+  .dd-title { font-size: 20px; line-height: 30px; }
+  .dd-askwrap { padding-bottom: 10px; }
+  .dd-main { min-height: 0; }
+  .dd-code { position: fixed; inset: auto 8px 8px; z-index: 30; max-height: 58vh; margin: 0; box-shadow: var(--shadow-pop); }
+  .dd-top { flex-wrap: wrap; }
+}
+
+/* A page whose files changed since it was written (Arun, 2026-11-16, "Do 4"): a dot in the list, a line on the page with Refresh. */
+.dd-stale-dot { flex: none; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: var(--text-muted); }
+.dd-stale { align-items: center; }
+.dd-refresh { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 26px; margin-left: auto; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--panel); color: var(--ink); font: 500 12px/1 var(--font); cursor: pointer; }
+.dd-refresh:hover { background: var(--hover); }
+
+/* The code map's place in the list (CodeMap.tsx), above the pages: its icon where a page has its number. */
+.dd-side-map { margin-top: 2px; }
+.dd-side-map > svg { flex: none; color: var(--text-muted); }
+.dd-side-map[aria-current] > svg { color: var(--ink); }
+.dd-side-map .dd-side-name { flex: 1; min-width: 0; }
+/* The map takes the page's whole middle and right: no outline beside it. */
+.dd-repo.is-map:not(.with-code) .dd-grid { grid-template-columns: 232px minmax(0, 1fr); }
+@media (max-width: 760px) { .dd-repo.is-map .dd-grid { grid-template-columns: 1fr; } }
+
+/* ── The shared kit's measurements (affect-pro SPEC.md, 2026-11-27), laid over the page above: cards radius 10 with a ring for an
+   edge rather than a border (Project Card), the repo's name 13/500/20 over 12/400/16 meta; section labels the kit's eyebrows
+   (10/500/16 in small capitals, 0.5px apart); the page list's rows 32 tall at radius 6 with a soft fill for the one open (Prompt
+   Library's list); inputs and wells radius 8; the question box the composer's radius 16 on a ring; buttons and chips rounded
+   squares, never pills (Arun, 2026-11-14). Friday's colours and Geist stay. */
+.dd-page {
+  --dd-ring: var(--aui-shadow-card, 0 0 0 1px var(--border)), 0 1px 2px rgb(0 0 0 / .05);
+  --dd-ring-hover: 0 0 0 1px var(--border-strong), 0 2px 6px -2px rgb(0 0 0 / .12);
+}
+html.dark .dd-page { --dd-ring: var(--aui-shadow-card, 0 0 0 1px var(--border)), 0 1px 2px rgb(0 0 0 / .4); --dd-ring-hover: 0 0 0 1px var(--border-strong), 0 2px 6px -2px rgb(0 0 0 / .5); }
+.dd-home-title, .dd-top-name { font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: 0; }
+.dd-lede { font-size: 13px; line-height: 20px; color: var(--text-muted); }
+.dd-h2, .dd-side-label, .dd-toc .dd-side-label { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--faint, var(--text-muted)); }
+.dd-side-label { margin: 18px 8px 6px; }
+/* A repo: the kit's card. */
+.dd-shelf { gap: 8px; }
+.dd-card { gap: 8px; padding: 12px; border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--dd-ring); transition: box-shadow .2s ease; }
+.dd-card:hover { border-color: transparent; box-shadow: var(--dd-ring-hover); }
+.dd-card-icon { width: 28px; height: 28px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--dd-ring); }
+.dd-card-name { font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: 0; }
+.dd-card-meta { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.dd-card-foot { min-height: 32px; margin: auto -12px -12px; padding: 0 12px; border-top-color: var(--border); font-size: 12px; line-height: 16px; }
+.dd-card-state .dd-bar, .dd-bar { height: 3px; border-radius: 2px; }
+.dd-bar > span { border-radius: 2px; transition: transform .6s cubic-bezier(.32, .72, .24, 1); }
+/* Finding a repo: a 40px field on the ring, radius 10. */
+.dd-find { height: 40px; padding: 0 10px 0 12px; border: 0; border-radius: var(--r-md); background: var(--card); box-shadow: var(--dd-ring); font-size: 13px; transition: box-shadow .16s ease; }
+.dd-find:hover { box-shadow: var(--dd-ring-hover); }
+.dd-find[aria-expanded="true"] { box-shadow: 0 0 0 1px var(--border-focus); }
+.dd-recent-chip { height: 24px; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; }
+.dd-tool { border-radius: var(--r-sm); font-size: 13px; transition: background-color .15s ease; }
+.dd-intro { border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--dd-ring); }
+.dd-intro-title { font-weight: 500; }
+.dd-intro-art { border: 0; border-radius: var(--r-md); box-shadow: inset 0 0 0 var(--hair) var(--border-strong); }
+/* Writing it: the steps as a card of 36px rows. */
+.dd-steps { padding: 4px; border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--dd-ring); }
+.dd-steps li { min-height: 36px; border-radius: var(--r-sm); font-size: 13px; }
+/* The page list: 32px rows at radius 6, the open one a soft fill at 500. */
+.dd-side-list[aria-label="Pages"] { gap: 1px; }
+.dd-side-item, .dd-side-page { min-height: 32px; padding: 0 8px; border-radius: var(--r-sm); font-size: 13px; line-height: 20px; transition: background-color .14s ease, color .14s ease; }
+.dd-side-item[aria-current] { background: color-mix(in srgb, var(--ink) 6%, transparent); font-weight: 500; }
+.dd-side-x { width: 24px; height: 24px; border-radius: var(--r-sm); }
+/* On this page: 12/400 rows on a hairline, the one read in ink. */
+.dd-toc button { padding: 5px 0 5px 12px; font-size: 12px; line-height: 18px; transition: color .14s ease, border-color .14s ease; }
+/* The page's own parts. */
+.dd-top { min-height: 44px; }
+.dd-files { border: 0; border-radius: var(--r-md); box-shadow: var(--dd-ring); }
+.dd-files > summary { min-height: 36px; font-size: 13px; }
+/* The same file chip as Ask the code's cited files: a 24px card tile on a hairline ring, 12/500 sans in ink-2. */
+.dd-file { height: 24px; gap: 6px; padding: 0 8px 0 6px; border-radius: var(--r-sm); background: var(--card); color: var(--ink-2); box-shadow: var(--ia-ring, 0 0 0 var(--hair) var(--border-strong)); }
+.dd-file:hover { background: var(--hover); color: var(--ink); }
+.dd-file:active { background: var(--hover-strong); }
+.dd-file code { font: 500 12px/16px var(--font); }
+.dd-warn { border-radius: var(--r-md); }
+.dd-pager-btn { border: 0; border-radius: var(--r-md); background: var(--card); box-shadow: var(--dd-ring); transition: box-shadow .2s ease; }
+.dd-pager-btn:hover { border-color: transparent; background: var(--card); box-shadow: var(--dd-ring-hover); }
+.dd-pager-name { font-size: 13px; }
+.dd-uncovered ul { border: 0; border-radius: var(--r-md); box-shadow: var(--dd-ring); }
+.dd-uncovered h2 { font-weight: 500; }
+.dd-refresh { height: 28px; border: 0; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--dd-ring); font-size: 13px; font-weight: 500; }
+.dd-code { border: 0; border-radius: var(--r-md); box-shadow: var(--dd-ring); }
+.dd-code-range { height: 18px; border-radius: var(--r-sm); font-size: 11px; font-weight: 500; }
+.dd-answer-del { height: 28px; border-radius: var(--r-sm); }
+/* The question box: the composer's radius 16 on a ring, its send a 28px square at radius 8. */
+.dd-askbar { border: 0; border-radius: var(--r-xl); box-shadow: 0 0 0 1px var(--border-strong), 0 8px 28px -12px rgb(0 0 0 / .18); transition: box-shadow .16s ease; }
+.dd-askbar:focus-within { box-shadow: 0 0 0 1px var(--border-focus), 0 8px 28px -12px rgb(0 0 0 / .18); }
+html.glass .dd-askbar { box-shadow: 0 0 0 1px var(--border-strong); }
+.dd-askbar-model { height: 28px; border-radius: var(--r-sm); font-size: 12px; }
+.dd-send { border-radius: var(--r-md); transition: background-color .15s ease, transform .16s cubic-bezier(.22, 1, .36, 1); }
+.dd-send:active:not(:disabled) { transform: scale(.96); }
+/* Cards rise in as the shelf opens, on the kit's SHEET curve; still when less motion is asked. */
+@keyframes dd-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.dd-shelf > li { animation: dd-in .38s cubic-bezier(.32, .72, .24, 1) both; }
+.dd-shelf > li:nth-child(2) { animation-delay: .05s; } .dd-shelf > li:nth-child(3) { animation-delay: .1s; } .dd-shelf > li:nth-child(n+4) { animation-delay: .15s; }
+@media (prefers-reduced-motion: reduce) { .dd-shelf > li { animation: none; } }
+html.reduce-motion .dd-shelf > li { animation: none; }
+html.glass :is(.dd-card, .dd-pager-btn, .dd-steps, .dd-intro, .dd-find) { background: var(--glass-float, var(--card)); }
+/* Who to ask (DeepDive.tsx WhoToAsk; spec 26 item 11): CODEOWNERS and the people who changed these files most, from git history. */
+.dd-who { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.dd-who h2 { margin: 0 0 6px; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; }
+.dd-who ul { margin: 0; padding: 0; list-style: none; }
+.dd-who li { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--ink-2); font-size: 13px; }
+.dd-who li > svg { flex: none; color: var(--text-muted); }
+.dd-who li em { color: var(--text-muted); font-style: normal; }

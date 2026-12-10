@@ -1,0 +1,169 @@
+/* The Automations page's list (Automations.tsx, AutoWeek.tsx AutoDoors, TeamWorkflows.tsx CrewWorkflowRow), on the kit's cards and
+   the prompt library's lists: cards at radius 10 on the kit's card edge (--aui-shadow-card), titles 15/500/24 over 13/400/20, a 44px
+   foot over a hairline with its hint on the left and a 28px button on the right, section labels 10/500 uppercase, templates as
+   48px rows inside a card, lit by a soft tint on hover, and what starts each one as a 20px chip with its icon. The editor's step
+   cards are auto-flow.css. style.css loads after this file, so each rule carries the page's class and an `html`. */
+html .automations-page {
+  --at-card: var(--aui-shadow-card, 0 0 0 1px var(--border));
+  --at-card-hover: 0 0 0 1px var(--border-strong), 0 1px 3px rgb(0 0 0 / .06);
+  --at-btn: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05);
+  --at-glow: var(--ch-glow, color-mix(in srgb, var(--ink) 5%, transparent));
+  --at-expo: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Section labels: the kit's eyebrow. */
+html .automations-page .auto-label { margin: 0 0 8px; padding: 0 2px; font: 500 12px/16px var(--font); color: var(--text-muted); }
+
+/* ── The two ways in. */
+html .automations-page .aw-doors { gap: 12px; margin-bottom: 28px; }
+html .automations-page .aw-door {
+  gap: 0; padding: 0; border: 0; border-radius: var(--r-md); background: var(--card); box-shadow: var(--at-card); overflow: hidden;
+  transition: box-shadow .16s ease, background-color .16s ease;
+}
+html .automations-page .aw-door:hover { background: var(--card); box-shadow: var(--at-card-hover); }
+html .automations-page .aw-door:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+html .automations-page .aw-door-faces { height: 30px; padding: 16px 16px 0; box-sizing: content-box; }
+html .automations-page .aw-tool.big { width: 28px; height: 28px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--at-btn); }
+html .automations-page .aw-door-text { gap: 4px; padding: 12px 16px 16px; }
+html .automations-page .aw-door-text b { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--ink); }
+html .automations-page .aw-door-text span { font-size: 13px; line-height: 20px; color: var(--text-muted); }
+html .automations-page .aw-door-foot { height: 44px; margin-top: auto; padding: 0 8px 0 16px; border-top: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--text-muted); }
+html .automations-page .aw-door-go {
+  height: 28px; gap: 6px; padding: 0 8px 0 10px; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--at-btn);
+  font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink); transition: box-shadow .14s ease;
+}
+html .automations-page .aw-door:hover .aw-door-go { box-shadow: 0 0 0 var(--hair) var(--border-hover), 0 1px 1px -1px rgb(0 0 0 / .12), 0 1px 3px rgb(0 0 0 / .07); }
+html .automations-page .aw-door-go svg { width: 16px; height: 16px; transform: var(--aw-go, none); transition: transform .22s var(--at-expo); }
+html .automations-page .aw-door:hover { --aw-go: translateX(2px); }
+
+/* ── Templates: a card per kind of runner, its name as the card's head, the rows inside a 4px inset. */
+html .automations-page .aw-starters { gap: 12px; align-items: start; }
+html .automations-page .aw-starters-col { gap: 0; border-radius: var(--r-md); background: var(--card); box-shadow: var(--at-card); overflow: hidden; }
+html .automations-page .aw-starters-col > h3 { height: 40px; margin: 0; padding: 0 16px; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink); }
+html .automations-page .aw-starters-col > .auto-tpls { padding: 4px; gap: 1px; }
+html .automations-page .auto-tpls { gap: 1px; }
+html .automations-page .auto-tpl {
+  min-height: 48px; gap: 10px; padding: 6px 8px !important; border: 0 !important; border-radius: var(--r-sm) !important;
+  transition: background-color .14s ease;
+}
+html .automations-page .auto-tpl + .auto-tpl { border-top: 0 !important; border-radius: var(--r-sm) !important; }
+html .automations-page .auto-tpl:hover { background: var(--at-glow) !important; }
+html .automations-page .auto-tpl:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; box-shadow: none !important; }
+html .automations-page .auto-tpl > .auto-tile { width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--at-btn); color: var(--text-muted); }
+html .automations-page .auto-tile.aw-tpl-faces { width: 24px; height: 24px; }
+html .automations-page .auto-tile.aw-tpl-faces .aw-stack > span:first-child { top: 2px; left: 2px; }
+html .automations-page .auto-tile.aw-tpl-faces .aw-stack > span + span { right: 1px; bottom: 1px; }
+html .automations-page .auto-tpl-text { gap: 0; }
+html .automations-page .auto-tpl-title { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink); }
+html .automations-page .auto-tpl-blurb { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+/* "Use" on hover: a small button, its arrow nudging on the way. */
+html .automations-page .auto-use {
+  width: auto; height: 24px; gap: 4px; padding: 0 6px 0 8px; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--at-btn);
+  font-size: 12px; line-height: 20px; font-weight: 500; color: var(--ink);
+}
+html .automations-page .auto-use svg { width: 14px; height: 14px; transform: var(--auto-use, none); transition: transform .22s var(--at-expo); }
+html .automations-page .auto-tpl:hover { --auto-use: translateX(1px); }
+html .automations-page .auto-blank > .auto-tile { box-shadow: inset 0 0 0 1px var(--border-strong); background: none; }
+
+/* What starts it: a 20px chip, radius 4 with its 12px icon, neutral (colour is for state). */
+html .automations-page .auto-when {
+  height: 20px; gap: 4px; padding: 0 6px 0 4px; border: 0; border-radius: 4px; background: var(--at-glow); box-shadow: inset 0 0 0 var(--hair) var(--border);
+  font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2);
+}
+html .automations-page .auto-when svg { width: 12px; height: 12px; color: var(--text-muted); }
+
+/* ── On autopilot: each automation a card (Arun, 2026-11-16: "design this into a card instead of being a full width row"). */
+html .automations-page ul.auto-cards { gap: 12px !important; }
+html .automations-page .auto-cards > .auto-row {
+  gap: 10px; min-height: 0; padding: 12px 12px 0 14px; border: 0 !important; border-radius: var(--r-lg) !important; background: var(--card);
+  box-shadow: var(--at-card); transition: box-shadow .16s ease;
+}
+html .automations-page .auto-cards > .auto-row:hover { background: var(--card); box-shadow: var(--at-card-hover); }
+html .automations-page .auto-cards > .auto-row + .auto-row { border-top: 0 !important; border-radius: var(--r-lg) !important; }
+html .automations-page .auto-cards .auto-row-mark { width: 28px; min-width: 28px; height: 28px; overflow: hidden; border-radius: var(--r-md); background: var(--card); box-shadow: var(--at-btn); }
+/* A crew workflow's tile holds its first face only: the whole chain wrapped into a column and spilled over the card (Arun, 2026-11-28).
+   Its line under the name says the whole crew. */
+html .automations-page .auto-cards [data-kind="crew"] .auto-row-mark { padding: 0; }
+html .automations-page .auto-cards [data-kind="crew"] :is(.wf-faces-col:not(:first-child), .wf-faces-stack > :not(:first-child)) { display: none; }
+html .automations-page .auto-cards .auto-row-text > span:first-child > span:first-child { font-size: 13px; line-height: 20px; font-weight: 500; }
+html .automations-page .auto-cards .auto-row-text > span + span { font-size: 12px; line-height: 16px; }
+/* The last run: the card's 40px foot over a hairline, out to its edges. */
+html .automations-page .auto-cards .auto-row-last {
+  height: 40px; margin: 2px -12px 0 -14px; padding: 0 14px; border-top: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--text-muted);
+}
+html .automations-page .auto-cards .auto-row:not(:has(.auto-row-last)) { padding-bottom: 12px; }
+
+/* Elsewhere on the page (the hosted list), rows as the prompt library's: 48px, radius 6, lit on hover. */
+html .automations-page ul[aria-label="Your automations"]:not(.auto-cards) > .auto-row { min-height: 48px; padding: 8px; border-radius: var(--r-sm); }
+html .automations-page ul[aria-label="Your automations"]:not(.auto-cards) > .auto-row:hover { background: var(--at-glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  html .automations-page :is(.aw-door, .aw-door-go svg, .auto-tpl, .auto-use svg, .auto-row) { transition: none; }
+}
+
+/* ── Preflight, skipped runs and the templates gallery (AutoPreflight.tsx; Arun, 2026-12-06, the Devin-inspired mock's item 5):
+   the Preflight step in the editor's own cards, Try it's results as hairline rows in one bordered list, the runs as rows with a
+   time, a mark, a title over its reason and a trailing word, and the gallery as two columns of cards. Tokens only: both themes. */
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-label { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-label-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-hint { font-size: 12px; line-height: 18px; color: var(--text-muted); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-hint code { padding: 0 4px; border-radius: 4px; background: var(--hover); font: 12px/18px var(--font-mono, ui-monospace, monospace); color: var(--ink-2); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-text {
+  width: 100%; min-width: 0; resize: vertical; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: transparent;
+  font: 13px/20px var(--font); color: var(--ink); outline: none; transition: border-color .14s ease;
+}
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-text:focus { border-color: var(--border-focus, var(--ink-3)); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-text::placeholder { color: var(--text-muted); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-code { font: 12.5px/19px var(--font-mono, ui-monospace, monospace); white-space: pre; overflow-x: auto; tab-size: 2; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-try { display: flex; flex-direction: column; gap: 8px; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-try-hd { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-count { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-error { margin: 0; font-size: 12px; color: var(--red); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-results { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-results li { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; font-size: 13px; line-height: 20px; color: var(--ink); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-results li + li { border-top: 1px solid var(--border); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-mark { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-results li[data-go] .pf-mark { color: var(--ink-2); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-what { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-why, html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-sep { color: var(--text-muted); }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-verdict { flex: none; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-results li[data-go] .pf-verdict { color: var(--ink-2); }
+
+html :is(.automations-page, .pf-runs-pop) .pf-runs-hd { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 4px; }
+html :is(.automations-page, .pf-runs-pop) .pf-saved { font-size: 12px; color: var(--text-muted); }
+html :is(.automations-page, .pf-runs-pop) .pf-runs { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+html :is(.automations-page, .pf-runs-pop) .pf-runs li + li { border-top: 1px solid var(--border); }
+html :is(.automations-page, .pf-runs-pop) .pf-run {
+  display: grid; grid-template-columns: 76px 16px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 52px;
+  padding: 8px 6px; border-radius: var(--r-sm); text-align: left; transition: background-color .14s ease;
+}
+html :is(.automations-page, .pf-runs-pop) .pf-run:not(:disabled):hover { background: var(--at-glow); }
+/* A run with no session can't be opened, and still reads at full strength: its reason is the point. */
+html :is(.automations-page, .pf-runs-pop) .pf-run:disabled { opacity: 1; cursor: default; }
+html :is(.automations-page, .pf-runs-pop) .pf-run:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+html :is(.automations-page, .pf-runs-pop) .pf-run-at { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html :is(.automations-page, .pf-runs-pop) .pf-run-text { display: flex; min-width: 0; flex-direction: column; }
+html :is(.automations-page, .pf-runs-pop) .pf-run-title { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink); }
+html :is(.automations-page, .pf-runs-pop) .pf-run-title.muted { font-weight: 400; color: var(--ink-2); }
+html :is(.automations-page, .pf-runs-pop) .pf-run-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; color: var(--text-muted); }
+html :is(.automations-page, .pf-runs-pop) .pf-run-end { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-what { white-space: normal; }
+  html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-why { display: block; }
+  html :is(.automations-page, .wf-studio[data-kind="code"]) .pf-sep { display: none; }
+  html :is(.automations-page, .pf-runs-pop) .pf-run { grid-template-columns: 16px minmax(0, 1fr) auto; }
+  html :is(.automations-page, .pf-runs-pop) .pf-run-at { display: none; }
+}
+
+html .automations-page .pf-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 700px) { html .automations-page .pf-gallery { grid-template-columns: minmax(0, 1fr); } }
+html .automations-page .pf-tcard { display: flex; flex-direction: column; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--at-card); overflow: hidden; transition: box-shadow .16s ease; }
+html .automations-page .pf-tcard:hover { box-shadow: var(--at-card-hover); }
+html .automations-page .pf-tcard-hd { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; }
+html .automations-page .pf-tcard-hd b { min-width: 0; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); }
+html .automations-page .pf-tcard-icon { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--r-md); background: var(--hover); color: var(--ink-2); }
+html .automations-page .pf-tcard-icon svg { width: 15px; height: 15px; }
+html .automations-page .pf-tcard-lines { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 12px; margin: 0; padding: 8px 16px 14px; font-size: 13px; line-height: 20px; }
+html .automations-page .pf-tcard-lines dt { color: var(--text-muted); }
+html .automations-page .pf-tcard-lines dd { margin: 0; color: var(--ink); }
+html .automations-page .pf-tcard-foot { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-top: auto; padding: 0 8px 0 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }

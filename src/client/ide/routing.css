@@ -1,0 +1,27 @@
+/* Usage-aware routing in Code (Arun, 2026-11-20, wave 5): Auto in the tool picker and the bar over a running chat. Friday's own
+   variables, so both themes follow. The bar itself wears restore.css's .rb. */
+.rt-auto-line { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0 14px 9px; color: var(--text-muted); font: 400 12px/1.35 var(--font); }
+.rt-auto-line svg { flex: none; }
+.rt-auto-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-auto-card { margin: 2px 4px 6px; padding: 8px 10px; border-radius: var(--r-md, 8px); background: var(--hover); }
+.rt-auto-why { margin: 0 0 3px; color: var(--ink); font: 500 13px/1.4 var(--font); }
+.rt-auto-note { margin: 0; color: var(--text-muted); font: 400 12px/1.45 var(--font); }
+.rt-auto-off { margin: 6px 0 0; padding: 0; border: 0; background: none; color: var(--ink-2); font: 500 12px var(--font); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rt-auto-off:hover { color: var(--ink); }
+.rt-auto-off:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 3px; }
+.rt-bar-dot { background: var(--amber); }
+/* Handed on, carried on: done for you, nothing to answer, so the accent, not amber (Cobalt, 2026-12-07). */
+.rt-bar-dot.is-on { background: var(--acc); }
+.rt-note { flex: 1 0 100%; order: 3; color: var(--text-muted); }
+/* The words keep one line at their whole width: where they and the buttons don't fit side by side, the buttons go under them, at the
+   end, rather than cutting the words mid-word ("limit in ~10 mi"); only a column too narrow for the words alone ends them in "…". */
+.rt-bar .rb-text { display: block; flex: 1 1 auto; white-space: nowrap; text-overflow: ellipsis; }
+.rt-bar .rb-acts { flex-wrap: wrap; justify-content: flex-end; }
+.rt-bar .rb-btn { white-space: nowrap; }
+
+/* ── Measured to the shared kit (affect-pro SPEC.md §1, 2026-11-27): the line 12/400/16, the why a well at radius 8 with its title
+   13/500/20 over 12/400/16. */
+.rt-auto-line { font-size: 12px; line-height: 16px; }
+.rt-auto-card { padding: 8px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 var(--hair) var(--border); }
+.rt-auto-why { font: 500 13px/20px var(--font); }
+.rt-auto-note, .rt-auto-off { font-size: 12px; line-height: 16px; }

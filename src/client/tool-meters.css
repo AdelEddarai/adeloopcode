@@ -1,0 +1,91 @@
+/* Settings › Coding tools, design A (Arun, 2026-12-02; mockup in Friday Work HQ/product/designs/2026-12-02-coding-tools): three
+   cards over the list, a card per tool with several accounts, one card of the other tools signed in, and tiles to install. */
+:root .settings-page .cdt-page { display: flex; flex-direction: column; container-type: inline-size; padding: 0; }
+:root .settings-page .cdt-page .mb-inline { gap: 0; padding: 0; }
+
+/* the three cards */
+.cdt-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 6px; }
+.cdt-sum-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 13px; border-radius: var(--r-lg); background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
+.cdt-sum-words { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.cdt-sum-words b { font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdt-sum-words span { font-size: 12px; color: var(--ink-3, var(--faint)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdt-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--faint); }
+.cdt-dot.on { background: var(--green); }
+.cdt-dot.mid { background: var(--ink-2); }
+.cdt-dot.warn { background: var(--amber); }
+.cdt-dot.bad { background: var(--red); }
+
+/* sections */
+.cdt-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.cdt-lbl { margin: 0; font-size: 12px; font-weight: 500; color: var(--ink-3, var(--faint)); display: flex; align-items: baseline; gap: 8px; }
+.cdt-lbl span { font-weight: 400; color: var(--faint); }
+.cdt-card { border-radius: var(--r-lg); background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+:root .settings-page .cdt-page .cdt-card .mb-tools { border: 0; border-radius: 0; background: none; gap: 0; }
+
+/* a tool's row: its mark and name with who it is, its limits, its actions */
+:root .settings-page .cdt-page .mb-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 58px; padding: 10px 12px 10px 14px; }
+:root .settings-page .cdt-page .cdt-list .mb-tool + .mb-tool, :root .settings-page .cdt-page .cdt-accts li + li { border-top: 1px solid var(--border); }
+:root .settings-page .cdt-page .mb-tool-line { flex: 1 1 200px; gap: 11px; }
+:root .settings-page .cdt-page .mb-tool-mark { width: 30px; height: 30px; border-radius: var(--r-md); }
+:root .settings-page .cdt-page .mb-tool-id { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+:root .settings-page .cdt-page .mb-tool-name { font-size: 13px; font-weight: 500; }
+:root .settings-page .cdt-page .mb-tool .mb-tool-state.cdt-who-line { color: var(--ink-3, var(--faint)); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .settings-page .cdt-page .mb-tool > :is(.mb-install, .mb-acp, .acct, .acct-confirm, form, [class*="sign-in"], [class*="signin"]) { flex: 1 0 100%; }
+:root .settings-page .cdt-page .cdt-head { min-height: 54px; border-bottom: 1px solid var(--border); }
+:root .settings-page .cdt-page .cdt-head .mb-tool-name { font-size: 14px; font-weight: 600; }
+:root .settings-page .cdt-page .cdt-head .cdt-who-line { font-size: 12px; }
+
+/* limits */
+.cdt-meters { display: grid; grid-template-columns: repeat(2, 184px); gap: 18px; flex: none; }
+.cdt-meters-none { display: block; width: 386px; font-size: 12px; color: var(--faint); }
+.cdt-meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cdt-meter-top { display: flex; align-items: baseline; gap: 6px; font-size: 12px; line-height: 1.2; white-space: nowrap; }
+.cdt-meter-top b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cdt-meter-name { color: var(--faint); }
+.cdt-meter-top i { font-style: normal; color: var(--ink-3, var(--faint)); margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.cdt-bar { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+/* A limit bar in the level colours (the Cobalt exception, as the rail rings and the Usage bars): green with room, yellow when low. */
+.cdt-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--lvl-ok); }
+.cdt-bar.ok > span { background: var(--lvl-ok); }
+.cdt-bar.low > span { background: var(--lvl-warn); }
+
+/* a tool's accounts, each a row */
+.cdt-accts ul { list-style: none; margin: 0; padding: 0; }
+.cdt-acct { padding: 10px 12px 10px 55px; }
+.cdt-acct-row { display: flex; align-items: center; gap: 14px; min-height: 36px; }
+.cdt-acct .acct-mark { width: 26px; height: 26px; border-radius: 50%; font-size: 12px; flex: none; }
+.cdt-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.cdt-who b { font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdt-who > span { font-size: 12px; color: var(--ink-3, var(--faint)); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cdt-acct.off .cdt-who b { color: var(--ink-3, var(--faint)); }
+.cdt-acct-end { width: 104px; display: flex; justify-content: flex-end; flex: none; }
+.cdt-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; white-space: nowrap; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-2); }
+.cdt-pill.new { height: 20px; padding: 0 8px; background: color-mix(in srgb, var(--live) 12%, transparent); color: var(--live); }
+.cdt-pill.bad { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+.cdt-pill.warn { background: color-mix(in srgb, var(--amber) 13%, transparent); color: var(--amber); }
+.cdt-add { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; padding: 10px 14px 11px 55px; border-top: 1px solid var(--border); font-size: 13px; color: var(--ink-3, var(--faint)); cursor: pointer; }
+.cdt-add:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.cdt-add:focus-visible { outline: 2px solid var(--focus, var(--blue)); outline-offset: -2px; }
+.cdt-accts .acct-confirm, .cdt-accts .error { margin: 8px 0 0 40px; }
+.cdt-accts > :is(form, div):not(ul) { margin: 0 14px 12px 55px; }
+
+/* tools to install: tiles */
+:root .settings-page .cdt-page .cdt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; border: 0; background: none; overflow: visible; }
+:root .settings-page .cdt-page .cdt-grid .mb-tool { min-height: 64px; border-radius: var(--r-lg); background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
+:root .settings-page .cdt-page .cdt-grid .mb-tool-state { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ink-3, var(--faint)); }
+:root .settings-page .cdt-page .cdt-grid .mb-tool:has(.mb-install, .mb-acp) { grid-column: 1 / -1; }
+
+/* A narrow window: the limits go under who it is, full width, and the row's own actions stay on its first line. */
+@container (max-width: 760px) {
+  .cdt-sum { grid-template-columns: 1fr; }
+  .cdt-acct { padding-left: 14px; }
+  .cdt-acct-row { flex-wrap: wrap; row-gap: 8px; }
+  .cdt-acct-row .cdt-who { flex: 1 1 calc(100% - 200px); order: 1; }
+  .cdt-acct-row .cdt-acct-end { order: 2; width: auto; }
+  .cdt-acct-row .acct-menu { order: 3; }
+  .cdt-acct-row > .cdt-meters { order: 4; flex: 1 0 100%; padding-left: 40px; }
+  :root .settings-page .cdt-page .cdt-row > .cdt-meters { order: 5; flex: 1 0 100%; padding-left: 41px; }
+  .cdt-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cdt-meters-none { width: auto; padding-left: 0 !important; flex: 0 1 auto !important; }
+  .cdt-add { padding-left: 14px; }
+}

@@ -1,0 +1,36 @@
+/* The two chips under the box and their menus (AgentChip.tsx, AgentMenu.tsx; the refined design, 2026-12-06). One 8px grid: the
+   model menu is 360 = 8 + 344 + 8 wide, every row 8px in, so content starts 16px from the edge; 32px header, search, footer and
+   model rows, 40px setting rows. Selected is a check in a fixed slot and medium weight; hover and the keyboard are a grey fill.
+   Named under html to outweigh style.css, as model-picker.css is. */
+html .achip { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 300px; height: 30px; padding: 0 9px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background-color var(--dass-fast, 120ms) ease; }
+html .achip:hover, html .achip[data-open] { background: var(--hover-strong); }
+html .achip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+html .achip-mark { display: inline-grid; place-items: center; flex: none; width: 16px; }
+html .achip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html .achip-held { display: inline-grid; place-items: center; flex: none; color: var(--text-muted); }
+html .achip-caret { flex: none; color: var(--text-muted); }
+html .achip-bar { flex: none; width: 1px; height: 16px; margin: 0 1px; background: var(--border); }
+/* The model keeps its words; in a narrow box the agent's name gives way first. */
+html .mchip { flex: none; max-width: none; }
+/* It never shrinks under its own mark and caret (at 290px it was squeezed to 18px and its caret slid under the model's name), and it
+   gives way well before the model does. */
+html .achip:not(.mchip) { flex: 0 1000 auto; min-width: 53px; }
+/* A narrow box (the agent's name already hidden): the chips draw tighter, the agent is its mark alone and the model sheds the access
+   shield (still in its menu and its label), so the model's name keeps its words. Only if that still won't fit does it end in "…". */
+html .send-pick:has(> .achip.narrow) > .achip { gap: 5px; padding: 0 6px; }
+html .send-pick:has(> .achip.narrow) > .achip.narrow { min-width: 28px; }
+html .send-pick:has(> .achip.narrow) > .achip.narrow > .achip-caret,
+html .send-pick:has(> .achip.narrow) > .mchip > .achip-held { display: none; }
+html .send-pick:has(> .achip.narrow) > .mchip { flex: 0 1 auto; min-width: 0; padding-right: 8px; margin-right: 4px; }
+/* The same in a box under ~320px wide, by its width (style.css's prompt container) rather than a class: the box crosses it on every
+   sidebar toggle with 4 panes, and the chip's class flipping each time restyled ~770 elements a pass (local-perf-session). */
+@container prompt (max-width: 344px) {
+  html .send-pick > .achip { gap: 5px; padding: 0 6px; }
+  html .send-pick > .achip:not(.mchip) { min-width: 28px; }
+  html .send-pick > .achip:not(.mchip) > :is(.achip-name, .achip-caret),
+  html .send-pick > .mchip > .achip-held { display: none; }
+  html .send-pick > .mchip { flex: 0 1 auto; min-width: 0; padding-right: 8px; margin-right: 4px; }
+}
+html .mchip-effort { flex: none; color: var(--text-muted); }
+html .mchip-next { flex: none; display: inline-flex; align-items: center; height: 16px; padding: 0 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-muted); font-size: 10.5px; line-height: 14px; font-weight: 400; }
+

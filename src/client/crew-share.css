@@ -1,0 +1,124 @@
+/* Share your crew / Add a crew (CrewShare.tsx). */
+.crewshare-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+.crewshare-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* A fieldset is centred by the page's own rules: the boxes line up on the left, as every other list does. */
+  align-items: flex-start;
+}
+.crewshare-group legend {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.crewshare-pick {
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.crewshare-pick input {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+.crewshare-fine,
+.crewshare-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+.crewshare-said {
+  font-size: 13px;
+  margin: 0;
+}
+.crewshare-err {
+  white-space: pre-line;
+}
+.crewshare-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.crewshare-line {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.crewshare-line[data-does="skip"],
+.crewshare-line[data-does="use"] {
+  opacity: 0.7;
+}
+.crewshare-line-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.crewshare-line-head strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.crewshare-kind {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+  flex: none;
+}
+.crewshare-does {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex: none;
+}
+.crewshare-line details summary {
+  font-size: 12px;
+  cursor: pointer;
+}
+.crewshare-says {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  margin: 4px 0 0;
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: inherit;
+}
+.crewshare-from {
+  display: flex;
+  gap: 8px;
+}
+.crewshare-from > input {
+  flex: 1;
+  min-width: 0;
+}
+.crewshare-facts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

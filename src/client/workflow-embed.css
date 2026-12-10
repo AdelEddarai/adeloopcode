@@ -1,0 +1,14 @@
+/* A crew workflow under the reply that built it (workflow-embed.tsx): a tile, its name, a facts line, Open. */
+.wfe-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
+.wfe { display: flex; align-items: center; gap: 10px; max-width: 520px; padding: 8px 8px 8px 10px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); }
+.wfe-tile { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); background: color-mix(in srgb, var(--st-review) 13%, transparent); color: var(--st-review); }
+.wfe-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.wfe-text b { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.wfe-facts { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.wfe-faces { display: inline-flex; flex: none; gap: 2px; }
+.wfe-faces:empty { display: none; }
+.wfe-lead { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.wfe-live { flex: none; padding: 0 6px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--live) 13%, transparent); color: var(--live); font-size: 12px; font-weight: 500; line-height: 18px; }
+.wfe-open { flex: none; height: 28px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.wfe-open:hover { background: var(--hover); }
+.wfe-open:focus-visible { outline: none; box-shadow: var(--dass-ring); }

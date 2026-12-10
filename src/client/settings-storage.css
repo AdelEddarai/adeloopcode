@@ -1,0 +1,40 @@
+/* Settings › Storage (SettingsStorage.tsx): the total on a card drawn as the kit's usage meter (affect-pro SPEC usage-meter): the
+   figure 24/500/32, an 8px bar of what it is made of, a note, and a 44px foot with what just happened and the clean-up; then a
+   row per kind. */
+.sto-card { display: flex; flex-direction: column; padding: 0 !important; overflow: clip; }
+.sto-sum { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.sto-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 44px; padding: 6px 8px 6px 16px; border-top: 1px solid var(--border); }
+.sto-foot > .sto-done { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; }
+.sto-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sto-total { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sto-total > b { color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: -.24px; line-height: 32px; font-variant-numeric: tabular-nums; }
+.sto-total > span { overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.sto-total code { font: 12px var(--mono); color: var(--ink-2); }
+.sto-bar { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.sto-bar > i { min-width: 3px; height: 100%; opacity: var(--sto-dim, 1); transition: flex-grow .6s cubic-bezier(.22, 1, .36, 1), opacity .2s ease; }
+.sto-bar:hover { --sto-dim: .45; }
+.sto-bar > i:hover { opacity: 1; }
+.sto-sum-note { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 16px; text-wrap: pretty; }
+.sto-label { display: inline-flex; align-items: center; gap: 8px; }
+.sto-label > i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.sto-size { min-width: 64px; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; }
+.sto-when { color: var(--text-muted); }
+.sto-sum-acts { display: flex; flex: none; align-items: center; gap: 6px; }
+/* The first measurement's rows, in the shape of the real ones. */
+.sto-sk { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 16px; }
+.sto-sk > div { display: flex; flex: 1; flex-direction: column; gap: 7px; min-width: 0; }
+@media (max-width: 560px) {
+  .sto-sum-top { flex-direction: column; align-items: stretch; }
+  .sto-foot { flex-wrap: wrap; }
+  .sto-total > span { white-space: normal; }
+  .sto-size { text-align: left; }
+}
+.sto-done:empty { display: none; }
+.sto-done { color: var(--ink); font-weight: 500; }
+/* The redesign's one card (2026-12-04): the total and Clean up on one line, where it is under it with its start cut, never its end. */
+.sto-card2 .sto-total { flex: 1; }
+.sto-card2 .sto-where { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.sto-card2 .sto-where .set-path { flex: 0 1 auto; min-width: 0; }
+.sto-card2 .sto-when { flex: none; font-size: 12px; }
+.sto-card2 .sto-when:not(:empty)::before { content: "· "; }
+@media (max-width: 560px) { .sto-card2 .sto-total > span.sto-where { white-space: nowrap; } }

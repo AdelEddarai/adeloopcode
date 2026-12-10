@@ -1,0 +1,192 @@
+/* The workflow canvas in affectUI's Workflow Builder style, rebuilt in Friday's tokens (TeamWorkflows.tsx Canvas,
+   workflow-canvas-bits.tsx; Arun, 2026-11-30: "can we use like actual UI components like affectUI for the canvas stuff", then
+   "Rebuild in their style"). A dotted ground that pans and zooms with the drawing; nodes with a small coloured caps tag over their
+   top edge, a head with a status pill, an inset monospace strip and chips; thin curves with hollow ports, forking and joining at the
+   "+"; a palette down the left and a floating toolbar along the foot. A run lights its steps up: a floor of light under the one being
+   worked on, a light down the line into it, its bar sweeping and its time counting. Loaded after workflows.css, over its builder. */
+
+/* What each kind of card is, by colour: trigger blue, agent violet, check and your OK teal, fix grey, outcomes indigo. Kinds, so the
+   kind tints (style.css --k-*), never the state colours: amber and green read as needs you and done (2026-12-06 colour pass). */
+.wf-node[data-k="trigger"], .wf-pal-group[data-k="trigger"] { --tone: var(--k-blue); }
+.wf-node[data-k="agent"], .wf-pal-group[data-k="agent"] { --tone: var(--k-violet); }
+.wf-node[data-k="check"], .wf-node[data-k="ok"], .wf-pal-group[data-k="check"] { --tone: var(--k-teal); }
+.wf-node[data-k="fix"] { --tone: var(--text-muted); }
+.wf-node[data-k="outcomes"], .wf-pal-group[data-k="outcomes"] { --tone: var(--k-indigo); }
+
+/* ── the ground ─────────────────────────────────────────────────────── */
+.wf-canvas { background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 17%, transparent) 1px, transparent 1.3px); background-size: 16px 16px; }
+
+/* ── a node ─────────────────────────────────────────────────────────── */
+.wf-node { border-color: var(--border-strong); border-radius: var(--r-md); box-shadow: none; }
+.wf-node:hover { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.wf-node.sel { border-color: var(--acc-line); box-shadow: 0 0 0 3px var(--acc-soft); }
+.wf-node-in { position: relative; z-index: 1; gap: 8px; padding: 10px 11px 11px; }
+.wf-node-top { gap: 8px; }
+.wf-node-top .wf-who-name { font-size: 13px; line-height: 17px; }
+.wf-node-top .tm-sub { overflow: hidden; font-size: 12px; line-height: 15px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Its kind, over its top edge, its step number after: neutral, so "Check 2" and "Agent 1" never read as done or as a colour code of
+   their own (2026-12-07 audit); the tile keeps the kind's tint. */
+.wf-tag { position: absolute; left: 0; bottom: calc(100% + 5px); display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; pointer-events: none; }
+.wf-tag i { font-style: normal; font-variant-numeric: tabular-nums; letter-spacing: 0; opacity: .7; }
+
+/* Its tile: a tint of its colour, the icon in it. */
+.wf-node .wf-tile { width: 28px; height: 28px; border-radius: var(--r-md); background: color-mix(in srgb, var(--tone) 13%, transparent); color: var(--tone); }
+
+/* Its status: Ready, what's missing, or how it stands in a run. Swapped in with a small pop. */
+.wf-pill { display: inline-flex; flex: none; align-self: flex-start; align-items: center; gap: 4px; max-width: 104px; height: 18px; padding: 0 6px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--text-muted); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; animation: wf-pop .3s cubic-bezier(.2, .9, .3, 1.2) both; }
+.wf-pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wf-pill svg { flex: none; }
+.wf-pill[data-tone="bad"], .wf-pill[data-tone="fail"] { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+.wf-pill[data-tone="warn"], .wf-pill[data-tone="ask"] { background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
+.wf-pill[data-tone="run"] { background: color-mix(in srgb, var(--live) 13%, transparent); color: var(--live); }
+.wf-pill[data-tone="pass"] { background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); }
+.wf-pill[data-tone="skip"] .wf-pill-text { text-decoration: line-through; }
+.wf-pill[data-tone="wait"] { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+.wf-pill-spin { flex: none; width: 9px; height: 9px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: wf-spin .8s linear infinite; }
+@keyframes wf-pop { from { opacity: 0; transform: scale(.8); } 60% { opacity: 1; transform: scale(1.06); } to { transform: none; } }
+@keyframes wf-spin { to { transform: rotate(360deg); } }
+
+/* The key detail, inset: a schedule, a webhook's path, the first line of what a crew mate is asked. */
+.wf-strip { display: block; min-width: 0; overflow: hidden; padding: 5px 8px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); font: 11px/16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+.wf-strip.muted { color: var(--text-muted); }
+.wf-canvas-wrap:not(.quiet) .wf-node.flag .wf-strip.muted { color: var(--red); }
+.wf-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.wf-chip-sm { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 20px; padding: 0 6px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--ink-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.wf-chip-sm svg { flex: none; color: var(--text-muted); }
+.wf-chip-sm.off { color: var(--text-muted); border-style: dashed; }
+.wf-node .wf-exits { margin-top: 2px; }
+
+/* Under a card while a run is shown: its bar and its time. */
+.wf-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 0 11px 10px; }
+.wf-bar { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.wf-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: inherit; background: var(--live); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.wf-foot[data-state="done"] .wf-bar i { width: 100%; }
+.wf-foot[data-state="fail"] .wf-bar i { width: 100%; background: var(--red); }
+.wf-foot[data-state="run"] .wf-bar i { width: 36%; animation: wf-sweep 1.5s ease-in-out infinite; }
+@keyframes wf-sweep { from { transform: translateX(-100%); } to { transform: translateX(280%); } }
+.wf-time { min-width: 36px; color: var(--text-muted); font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; text-align: right; }
+.wf-foot[data-state="run"] .wf-time { color: var(--live); }
+
+/* The step being worked on: its edge in blue, and a soft floor of light rising from where its line comes in. */
+.wf-node[data-run="claimed"], .wf-node[data-run="review"] { border-color: color-mix(in srgb, var(--live) 55%, var(--border-strong)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 11%, transparent); }
+.wf-node[data-run="claimed"][data-k="ok"] { border-color: color-mix(in srgb, var(--amber) 55%, var(--border-strong)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 12%, transparent); }
+.wf-floor { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 120% at 0% 55%, color-mix(in srgb, var(--live) 24%, transparent), transparent 62%); pointer-events: none; animation: wf-floor .8s cubic-bezier(.2, .8, .2, 1) both, wf-breathe 2.6s ease-in-out .8s infinite; }
+@keyframes wf-floor { from { opacity: 0; clip-path: inset(0 100% 0 0 round 10px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 10px); } }
+@keyframes wf-breathe { 50% { opacity: .68; } }
+.wf-node[data-run="blocked"] { border-color: color-mix(in srgb, var(--red) 50%, var(--border-strong)); }
+/* A skipped step fades, its tag struck through. */
+.wf-node[data-run="cancelled"] { opacity: .5; }
+.wf-node[data-run="cancelled"] .wf-tag { text-decoration: line-through; }
+
+/* Rising in, one after another (Canvas `rise`). */
+.wf-node.rising { animation: wf-rise .52s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms) both; }
+@keyframes wf-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ── the lines ──────────────────────────────────────────────────────── */
+.wf-flow.free .wf-wires path.wf-wire { stroke: color-mix(in srgb, var(--ink) 26%, transparent); stroke-width: 1.3; stroke-dasharray: none; animation: none; }
+.wf-flow.free .wf-wires path.wf-wire.on { stroke: color-mix(in srgb, var(--ink) 55%, transparent); }
+.wf-flow.free .wf-wires path.wf-wire.done { stroke: color-mix(in srgb, var(--live) 50%, transparent); }
+.wf-flow.free .wf-wires path.wf-wire.live { stroke: color-mix(in srgb, var(--live) 75%, transparent); stroke-width: 1.5; }
+.wf-flow.free .wf-wires path.wf-wire.skip { opacity: .35; }
+/* Drawing itself in, behind the card it leads to. */
+.wf-flow.free .wf-wires path.wf-wire.drawing { stroke-dasharray: 1; stroke-dashoffset: 1; animation: wf-draw .6s cubic-bezier(.4, 0, .2, 1) var(--d, 0ms) forwards; }
+@keyframes wf-draw { to { stroke-dashoffset: 0; } }
+/* A light running down the line into the step being worked on. */
+.wf-flow.free .wf-wires path.wf-light { stroke: var(--live); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 14 86; filter: drop-shadow(0 0 3px var(--live)); animation: wf-run 1.4s linear infinite; }
+@keyframes wf-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.wf-wires .wf-junction { fill: var(--card); stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 1.4; }
+.wf-flow.free .wf-wires path.back.skip { opacity: .3; }
+.wf-loop.skip { opacity: .45; text-decoration: line-through; }
+/* The ports, hollow, where the lines meet a card. */
+.wf-flow.free .wf-node::before, .wf-flow.free .wf-node::after { width: 8px; height: 8px; margin-top: -4px; border: 1.5px solid color-mix(in srgb, var(--ink) 34%, var(--card)); }
+.wf-flow.free .wf-node::before { left: -4.5px; }
+.wf-flow.free .wf-node::after { right: -4.5px; }
+.wf-flow.free .wf-node[data-run="claimed"]::before, .wf-flow.free .wf-node[data-run="review"]::before { border-color: var(--live); background: color-mix(in srgb, var(--live) 30%, var(--card)); }
+
+/* The ports as handles: dragged from a card's out port onto another card, its work goes there next; while one is being wired, the
+   other cards' in ports ring to take it. They sit over the hollow ports, taking no room in the card. */
+.wf-node .wf-output-ports { position: absolute; top: 50%; right: -10px; z-index: 3; display: block; margin-top: -10px; padding: 0; }
+.wf-node .wf-output-ports button { display: block; width: 20px; height: 20px; padding: 0; border-radius: 50%; background: transparent; cursor: crosshair; }
+.wf-node .wf-output-ports button:hover, .wf-node .wf-output-ports button[aria-pressed="true"] { outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 45%, transparent); background: color-mix(in srgb, var(--live) 16%, transparent); }
+.wf-node .wf-input-port { top: 50%; left: -10px; z-index: 3; width: 20px; height: 20px; margin-top: -10px; padding: 0; border-radius: 50%; background: transparent; }
+.wf-node .wf-input-port:not(:disabled) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 45%, transparent); background: color-mix(in srgb, var(--live) 14%, transparent); animation: wf-pop .3s ease both; }
+.wf-node-trigger .wf-who-name, .wf-node-outcomes .wf-who-name { display: -webkit-box; overflow: hidden; white-space: normal; text-wrap: balance; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* The "+" on every line: a small square, filled blue at the end of the line. */
+.wf-gap.free .wf-plus, .wf-plus { width: 20px; height: 20px; border-radius: var(--r-sm); }
+.wf-plus.on { border-color: var(--ink-2); color: var(--ink); }
+.wf-plus.end { border-color: var(--live); background: var(--live); color: #fff; }
+.wf-gap.free .wf-plus.end { background: var(--live); }
+.wf-plus.end:hover:not(:disabled) { border-color: var(--live); color: #fff; filter: brightness(1.08); }
+.wf-gap.hide .wf-plus { display: none; }
+.wf-flow.free .wf-gap { animation: wf-pop .3s cubic-bezier(.2, .9, .3, 1.2) .25s both; }
+.wf-gap.drop-on .wf-plus { opacity: 1; transform: scale(1.3); border-color: var(--live); background: var(--live); color: #fff; }
+.wf-gap.drop-on::before { display: none; }
+
+/* ── what can be added ──────────────────────────────────────────────── */
+/* Docked down the canvas's left like the templates column (.wf-side): flush with its left, top and bottom, a line on its right, no
+   card around it (Arun, 2026-12-05: "making this flush with the left side, and the top and bottom as well instead of just floating
+   there kinda like the template one"). */
+.wf-pal { position: absolute; top: 0; bottom: 0; left: 0; z-index: 7; display: flex; flex-direction: column; width: 260px; border: 0; border-right: 1px solid var(--border); border-radius: 0; background: var(--bg); box-shadow: none; animation: wf-pal-in .22s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes wf-pal-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.wf-pal-head { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 8px 0 16px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.wf-pal-x { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
+.wf-pal-x:hover { background: var(--hover); color: var(--ink); }
+.wf-pal-x:focus-visible, .wf-pal-row:focus-visible, .wf-tb:focus-visible { outline: none; box-shadow: var(--dass-ring); }
+.wf-pal-hint { margin: -8px 16px 6px; color: var(--text-muted); font-size: 12px; }
+.wf-pal-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 12px; scrollbar-width: thin; }
+.wf-pal-group { display: flex; align-items: center; gap: 6px; margin: 12px 6px 4px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.wf-pal-group::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--text-muted); }
+.wf-pal-group span { font-weight: 500; letter-spacing: 0; opacity: .75; }
+.wf-pal ul { margin: 0; padding: 0; list-style: none; }
+.wf-pal-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 6px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: grab; }
+.wf-pal-row:hover:not(:disabled) { background: var(--hover); }
+.wf-pal-row:active:not(:disabled) { cursor: grabbing; }
+.wf-pal-row:disabled { opacity: .45; cursor: default; }
+.wf-pal-ic { display: grid; flex: none; place-items: center; width: 20px; height: 20px; color: var(--text-muted); }
+.wf-pal-name { flex: none; white-space: nowrap; }
+.wf-pal-sub { min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.wf-pal-on { flex: none; margin-left: auto; color: var(--live); }
+
+/* ── the toolbar ────────────────────────────────────────────────────── */
+.wf-toolbar { position: absolute; bottom: 14px; left: 50%; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 4px; transform: translateX(-50%); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-pop); }
+.wf-tb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 28px; height: 28px; padding: 0 6px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--t-hover, .12s) ease, color var(--t-hover, .12s) ease; }
+.wf-tb:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.wf-tb:disabled { opacity: .5; cursor: default; }
+.wf-tb.add { color: var(--live); }
+.wf-tb.add.on { background: color-mix(in srgb, var(--live) 12%, transparent); }
+.wf-tb-zoom { min-width: 46px; font-variant-numeric: tabular-nums; }
+.wf-tb.wide { padding: 0 8px; }
+.wf-tb.run { margin-left: 1px; background: var(--live); color: #fff; }
+.wf-tb.run:hover:not(:disabled) { background: var(--live); color: #fff; filter: brightness(1.1); }
+.wf-tb-sep { width: 1px; height: 16px; margin: 0 3px; background: var(--border); }
+
+/* A crew mate changed it while something here was unsaved: offered, not taken. */
+.wf-theirs { position: absolute; top: 12px; left: 50%; z-index: 8; display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 12px; transform: translateX(-50%); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--ink-2); font-size: 13px; white-space: nowrap; box-shadow: var(--shadow-pop); }
+.wf-theirs button { height: 28px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.wf-theirs button:hover { background: var(--hover); }
+
+/* What floats over the canvas's top left moves clear of the palette. */
+.wf-canvas-wrap:has(.wf-pal) > :is(.wf-live, .wf-asks-float) { left: 274px; }
+.wf-canvas-wrap:has(.wf-pal) > .wf-draft-float { left: calc(50% + 130px); width: min(640px, calc(100% - 300px)); }
+:root.dark .wf-floor { background: radial-gradient(120% 120% at 0% 55%, color-mix(in srgb, var(--live) 32%, transparent), transparent 64%); }
+
+/* The crew mate's pointer, over the cards; the view gliding to what it, or a run, is on. */
+.wf-flow .art-cur .art-ptr { z-index: 40; }
+.wf-scroll.gliding .wf-flow.free { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+
+/* The list (narrow): room for each card's tag over it. */
+.wf-canvas.stacked .wf-col { gap: 30px; }
+.wf-canvas.stacked .wf-gap { height: 60px; }
+.wf-canvas.stacked .wf-flow { padding-top: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-node.rising, .wf-pill, .wf-flow.free .wf-gap, .wf-pal { animation: none; }
+  .wf-flow.free .wf-wires path.wf-wire.drawing { animation: none; stroke-dashoffset: 0; }
+  .wf-flow.free .wf-wires path.wf-light { display: none; }
+  .wf-floor { animation: none; }
+  .wf-foot[data-state="run"] .wf-bar i { width: 50%; animation: none; }
+  .wf-pill-spin { animation: none; border-right-color: currentColor; }
+  .wf-scroll.gliding .wf-flow.free { transition: none; }
+}

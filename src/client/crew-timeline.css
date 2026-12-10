@@ -1,0 +1,33 @@
+/* The crew's timeline (CrewTimeline.tsx, spec 24 wave 4): one card, a row per crew mate, cells in the clean one-row style of
+   work-embeds.css .emb-head (a title over one muted line). Cobalt: one blue accent; green, amber and red only for done, needs you
+   and failed. */
+.ctl { display: flex; flex-direction: column; border-radius: var(--r-lg, 12px); background: var(--card); box-shadow: var(--ap-ring, 0 0 0 1px var(--border)); overflow: hidden; }
+.ctl-cols, .ctl-row { display: grid; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 64px; align-items: center; gap: 16px; padding: 0 10px 0 14px; }
+.ctl-cols { min-height: 32px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--faint); }
+.ctl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ctl-row { min-height: 60px; padding-top: 10px; padding-bottom: 10px; }
+.ctl-row + .ctl-row { border-top: 1px solid var(--border); }
+.ctl-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ctl-who b { font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctl-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ctl-title { font-size: 13.5px; font-weight: 450; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctl-line { font-size: 12.5px; line-height: 18px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctl-title[data-tone="done"] { color: var(--green); }
+:is(.ctl-title, .ctl-line)[data-tone="needs"] { color: var(--amber); }
+:is(.ctl-title, .ctl-line)[data-tone="failed"] { color: var(--red); }
+/* Held for the plan's limit: said in the accent, as Friday's own word on what it is doing. */
+.ctl-line[data-held] { color: var(--t-blue); }
+.ctl-act { display: flex; justify-content: flex-end; }
+.ctl-empty { margin: 0; padding: 24px 2px; color: var(--text-muted); font-size: 13px; }
+.ap-view { margin-left: 6px; }
+
+/* Narrow: each mate a small card, its three cells under its name. */
+@media (max-width: 760px) {
+  .ctl-cols { display: none; }
+  .ctl-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 10px 12px 14px; }
+  .ctl-who { grid-column: 1; }
+  .ctl-act { grid-column: 2; grid-row: 1; }
+  .ctl-cell { grid-column: 1 / -1; padding-left: 38px; }
+  .ctl-cell::before { content: attr(data-label); font-size: 11.5px; line-height: 16px; color: var(--faint); }
+}
+.ap-body.ap-body-wide { width: min(1080px, 100%); }

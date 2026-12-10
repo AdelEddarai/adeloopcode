@@ -1,0 +1,13 @@
+/* "On screen": a crew mate browsing now (screen-store.tsx ScreenDot), quiet beside its name. */
+.scr-dot { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 0; border: 0; background: none; color: var(--red); font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; }
+.scr-dot > i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 45%, transparent); animation: scr-dot-live 2s ease-out infinite; }
+button.scr-dot { cursor: pointer; border-radius: var(--r-sm); padding: 3px 6px; margin: -3px -6px; }
+button.scr-dot:hover { background: color-mix(in srgb, var(--red) 10%, transparent); }
+button.scr-dot:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
+@keyframes scr-dot-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 5px transparent; } }
+@media (prefers-reduced-motion: reduce) { .scr-dot > i { animation: none; } }
+/* A mate's screen tab, live while it browses (Workbench.tsx). */
+.bench-tab-live { width: 7px; height: 7px; margin: 0 3px; flex: none; border-radius: 50%; background: var(--red); }
+/* In a mate's chat header, level with its name (teammates.css .mt-name). */
+.topbar[data-mate] .mt-title > .scr-dot { align-self: flex-end; margin-bottom: 11px; }
+.topbar[data-mate] .mt-title > button.scr-dot { margin: 0 -6px 8px; }

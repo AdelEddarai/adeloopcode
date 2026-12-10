@@ -1,0 +1,82 @@
+/* The agent's self-review card: quiet and flush, in Friday's own variables, both themes (SelfReviewCard.tsx). Roomy rather than
+   dense (Arun, 2026-11-20: "better spacing and visuals… this seems so cramped and information dense"): a summary first, what is
+   left for you apart from what it fixed, each finding its title, its words and one small line of where, and a long run of fixes
+   folded. */
+.sfr-card { margin: 12px 0; padding: 4px 16px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); font: 400 13px/1.5 var(--font); }
+.sfr-head { display: flex; align-items: center; gap: 8px; padding: 12px 0 6px; min-width: 0; }
+.sfr-head b { font-weight: 600; font-size: 14px; }
+.sfr-head-mark { display: grid; place-items: center; color: var(--green); }
+.sfr-counts i { font-style: normal; margin-right: 6px; }
+.sfr-counts { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfr-none { margin: 4px 0 10px; color: var(--ink-2); }
+
+/* The summary: fixed and for you as two soft pills, then what kinds of things it found. */
+.sfr-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 4px 0 14px; }
+.sfr-sum-n { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--r-sm, 6px); font: 500 12px/1 var(--font); }
+.sfr-sum-n[data-kind="fixed"] { background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
+.sfr-sum-n[data-kind="open"] { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.sfr-sum-kinds { color: var(--text-muted); font-size: 12px; }
+
+/* A section: its name small above its findings. */
+.sfr-sec { padding-top: 2px; }
+.sfr-sec + .sfr-sec { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.sfr-sec-h { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 0 8px; color: var(--text-muted); font: 600 12px/1 var(--font); }
+.sfr-sec-h span { color: var(--text-muted); font-weight: 500; letter-spacing: 0; }
+.sfr-list { list-style: none; margin: 0; padding: 0; }
+
+/* A finding: its mark, then the title on its own line, its words, and a line with the kind and the file. Findings are set apart
+   by space, not rules, so each reads as one piece. Scoped under the card: the chat's list styles don't reach in. */
+.sfr-card .sfr-list { display: flex; flex-direction: column; gap: 16px; padding: 6px 0 2px; }
+.sfr-card .sfr-row { display: flex; gap: 12px; margin: 0; padding: 0; border: 0; }
+.sfr-ico { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 0; border-radius: 50%; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
+.sfr-row[data-status="open"] .sfr-ico { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.sfr-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sfr-title { color: var(--ink); font: 500 14px/20px var(--font); letter-spacing: -.005em; overflow-wrap: anywhere; text-wrap: pretty; }
+.sfr-card .sfr-detail { margin: 0; color: var(--text-muted); font: 400 13px/1.55 var(--font); overflow-wrap: anywhere; text-wrap: pretty; }
+.sfr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+.sfr-tag { flex: none; padding: 0 7px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink-2); font: 500 12px/19px var(--font); }
+.sfr-tag[data-sev="bug"], .sfr-tag[data-sev="security"] { background: var(--red-soft); color: var(--red); }
+.sfr-tag[data-sev="test"] { background: var(--amber-soft); color: var(--amber); }
+.sfr-tag[data-sev="for-you"] { background: var(--hover); color: var(--ink); }
+.sfr-file { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 19px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--r-sm); background: transparent; color: var(--ink-2); font: 400 12px/1 var(--mono, ui-monospace, monospace); cursor: pointer; }
+.sfr-file > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfr-file:hover { background: var(--hover); color: var(--ink); }
+
+/* The rest of a long run of fixes, folded. */
+.sfr-more { display: block; margin: 14px 0 0 26px; padding: 4px 8px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-2); font: 500 12px/1.2 var(--font); cursor: pointer; }
+.sfr-more:hover { background: var(--hover); color: var(--ink); }
+
+.sfr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.sfr-btn { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: transparent; color: var(--ink); font: 500 13px/1 var(--font); cursor: pointer; white-space: nowrap; }
+.sfr-btn:hover { background: var(--hover); }
+.sfr-btn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sfr-btn.on:hover { background: var(--ink); opacity: 0.88; }
+.sfr-btn.plain { border-color: transparent; padding: 0 8px; color: var(--ink-2); }
+.sfr-btn:focus-visible, .sfr-file:focus-visible, .sfr-more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.sfr-said { color: var(--text-muted); font-size: 12px; }
+.sfr-writing { margin: 8px 0; color: var(--text-muted); font-size: 13px; }
+
+/* ── Measured to the shared kit (affect-pro SPEC.md §1 and "review-center", 2026-11-27): a card at radius 10 on a ring, the head
+   13/500/20, counts as 20px chips at radius 5 (4 with an icon), section labels 10/500/16 uppercase with .5px tracking, each finding a
+   13/500/20 title over 12/400/16 detail, its tag an 18px chip, its file an 18px chip on a ring, a 44px foot of 28px buttons at radius 6
+   (the pick dark). Nothing heavier than 500. */
+.sfr-card { padding: 0 16px; border: 0; border-radius: var(--r-lg); box-shadow: var(--ia-ring, 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05)); font: 400 13px/20px var(--font); }
+.sfr-head { min-height: 44px; box-sizing: border-box; padding: 12px 0 4px; }
+.sfr-head b { font-size: 13px; font-weight: 500; line-height: 20px; }
+.sfr-counts, .sfr-sum-kinds { font-size: 12px; line-height: 16px; }
+.sfr-sum-n { height: 20px; gap: 4px; padding: 0 6px 0 4px; border-radius: 4px; font: 500 12px/16px var(--font); }
+.sfr-sec-h { padding: 6px 0 8px; font: 500 10px/16px var(--font); letter-spacing: .5px; }
+.sfr-title { font: 500 13px/20px var(--font); letter-spacing: 0; }
+.sfr-card .sfr-detail { font-size: 12px; line-height: 16px; }
+.sfr-ico { width: 18px; height: 18px; }
+.sfr-tag { height: 20px; padding: 0 6px; border-radius: var(--r-sm); font: 500 12px/18px var(--font); }
+.sfr-file { height: 18px; border: 0; border-radius: var(--r-sm); box-shadow: inset 0 0 0 var(--hair) var(--border-strong); font-size: 12px; transition: background-color .14s ease, color .14s ease; }
+.sfr-more { height: 24px; padding: 0 8px; border-radius: var(--r-sm); font: 500 12px/20px var(--font); }
+.sfr-acts { min-height: 44px; box-sizing: border-box; margin: 16px -16px 0; padding: 8px 8px 8px 16px; }
+.sfr-btn { height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: var(--card); box-shadow: var(--ia-ring, 0 0 0 var(--hair) var(--border-strong)); font: 500 13px/20px var(--font); transition: background-color .14s ease, transform .14s cubic-bezier(.22, 1, .36, 1); }
+.sfr-btn.on { background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
+.sfr-btn.plain { box-shadow: none; }
+.sfr-btn:active { transform: scale(.98); }
+/* The buttons sit at the foot's right end, the main one last; what was asked stays at the left. */
+.sfr-acts { justify-content: flex-end; }
+.sfr-said { margin-right: auto; }

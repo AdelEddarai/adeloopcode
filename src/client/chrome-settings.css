@@ -1,0 +1,29 @@
+/* Settings › Chrome (ChromeSettings.tsx): three steps to add Friday to Chrome, the code to pair it, and the Chromes paired. */
+.chr-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.chr-steps li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 14px 16px; }
+.chr-steps li + li { border-top: 1px solid var(--border); }
+.chr-steps b { font-weight: 500; color: var(--ink); font-size: 13px; }
+.chr-steps p { margin: 3px 0 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.chr-steps code { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border-radius: var(--r-sm); background: var(--hover); color: var(--ink-2); }
+.chr-steps code.chr-path { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.chr-n { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--hover-strong); color: var(--ink-2); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chr-acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.chr-code { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: var(--r-md); background: var(--hover); color: var(--ink); font-family: var(--mono); font-size: 14px; font-weight: 600; letter-spacing: .12em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The extension's folder, dragged out of Friday onto a browser's extensions page (desktop app), or shown with its path. */
+.chr-folder { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; padding: 9px 12px; max-width: 420px; border-radius: var(--r-md); background: var(--surface, var(--bg)); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink-2); user-select: none; }
+.chr-folder > svg { width: 22px; height: 22px; flex: none; color: var(--ink-2); }
+.chr-folder[data-drag] { cursor: grab; }
+.chr-folder[data-drag]:hover { box-shadow: inset 0 0 0 1px var(--border-strong, var(--ink-3, var(--border))); background: var(--hover); }
+.chr-folder[data-drag]:active { cursor: grabbing; }
+.chr-folder-words { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.chr-folder-words b { font-size: 13px; }
+.chr-folder-words span { font-family: var(--mono); font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chr-folder-grip { flex: none; font-size: 12px; color: var(--faint); }
+.chr-apps { margin-top: 8px; }
+.chr-muted { color: var(--faint); font-size: 12px; white-space: nowrap; }
+.chr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; margin-right: 4px; }
+.chr-dot[data-on] { background: var(--green); }
+.chr-fine { margin: 0; color: var(--text-muted); line-height: 1.5; }
+.chr-error { margin: 0; color: var(--red); }
+/* Narrow: each step's buttons under its words, not squeezed beside them. */
+@media (max-width: 720px) { .chr-steps li { grid-template-columns: 18px minmax(0, 1fr); } .chr-steps .chr-acts, .chr-steps li > button { grid-column: 2; justify-content: flex-start; justify-self: start; } }

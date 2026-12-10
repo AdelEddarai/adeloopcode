@@ -1,0 +1,51 @@
+/* Point at it (point-it.tsx; the workflow-boost mock, frame 1): a blue pill while pointing, a blue outline and its tag over what the
+   pointer is on, and a quiet card beside what was picked. Blue is the app's own --live, in both looks. Nothing of it takes a
+   pointer while pointing, so the page under it is what is found. */
+
+.pt-layer { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font: 400 13px/1.45 var(--font); color: var(--ink); }
+.pt-layer.pt-hidden { visibility: hidden; }
+.pt-pill { z-index: 2; position: fixed; top: 52px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 12px; border-radius: 999px; background: var(--live); color: #fff; font: 500 13px/1 var(--font); white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.pt-pill .pt-kbd, .pt-pill kbd { color: #fff !important; background: transparent !important; border-color: rgb(255 255 255 / .45) !important; box-shadow: none !important; }
+.pt-box { position: fixed; box-sizing: border-box; border: 2px solid var(--live); border-radius: var(--r-sm); background: color-mix(in srgb, var(--live) 12%, transparent); transition: left 60ms linear, top 60ms linear, width 60ms linear, height 60ms linear; }
+@media (prefers-reduced-motion: reduce) { .pt-box { transition: none; } }
+.pt-box.pt-picked { border-style: dashed; background: color-mix(in srgb, var(--live) 7%, transparent); transition: none; }
+.pt-tag { position: absolute; left: -2px; bottom: calc(100% + 4px); max-width: min(520px, 90vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 7px; border-radius: var(--r-sm); background: var(--live); color: #fff; font: 500 11px/1 var(--mono); }
+.pt-tag.below { bottom: auto; top: calc(100% + 4px); }
+.pt-num { position: absolute; left: -2px; top: -20px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-md); background: var(--live); color: #fff; font: 600 10.5px/16px var(--font); text-align: center; }
+
+.pt-card { position: fixed; box-sizing: border-box; display: flex; flex-direction: column; pointer-events: auto; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 18px 50px rgb(0 0 0 / .35); }
+html:not(.dark) .pt-card { box-shadow: 0 16px 40px rgb(0 0 0 / .12); }
+html.glass .pt-card { background: var(--float-solid, var(--card)); }
+.pt-pick { display: flex; gap: 10px; padding: 12px; border-bottom: 1px solid var(--border); min-width: 0; }
+.pt-pick.more { padding-top: 8px; padding-bottom: 8px; }
+.pt-thumb { flex: none; width: 92px; height: 58px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); display: grid; place-items: center; }
+.pt-pick.more .pt-thumb { width: 46px; height: 30px; border-radius: var(--r-sm); }
+.pt-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.pt-thumb-none { width: 56%; height: 22%; border-radius: 3px; outline: 1.5px solid var(--live); background: color-mix(in srgb, var(--live) 14%, transparent); }
+.pt-facts { flex: 1; min-width: 0; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+.pt-f { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font: 500 12.5px/1.5 var(--mono); }
+.pt-src, .pt-look { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-src { font: 12px/1.6 var(--mono); }
+.pt-src.muted { font-family: var(--font); color: var(--faint); }
+.pt-x { flex: none; align-self: flex-start; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.pt-x:hover { background: var(--hover); color: var(--ink); }
+.pt-note { margin: 12px 12px 0; }
+.pt-note .ui-tac__input { font: 14px/1.45 var(--font-reply, var(--font)) !important; }
+.pt-error { margin: 8px 12px 0; color: var(--red); font-size: 13px; }
+.pt-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px; }
+.pt-to { display: inline-flex; align-items: center; gap: 6px; height: 28px; max-width: 100%; min-width: 0; padding: 0 10px; border: 0; border-radius: var(--r-md); background: var(--hover); color: var(--ink); font: 400 13px/1 var(--font); cursor: pointer; }
+.pt-to > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 128px; }
+.pt-to:hover, .pt-to.on { background: var(--card-2); }
+.pt-grow { flex: 1; }
+.pt-kbd-send { margin-left: -4px; }
+
+.pt-sent { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 12px; pointer-events: auto; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--ink); box-shadow: var(--shadow-pop); white-space: nowrap; max-width: calc(100vw - 32px); }
+.pt-sent > span { overflow: hidden; text-overflow: ellipsis; }
+.pt-sent > svg { color: var(--green); flex: none; }
+.pt-sent-open { height: 26px; padding: 0 9px; border: 0; border-radius: var(--r-md); background: var(--hover); color: var(--ink); font: 500 12px/1 var(--font); cursor: pointer; }
+
+@media (max-width: 480px) {
+  .pt-pill { top: 12px; font-size: 12px; }
+  .pt-to > span { max-width: 96px; }
+  .pt-kbd-send { display: none; }
+}

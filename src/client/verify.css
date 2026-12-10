@@ -1,0 +1,294 @@
+/* Done means proven (verdict.ts): the evidence card under a reply (EvidenceCard.tsx) and the check in the side panel (VerifyPane.tsx),
+   as the proof-everywhere mock draws them, in the app's own tokens so both themes follow. */
+
+/* The pill: the verdict in a word or two. */
+.vf-pill { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; font: 600 12.5px/1 var(--font); white-space: nowrap; }
+.vf-pill.pass { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
+.vf-pill.warn { color: var(--amber); background: var(--amber-soft); }
+.vf-pill.fail { color: var(--red); background: var(--red-soft); }
+.vf-pill.live { color: var(--ink-2); background: var(--card-2); }
+.vf-spin { width: 12px; height: 12px; border-radius: 50%; border: 1.6px solid var(--border-strong); border-top-color: var(--ink-2); animation: vf-turn 0.9s linear infinite; }
+@keyframes vf-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vf-spin, .vf-mark.live { animation: none; } }
+
+/* A row's mark: a tinted disc with its sign, a turning ring while it runs, a dashed circle for what's left. */
+.vf-mark { display: grid; flex: none; place-items: center; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; }
+.vf-mark.ok { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.vf-mark.bad { color: var(--red); background: var(--red-soft); }
+.vf-mark.warn { color: var(--amber); background: var(--amber-soft); }
+.vf-mark.back { color: var(--text-muted); background: var(--card-2); }
+.vf-mark.live { width: 14px; height: 14px; margin: 3px 1px 0; border: 1.6px solid var(--border-strong); border-top-color: var(--ink); animation: vf-turn 0.9s linear infinite; }
+.vf-mark.wait { width: 14px; height: 14px; margin: 3px 1px 0; border: 1.4px dashed var(--ink-4); }
+
+.vf-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 6px 14px; font: 400 13px/20px var(--font); color: var(--ink); }
+.vf-what { min-width: 0; overflow-wrap: anywhere; }
+.vf-what code { font: 12px/18px var(--mono); color: var(--ink-2); }
+.vf-what small { display: block; margin-top: 1px; color: var(--text-muted); font-size: 12px; line-height: 17px; }
+.vf-what small.vf-mono { font-family: var(--mono); font-size: 12px; }
+.vf-row.dim .vf-what { color: var(--text-muted); }
+.vf-side { color: var(--text-muted); font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vf-live { background: linear-gradient(90deg, var(--text-muted) 0%, var(--ink) 50%, var(--text-muted) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: vf-shine 2.2s linear infinite; }
+.vf-live code { -webkit-text-fill-color: var(--ink-2); }
+@keyframes vf-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .vf-live { animation: none; color: var(--ink); background: none; } }
+
+/* The tries, as a ladder: a line down between the marks. */
+.vf-step { position: relative; }
+.vf-step::after { content: ""; position: absolute; left: 21.5px; top: 26px; bottom: -6px; width: 1px; background: var(--border-strong); }
+
+/* The card: one line, as the kit's Tool Call Card (components/affect/tool-call-card.tsx) draws a call: its hairline ring and radius,
+   the mark, the verdict, a muted line, the time and a chevron that turns; the body grows from 0fr to 1fr under a hairline. */
+.evc { width: 100%; max-width: 600px; min-width: 0; margin: 8px 0 4px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--aui-shadow-card, 0 0 0 1px var(--border)); container: evc / inline-size; }
+.evc-head { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 38px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink); font: 400 13px/20px var(--font); text-align: left; cursor: pointer; transition: background-color .16s ease; }
+.evc[data-open] .evc-head { border-radius: 10px 10px 0 0; }
+.evc-head:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+@media (hover: hover) { .evc-head:hover { background: var(--aui-subtle, var(--hover)); } .evc-head:hover .evc-chev { stroke: var(--ink); } }
+.evc-mark { display: grid; flex: none; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--card); }
+.evc.is-pass .evc-mark { background: var(--green); }
+.evc.is-fail .evc-mark { background: var(--red); }
+/* Not proven is neutral, not amber: amber means needs you (2026-12-06 colour pass). */
+.evc.is-warn .evc-mark { background: var(--text-muted); }
+.evc.is-live .evc-mark { background: none; }
+.evc-mark svg { stroke-width: 3; }
+.evc-spin { width: 14px; height: 14px; border-radius: 50%; border: 1.6px solid var(--border-strong); border-top-color: var(--ink-2); animation: vf-turn .8s linear infinite; }
+.evc-main { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; }
+.evc-word { flex: none; max-width: 60%; overflow: hidden; color: var(--ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.evc.is-fail .evc-word { color: var(--red); }
+.evc-sum { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.evc-time { flex: none; color: var(--text-muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.evc-time:empty { display: none; }
+.evc-chev { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .36s cubic-bezier(.22, 1, .36, 1), stroke .16s ease; }
+.evc[data-open] .evc-chev { transform: rotate(180deg); }
+.evc-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .38s cubic-bezier(.22, 1, .36, 1), opacity .24s ease; }
+.evc[data-open] > .evc-body { grid-template-rows: 1fr; opacity: 1; }
+.evc-clip { min-height: 0; overflow: hidden; }
+.evc-sections { border-top: .5px solid var(--border-strong); }
+.evc-rows { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 8px 0 4px; list-style: none; }
+.evc-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 2px 12px; font: 400 13px/20px var(--font); color: var(--ink); }
+.evc-row .vf-mark { margin-top: 2px; }
+.evc-what { min-width: 0; overflow-wrap: anywhere; }
+.evc-what .vf-cmd { color: var(--text-muted); font: 12px/18px var(--mono); }
+.evc-muted { color: var(--text-muted); }
+.evc-row.dim .evc-what { color: var(--text-muted); }
+.evc-side { color: var(--text-muted); font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.evc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 8px 8px 6px; }
+.evc-btn { height: 28px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 12px/1 var(--font); white-space: nowrap; cursor: pointer; }
+.evc-btn:hover { background: var(--hover); color: var(--ink); }
+.evc-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.evc-foot .rvw .rvw-pill { height: 26px; }
+.evc-sp { flex: 1; }
+.evc-fix.btn.small { height: 28px; padding: 0 10px; font: 500 12px/1 var(--font); }
+@media (prefers-reduced-motion: reduce) { .evc-spin { animation: none; } .evc-body, .evc-chev, .evc-head { transition: none; } }
+@container evc (max-width: 380px) {
+  .evc-main { flex-direction: column; align-items: flex-start; gap: 0; padding: 7px 0; }
+  .evc-word { max-width: 100%; }
+  .evc-sum { width: 100%; flex: none; }
+  /* A narrow card gives the summary the room: the time is in Details. */
+  .evc-time { display: none; }
+}
+
+/* The side panel. */
+.vfp { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; background: var(--card); container: vfp / inline-size; }
+.vfp-empty { align-items: center; justify-content: center; color: var(--text-muted); font-size: 13px; }
+.vfp-top { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 12px; border-bottom: 1px solid var(--border); }
+.vfp-titles { flex: 1; min-width: 0; }
+.vfp-titles h4 { margin: 0; overflow-wrap: anywhere; color: var(--ink); font: 600 14px/1.35 var(--font); }
+.vfp-titles p { margin: 2px 0 0; color: var(--text-muted); font-size: 12px; }
+/* The body takes what is left between the title and the note, and each side scrolls on its own: a long list of files stays inside
+   its pane rather than drawing over the note (Arun, 2026-12-02: "also buggy"). */
+.vfp-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1 1 0; min-height: 0; overflow: hidden; }
+.vfp-stages { min-height: 0; margin: 0; padding: 8px 0; overflow-y: auto; list-style: none; border-right: 1px solid var(--border); }
+.vfp-stage { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; padding: 7px 16px; border: 0; background: none; color: var(--ink); font: 400 13px/20px var(--font); text-align: left; cursor: pointer; }
+.vfp-stage:hover { background: var(--hover); }
+.vfp-stage.on { background: var(--hover); }
+.vfp-wait { color: var(--text-muted); }
+.vfp-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.vfp-head { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 12px; }
+.vfp-sum { color: var(--ink); font: 600 14px/1.35 var(--font); font-variant-numeric: tabular-nums; }
+.vfp-head b { color: var(--ink-2); font: 400 12px/1.5 var(--mono); overflow-wrap: anywhere; }
+.vfp-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.vfp-term { margin: 0; padding: 12px 16px 14px; background: var(--bg); color: var(--ink-2); font: 12px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vfp-out { position: relative; flex: 1 0 auto; min-height: 160px; max-height: 60vh; overflow: auto; background: var(--bg); }
+.vfp-sec .vfp-out { border-radius: var(--r-md); margin: 4px 16px 0; border: 1px solid var(--border); flex: none; max-height: 420px; }
+.vfp-term > span, .vfp-ex > span { display: block; }
+/* A line that says something failed: a thin mark at its edge and a faint tint, its text a step darker. */
+.vfp-term > .vfp-hl { margin: 0 -16px; padding: 0 16px; background: color-mix(in srgb, var(--red) 7%, transparent); box-shadow: inset 2px 0 var(--red); color: var(--ink); }
+.vfp-detail { padding: 8px 2px; }
+.vfp-quiet { margin: 0; padding: 0 14px; color: var(--text-muted); font-size: 13px; }
+.vfp-left { padding: 6px 16px 0; }
+.vfp-add { color: var(--green); font-variant-numeric: tabular-nums; }
+.vfp-del { color: var(--red); font-variant-numeric: tabular-nums; }
+
+/* A section of a stage: a small heading with its count, then its items. */
+.vfp-sec { padding: 12px 0 4px; }
+.vfp-sec + .vfp-sec { border-top: 1px solid var(--border); }
+.vfp-h { display: flex; align-items: baseline; gap: 6px; margin: 0 0 6px; padding: 0 16px; color: var(--text-muted); font: 500 12px/18px var(--font); }
+.vfp-h span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.vfp-says { margin: 0; padding: 10px 16px 2px; color: var(--ink); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; text-wrap: pretty; }
+.vfp-fold { display: inline-flex; align-items: center; gap: 6px; height: 26px; margin: 0 10px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 12px/1 var(--font); cursor: pointer; }
+.vfp-fold:hover { background: var(--hover); color: var(--ink); }
+.vfp-fold-i { transition: transform .15s ease; }
+.vfp-fold[aria-expanded="true"] .vfp-fold-i { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .vfp-fold-i { transition: none; } }
+
+/* One failing test: its name and file, expected against got as two lines, the lines around it. */
+.vfp-fail { margin: 0 16px 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.vfp-fail-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.vfp-fname { min-width: 0; color: var(--ink); font: 500 13px/19px var(--font); overflow-wrap: anywhere; }
+.vfp-diff { margin-top: 8px; overflow: hidden; border-radius: var(--r-sm); font: 12px/20px var(--mono); }
+.vfp-diff > div { display: flex; gap: 8px; min-width: 0; padding: 0 8px; color: var(--ink-2); overflow-wrap: anywhere; }
+.vfp-diff > div > span { flex: none; width: 8px; color: var(--text-muted); }
+.vfp-diff code { color: var(--ink); font: inherit; }
+.vfp-exp { background: color-mix(in srgb, var(--green) 8%, transparent); }
+.vfp-got { background: color-mix(in srgb, var(--red) 8%, transparent); }
+.vfp-ex { margin: 8px 0 0; padding: 8px 10px; overflow-x: auto; border-radius: var(--r-sm); background: var(--bg); color: var(--ink-2); font: 12px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vfp-ex > .vfp-hl { margin: 0 -10px; padding: 0 10px; box-shadow: inset 2px 0 var(--red); color: var(--ink); }
+
+/* The scope: a sticky count over files that scroll in the pane, by top folder when there are many. */
+.vfp-scope { padding-bottom: 12px; }
+.vfp-sticky { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--card); color: var(--ink); font: 500 13px/18px var(--font); font-variant-numeric: tabular-nums; }
+.vfp-quiet0 { color: var(--text-muted); font-weight: 400; }
+.vfp-group { padding-top: 8px; }
+.vfp-gh { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 2px 16px; color: var(--ink-2); font: 500 12px/18px var(--mono); }
+.vfp-gn { color: var(--text-muted); font: 400 12px var(--font); font-variant-numeric: tabular-nums; }
+.vfp-files { margin: 4px 0 0; padding: 0 16px; list-style: none; font-size: 12px; }
+.vfp-group .vfp-files { padding-left: 28px; }
+.vfp-also { padding-top: 10px; }
+.vfp-also > summary { display: flex; align-items: baseline; gap: 6px; padding: 2px 16px; color: var(--text-muted); font-size: 13px; cursor: pointer; list-style: none; }
+.vfp-also > summary::-webkit-details-marker { display: none; }
+.vfp-also > summary::before { content: "›"; display: inline-block; width: 8px; transition: transform 0.15s ease; }
+.vfp-also[open] > summary::before { transform: rotate(90deg); }
+.vfp-also > summary:hover { color: var(--ink-2); }
+.vfp-files li { display: flex; gap: 8px; padding: 2px 0; }
+.vfp-files code { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font: 12px/18px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.vfp-note { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+/* The side panel is narrow more often than not: the stages above the output. */
+@container vfp (max-width: 620px) {
+  .vfp-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .vfp-stages { border-right: 0; border-bottom: 1px solid var(--border); }
+}
+
+/* The project's audit log (AuditLog.tsx), over the project overview's map. */
+.vf-pill.sm { height: 20px; padding: 0 7px; font: 500 12px/1 var(--font); }
+.aud { position: absolute; inset: 12px; z-index: 30; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--card); box-shadow: 0 12px 40px rgb(0 0 0 / .18); container: aud / inline-size; }
+.aud-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.aud-top h3 { margin: 0 6px 0 0; color: var(--ink); font: 600 14px/1 var(--font); }
+.aud-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.aud-chip { height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--ink-2); font: 500 12px/24px var(--font); cursor: pointer; }
+.aud-chip.on { border-color: transparent; background: var(--ink); color: var(--bg); }
+.aud-n { margin-left: 4px; color: var(--text-muted); }
+.aud-chip.on .aud-n { color: inherit; opacity: .6; }
+.aud-x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--r-md); background: none; color: var(--text-muted); cursor: pointer; }
+.aud-x:hover { background: var(--hover); color: var(--ink); }
+.aud-scroll { flex: 1; min-height: 0; overflow: auto; }
+.aud-row { display: grid; grid-template-columns: 70px minmax(0, 1.6fr) 120px 100px 150px 110px 40px 100px; gap: 12px; align-items: center; width: 100%; padding: 10px 16px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--ink); font: 400 13px/20px var(--font); text-align: left; cursor: pointer; }
+.aud-row:hover, .aud-item.open > .aud-row { background: var(--hover); }
+.aud-h { border-top: 0; padding-top: 10px; padding-bottom: 6px; color: var(--text-muted); font-size: 12px; cursor: default; }
+.aud-h:hover { background: none; }
+.aud-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aud-m { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aud-m.bad { color: var(--red); }
+.aud-agent { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.aud-empty { margin: 0; padding: 24px 16px; color: var(--text-muted); font-size: 13px; }
+.aud-rec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 32px; margin: 0; padding: 4px 16px 14px 98px; background: var(--hover); font-size: 13px; }
+.aud-rec div { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
+.aud-rec dt { flex: none; width: 120px; color: var(--text-muted); }
+.aud-rec dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.aud-rec code { color: var(--ink-2); font: 12px var(--mono); }
+.aud-cmd { display: block; }
+@container aud (max-width: 900px) {
+  .aud-row { grid-template-columns: 56px minmax(0, 1fr) 150px; }
+  .aud-row > :nth-child(3), .aud-row > :nth-child(4), .aud-row > :nth-child(6), .aud-row > :nth-child(7), .aud-row > :nth-child(8) { display: none; }
+  .aud-rec { grid-template-columns: 1fr; padding-left: 16px; }
+}
+
+/* Another agent's review on the card: who and what it thinks, its line clamped to two, each issue its own item. */
+.vf-who { display: inline-flex; align-items: center; gap: 6px; }
+.vf-sum { display: -webkit-box; margin-top: 2px; overflow: hidden; color: var(--ink-2); font-size: 13px; line-height: 18px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.vf-one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vf-t { color: var(--ink); }
+.vf-what code.vf-cmd { color: var(--text-muted); }
+.evc-issues { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.evc-more { align-self: flex-start; height: 22px; margin: 2px 0 0 -6px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 12px/1 var(--font); cursor: pointer; }
+.evc-more:hover { background: var(--hover); color: var(--ink); }
+/* The failing tests under the tests row: a name a line, what it expected and got beside it. */
+.evc-fails, .evc-extra { display: flex; flex-direction: column; gap: 1px; margin: 4px 0 0; padding: 0; list-style: none; }
+.evc-fails li, .evc-extra li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12px; line-height: 18px; }
+/* A failing test's name, and what it expected and got beside it, or under it when both don't fit. */
+.evc-fails li { flex-wrap: wrap; row-gap: 0; }
+.evc-fname { max-width: 100%; min-width: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.evc-eg { max-width: 100%; overflow: hidden; color: var(--text-muted); font: 12px/18px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.evc-n { color: var(--text-muted); }
+.evc-extra code { flex: none; max-width: 45%; overflow: hidden; color: var(--ink-2); font: 12px/18px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.evc-plus { color: var(--text-muted); }
+.evc-xwhat { min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.evc-extra .evc-more { margin-top: 0; }
+
+/* One issue (IssueItem.tsx): a soft severity chip, its first sentence, where it is, the rest behind More. Never red text. */
+.iss { min-width: 0; }
+.iss-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.iss-sev { flex: none; justify-content: center; min-width: 52px; margin-top: 1px; }
+.iss-title { display: -webkit-box; min-width: 0; overflow: hidden; color: var(--ink); font: 400 13px/20px var(--font); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.iss-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 3px 0 0 60px; }
+.iss-loc { max-width: 100%; height: 20px; padding: 0 6px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-sm); background: none; color: var(--ink-2); font: 12px/18px var(--mono); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.iss-loc:hover { border-color: var(--border-strong); color: var(--ink); }
+.iss-more { height: 20px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 12px/1 var(--font); cursor: pointer; }
+.iss-more:hover { background: var(--hover); color: var(--ink); }
+.iss-body { margin: 4px 0 0 60px; color: var(--ink-2); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
+.iss-loc:focus-visible, .iss-more:focus-visible, .evc-more:focus-visible, .vfp-fold:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+
+/* The review in the panel: who and its verdict, its line; the issues open; extra areas as path and what; chips; a short list. */
+.vfp-review { padding-bottom: 12px; }
+.vfp-rhead { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.vfp-rwho { display: flex; align-items: center; gap: 8px; color: var(--ink); font: 500 13px/20px var(--font); }
+.vfp-rwho .vf-side { margin-left: auto; }
+.vfp-rsum { margin: 6px 0 0; color: var(--ink-2); font-size: 13px; line-height: 19px; }
+.vfp-issues { display: flex; flex-direction: column; gap: 12px; padding: 2px 16px 6px; }
+.vfp-act { padding: 6px 16px 4px; }
+.vfp-act .btn.small { height: 28px; padding: 0 11px; font: 500 13px/1 var(--font); }
+.vfp-line { display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--ink); font-size: 13px; line-height: 20px; }
+.vfp-line .vf-mark { margin-top: 0; }
+.vfp-extra { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 16px; list-style: none; }
+.vfp-extra li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vfp-xpaths { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.vfp-xpaths code { min-width: 0; color: var(--ink); font: 12px/18px var(--mono); overflow-wrap: anywhere; }
+.vfp-xwhat { color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.vfp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; }
+.vfp-chip { max-width: 100%; height: 20px; padding: 0 8px; overflow: hidden; border-radius: var(--r-sm); background: var(--card-2); color: var(--ink-2); font: 12px/22px var(--font); text-overflow: ellipsis; white-space: nowrap; }
+.vfp-bul { margin: 0; padding: 0 16px 0 32px; list-style: disc; color: var(--ink-2); font-size: 13px; line-height: 19px; }
+.vfp-bul li + li { margin-top: 2px; }
+@container vfp (max-width: 460px) {
+  .iss-meta, .iss-body { margin-left: 0; }
+}
+@container evc (max-width: 420px) {
+  .iss-meta, .iss-body { margin-left: 0; }
+  .evc-extra li { flex-direction: column; gap: 0; }
+  .evc-extra code, .evc-xwhat { max-width: 100%; }
+}
+
+/* Who reviews (ReviewWith.tsx): a small pill beside the review, and Settings' choice at the top of the panel. */
+.rvw { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.vf-who .rvw { margin-left: auto; }
+.vf-who { width: 100%; }
+.rvw .rvw-pill { height: 20px; padding: 0 6px 0 8px; gap: 4px; font: 500 12px/1 var(--font); color: var(--text-muted); }
+.rvw .rvw-pill:hover, .rvw .rvw-pill.on { color: var(--ink); }
+.vf-pickrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.vfp-pickers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.rvw-k { color: var(--text-muted); font-size: 12px; }
+.vfp-again { margin-top: 8px; }
+
+/* The check as the head of the reply's one card (2026-12-05 mock): Details beside its line, a reviewer's issues folded into one line
+   with how bad they are, opened with a press. */
+.evc-top { display: flex; align-items: center; min-width: 0; }
+.evc-top > .evc-head { flex: 1; }
+.evc-details { flex: none; height: 26px; margin-right: 8px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: 500 13px/1 var(--font); cursor: pointer; }
+.evc-details:hover { background: var(--hover); color: var(--ink); }
+.evc-details:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.evc-iss-toggle { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; max-width: 100%; margin: 0 0 0 -4px; padding: 0 4px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 400 13px/20px var(--font); text-align: left; cursor: pointer; }
+.evc-iss-toggle:hover { background: var(--hover); }
+.evc-iss-toggle:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.evc-iss-car { color: var(--text-muted); transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.evc-iss-toggle[aria-expanded="true"] .evc-iss-car { transform: rotate(90deg); }
+.evc-sev { height: 18px; padding: 0 6px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; background: var(--hover); color: var(--text-muted); }
+.evc-sev.high { background: var(--red-soft, color-mix(in srgb, var(--red) 14%, transparent)); color: var(--red); }
+.evc-sev.medium { background: var(--amber-soft, color-mix(in srgb, var(--amber) 14%, transparent)); color: var(--amber); }
