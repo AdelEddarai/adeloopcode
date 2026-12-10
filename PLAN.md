@@ -134,8 +134,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   (per-workspace prefix), serving the existing SPA behind an auth-checking proxy.
   Done when: signed-in browser opens ACode Web, creates a session, data survives a brain restart.
   Status: code done and tested (identity/links/archive seams + auth-proxy Worker in
-  `cloud/proxy/`, deploy runbook in `deploy/acode-brain/`); pending owner installs only —
-  `pg` in the root app (archive), `drizzle-kit` + `@types/pg` in `cloud/` (migrations).
+  `cloud/proxy/`, deploy runbook in `deploy/acode-brain/`); **database migrated and live-tested**
+  (9 tables in Supabase via hand-written SQL + `cloud/scripts/migrate.mjs`, auth + archive
+  smoke passing). Pending owner installs only — `pg` in the root app (enables the archive);
+  `drizzle-kit` in `cloud/` only for future schema changes (not needed for this migration).
 - **M3 — Desktop connects (the sync moment):** dashboard token pasted once in desktop
   Settings ("Connect to ACode Cloud", reusing the existing link flow — machine dials the
   brain's `/link` with its token, `src/runner/host.ts:160`). Machine appears in dashboard +

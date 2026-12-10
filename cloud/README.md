@@ -44,7 +44,10 @@ App tables live beside the auth tables in `src/lib/schema.ts`: `profiles` (plan)
 ## Status
 
 Done so far: auth pages, hand-written schema (auth + profiles/tokens/machines),
-machine-token create/list/revoke UI + endpoint. Still pending: Supabase tables
-migration, the desktop-side connect flow (M3), cloud brain wiring (M2), billing/quotas —
-see the M1–M5 roadmap in the root `plan.md`. Smoke tests (no installs needed):
+machine-token create/list/revoke UI + endpoint, and the **database migration applied**
+(`node scripts/migrate.mjs` — hand-written SQL in `drizzle/0000_acode.sql` + the brain's
+archive tables, no drizzle-kit needed) with a live DB smoke test passing
+(`scripts/auth-db-smoke.mts`: real sign-up/sign-in + archive round-trip, self-cleaning).
+Still pending: the desktop-side connect flow (M3, desktop untouched by design), billing/quotas —
+see the M1–M5 roadmap in the root `plan.md`. Unit smoke tests (no installs needed):
 `..\node_modules\.bin\tsx.cmd --test smoke.test.mts` from this folder.

@@ -57,7 +57,7 @@ export async function startCloud() {
     if (!pg) throw new Error("ACode Cloud: ACODE_ARCHIVE=1 needs the 'pg' package in the root app (npm i pg — see plan.md)");
     const pool = new pg.Pool({ connectionString: need("DATABASE_URL") });
     poolEnd = () => pool.end();
-    archive = new PostgresSessionArchive((sql, params) => pool.query(sql, params));
+    archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params) });
   }
   const app = await createApp({
     port: Number(process.env.PORT || 8080),

@@ -1,0 +1,93 @@
+/**
+ * Live DB smoke test (no dev server, no installs):
+ * sign up + sign in through Better Auth against DATABASE_URL, verify the
+ * rows landed, exercise an api_tokens insert, round-trip the session
+ * archive, then delete everything it created.
+ *
+ * Run from cloud/ with the root project's tsx:
+ *   ..\node_modules\.bin\tsx.cmd scripts/auth-db-smoke.mts
+ * DATABASE_URL is read from .env.local / ../.env.cloudflare / ../.env
+ * (never printed).
+ */
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import pg from "pg";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const cloudDir = dirname(here);
+
+function envValue(file: string, key: string): string | null {
+  if (!existsSync(file)) return null;
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = line.match(new RegExp(`^${key}=(.*)$`));
+    if (m) return m[1].trim().replace(/^['"]|['"]$/g, "");
+  }
+  return null;
+}
+
+process.env.DATABASE_URL ??=
+  envValue(join(cloudDir, ".env.local"), "DATABASE_URL") ??
+  envValue(join(cloudDir, "..", ".env.cloudflare"), "DATABASE_URL") ??
+  envValue(join(cloudDir, "..", ".env"), "DATABASE_URL") ??
+  undefined;
+if (!process.env.DATABASE_URL) throw new Error("No DATABASE_URL found (see migrate.mjs)");
+process.env.BETTER_AUTH_SECRET ??= "smoke-test-only-secret-change-me-please-123456";
+
+const { auth } = await import("../src/lib/auth.ts");
+const { hashToken } = await import("../src/lib/tokens.ts");
+const { PostgresSessionArchive } = await import("../../src/cloud/archive.ts");
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const email = `smoke-${Date.now()}@example.com`;
+const password = "smoke-test-password-123!";
+let userId: string | null = null;
+
+try {
+  // 1) Sign up (creates user + credential account + session rows).
+  const signedUp = await auth.api.signUpEmail({ body: { name: "Smoke Test", email, password } });
+  userId = signedUp.user.id;
+  assert.ok(userId);
+  console.log("✓ signUpEmail created user", userId);
+
+  const userRow = await pool.query('select email, email_verified from "user" where id = $1', [userId]);
+  assert.equal(userRow.rows[0]?.email, email);
+  const accountCount = await pool.query("select count(*)::int as n from account where user_id = $1", [userId]);
+  assert.ok(Number(accountCount.rows[0].n) >= 1, "credential account row exists");
+  console.log("✓ user + account rows in DB");
+
+  // 2) Wrong password rejected, correct password signs in as same user.
+  await assert.rejects(() => auth.api.signInEmail({ body: { email, password: "wrong-password-456!" } }));
+  const signedIn = await auth.api.signInEmail({ body: { email, password } });
+  assert.equal(signedIn.user.id, userId);
+  console.log("✓ signInEmail (wrong rejected, correct accepted)");
+
+  // 3) api_tokens row (the Connect-a-computer table) round-trips.
+  const tokenId = crypto.randomUUID();
+  await pool.query(
+    "insert into api_tokens (id, user_id, name, token_hash, token_prefix) values ($1,$2,'Smoke computer',$3,'acode_live_smoke…')",
+    [tokenId, userId, hashToken("acode_live_smoke-test-token")],
+  );
+  const tokenRow = await pool.query("select name from api_tokens where id = $1 and user_id = $2", [tokenId, userId]);
+  assert.equal(tokenRow.rows[0]?.name, "Smoke computer");
+  console.log("✓ api_tokens insert/select");
+
+  // 4) Session archive round-trip against the real tables.
+  const archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params as unknown[]) });
+  const sid = `smoke-${Date.now()}`;
+  archive.push(sid, 1, ['{"seq":1,"type":"hello"}', '{"seq":2,"type":"world"}']);
+  await archive.flush();
+  assert.equal(await archive.lastSeq(sid), 2);
+  assert.deepEqual(await archive.read(sid), ['{"seq":1,"type":"hello"}', '{"seq":2,"type":"world"}']);
+  await archive.listed(userId, sid, 1234, { bump: true, show: true });
+  assert.deepEqual(await archive.mine(userId, 5), [{ sid, at: 1234 }]);
+  await archive.drop(sid);
+  assert.deepEqual(await archive.read(sid), []);
+  console.log("✓ session archive push/read/index/drop");
+} finally {
+  // Cleanup: user delete cascades sessions/accounts/tokens; archive sid dropped above.
+  if (userId) await pool.query('delete from "user" where id = $1', [userId]).catch(() => {});
+  await pool.end();
+}
+console.log("SMOKE PASS (test user and rows cleaned up)");
