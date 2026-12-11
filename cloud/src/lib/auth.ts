@@ -4,6 +4,7 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import * as schema from "./schema";
+import { socialProvidersFromEnv } from "./social";
 
 /**
  * ACode Cloud auth (Better Auth).
@@ -40,16 +41,9 @@ export const auth = betterAuth({
         },
       }
     : undefined,
-  socialProviders: {
-    github: {
-      clientId: process.env.GITHUB_CLIENT_ID ?? "",
-      clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
-    },
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    },
-  },
+  // Only providers with BOTH keys set are registered (see lib/social.ts):
+  // an empty clientId used to 500 at /api/auth/sign-in/social.
+  socialProviders: socialProvidersFromEnv(),
   databaseHooks: {
     user: {
       create: {

@@ -12,6 +12,7 @@ import * as archive from "./src/lib/archive-tables.ts";
 import { auth } from "./src/lib/auth.ts";
 import { generateToken, hashToken, TOKEN_PREFIX } from "./src/lib/tokens.ts";
 import { ago, firstTitle, titleFromEventRaw } from "./src/lib/sessions-view.ts";
+import { enabledSocialProviders, socialProvidersFromEnv } from "./src/lib/social.ts";
 
 test("schema exports the Better Auth + ACode tables", () => {
   for (const name of [
@@ -69,4 +70,33 @@ test("auth initializes with handler + getSession (memory fallback)", async () =>
   assert.equal(typeof auth.api.getSession, "function");
   const session = await auth.api.getSession({ headers: new Headers() });
   assert.equal(session, null);
+});
+
+test("social providers register only with BOTH keys (empty id used to 500)", () => {
+  assert.deepEqual(socialProvidersFromEnv({}), {});
+  assert.deepEqual(enabledSocialProviders({}), []);
+  assert.deepEqual(socialProvidersFromEnv({ GITHUB_CLIENT_ID: "id-only" }), {}, "id without secret: off");
+  assert.deepEqual(socialProvidersFromEnv({ GITHUB_CLIENT_SECRET: "secret-only" }), {}, "secret without id: off");
+  assert.deepEqual(
+    socialProvidersFromEnv({ GITHUB_CLIENT_ID: "  ", GITHUB_CLIENT_SECRET: "x" }),
+    {},
+    "whitespace id: off",
+  );
+  assert.deepEqual(
+    socialProvidersFromEnv({ GITHUB_CLIENT_ID: "gh-id", GITHUB_CLIENT_SECRET: "gh-secret" }),
+    { github: { clientId: "gh-id", clientSecret: "gh-secret" } },
+  );
+  assert.deepEqual(
+    enabledSocialProviders({
+      GITHUB_CLIENT_ID: "gh-id",
+      GITHUB_CLIENT_SECRET: "gh-secret",
+      GOOGLE_CLIENT_ID: "g-id",
+      GOOGLE_CLIENT_SECRET: "g-secret",
+    }),
+    ["github", "google"],
+  );
+  assert.deepEqual(
+    enabledSocialProviders({ GOOGLE_CLIENT_ID: "g-id", GOOGLE_CLIENT_SECRET: "g-secret" }),
+    ["google"],
+  );
 });
