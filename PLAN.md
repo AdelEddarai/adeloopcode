@@ -168,7 +168,7 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   Phone "Needs You" rows now Allow/Don't in place (`POST /api/sessions/:sid/answer`),
   reads wait up to 120 s so a sleeping free host can wake; approvals answer in-session
   (`session-asks.ts` pendingApproval + the same `/answer` route) and sends queue offline
-  (`send-queue.ts`, flushed on the poll) and start sessions (goal + tool + optional repo); the dashboard lists recent sessions
+  (`send-queue.ts`, flushed on the poll) and start sessions (goal + tool + optional repo), with diff/commit cards in-session; the dashboard lists recent sessions
   from the archive index (`src/lib/sessions-view.ts`).
 - **M5 — MVP hardening:** sign-out/revoke everywhere, delete session/machine from web,
   secrets audit (grep synced payloads: no keys/env values ever leave the machine), local-mode

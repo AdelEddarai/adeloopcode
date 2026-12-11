@@ -8,6 +8,7 @@ import { answerBody } from "../src/client/mobile/attention-answer.js";
 import { wantedSid } from "../src/client/mobile/deep-link.js";
 import { pendingApproval } from "../src/client/mobile/session-asks.js";
 import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
+import { diffTotals, fileLabel, patchLines } from "../src/client/mobile/diffs.js";
 import type { SessionEvent } from "../src/types.js";
 
 test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
@@ -97,4 +98,24 @@ test("offline queue: kept per session, in order, junk dropped", () => {
   assert.deepEqual(loadQueue(storage, "s1"), [], "corrupt storage reads as empty, never throws");
   map.set("acode.queue.s1", JSON.stringify([{ text: "ok", at: 7 }, { text: "" }, { nope: 1 }, "junk", null]));
   assert.deepEqual(loadQueue(storage, "s1"), [{ text: "ok", at: 7 }], "junk entries are dropped");
+});
+
+test("diff cards: totals add up, patches cap, renames read old → new", () => {
+  const files = [
+    { path: "src/a.ts", status: "modified", additions: 10, deletions: 3, patch: "" },
+    { path: "src/b.ts", status: "added", additions: 5, deletions: 0, patch: "" },
+    { path: "src/old.ts", status: "renamed", from: "src/older.ts", additions: -2, deletions: Number.NaN, patch: "" },
+  ] as never[];
+  assert.deepEqual(diffTotals(files), { files: 3, additions: 15, deletions: 3 }, "junk numbers count as zero");
+  assert.equal(diffTotals(files, 4).files, 7, "by-name-only files still count in the header");
+
+  assert.equal(fileLabel(files[0] as never), "src/a.ts");
+  assert.equal(fileLabel(files[2] as never), "src/older.ts → src/old.ts");
+
+  const small = patchLines("a\nb\nc", 60);
+  assert.deepEqual(small.lines, ["a", "b", "c"]);
+  assert.equal(small.cut, 0);
+  const big = patchLines(Array.from({ length: 75 }, (_, i) => `line ${i}`).join("\n"), 60);
+  assert.equal(big.lines.length, 60);
+  assert.equal(big.cut, 15);
 });

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type ApiInit } from "../api.js";
 import type { Identity } from "../storage.js";
-import type { SessionEvent } from "../../types.js";
+import type { DiffFile, SessionEvent } from "../../types.js";
 import { ENGINE_NAMES, ENGINE_TOOLS } from "../../types.js";
 import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
 import { pendingApproval } from "./session-asks.js";
+import { diffTotals, fileLabel, patchLines } from "./diffs.js";
 import { loadQueue, saveQueue } from "./send-queue.js";
 import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
@@ -363,6 +364,8 @@ export function MobileShell() {
         <main className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4 pb-28">
           {events.length === 0 && <p className="text-sm text-zinc-500">Loading…</p>}
           {events.map((ev) => {
+            if (ev.body.type === "agent.diff") return <DiffCard key={ev.seq} files={ev.body.files} more={ev.body.more} actor={ev.actor?.name} />;
+            if (ev.body.type === "folder.committed") return <CommittedCard key={ev.seq} body={ev.body} />;
             const text = eventText(ev);
             if (!text) return null;
             const mine = ev.body.type === "instruction";
@@ -668,6 +671,92 @@ export function MobileShell() {
           </button>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/** A change set (agent.diff): file list with +/− per file, one patch open at a time. */
+function DiffCard({ files, more, actor }: { files: DiffFile[]; more?: string[]; actor?: string }) {
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const totals = diffTotals(files, more?.length ?? 0);
+  return (
+    <div className="self-stretch rounded-2xl border border-black/10 px-4 py-3 dark:border-white/15">
+      <p className="text-sm font-medium">
+        Changes{actor ? ` by ${actor}` : ""}{" "}
+        <span className="text-zinc-500">
+          · {totals.files} file{totals.files === 1 ? "" : "s"} · <span className="text-emerald-600">+{totals.additions}</span>{" "}
+          <span className="text-red-500">−{totals.deletions}</span>
+        </span>
+      </p>
+      <ul className="mt-2 flex flex-col divide-y divide-black/5 dark:divide-white/10">
+        {files.map((f) => {
+          const open = openPath === f.path;
+          const patch = open && f.patch ? patchLines(f.patch) : null;
+          return (
+            <li key={f.path}>
+              <button type="button" className="flex w-full items-center justify-between gap-2 py-1.5 text-left" onClick={() => setOpenPath(open ? null : f.path)}>
+                <span className={`min-w-0 truncate font-mono text-xs ${f.status === "deleted" ? "line-through" : ""}`}>
+                  {fileLabel(f)}
+                  {f.truncated ? " …" : ""}
+                </span>
+                <span className="shrink-0 font-mono text-xs">
+                  <span className="text-emerald-600">+{f.additions}</span> <span className="text-red-500">−{f.deletions}</span>
+                </span>
+              </button>
+              {open &&
+                (patch ? (
+                  <div className="mb-2 overflow-x-auto rounded-lg bg-black/5 p-2 font-mono text-[11px] leading-relaxed dark:bg-white/10">
+                    {patch.lines.map((l, i) => (
+                      <div
+                        key={i}
+                        className={
+                          l.startsWith("+") && !l.startsWith("+++")
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : l.startsWith("-") && !l.startsWith("---")
+                              ? "text-red-500"
+                              : "text-zinc-600 dark:text-zinc-300"
+                        }
+                      >
+                        {l || " "}
+                      </div>
+                    ))}
+                    {patch.cut > 0 && <div className="pt-1 text-zinc-500">+{patch.cut} more lines</div>}
+                  </div>
+                ) : (
+                  <p className="mb-2 text-xs text-zinc-500">Patch not kept for this change set.</p>
+                ))}
+            </li>
+          );
+        })}
+        {!!more?.length && <li className="py-1.5 text-xs text-zinc-500">+{more.length} more files</li>}
+      </ul>
+    </div>
+  );
+}
+
+/** A commit landing (folder.committed): message, branch, files, and the PR when there is one. */
+function CommittedCard({ body }: { body: Extract<SessionEvent["body"], { type: "folder.committed" }> }) {
+  return (
+    <div className="self-stretch rounded-2xl border border-black/10 px-4 py-3 dark:border-white/15">
+      <p className="text-sm font-medium">
+        Committed{body.pushed ? " and pushed" : body.local ? " (local only)" : ""}
+        {body.prCreated ? " · PR opened" : ""}
+      </p>
+      <p className="mt-0.5 text-sm whitespace-pre-wrap text-zinc-600 dark:text-zinc-300">{body.message}</p>
+      <p className="mt-1 font-mono text-xs text-zinc-500">
+        {body.branch} · {body.files} file{body.files === 1 ? "" : "s"} · {body.sha.slice(0, 7)}
+        {body.base ? ` → ${body.base}` : ""}
+      </p>
+      {body.prUrl && (
+        <a href={body.prUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-medium underline underline-offset-4">
+          Open pull request
+        </a>
+      )}
+      {body.error && (
+        <p role="alert" className="mt-1 text-sm text-red-500">
+          {body.error}
+        </p>
+      )}
     </div>
   );
 }
