@@ -1,0 +1,12 @@
+# Netlify deployment for the ACode dashboard (Next.js in cloud/).
+# With this file, Netlify needs no manual build settings in the UI:
+# it builds inside cloud/ and publishes the Next.js output (.next),
+# with the Netlify Next.js runtime handling server routes/API. 404s on
+# the live site almost always mean publish/base were left to guesses.
+[build]
+  base = "cloud"
+  command = "next build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
