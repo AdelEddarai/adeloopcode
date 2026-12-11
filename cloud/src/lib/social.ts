@@ -11,6 +11,10 @@
 export type SocialProviderId = "github" | "google";
 
 export interface SocialEnv {
+  // Index signature so `process.env` (a plain string dict) is assignable —
+  // without it this all-optional interface is a TS "weak type" and the
+  // default `= process.env` fails to compile.
+  [key: string]: string | undefined;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
