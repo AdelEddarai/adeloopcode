@@ -8,6 +8,7 @@ import { apiTokens, machines, profiles } from "@/lib/schema";
 import { ago, titleFromEventRaw } from "@/lib/sessions-view";
 import { tokenExpiryLabel } from "@/lib/security-view";
 import { ConnectComputer } from "@/components/connect-computer";
+import { BrandMark } from "@/components/brand-mark";
 import { ConnectPhone } from "@/components/connect-phone";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -74,6 +75,7 @@ export default async function DashboardPage() {
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
+          <BrandMark className="mb-3 h-9 w-9" />
           <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Signed in as {user.name} ({user.email})
@@ -99,17 +101,17 @@ export default async function DashboardPage() {
       </header>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+        <div className="rounded-2xl border border-black/10 p-5 shadow-card dark:border-white/15">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Plan</h2>
           <p className="mt-2 text-xl font-semibold capitalize">{profile?.plan ?? "free"}</p>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Limits and payments come later.</p>
         </div>
-        <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+        <div className="rounded-2xl border border-black/10 p-5 shadow-card dark:border-white/15">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Allowance</h2>
           <p className="mt-2 text-xl font-semibold">Coming soon</p>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">ACode model credits will show here.</p>
         </div>
-        <div className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+        <div className="rounded-2xl border border-black/10 p-5 shadow-card dark:border-white/15">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Connected computers</h2>
           <p className="mt-2 text-xl font-semibold">
             {machineRows.length > 0 ? `${machineRows.length} linked` : tokens.length > 0 ? `${tokens.length} token${tokens.length === 1 ? "" : "s"}` : "None yet"}
@@ -120,7 +122,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+      <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Recent sessions</h2>
         {recentSessions.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -160,7 +162,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+      <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Connect a computer</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Create a token, then paste it once in the ACode desktop app (step M3). Your tools —
@@ -239,7 +241,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="mt-4 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+      <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Use ACode on your phone</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Same sessions, from anywhere. The phone signs in with a short code — nothing to install,

@@ -9,6 +9,7 @@ import { wantedSid } from "../src/client/mobile/deep-link.js";
 import { pendingApproval } from "../src/client/mobile/session-asks.js";
 import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
 import { diffTotals, fileLabel, patchLines } from "../src/client/mobile/diffs.js";
+import { agoShort, clock } from "../src/client/mobile/time.js";
 import type { SessionEvent } from "../src/types.js";
 
 test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
@@ -118,4 +119,18 @@ test("diff cards: totals add up, patches cap, renames read old → new", () => {
   const big = patchLines(Array.from({ length: 75 }, (_, i) => `line ${i}`).join("\n"), 60);
   assert.equal(big.lines.length, 60);
   assert.equal(big.cut, 15);
+});
+
+test("clock and short ages read like a person would say them", () => {
+  const t = new Date(2026, 11, 11, 9, 5).getTime();
+  assert.equal(clock(t), "09:05");
+  assert.equal(clock(0), "");
+  assert.equal(clock(Number.NaN), "");
+
+  const now = new Date(2026, 11, 11, 12, 0).getTime();
+  assert.equal(agoShort(now - 10_000, now), "now");
+  assert.equal(agoShort(now - 5 * 60_000, now), "5m");
+  assert.equal(agoShort(now - 3 * 3_600_000, now), "3h");
+  assert.equal(agoShort(now - 2 * 86_400_000, now), "2d");
+  assert.equal(agoShort(0, now), "");
 });

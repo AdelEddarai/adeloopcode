@@ -7,6 +7,7 @@ import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
 import { pendingApproval } from "./session-asks.js";
 import { diffTotals, fileLabel, patchLines } from "./diffs.js";
+import { agoShort, clock } from "./time.js";
 import { loadQueue, saveQueue } from "./send-queue.js";
 import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
@@ -83,6 +84,58 @@ function eventText(ev: SessionEvent): string | null {
   return null;
 }
 
+/** The ACode mark (same tile as the web dashboard's BrandMark). */
+function BrandMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <rect width="24" height="24" rx="6" fill="#059669" />
+      <path d="M12 5.5 18.5 18.5h-2.6l-1.4-3h-5l-1.4 3H5.5L12 5.5Zm0 4.6-1.7 3.4h3.4L12 10.1Z" fill="#fff" />
+    </svg>
+  );
+}
+
+const strokeProps = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+function ChatIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z" />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z" />
+      <path d="M10 20a2.2 2.2 0 0 0 4 0" />
+    </svg>
+  );
+}
+
+function BoardIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16M15 4v16" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
 export function MobileShell() {
   const [tab, setTab] = useState<Tab>("sessions");
   const [sessions, setSessions] = useState<MineSession[]>([]);
@@ -106,6 +159,8 @@ export function MobileShell() {
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState<string | null>(null);
   const flushingRef = useRef(false);
+  const chatRef = useRef<HTMLElement | null>(null);
+  const nearBottomRef = useRef(true);
   const [error, setError] = useState<string | null>(null);
   const openRef = useRef<MineSession | null>(null);
   openRef.current = open;
@@ -190,6 +245,12 @@ export function MobileShell() {
     const t = setInterval(() => void loadAll(), 15_000);
     return () => clearInterval(t);
   }, [loadAll]);
+
+  // Keep the chat pinned to the newest message while the person is at the bottom (not while reading up).
+  useEffect(() => {
+    const el = chatRef.current;
+    if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
+  }, [events, open]);
 
   const openSession = (s: MineSession) => {
     setOpen(s);
@@ -361,7 +422,14 @@ export function MobileShell() {
           {working.has(open.sid) && <span className="shrink-0 text-xs text-emerald-500">● working</span>}
         </header>
 
-        <main className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4 pb-28">
+        <main
+          ref={chatRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+          }}
+          className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4 pb-28"
+        >
           {events.length === 0 && <p className="text-sm text-zinc-500">Loading…</p>}
           {events.map((ev) => {
             if (ev.body.type === "agent.diff") return <DiffCard key={ev.seq} files={ev.body.files} more={ev.body.more} actor={ev.actor?.name} />;
@@ -369,17 +437,29 @@ export function MobileShell() {
             const text = eventText(ev);
             if (!text) return null;
             const mine = ev.body.type === "instruction";
+            const when = clock(ev.ts);
+            if (mine)
+              return (
+                <div key={ev.seq} className="max-w-[85%] self-end">
+                  <div className="rounded-2xl rounded-br-sm bg-foreground px-4 py-3 text-sm whitespace-pre-wrap text-background">{text}</div>
+                  {when && <p className="mt-0.5 text-right text-[11px] text-zinc-400">{when}</p>}
+                </div>
+              );
+            const name = ev.actor?.name ?? "Agent";
             return (
-              <div key={ev.seq} className={mine ? "self-end" : "self-start"}>
-                <div
-                  className={
-                    mine
-                      ? "max-w-[85%] rounded-2xl rounded-br-sm bg-foreground px-4 py-3 text-sm whitespace-pre-wrap text-background"
-                      : "max-w-[85%] rounded-2xl rounded-bl-sm bg-black/5 px-4 py-3 text-sm whitespace-pre-wrap dark:bg-white/10"
-                  }
+              <div key={ev.seq} className="flex max-w-[92%] items-end gap-2 self-start">
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600/15 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                 >
-                  {!mine && <p className="mb-1 text-xs font-medium text-zinc-500">{ev.actor?.name ?? "Agent"}</p>}
-                  {text}
+                  {name.trim().charAt(0).toUpperCase() || "A"}
+                </span>
+                <div className="min-w-0">
+                  <div className="rounded-2xl rounded-bl-sm bg-black/5 px-4 py-3 text-sm whitespace-pre-wrap dark:bg-white/10">
+                    <p className="mb-1 text-xs font-medium text-zinc-500">{name}</p>
+                    {text}
+                  </div>
+                  {when && <p className="mt-0.5 text-[11px] text-zinc-400">{when}</p>}
                 </div>
               </div>
             );
@@ -433,19 +513,31 @@ export function MobileShell() {
           </p>
         )}
         <form
-          className="fixed right-0 bottom-0 left-0 flex gap-2 border-t border-black/10 bg-background p-3 dark:border-white/15"
+          className="fixed right-0 bottom-0 left-0 flex items-end gap-2 border-t border-black/10 bg-background p-3 dark:border-white/15"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
           onSubmit={(e) => {
             e.preventDefault();
             void send();
           }}
         >
-          <input
+          <textarea
             aria-label="Message the agent"
-            className="min-w-0 flex-1 rounded-full border border-black/15 px-4 py-3 text-base outline-none dark:border-white/20"
+            rows={1}
+            className="max-h-[120px] min-h-[44px] min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl border border-black/15 px-4 py-2.5 text-base outline-none dark:border-white/20"
             placeholder="Message the agent…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onInput={(e) => {
+              const el = e.currentTarget;
+              el.style.height = "auto";
+              el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void send();
+              }
+            }}
           />
           <button
             type="submit"
@@ -462,7 +554,10 @@ export function MobileShell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="px-4 pt-5 pb-3">
-        <h1 className="text-xl font-semibold">ACode</h1>
+        <div className="flex items-center gap-2.5">
+          <BrandMark />
+          <h1 className="text-xl font-semibold">ACode</h1>
+        </div>
         <p className="text-sm text-zinc-500">
           {needs.length > 0 ? `${needs.length} waiting on you` : "All quiet"}
         </p>
@@ -557,13 +652,21 @@ export function MobileShell() {
 
         {tab === "sessions" && (
           <ul className="flex flex-col gap-2">
-            {sessions.length === 0 && <li className="py-8 text-center text-sm text-zinc-500">No sessions yet — tap New session above, or start one on your computer.</li>}
+            {sessions.length === 0 && (
+              <li className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
+                <span className="text-zinc-300 dark:text-zinc-600">
+                  <ChatIcon />
+                </span>
+                No sessions yet — tap New session above, or start one on your computer.
+              </li>
+            )}
             {sessions.map((s) => (
               <li key={s.sid}>
                 <button type="button" className="w-full rounded-2xl border border-black/10 px-4 py-3 text-left dark:border-white/15" onClick={() => openSession(s)}>
                   <span className="flex items-center gap-2">
                     <span className={`h-2 w-2 shrink-0 rounded-full ${s.running || working.has(s.sid) ? "bg-emerald-500" : needs.some((n) => n.sid === s.sid) ? "bg-amber-500" : "bg-zinc-300 dark:bg-zinc-600"}`} />
                     <span className="min-w-0 flex-1 truncate font-medium">{s.title}</span>
+                    <span className="shrink-0 text-xs text-zinc-400">{agoShort(s.at)}</span>
                   </span>
                   <span className="mt-1 block truncate text-xs text-zinc-500">
                     {[s.project, ...(s.tools ?? [])].filter(Boolean).join(" · ")}
@@ -576,7 +679,14 @@ export function MobileShell() {
 
         {tab === "needs" && (
           <ul className="flex flex-col gap-2">
-            {needs.length === 0 && <li className="py-8 text-center text-sm text-zinc-500">Nothing waiting on you. 🎉</li>}
+            {needs.length === 0 && (
+              <li className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600/15 text-emerald-600 dark:text-emerald-400">
+                  <CheckIcon />
+                </span>
+                Nothing waiting on you.
+              </li>
+            )}
             {needs.map((n) => {
               const s = sessionOf(n.sid);
               const key = `${n.sid}:${n.seq}`;
@@ -656,7 +766,7 @@ export function MobileShell() {
         {(
           [
             ["sessions", "Sessions"],
-            ["needs", `Needs You${needs.length ? ` (${needs.length})` : ""}`],
+            ["needs", "Needs You"],
             ["board", "Board"],
           ] as [Tab, string][]
         ).map(([key, label]) => (
@@ -664,9 +774,19 @@ export function MobileShell() {
             key={key}
             type="button"
             aria-current={tab === key ? "page" : undefined}
-            className={`py-3 text-sm font-medium ${tab === key ? "text-foreground" : "text-zinc-400"}`}
+            className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+              tab === key ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-400"
+            }`}
             onClick={() => setTab(key)}
           >
+            <span className="relative">
+              {key === "sessions" ? <ChatIcon /> : key === "needs" ? <BellIcon /> : <BoardIcon />}
+              {key === "needs" && needs.length > 0 && (
+                <span className="absolute -top-1 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+                  {needs.length}
+                </span>
+              )}
+            </span>
             {label}
           </button>
         ))}

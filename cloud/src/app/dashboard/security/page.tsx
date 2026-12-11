@@ -32,7 +32,7 @@ export default async function SecurityPage() {
         out immediately, on its next refresh.
       </p>
 
-      <section className="mt-8 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+      <section className="mt-8 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Active sessions</h2>
         {list.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No active sessions found.</p>
