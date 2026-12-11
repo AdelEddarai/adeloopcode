@@ -1,0 +1,11 @@
+.git
+node_modules
+cloud/node_modules
+cloud/.next
+build
+dist
+coverage
+*.log
+.env
+.env.*
+!.env.example

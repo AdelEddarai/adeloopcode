@@ -43,13 +43,23 @@ Create a Redis database, copy the `rediss://…` URL. That is `REDIS_URL`.
 > **Late-2026 reality check:** Render now asks for a **$1 refundable card
 > verification** even on the Free instance type, and the other free PaaS
 > hosts tightened the same way (Koyeb: card + $29 hold; HF Docker Spaces:
-> PRO $9/mo; Cloudflare Containers: Workers Paid $5/mo). If a card is
-> impossible, run the brain on your own always-on PC instead:
-> `.\scripts\run-brain-local.ps1` + a free Cloudflare quick tunnel
-> (`cloudflared tunnel --url http://localhost:8080`). Same code, same env —
-> only `BRAIN_URL` changes. Set Windows lid-close/sleep to "do nothing"
-> while plugged in so the phone still reaches it with the laptop closed.
-> The steps below are for when a card verification is acceptable.
+> PRO $9/mo; Cloudflare Containers: Workers Paid $5/mo; Northflank Sandbox:
+> payment method required; Deno Deploy: card for full quotas, service ends
+> Apr 2027; Modal: payment method required). Deep-search verdict (Dec 2026):
+> **no always-on cloud host is card-free anymore.** Two working routes:
+>
+> - **Northflank Sandbox** (if a payment method on file is acceptable):
+>   always-on, never sleeps, $20/mo of free resources. A small brain fits:
+>   0.2 vCPU/512 MB ≈ $5/mo of resources, 0.5 vCPU/1 GB ≈ $18/mo — stay on
+>   Sandbox and nothing is charged. The repo-root `Dockerfile` builds the
+>   brain as-is; set the same 6 env vars below and health check `/`.
+> - **Your own PC + Cloudflare quick tunnel** (no card at all):
+>   `.\scripts\run-brain-local.ps1` + `cloudflared tunnel --url http://localhost:8080`.
+>   Same code, same env — only `BRAIN_URL` changes. Set Windows lid-close/
+>   sleep to "do nothing" while plugged in so the phone still reaches it
+>   with the laptop closed.
+>
+> The Render steps below apply when a card verification is acceptable.
 
 - New → Web Service → your repo. Root directory: repo root.
 - Build command: `npm ci`
