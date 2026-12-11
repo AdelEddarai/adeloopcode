@@ -66,6 +66,7 @@
     "lucide-react": "^1.44.0",
     "motion": "^13.2.0",
     "nanoid": "^5.1.16",
+    "pg": "^8.23.1",
     "qrcode-generator": "2.0.4",
     "radix-ui": "^1.6.7",
     "react": "^19.3.0",
@@ -75,9 +76,9 @@
     "shiki": "^4.4.3",
     "streamdown": "2.6.0",
     "tailwind-merge": "^3.6.0",
+    "tsx": "^4.23.13",
     "undici": "7.30.2",
-    "ws": "^8.21.3",
-    "tsx": "^4.23.13"
+    "ws": "^8.21.3"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
