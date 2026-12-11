@@ -98,15 +98,14 @@ export function MobileShell() {
     const got = await api<{ events: SessionEvent[] }>(
       ME,
       `/api/sessions/${encodeURIComponent(s.sid)}/history?invite=${encodeURIComponent(s.invite)}&limit=60`,
-      // A sleeping free host can take a minute to answer; the phone waits.
-      { timeout: 60_000 },
+      // A sleeping free host can take a minute to answer; the phone waits.      { timeout: 120_000 },
     ).catch(() => null);
     if (got && openRef.current?.sid === s.sid) setEvents(got.events);
   }, []);
 
   const loadAll = useCallback(async () => {
     try {
-      const mine = await api<{ sessions: MineSession[] }>(ME, "/api/sessions/mine", { timeout: 60_000 });
+      const mine = await api<{ sessions: MineSession[] }>(ME, "/api/sessions/mine", { timeout: 120_000 });
       const list = mine.sessions ?? [];
       setSessions(list);
       setError(null);
