@@ -1,0 +1,4 @@
+# Local deploy config (holds this deployment's real dashboard/brain URLs —
+# Netlify's secret scanner flags any env-var value found in repo files).
+wrangler.toml
+.wrangler/
