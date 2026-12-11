@@ -157,12 +157,18 @@ export default {
       return redirect("/", { "set-cookie": sessionCookie("", 0, url.protocol === "https:") });
     }
 
+    // A linked machine (src/local/cloud-link.ts on the desktop) dials /link
+    // with its machine token in the query — not a browser session, so no
+    // ticket or dashboard cookie. Forward it untouched (spoofed x-acode-*
+    // are still stripped below); the brain verifies the token itself.
+    const machineLink = url.pathname === "/link";
+
     // Who is asking: our own ticket first (works across sites), then the
     // dashboard's cookie (same-domain setups only).
     const ticket = cookieValue(request, COOKIE);
     const user = (ticket ? (await verifyTicket(env.ACODE_CLOUD_SECRET, ticket))?.user : null) ?? (await dashboardUser(dashboard, request));
 
-    if (!user) {
+    if (!user && !machineLink) {
       if (url.pathname.startsWith("/api/")) return Response.json({ error: "Sign in required" }, { status: 401 });
       return redirect("/pair");
     }
@@ -171,8 +177,10 @@ export default {
     for (const key of [...headers.keys()]) {
       if (key.startsWith("x-acode-")) headers.delete(key);
     }
-    const signed = await signProxyHeaders(env.ACODE_CLOUD_SECRET, user);
-    for (const [name, value] of Object.entries(signed)) headers.set(name, value);
+    if (!machineLink && user) {
+      const signed = await signProxyHeaders(env.ACODE_CLOUD_SECRET, user);
+      for (const [name, value] of Object.entries(signed)) headers.set(name, value);
+    }
 
     const target = new URL(url.pathname + url.search, env.BRAIN_URL);
     const method = request.method.toUpperCase();

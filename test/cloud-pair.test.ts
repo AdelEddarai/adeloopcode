@@ -162,6 +162,34 @@ test("pairing: an unreachable dashboard says so instead of blaming the code", as
   }
 });
 
+test("machine /link passes through with no browser session; spoofed identity headers stripped", async () => {
+  const originalFetch = globalThis.fetch;
+  let brainHeaders: Record<string, string> | null = null;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.includes("/api/auth/get-session")) return Response.json(null);
+    brainHeaders = Object.fromEntries(new Headers(init?.headers).entries());
+    return new Response("brain-ok", { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    // No cookie at all, plus a spoofed identity: a machine dials with only
+    // its token in the query (the brain verifies that itself).
+    const res = await worker.fetch(
+      new Request("https://acode-proxy.acodesync.workers.dev/link?token=machine-token", {
+        headers: { "x-acode-user-id": "attacker", "x-acode-sig": "00" },
+      }),
+      ENV,
+    );
+    assert.equal(res.status, 200, "forwarded to the brain, not bounced to pairing");
+    assert.equal(await res.text(), "brain-ok");
+    assert.equal(brainHeaders?.["x-acode-user-id"], undefined, "spoofed identity stripped");
+    assert.equal(brainHeaders?.["x-acode-sig"], undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("signed out: pages go to the pairing form, APIs get 401, /unpair clears the cookie", async () => {
   const originalFetch = globalThis.fetch;
   let brainHit = false;

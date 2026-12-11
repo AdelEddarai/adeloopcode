@@ -1,0 +1,162 @@
+// ACode Cloud desktop link (src/local/cloud-link.ts, M3): this computer
+// dials the cloud brain with the dashboard token, stays linked (reconnecting
+// after drops), and never hands the token to any status reader.
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { CloudLink, validateCloudLink, type LinkHostLike } from "../src/local/cloud-link.js";
+import type { MachineInfo, MachineTool } from "../src/types.js";
+
+const TOOLS = [{ tool: "codex", name: "Codex", path: "/usr/bin/codex", loggedIn: true, source: "cli" }] as unknown as MachineTool[];
+const MACHINE = { name: "MBP", platform: "darwin" } as unknown as MachineInfo;
+
+class FakeHost implements LinkHostLike {
+  static made: FakeHost[] = [];
+  static failNext: Error | null = null;
+  closed: Promise<{ code: number; reason: string }>;
+  disconnected = false;
+  private resolveClosed!: (v: { code: number; reason: string }) => void;
+
+  constructor(opts: { server: string; token: string; log: (l: string) => void }) {
+    void opts;
+    FakeHost.made.push(this);
+    this.closed = new Promise((r) => {
+      this.resolveClosed = r;
+    });
+  }
+
+  async connect() {
+    if (FakeHost.failNext) {
+      const e = FakeHost.failNext;
+      FakeHost.failNext = null;
+      throw e;
+    }
+    return { owner: { id: "u1", name: "Sara" }, machine: MACHINE, tools: TOOLS, checked: Promise.resolve(TOOLS) };
+  }
+
+  disconnect(): void {
+    this.disconnected = true;
+    this.resolveClosed({ code: 1000, reason: "Unlinked by its owner" });
+  }
+
+  drop(reason = "connection lost"): void {
+    this.resolveClosed({ code: 1006, reason });
+  }
+}
+
+const tick = async (n = 30) => {
+  for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r));
+};
+
+async function until(fn: () => boolean, ms = 3_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!fn()) {
+    if (Date.now() > end) throw new Error("timed out waiting");
+    await new Promise((r) => setTimeout(r, 5));
+  }
+}
+
+function fresh() {
+  FakeHost.made = [];
+  FakeHost.failNext = null;
+  const dir = mkdtempSync(path.join(os.tmpdir(), "acode-link-"));
+  const file = path.join(dir, "cloud-link.json");
+  const link = new CloudLink(file, (o) => new FakeHost(o), () => {}, 10);
+  return { dir, file, link };
+}
+
+test("validate: a cloud address and a token, said plainly when either is missing", () => {
+  assert.deepEqual(validateCloudLink(" https://brain.example/ ", " tok "), { server: "https://brain.example", token: "tok" });
+  assert.throws(() => validateCloudLink("", "tok"), /address/);
+  assert.throws(() => validateCloudLink("brain.example", "tok"), /address|https/);
+  assert.throws(() => validateCloudLink("https://brain.example", "  "), /token/);
+});
+
+test("no saved config: idle, and the token never rides along in state", async () => {
+  const { dir, link } = fresh();
+  try {
+    const s = link.state();
+    assert.equal(s.configured, false);
+    assert.equal(s.server, null);
+    assert.equal(s.connected, false);
+    assert.equal(existsSync(path.join(dir, "cloud-link.json")), false);
+
+    await link.connect("https://brain.example", "acode_live_secret-token");
+    const after = link.state();
+    assert.equal(after.configured, true);
+    assert.equal(after.connected, true);
+    assert.equal(after.owner?.name, "Sara");
+    assert.equal(after.tools[0]?.tool, "codex");
+    assert.ok(!JSON.stringify(after).includes("acode_live_secret-token"), "state never carries the token");
+    assert.ok(
+      readFileSync(path.join(dir, "cloud-link.json"), "utf8").includes("acode_live_secret-token"),
+      "the token lives only in the saved file",
+    );
+  } finally {
+    link.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a refused connect says why, and the link retries by itself after a drop", async () => {
+  const { dir, link } = fresh();
+  try {
+    FakeHost.failNext = new Error("token refused by the cloud");
+    const refused = await link.connect("https://brain.example", "bad-token");
+    assert.equal(refused.connected, false);
+    assert.match(refused.error ?? "", /token refused/);
+    assert.equal(refused.configured, true, "the config is kept for the retry");
+
+    await until(() => link.state().connected, 5_000);
+    assert.equal(FakeHost.made.length, 2, "the retry dialed again");
+
+    FakeHost.made[1]!.drop("cloud restarted");
+    await until(() => FakeHost.made.length >= 3 && link.state().connected);
+    assert.equal(link.state().error, null);
+  } finally {
+    link.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("disconnect forgets the server and token, and stops dialing", async () => {
+  const { dir, file, link } = fresh();
+  try {
+    await link.connect("https://brain.example", "acode_live_secret-token");
+    const madeBefore = FakeHost.made.length;
+    const s = link.disconnect();
+    assert.equal(s.configured, false);
+    assert.equal(s.connected, false);
+    assert.equal(existsSync(file), false, "the saved file is gone");
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(FakeHost.made.length, madeBefore, "no reconnect after disconnect");
+    assert.equal(FakeHost.made.at(-1)?.disconnected, true);
+  } finally {
+    link.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a saved config links again on the next start", async () => {
+  const { dir, file, link } = fresh();
+  try {
+    await link.connect("https://brain.example", "acode_live_secret-token");
+    link.stop();
+
+    const again = new CloudLink(file, (o) => new FakeHost(o), () => {}, 10);
+    try {
+      assert.equal(again.state().configured, true);
+      assert.equal(again.state().server, "https://brain.example");
+      again.start();
+      await until(() => again.state().connected);
+      assert.equal(again.state().owner?.name, "Sara");
+    } finally {
+      again.stop();
+    }
+  } finally {
+    link.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
