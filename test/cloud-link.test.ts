@@ -15,12 +15,13 @@ const MACHINE = { name: "MBP", platform: "darwin" } as unknown as MachineInfo;
 class FakeHost implements LinkHostLike {
   static made: FakeHost[] = [];
   static failNext: Error | null = null;
+  static lastOpts: { server: string; token: string; log: (l: string) => void; importSessions?: unknown } | null = null;
   closed: Promise<{ code: number; reason: string }>;
   disconnected = false;
   private resolveClosed!: (v: { code: number; reason: string }) => void;
 
-  constructor(opts: { server: string; token: string; log: (l: string) => void }) {
-    void opts;
+  constructor(opts: { server: string; token: string; log: (l: string) => void; importSessions?: unknown }) {
+    FakeHost.lastOpts = opts;
     FakeHost.made.push(this);
     this.closed = new Promise((r) => {
       this.resolveClosed = r;
@@ -155,6 +156,29 @@ test("a saved config links again on the next start", async () => {
     } finally {
       again.stop();
     }
+  } finally {
+    link.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the session-import provider reaches the link host (sessions.import answers)", async () => {
+  const { dir, link } = fresh();
+  try {
+    const provide = async () => ({ fromId: "local", sessions: [{ sid: "s1", title: "T", at: 5, raws: ["{}"] }] });
+    const withImport = new CloudLink(
+      path.join(dir, "cloud-link.json"),
+      (o) => new FakeHost(o),
+      () => {},
+      10,
+      provide,
+    );
+    await withImport.connect("https://brain.example", "acode_live_secret-token");
+    assert.equal(FakeHost.lastOpts?.importSessions, provide, "provider handed to the host at dial time");
+    const data = await (FakeHost.lastOpts!.importSessions as () => Promise<{ fromId: string; sessions: { sid: string }[] }>)();
+    assert.equal(data.fromId, "local");
+    assert.equal(data.sessions[0]?.sid, "s1");
+    withImport.stop();
   } finally {
     link.stop();
     rmSync(dir, { recursive: true, force: true });

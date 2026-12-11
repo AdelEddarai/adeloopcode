@@ -190,6 +190,7 @@ import { whoseWork } from "./own-plan.js";
 import { NoLinks } from "./local/no-links.js";
 import { computerDetail, LocalLinks } from "./local/computers.js";
 import { CloudLink } from "./local/cloud-link.js";
+import { remapImportedRaws } from "./cloud/import-sessions.js";
 import { parseComputerLink } from "./local/join.js";
 import { handOff } from "./hand-off-run.js";
 import { cantMove, cloneOn, cloneable, movedName, moveTask } from "./continue-on.js";
@@ -3276,7 +3277,25 @@ export async function createApp(o: AppOptions) {
    * machine token and stays linked, answering its calls with this machine's tools. Local-only; the
    * hosted brain accepts links instead, through o.links.
    */
-  const cloudLink = o.local ? new CloudLink(o.local.cloudLink, undefined, (l) => console.log(l)) : null;
+  const cloudLink = o.local
+    ? new CloudLink(o.local.cloudLink, undefined, (l) => console.log(l), undefined, async () => {
+        // This computer's own sessions, whole logs as stored (already secret-redacted by the store at
+        // append time), for the cloud import (POST /api/cloud/import). Oversized logs are left out
+        // rather than stalling the link.
+        const fromId = o.local!.user.id;
+        const rows = await store.mine(fromId, 100).catch(() => []);
+        const sessions = [];
+        for (const { sid, at } of rows) {
+          if (await store.buried(sid).catch(() => false)) continue;
+          const st = await store.state(sid).catch(() => null);
+          if (!st) continue;
+          const events = await store.events(sid).catch(() => []);
+          if (!events.length || events.length > 5000) continue;
+          sessions.push({ sid, title: st.title, at, raws: events.map((e) => JSON.stringify(e)) });
+        }
+        return { fromId, sessions };
+      })
+    : null;
   if (cloudLink) cloudLink.start();
   /**
    * What the listener and the links hear of your other computers (local/phone.ts, local/computers.ts): what one said of itself
@@ -9661,6 +9680,50 @@ export async function createApp(o: AppOptions) {
         }
       }
       return json(res, 201, { sessionId: fork, title: forkTitle, invites: { owner: signInvite(o.secret, fork, "owner") }, ...(left.length ? { note: `Not carried over: ${left.join(", ")}. Add them from the fork.` } : {}) });
+    }
+
+    /**
+     * Import this computer's own sessions into the cloud (ACode Cloud M3): the linked machine hands
+     * over its whole logs (the cloud-link provider in local/cloud-link.ts), identities are re-pointed
+     * at the signed-in account, and each log lands in the archive + the owner's list. Idempotent by
+     * sid: asking again imports only what's new. The hosted brain only (!o.local).
+     */
+    if (!o.local && req.method === "POST" && url.pathname === "/api/cloud/import") {
+      const me = await identity(req);
+      if (!me) return json(res, 401, { error: "Sign in required" });
+      if (!archive) return json(res, 503, { error: "Cloud archive isn't on for this brain." });
+      const token = links.tokenFor(me.id);
+      if (!token) return json(res, 400, { error: "Connect a computer first (dashboard → Connect a computer, then link it in the desktop app's Settings)." });
+      let data: { fromId?: unknown; sessions?: unknown };
+      try {
+        data = (await links.call(token, "sessions.import", {}, 180_000)) as { fromId?: unknown; sessions?: unknown };
+      } catch (e) {
+        return json(res, 502, { error: e instanceof Error ? e.message : "Couldn't reach your computer." });
+      }
+      const fromId = typeof data.fromId === "string" && data.fromId ? data.fromId : "local";
+      const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+      let imported = 0;
+      let skipped = 0;
+      for (const s of sessions as { sid?: unknown; at?: unknown; raws?: unknown }[]) {
+        if (typeof s?.sid !== "string" || !s.sid || !Array.isArray(s.raws) || s.raws.length === 0) {
+          skipped++;
+          continue;
+        }
+        if ((await archive.lastSeq(s.sid).catch(() => 0)) > 0) {
+          skipped++;
+          continue;
+        }
+        const raws = remapImportedRaws(s.raws.filter((r): r is string => typeof r === "string"), fromId, me.id, me.name);
+        if (!raws.length) {
+          skipped++;
+          continue;
+        }
+        archive.push(s.sid, 1, raws);
+        await archive.flush();
+        await archive.listed(me.id, s.sid, typeof s.at === "number" && s.at > 0 ? s.at : Date.now(), { bump: true, show: true });
+        imported++;
+      }
+      return json(res, 200, { imported, skipped });
     }
 
     /**

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { LinkHost } from "../runner/host.js";
+import { LinkHost, type LinkOptions } from "../runner/host.js";
 import type { MachineInfo, MachineTool } from "../types.js";
 
 /**
@@ -40,7 +40,12 @@ export interface LinkHostLike {
   disconnect(): void;
 }
 
-export type LinkHostFactory = (opts: { server: string; token: string; log: (line: string) => void }) => LinkHostLike;
+export type LinkHostFactory = (opts: {
+  server: string;
+  token: string;
+  log: (line: string) => void;
+  importSessions?: LinkOptions["importSessions"];
+}) => LinkHostLike;
 
 const defaultFactory: LinkHostFactory = (opts) => new LinkHost(opts);
 
@@ -92,6 +97,7 @@ export class CloudLink {
     private makeHost: LinkHostFactory = defaultFactory,
     private log: (line: string) => void = () => {},
     retryBaseMs = 2_000,
+    private importSessions?: LinkOptions["importSessions"],
   ) {
     this.retryMs = retryBaseMs;
     this.baseRetryMs = retryBaseMs;
@@ -232,7 +238,12 @@ export class CloudLink {
   private async attempt(gen: number): Promise<boolean> {
     const cfg = this.config;
     if (!cfg) return false;
-    const host = this.makeHost({ server: cfg.server, token: cfg.token, log: this.log });
+    const host = this.makeHost({
+      server: cfg.server,
+      token: cfg.token,
+      log: this.log,
+      ...(this.importSessions ? { importSessions: this.importSessions } : {}),
+    });
     this.host = host;
     this.connecting = true;
     try {

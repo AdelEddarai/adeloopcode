@@ -102,6 +102,8 @@ export function MobileShell() {
   const [newEngine, setNewEngine] = useState("");
   const [newRepo, setNewRepo] = useState("");
   const [creatingBusy, setCreatingBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState<string | null>(null);
   const flushingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const openRef = useRef<MineSession | null>(null);
@@ -227,6 +229,31 @@ export function MobileShell() {
       setError(e instanceof Error ? e.message : "Couldn't start that session. Try again.");
     } finally {
       setCreatingBusy(false);
+    }
+  };
+
+  /** Bring this computer's own (pre-link) sessions into the cloud (POST /api/cloud/import). */
+  const importFromComputer = async () => {
+    if (importing) return;
+    setImporting(true);
+    setImportNote(null);
+    setError(null);
+    try {
+      const r = await api<{ imported: number; skipped: number }>(ME, "/api/cloud/import", {
+        method: "POST",
+        body: "{}",
+        timeout: 180_000,
+      } satisfies ApiInit);
+      setImportNote(
+        r.imported > 0
+          ? `Imported ${r.imported} session${r.imported === 1 ? "" : "s"} from your computer.${r.skipped ? ` (${r.skipped} already here)` : ""}`
+          : "Nothing new to import — your computer's sessions are already here.",
+      );
+      await loadAll();
+    } catch (e) {
+      setImportNote(e instanceof Error ? e.message : "Couldn't import. Is your computer linked?");
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -444,14 +471,25 @@ export function MobileShell() {
         {tab === "sessions" && (
           <div className="mb-3">
             {!creating && (
-              <button
-                type="button"
-                className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
-                onClick={() => setCreating(true)}
-              >
-                + New session
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
+                  onClick={() => setCreating(true)}
+                >
+                  + New session
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium dark:border-white/20"
+                  disabled={importing}
+                  onClick={() => void importFromComputer()}
+                >
+                  {importing ? "Importing…" : "Import from my computer"}
+                </button>
+              </div>
             )}
+            {importNote && <p className="mt-2 text-xs text-zinc-500">{importNote}</p>}
             {creating && (
               <form
                 className="flex flex-col gap-2 rounded-2xl border border-black/10 p-4 dark:border-white/15"

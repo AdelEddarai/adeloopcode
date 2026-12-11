@@ -32,6 +32,22 @@ export interface LinkOptions {
    * so Stop answered "no agent of yours is running there" and quitting left them running.
    */
   runners?: Map<string, Runner>;
+  /** Hand this computer's own sessions to the cloud brain on asking (cloud/import-sessions.ts). */
+  importSessions?: () => Promise<SessionImportData>;
+}
+
+/** One of this computer's sessions, ready to archive into the cloud brain: whole log as stored raws. */
+export interface ImportableSession {
+  sid: string;
+  title: string;
+  at: number;
+  raws: string[];
+}
+
+export interface SessionImportData {
+  /** The local identity the raws were written under (re-pointed by the brain). */
+  fromId: string;
+  sessions: ImportableSession[];
 }
 
 export interface MachineTool {
@@ -243,7 +259,15 @@ export class LinkHost {
     if (this.asked.size < 500) this.asked.set(id, ac);
     try {
       // Progress goes back on the same call, so the server can show the answer as it is written.
-      const value = await callHost(method, params, { ...this.context, progress: (v) => this.send({ kind: "progress", id, value: v }), signal: ac.signal });
+      // Handing over this computer's own sessions (ACode Cloud import) is answered here, not by
+      // callHost: it reads the local store the link's owner (cloud-link.ts) was given.
+      const value =
+        method === "sessions.import"
+          ? await (() => {
+              if (!this.opts.importSessions) throw new Error("This computer can't hand its sessions over.");
+              return this.opts.importSessions();
+            })()
+          : await callHost(method, params, { ...this.context, progress: (v) => this.send({ kind: "progress", id, value: v }), signal: ac.signal });
       this.asked.delete(id);
       if (ac.signal.aborted) return void this.log(`${method} stopped`);
       this.send({ kind: "result", id, ok: true, value });
