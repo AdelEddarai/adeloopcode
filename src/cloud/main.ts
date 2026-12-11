@@ -20,16 +20,21 @@
  *                        (db-token-verifier.ts; needs `pg` + DATABASE_URL)
  *   ACODE_ARCHIVE=1      archive sessions to Postgres (archive.ts; needs
  *                        `pg` + DATABASE_URL + archive-schema.sql tables)
+ *   ACODE_MODEL_API_KEY  hosted model for signed-in users (model-gateway.ts;
+ *                        OpenAI-compatible; default base Gemini free tier).
+ *                        Unset: Friday's own lane says models aren't in this
+ *                        deployment. ACODE_MODEL_BASE_URL / ACODE_MODEL_NAME
+ *                        override the endpoint/model.
+ *   VAPID_*              web push keys (push.ts); unset: push off.
  *
- * Until the next steps land, models are the honest MVP set: NO_MODELS base
- * (own-harness lanes on ACode models arrive with the gateway, later) —
- * machine links and the archive sit behind the env flags above. Local
+ * Machine links and the archive sit behind the env flags above. Local
  * desktop mode is completely unaffected.
  */
 import { createApp } from "../app.js";
 import { NO_MODELS } from "../local/no-models.js";
 import { PostgresSessionArchive, type ArchiveDb } from "./archive.js";
 import { PushService, type WebPushLike } from "./push.js";
+import { modelGatewayFromEnv } from "./model-gateway.js";
 import { CloudLinks } from "./links.js";
 import { dbTokenVerifier } from "./db-token-verifier.js";
 import { proxyIdentity } from "./proxy-auth.js";
@@ -121,6 +126,9 @@ export async function startCloud() {
     }
   }
 
+  // The hosted model lane (cloud/model-gateway.ts): on with a provider key, else NO_MODELS' honest message.
+  const hostedModel = modelGatewayFromEnv();
+
   const app = await createApp({
     port: Number(process.env.PORT || 8080),
     redisUrl: need("REDIS_URL"),
@@ -130,7 +138,7 @@ export async function startCloud() {
     links,
     archive,
     ...(push ? { push } : {}),
-    llm: NO_MODELS,
+    llm: hostedModel ?? NO_MODELS,
     driverGraceMs: 15_000,
     decisionLog: true,
     ...(process.env.APP_URL ? { appUrl: process.env.APP_URL } : {}),
@@ -144,7 +152,7 @@ const { app, links, poolEnd } = await startCloud();
 console.log(
   `[acode-cloud] brain listening (proxy-auth identity, machine links ${
     process.env.ACODE_TOKENS_DB?.trim() === "1" ? "on (DB tokens)" : process.env.ACODE_TOKENS_FILE ? "on (token file)" : "off"
-  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"}, push ${push ? "on" : "off"})`,
+  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"}, push ${push ? "on" : "off"}, model ${hostedModel ? "on" : "off"})`,
 );
 let stopping = false;
 for (const sig of ["SIGINT", "SIGTERM"] as const) {

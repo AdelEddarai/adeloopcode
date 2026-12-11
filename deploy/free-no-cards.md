@@ -87,6 +87,9 @@ ACODE_ARCHIVE=1                          # sessions archived to Postgres
 VAPID_PUBLIC_KEY=                        # web push (optional): generate with `npm i web-push` (repo root) then `npx web-push generate-vapid-keys`
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:you@example.com
+ACODE_MODEL_API_KEY=                     # hosted model for signed-in users (free Gemini key: aistudio.google.com → API keys, no card)
+ACODE_MODEL_BASE_URL=                    # optional override (default: Gemini OpenAI-compatible endpoint)
+ACODE_MODEL_NAME=                        # optional override (default: gemini-2.5-flash)
 ACODE_DATA_DIR=/var/data/acode           # optional; attach a disk if you want uploads kept
 PREVIEW_ORIGIN=                          # leave unset: previews stay off
 ```

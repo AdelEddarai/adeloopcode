@@ -178,6 +178,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   Status: revoke token / revoke-all / delete-machine (revokes its token) on the dashboard;
   security audit test + checklist (`deploy/acode-brain/README.md`) done. Remaining: full
   upstream test-suite pass on a quiet machine + first live deploy (owner installs/accounts).
+- **M6 — Hosted model for signed-in users:** brain-side OpenAI-compatible gateway
+  (`src/cloud/model-gateway.ts`) on the deployment's key (Gemini free tier by default, no card);
+  no user quotas/payments in the MVP. On when `ACODE_MODEL_API_KEY` is set in the brain env,
+  NO_MODELS' honest message otherwise. Local desktop mode unchanged (NO_MODELS + own models).
 
 **Later (explicitly after MVP):** rate limits/credits/usage ledger enforcement + Stripe
 billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);
