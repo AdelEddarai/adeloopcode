@@ -10,6 +10,7 @@ import { latestEngine, pendingApproval } from "../src/client/mobile/session-asks
 import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
 import { diffTotals, fileLabel, patchLines } from "../src/client/mobile/diffs.js";
 import { agoShort, clock } from "../src/client/mobile/time.js";
+import { filterSessions } from "../src/client/mobile/search.js";
 import type { SessionEvent } from "../src/types.js";
 
 test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
@@ -145,4 +146,17 @@ test("latestEngine reads the newest reserved tool, junk aside", () => {
   );
   assert.equal(latestEngine([ev(1, { type: "engine.expected", tool: "carrier-pigeon" })]), null, "unknown tools don't chip");
   assert.equal(latestEngine([ev(1, { type: "run.ended" })]), null);
+});
+
+test("session search matches title, project and tools, case-insensitively", () => {
+  const rows = [
+    { title: "Fix refunds", project: "shop-api", tools: ["codex"] },
+    { title: "Write docs", tools: ["claude"] },
+    { title: "Refund report", project: "billing", tools: ["opencode"] },
+  ];
+  assert.equal(filterSessions(rows, "").length, 3, "empty query keeps everything");
+  assert.deepEqual(filterSessions(rows, "refund").map((r) => r.title), ["Fix refunds", "Refund report"]);
+  assert.deepEqual(filterSessions(rows, "SHOP").map((r) => r.title), ["Fix refunds"], "project matches");
+  assert.deepEqual(filterSessions(rows, "claude").map((r) => r.title), ["Write docs"], "tool matches");
+  assert.deepEqual(filterSessions(rows, "nope"), []);
 });

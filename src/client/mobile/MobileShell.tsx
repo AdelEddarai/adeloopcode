@@ -8,6 +8,7 @@ import { answerBody } from "./attention-answer.js";
 import { latestEngine, pendingApproval } from "./session-asks.js";
 import { diffTotals, fileLabel, patchLines } from "./diffs.js";
 import { agoShort, clock } from "./time.js";
+import { filterSessions } from "./search.js";
 import { loadQueue, saveQueue } from "./send-queue.js";
 import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
@@ -152,6 +153,7 @@ export function MobileShell() {
   const [answering, setAnswering] = useState<string | null>(null);
   const [queued, setQueued] = useState(0);
   const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState("");
   const [newGoal, setNewGoal] = useState("");
   const [newEngine, setNewEngine] = useState("");
   const [newRepo, setNewRepo] = useState("");
@@ -367,6 +369,7 @@ export function MobileShell() {
 
   /** The open session's unanswered permission ask, if any (session-asks.ts). */
   const pending = pendingApproval(events);
+  const filtered = filterSessions(sessions, query);
   const engineTool = latestEngine(events);
   const toolName = engineTool ? ENGINE_NAMES[engineTool] : null;
 
@@ -421,6 +424,9 @@ export function MobileShell() {
             ‹ Back
           </button>
           <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{open.title}</h1>
+          {open.project && (
+            <span className="max-w-[35%] shrink-0 truncate rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">{open.project}</span>
+          )}
           {toolName && (
             <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">{toolName}</span>
           )}
@@ -656,6 +662,18 @@ export function MobileShell() {
         )}
 
         {tab === "sessions" && (
+          <>
+            {sessions.length > 0 && (
+              <input
+                aria-label="Search sessions"
+                className="mb-3 w-full rounded-full border border-black/15 bg-transparent px-4 py-2.5 text-base outline-none dark:border-white/20"
+                placeholder="Search sessions…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            )}
           <ul className="flex flex-col gap-2">
             {sessions.length === 0 && (
               <li className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
@@ -665,7 +683,10 @@ export function MobileShell() {
                 No sessions yet — tap New session above, or start one on your computer.
               </li>
             )}
-            {sessions.map((s) => (
+            {sessions.length > 0 && filtered.length === 0 && (
+              <li className="py-8 text-center text-sm text-zinc-500">No sessions match “{query.trim()}”.</li>
+            )}
+            {filtered.map((s) => (
               <li key={s.sid}>
                 <button type="button" className="w-full rounded-2xl border border-black/10 px-4 py-3 text-left dark:border-white/15" onClick={() => openSession(s)}>
                   <span className="flex items-center gap-2">
@@ -680,6 +701,7 @@ export function MobileShell() {
               </li>
             ))}
           </ul>
+          </>
         )}
 
         {tab === "needs" && (
