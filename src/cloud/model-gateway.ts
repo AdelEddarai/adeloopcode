@@ -2,35 +2,88 @@ import { ProviderError, type Completion, type CompletionRequest, type LLM } from
 import type { ToolCall } from "../types.js";
 
 /**
- * The hosted model lane for signed-in cloud users (M6): one OpenAI-compatible
- * endpoint behind the brain, on the deployment's key. Signed-in users get
- * Friday's own model without bringing a key of their own; there are no
- * user quotas or payments in the MVP (pacing/billing arrives with the paid
- * phase) — the deployment's provider free tier is the only ceiling.
+ * The hosted model lane for signed-in cloud users (M6): a catalogue of
+ * ready-to-pick models behind the brain, each on the deployment's key for
+ * its provider — so a person who signs in on the web gets working models
+ * immediately, no CLI installs and no key of their own. There are no user
+ * quotas or payments in the MVP (pacing/billing arrives with the paid
+ * phase); each entry's provider free tier is the only ceiling.
  *
- * Default endpoint: Google Gemini's OpenAI-compatible API (free tier, no
- * card). Any OpenAI-compatible base works via env (OpenRouter free models,
- * a local Ollama/LM Studio, ...). Off unless ACODE_MODEL_API_KEY is set —
- * main.ts falls back to NO_MODELS, whose message says exactly that.
+ * Catalogue (an entry exists only when its key env is set):
+ *   gemini        ACODE_MODEL_API_KEY   Gemini free tier (default endpoint)
+ *   ernie         OPENROUTER_API_KEY    Baidu ERNIE 5.5 Flash, free on OpenRouter
+ *   nemotron      OPENROUTER_API_KEY    NVIDIA Nemotron 3.5 Super, free on OpenRouter
+ *   free-router   OPENROUTER_API_KEY    OpenRouter auto-pick among free models
+ *   deepseek      DEEPSEEK_API_KEY      DeepSeek direct API (cheap pay-per-use)
+ *   ernie-direct  ERNIE_API_KEY         Baidu Qianfan ERNIE Speed, permanently free
+ * Amazon Nova is deliberately absent: it only exists behind an AWS account.
+ * Every entry speaks the OpenAI-compatible chat-completions shape.
  */
-export interface ModelGatewayConfig {
-  apiKey: string;
+export interface GatewayModel {
+  id: string;
+  label: string;
+  free: boolean;
   baseUrl: string;
-  model: string;
+  apiKey: string;
+  upstream: string;
 }
 
-const DEFAULT_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
+const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
+const DEEPSEEK_BASE = "https://api.deepseek.com";
+const ERNIE_BASE = "https://qianfan.baidubce.com/v2";
 
-/** The gateway from env, or null when no key is configured (models stay off). */
+/** The configured catalogue, in display order (first configured is the default). */
+export function modelCatalogueFromEnv(env: NodeJS.ProcessEnv = process.env): GatewayModel[] {
+  const out: GatewayModel[] = [];
+  const geminiKey = env.ACODE_MODEL_API_KEY?.trim();
+  if (geminiKey) {
+    out.push({
+      id: "gemini",
+      label: "Gemini 2.5 Flash (free)",
+      free: true,
+      baseUrl: (env.ACODE_MODEL_BASE_URL?.trim() || GEMINI_BASE).replace(/\/+$/, ""),
+      apiKey: geminiKey,
+      upstream: env.ACODE_MODEL_NAME?.trim() || "gemini-2.5-flash",
+    });
+  }
+  const routerKey = env.OPENROUTER_API_KEY?.trim();
+  if (routerKey) {
+    out.push(
+      { id: "ernie", label: "ERNIE 5.5 Flash (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "baidu/ernie-5.5-flash-preview:free" },
+      { id: "nemotron", label: "Nemotron 3.5 Super (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "nvidia/nemotron-3.5-super-vl:free" },
+      { id: "free-router", label: "Free router — auto-pick (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "openrouter/free" },
+    );
+  }
+  const deepseekKey = env.DEEPSEEK_API_KEY?.trim();
+  if (deepseekKey) {
+    out.push({
+      id: "deepseek",
+      label: "DeepSeek Chat",
+      free: false,
+      baseUrl: DEEPSEEK_BASE,
+      apiKey: deepseekKey,
+      upstream: env.DEEPSEEK_MODEL?.trim() || "deepseek-chat",
+    });
+  }
+  const ernieKey = env.ERNIE_API_KEY?.trim();
+  if (ernieKey) {
+    out.push({
+      id: "ernie-direct",
+      label: "ERNIE Speed (free, direct)",
+      free: true,
+      baseUrl: ERNIE_BASE,
+      apiKey: ernieKey,
+      upstream: env.ERNIE_MODEL?.trim() || "ernie-speed-pro-128k",
+    });
+  }
+  return out;
+}
+
+/** The gateway from env, or null when no provider key is configured (models stay off). */
 export function modelGatewayFromEnv(env: NodeJS.ProcessEnv = process.env): LLM | null {
-  const apiKey = env.ACODE_MODEL_API_KEY?.trim();
-  if (!apiKey) return null;
-  return new ModelGateway({
-    apiKey,
-    baseUrl: (env.ACODE_MODEL_BASE_URL?.trim() || DEFAULT_BASE).replace(/\/+$/, ""),
-    model: env.ACODE_MODEL_NAME?.trim() || DEFAULT_MODEL,
-  });
+  const models = modelCatalogueFromEnv(env);
+  return models.length ? new ModelGateway(models) : null;
 }
 
 interface WireToolCall {
@@ -66,12 +119,25 @@ function toUsage(u: unknown): Completion["usage"] {
 
 export class ModelGateway implements LLM {
   constructor(
-    private cfg: ModelGatewayConfig,
+    private catalogue: GatewayModel[],
     private fetchFn: typeof fetch = fetch,
   ) {}
 
+  models(): { id: string; label: string; free: boolean }[] {
+    return this.catalogue.map(({ id, label, free }) => ({ id, label, free }));
+  }
+
+  private entryFor(model: string | undefined): GatewayModel {
+    return (
+      this.catalogue.find((m) => m.id === model) ??
+      this.catalogue.find((m) => m.upstream === model) ??
+      this.catalogue[0]!
+    );
+  }
+
   info(): Promise<{ model: string; free: boolean; configured: boolean; creditsRemaining: number | null }> {
-    return Promise.resolve({ model: this.cfg.model, free: true, configured: true, creditsRemaining: null });
+    const d = this.catalogue[0]!;
+    return Promise.resolve({ model: d.upstream, free: d.free, configured: true, creditsRemaining: null });
   }
 
   supportsImages(): Promise<boolean> {
@@ -85,10 +151,12 @@ export class ModelGateway implements LLM {
   }
 
   async complete(req: CompletionRequest): Promise<Completion> {
+    const entry = this.entryFor(req.model);
     const streaming = typeof req.onDelta === "function" || typeof req.onReasoning === "function";
     const body: Record<string, unknown> = {
-      // Clamped to the deployment's model: a per-session override never repoints the owner's key.
-      model: this.cfg.model,
+      // The chosen catalogue entry's upstream model: a per-session override can
+      // pick among the deployment's ready models, never repoint the owners' keys.
+      model: entry.upstream,
       messages: [{ role: "system", content: req.system }, ...req.messages],
       ...(req.tools?.length ? { tools: req.tools } : {}),
       stream: streaming,
@@ -97,9 +165,9 @@ export class ModelGateway implements LLM {
 
     let res: Response;
     try {
-      res = await this.fetchFn(`${this.cfg.baseUrl}/chat/completions`, {
+      res = await this.fetchFn(`${entry.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.cfg.apiKey}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${entry.apiKey}` },
         body: JSON.stringify(body),
         signal: req.signal,
       });
@@ -111,10 +179,10 @@ export class ModelGateway implements LLM {
       const text = await res.text().catch(() => "");
       throw new ProviderError(res.status, `Model provider refused (${res.status}): ${text.slice(0, 300)}`);
     }
-    return streaming ? this.readStream(res, req) : this.readOnce(res);
+    return streaming ? this.readStream(res, req, entry) : this.readOnce(res, entry);
   }
 
-  private async readOnce(res: Response): Promise<Completion> {
+  private async readOnce(res: Response, entry: GatewayModel): Promise<Completion> {
     const json = (await res.json().catch(() => null)) as {
       choices?: { message?: { content?: unknown; tool_calls?: unknown }; finish_reason?: unknown }[];
       usage?: unknown;
@@ -126,11 +194,11 @@ export class ModelGateway implements LLM {
       toolCalls: toToolCalls(choice?.message?.tool_calls),
       finishReason: typeof choice?.finish_reason === "string" ? choice.finish_reason : "stop",
       usage: toUsage(json?.usage),
-      model: typeof json?.model === "string" ? json.model : this.cfg.model,
+      model: typeof json?.model === "string" ? json.model : entry.upstream,
     };
   }
 
-  private async readStream(res: Response, req: CompletionRequest): Promise<Completion> {
+  private async readStream(res: Response, req: CompletionRequest, entry: GatewayModel): Promise<Completion> {
     if (!res.body) throw new ProviderError(0, "Model provider sent no stream.");
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -196,6 +264,6 @@ export class ModelGateway implements LLM {
       .sort((a, b) => a[0] - b[0])
       .map(([, c], i) => ({ id: c.id || `call_${i}`, name: c.name, arguments: c.args }))
       .filter((c) => c.name);
-    return { text, toolCalls, finishReason, usage, model: model ?? this.cfg.model };
+    return { text, toolCalls, finishReason, usage, model: model ?? entry.upstream };
   }
 }

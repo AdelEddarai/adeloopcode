@@ -1,13 +1,17 @@
 // ACode hosted model gateway (src/cloud/model-gateway.ts, M6): signed-in
-// users get Friday's own model lane from the deployment's key — OpenAI-
-// compatible, model clamped to the deployment's choice, streaming tool
-// calls assembled, provider errors surfaced without the key.
+// users pick a ready model from the deployment's catalogue (Gemini free
+// tier, ERNIE/Nemotron free via OpenRouter, DeepSeek direct, ERNIE Speed
+// direct); each routes to its own endpoint+key, unknown picks fall back to
+// the default entry, streaming tool calls assemble, errors never leak keys.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ProviderError, type LLM } from "../src/agent/llm.js";
-import { ModelGateway, modelGatewayFromEnv } from "../src/cloud/model-gateway.js";
+import { ModelGateway, modelCatalogueFromEnv, modelGatewayFromEnv, type GatewayModel } from "../src/cloud/model-gateway.js";
 
-const CFG = { apiKey: "KEY-SECRET", baseUrl: "https://gw.example/v1", model: "test-model" };
+const ENTRIES: GatewayModel[] = [
+  { id: "gemini", label: "Gemini 2.5 Flash (free)", free: true, baseUrl: "https://gw.example/v1", apiKey: "KEY-SECRET", upstream: "test-model" },
+  { id: "ernie", label: "ERNIE 5.5 Flash (free)", free: true, baseUrl: "https://openrouter.ai/api/v1", apiKey: "OR-KEY", upstream: "baidu/ernie-5.5-flash-preview:free" },
+];
 
 type FetchCall = { url: string; init: RequestInit };
 
@@ -45,17 +49,28 @@ const streamRes = (chunks: string[]) => {
   };
 };
 
-test("env: no key means no hosted model; a key turns it on with defaults", async () => {
+const sentBody = (call: FetchCall) => JSON.parse(String(call.init.body)) as { model: string; stream: boolean; messages: unknown[]; tools: unknown[] };
+
+test("catalogue from env: only configured keys appear, Gemini first when set", async () => {
+  assert.deepEqual(modelCatalogueFromEnv({}), []);
   assert.equal(modelGatewayFromEnv({}), null);
   assert.equal(modelGatewayFromEnv({ ACODE_MODEL_API_KEY: "  " }), null);
-  const gw = modelGatewayFromEnv({ ACODE_MODEL_API_KEY: "k" });
-  assert.ok(gw);
-  assert.deepEqual(await gw!.info!(), { model: "gemini-2.5-flash", free: true, configured: true, creditsRemaining: null });
-  const custom = modelGatewayFromEnv({ ACODE_MODEL_API_KEY: "k", ACODE_MODEL_NAME: "deepseek/x", ACODE_MODEL_BASE_URL: "https://gw.example/v1/" });
-  assert.equal((await custom!.info!()).model, "deepseek/x");
+
+  const geminiOnly = modelGatewayFromEnv({ ACODE_MODEL_API_KEY: "k" });
+  assert.ok(geminiOnly);
+  assert.deepEqual(await geminiOnly!.info!(), { model: "gemini-2.5-flash", free: true, configured: true, creditsRemaining: null });
+  assert.deepEqual(geminiOnly!.models!(), [{ id: "gemini", label: "Gemini 2.5 Flash (free)", free: true }]);
+
+  const routerOnly = modelGatewayFromEnv({ OPENROUTER_API_KEY: "rk" });
+  assert.deepEqual(routerOnly!.models!().map((m) => m.id), ["ernie", "nemotron", "free-router"]);
+  assert.equal((await routerOnly!.info!()).model, "baidu/ernie-5.5-flash-preview:free", "first configured entry is the default");
+
+  const both = modelCatalogueFromEnv({ ACODE_MODEL_API_KEY: "k", OPENROUTER_API_KEY: "rk", DEEPSEEK_API_KEY: "dk", ERNIE_API_KEY: "ek" });
+  assert.deepEqual(both.map((m) => m.id), ["gemini", "ernie", "nemotron", "free-router", "deepseek", "ernie-direct"]);
+  assert.equal(both.find((m) => m.id === "deepseek")?.free, false, "DeepSeek direct is usage-billed, said honestly");
 });
 
-test("complete (non-streaming): clamped model, tools passed through, usage mapped", async () => {
+test("complete (non-streaming): clamped to an entry, tools passed through, usage mapped", async () => {
   const { calls, fn } = fakeFetch(() =>
     jsonRes({
       model: "test-model-x",
@@ -71,7 +86,7 @@ test("complete (non-streaming): clamped model, tools passed through, usage mappe
       usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
     }),
   );
-  const gw = new ModelGateway(CFG, fn);
+  const gw = new ModelGateway(ENTRIES, fn);
   const out = await gw.complete({
     system: "SYS",
     messages: [{ role: "user", content: "hi" }],
@@ -82,8 +97,8 @@ test("complete (non-streaming): clamped model, tools passed through, usage mappe
 
   assert.equal(calls.length, 1);
   assert.equal(calls[0]!.url, "https://gw.example/v1/chat/completions");
-  const sent = JSON.parse(String(calls[0]!.init.body)) as { model: string; stream: boolean; messages: unknown[]; tools: unknown[] };
-  assert.equal(sent.model, "test-model", "per-session model override never repoints the key");
+  const sent = sentBody(calls[0]!);
+  assert.equal(sent.model, "test-model", "unknown picks fall back to the default entry");
   assert.equal(sent.stream, false);
   assert.deepEqual(sent.messages[0], { role: "system", content: "SYS" });
   assert.equal(sent.tools.length, 1);
@@ -96,6 +111,24 @@ test("complete (non-streaming): clamped model, tools passed through, usage mappe
   assert.equal(out.model, "test-model-x");
 });
 
+test("catalogue routing: a chosen model goes to its own endpoint with its own key", async () => {
+  const { calls, fn } = fakeFetch(() => jsonRes({ choices: [{ message: { content: "你好" }, finish_reason: "stop" }] }));
+  const gw = new ModelGateway(ENTRIES, fn);
+  const out = await gw.complete({
+    system: "S",
+    messages: [{ role: "user", content: "hi" }],
+    tools: [],
+    signal: AbortSignal.timeout(5_000),
+    model: "ernie",
+  });
+
+  assert.equal(calls[0]!.url, "https://openrouter.ai/api/v1/chat/completions");
+  assert.equal(sentBody(calls[0]!).model, "baidu/ernie-5.5-flash-preview:free");
+  assert.equal((calls[0]!.init.headers as Record<string, string>).Authorization, "Bearer OR-KEY");
+  assert.equal(out.text, "你好");
+  assert.equal(out.model, "baidu/ernie-5.5-flash-preview:free", "no model field in reply: the upstream name stands");
+});
+
 test("complete (streaming): deltas arrive live, tool calls assemble by index", async () => {
   const { calls, fn } = fakeFetch(() =>
     streamRes([
@@ -105,7 +138,7 @@ test("complete (streaming): deltas arrive live, tool calls assemble by index", a
       "data: [DONE]\n",
     ]),
   );
-  const gw = new ModelGateway(CFG, fn);
+  const gw = new ModelGateway(ENTRIES, fn);
   const deltas: string[] = [];
   const out = await gw.complete({
     system: "S",
@@ -115,8 +148,7 @@ test("complete (streaming): deltas arrive live, tool calls assemble by index", a
     onDelta: (t) => deltas.push(t),
   });
 
-  const sent = JSON.parse(String(calls[0]!.init.body)) as { stream: boolean };
-  assert.equal(sent.stream, true);
+  assert.equal(sentBody(calls[0]!).stream, true);
   assert.deepEqual(deltas, ["Hel", "lo"]);
   assert.equal(out.text, "Hello");
   assert.deepEqual(out.toolCalls, [{ id: "c1", name: "read", arguments: '{"p":1}' }]);
@@ -124,9 +156,9 @@ test("complete (streaming): deltas arrive live, tool calls assemble by index", a
   assert.deepEqual(out.usage, { prompt: 3, completion: 4, total: 7 });
 });
 
-test("provider failure surfaces its status and words — never the key", async () => {
+test("provider failure surfaces its status and words — never a key", async () => {
   const { fn } = fakeFetch(() => ({ ok: false, status: 429, text: async () => "quota exceeded for KEY-SECRET trial" }));
-  const gw = new ModelGateway(CFG, fn);
+  const gw = new ModelGateway(ENTRIES, fn);
   await assert.rejects(
     () => gw.complete({ system: "S", messages: [], tools: [], signal: AbortSignal.timeout(5_000) }),
     (e: unknown) => {
@@ -137,7 +169,7 @@ test("provider failure surfaces its status and words — never the key", async (
     },
   );
 
-  const net = new ModelGateway(CFG, (async () => {
+  const net = new ModelGateway(ENTRIES, (async () => {
     throw new TypeError("fetch failed");
   }) as unknown as typeof fetch);
   await assert.rejects(
@@ -148,7 +180,7 @@ test("provider failure surfaces its status and words — never the key", async (
 
 test("search says so honestly instead of pretending", async () => {
   const { calls, fn } = fakeFetch(() => jsonRes({}));
-  const gw: LLM = new ModelGateway(CFG, fn);
+  const gw: LLM = new ModelGateway(ENTRIES, fn);
   const note = await gw.search("anything", AbortSignal.timeout(1_000));
   assert.match(note, /isn't configured/);
   assert.equal(calls.length, 0, "no provider call made");

@@ -69,6 +69,8 @@ export interface LLM {
   /** Web search used by the web_search tool. Returns findings with source URLs. */
   search(query: string, signal: AbortSignal): Promise<string>;
   info?(): Promise<ModelInfo>;
+  /** Hosted catalogue (cloud gateway): ready-to-pick models for signed-in users, when the deployment has keys for them. */
+  models?(): { id: string; label: string; free: boolean }[];
   /** Whether the given (or default) model accepts image input. */
   supportsImages?(model?: string): Promise<boolean>;
   /** How many tokens the given model takes in one request, when its server can say (own models, agent/window.ts). */

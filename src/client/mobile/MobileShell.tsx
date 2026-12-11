@@ -166,6 +166,7 @@ export function MobileShell() {
   const [newGoal, setNewGoal] = useState("");
   const [newEngine, setNewEngine] = useState("");
   const [newRepo, setNewRepo] = useState("");
+  const [cloudModels, setCloudModels] = useState<{ id: string; label: string; free: boolean }[]>([]);
   const [creatingBusy, setCreatingBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState<string | null>(null);
@@ -280,6 +281,14 @@ export function MobileShell() {
       .catch(() => {});
   }, [pushSupported]);
 
+  // Ready hosted models (cloud catalogue) for the new-session picker, loaded when the form opens.
+  useEffect(() => {
+    if (!creating) return;
+    void api<{ models: { id: string; label: string; free: boolean }[] }>(ME, "/api/cloud/models")
+      .then((r) => setCloudModels(r.models ?? []))
+      .catch(() => setCloudModels([]));
+  }, [creating]);
+
   const openSession = (s: MineSession) => {
     setOpen(s);
     setEvents([]);
@@ -304,9 +313,15 @@ export function MobileShell() {
     setError(null);
     try {
       const title = goal.split("\n")[0]!.slice(0, 120);
+      const pickedModel = newEngine.startsWith("model:") ? newEngine.slice(6) : null;
       const r = await api<{ sessionId: string; invites: { owner: string } }>(ME, "/api/sessions", {
         method: "POST",
-        body: JSON.stringify({ goal, title, engine: newEngine, ...(newRepo.trim() ? { repo: newRepo.trim() } : {}) }),
+        body: JSON.stringify({
+          goal,
+          title,
+          ...(pickedModel ? { model: pickedModel } : { engine: newEngine }),
+          ...(newRepo.trim() ? { repo: newRepo.trim() } : {}),
+        }),
         timeout: 120_000,
       } satisfies ApiInit);
       setCreating(false);
@@ -314,7 +329,7 @@ export function MobileShell() {
       setNewEngine("");
       setNewRepo("");
       await loadAll();
-      openSession({ sid: r.sessionId, title, invite: r.invites.owner, at: Date.now(), tools: [newEngine] });
+      openSession({ sid: r.sessionId, title, invite: r.invites.owner, at: Date.now(), tools: [pickedModel ? "ACode model" : newEngine] });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't start that session. Try again.");
     } finally {
@@ -676,17 +691,28 @@ export function MobileShell() {
                   onChange={(e) => setNewGoal(e.target.value)}
                 />
                 <select
-                  aria-label="Coding tool"
+                  aria-label="Coding tool or ready model"
                   className={`${fieldClass} [&>option]:text-black`}
                   value={newEngine}
                   onChange={(e) => setNewEngine(e.target.value)}
                 >
-                  <option value="">Pick a tool on your computer</option>
-                  {ENGINE_TOOLS.filter((t) => t !== "friday").map((t) => (
-                    <option key={t} value={t}>
-                      {ENGINE_NAMES[t]}
-                    </option>
-                  ))}
+                  <option value="">Pick a ready model or a tool on your computer</option>
+                  {cloudModels.length > 0 && (
+                    <optgroup label="ACode models — ready, no install">
+                      {cloudModels.map((m) => (
+                        <option key={m.id} value={`model:${m.id}`}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label="Coding tools on your computer">
+                    {ENGINE_TOOLS.filter((t) => t !== "friday").map((t) => (
+                      <option key={t} value={t}>
+                        {ENGINE_NAMES[t]}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
                 <input
                   aria-label="GitHub repo (optional)"

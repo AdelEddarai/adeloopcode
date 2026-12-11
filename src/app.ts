@@ -1469,7 +1469,12 @@ export async function createApp(o: AppOptions) {
   // this computer it has (Arun, 2026-11-20: "make sure all of the codings tools and agent crews are able to use the skills").
   const runtime = new AgentRuntime(store, bus, llm, o.tools ?? defaultTools, { mesh, readRepo: openFolder, resolveFiles: (sid, atts) => resolveAttachments(files, sid, atts), works: (s) => isOwnModel(s.options.model), userSkills: () => localSkillBriefs(), everyAgentSkills: true, skillBrief: (_ws, id) => localSkillText(id) });
   /** Only a model of your own, and only chosen by you: there is nothing else for Friday Code to run on here. */
-  const allowedModel = async (_workspaceId: string, model: string, actorId?: string): Promise<string> => (isOwnModel(model) && ownModelParts(model)?.owner === actorId ? model : "");
+  const hostedModelIds = new Set((o.llm.models?.() ?? []).map((m) => m.id));
+  const allowedModel = async (_workspaceId: string, model: string, actorId?: string): Promise<string> => {
+    if (isOwnModel(model) && ownModelParts(model)?.owner === actorId) return model;
+    // A ready hosted model (cloud gateway catalogue): chosen by the person, served by the deployment's key.
+    return hostedModelIds.has(model) ? model : "";
+  };
 
   // ── the project brain (brain.ts), in both editions since 2026-11-02 ──
 
@@ -9761,6 +9766,13 @@ export async function createApp(o: AppOptions) {
         imported++;
       }
       return json(res, 200, { imported, skipped });
+    }
+
+    // Hosted model catalogue (cloud/model-gateway.ts, M6): ready models for signed-in users.
+    if (req.method === "GET" && url.pathname === "/api/cloud/models") {
+      const me = await identity(req);
+      if (!me) return json(res, 401, { error: "Sign in required" });
+      return json(res, 200, { models: o.llm.models?.() ?? [] });
     }
 
     // Web push (cloud/push.ts): the VAPID public key, and subscribe/unsubscribe for this account.

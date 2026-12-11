@@ -90,6 +90,9 @@ VAPID_SUBJECT=mailto:you@example.com
 ACODE_MODEL_API_KEY=                     # hosted model for signed-in users (free Gemini key: aistudio.google.com → API keys, no card)
 ACODE_MODEL_BASE_URL=                    # optional override (default: Gemini OpenAI-compatible endpoint)
 ACODE_MODEL_NAME=                        # optional override (default: gemini-2.5-flash)
+OPENROUTER_API_KEY=                      # optional: adds ERNIE 5.5 Flash + Nemotron + free-router (all :free, no card; openrouter.ai)
+DEEPSEEK_API_KEY=                        # optional: DeepSeek direct (cheap pay-per-use; platform.deepseek.com)
+ERNIE_API_KEY=                           # optional: ERNIE Speed direct, permanently free (console.bce.baidu.com Qianfan)
 ACODE_DATA_DIR=/var/data/acode           # optional; attach a disk if you want uploads kept
 PREVIEW_ORIGIN=                          # leave unset: previews stay off
 ```
