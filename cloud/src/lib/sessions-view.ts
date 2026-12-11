@@ -38,3 +38,29 @@ export function ago(atMs: number, now = Date.now()): string {
   if (days < 30) return `${days}d ago`;
   return new Date(atMs).toLocaleDateString();
 }
+
+export interface DayBucket {
+  /** Weekday letter for the chart axis. */
+  label: string;
+  count: number;
+}
+
+/**
+ * Sessions per day over the last `days` days (oldest first, today last) for
+ * the dashboard activity chart. Future, zero and junk timestamps are ignored.
+ */
+export function bucketDays(atList: readonly number[], days = 14, now = Date.now()): DayBucket[] {
+  const DAY = 86_400_000;
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const out: DayBucket[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    out.push({ label: new Date(start.getTime() - i * DAY).toLocaleDateString(undefined, { weekday: "narrow" }), count: 0 });
+  }
+  for (const at of atList) {
+    if (!Number.isFinite(at) || at <= 0 || at > now) continue;
+    const idx = days - 1 + Math.floor((at - start.getTime()) / DAY);
+    if (idx >= 0 && idx < days) out[idx]!.count++;
+  }
+  return out;
+}

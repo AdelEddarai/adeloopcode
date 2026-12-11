@@ -11,7 +11,7 @@ import * as schema from "./src/lib/schema.ts";
 import * as archive from "./src/lib/archive-tables.ts";
 import { auth } from "./src/lib/auth.ts";
 import { generateToken, hashToken, TOKEN_PREFIX } from "./src/lib/tokens.ts";
-import { ago, firstTitle, titleFromEventRaw } from "./src/lib/sessions-view.ts";
+import { ago, bucketDays, firstTitle, titleFromEventRaw } from "./src/lib/sessions-view.ts";
 import { enabledSocialProviders, socialProvidersFromEnv } from "./src/lib/social.ts";
 import { deviceLabel, tokenExpiryLabel } from "./src/lib/security-view.ts";
 
@@ -68,6 +68,18 @@ test("security labels: devices and token expiry read plainly", () => {
   assert.equal(tokenExpiryLabel(null, now), "never expires");
   assert.match(tokenExpiryLabel(new Date(now - 1000), now), /^expired /);
   assert.match(tokenExpiryLabel(new Date(now + 86_400_000), now), /^expires /);
+});
+
+test("activity buckets: today last, old/future/junk ignored", () => {
+  const now = new Date(2026, 11, 11, 12, 0, 0).getTime();
+  const at = (month: number, day: number, hour = 10) => new Date(2026, month, day, hour).getTime();
+  const buckets = bucketDays([at(11, 11, 9), at(11, 11, 11), at(11, 10), at(10, 28), at(10, 20), now + 3_600_000, 0, Number.NaN], 14, now);
+  assert.equal(buckets.length, 14);
+  assert.deepEqual(
+    buckets.map((b) => b.count),
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2],
+  );
+  assert.deepEqual(bucketDays([], 14, now).map((b) => b.count), Array(14).fill(0));
 });
 
 test("tokens: format, hashing, uniqueness", () => {

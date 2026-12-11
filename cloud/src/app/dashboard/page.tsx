@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { acodeSessionEvents, acodeSessionIndex } from "@/lib/archive-tables";
 import { apiTokens, machines, profiles } from "@/lib/schema";
-import { ago, titleFromEventRaw } from "@/lib/sessions-view";
+import { ago, bucketDays, titleFromEventRaw } from "@/lib/sessions-view";
 import { tokenExpiryLabel } from "@/lib/security-view";
 import { ConnectComputer } from "@/components/connect-computer";
 import { BrandMark } from "@/components/brand-mark";
@@ -70,6 +70,22 @@ export default async function DashboardPage() {
       if (title) titles.set(row.sid, title);
     }
   }
+
+  // Activity chart buckets (last 14 days of archived sessions, by listed time).
+  const activity = db
+    ? bucketDays(
+        (
+          await db
+            .select({ at: acodeSessionIndex.listedAtMs })
+            .from(acodeSessionIndex)
+            .where(and(eq(acodeSessionIndex.userId, user.id), eq(acodeSessionIndex.hidden, false)))
+            .orderBy(desc(acodeSessionIndex.listedAtMs))
+            .limit(2000)
+        ).map((r) => r.at),
+      )
+    : [];
+  const activityTotal = activity.reduce((n, b) => n + b.count, 0);
+  const activityPeak = Math.max(1, ...activity.map((b) => b.count));
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
@@ -240,6 +256,29 @@ export default async function DashboardPage() {
           </div>
         )}
       </section>
+
+      {activity.length > 0 && (
+        <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+          <h2 className="text-lg font-semibold">Activity</h2>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            {activityTotal === 0 ? "No sessions in the last 14 days yet." : `Sessions, last 14 days · ${activityTotal} total`}
+          </p>
+          <div className="mt-4 flex h-24 items-end gap-1" role="img" aria-label="Sessions per day chart, last 14 days">
+            {activity.map((b, i) => (
+              <div
+                key={i}
+                title={`${b.label}: ${b.count} session${b.count === 1 ? "" : "s"}`}
+                className="min-w-0 flex-1 rounded-t bg-emerald-500/70 transition-colors hover:bg-emerald-500"
+                style={{ height: `${b.count ? Math.max(8, Math.round((b.count / activityPeak) * 100)) : 4}%` }}
+              />
+            ))}
+          </div>
+          <div className="mt-1 flex justify-between text-[11px] text-zinc-400">
+            <span>{activity[0]?.label}</span>
+            <span>Today</span>
+          </div>
+        </section>
+      )}
 
       <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Use ACode on your phone</h2>

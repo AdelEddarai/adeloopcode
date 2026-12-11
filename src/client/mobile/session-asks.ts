@@ -1,4 +1,5 @@
 import type { SessionEvent } from "../../types.js";
+import { ENGINE_TOOLS, type EngineTool } from "../../types.js";
 
 /** A permission ask still waiting in a session (engine.approval, types.ts). */
 export interface PendingApproval {
@@ -42,4 +43,15 @@ export function pendingApproval(events: readonly SessionEvent[]): PendingApprova
     }
   }
   return pending && !answered.has(pending.id) ? pending : null;
+}
+
+/** The coding tool this session reserved (latest engine.expected), if any — for the header chip. */
+export function latestEngine(events: readonly SessionEvent[]): EngineTool | null {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const b = events[i]!.body as { type?: unknown; tool?: unknown };
+    if (b.type === "engine.expected" && typeof b.tool === "string" && (ENGINE_TOOLS as readonly string[]).includes(b.tool)) {
+      return b.tool as EngineTool;
+    }
+  }
+  return null;
 }

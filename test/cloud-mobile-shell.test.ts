@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { isMobileWebShell, MOBILE_SHELL_MAX } from "../src/client/mobile/shell-guard.js";
 import { answerBody } from "../src/client/mobile/attention-answer.js";
 import { wantedSid } from "../src/client/mobile/deep-link.js";
-import { pendingApproval } from "../src/client/mobile/session-asks.js";
+import { latestEngine, pendingApproval } from "../src/client/mobile/session-asks.js";
 import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
 import { diffTotals, fileLabel, patchLines } from "../src/client/mobile/diffs.js";
 import { agoShort, clock } from "../src/client/mobile/time.js";
@@ -133,4 +133,16 @@ test("clock and short ages read like a person would say them", () => {
   assert.equal(agoShort(now - 3 * 3_600_000, now), "3h");
   assert.equal(agoShort(now - 2 * 86_400_000, now), "2d");
   assert.equal(agoShort(0, now), "");
+});
+
+test("latestEngine reads the newest reserved tool, junk aside", () => {
+  assert.equal(latestEngine([]), null);
+  assert.equal(latestEngine([ev(1, { type: "engine.expected", tool: "codex" })]), "codex");
+  assert.equal(
+    latestEngine([ev(1, { type: "engine.expected", tool: "codex" }), ev(2, { type: "engine.expected", tool: "claude" })]),
+    "claude",
+    "the newest reservation wins",
+  );
+  assert.equal(latestEngine([ev(1, { type: "engine.expected", tool: "carrier-pigeon" })]), null, "unknown tools don't chip");
+  assert.equal(latestEngine([ev(1, { type: "run.ended" })]), null);
 });

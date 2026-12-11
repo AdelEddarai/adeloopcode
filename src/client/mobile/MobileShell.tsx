@@ -5,7 +5,7 @@ import type { DiffFile, SessionEvent } from "../../types.js";
 import { ENGINE_NAMES, ENGINE_TOOLS } from "../../types.js";
 import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
-import { pendingApproval } from "./session-asks.js";
+import { latestEngine, pendingApproval } from "./session-asks.js";
 import { diffTotals, fileLabel, patchLines } from "./diffs.js";
 import { agoShort, clock } from "./time.js";
 import { loadQueue, saveQueue } from "./send-queue.js";
@@ -367,6 +367,8 @@ export function MobileShell() {
 
   /** The open session's unanswered permission ask, if any (session-asks.ts). */
   const pending = pendingApproval(events);
+  const engineTool = latestEngine(events);
+  const toolName = engineTool ? ENGINE_NAMES[engineTool] : null;
 
   /** Allow / Don't from the list itself (POST /api/sessions/:sid/answer) — no need to open the session. */
   const answer = async (n: AttentionItem, approve: boolean) => {
@@ -419,6 +421,9 @@ export function MobileShell() {
             ‹ Back
           </button>
           <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{open.title}</h1>
+          {toolName && (
+            <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">{toolName}</span>
+          )}
           {working.has(open.sid) && <span className="shrink-0 text-xs text-emerald-500">● working</span>}
         </header>
 
@@ -664,7 +669,7 @@ export function MobileShell() {
               <li key={s.sid}>
                 <button type="button" className="w-full rounded-2xl border border-black/10 px-4 py-3 text-left dark:border-white/15" onClick={() => openSession(s)}>
                   <span className="flex items-center gap-2">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${s.running || working.has(s.sid) ? "bg-emerald-500" : needs.some((n) => n.sid === s.sid) ? "bg-amber-500" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${s.running || working.has(s.sid) ? "bg-emerald-500 animate-pulse" : needs.some((n) => n.sid === s.sid) ? "bg-amber-500" : "bg-zinc-300 dark:bg-zinc-600"}`} />
                     <span className="min-w-0 flex-1 truncate font-medium">{s.title}</span>
                     <span className="shrink-0 text-xs text-zinc-400">{agoShort(s.at)}</span>
                   </span>
