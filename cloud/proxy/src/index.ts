@@ -149,7 +149,7 @@ const pair = async (request: Request, url: URL, env: ProxyEnv, dashboard: string
 
 export default {
   async fetch(request: Request, env: ProxyEnv): Promise<Response> {
-    const dashboard = env.DASHBOARD_URL.replace(/\/$/, "");
+    const dashboard = (env.DASHBOARD_URL ?? "").replace(/\/$/, "");
     const url = new URL(request.url);
 
     if (url.pathname === "/pair") return pair(request, url, env, dashboard);
