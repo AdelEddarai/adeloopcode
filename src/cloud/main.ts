@@ -29,6 +29,7 @@
 import { createApp } from "../app.js";
 import { NO_MODELS } from "../local/no-models.js";
 import { PostgresSessionArchive, type ArchiveDb } from "./archive.js";
+import { PushService, type WebPushLike } from "./push.js";
 import { CloudLinks } from "./links.js";
 import { dbTokenVerifier } from "./db-token-verifier.js";
 import { proxyIdentity } from "./proxy-auth.js";
@@ -106,6 +107,20 @@ export async function startCloud() {
     };
   }
 
+  // Web push (cloud/push.ts): on only with VAPID keys + the DB pool (subscriptions live in Postgres).
+  let push: PushService | null = null;
+  const vapidPublic = process.env.VAPID_PUBLIC_KEY?.trim();
+  const vapidPrivate = process.env.VAPID_PRIVATE_KEY?.trim();
+  if (vapidPublic && vapidPrivate && pool) {
+    const mod = (await import("web-push" as string).catch(() => null)) as { default?: unknown } | null;
+    const wp = ((mod as { default?: unknown })?.default ?? mod) as WebPushLike | null;
+    if (wp && typeof wp.setVapidDetails === "function" && typeof wp.sendNotification === "function") {
+      push = new PushService(archiveDb!, wp, process.env.VAPID_SUBJECT?.trim() || "mailto:acode@example.com", vapidPublic, vapidPrivate);
+    } else {
+      console.log("[acode-cloud] VAPID keys set but 'web-push' isn't installed (npm i web-push) — push off");
+    }
+  }
+
   const app = await createApp({
     port: Number(process.env.PORT || 8080),
     redisUrl: need("REDIS_URL"),
@@ -114,6 +129,7 @@ export async function startCloud() {
     identity: proxyIdentity(identitySecret),
     links,
     archive,
+    ...(push ? { push } : {}),
     llm: NO_MODELS,
     driverGraceMs: 15_000,
     decisionLog: true,
@@ -128,7 +144,7 @@ const { app, links, poolEnd } = await startCloud();
 console.log(
   `[acode-cloud] brain listening (proxy-auth identity, machine links ${
     process.env.ACODE_TOKENS_DB?.trim() === "1" ? "on (DB tokens)" : process.env.ACODE_TOKENS_FILE ? "on (token file)" : "off"
-  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"})`,
+  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"}, push ${push ? "on" : "off"})`,
 );
 let stopping = false;
 for (const sig of ["SIGINT", "SIGTERM"] as const) {

@@ -118,6 +118,14 @@ try {
   assert.equal((await pool.query(`select id ${expiryWhere}`, [datedTokenHash])).rowCount, 1, "unexpired dated token verifies");
   console.log("✓ token expiry gate");
 
+  // 3d) Push subscriptions (0003): stored per account, deleted with the user.
+  const subEndpoint = "https://push.example/smoke-1";
+  await pool.query("insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ($1,$2,'k','a')", [userId, subEndpoint]);
+  const subRows = await pool.query("select endpoint from push_subscriptions where user_id = $1", [userId]);
+  assert.equal(subRows.rowCount, 1, "subscription row stored");
+  assert.equal(subRows.rows[0]?.endpoint, subEndpoint);
+  console.log("✓ push_subscriptions insert/select");
+
   // 4) Session archive round-trip against the real tables.
   const archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params as unknown[]) });
   const sid = `smoke-${Date.now()}`;

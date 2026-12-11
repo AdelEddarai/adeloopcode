@@ -60,6 +60,10 @@ try {
   await pool.query(tokenExpiry);
   console.log("Applied drizzle/0002_token_expiry.sql");
 
+  const push = readFileSync(join(cloudDir, "drizzle", "0003_push.sql"), "utf8");
+  await pool.query(push);
+  console.log("Applied drizzle/0003_push.sql");
+
   const archiveSql = readFileSync(join(cloudDir, "..", "src", "cloud", "archive-schema.sql"), "utf8");
   await pool.query(archiveSql);
   console.log("Applied src/cloud/archive-schema.sql");

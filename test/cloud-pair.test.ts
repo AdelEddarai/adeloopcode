@@ -190,6 +190,23 @@ test("machine /link passes through with no browser session; spoofed identity hea
   }
 });
 
+test("the service worker is served at /sw.js on the app origin, brain untouched", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error("must not be called");
+  }) as typeof fetch;
+  try {
+    const res = await worker.fetch(new Request("https://acode-proxy.acodesync.workers.dev/sw.js"), ENV);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("content-type") ?? "", /javascript/);
+    const body = await res.text();
+    assert.match(body, /showNotification/);
+    assert.match(body, /notificationclick/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("signed out: pages go to the pairing form, APIs get 401, /unpair clears the cookie", async () => {
   const originalFetch = globalThis.fetch;
   let brainHit = false;

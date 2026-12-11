@@ -84,6 +84,9 @@ APP_URL=https://acode-proxy.<you>.workers.dev   # public address = the Worker
 DATABASE_URL=postgresql://…              # Supabase pooler
 ACODE_TOKENS_DB=1                        # machine tokens from the DB
 ACODE_ARCHIVE=1                          # sessions archived to Postgres
+VAPID_PUBLIC_KEY=                        # web push (optional): generate with `npm i web-push` (repo root) then `npx web-push generate-vapid-keys`
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:you@example.com
 ACODE_DATA_DIR=/var/data/acode           # optional; attach a disk if you want uploads kept
 PREVIEW_ORIGIN=                          # leave unset: previews stay off
 ```

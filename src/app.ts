@@ -191,6 +191,7 @@ import { NoLinks } from "./local/no-links.js";
 import { computerDetail, LocalLinks } from "./local/computers.js";
 import { CloudLink } from "./local/cloud-link.js";
 import { remapImportedRaws } from "./cloud/import-sessions.js";
+import { isPushSubscription } from "./cloud/push.js";
 import { parseComputerLink } from "./local/join.js";
 import { handOff } from "./hand-off-run.js";
 import { cantMove, cloneOn, cloneable, movedName, moveTask } from "./continue-on.js";
@@ -595,6 +596,17 @@ export interface AppOptions {
     ): Promise<T>;
     /** A linked machine's socket (cloud registry; the local edition's phone listener hands its own instead). */
     accept?: (ws: WebSocket, req: http.IncomingMessage) => void;
+  };
+  /**
+   * Web push (cloud/push.ts): paired phones subscribed for "needs you"
+   * notifications. Set by the cloud brain when VAPID keys are configured;
+   * unset, the /api/push routes 404 and nothing is sent.
+   */
+  push?: {
+    publicKey: string;
+    subscribe(_userId: string, _sub: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<void>;
+    unsubscribe(_userId: string, _endpoint: string): Promise<void>;
+    notify(_userId: string, _payload: { title: string; body: string; url: string }): Promise<void>;
   };
   /** Where teammates' own folders go when none is picked (teammates.ts defaultFolder): the home folder unless said, as tests do. */
   teammatesHome?: string;
@@ -1134,6 +1146,31 @@ export async function createApp(o: AppOptions) {
       }).catch(() => {});
     }
     if (["engine.approval", "agent.question", "run.ended", "handover.offered", "control.requested", "role.requested", "peer.held"].includes(b.type)) phoneFor(sid, ev as SessionEvent);
+    // Web push (cloud/push.ts): the same moments, to the owner's paired phones. Owner only (v1);
+    // the phone opens the session straight from the notification (?sid= deep link).
+    if (o.push && ["engine.approval", "agent.question", "run.ended", "handover.offered", "control.requested", "role.requested", "peer.held"].includes(b.type)) {
+      void (async () => {
+        const st = await store.state(sid).catch(() => null);
+        if (!st?.ownerId || st.ownerId === ev.actor.id) return;
+        const body =
+          b.type === "engine.approval"
+            ? "Wants your OK"
+            : b.type === "agent.question"
+              ? "A question for you"
+              : b.type === "run.ended"
+                ? b.outcome === "done"
+                  ? "Run finished"
+                  : "A run stopped"
+                : b.type === "handover.offered"
+                  ? "Handed to you"
+                  : b.type === "control.requested"
+                    ? "Waiting for the wheel"
+                    : b.type === "role.requested"
+                      ? "A role was requested"
+                      : "Held for you";
+        await o.push!.notify(st.ownerId, { title: st.title || "ACode", body, url: `/?sid=${sid}` });
+      })().catch(() => {});
+    }
     if (!hooks.any) return;
     void (async () => {
       const state = await store.state(sid);
@@ -9724,6 +9761,30 @@ export async function createApp(o: AppOptions) {
         imported++;
       }
       return json(res, 200, { imported, skipped });
+    }
+
+    // Web push (cloud/push.ts): the VAPID public key, and subscribe/unsubscribe for this account.
+    // Identity comes from the auth proxy like every other cloud route; the subscription is stored
+    // under that account only. Absent push config, these fall through to 404.
+    if (o.push && req.method === "GET" && url.pathname === "/api/push/vapid-key") {
+      const me = await identity(req);
+      if (!me) return json(res, 401, { error: "Sign in required" });
+      return json(res, 200, { publicKey: o.push.publicKey });
+    }
+    if (o.push && req.method === "POST" && url.pathname === "/api/push/subscribe") {
+      const me = await identity(req);
+      if (!me) return json(res, 401, { error: "Sign in required" });
+      const body = (await readJson(req)) as { sub?: unknown };
+      if (!isPushSubscription(body.sub)) return json(res, 400, { error: "That subscription doesn't look right." });
+      await o.push.subscribe(me.id, body.sub);
+      return json(res, 201, { ok: true });
+    }
+    if (o.push && req.method === "POST" && url.pathname === "/api/push/unsubscribe") {
+      const me = await identity(req);
+      if (!me) return json(res, 401, { error: "Sign in required" });
+      const body = (await readJson(req)) as { endpoint?: unknown };
+      if (typeof body.endpoint === "string" && body.endpoint) await o.push.unsubscribe(me.id, body.endpoint);
+      return json(res, 200, { ok: true });
     }
 
     /**

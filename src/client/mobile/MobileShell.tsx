@@ -137,6 +137,15 @@ function CheckIcon() {
   );
 }
 
+/** VAPID public key (base64url) → the bytes pushManager.subscribe expects. */
+function urlBase64ToUint8Array(base64: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+  const raw = window.atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
 export function MobileShell() {
   const [tab, setTab] = useState<Tab>("sessions");
   const [sessions, setSessions] = useState<MineSession[]>([]);
@@ -160,6 +169,11 @@ export function MobileShell() {
   const [creatingBusy, setCreatingBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState<string | null>(null);
+  const [pushSupported] = useState(
+    () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+  );
+  const [pushOn, setPushOn] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
   const flushingRef = useRef(false);
   const chatRef = useRef<HTMLElement | null>(null);
   const nearBottomRef = useRef(true);
@@ -253,6 +267,18 @@ export function MobileShell() {
     const el = chatRef.current;
     if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
   }, [events, open]);
+
+  // Already subscribed on this phone? (the bell then shows on, no prompt needed)
+  useEffect(() => {
+    if (!pushSupported) return;
+    void navigator.serviceWorker
+      .getRegistration()
+      .then(async (reg) => {
+        const sub = await reg?.pushManager.getSubscription().catch(() => null);
+        setPushOn(!!sub);
+      })
+      .catch(() => {});
+  }, [pushSupported]);
 
   const openSession = (s: MineSession) => {
     setOpen(s);
@@ -416,6 +442,26 @@ export function MobileShell() {
     }
   };
 
+  /** Turn on web-push on this phone: permission → subscribe → store it on the brain under this account. */
+  const enablePush = async () => {
+    if (pushBusy || pushOn) return;
+    setPushBusy(true);
+    try {
+      const { publicKey } = await api<{ publicKey: string }>(ME, "/api/push/vapid-key");
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") throw new Error("Notifications weren't allowed — you can allow them in your browser settings.");
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+      await api(ME, "/api/push/subscribe", { method: "POST", body: JSON.stringify({ sub }) });
+      setPushOn(true);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't turn on notifications.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
   if (open) {
     return (
       <div className="flex min-h-dvh flex-col">
@@ -567,7 +613,21 @@ export function MobileShell() {
       <header className="px-4 pt-5 pb-3">
         <div className="flex items-center gap-2.5">
           <BrandMark />
-          <h1 className="text-xl font-semibold">ACode</h1>
+          <h1 className="flex-1 text-xl font-semibold">ACode</h1>
+          {pushSupported && (
+            <button
+              type="button"
+              aria-label={pushOn ? "Notifications on" : "Turn on notifications"}
+              title={pushOn ? "Notifications on" : "Turn on notifications"}
+              disabled={pushBusy || pushOn}
+              onClick={() => void enablePush()}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border ${
+                pushOn ? "border-emerald-500/40 text-emerald-600 dark:text-emerald-400" : "border-black/15 text-zinc-500 dark:border-white/20"
+              }`}
+            >
+              {pushOn ? <CheckIcon /> : <BellIcon />}
+            </button>
+          )}
         </div>
         <p className="text-sm text-zinc-500">
           {needs.length > 0 ? `${needs.length} waiting on you` : "All quiet"}

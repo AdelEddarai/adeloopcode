@@ -37,6 +37,25 @@ export interface ProxyEnv {
 const COOKIE = "acode_web";
 const DEFAULT_DAYS = 30;
 
+/** The phone's service worker (served at /sw.js on the app origin): shows pushes, opens the session on tap. */
+const SW_SOURCE = `
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("push", (e) => {
+  let data = { title: "ACode", body: "Something needs you", url: "/" };
+  try { data = Object.assign(data, e.data.json()); } catch (err) {}
+  e.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: "/favicon.svg", data: { url: data.url } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("navigate" in c) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
+});
+`;
+
 const cookieValue = (request: Request, name: string): string | null => {
   const raw = request.headers.get("cookie") ?? "";
   for (const part of raw.split(";")) {
@@ -155,6 +174,9 @@ export default {
     if (url.pathname === "/pair") return pair(request, url, env, dashboard);
     if (url.pathname === "/unpair") {
       return redirect("/", { "set-cookie": sessionCookie("", 0, url.protocol === "https:") });
+    }
+    if (url.pathname === "/sw.js") {
+      return new Response(SW_SOURCE, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store" } });
     }
 
     // A linked machine (src/local/cloud-link.ts on the desktop) dials /link
