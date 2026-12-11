@@ -1,5 +1,6 @@
 .git
 node_modules
+prebuilt-client
 cloud/node_modules
 cloud/.next
 build
