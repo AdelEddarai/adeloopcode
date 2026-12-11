@@ -154,7 +154,9 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   are started from web/phone (pre-link import is still later).
 - **M4 — Phone web shell v1:** PWA under ~768px per the Mobile UX section above (Sessions ·
   Needs You · chat/approve/diff-read · Board read), same APIs, queued sends while offline,
-  web-push v1 if cheap (else polling badge). Done when: the bus scenario works with the
+  web-push v1 if cheap (else polling badge) — built (subscriptions in Postgres, notify on needs-you
+  events from the brain, /sw.js served by the Worker, phone bell subscribes); activation is an
+  owner step: `npm i web-push` in the repo root, generate VAPID keys, set them in the brain env. Done when: the bus scenario works with the
   laptop plugged in at home (approve from phone; close laptop lid → session shows "waiting
   for your computer", resumes on wake/hand-off).
   Status: shell coded (`src/client/mobile/`, viewport-gated so the desktop app always gets
