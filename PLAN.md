@@ -146,6 +146,12 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   connections status (metadata only). Revoking in dashboard disconnects it. Done when: a
   session started **from the web/phone** runs Codex on the laptop, streams to the browser,
   and a GitHub/Notion action by the agent works through the already-connected tool.
+  Status: built (`src/local/cloud-link.ts` manager + `/api/local/cloud-link` routes + the
+  Settings › This computer "ACode Cloud" card in `src/client/CloudConnect.tsx`; the Worker
+  passes machine `/link` dials through untouched and the brain verifies the token).
+  Deployed end-to-end Dec 2026: dashboard (Netlify) + brain (Railway) + Worker (Cloudflare)
+  + phone pairing verified live. Desktop-local sessions stay on the desktop; cloud sessions
+  are started from web/phone (pre-link import is still later).
 - **M4 — Phone web shell v1:** PWA under ~768px per the Mobile UX section above (Sessions ·
   Needs You · chat/approve/diff-read · Board read), same APIs, queued sends while offline,
   web-push v1 if cheap (else polling badge). Done when: the bus scenario works with the
