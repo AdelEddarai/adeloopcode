@@ -337,6 +337,7 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
       backdrops: path.join(home, "backdrops"), // Backdrops (backdrops.ts).
       artifacts: path.join(home, "artifacts"), // The crew's artifacts (artifacts.ts).
       whatsNew, // What's new after an update (whats-new-keep.ts).
+      cloudLink: path.join(home, "cloud-link.json"), // ACode Cloud link (local/cloud-link.ts).
       // Friday for Chrome's extension, put where a person can see it for Load unpacked (chrome-link.ts visibleExtensionFolder), and kept
       // up to date where an earlier Friday put it, in its own hidden folder.
       chrome: visibleExtensionFolder(os.homedir()),

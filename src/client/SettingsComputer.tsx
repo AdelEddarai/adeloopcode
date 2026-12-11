@@ -1,4 +1,5 @@
 import { GitHubConnect } from "./GitHubConnect.js";
+import { CloudConnect } from "./CloudConnect.js";
 import { MachineBadge } from "./MachineBadge.js";
 import { pickedMachine, useMachine } from "./local.js";
 import { ComputerUseRow } from "./ComputerUse.js";
@@ -59,6 +60,8 @@ export function ThisComputerSection({ identity }: { identity: Identity }) {
       <SetSection id="this-computer" title="This computer">
         <MachineBadge identity={identity} machine={machine} refresh={refresh} inline part="computer" />
         <KeepAwakeSetRow />
+        {/* Linked to ACode Cloud (CloudConnect.tsx): this computer dials the brain and answers its sessions. */}
+        {isLocal() && <CloudConnect identity={identity} />}
         {/* The crew, always on (spec 24): open at login, quitting with the crew working, plugged in, and where the crew runs. */}
         {isLocal() && <AlwaysOnRows identity={identity} Row={(p) => <SetRow {...p} />} Switch={(p) => <Switch {...p} />} />}
       </SetSection>

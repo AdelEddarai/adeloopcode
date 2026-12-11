@@ -189,6 +189,7 @@ import type { DiffFile, ImportedTurn, Member, PresenceMember, RepoCall, SessionE
 import { whoseWork } from "./own-plan.js";
 import { NoLinks } from "./local/no-links.js";
 import { computerDetail, LocalLinks } from "./local/computers.js";
+import { CloudLink } from "./local/cloud-link.js";
 import { parseComputerLink } from "./local/join.js";
 import { handOff } from "./hand-off-run.js";
 import { cantMove, cloneOn, cloneable, movedName, moveTask } from "./continue-on.js";
@@ -547,6 +548,8 @@ export interface AppOptions {
     key?: string;
     /** Hosts (local/hosts.ts): your Fridays on other machines, opened here over SSH; Settings › Other computers. */
     hosts?: import("./local/hosts.js").Hosts;
+    /** This computer's ACode Cloud link file (local/cloud-link.ts): the cloud server and machine token this computer dials out with, kept beside the data. Without it, the default ~/.friday/cloud-link.json. */
+    cloudLink?: string;
     /** Slack and Linear (channels/): the file their tokens and choices are kept in, this person's alone. Without it, neither. */
     channels?: string;
     /** Where voice input's model is kept once downloaded (voice-models.ts): `<FRIDAY_HOME>/models`. Without it, no voice routes. */
@@ -3268,6 +3271,13 @@ export async function createApp(o: AppOptions) {
   const links = o.links ?? (o.local ? new LocalLinks(o.local.user) : new NoLinks());
   /** The local edition's other computers, when this is it (the hosted registry is something else). */
   const localLinks = (links as unknown) instanceof LocalLinks ? (links as unknown as LocalLinks) : null;
+  /**
+   * This computer linked to ACode Cloud (local/cloud-link.ts): dials the cloud brain with the saved
+   * machine token and stays linked, answering its calls with this machine's tools. Local-only; the
+   * hosted brain accepts links instead, through o.links.
+   */
+  const cloudLink = o.local ? new CloudLink(o.local.cloudLink, undefined, (l) => console.log(l)) : null;
+  if (cloudLink) cloudLink.start();
   /**
    * What the listener and the links hear of your other computers (local/phone.ts, local/computers.ts): what one said of itself
    * as it linked, kept with its pairing for its row in Settings; the Friday it runs; and the same computer paired again under a
@@ -13360,6 +13370,23 @@ export async function createApp(o: AppOptions) {
       };
       if (await healthHttp({ home, ...(local.saves?.state ? { saves: { state: local.saves.state, ...(local.saves.last ? { last: local.saves.last } : {}) } } : {}), data }, req, res, url)) return;
     }
+    // ACode Cloud link (local/cloud-link.ts): this computer dials the cloud brain with the machine
+    // token from the dashboard and stays linked; Settings › This computer drives it. The token is
+    // written by connect() into its file and never read back out by these routes.
+    if (cloudLink && url.pathname === "/api/local/cloud-link") {
+      if (req.method === "GET") return json(res, 200, cloudLink.state());
+      if (req.method === "POST") {
+        const b = (await readJson(req)) as { server?: unknown; token?: unknown };
+        try {
+          return json(res, 200, await cloudLink.connect(typeof b.server === "string" ? b.server : "", typeof b.token === "string" ? b.token : ""));
+        } catch (e) {
+          return json(res, 400, { error: e instanceof Error ? e.message : "Couldn't connect." });
+        }
+      }
+    }
+    if (cloudLink && url.pathname === "/api/local/cloud-link/disconnect" && req.method === "POST") {
+      return json(res, 200, cloudLink.disconnect());
+    }
     // Backdrops (backdrops.ts): listed, watched, served walled off, added and put away, from this computer's own page only.
     // Point at it (point-lines.ts): which project holds the file pointed at, and each component's line there.
     if (o.local && url.pathname === "/api/local/point/has" && (await pointHttp(req, res, url))) return;
@@ -14680,6 +14707,7 @@ export async function createApp(o: AppOptions) {
       unlistenBurn();
       closing = true;
       crewHome?.stop();
+      cloudLink?.stop();
       channels?.linear.stop();
       channels?.slack.stop();
       backdrops?.close();
