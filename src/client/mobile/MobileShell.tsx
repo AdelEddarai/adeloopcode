@@ -4,6 +4,8 @@ import type { Identity } from "../storage.js";
 import type { SessionEvent } from "../../types.js";
 import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
+import { pendingApproval } from "./session-asks.js";
+import { loadQueue, saveQueue } from "./send-queue.js";
 import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
 
@@ -90,6 +92,8 @@ export function MobileShell() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [answering, setAnswering] = useState<string | null>(null);
+  const [queued, setQueued] = useState(0);
+  const flushingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const openRef = useRef<MineSession | null>(null);
   openRef.current = open;
@@ -102,6 +106,38 @@ export function MobileShell() {
     ).catch(() => null);
     if (got && openRef.current?.sid === s.sid) setEvents(got.events);
   }, []);
+
+  /** Sends the oldest offline-queued message for this session, when the brain answers again. */
+  const flushQueue = async (s: MineSession): Promise<boolean> => {
+    if (flushingRef.current) return false;
+    let storage: Storage;
+    try {
+      storage = window.localStorage;
+    } catch {
+      return false;
+    }
+    const queue = loadQueue(storage, s.sid);
+    setQueued(queue.length);
+    const head = queue[0];
+    if (!head) return false;
+    flushingRef.current = true;
+    try {
+      await api(
+        ME,
+        `/api/sessions/${encodeURIComponent(s.sid)}/instruct?invite=${encodeURIComponent(s.invite)}`,
+        // Shorter than the write default: a sleeping brain shouldn't hold the poll open for 2 minutes.
+        { method: "POST", body: JSON.stringify({ text: head.text }), timeout: 30_000 } satisfies ApiInit,
+      );
+      const rest = loadQueue(storage, s.sid).slice(1);
+      saveQueue(storage, s.sid, rest);
+      setQueued(rest.length);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      flushingRef.current = false;
+    }
+  };
 
   const loadAll = useCallback(async () => {
     try {
@@ -128,7 +164,10 @@ export function MobileShell() {
         }
         if (board) setCards(board.cards ?? []);
       }
-      if (openRef.current) void loadHistory(openRef.current);
+      if (openRef.current) {
+        const s = openRef.current;
+        void flushQueue(s).then(() => loadHistory(s));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your sessions.");
     }
@@ -143,6 +182,11 @@ export function MobileShell() {
   const openSession = (s: MineSession) => {
     setOpen(s);
     setEvents([]);
+    try {
+      setQueued(loadQueue(window.localStorage, s.sid).length);
+    } catch {
+      setQueued(0);
+    }
     void loadHistory(s);
   };
 
@@ -169,7 +213,21 @@ export function MobileShell() {
       );
       await loadHistory(s);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not send. Try again.");
+      const msg = e instanceof Error ? e.message : "";
+      // Offline or the free brain is asleep waking: keep the words queued in this browser and send them when it answers.
+      if (e instanceof TypeError || /reach|answer|offline|timed out|timeout/i.test(msg)) {
+        try {
+          const storage = window.localStorage;
+          const queue = [...loadQueue(storage, s.sid), { text: text.slice(0, 7900), at: Date.now() }];
+          saveQueue(storage, s.sid, queue);
+          setQueued(queue.length);
+          setError("You're offline — queued. It'll send itself when you're back.");
+          return;
+        } catch {
+          /* fall through to putting the words back in the box */
+        }
+      }
+      setError(msg || "Could not send. Try again.");
       setDraft(text);
     } finally {
       setSending(false);
@@ -177,6 +235,9 @@ export function MobileShell() {
   };
 
   const sessionOf = (sid: string) => sessions.find((s) => s.sid === sid);
+
+  /** The open session's unanswered permission ask, if any (session-asks.ts). */
+  const pending = pendingApproval(events);
 
   /** Allow / Don't from the list itself (POST /api/sessions/:sid/answer) — no need to open the session. */
   const answer = async (n: AttentionItem, approve: boolean) => {
@@ -189,6 +250,28 @@ export function MobileShell() {
       await api(
         ME,
         `/api/sessions/${encodeURIComponent(n.sid)}/answer?invite=${encodeURIComponent(s.invite)}`,
+        { method: "POST", body: JSON.stringify(body) } satisfies ApiInit,
+      );
+      await loadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send that. Try again.");
+    } finally {
+      setAnswering(null);
+    }
+  };
+
+  /** Allow / Don't on the in-session approval card (same /answer route as Needs You). */
+  const answerPending = async (approve: boolean) => {
+    const s = openRef.current;
+    if (!s || !pending || answering) return;
+    const body = answerBody({ approval: pending.id, ...(pending.lane ? { lane: pending.lane } : {}) }, approve);
+    if (!body) return;
+    setAnswering(pending.id);
+    setError(null);
+    try {
+      await api(
+        ME,
+        `/api/sessions/${encodeURIComponent(s.sid)}/answer?invite=${encodeURIComponent(s.invite)}`,
         { method: "POST", body: JSON.stringify(body) } satisfies ApiInit,
       );
       await loadAll();
@@ -231,9 +314,54 @@ export function MobileShell() {
               </div>
             );
           })}
+          {pending && (
+            <div className="self-stretch rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-3">
+              <p className="text-xs font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">
+                Needs your OK{pending.guard ? ` · ${pending.guard}` : ""}
+              </p>
+              {pending.why && <p className="mt-1 text-sm text-zinc-500">{pending.why}</p>}
+              {pending.items.length > 0 && (
+                <ul className="mt-2 flex flex-col gap-1">
+                  {pending.items.slice(0, 5).map((item, i) => (
+                    <li key={i} className="truncate font-mono text-xs text-zinc-600 dark:text-zinc-300">
+                      {item}
+                    </li>
+                  ))}
+                  {pending.items.length > 5 && <li className="text-xs text-zinc-500">+{pending.items.length - 5} more</li>}
+                </ul>
+              )}
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  disabled={answering === pending.id}
+                  className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
+                    pending.guard ? "border border-black/15 dark:border-white/20" : "bg-emerald-600 text-white"
+                  }`}
+                  onClick={() => void answerPending(true)}
+                >
+                  {answering === pending.id ? "…" : pending.scope === "commands" ? "Run it" : "Allow"}
+                </button>
+                <button
+                  type="button"
+                  disabled={answering === pending.id}
+                  className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
+                    pending.guard ? "bg-foreground text-background" : "border border-black/15 dark:border-white/20"
+                  }`}
+                  onClick={() => void answerPending(false)}
+                >
+                  Don't
+                </button>
+              </div>
+            </div>
+          )}
         </main>
 
         {error && <p role="alert" className="px-4 pb-2 text-sm text-red-500">{error}</p>}
+        {queued > 0 && (
+          <p className="px-4 pb-2 text-xs text-zinc-500">
+            {queued} message{queued === 1 ? "" : "s"} queued — sending itself when you're back online
+          </p>
+        )}
         <form
           className="fixed right-0 bottom-0 left-0 flex gap-2 border-t border-black/10 bg-background p-3 dark:border-white/15"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}

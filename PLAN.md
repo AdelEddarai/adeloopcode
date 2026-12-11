@@ -166,7 +166,9 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   Worker mints a first-party 30-day ticket (`src/cloud/pair-token.ts` ↔
   `cloud/proxy/src/ticket.ts`, byte-identical, tested) — no cross-site cookies.
   Phone "Needs You" rows now Allow/Don't in place (`POST /api/sessions/:sid/answer`),
-  reads wait 60 s so a sleeping free host can wake; the dashboard lists recent sessions
+  reads wait up to 120 s so a sleeping free host can wake; approvals answer in-session
+  (`session-asks.ts` pendingApproval + the same `/answer` route) and sends queue offline
+  (`send-queue.ts`, flushed on the poll); the dashboard lists recent sessions
   from the archive index (`src/lib/sessions-view.ts`).
 - **M5 — MVP hardening:** sign-out/revoke everywhere, delete session/machine from web,
   secrets audit (grep synced payloads: no keys/env values ever leave the machine), local-mode

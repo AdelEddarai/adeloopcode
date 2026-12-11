@@ -6,6 +6,9 @@ import { test } from "node:test";
 import { isMobileWebShell, MOBILE_SHELL_MAX } from "../src/client/mobile/shell-guard.js";
 import { answerBody } from "../src/client/mobile/attention-answer.js";
 import { wantedSid } from "../src/client/mobile/deep-link.js";
+import { pendingApproval } from "../src/client/mobile/session-asks.js";
+import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
+import type { SessionEvent } from "../src/types.js";
 
 test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
   assert.equal(isMobileWebShell({ innerWidth: 390 }), true);
@@ -38,4 +41,60 @@ test("a dashboard link opens its session on the phone", () => {
   assert.equal(wantedSid("?other=1"), null);
   assert.equal(wantedSid(""), null);
   assert.equal(wantedSid("?sid="), null);
+});
+
+const ev = (seq: number, body: unknown, lane?: string): SessionEvent =>
+  ({ seq, ts: seq, actor: { id: "x", name: "X", kind: "agent" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
+
+test("the newest unanswered ask is the pending one (in-session approval card)", () => {
+  assert.equal(pendingApproval([]), null);
+  const ask = ev(3, { type: "engine.approval", id: "a1", scope: "commands", items: ["npm test", 42, "rm -rf build"], why: "deletes files", guard: "delete" }, "main");
+  assert.deepEqual(pendingApproval([ask]), {
+    id: "a1",
+    lane: "main",
+    scope: "commands",
+    items: ["npm test", "rm -rf build"],
+    why: "deletes files",
+    guard: "delete",
+  });
+
+  const plain = ev(4, { type: "instruction", text: "keep going" });
+  assert.equal(pendingApproval([ask, plain])?.id, "a1", "a plain instruction doesn't answer it");
+
+  const answered = ev(5, { type: "instruction", text: "Yes", approval: { id: "a1", approve: true } });
+  assert.equal(pendingApproval([ask, answered]), null, "answered by an instruction carrying the id");
+
+  const next = ev(6, { type: "engine.approval", id: "a2", scope: "turn", items: [] });
+  assert.equal(pendingApproval([ask, answered, next])?.id, "a2", "a newer ask replaces the answered one");
+  assert.equal(pendingApproval([ask, answered, next])?.scope, "turn");
+
+  assert.equal(pendingApproval([ev(1, { type: "run.ended" })]), null, "other events never ask");
+});
+
+test("offline queue: kept per session, in order, junk dropped", () => {
+  const map = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    removeItem: (k: string) => void map.delete(k),
+  };
+  assert.deepEqual(loadQueue(storage, "s1"), []);
+
+  saveQueue(storage, "s1", [
+    { text: "first", at: 1 },
+    { text: "second", at: 2 },
+  ]);
+  assert.deepEqual(loadQueue(storage, "s1"), [
+    { text: "first", at: 1 },
+    { text: "second", at: 2 },
+  ]);
+  assert.deepEqual(loadQueue(storage, "s2"), [], "queues are per session");
+
+  saveQueue(storage, "s1", []);
+  assert.deepEqual(loadQueue(storage, "s1"), [], "empty queue clears");
+
+  map.set("acode.queue.s1", "{not json");
+  assert.deepEqual(loadQueue(storage, "s1"), [], "corrupt storage reads as empty, never throws");
+  map.set("acode.queue.s1", JSON.stringify([{ text: "ok", at: 7 }, { text: "" }, { nope: 1 }, "junk", null]));
+  assert.deepEqual(loadQueue(storage, "s1"), [{ text: "ok", at: 7 }], "junk entries are dropped");
 });
