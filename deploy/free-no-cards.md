@@ -38,7 +38,18 @@ codes) and `src/cloud/archive-schema.sql`. Expect `10/10` tables.
 
 Create a Redis database, copy the `rediss://…` URL. That is `REDIS_URL`.
 
-## 3. Brain — Render (free web service, no card)
+## 3. Brain — Render (free web service)
+
+> **Late-2026 reality check:** Render now asks for a **$1 refundable card
+> verification** even on the Free instance type, and the other free PaaS
+> hosts tightened the same way (Koyeb: card + $29 hold; HF Docker Spaces:
+> PRO $9/mo; Cloudflare Containers: Workers Paid $5/mo). If a card is
+> impossible, run the brain on your own always-on PC instead:
+> `.\scripts\run-brain-local.ps1` + a free Cloudflare quick tunnel
+> (`cloudflared tunnel --url http://localhost:8080`). Same code, same env —
+> only `BRAIN_URL` changes. Set Windows lid-close/sleep to "do nothing"
+> while plugged in so the phone still reaches it with the laptop closed.
+> The steps below are for when a card verification is acceptable.
 
 - New → Web Service → your repo. Root directory: repo root.
 - Build command: `npm ci`
