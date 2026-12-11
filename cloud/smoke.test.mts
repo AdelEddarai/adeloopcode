@@ -13,6 +13,7 @@ import { auth } from "./src/lib/auth.ts";
 import { generateToken, hashToken, TOKEN_PREFIX } from "./src/lib/tokens.ts";
 import { ago, firstTitle, titleFromEventRaw } from "./src/lib/sessions-view.ts";
 import { enabledSocialProviders, socialProvidersFromEnv } from "./src/lib/social.ts";
+import { deviceLabel, tokenExpiryLabel } from "./src/lib/security-view.ts";
 
 test("schema exports the Better Auth + ACode tables", () => {
   for (const name of [
@@ -52,6 +53,21 @@ test("ages read the way a person would say them", () => {
   assert.equal(ago(now - 3 * 3_600_000, now), "3h ago");
   assert.equal(ago(now - 2 * 86_400_000, now), "2d ago");
   assert.equal(ago(0, now), "unknown");
+});
+
+test("security labels: devices and token expiry read plainly", () => {
+  assert.equal(
+    deviceLabel("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36"),
+    "Windows · Chrome",
+  );
+  assert.equal(deviceLabel("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"), "iPhone/iPad · Safari");
+  assert.equal(deviceLabel(""), "Unknown device");
+  assert.equal(deviceLabel(null), "Unknown device");
+
+  const now = new Date("2026-12-11T00:00:00").getTime();
+  assert.equal(tokenExpiryLabel(null, now), "never expires");
+  assert.match(tokenExpiryLabel(new Date(now - 1000), now), /^expired /);
+  assert.match(tokenExpiryLabel(new Date(now + 86_400_000), now), /^expires /);
 });
 
 test("tokens: format, hashing, uniqueness", () => {

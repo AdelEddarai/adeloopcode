@@ -18,6 +18,7 @@ interface Row {
   machineId: string | null;
   machineName: string | null;
   revoked: boolean;
+  expiresAt?: Date | null;
 }
 
 class FakeDb implements ArchiveDb {
@@ -48,7 +49,7 @@ class FakeDb implements ArchiveDb {
     }
     if (q.includes("from api_tokens t")) {
       const [hash] = params as [string];
-      const r = this.rows.find((x) => x.tokenHash === hash && !x.revoked);
+      const r = this.rows.find((x) => x.tokenHash === hash && !x.revoked && (!x.expiresAt || x.expiresAt.getTime() > Date.now()));
       if (!r) return { rows: [] };
       const existing = this.machinesByToken.get(r.tokenId) ?? null;
       return {
@@ -99,6 +100,28 @@ const rows: Row[] = [
     machineName: null,
     revoked: true,
   },
+  {
+    tokenId: "tok-4",
+    tokenHash: hashMachineToken("acode_live_expired-one"),
+    tokenName: "Expired laptop",
+    userId: "user-1",
+    userName: "Sara",
+    machineId: null,
+    machineName: null,
+    revoked: false,
+    expiresAt: new Date(Date.now() - 24 * 3_600_000),
+  },
+  {
+    tokenId: "tok-5",
+    tokenHash: hashMachineToken("acode_live_dated-one"),
+    tokenName: "Sara's tablet token",
+    userId: "user-1",
+    userName: "Sara",
+    machineId: "machine-10",
+    machineName: "Sara's tablet",
+    revoked: false,
+    expiresAt: new Date(Date.now() + 30 * 86_400_000),
+  },
 ];
 
 test("first DB connect mints the machines row (id = token id) and touches both timestamps", async () => {
@@ -146,4 +169,15 @@ test("revoked and unknown tokens never verify (and never touch)", async () => {
   assert.deepEqual(db.touched, []);
   assert.deepEqual(db.touchedMachines, []);
   assert.deepEqual(db.insertedMachines, []);
+});
+
+test("expired tokens never verify; unexpired dated tokens still do", async () => {
+  const db = new FakeDb(rows);
+  const verify = dbTokenVerifier(db);
+  assert.equal(await verify("acode_live_expired-one"), null, "expired: no verify");
+  assert.deepEqual(db.touched, [], "expired: never touched");
+  assert.deepEqual(db.insertedMachines, [], "expired: no machine minted");
+
+  const dated = await verify("acode_live_dated-one");
+  assert.equal(dated?.machineId, "machine-10", "a future expiry verifies like any token");
 });

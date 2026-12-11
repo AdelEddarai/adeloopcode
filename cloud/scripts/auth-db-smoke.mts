@@ -101,6 +101,23 @@ try {
   assert.equal((await pool.query(claimSql, [expiredHash])).rowCount, 0, "expired codes never pair");
   console.log("✓ pairing_codes single-use + expiry");
 
+  // 3c) Token expiry (0002): expired tokens never match the verifier's WHERE.
+  const expiryWhere =
+    "from api_tokens where token_hash = $1 and revoked_at is null and (expires_at is null or expires_at > now())";
+  const expiredTokenHash = hashToken("acode_live_expired-smoke");
+  await pool.query(
+    "insert into api_tokens (id, user_id, name, token_hash, token_prefix, expires_at) values ($1,$2,'Expired',$3,'acode_live_exp…', now() - interval '1 day')",
+    [randomUUID(), userId, expiredTokenHash],
+  );
+  assert.equal((await pool.query(`select id ${expiryWhere}`, [expiredTokenHash])).rowCount, 0, "expired token never verifies");
+  const datedTokenHash = hashToken("acode_live_dated-smoke");
+  await pool.query(
+    "insert into api_tokens (id, user_id, name, token_hash, token_prefix, expires_at) values ($1,$2,'Dated',$3,'acode_live_dat…', now() + interval '30 days')",
+    [randomUUID(), userId, datedTokenHash],
+  );
+  assert.equal((await pool.query(`select id ${expiryWhere}`, [datedTokenHash])).rowCount, 1, "unexpired dated token verifies");
+  console.log("✓ token expiry gate");
+
   // 4) Session archive round-trip against the real tables.
   const archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params as unknown[]) });
   const sid = `smoke-${Date.now()}`;

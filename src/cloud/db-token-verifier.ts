@@ -6,7 +6,7 @@ import type { MachineTokenVerifier } from "./links.js";
  * Production machine-token verification (M2+): looks the token's SHA-256 hash
  * up in the dashboard's `api_tokens` table (cloud/src/lib/schema.ts — same
  * hashing as cloud/src/lib/tokens.ts, so dashboard-issued tokens verify here
- * unchanged), and touches `last_used_at`. Revoked tokens never verify.
+ * unchanged), and touches `last_used_at`. Revoked or expired tokens never verify.
  *
  * The machine id is the linked `machines` row when one exists for the token;
  * on first connect the row is minted here (id = the token row's id, so the
@@ -27,7 +27,7 @@ export function dbTokenVerifier(db: ArchiveDb): MachineTokenVerifier {
        from api_tokens t
        join "user" u on u.id = t.user_id
        left join machines m on m.api_token_id = t.id
-       where t.token_hash = $1 and t.revoked_at is null
+       where t.token_hash = $1 and t.revoked_at is null and (t.expires_at is null or t.expires_at > now())
        limit 1`,
       [hashMachineToken(token)],
     );

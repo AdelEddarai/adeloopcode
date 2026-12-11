@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { acodeSessionEvents, acodeSessionIndex } from "@/lib/archive-tables";
 import { apiTokens, machines, profiles } from "@/lib/schema";
 import { ago, titleFromEventRaw } from "@/lib/sessions-view";
+import { tokenExpiryLabel } from "@/lib/security-view";
 import { ConnectComputer } from "@/components/connect-computer";
 import { ConnectPhone } from "@/components/connect-phone";
 import { RevokeTokenButton } from "@/components/revoke-token-button";
@@ -87,6 +88,12 @@ export default async function DashboardPage() {
               Open ACode Cloud
             </a>
           )}
+          <a
+            href="/dashboard/security"
+            className="rounded-full border border-black/10 px-4 py-2 text-sm font-medium hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+          >
+            Security
+          </a>
           <SignOutButton />
         </span>
       </header>
@@ -183,11 +190,11 @@ export default async function DashboardPage() {
                   <code className="font-mono text-zinc-500 dark:text-zinc-400">{t.tokenPrefix}</code>
                   <span className="text-zinc-500 dark:text-zinc-400">
                     {" "}· created {t.createdAt.toLocaleDateString()}
-                    {t.revokedAt ? " · revoked" : ""}
+                    {t.revokedAt ? " · revoked" : t.expiresAt ? ` · ${tokenExpiryLabel(t.expiresAt)}` : ""}
                     {t.lastUsedAt ? ` · last used ${t.lastUsedAt.toLocaleDateString()}` : ""}
                   </span>
                 </div>
-                {!t.revokedAt && <RevokeTokenButton tokenId={t.id} />}
+                {!t.revokedAt && !(t.expiresAt && t.expiresAt.getTime() <= Date.now()) && <RevokeTokenButton tokenId={t.id} />}
               </li>
             ))}
           </ul>

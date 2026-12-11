@@ -9,7 +9,9 @@ import { generateToken, hashToken, tokenDisplayPrefix } from "@/lib/tokens";
 /**
  * POST /api/machines/token — issue a machine token for the signed-in user.
  * Returns the plain token ONCE; only its SHA-256 hash is stored.
- * Body (optional JSON): { name?: string }
+ * Body (optional JSON): { name?: string, expiresInDays?: number }
+ * expiresInDays 1..3650 sets an expiry (after which the token never
+ * verifies again); absent/invalid means the token never expires.
  */
 export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -23,11 +25,16 @@ export async function POST(req: Request) {
     );
   }
 
-  const body = (await req.json().catch(() => ({}))) as { name?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { name?: unknown; expiresInDays?: unknown };
   const name =
     typeof body.name === "string" && body.name.trim()
       ? body.name.trim().slice(0, 80)
       : "My computer";
+  const days =
+    typeof body.expiresInDays === "number" && Number.isFinite(body.expiresInDays) && body.expiresInDays >= 1 && body.expiresInDays <= 3650
+      ? Math.floor(body.expiresInDays)
+      : null;
+  const expiresAt = days ? new Date(Date.now() + days * 86_400_000) : null;
 
   const token = generateToken();
   const id = randomUUID();
@@ -37,7 +44,8 @@ export async function POST(req: Request) {
     name,
     tokenHash: hashToken(token),
     tokenPrefix: tokenDisplayPrefix(token),
+    expiresAt,
   });
 
-  return NextResponse.json({ id, token, name }, { status: 201 });
+  return NextResponse.json({ id, token, name, expiresAt: expiresAt?.toISOString() ?? null }, { status: 201 });
 }

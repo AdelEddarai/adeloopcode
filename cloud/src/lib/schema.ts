@@ -89,6 +89,8 @@ export const apiTokens = pgTable("api_tokens", {
   tokenPrefix: text("token_prefix").notNull(),
   lastUsedAt: timestamp("last_used_at"),
   revokedAt: timestamp("revoked_at"),
+  /** Optional expiry: after this moment the token never verifies (reconnects included). Null = never. */
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
