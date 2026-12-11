@@ -10,5 +10,8 @@ RUN npm ci
 
 COPY . ./
 
-# Hosts (Render/Railway/Northflank) set PORT themselves; 8080 is the default.
+# The brain listens on $PORT (hosts inject it); 8080 is the default and the
+# port to open in the host's networking/security settings.
+ENV PORT=8080 NODE_ENV=production
+EXPOSE 8080
 CMD ["npm", "run", "cloud"]

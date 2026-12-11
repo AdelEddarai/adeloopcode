@@ -50,9 +50,17 @@ Create a Redis database, copy the `rediss://…` URL. That is `REDIS_URL`.
 >
 > - **Northflank Sandbox** (if a payment method on file is acceptable):
 >   always-on, never sleeps, $20/mo of free resources. A small brain fits:
->   0.2 vCPU/512 MB ≈ $5/mo of resources, 0.5 vCPU/1 GB ≈ $18/mo — stay on
+>   0.2 vCPU/512 MB ≈ `$5/mo of resources, 0.5 vCPU/1 GB ≈ $18/mo — stay on
 >   Sandbox and nothing is charged. The repo-root `Dockerfile` builds the
 >   brain as-is; set the same 6 env vars below and health check `/`.
+>   Steps: sign up → New service → GitHub repo (this repo, `master`) →
+>   build from Dockerfile (auto-detected at the root) → plan
+>   **nf-compute-50 (0.5 vCPU / 1 GB)** first (startup bundles the client in
+>   memory; drop to 0.2/512 MB only if the memory graph shows headroom) →
+>   open service port **8080** (the `*.code.run` domain) → add the 6 env
+>   vars from §3 (`APP_URL` later) → health check path `/`. Sandbox says
+>   "No unexpected charges": the card is verified, resources are capped at
+>   the included $20, and billing starts only on a paid plan.
 > - **Your own PC + Cloudflare quick tunnel** (no card at all):
 >   `.\scripts\run-brain-local.ps1` + `cloudflared tunnel --url http://localhost:8080`.
 >   Same code, same env — only `BRAIN_URL` changes. Set Windows lid-close/
