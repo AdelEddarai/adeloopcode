@@ -94,6 +94,16 @@ export async function startCloud() {
         ])
         .catch(() => {});
     };
+    // Heartbeat freshness: hello/tools alone left an idle-but-linked machine
+    // looking offline in the dashboard. Every sign of life (throttled to one
+    // write a minute per machine) touches last_seen_at.
+    const lastTouch = new Map<string, number>();
+    links.onActivity = (machineId) => {
+      const now = Date.now();
+      if (now - (lastTouch.get(machineId) ?? 0) < 60_000) return;
+      lastTouch.set(machineId, now);
+      void dbq.query("update machines set last_seen_at = now(), updated_at = now() where id = $1", [machineId]).catch(() => {});
+    };
   }
 
   const app = await createApp({

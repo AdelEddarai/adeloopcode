@@ -50,6 +50,8 @@ export class CloudLinks {
   onHello: ((id: string, hello: { host: string; platform: string; address: string }) => void) | null = null;
   /** A machine's tool inventory arrived (hello, or a later `tools` frame) — for persisting it (main.ts). */
   onTools: ((id: string, tools: MachineTool[]) => void) | null = null;
+  /** Any sign of life from a linked machine (hello, frames, protocol pongs) — for last-seen (main.ts). */
+  onActivity: ((id: string) => void) | null = null;
   onGone: ((id: string) => void) | null = null;
   onChange: (() => void) | null = null;
   private termPages = new Map<string, { id: string; send: (m: unknown) => void; gone?: (why: string) => void }>();
@@ -119,10 +121,12 @@ export class CloudLinks {
         this.onHello?.(machineId, { host, platform, address });
         if (Array.isArray(m.tools)) this.onTools?.(machineId, conn.tools);
         this.onLinked?.(machineId);
+        this.onActivity?.(machineId);
         this.onChange?.();
         return;
       }
       if (!conn) return;
+      this.onActivity?.(conn.machineId);
       if (m.kind === "term") {
         const owner = (m as { owner?: unknown }).owner;
         const page = typeof owner === "string" ? this.termPages.get(owner) : undefined;
@@ -148,6 +152,11 @@ export class CloudLinks {
       const text = String(raw);
       if (!settled) pending.push(text);
       else handle(text);
+    });
+    // Protocol pongs (the machine's 25s keep-alive ping, answered by `ws`
+    // itself) never reach handle(): they are still proof of life.
+    ws.on("pong", () => {
+      if (conn) this.onActivity?.(conn.machineId);
     });
     ws.on("close", () => {
       clearTimeout(helloTimer);

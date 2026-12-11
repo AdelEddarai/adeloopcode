@@ -109,3 +109,22 @@ test("an unverified token is refused and never linked", async () => {
   assert.equal(ws.sent.some((m) => m.kind === "linked"), false);
   assert.deepEqual(links.list(), []);
 });
+
+test("any sign of life reports activity (hello, frames, protocol pongs) for last-seen", async () => {
+  const links = registry();
+  const seen: string[] = [];
+  links.onActivity = (id) => seen.push(id);
+
+  const ws = await connect(links, "good-token", "Sara's MBP");
+  assert.ok(seen.includes("machine-1"), "hello counts as activity");
+
+  const before = seen.length;
+  ws.emit("pong");
+  assert.equal(seen.length, before + 1, "a protocol pong counts (keep-alive pings never reach the message handler)");
+
+  ws.emit("message", JSON.stringify({ kind: "tools", tools: [] }));
+  await tick();
+  assert.equal(seen.length, before + 2, "any later frame counts too");
+
+  links.closeAll();
+});

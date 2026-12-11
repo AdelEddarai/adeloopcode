@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type ApiInit } from "../api.js";
 import type { Identity } from "../storage.js";
 import type { SessionEvent } from "../../types.js";
+import { ENGINE_NAMES, ENGINE_TOOLS } from "../../types.js";
 import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
 import { pendingApproval } from "./session-asks.js";
@@ -59,6 +60,9 @@ interface BoardCardLite {
 
 type Tab = "sessions" | "needs" | "board";
 
+const fieldClass =
+  "w-full rounded-xl border border-black/10 bg-transparent px-4 py-3 text-base outline-none focus:border-black/40 dark:border-white/15 dark:focus:border-white/40";
+
 const WHY: Record<string, string> = {
   approval: "Wants your OK",
   question: "Waiting on your answer",
@@ -93,6 +97,11 @@ export function MobileShell() {
   const [sending, setSending] = useState(false);
   const [answering, setAnswering] = useState<string | null>(null);
   const [queued, setQueued] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [newGoal, setNewGoal] = useState("");
+  const [newEngine, setNewEngine] = useState("");
+  const [newRepo, setNewRepo] = useState("");
+  const [creatingBusy, setCreatingBusy] = useState(false);
   const flushingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const openRef = useRef<MineSession | null>(null);
@@ -188,6 +197,37 @@ export function MobileShell() {
       setQueued(0);
     }
     void loadHistory(s);
+  };
+
+  /**
+   * Start a session from the phone (POST /api/sessions): the goal, the coding
+   * tool picked here, optionally a repo to clone on the linked computer.
+   * The folder pick still happens in the full web app; the session and its
+   * first message exist right away and show up here.
+   */
+  const createSession = async () => {
+    const goal = newGoal.trim();
+    if (!goal || !newEngine || creatingBusy) return;
+    setCreatingBusy(true);
+    setError(null);
+    try {
+      const title = goal.split("\n")[0]!.slice(0, 120);
+      const r = await api<{ sessionId: string; invites: { owner: string } }>(ME, "/api/sessions", {
+        method: "POST",
+        body: JSON.stringify({ goal, title, engine: newEngine, ...(newRepo.trim() ? { repo: newRepo.trim() } : {}) }),
+        timeout: 120_000,
+      } satisfies ApiInit);
+      setCreating(false);
+      setNewGoal("");
+      setNewEngine("");
+      setNewRepo("");
+      await loadAll();
+      openSession({ sid: r.sessionId, title, invite: r.invites.owner, at: Date.now(), tools: [newEngine] });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't start that session. Try again.");
+    } finally {
+      setCreatingBusy(false);
+    }
   };
 
   // A link from the dashboard (`?sid=…`) opens that session once it is in the list.
@@ -402,8 +442,81 @@ export function MobileShell() {
 
       <main className="flex-1 overflow-y-auto px-4 pb-28">
         {tab === "sessions" && (
+          <div className="mb-3">
+            {!creating && (
+              <button
+                type="button"
+                className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
+                onClick={() => setCreating(true)}
+              >
+                + New session
+              </button>
+            )}
+            {creating && (
+              <form
+                className="flex flex-col gap-2 rounded-2xl border border-black/10 p-4 dark:border-white/15"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void createSession();
+                }}
+              >
+                <textarea
+                  aria-label="What should the agent do?"
+                  rows={3}
+                  className={fieldClass}
+                  placeholder="What should the agent do?"
+                  value={newGoal}
+                  onChange={(e) => setNewGoal(e.target.value)}
+                />
+                <select
+                  aria-label="Coding tool"
+                  className={`${fieldClass} [&>option]:text-black`}
+                  value={newEngine}
+                  onChange={(e) => setNewEngine(e.target.value)}
+                >
+                  <option value="">Pick a tool on your computer</option>
+                  {ENGINE_TOOLS.filter((t) => t !== "friday").map((t) => (
+                    <option key={t} value={t}>
+                      {ENGINE_NAMES[t]}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  aria-label="GitHub repo (optional)"
+                  className={fieldClass}
+                  placeholder="GitHub repo, like owner/name (optional)"
+                  value={newRepo}
+                  onChange={(e) => setNewRepo(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <p className="text-xs text-zinc-500">
+                  Starts on your linked computer. Chat and approvals happen right here; pick its folder in the web app to start the work.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={creatingBusy || !newGoal.trim() || !newEngine}
+                    className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background disabled:opacity-40"
+                  >
+                    {creatingBusy ? "Starting…" : "Start session"}
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-full border border-black/15 px-4 py-2.5 text-sm dark:border-white/20"
+                    onClick={() => setCreating(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+
+        {tab === "sessions" && (
           <ul className="flex flex-col gap-2">
-            {sessions.length === 0 && <li className="py-8 text-center text-sm text-zinc-500">No sessions yet. Start one from the desktop or web app.</li>}
+            {sessions.length === 0 && <li className="py-8 text-center text-sm text-zinc-500">No sessions yet — tap New session above, or start one on your computer.</li>}
             {sessions.map((s) => (
               <li key={s.sid}>
                 <button type="button" className="w-full rounded-2xl border border-black/10 px-4 py-3 text-left dark:border-white/15" onClick={() => openSession(s)}>
