@@ -1,0 +1,11 @@
+# ACode auth proxy — deploy with: npx wrangler deploy
+# Secret (same value as the brain's ACODE_CLOUD_SECRET), set separately:
+#   npx wrangler secret put ACODE_CLOUD_SECRET
+name = "acode-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+DASHBOARD_URL = "https://acodecloud.netlify.app"
+BRAIN_URL = "https://adeloopcodecloud-production.up.railway.app"
+ACODE_TICKET_DAYS = "30"
