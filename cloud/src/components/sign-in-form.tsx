@@ -84,6 +84,12 @@ export function SignInForm({ providers }: { providers: SocialProviderId[] }) {
             )}
           </div>
 
+          {providers.includes("github") && (
+            <p className="mt-3 text-center text-xs text-zinc-400">
+              GitHub sign-in also connects git on your linked computers (repo access) — no second GitHub setup on the desktop.
+            </p>
+          )}
+
           <div className="my-6 flex items-center gap-3 text-xs text-zinc-400">
             <span className="h-px flex-1 bg-black/10 dark:bg-white/15" /> or <span className="h-px flex-1 bg-black/10 dark:bg-white/15" />
           </div>

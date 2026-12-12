@@ -135,7 +135,7 @@ test("social providers register only with BOTH keys (empty id used to 500)", () 
   );
   assert.deepEqual(
     socialProvidersFromEnv({ GITHUB_CLIENT_ID: "gh-id", GITHUB_CLIENT_SECRET: "gh-secret" }),
-    { github: { clientId: "gh-id", clientSecret: "gh-secret" } },
+    { github: { clientId: "gh-id", clientSecret: "gh-secret", scope: ["repo"] } },
   );
   assert.deepEqual(
     enabledSocialProviders({

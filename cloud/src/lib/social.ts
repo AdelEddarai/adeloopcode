@@ -24,6 +24,8 @@ export interface SocialEnv {
 export interface SocialProviderConfig {
   clientId: string;
   clientSecret: string;
+  /** Extra OAuth scopes (GitHub only: "repo", so the token can also work as this computer's git login). */
+  scope?: string[];
 }
 
 export interface SocialProvidersConfig {
@@ -39,7 +41,8 @@ const configured = (id?: string, secret?: string): SocialProviderConfig | undefi
 
 /** The `socialProviders` option for betterAuth: only fully-configured providers. */
 export function socialProvidersFromEnv(env: SocialEnv = process.env): SocialProvidersConfig {
-  const github = configured(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET);
+  const gh = configured(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET);
+  const github = gh ? { ...gh, scope: ["repo"] } : undefined;
   const google = configured(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET);
   return {
     ...(github ? { github } : {}),

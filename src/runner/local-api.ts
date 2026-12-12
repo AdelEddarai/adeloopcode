@@ -49,7 +49,7 @@ import { folderSetup, saveEnvironment } from "./environment.js";
 import { cancelLogin, finishLogin, loginProgress, openInTerminal, pendingLogins, shellLine, startLogin } from "./terminal.js";
 import { accountDir, accountEnv, addAccount, afterRemoving, DEFAULT_ACCOUNT, getAccount, hasAccounts, isOut, listAccounts, preferredAccount, removeAccount, renameAccount, sameLoginAs, setPreferredAccount, type AccountTool } from "./accounts.js";
 import { browse, cloneRepo, defaultCloneRoot, describe, findByName, parseRepo, ghBin, githubRepos, issues, pullRequests, recentReposCached, teamPullRequests } from "./workspace.js";
-import { githubCancel, githubConnect, githubDisconnect, githubStatus } from "./github.js";
+import { githubCancel, githubConnect, githubDisconnect, githubKeepToken, githubStatus } from "./github.js";
 import { prOpen } from "./pr-ide.js";
 import { githubItem, localRepo, prAct, prDetail, prFiles, prReview, type DraftComment, type PrAction } from "./pr-actions.js";
 import { savedDirs, startDirs } from "./extra-dirs.js";
@@ -142,6 +142,8 @@ export const HOST_METHODS = [
   "github.connect",
   "github.cancel",
   "github.disconnect",
+  // ACode Cloud handing this machine the owner's website GitHub token at link time (cloud/main.ts onLinked).
+  "github.sync",
   "github.item",
   // A folder's GitHub repository's open issues and pull requests, for a new thread to start from (threads.tsx).
   "repo.items",
@@ -662,6 +664,8 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return githubStatus();
     case "github.disconnect":
       return githubDisconnect();
+    case "github.sync":
+      return githubKeepToken(str(params.token, 512));
     case "github.item":
       return githubItem({ url: str(params.url, 300) });
     case "repo.local":

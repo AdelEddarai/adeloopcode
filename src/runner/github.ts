@@ -268,6 +268,12 @@ async function keep(token: string): Promise<void> {
   forgetToken();
 }
 
+/** Keep a token handed over by ACode Cloud (the owner's website GitHub sign-in, synced at link time): same store as a connect here. */
+export async function githubKeepToken(token: string): Promise<GithubStatus> {
+  await keep(token);
+  return githubStatus();
+}
+
 /** Take out the login Friday put here. One somebody set up themselves (gh, their own git login) is theirs to remove. */
 export async function githubDisconnect(): Promise<GithubStatus> {
   githubCancel();

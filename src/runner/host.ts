@@ -283,7 +283,7 @@ export class LinkHost {
       // Signing in is the one thing that changes what this machine offers.
       // And a sign-in run here that has just ended signed in (login.progress).
       const signedInNow = method === "login.progress" && (value as { state?: string } | null)?.state === "done";
-      if (method === "login" || method === "logout" || method === "gh-login" || method === "accounts.add" || method === "accounts.remove" || method === "accounts.prefer" || signedInNow) {
+      if (method === "login" || method === "logout" || method === "gh-login" || method === "github.sync" || method === "accounts.add" || method === "accounts.remove" || method === "accounts.prefer" || signedInNow) {
         forgetLoginStatus();
         this.send({ kind: "tools", tools: await scanTools() });
       }

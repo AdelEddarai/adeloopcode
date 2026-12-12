@@ -134,6 +134,21 @@ export async function startCloud() {
       lastTouch.set(machineId, now);
       void dbq.query("update machines set last_seen_at = now(), updated_at = now() where id = $1", [machineId]).catch(() => {});
     };
+    // GitHub sync: on link, hand this machine the owner's website GitHub token (repo-scoped at
+    // sign-in), stored exactly like a desktop connect — so website sign-in means no second GitHub
+    // setup on the desktop. Only ever to the owner's own linked machine; email-only accounts skip.
+    links.onLinked = (machineId) => {
+      void (async () => {
+        const { rows } = await dbq
+          .query(
+            "select access_token from \"account\" where user_id = (select user_id from machines where id = $1) and provider_id = 'github' and access_token is not null order by created_at desc limit 1",
+            [machineId],
+          )
+          .catch(() => ({ rows: [] as Record<string, unknown>[] }));
+        const token = rows[0]?.access_token;
+        if (typeof token === "string" && token) await links.call(machineId, "github.sync", { token }, 30_000).catch(() => {});
+      })();
+    };
   }
 
   // Web push (cloud/push.ts): on only with VAPID keys + the DB pool (subscriptions live in Postgres).
