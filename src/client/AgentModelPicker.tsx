@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from "react";
-import { StarIcon } from "lucide-react";
+import { CloudIcon, StarIcon } from "lucide-react";
 import { dragEnds } from "./drag-end.js";
 import { isOwnModel } from "../own-model-id.js";
 import { ownName, useOwnModels } from "./ownModelStore.js";
@@ -630,7 +630,7 @@ export function AgentModelPicker({
         {cloudModels.length > 0 &&
           group(
             "ACode Cloud — ready models",
-            cloudModels.map((m) => line("", m.id, m.label, m.free ? "Free" : "", ownOn(m.id), null, `${m.label} ${m.id} acode cloud ready`)),
+            cloudModels.map((m) => line("", m.id, m.label, m.free ? "Free" : "", ownOn(m.id), <CloudIcon className="size-[14px]" aria-hidden />, `${m.label} ${m.id} acode cloud ready`)),
             "cloud",
           )}
         {ownGroups()}

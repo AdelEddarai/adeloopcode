@@ -15977,3 +15977,5 @@ html.desktop:not(.desktop-mac) [data-slot="sheet-content"][class*="slide-in-from
 html.dark .friday-mark .fm-dark { display: inline; }
 /* The list folded to the rail stays drawn, only hidden (Sidebar.tsx data-folded): opening the sidebar shows rows already laid out. */
 .sb-panel-inner.sb-rail-on[data-folded] > .sb-list { display: none !important; }
+/* ACode polish: selections in the brand emerald (matches the web dashboard). */
+::selection { background: rgb(16 185 129 / 0.28); }

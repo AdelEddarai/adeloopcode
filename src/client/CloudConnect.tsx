@@ -98,6 +98,18 @@ export function CloudConnect({ identity }: { identity: Identity }) {
         <p className="font-medium">ACode Cloud</p>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{statusLine}</p>
       </div>
+      {state.configured && state.models.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {state.models.slice(0, 6).map((m) => (
+            <span key={m.id} className="rounded-full bg-emerald-600/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+              {m.label}
+            </span>
+          ))}
+          {state.models.length > 6 && (
+            <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] text-zinc-500 dark:bg-white/10">+{state.models.length - 6} more</span>
+          )}
+        </div>
+      )}
 
       {!state.configured && (
         <>
