@@ -34,6 +34,7 @@ if (!url) {
 const TABLES = [
   "user", "session", "account", "verification",
   "profiles", "api_tokens", "machines", "pairing_codes", "push_subscriptions", "model_usage",
+  "brain_entries", "brain_repos", "brain_settings",
   "acode_session_events", "acode_session_index",
 ];
 
@@ -67,6 +68,10 @@ try {
   const modelUsage = readFileSync(join(cloudDir, "drizzle", "0004_model_usage.sql"), "utf8");
   await pool.query(modelUsage);
   console.log("Applied drizzle/0004_model_usage.sql");
+
+  const brain = readFileSync(join(cloudDir, "drizzle", "0005_brain.sql"), "utf8");
+  await pool.query(brain);
+  console.log("Applied drizzle/0005_brain.sql");
 
   const archiveSql = readFileSync(join(cloudDir, "..", "src", "cloud", "archive-schema.sql"), "utf8");
   await pool.query(archiveSql);

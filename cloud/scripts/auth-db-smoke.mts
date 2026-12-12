@@ -137,6 +137,19 @@ try {
   assert.equal(Number(usageRows.rows[0]?.total_tokens), 15);
   console.log("✓ model_usage insert/select");
 
+  // 3f) Brain entries (0005): stored per tenant+repo, cleaned up by tenant.
+  const brainTenant = "smoke-brain-test";
+  await pool.query(
+    "insert into brain_entries (tenant, repo, entry_id, entry, at) values ($1,'shop','e1',$2, 123) on conflict (tenant, repo, entry_id) do update set entry = excluded.entry",
+    [brainTenant, JSON.stringify({ id: "e1", key: "k", text: "Use pnpm", kind: "convention", from: { tool: "person", name: "Smoke" }, at: 123, uses: 0 })],
+  );
+  const brainRows = await pool.query("select entry from brain_entries where tenant = $1 and repo = 'shop'", [brainTenant]);
+  assert.equal(brainRows.rowCount, 1, "brain entry stored");
+  assert.equal((brainRows.rows[0]?.entry as { text?: string })?.text, "Use pnpm");
+  await pool.query("delete from brain_entries where tenant = $1", [brainTenant]);
+  assert.equal((await pool.query("select entry from brain_entries where tenant = $1", [brainTenant])).rowCount, 0, "cleanup done");
+  console.log("✓ brain_entries insert/select/delete");
+
   // 4) Session archive round-trip against the real tables.
   const archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params as unknown[]) });
   const sid = `smoke-${Date.now()}`;

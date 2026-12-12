@@ -187,6 +187,7 @@ export async function startCloud() {
     links,
     archive,
     ...(push ? { push } : {}),
+    ...(pool ? { brainDb: archiveDb! } : {}),
     llm: hostedModel ?? NO_MODELS,
     driverGraceMs: 15_000,
     decisionLog: true,

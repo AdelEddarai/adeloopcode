@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Redis } from "ioredis";
-import { BrainRegistry, RETIRE_DAYS, PURGE_DAYS, briefText, checkCommand, correctionOf, parseLessons, parseStale, pickBrief, type BrainEntry } from "../src/brain.js";
+import { BrainRegistry, RETIRE_DAYS, PURGE_DAYS, briefText, checkCommand, correctionOf, parseLessons, parseStale, pickBrief, type BrainEntry, type BrainStore } from "../src/brain.js";
 import { MAIN_LANE, type SessionEvent } from "../src/types.js";
 
 /**
@@ -133,10 +133,9 @@ test("lessons nobody needs, or a run found out of date, are retired out of the b
   await b.update(REPO, pinned!.id, { pinned: true });
   const long = Date.now() + (RETIRE_DAYS + 1) * 86_400_000;
   // Only these two were told to an agent lately.
-  const store = (b as unknown as { redis: Redis }).redis;
-  const key = `t:brain:${REPO}`;
-  await store.hset(key, fresh!.id, JSON.stringify({ ...fresh, briefedAt: long - 86_400_000 }));
-  await store.hset(key, wrong!.id, JSON.stringify({ ...wrong, briefedAt: long - 86_400_000 }));
+  const store = (b as unknown as { store: BrainStore }).store;
+  await store.putEntry(REPO, { ...fresh!, briefedAt: long - 86_400_000 });
+  await store.putEntry(REPO, { ...wrong!, briefedAt: long - 86_400_000 });
   await b.sweep(REPO, long);
   let all = await b.list(REPO);
   const state = (id: string) => all.find((x) => x.id === id)!;

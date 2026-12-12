@@ -288,8 +288,33 @@ const withoutRetired = (e: BrainEntry): BrainEntry => {
   return rest;
 };
 
-/** One workspace's brains, a hash of entries per repo, and the repos it knows. */
-export class BrainRegistry {
+/** A repo's saved meta (brain.ts repos): its display name, when last touched, the sessions it learned from. */
+export interface BrainRepoMeta {
+  name: string;
+  at: number;
+  sids?: string[];
+}
+
+/**
+ * Where a workspace's brain is kept: one hash of entries per repo plus the repos hash and the
+ * learning on/off flag (Redis today; Postgres in the cloud — cloud/brain-store.ts). The registry
+ * owns the logic; the store only persists, damaged records read as absent.
+ */
+export interface BrainStore {
+  /** Learning off? (the workspace turned it off) */
+  off(): Promise<boolean>;
+  setOff(off: boolean): Promise<void>;
+  repos(): Promise<Record<string, BrainRepoMeta>>;
+  repo(repo: string): Promise<BrainRepoMeta | null>;
+  putRepo(repo: string, meta: BrainRepoMeta): Promise<void>;
+  entries(repo: string): Promise<BrainEntry[]>;
+  entry(repo: string, id: string): Promise<BrainEntry | null>;
+  putEntry(repo: string, entry: BrainEntry): Promise<void>;
+  deleteEntries(repo: string, ids: string[]): Promise<void>;
+}
+
+/** The Redis store: the original layout, verbatim (one workspace's prefix already scopes it). */
+export class RedisBrainStore implements BrainStore {
   constructor(
     private redis: Redis,
     private prefix: string,
@@ -300,24 +325,90 @@ export class BrainRegistry {
     return `${this.prefix}brain-repos`;
   }
 
+  async off(): Promise<boolean> {
+    return (await this.redis.get(`${this.prefix}brain-off`)) === "1";
+  }
+  async setOff(off: boolean): Promise<void> {
+    if (off) await this.redis.set(`${this.prefix}brain-off`, "1");
+    else await this.redis.del(`${this.prefix}brain-off`);
+  }
+  async repos(): Promise<Record<string, BrainRepoMeta>> {
+    const all = await this.redis.hgetall(this.reposKey);
+    const out: Record<string, BrainRepoMeta> = {};
+    for (const [key, raw] of Object.entries(all)) {
+      try {
+        out[key] = JSON.parse(raw) as BrainRepoMeta;
+      } catch {
+        /* a damaged record is left out */
+      }
+    }
+    return out;
+  }
+  async repo(repo: string): Promise<BrainRepoMeta | null> {
+    const raw = await this.redis.hget(this.reposKey, repo);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as BrainRepoMeta;
+    } catch {
+      return null;
+    }
+  }
+  async putRepo(repo: string, meta: BrainRepoMeta): Promise<void> {
+    await this.redis.hset(this.reposKey, repo, JSON.stringify(meta));
+  }
+  async entries(repo: string): Promise<BrainEntry[]> {
+    const all = await this.redis.hgetall(this.entriesKey(repo));
+    return Object.values(all).flatMap((raw) => {
+      try {
+        return [JSON.parse(raw) as BrainEntry];
+      } catch {
+        return [];
+      }
+    });
+  }
+  async entry(repo: string, id: string): Promise<BrainEntry | null> {
+    const raw = await this.redis.hget(this.entriesKey(repo), id);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as BrainEntry;
+    } catch {
+      return null;
+    }
+  }
+  async putEntry(repo: string, entry: BrainEntry): Promise<void> {
+    await this.redis.hset(this.entriesKey(repo), entry.id, JSON.stringify(entry));
+  }
+  async deleteEntries(repo: string, ids: string[]): Promise<void> {
+    if (ids.length) await this.redis.hdel(this.entriesKey(repo), ...ids);
+  }
+}
+
+/** One workspace's brains, a hash of entries per repo, and the repos it knows. */
+export class BrainRegistry {
+  private store: BrainStore;
+  constructor(storeOrRedis: Redis | BrainStore, prefix = "") {
+    this.store =
+      storeOrRedis && typeof (storeOrRedis as Redis).hgetall === "function"
+        ? new RedisBrainStore(storeOrRedis as Redis, prefix)
+        : (storeOrRedis as BrainStore);
+  }
+
   /** Learning from runs is on unless the workspace turned it off. */
   async enabled(): Promise<boolean> {
-    return (await this.redis.get(`${this.prefix}brain-off`)) !== "1";
+    return !(await this.store.off());
   }
   async setEnabled(on: boolean): Promise<void> {
-    if (on) await this.redis.del(`${this.prefix}brain-off`);
-    else await this.redis.set(`${this.prefix}brain-off`, "1");
+    await this.store.setOff(!on);
   }
 
   async repos(): Promise<BrainRepo[]> {
-    const all = await this.redis.hgetall(this.reposKey);
+    const all = await this.store.repos();
     const out: BrainRepo[] = [];
-    for (const [key, raw] of Object.entries(all)) {
+    for (const [key, r] of Object.entries(all)) {
       try {
-        const r = JSON.parse(raw) as { name: string; at: number; sids?: string[] };
         // What agents can still be told: a retired lesson isn't counted, but a repo with only retired ones stays, to bring them back.
-        const all = await this.list(key);
-        if (all.length) out.push({ key, name: r.name, at: r.at, sessions: r.sids?.length ?? 0, count: all.filter((e) => !e.retired).length });
+        const entries = await this.list(key);
+        if (entries.length) out.push({ key, name: r.name, at: r.at, sessions: r.sids?.length ?? 0, count: entries.filter((e) => !e.retired).length });
       } catch {
         /* a damaged record is left out */
       }
@@ -326,23 +417,14 @@ export class BrainRegistry {
   }
 
   async list(repo: string): Promise<BrainEntry[]> {
-    const all = await this.redis.hgetall(this.entriesKey(repo));
-    return Object.values(all)
-      .flatMap((raw) => {
-        try {
-          return [JSON.parse(raw) as BrainEntry];
-        } catch {
-          return [];
-        }
-      })
-      .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.at - a.at);
+    const all = await this.store.entries(repo);
+    return all.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.at - a.at);
   }
 
   private async touchRepo(repo: string, name: string, sid?: string) {
-    const raw = await this.redis.hget(this.reposKey, repo);
-    const had = raw ? (JSON.parse(raw) as { name: string; at: number; sids?: string[] }) : { name, at: 0, sids: [] };
+    const had = (await this.store.repo(repo)) ?? { name, at: 0, sids: [] };
     const sids = sid ? [sid, ...(had.sids ?? []).filter((s) => s !== sid)].slice(0, 200) : (had.sids ?? []);
-    await this.redis.hset(this.reposKey, repo, JSON.stringify({ name: had.name || name, at: Date.now(), sids }));
+    await this.store.putRepo(repo, { name: had.name || name, at: Date.now(), sids });
   }
 
   /**
@@ -366,7 +448,7 @@ export class BrainRegistry {
         entry = { ...entry, check: { ...entry.check!, state: "proposed", at: now, ...(from.sid ? { sid: from.sid } : {}) } };
         offered.push(entry);
       }
-      await this.redis.hset(this.entriesKey(repo), entry.id, JSON.stringify(entry));
+      await this.store.putEntry(repo, entry);
       saved.push(entry);
     }
     await this.touchRepo(repo, name, from.sid);
@@ -384,7 +466,7 @@ export class BrainRegistry {
       const e = have.find((x) => x.key === s.key && !x.pinned && !x.retired);
       if (!e) continue;
       const next = { ...e, retired: { at: Date.now(), why: s.why } };
-      await this.redis.hset(this.entriesKey(repo), e.id, JSON.stringify(next));
+      await this.store.putEntry(repo, next);
       out.push(next);
     }
     return out;
@@ -397,23 +479,22 @@ export class BrainRegistry {
   async sweep(repo: string, now = Date.now()): Promise<void> {
     for (const e of await this.list(repo)) {
       if (e.retired) {
-        if (now - e.retired.at > PURGE_DAYS * DAY) await this.redis.hdel(this.entriesKey(repo), e.id);
+        if (now - e.retired.at > PURGE_DAYS * DAY) await this.store.deleteEntries(repo, [e.id]);
         continue;
       }
       if (e.pinned || e.check?.state === "added") continue;
       if (now - Math.max(e.at, e.briefedAt ?? 0, e.seenAt ?? 0) <= RETIRE_DAYS * DAY) continue;
-      await this.redis.hset(this.entriesKey(repo), e.id, JSON.stringify({ ...e, retired: { at: now, why: `No agent needed it in ${RETIRE_DAYS} days` } }));
+      await this.store.putEntry(repo, { ...e, retired: { at: now, why: `No agent needed it in ${RETIRE_DAYS} days` } });
     }
   }
 
   /** The person's answer to an offered check: added, Friday runs it after agents change files here; or not wanted. */
   async answerCheck(repo: string, id: string, take: boolean, by: string): Promise<BrainEntry> {
-    const raw = await this.redis.hget(this.entriesKey(repo), id);
-    if (!raw) throw new Error("That's no longer in project memory.");
-    const e = JSON.parse(raw) as BrainEntry;
+    const e = await this.store.entry(repo, id);
+    if (!e) throw new Error("That's no longer in project memory.");
     if (!e.check) throw new Error("There's no check for that one.");
     const next: BrainEntry = { ...e, check: { ...e.check, state: take ? "added" : "declined", at: Date.now(), by } };
-    await this.redis.hset(this.entriesKey(repo), id, JSON.stringify(next));
+    await this.store.putEntry(repo, next);
     return next;
   }
 
@@ -453,7 +534,7 @@ export class BrainRegistry {
       check: { command: ruleWords(p.check), state: "proposed", at: now, sid: where.sid, lane: where.lane, ...p.check },
     };
     delete entry.retired;
-    await this.redis.hset(this.entriesKey(repo), entry.id, JSON.stringify(entry));
+    await this.store.putEntry(repo, entry);
     await this.touchRepo(repo, name, where.sid);
     await this.trim(repo);
     return entry;
@@ -470,9 +551,8 @@ export class BrainRegistry {
     if (p.check.how !== "paths" && !ruleRegexOk(p.check.pattern)) throw new Error("That pattern isn't a regular expression Friday can read.");
     if (p.check.how === "paths" && !p.check.pattern.trim()) throw new Error("Name the files or folders.");
     const now = Date.now();
-    const had = p.id ? await this.redis.hget(this.entriesKey(repo), p.id) : null;
-    if (p.id && !had) throw new Error("That's no longer in project memory.");
-    const before = had ? (JSON.parse(had) as BrainEntry) : null;
+    const before = p.id ? await this.store.entry(repo, p.id) : null;
+    if (p.id && !before) throw new Error("That's no longer in project memory.");
     const check: BrainCheck = { ...(before?.check ?? {}), command: ruleWords(p.check), state: "added", at: now, by: by.name, how: p.check.how, pattern: p.check.pattern };
     if (p.check.only?.length) check.only = p.check.only;
     else delete check.only;
@@ -480,18 +560,17 @@ export class BrainRegistry {
     else delete check.except;
     const entry: BrainEntry = { ...(before ?? { id: randomBytes(5).toString("hex"), key: slug(text) || randomBytes(4).toString("hex"), uses: 0, from: { tool: "person", name: by.name }, at: now }), text, kind: "correction", check };
     delete entry.retired;
-    await this.redis.hset(this.entriesKey(repo), entry.id, JSON.stringify(entry));
+    await this.store.putEntry(repo, entry);
     await this.touchRepo(repo, name);
     return entry;
   }
 
   /** A check ran after a change: counted, and counted as caught when it failed, so the page shows whether it earns its place. */
   async checkRan(repo: string, id: string, failed: boolean): Promise<void> {
-    const raw = await this.redis.hget(this.entriesKey(repo), id);
-    if (!raw) return;
-    const e = JSON.parse(raw) as BrainEntry;
+    const e = await this.store.entry(repo, id);
+    if (!e) return;
     if (!e.check) return;
-    await this.redis.hset(this.entriesKey(repo), id, JSON.stringify({ ...e, check: { ...e.check, runs: (e.check.runs ?? 0) + 1, caught: (e.check.caught ?? 0) + (failed ? 1 : 0) } }));
+    await this.store.putEntry(repo, { ...e, check: { ...e.check, runs: (e.check.runs ?? 0) + 1, caught: (e.check.caught ?? 0) + (failed ? 1 : 0) } });
   }
 
   /** Written by a person, from the brain's page. */
@@ -504,9 +583,8 @@ export class BrainRegistry {
   }
 
   async update(repo: string, id: string, patch: { text?: string; kind?: BrainKind; pinned?: boolean; /** Back into the briefings. */ restore?: boolean }): Promise<BrainEntry> {
-    const raw = await this.redis.hget(this.entriesKey(repo), id);
-    if (!raw) throw new Error("That's no longer in Agent Memory.");
-    const e = JSON.parse(raw) as BrainEntry;
+    const e = await this.store.entry(repo, id);
+    if (!e) throw new Error("That's no longer in Agent Memory.");
     if (patch.text && holdsSecret(patch.text)) throw new Error(SECRET_REFUSED);
     const next: BrainEntry = {
       ...e,
@@ -519,12 +597,12 @@ export class BrainRegistry {
       delete next.retired;
       next.at = Date.now();
     }
-    await this.redis.hset(this.entriesKey(repo), id, JSON.stringify(next));
+    await this.store.putEntry(repo, next);
     return next;
   }
 
   async remove(repo: string, id: string): Promise<void> {
-    await this.redis.hdel(this.entriesKey(repo), id);
+    await this.store.deleteEntries(repo, [id]);
   }
 
   /** The retired, then the oldest, least used, unpinned go first once a repo holds more than it can usefully brief from. */
@@ -532,7 +610,7 @@ export class BrainRegistry {
     const all = await this.list(repo);
     if (all.length <= MAX_PER_REPO) return;
     const drop = all.filter((e) => !e.pinned).sort((a, b) => Number(!!b.retired) - Number(!!a.retired) || a.uses - b.uses || a.at - b.at).slice(0, all.length - MAX_PER_REPO);
-    if (drop.length) await this.redis.hdel(this.entriesKey(repo), ...drop.map((e) => e.id));
+    if (drop.length) await this.store.deleteEntries(repo, drop.map((e) => e.id));
   }
 
   /** A briefing for an agent starting on `task` here, counting each entry it used. Null when there is nothing yet. */
@@ -541,11 +619,10 @@ export class BrainRegistry {
     if (!all.length) return null;
     const chosen = pickBrief(all, task);
     if (!chosen.length) return null;
-    const raw = await this.redis.hget(this.reposKey, repo);
-    const meta = raw ? (JSON.parse(raw) as { name: string; sids?: string[] }) : { name: repo, sids: [] };
+    const meta = (await this.store.repo(repo)) ?? { name: repo, sids: [] };
     const sessions = new Set(chosen.map((e) => e.from.sid).filter(Boolean)).size || meta.sids?.length || 0;
     const now = Date.now();
-    await Promise.all(chosen.map((e) => this.redis.hset(this.entriesKey(repo), e.id, JSON.stringify({ ...e, uses: e.uses + 1, briefedAt: now }))));
+    await Promise.all(chosen.map((e) => this.store.putEntry(repo, { ...e, uses: e.uses + 1, briefedAt: now })));
     return { text: briefText(meta.name, chosen, Math.max(sessions, meta.sids?.length ?? 0)), count: chosen.length, sessions: Math.max(sessions, meta.sids?.length ?? 0), tools: [...new Set(chosen.map((e) => e.from.tool).filter((t) => t !== "person"))] };
   }
 }

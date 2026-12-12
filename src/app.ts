@@ -194,6 +194,8 @@ import { CloudLink, cloudProxyLLM } from "./local/cloud-link.js";
 import { RedisMemoryStore } from "./memory-store.js";
 import { remapImportedRaws } from "./cloud/import-sessions.js";
 import { isPushSubscription } from "./cloud/push.js";
+import { PgBrainStore } from "./cloud/brain-store.js";
+import type { ArchiveDb } from "./cloud/archive.js";
 import { parseComputerLink } from "./local/join.js";
 import { handOff } from "./hand-off-run.js";
 import { cantMove, cloneOn, cloneable, movedName, moveTask } from "./continue-on.js";
@@ -610,6 +612,12 @@ export interface AppOptions {
     unsubscribe(_userId: string, _endpoint: string): Promise<void>;
     notify(_userId: string, _payload: { title: string; body: string; url: string }): Promise<void>;
   };
+  /**
+   * Postgres for the project brain (cloud/brain-store.ts, M7 phase 3): when set, each workspace's
+   * brain entries/repos live in Postgres instead of Redis — surviving brain-host moves beside the
+   * archive. Unset (local edition): the Redis store, unchanged.
+   */
+  brainDb?: ArchiveDb;
   /** Where teammates' own folders go when none is picked (teammates.ts defaultFolder): the home folder unless said, as tests do. */
   teammatesHome?: string;
 }
@@ -1235,7 +1243,7 @@ export async function createApp(o: AppOptions) {
       const skills = new SkillRegistry(redis, p);
       t = {
         skills,
-        brain: new BrainRegistry(redis, p),
+        brain: o.brainDb ? new BrainRegistry(new PgBrainStore(o.brainDb, p)) : new BrainRegistry(redis, p),
         dives: new DeepDives(redis, p),
         commands: new CommandRegistry(redis, p),
         templates: new TemplateRegistry(redis, p),
