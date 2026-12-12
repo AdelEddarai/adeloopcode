@@ -10,10 +10,11 @@ import "./phone.css";
 /**
  * The sign-in strip under the chat box on a new thread, above the phone QR
  * card (Code.tsx), drawn in the phone card's own language (phone.css
- * pa-card/pa-ic/pa-body/pa-acts) so the two stack as one family: one tap to
- * link this computer to ACode Cloud, the words saying why — synced sessions
- * stay reachable from the phone even with this laptop off, and ready models
- * join the picker. Expanded, it is the full CloudConnect card.
+ * pa-card/pa-mini/pa-body/pa-qr) with the same footprint: mini phone left,
+ * QR-sized figure right. One tap links this computer to ACode Cloud; the
+ * words say why — synced sessions stay reachable from the phone even with
+ * this laptop off, and ready models join the picker. Expanded, it is the
+ * full CloudConnect card (server + token + disconnect).
  */
 
 interface SyncState {
@@ -24,6 +25,16 @@ interface SyncState {
   owner: { name: string } | null;
   models: { id: string; label: string; free: boolean }[];
   error: string | null;
+}
+
+/** The brand tile at QR size, for the figure slot (same drawing as the web BrandMark). */
+function BrandTile() {
+  return (
+    <svg viewBox="0 0 24 24" width={78} height={78} aria-hidden="true" style={{ borderRadius: 14 }}>
+      <rect width="24" height="24" rx="6" fill="#059669" />
+      <path d="M12 5.5 18.5 18.5h-2.6l-1.4-3h-5l-1.4 3H5.5L12 5.5Zm0 4.6-1.7 3.4h3.4L12 10.1Z" fill="#fff" />
+    </svg>
+  );
 }
 
 export function CloudSyncCard({ identity }: { identity: Identity }) {
@@ -53,7 +64,7 @@ export function CloudSyncCard({ identity }: { identity: Identity }) {
   );
 
   return (
-    <div className="mt-3">
+    <>
       {state.connected ? (
         <section className="pa-card" data-step="synced" aria-label="ACode Cloud">
           <span className="pa-ic" data-tone="ok" aria-hidden="true">
@@ -83,11 +94,19 @@ export function CloudSyncCard({ identity }: { identity: Identity }) {
           </div>
         </section>
       ) : (
-        <section className="pa-card" data-step="signin" aria-label="Sign in to ACode Cloud">
-          <span className="pa-ic" aria-hidden="true">
-            <CloudIcon className="size-4" />
+        <section className="pa-card" data-step="card" aria-label="Sign in to ACode Cloud">
+          <span className="pa-mini" aria-hidden="true">
+            <span className="r" />
+            <span className="l" />
+            <span className="l s" />
+            <span className="c" />
+            <span className="c g" />
           </span>
           <div className="pa-body">
+            <div className="pa-kicker">
+              <i aria-hidden="true" />
+              New · syncs everywhere
+            </div>
             <h4>Sign in to ACode Cloud</h4>
             <p>
               Link this computer once: sessions sync to the cloud, so you can continue on your phone even when this
@@ -101,6 +120,10 @@ export function CloudSyncCard({ identity }: { identity: Identity }) {
               </div>
             )}
           </div>
+          <figure className="pa-qr">
+            <BrandTile />
+            <figcaption>Everywhere</figcaption>
+          </figure>
         </section>
       )}
       {open && (
@@ -108,6 +131,6 @@ export function CloudSyncCard({ identity }: { identity: Identity }) {
           <CloudConnect identity={identity} />
         </div>
       )}
-    </div>
+    </>
   );
 }
