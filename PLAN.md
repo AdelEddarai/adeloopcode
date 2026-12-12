@@ -181,8 +181,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
 - **M6 — Hosted model for signed-in users:** brain-side OpenAI-compatible gateway
   (`src/cloud/model-gateway.ts`) on the deployment's keys; no user quotas/payments in the MVP.
   `ACODE_MODEL_API_KEY` alone gives the Gemini free-tier entry; `OPENROUTER_API_KEY` adds ERNIE
-  5.5 Flash + Nemotron + the free router (all `:free`, no card), `DEEPSEEK_API_KEY` adds DeepSeek
-  direct (cheap), `ERNIE_API_KEY` adds ERNIE Speed direct (permanently free). Amazon Nova needs
+  5.5 Flash + Nemotron + DeepSeek V4 Flash + the free router (all `:free`, no card),
+  `NUMES_API_KEY` adds DeepSeek V4.1 Flash + GLM 5.3 Flash + Kimi K3.1 Pro + Nemotron Ultra
+  (free on Numes, `:free` routing), `DEEPSEEK_API_KEY` adds DeepSeek direct (cheap),
+  `ERNIE_API_KEY` adds ERNIE Speed direct (permanently free). Amazon Nova needs
   AWS, skipped. On when any key is set, NO_MODELS' honest message otherwise. Local desktop mode
   unchanged (NO_MODELS + own models).
 

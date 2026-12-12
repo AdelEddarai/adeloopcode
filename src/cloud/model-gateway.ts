@@ -13,7 +13,10 @@ import type { ToolCall } from "../types.js";
  *   gemini        ACODE_MODEL_API_KEY   Gemini free tier (default endpoint)
  *   ernie         OPENROUTER_API_KEY    Baidu ERNIE 5.5 Flash, free on OpenRouter
  *   nemotron      OPENROUTER_API_KEY    NVIDIA Nemotron 3.5 Super, free on OpenRouter
+ *   deepseek-flash OPENROUTER_API_KEY   DeepSeek V4 Flash, free on OpenRouter
  *   free-router   OPENROUTER_API_KEY    OpenRouter auto-pick among free models
+ *   deepseek-v41-flash / glm-53-flash / kimi-k31 / nemotron-ultra
+ *                 NUMES_API_KEY         free models on Numes (`:free` routing only)
  *   deepseek      DEEPSEEK_API_KEY      DeepSeek direct API (cheap pay-per-use)
  *   ernie-direct  ERNIE_API_KEY         Baidu Qianfan ERNIE Speed, permanently free
  * Amazon Nova is deliberately absent: it only exists behind an AWS account.
@@ -30,6 +33,7 @@ export interface GatewayModel {
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
+const NUMES_BASE = "https://api.numes.ai/api/v1";
 const DEEPSEEK_BASE = "https://api.deepseek.com";
 const ERNIE_BASE = "https://qianfan.baidubce.com/v2";
 
@@ -52,7 +56,18 @@ export function modelCatalogueFromEnv(env: NodeJS.ProcessEnv = process.env): Gat
     out.push(
       { id: "ernie", label: "ERNIE 5.5 Flash (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "baidu/ernie-5.5-flash-preview:free" },
       { id: "nemotron", label: "Nemotron 3.5 Super (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "nvidia/nemotron-3.5-super-vl:free" },
+      { id: "deepseek-flash", label: "DeepSeek V4 Flash (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "deepseek/deepseek-v4-flash:free" },
       { id: "free-router", label: "Free router — auto-pick (free)", free: true, baseUrl: OPENROUTER_BASE, apiKey: routerKey, upstream: "openrouter/free" },
+    );
+  }
+  const numesKey = env.NUMES_API_KEY?.trim();
+  if (numesKey) {
+    // Numes free endpoints: `:free` routes only to zero-priced providers (never a paid fallback).
+    out.push(
+      { id: "deepseek-v41-flash", label: "DeepSeek V4.1 Flash (free, Numes)", free: true, baseUrl: NUMES_BASE, apiKey: numesKey, upstream: "deepseek/deepseek-v4.1-flash:free" },
+      { id: "glm-53-flash", label: "GLM 5.3 Flash (free, Numes)", free: true, baseUrl: NUMES_BASE, apiKey: numesKey, upstream: "z-ai/glm-5.3-flash:free" },
+      { id: "kimi-k31", label: "Kimi K3.1 Pro (free, Numes)", free: true, baseUrl: NUMES_BASE, apiKey: numesKey, upstream: "moonshotai/kimi-k3.1-pro:free" },
+      { id: "nemotron-ultra", label: "Nemotron 3 Ultra (free, Numes)", free: true, baseUrl: NUMES_BASE, apiKey: numesKey, upstream: "nvidia/nemotron-3-ultra-550b-a55b:free" },
     );
   }
   const deepseekKey = env.DEEPSEEK_API_KEY?.trim();

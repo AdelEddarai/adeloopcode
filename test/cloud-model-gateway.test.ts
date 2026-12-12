@@ -62,12 +62,18 @@ test("catalogue from env: only configured keys appear, Gemini first when set", a
   assert.deepEqual(geminiOnly!.models!(), [{ id: "gemini", label: "Gemini 2.5 Flash (free)", free: true }]);
 
   const routerOnly = modelGatewayFromEnv({ OPENROUTER_API_KEY: "rk" });
-  assert.deepEqual(routerOnly!.models!().map((m) => m.id), ["ernie", "nemotron", "free-router"]);
+  assert.deepEqual(routerOnly!.models!().map((m) => m.id), ["ernie", "nemotron", "deepseek-flash", "free-router"]);
   assert.equal((await routerOnly!.info!()).model, "baidu/ernie-5.5-flash-preview:free", "first configured entry is the default");
 
   const both = modelCatalogueFromEnv({ ACODE_MODEL_API_KEY: "k", OPENROUTER_API_KEY: "rk", DEEPSEEK_API_KEY: "dk", ERNIE_API_KEY: "ek" });
-  assert.deepEqual(both.map((m) => m.id), ["gemini", "ernie", "nemotron", "free-router", "deepseek", "ernie-direct"]);
+  assert.deepEqual(both.map((m) => m.id), ["gemini", "ernie", "nemotron", "deepseek-flash", "free-router", "deepseek", "ernie-direct"]);
   assert.equal(both.find((m) => m.id === "deepseek")?.free, false, "DeepSeek direct is usage-billed, said honestly");
+
+  const numesOnly = modelCatalogueFromEnv({ NUMES_API_KEY: "nk" });
+  assert.deepEqual(numesOnly.map((m) => m.id), ["deepseek-v41-flash", "glm-53-flash", "kimi-k31", "nemotron-ultra"]);
+  assert.equal(numesOnly[0]?.baseUrl, "https://api.numes.ai/api/v1");
+  assert.equal(numesOnly[0]?.upstream, "deepseek/deepseek-v4.1-flash:free", ":free routing never falls back to a paid endpoint");
+  assert.ok(numesOnly.every((m) => m.free), "every Numes entry is a free endpoint");
 });
 
 test("complete (non-streaming): clamped to an entry, tools passed through, usage mapped", async () => {
