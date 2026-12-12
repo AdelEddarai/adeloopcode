@@ -137,6 +137,15 @@ function CheckIcon() {
   );
 }
 
+function SearchIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.8-3.8" />
+    </svg>
+  );
+}
+
 /** VAPID public key (base64url) → the bytes pushManager.subscribe expects. */
 function urlBase64ToUint8Array(base64: string): Uint8Array {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -494,8 +503,15 @@ export function MobileShell() {
     return (
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-black/10 bg-background/90 px-4 py-3 backdrop-blur dark:border-white/15 [padding-top:max(0.75rem,env(safe-area-inset-top))]">
-          <button type="button" className="rounded-full border border-black/15 px-3 py-1.5 text-sm dark:border-white/20" onClick={() => setOpen(null)}>
-            ‹ Back
+          <button
+            type="button"
+            className="flex items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-sm dark:border-white/20"
+            onClick={() => setOpen(null)}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+              <path d="m14 6-6 6 6 6" />
+            </svg>
+            Back
           </button>
           <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{open.title}</h1>
           {open.project && (
@@ -763,15 +779,20 @@ export function MobileShell() {
         {tab === "sessions" && (
           <>
             {sessions.length > 0 && (
-              <input
-                aria-label="Search sessions"
-                className="mb-3 w-full rounded-full border border-black/15 bg-transparent px-4 py-2.5 text-base outline-none dark:border-white/20"
-                placeholder="Search sessions…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-              />
+              <div className="relative mb-3">
+                <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-400">
+                  <SearchIcon />
+                </span>
+                <input
+                  aria-label="Search sessions"
+                  className="w-full rounded-full border border-black/15 bg-transparent py-2.5 pr-4 pl-10 text-base outline-none dark:border-white/20"
+                  placeholder="Search sessions…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+              </div>
             )}
           <ul className="flex flex-col gap-2">
             {sessions.length === 0 && (
@@ -818,7 +839,16 @@ export function MobileShell() {
               const key = `${n.sid}:${n.seq}`;
               const busy = answering === key;
               return (
-                <li key={key} className="rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-3">
+                <li
+                  key={key}
+                  className={`rounded-2xl border px-4 py-3 ${
+                    n.kind === "stopped"
+                      ? "border-red-500/40 bg-red-500/5"
+                      : n.kind === "approval" || n.kind === "question" || n.kind === "ask"
+                        ? "border-amber-500/40 bg-amber-500/5"
+                        : "border-black/10 dark:border-white/15"
+                  }`}
+                >
                   <button type="button" className="w-full text-left" onClick={() => s && openSession(s)}>
                     <span className="text-xs font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">
                       {WHY[n.kind] ?? n.kind}
@@ -874,7 +904,12 @@ export function MobileShell() {
                     if (s) openSession(s);
                   }}
                 >
-                  <span className="block truncate font-medium">{c.title}</span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
+                    {c.column && (
+                      <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:bg-white/10">{c.column}</span>
+                    )}
+                  </span>
                   <span className="mt-0.5 block truncate text-sm text-zinc-500">
                     {c.agent} ·{" "}
                     <span

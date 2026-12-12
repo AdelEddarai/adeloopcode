@@ -116,7 +116,7 @@ export default async function DashboardPage() {
         </span>
       </header>
 
-      <nav aria-label="Dashboard sections" className="mt-6 flex flex-wrap gap-2">
+      <nav aria-label="Dashboard sections" className="sticky top-3 z-20 mt-6 flex flex-wrap gap-2 rounded-2xl border border-black/10 bg-background/85 p-2 shadow-card backdrop-blur dark:border-white/15">
         {[
           ["Sessions", "#sessions"],
           ["Activity", "#activity"],
@@ -156,7 +156,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section id="sessions" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+      <section id="sessions" className="mt-4 scroll-mt-24 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Recent sessions</h2>
         {recentSessions.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -196,7 +196,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section id="connect" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+      <section id="connect" className="mt-4 scroll-mt-24 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Connect a computer</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Create a token, then paste it once in the ACode desktop app (step M3). Your tools —
@@ -234,6 +234,13 @@ export default async function DashboardPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        {machineRows.length === 0 && (
+          <div className="mt-6 rounded-2xl border border-dashed border-black/15 p-5 text-sm text-zinc-500 dark:border-white/20 dark:text-zinc-400">
+            No computers linked yet. Create a token above, paste it in the desktop app under{" "}
+            <span className="font-medium">Settings → Devices → This computer → ACode Cloud</span>, and it appears here with its tools.
+          </div>
         )}
 
         {machineRows.length > 0 && (
@@ -276,7 +283,7 @@ export default async function DashboardPage() {
       </section>
 
       {activity.length > 0 && (
-        <section id="activity" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+        <section id="activity" className="mt-4 scroll-mt-24 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
           <h2 className="text-lg font-semibold">Activity</h2>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             {activityTotal === 0 ? "No sessions in the last 14 days yet." : `Sessions, last 14 days · ${activityTotal} total`}
@@ -298,7 +305,7 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section id="phone" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+      <section id="phone" className="mt-4 scroll-mt-24 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Use ACode on your phone</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Same sessions, from anywhere. The phone signs in with a short code — nothing to install,

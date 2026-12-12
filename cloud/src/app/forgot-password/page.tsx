@@ -1,15 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { BrandMark } from "@/components/brand-mark";
 
 export default function ForgotPasswordPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // Already signed in? Straight to the dashboard — no dead-end form.
+  useEffect(() => {
+    void authClient
+      .getSession()
+      .then((s) => {
+        if (s.data?.user) router.replace("/dashboard");
+      })
+      .catch(() => {});
+  }, [router]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,6 +46,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
+      <div className="w-full rounded-3xl border border-black/10 bg-white p-6 shadow-card dark:border-white/15 dark:bg-white/5 sm:p-8">
       <BrandMark className="mb-4 h-10 w-10" />
       <h1 className="text-3xl font-semibold tracking-tight">Forgot password?</h1>
       <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -77,6 +90,7 @@ export default function ForgotPasswordPage() {
           Sign in
         </Link>
       </p>
+      </div>
     </main>
   );
 }
