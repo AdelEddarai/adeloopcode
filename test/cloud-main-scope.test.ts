@@ -11,8 +11,8 @@ const src = readFileSync(new URL("../src/cloud/main.ts", import.meta.url), "utf8
 
 test("boot log only names what startCloud returns", () => {
   assert.match(src, /return \{ app, links, poolEnd, push: !!push, model: !!hostedModel \};/);
-  const boot = src.slice(src.indexOf("await startCloud()"));
-  assert.match(boot, /const \{ app, links, poolEnd, push, model \} = await startCloud\(\);/);
+  assert.match(src, /const \{ app, links, poolEnd, push, model \} = await startCloud\(\);/);
+  const boot = src.slice(src.indexOf("const { app, links, poolEnd, push, model }"));
   assert.ok(!boot.includes("hostedModel"), "the boot log must not reference startCloud-local hostedModel");
   assert.match(boot, /push \$\{push \? "on" : "off"\}/);
   assert.match(boot, /model \$\{model \? "on" : "off"\}/);
