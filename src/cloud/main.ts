@@ -145,14 +145,14 @@ export async function startCloud() {
     ...(process.env.PREVIEW_ORIGIN ? { previewOrigin: process.env.PREVIEW_ORIGIN } : {}),
     ...(process.env.ACODE_DATA_DIR ? { dataDir: process.env.ACODE_DATA_DIR } : {}),
   });
-  return { app, links, poolEnd };
+  return { app, links, poolEnd, push: !!push, model: !!hostedModel };
 }
 
-const { app, links, poolEnd } = await startCloud();
+const { app, links, poolEnd, push, model } = await startCloud();
 console.log(
   `[acode-cloud] brain listening (proxy-auth identity, machine links ${
     process.env.ACODE_TOKENS_DB?.trim() === "1" ? "on (DB tokens)" : process.env.ACODE_TOKENS_FILE ? "on (token file)" : "off"
-  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"}, push ${push ? "on" : "off"}, model ${hostedModel ? "on" : "off"})`,
+  }, archive ${process.env.ACODE_ARCHIVE?.trim() === "1" ? "on" : "off"}, push ${push ? "on" : "off"}, model ${model ? "on" : "off"})`,
 );
 let stopping = false;
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
