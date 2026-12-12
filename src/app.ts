@@ -140,7 +140,8 @@ import { answerable, AWAY_ANSWER, riskyChange, failedVerdicts, SWITCH_AFTER, swi
 import { mayKeepGoing } from "./keep-going.js";
 import { goalRequest as doneJudgeRequest, parseVerdict as doneJudgeVerdict } from "./goal.js";
 import { commandFailed, TEST_CMD } from "./receipt.js";
-import { answerAsk, buildDive, DeepDives, DIVE_MODELS, diveBrief, newAskId, pageStale, writePage, type Dive, type DiveChanges, type DiveHost } from "./deep-dive.js";
+import { answerAsk, buildDive, DeepDives, DIVE_MODELS, diveBrief, newAskId, pageStale, writePage, type Dive, type DiveChanges, type DiveHost, type DiveSurvey } from "./deep-dive.js";
+import { formatRepoMap } from "./repo-map.js";
 import { diveOf, questionById, startQuestion } from "./ask-code.js";
 import { writeCommitMessage } from "./commit-ask.js";
 import { askTerminal } from "./term-ask.js";
@@ -2981,26 +2982,102 @@ export async function createApp(o: AppOptions) {
     return r.ok;
   }
 
+  /** The repo's folder for this lane (its engine's cwd, else any engine's), for map/dive work. */
+  const laneFolder = (state: SessionState, lane: string): string => state.engines[lane]?.cwd ?? Object.values(state.engines).find((e) => e.cwd)?.cwd ?? "";
+
+  /**
+   * The repo map (repo-map.ts): deterministic structure from the dive survey, cached per repo
+   * for an hour. A miss generates bounded by 8s in the brief path and finishes in the background —
+   * a first turn never waits on a full survey, and the next one reads the cached map.
+   */
+  async function repoMapBrief(state: SessionState, repo: { key: string }, folder: string): Promise<string> {
+    if (!folder) return "";
+    const key = `${o.prefix}repomap:${repo.key}`;
+    const hit = await redis.get(key).catch(() => null);
+    if (hit) {
+      try {
+        const t = (JSON.parse(hit) as { text?: unknown }).text;
+        if (typeof t === "string" && t) return `${t}\n\n`;
+      } catch {
+        /* regenerate below */
+      }
+    }
+    const generated = (async (): Promise<string> => {
+      const survey = ((await diveHost(state.ownerId)("dive.survey", { path: folder }, 60_000)) as { survey?: DiveSurvey }).survey;
+      return survey ? formatRepoMap(survey) : "";
+    })();
+    const text = await Promise.race([generated.catch(() => ""), new Promise<string>((r) => setTimeout(() => r(""), 8_000))]);
+    if (text) {
+      await redis.set(key, JSON.stringify({ text, at: Date.now() }), "EX", 3600).catch(() => {});
+      return `${text}\n\n`;
+    }
+    void generated
+      .then(async (t) => {
+        if (t) await redis.set(key, JSON.stringify({ text: t, at: Date.now() }), "EX", 3600).catch(() => {});
+      })
+      .catch(() => {});
+    return "";
+  }
+
+  /**
+   * Start this repo's Deep Dive once, in the background, the first time a lane is briefed for it
+   * and none exists (or the last failed): written by the person's own coding tool on their machine
+   * (plan mode, reads only). Claimed in Redis for a day so briefings don't stampede it.
+   */
+  async function autoDive(state: SessionState, repo: { key: string; name: string }, folder: string): Promise<void> {
+    const ws = workspaceOf(state);
+    if (!ws || !folder) return;
+    const claimed = await redis.set(`${o.prefix}dive-auto:${repo.key}`, "1", "EX", 86_400, "NX").catch(() => null);
+    if (claimed !== "OK") return;
+    const options = await toolOptionsFor(state.ownerId).catch(() => []);
+    const pick = options.find((o) => o.ready && DIVE_MODELS[o.tool]);
+    if (!pick) return;
+    const dives = tenant(ws).dives;
+    const d: Dive = {
+      key: repo.key,
+      name: repo.name,
+      folder,
+      tool: pick.tool,
+      ...(DIVE_MODELS[pick.tool] ? { writer: DIVE_MODELS[pick.tool]!.name } : {}),
+      by: state.ownerId,
+      status: "building",
+      stage: "survey",
+      head: "",
+      branch: "",
+      files: 0,
+      lines: 0,
+      started: Date.now(),
+      at: Date.now(),
+      done: 0,
+      total: 0,
+      uncovered: [],
+    };
+    await dives.saveMeta(d);
+    await buildDive(dives, diveHost(state.ownerId), d);
+  }
+
   /** What the project brain and its Deep Dive say for a lane's first turn. */
   async function brainBrief(sid: string, lane: string, task: string, state: SessionState): Promise<string> {
     const ws = workspaceOf(state);
     if (!ws) return "";
     const brain = tenant(ws).brain;
-    const learned = (await brain.enabled()) && (await brain.repos()).length > 0;
     const dives = tenant(ws).dives;
-    // Nothing learned anywhere yet, or learning off, and no Deep Dive written: nothing to ask the folder about.
-    if (!learned && !(await dives.list()).some((d) => d.status === "ready")) return "";
     const repo = await repoFor(sid, lane, state);
     if (!repo) return "";
-    // The repo's Deep Dive, when it has one (deep-dive.ts diveBrief): its overview and where each part lives.
-    const dive = await dives.get(repo.key).then(async (d) => (d ? diveBrief(d, await dives.pages(repo.key)) : ""), () => "");
-    const b = learned ? await brain.brief(repo.key, task) : null;
-    if (!b) return dive;
-    const events = await store.events(sid);
-    if (!events.some((e) => e.body.type === "brain.briefed" && (e.lane ?? MAIN_LANE) === lane)) {
-      await store.append(sid, FRIDAY, { type: "brain.briefed", repo: repo.name, count: b.count, sessions: b.sessions, tools: b.tools }, { lane });
+    const folder = laneFolder(state, lane);
+    const map = await repoMapBrief(state, repo, folder).catch(() => "");
+    const existing = await dives.get(repo.key).catch(() => null);
+    const dive = existing ? diveBrief(existing, await dives.pages(repo.key).catch(() => [])) : "";
+    if (!existing || existing.status === "failed") void autoDive(state, repo, folder).catch(() => {});
+    const learned = (await brain.enabled().catch(() => false)) && (await brain.repos()).length > 0;
+    const b = learned ? await brain.brief(repo.key, task).catch(() => null) : null;
+    if (b) {
+      const events = await store.events(sid);
+      if (!events.some((e) => e.body.type === "brain.briefed" && (e.lane ?? MAIN_LANE) === lane)) {
+        await store.append(sid, FRIDAY, { type: "brain.briefed", repo: repo.name, count: b.count, sessions: b.sessions, tools: b.tools }, { lane });
+      }
     }
-    return `${dive}${b.text}`;
+    return [map, dive, b?.text ?? ""].filter(Boolean).join("\n");
   }
 
 

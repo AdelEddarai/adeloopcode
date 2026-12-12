@@ -190,8 +190,10 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
 - **M7 — Cross-session memory:** the runtime's existing seams wired (`brief` = project-brain +
   Deep Dive brief, `recall`/`saveMemory` = Redis-backed personal/workspace lines,
   `src/memory-store.ts`: capped 200 lines/25KB, secrets refused). Same store shape local (desktop
-  Redis) and cloud (Upstash) — survives brain-host moves. Coding-tool lane briefs, Postgres
-  brain entries, repo map and auto Deep Dive are the next layers.
+  Redis) and cloud (Upstash) — survives brain-host moves. Then: repo map (`src/repo-map.ts`,
+  deterministic dive-survey structure, Redis-cached per repo, briefed first) and auto Deep Dive
+  (once per repo, background, daily claim) landed in `brainBrief`. Still next: coding-tool lane
+  briefs, Postgres brain entries.
 
 **Later (explicitly after MVP):** rate limits/credits/usage ledger enforcement + Stripe
 billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);
