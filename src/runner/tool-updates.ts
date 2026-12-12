@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -86,9 +87,22 @@ export function older(a: string, b: string): boolean {
 
 const run = (cmd: string, args: string[], ms: number) =>
   new Promise<{ ok: boolean; out: string }>((resolve) => {
-    // npm on Windows is npm.cmd, which Node starts only through a shell; the arguments are package names and flags, nothing quoted.
-    execFile(cmd, args, { timeout: ms, env: childEnv(), maxBuffer: 4 * 1024 * 1024, windowsHide: true, shell: process.platform === "win32" && /\.(cmd|bat)$/i.test(cmd) }, (err, stdout, stderr) =>
-      resolve({ ok: !err, out: `${stdout ?? ""}${stderr ?? ""}`.trim() || (err?.message ?? "") }),
+    // npm on Windows is npm.cmd, which Node starts only through a shell — and that shell can flash a console
+    // window on the desktop (seen as a stray "cline update" cmd at launch). Run npm's own CLI with node
+    // directly instead: same npm, no shell, no window. Falls back to the .cmd through a shell when the
+    // CLI isn't where the standard global layout puts it.
+    const cli =
+      process.platform === "win32" && /npm\.cmd$/i.test(cmd) && path.isAbsolute(cmd)
+        ? path.join(path.dirname(cmd), "node_modules", "npm", "bin", "npm-cli.js")
+        : null;
+    const viaNode = cli && existsSync(cli) ? cli : null;
+    const command = viaNode ? process.execPath : cmd;
+    const argv = viaNode ? [viaNode, ...args] : args;
+    execFile(
+      command,
+      argv,
+      { timeout: ms, env: childEnv(), maxBuffer: 4 * 1024 * 1024, windowsHide: true, shell: !viaNode && process.platform === "win32" && /\.(cmd|bat)$/i.test(cmd) },
+      (err, stdout, stderr) => resolve({ ok: !err, out: `${stdout ?? ""}${stderr ?? ""}`.trim() || (err?.message ?? "") }),
     );
   });
 
