@@ -27,12 +27,14 @@ interface SyncState {
   error: string | null;
 }
 
-/** The brand tile at QR size, for the figure slot (same drawing as the web BrandMark). */
+/** The brand tile at QR size, for the figure slot: emerald tile, white Adeloop mark inset. */
 function BrandTile() {
   return (
-    <svg viewBox="0 0 24 24" width={78} height={78} aria-hidden="true" style={{ borderRadius: 14 }}>
-      <rect width="24" height="24" rx="6" fill="#059669" />
-      <path d="M12 5.5 18.5 18.5h-2.6l-1.4-3h-5l-1.4 3H5.5L12 5.5Zm0 4.6-1.7 3.4h3.4L12 10.1Z" fill="#fff" />
+    <svg viewBox="0 0 100 100" width={78} height={78} aria-hidden="true" style={{ borderRadius: 14 }}>
+      <rect width="100" height="100" rx="22" fill="#059669" />
+      <g transform="translate(10,10) scale(0.8)" fill="#fff">
+        <path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z" />
+      </g>
     </svg>
   );
 }

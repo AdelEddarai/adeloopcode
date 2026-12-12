@@ -88,9 +88,8 @@ function eventText(ev: SessionEvent): string | null {
 /** The ACode mark (same tile as the web dashboard's BrandMark). */
 function BrandMark({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
-      <rect width="24" height="24" rx="6" fill="#059669" />
-      <path d="M12 5.5 18.5 18.5h-2.6l-1.4-3h-5l-1.4 3H5.5L12 5.5Zm0 4.6-1.7 3.4h3.4L12 10.1Z" fill="#fff" />
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="shrink-0" fill="currentColor">
+      <path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z" />
     </svg>
   );
 }
