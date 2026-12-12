@@ -27,6 +27,10 @@
 .vsc-mark { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 4px; border-radius: var(--r-xl); background: var(--hover); }
 .vsc-mark.pulse { animation: vsc-pulse 1.6s ease-in-out infinite; }
 @keyframes vsc-pulse { 50% { opacity: .55; } }
+/* The Adeloop mark's entrance on the waiting tile: settles in once, then breathes gently while the editor boots. */
+@keyframes acode-mark-in { from { opacity: 0; transform: translateY(6px) scale(.72); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes acode-mark-breathe { 50% { transform: scale(1.07); } }
+.vsc-mark.pulse svg { animation: acode-mark-in .7s cubic-bezier(.22,1,.36,1) both, acode-mark-breathe 2.4s ease-in-out .7s infinite; transform-origin: center; }
 
 /* The install card, in the look of the empty editor and the skills empty state: a mark tile, a title, a line, buttons. */
 .vsc-empty { display: grid; place-items: center; flex: 1 1 auto; min-width: 0; min-height: 0; padding: 24px; overflow: auto; background: var(--bg); }
@@ -54,7 +58,7 @@
 .vsc-pline { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  .vsc-mark.pulse, .vsc-bar > i.busy { animation: none; }
+  .vsc-mark.pulse, .vsc-mark.pulse svg, .vsc-bar > i.busy { animation: none; }
   .vsc-bar > i { transition: none; }
   .vsc-cover { transition: none; }
   .ia-landed { animation: none; }
