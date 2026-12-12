@@ -187,6 +187,11 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
   `ERNIE_API_KEY` adds ERNIE Speed direct (permanently free). Amazon Nova needs
   AWS, skipped. On when any key is set, NO_MODELS' honest message otherwise. Local desktop mode
   unchanged (NO_MODELS + own models).
+- **M7 — Cross-session memory:** the runtime's existing seams wired (`brief` = project-brain +
+  Deep Dive brief, `recall`/`saveMemory` = Redis-backed personal/workspace lines,
+  `src/memory-store.ts`: capped 200 lines/25KB, secrets refused). Same store shape local (desktop
+  Redis) and cloud (Upstash) — survives brain-host moves. Coding-tool lane briefs, Postgres
+  brain entries, repo map and auto Deep Dive are the next layers.
 
 **Later (explicitly after MVP):** rate limits/credits/usage ledger enforcement + Stripe
 billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);

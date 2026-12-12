@@ -190,6 +190,7 @@ import { whoseWork } from "./own-plan.js";
 import { NoLinks } from "./local/no-links.js";
 import { computerDetail, LocalLinks } from "./local/computers.js";
 import { CloudLink, cloudProxyLLM } from "./local/cloud-link.js";
+import { RedisMemoryStore } from "./memory-store.js";
 import { remapImportedRaws } from "./cloud/import-sessions.js";
 import { isPushSubscription } from "./cloud/push.js";
 import { parseComputerLink } from "./local/join.js";
@@ -625,6 +626,8 @@ export async function createApp(o: AppOptions) {
   const sub = o.local?.sub ?? new Redis(o.redisUrl, { connectTimeout: 5_000 });
   for (const client of [rawRedis, sub]) client.once("ready", () => void (client.options.maxRetriesPerRequest = 6));
   const redis = rawRedis;
+  /** Cross-session memory (memory-store.ts): read into every run, written by the agent's memory tool. */
+  const memoryStore = new RedisMemoryStore(redis, o.prefix);
   let redisDown = false;
   for (const conn of [redis, sub]) {
     conn.on("error", (err: Error) => {
@@ -1494,7 +1497,7 @@ export async function createApp(o: AppOptions) {
   const mesh = new AgentMesh(store, bus, (sid, from, req) => handOff(store, bus, sid, from, req));
   // Friday Code, only ever on one of your own models: nothing metered, and no memory, hubs or other sessions to reach. The skills on
   // this computer it has (Arun, 2026-11-20: "make sure all of the codings tools and agent crews are able to use the skills").
-  const runtime = new AgentRuntime(store, bus, llm, o.tools ?? defaultTools, { mesh, readRepo: openFolder, resolveFiles: (sid, atts) => resolveAttachments(files, sid, atts), works: (s) => isOwnModel(s.options.model), userSkills: () => localSkillBriefs(), everyAgentSkills: true, skillBrief: (_ws, id) => localSkillText(id) });
+  const runtime = new AgentRuntime(store, bus, llm, o.tools ?? defaultTools, { mesh, readRepo: openFolder, resolveFiles: (sid, atts) => resolveAttachments(files, sid, atts), works: (s) => isOwnModel(s.options.model), brief: (_ws, sid, lane, task) => briefFor(sid, lane, task), recall: (ws, userId) => memoryStore.recall(ws, userId), saveMemory: (ws, user, text, scope) => memoryStore.save(ws, user.id, text, scope), userSkills: () => localSkillBriefs(), everyAgentSkills: true, skillBrief: (_ws, id) => localSkillText(id) });
   /** Only a model of your own, and only chosen by you: there is nothing else for Friday Code to run on here. */
   const hostedModelIds = new Set((o.llm.models?.() ?? []).map((m) => m.id));
   const allowedModel = async (_workspaceId: string, model: string, actorId?: string): Promise<string> => {
