@@ -60,6 +60,7 @@ export function SignInForm({ providers }: { providers: SocialProviderId[] }) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
+      <div className="w-full rounded-3xl border border-black/10 bg-white p-6 shadow-card dark:border-white/15 dark:bg-white/5 sm:p-8">
       <BrandMark className="mb-4 h-10 w-10" />
       <h1 className="text-3xl font-semibold tracking-tight">
         {mode === "sign-in" ? "Sign in to ACode" : "Create your ACode account"}
@@ -154,6 +155,7 @@ export function SignInForm({ providers }: { providers: SocialProviderId[] }) {
           {mode === "sign-in" ? "Create an account" : "Sign in"}
         </button>
       </p>
+      </div>
     </main>
   );
 }

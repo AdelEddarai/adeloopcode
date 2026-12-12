@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { BrandMark } from "@/components/brand-mark";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -41,6 +42,7 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
+      <BrandMark className="mb-4 h-10 w-10" />
       <h1 className="text-3xl font-semibold tracking-tight">Set a new password</h1>
       <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
         Choose a new password for your ACode account.

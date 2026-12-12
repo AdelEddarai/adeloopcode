@@ -146,6 +146,15 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
   return out;
 }
 
+/** A tiny haptic tick when something lands (sent / answered / imported); silent where unsupported. */
+function buzz(): void {
+  try {
+    navigator.vibrate?.(10);
+  } catch {
+    /* no vibration API */
+  }
+}
+
 export function MobileShell() {
   const [tab, setTab] = useState<Tab>("sessions");
   const [sessions, setSessions] = useState<MineSession[]>([]);
@@ -354,6 +363,7 @@ export function MobileShell() {
           ? `Imported ${r.imported} session${r.imported === 1 ? "" : "s"} from your computer.${r.skipped ? ` (${r.skipped} already here)` : ""}`
           : "Nothing new to import — your computer's sessions are already here.",
       );
+      buzz();
       await loadAll();
     } catch (e) {
       setImportNote(e instanceof Error ? e.message : "Couldn't import. Is your computer linked?");
@@ -383,6 +393,7 @@ export function MobileShell() {
         `/api/sessions/${encodeURIComponent(s.sid)}/instruct?invite=${encodeURIComponent(s.invite)}`,
         { method: "POST", body: JSON.stringify({ text: text.slice(0, 7900) }) } satisfies ApiInit,
       );
+      buzz();
       await loadHistory(s);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
@@ -427,6 +438,7 @@ export function MobileShell() {
         `/api/sessions/${encodeURIComponent(n.sid)}/answer?invite=${encodeURIComponent(s.invite)}`,
         { method: "POST", body: JSON.stringify(body) } satisfies ApiInit,
       );
+      buzz();
       await loadAll();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send that. Try again.");
@@ -449,6 +461,7 @@ export function MobileShell() {
         `/api/sessions/${encodeURIComponent(s.sid)}/answer?invite=${encodeURIComponent(s.invite)}`,
         { method: "POST", body: JSON.stringify(body) } satisfies ApiInit,
       );
+      buzz();
       await loadAll();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send that. Try again.");
@@ -480,7 +493,7 @@ export function MobileShell() {
   if (open) {
     return (
       <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-black/10 px-4 py-3 dark:border-white/15">
+        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-black/10 bg-background/90 px-4 py-3 backdrop-blur dark:border-white/15 [padding-top:max(0.75rem,env(safe-area-inset-top))]">
           <button type="button" className="rounded-full border border-black/15 px-3 py-1.5 text-sm dark:border-white/20" onClick={() => setOpen(null)}>
             ‹ Back
           </button>
@@ -491,7 +504,7 @@ export function MobileShell() {
           {toolName && (
             <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">{toolName}</span>
           )}
-          {working.has(open.sid) && <span className="shrink-0 text-xs text-emerald-500">● working</span>}
+          {working.has(open.sid) && <span className="shrink-0 animate-pulse text-xs text-emerald-500">● working</span>}
         </header>
 
         <main
@@ -625,7 +638,7 @@ export function MobileShell() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="px-4 pt-5 pb-3">
+      <header className="px-4 pt-5 pb-3 [padding-top:max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2.5">
           <BrandMark />
           <h1 className="flex-1 text-xl font-semibold">ACode</h1>
@@ -862,7 +875,19 @@ export function MobileShell() {
                   }}
                 >
                   <span className="block truncate font-medium">{c.title}</span>
-                  <span className="mt-0.5 block truncate text-sm text-zinc-500">{c.agent} · {c.status}{c.detail ? ` — ${c.detail}` : ""}</span>
+                  <span className="mt-0.5 block truncate text-sm text-zinc-500">
+                    {c.agent} ·{" "}
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium ${
+                        /done|finish|complet/i.test(c.status)
+                          ? "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300"
+                          : "bg-black/5 dark:bg-white/10"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                    {c.detail ? ` — ${c.detail}` : ""}
+                  </span>
                   {c.task && <span className="mt-1 line-clamp-2 block text-xs text-zinc-500">{c.task}</span>}
                 </button>
               </li>

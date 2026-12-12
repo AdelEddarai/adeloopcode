@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { BrandMark } from "@/components/brand-mark";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -33,6 +34,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
+      <BrandMark className="mb-4 h-10 w-10" />
       <h1 className="text-3xl font-semibold tracking-tight">Forgot password?</h1>
       <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
         Enter your email and we will send you a link to set a new password.

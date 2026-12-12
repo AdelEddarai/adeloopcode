@@ -30,6 +30,35 @@ export default function Home() {
           Go to dashboard
         </Link>
       </div>
+      <div className="mt-14 flex justify-center" aria-hidden="true">
+        <div className="w-[280px] rounded-[2.5rem] border border-black/15 bg-white p-3 shadow-card dark:border-white/20 dark:bg-zinc-900">
+          <div className="overflow-hidden rounded-[2rem] bg-[#fafafa] dark:bg-[#0a0a0b]">
+            <div className="flex items-center gap-2 border-b border-black/10 px-4 py-3 dark:border-white/15">
+              <BrandMark className="h-6 w-6" />
+              <span className="text-sm font-semibold">ACode</span>
+              <span className="ml-auto text-[11px] text-zinc-400">All quiet</span>
+            </div>
+            <div className="flex flex-col gap-2 px-4 py-4">
+              <div className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-foreground px-3 py-2 text-xs whitespace-pre-wrap text-background">
+                Fix the refund bug and add a test.
+              </div>
+              <div className="max-w-[90%] self-start rounded-2xl rounded-bl-sm bg-black/5 px-3 py-2 text-xs whitespace-pre-wrap dark:bg-white/10">
+                Found it — off-by-one in refunds.ts. Fix and test written.
+              </div>
+              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs">
+                <span className="font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">Needs your OK</span>
+                <span className="mt-1 block font-mono text-[11px]">npm run deploy:prod</span>
+              </div>
+              <div className="max-w-[70%] self-end rounded-2xl rounded-br-sm bg-foreground px-3 py-2 text-xs text-background">Ship it</div>
+            </div>
+            <div className="grid grid-cols-3 border-t border-black/10 py-2 text-center text-[10px] text-zinc-400 dark:border-white/15">
+              <span className="font-medium text-emerald-600 dark:text-emerald-400">Sessions</span>
+              <span>Needs You</span>
+              <span>Board</span>
+            </div>
+          </div>
+        </div>
+      </div>
       <ul className="mt-10 grid gap-3 text-sm text-zinc-600 sm:grid-cols-3 dark:text-zinc-300">
         <li className="rounded-2xl border border-black/10 p-4 shadow-card dark:border-white/15">
           <span className="block font-medium text-foreground">Your tools stay yours</span>

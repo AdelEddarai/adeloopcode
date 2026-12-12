@@ -116,6 +116,24 @@ export default async function DashboardPage() {
         </span>
       </header>
 
+      <nav aria-label="Dashboard sections" className="mt-6 flex flex-wrap gap-2">
+        {[
+          ["Sessions", "#sessions"],
+          ["Activity", "#activity"],
+          ["Connect a computer", "#connect"],
+          ["On your phone", "#phone"],
+          ["Security", "/dashboard/security"],
+        ].map(([label, href]) => (
+          <a
+            key={label}
+            href={href}
+            className="rounded-full border border-black/10 px-3.5 py-1.5 text-xs font-medium hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+
       <section className="mt-10 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-black/10 p-5 shadow-card dark:border-white/15">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Plan</h2>
@@ -138,7 +156,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+      <section id="sessions" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Recent sessions</h2>
         {recentSessions.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -178,7 +196,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+      <section id="connect" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Connect a computer</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Create a token, then paste it once in the ACode desktop app (step M3). Your tools —
@@ -258,7 +276,7 @@ export default async function DashboardPage() {
       </section>
 
       {activity.length > 0 && (
-        <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+        <section id="activity" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
           <h2 className="text-lg font-semibold">Activity</h2>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             {activityTotal === 0 ? "No sessions in the last 14 days yet." : `Sessions, last 14 days · ${activityTotal} total`}
@@ -280,7 +298,7 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section className="mt-4 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
+      <section id="phone" className="mt-4 scroll-mt-6 rounded-2xl border border-black/10 p-6 shadow-card dark:border-white/15">
         <h2 className="text-lg font-semibold">Use ACode on your phone</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Same sessions, from anywhere. The phone signs in with a short code — nothing to install,
