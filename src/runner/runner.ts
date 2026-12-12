@@ -84,6 +84,12 @@ export interface RunnerOptions {
   cwd: string;
   /** The folder this one is a separate copy of (a worktree made for it): where Apply puts the agent's work. */
   copyOf?: string;
+  /**
+   * The repo brief (memory phase 2): remembered structure + lessons for this lane's first turn,
+   * computed by the server at start (app.ts briefFor) and prepended to the first prompt this
+   * runner sends — never in Freehand, never ahead of a tool's own command.
+   */
+  brief?: string;
   /** Works in the folder beside another agent that edits it, by choice, rather than in a copy (EngineInfo.shared). */
   share?: boolean;
   /** Folders its tool may work in besides `cwd`, as the tool's own --add-dir has them (see TurnSpec.dirs). */
@@ -587,6 +593,8 @@ export class Runner {
   private stopping = false;
   /** A prompt that was stopped before the CLI ever saw it, carried into the next turn. */
   private unrun: string | null = null;
+  /** The repo brief (opts.brief) has ridden a turn that really went: it is sent once per runner. */
+  private briefGiven = false;
   /** Why the last stop came, as the server put it: what the next turn is told about a prompt that never ran. */
   private stopReason = "";
   private resumeId: string | null = null;
@@ -2110,6 +2118,14 @@ export class Runner {
       prompt = `[Friday] Before you started on the instruction below, ${this.stopReason || "it was stopped"}, so none of it was done. Only do it if the new instruction still wants it:\n${this.unrun}\n\n[Friday] Now:\n${prompt}`;
       this.unrun = null;
     }
+    // The repo brief (opts.brief): remembered structure + lessons ride this runner's first real turn,
+    // ahead of the person's words — never Freehand (nothing of Friday's goes in front there), never
+    // ahead of a tool's own command, and only once: briefGiven is set below, where the turn really goes,
+    // so a stopped-before-it-began turn carries it forward in `unrun` instead of losing it.
+    const withBrief = !!this.opts.brief && !this.briefGiven && !asTyped && !this.freehand && !cutShort;
+    if (withBrief) {
+      prompt = `[Friday] Briefing for this repo, remembered from earlier work (the code wins where it disagrees):\n${this.opts.brief}\n\n[Friday] Now:\n${prompt}`;
+    }
     // Not held back for long by it: past turnCheckpointWait() the tool is started, and a checkpoint that comes after is let go
     // (see turnCheckpoint), so the run has no undo point rather than one that may already hold the agent's first edits.
     let waited: ReturnType<typeof setTimeout> | undefined;
@@ -2180,6 +2196,7 @@ ${prompt}`;
     // An ACP tool kept from the last turn, or started as the lane opened, takes it once it is ready: a first instruction sent the
     // moment the lane opens can wait a little for it, still less than starting one.
     const taken = this.acp ? await this.acp.take(this.acpHow(spec)) : null;
+    if (withBrief) this.briefGiven = true;
     // It couldn't be started this way at all, as the turn found out: the same turn goes again the old way.
     if (!taken && this.acp?.unsupported && this.opts.tool === "codex") {
       this.useLegacyCodex();

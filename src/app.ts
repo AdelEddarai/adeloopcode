@@ -2757,6 +2757,13 @@ export async function createApp(o: AppOptions) {
     return `${live}${await brainBrief(sid, lane, task, state).catch(() => "")}`;
   }
 
+  /** The brief a starting coding lane carries (memory phase 2): briefFor against the session's last ask, "" when nothing is remembered. */
+  async function laneBrief(sid: string, lane: string): Promise<string> {
+    const state = await store.state(sid).catch(() => null);
+    if (!state) return "";
+    return briefFor(sid, lane, state.lastInstruction?.text ?? "", state).catch(() => "");
+  }
+
   /**
    * A live repo brief on a coding lane's first turn (spec 25 item 4; Arun, 2026-12-09: "so agentic and advanced in the coding
    * sessions"): open pull requests touching the files the task names, issues assigned to the person, CI on the default branch, the last
@@ -3635,7 +3642,8 @@ export async function createApp(o: AppOptions) {
   };
   /** A coding tool started on the person's machine as a new lane of the session, in its own copy of the folder (hubs.ts). */
   const startOnMachine = async (sid: string, owner: { id: string; name: string }, p: { tool: EngineTool; cwd: string; newLane: string; model?: string }): Promise<{ lane: string }> => {
-    const params = { sid, invite: signInvite(o.secret, sid, "owner"), actorToken: signActor(o.secret, sid, owner.id), tool: p.tool, cwd: p.cwd, mode: "full", worktree: "lane", newLane: p.newLane, ...(p.model ? { model: p.model } : {}) };
+    const brief = await laneBrief(sid, p.newLane);
+    const params = { sid, invite: signInvite(o.secret, sid, "owner"), actorToken: signActor(o.secret, sid, owner.id), ...(brief ? { brief } : {}), tool: p.tool, cwd: p.cwd, mode: "full", worktree: "lane", newLane: p.newLane, ...(p.model ? { model: p.model } : {}) };
     // A hub's task on whichever of your computers has room, when spreading is on (machine-pool.ts).
     const placed = await startPlaced(sid, owner, params, { cwd: p.cwd, tool: p.tool });
     if (placed) return { lane: placed.lane };
@@ -3656,10 +3664,12 @@ export async function createApp(o: AppOptions) {
   const automations = new AutomationStore(redis, o.prefix);
   /** A coding tool started for an automation's run: on the main lane, or a lane of its own beside it; in its own copy of the folder, or a new project folder when there is none. */
   const startTool = async (sid: string, owner: { id: string; name: string }, p: { tool: EngineTool; cwd: string; mode: EngineMode; copy: boolean; newLane?: string; project: string; /** With no `cwd`: this project folder (`~/Friday/Projects/…`), made if it isn't there, rather than a new one. */ projectDir?: string; /** The model to run, as the model picker sets it; none is the tool's own. */ model?: string; /** Started again on this lane, in its own copy (a new model or way of working, from Slack's Change). */ lane?: string; /** A copy on this branch, fetched first, the folder's own work left where it is (autopilot's, on a pull request's branch). */ aside?: string; /** Held to the go-ahead list: a Captain's own agent, acting on its own (runner.ts autoGuarded). */ guard?: boolean; /** A Captain's crew mate's rules for what it runs (captain-prefs.ts CrewRules). */ rules?: CrewRules; /** A copy on a new branch made from `base` (a ticket's friday/<issue>-<slug>, ship-loop.ts). */ branch?: { name: string; base: string }; /** Another of your computers to run it on (its id), or "any" with room (machine-pool.ts). */ machine?: string; /** Works in `cwd` beside another agent here, by choice (one writer per folder doesn't hold it back): an automation's steps sharing one copy. */ share?: boolean }) => {
+    const brief = await laneBrief(sid, p.newLane ?? MAIN_LANE);
     const params = {
       sid,
       invite: signInvite(o.secret, sid, "owner"),
       actorToken: signActor(o.secret, sid, owner.id),
+      ...(brief ? { brief } : {}),
       tool: p.tool,
       mode: p.mode,
       ...(p.cwd ? { cwd: p.cwd } : { noFolder: true, project: p.project, ...(p.projectDir ? { projectDir: p.projectDir } : {}) }),

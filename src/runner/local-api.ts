@@ -1308,6 +1308,8 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
         ...(tool ? { tool } : {}),
         cwd,
         ...(copyOf ? { copyOf } : {}),
+        // The repo brief (memory phase 2): remembered structure + lessons for this lane's first turn, computed by the server at start.
+        ...(typeof params.brief === "string" && params.brief.trim() ? { brief: params.brief.slice(0, 12_000) } : {}),
         // Brought back by itself (the page's quiet reconnect, the server as this computer links): the lane coming back after a
         // drop, as stayAttached's own retries are. Its tool isn't started warm, a few hundred MB for a lane nobody may give a
         // turn, and its base is the one it had; a dozen lanes coming back at launch would otherwise start a dozen CLIs.
