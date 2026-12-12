@@ -34,7 +34,7 @@ import { createApp } from "../app.js";
 import { NO_MODELS } from "../local/no-models.js";
 import { PostgresSessionArchive, type ArchiveDb } from "./archive.js";
 import { PushService, type WebPushLike } from "./push.js";
-import { modelGatewayFromEnv } from "./model-gateway.js";
+import { modelGatewayFromEnv, usageUserId } from "./model-gateway.js";
 import { CloudLinks } from "./links.js";
 import { dbTokenVerifier } from "./db-token-verifier.js";
 import { proxyIdentity } from "./proxy-auth.js";
@@ -127,7 +127,26 @@ export async function startCloud() {
   }
 
   // The hosted model lane (cloud/model-gateway.ts): on with a provider key, else NO_MODELS' honest message.
-  const hostedModel = modelGatewayFromEnv();
+  // Usage is ledgered per account (caller u:<id>) when the DB pool is on — the Models page charts it.
+  const hostedModel = modelGatewayFromEnv(
+    process.env,
+    pool
+      ? async (rec) => {
+          const userId = usageUserId(rec.caller);
+          if (!userId) return;
+          await archiveDb!
+            .query("insert into model_usage (user_id, model, upstream, prompt_tokens, completion_tokens, total_tokens) values ($1, $2, $3, $4, $5, $6)", [
+              userId,
+              rec.model,
+              rec.upstream,
+              rec.prompt,
+              rec.completion,
+              rec.total,
+            ])
+            .catch(() => {});
+        }
+      : undefined,
+  );
 
   const app = await createApp({
     port: Number(process.env.PORT || 8080),

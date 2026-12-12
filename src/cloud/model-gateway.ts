@@ -37,6 +37,27 @@ const NUMES_BASE = "https://api.numes.ai/api/v1";
 const DEEPSEEK_BASE = "https://api.deepseek.com";
 const ERNIE_BASE = "https://qianfan.baidubce.com/v2";
 
+/** One finished hosted-model call, for the usage ledger (main.ts writes it to model_usage). */
+export interface ModelUsageRecord {
+  caller?: string;
+  model: string;
+  upstream: string;
+  prompt: number;
+  completion: number;
+  total: number;
+}
+
+/**
+ * The account a call belongs to, from its caller: the runtime passes the
+ * workspace id, which in the cloud is `u:<userId>` (app.ts context()).
+ * Anything else (a bare session id from an imported local session) has no
+ * account to charge and records nothing.
+ */
+export function usageUserId(caller: string | undefined): string | null {
+  const m = caller ? /^u:(.+)$/.exec(caller.trim()) : null;
+  return m ? m[1]! : null;
+}
+
 /** The configured catalogue, in display order (first configured is the default). */
 export function modelCatalogueFromEnv(env: NodeJS.ProcessEnv = process.env): GatewayModel[] {
   const out: GatewayModel[] = [];
@@ -96,9 +117,12 @@ export function modelCatalogueFromEnv(env: NodeJS.ProcessEnv = process.env): Gat
 }
 
 /** The gateway from env, or null when no provider key is configured (models stay off). */
-export function modelGatewayFromEnv(env: NodeJS.ProcessEnv = process.env): LLM | null {
+export function modelGatewayFromEnv(
+  env: NodeJS.ProcessEnv = process.env,
+  onUsage?: (rec: ModelUsageRecord) => Promise<void> | void,
+): LLM | null {
   const models = modelCatalogueFromEnv(env);
-  return models.length ? new ModelGateway(models) : null;
+  return models.length ? new ModelGateway(models, fetch, onUsage) : null;
 }
 
 interface WireToolCall {
@@ -136,6 +160,7 @@ export class ModelGateway implements LLM {
   constructor(
     private catalogue: GatewayModel[],
     private fetchFn: typeof fetch = fetch,
+    private onUsage?: (rec: ModelUsageRecord) => Promise<void> | void,
   ) {}
 
   models(): { id: string; label: string; free: boolean }[] {
@@ -194,7 +219,22 @@ export class ModelGateway implements LLM {
       const text = await res.text().catch(() => "");
       throw new ProviderError(res.status, `Model provider refused (${res.status}): ${text.slice(0, 300)}`);
     }
-    return streaming ? this.readStream(res, req, entry) : this.readOnce(res, entry);
+    const out = streaming ? await this.readStream(res, req, entry) : await this.readOnce(res, entry);
+    if (out.usage) {
+      try {
+        await this.onUsage?.({
+          caller: req.caller,
+          model: entry.id,
+          upstream: entry.upstream,
+          prompt: out.usage.prompt,
+          completion: out.usage.completion,
+          total: out.usage.total,
+        });
+      } catch {
+        /* the ledger never breaks a finished answer */
+      }
+    }
+    return out;
   }
 
   private async readOnce(res: Response, entry: GatewayModel): Promise<Completion> {

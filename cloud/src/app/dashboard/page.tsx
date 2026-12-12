@@ -120,6 +120,7 @@ export default async function DashboardPage() {
         {[
           ["Sessions", "#sessions"],
           ["Activity", "#activity"],
+          ["Models", "/dashboard/models"],
           ["Connect a computer", "#connect"],
           ["On your phone", "#phone"],
           ["Security", "/dashboard/security"],

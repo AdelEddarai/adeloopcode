@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Better Auth core tables (Drizzle/Postgres), hand-generated to match the
@@ -91,6 +91,22 @@ export const apiTokens = pgTable("api_tokens", {
   revokedAt: timestamp("revoked_at"),
   /** Optional expiry: after this moment the token never verifies (reconnects included). Null = never. */
   expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Hosted-model usage ledger (M6): one row per finished gateway call, written by the brain, charted on the Models page. */
+export const modelUsage = pgTable("model_usage", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** Catalogue id the person picked (e.g. "ernie"), or the default entry's. */
+  model: text("model").notNull(),
+  /** The upstream model that actually ran. */
+  upstream: text("upstream").notNull().default(""),
+  promptTokens: integer("prompt_tokens").notNull().default(0),
+  completionTokens: integer("completion_tokens").notNull().default(0),
+  totalTokens: integer("total_tokens").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

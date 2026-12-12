@@ -126,6 +126,17 @@ try {
   assert.equal(subRows.rows[0]?.endpoint, subEndpoint);
   console.log("✓ push_subscriptions insert/select");
 
+  // 3e) Model usage ledger (0004): rows stored per account with token counts.
+  await pool.query(
+    "insert into model_usage (user_id, model, upstream, prompt_tokens, completion_tokens, total_tokens) values ($1,'ernie','baidu/ernie-5.5-flash-preview:free',10,5,15)",
+    [userId],
+  );
+  const usageRows = await pool.query("select model, total_tokens from model_usage where user_id = $1", [userId]);
+  assert.equal(usageRows.rowCount, 1, "usage row stored");
+  assert.equal(usageRows.rows[0]?.model, "ernie");
+  assert.equal(Number(usageRows.rows[0]?.total_tokens), 15);
+  console.log("✓ model_usage insert/select");
+
   // 4) Session archive round-trip against the real tables.
   const archive = new PostgresSessionArchive({ query: (sql, params) => pool.query(sql, params as unknown[]) });
   const sid = `smoke-${Date.now()}`;

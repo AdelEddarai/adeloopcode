@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ProviderError, type LLM } from "../src/agent/llm.js";
-import { ModelGateway, modelCatalogueFromEnv, modelGatewayFromEnv, type GatewayModel } from "../src/cloud/model-gateway.js";
+import { ModelGateway, modelCatalogueFromEnv, modelGatewayFromEnv, usageUserId, type GatewayModel } from "../src/cloud/model-gateway.js";
 
 const ENTRIES: GatewayModel[] = [
   { id: "gemini", label: "Gemini 2.5 Flash (free)", free: true, baseUrl: "https://gw.example/v1", apiKey: "KEY-SECRET", upstream: "test-model" },
@@ -190,4 +190,42 @@ test("search says so honestly instead of pretending", async () => {
   const note = await gw.search("anything", AbortSignal.timeout(1_000));
   assert.match(note, /isn't configured/);
   assert.equal(calls.length, 0, "no provider call made");
+});
+
+test("usage is recorded per finished call (caller, entry, tokens), never on failure", async () => {
+  const { fn } = fakeFetch(() =>
+    jsonRes({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }], usage: { prompt_tokens: 7, completion_tokens: 3, total_tokens: 10 } }),
+  );
+  const seen: unknown[] = [];
+  const gw = new ModelGateway(ENTRIES, fn, async (rec) => {
+    seen.push(rec);
+  });
+  await gw.complete({
+    system: "S",
+    messages: [{ role: "user", content: "hi" }],
+    tools: [],
+    signal: AbortSignal.timeout(5_000),
+    caller: "u:user-9",
+    model: "ernie",
+  });
+  assert.deepEqual(seen, [
+    { caller: "u:user-9", model: "ernie", upstream: "baidu/ernie-5.5-flash-preview:free", prompt: 7, completion: 3, total: 10 },
+  ]);
+
+  const bad = new ModelGateway(ENTRIES, (async () => {
+    throw new TypeError("down");
+  }) as unknown as typeof fetch, async (rec) => {
+    seen.push(rec);
+  });
+  await assert.rejects(() =>
+    bad.complete({ system: "S", messages: [], tools: [], signal: AbortSignal.timeout(5_000), caller: "u:user-9" }),
+  );
+  assert.equal(seen.length, 1, "failed calls aren't ledgered");
+});
+
+test("usageUserId reads only the cloud workspace caller form", () => {
+  assert.equal(usageUserId("u:abc123"), "abc123");
+  assert.equal(usageUserId("some-session-id"), null);
+  assert.equal(usageUserId(undefined), null);
+  assert.equal(usageUserId("u:"), null);
 });

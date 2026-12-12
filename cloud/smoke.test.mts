@@ -14,6 +14,7 @@ import { generateToken, hashToken, TOKEN_PREFIX } from "./src/lib/tokens.ts";
 import { ago, bucketDays, firstTitle, titleFromEventRaw } from "./src/lib/sessions-view.ts";
 import { enabledSocialProviders, socialProvidersFromEnv } from "./src/lib/social.ts";
 import { deviceLabel, tokenExpiryLabel } from "./src/lib/security-view.ts";
+import { dailySeries, modelColor, usageTotals } from "./src/lib/usage-view.ts";
 
 test("schema exports the Better Auth + ACode tables", () => {
   for (const name of [
@@ -80,6 +81,28 @@ test("activity buckets: today last, old/future/junk ignored", () => {
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2],
   );
   assert.deepEqual(bucketDays([], 14, now).map((b) => b.count), Array(14).fill(0));
+});
+
+test("usage series stack per model per day; totals sum tokens", () => {
+  const now = new Date(2026, 11, 11, 12, 0, 0).getTime();
+  const at = (day: number, hour = 10) => new Date(2026, 11, day, hour).getTime();
+  const rows = [
+    { model: "ernie", at: at(11, 9), prompt: 10, completion: 5, total: 15 },
+    { model: "ernie", at: at(11, 10), prompt: 1, completion: 2, total: 3 },
+    { model: "gemini", at: at(11, 11), prompt: 100, completion: 50, total: 150 },
+    { model: "mystery", at: at(11, 11), prompt: 9, completion: 9, total: 18 },
+    { model: "ernie", at: now + 1000, prompt: 1, completion: 1, total: 2 },
+  ];
+  const s = dailySeries(rows, ["ernie", "gemini"], 14, now);
+  assert.equal(s.length, 14);
+  assert.deepEqual(s[12]!.counts, { ernie: 0, gemini: 0 }, "Dec 10: nothing");
+  assert.deepEqual(s[13]!.counts, { ernie: 2, gemini: 1 }, "today; unknown models and future rows ignored");
+  assert.equal(modelColor(0), modelColor(6), "palette wraps");
+  assert.deepEqual(usageTotals(rows), [
+    { model: "ernie", calls: 3, prompt: 12, completion: 8, total: 20 },
+    { model: "gemini", calls: 1, prompt: 100, completion: 50, total: 150 },
+    { model: "mystery", calls: 1, prompt: 9, completion: 9, total: 18 },
+  ]);
 });
 
 test("tokens: format, hashing, uniqueness", () => {

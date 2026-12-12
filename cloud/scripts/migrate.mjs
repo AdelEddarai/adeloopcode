@@ -33,7 +33,7 @@ if (!url) {
 
 const TABLES = [
   "user", "session", "account", "verification",
-  "profiles", "api_tokens", "machines", "pairing_codes",
+  "profiles", "api_tokens", "machines", "pairing_codes", "push_subscriptions", "model_usage",
   "acode_session_events", "acode_session_index",
 ];
 
@@ -63,6 +63,10 @@ try {
   const push = readFileSync(join(cloudDir, "drizzle", "0003_push.sql"), "utf8");
   await pool.query(push);
   console.log("Applied drizzle/0003_push.sql");
+
+  const modelUsage = readFileSync(join(cloudDir, "drizzle", "0004_model_usage.sql"), "utf8");
+  await pool.query(modelUsage);
+  console.log("Applied drizzle/0004_model_usage.sql");
 
   const archiveSql = readFileSync(join(cloudDir, "..", "src", "cloud", "archive-schema.sql"), "utf8");
   await pool.query(archiveSql);
