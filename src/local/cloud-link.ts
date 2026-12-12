@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { LinkHost, type LinkOptions } from "../runner/host.js";
+import { ProviderError, type Completion, type LLM } from "../agent/llm.js";
 import type { MachineInfo, MachineTool } from "../types.js";
 
 /**
@@ -25,11 +26,14 @@ export interface CloudLinkStatus {
   owner: { id: string; name: string } | null;
   machine: MachineInfo | null;
   tools: MachineTool[];
+  /** Ready hosted models the brain offered at link time (kept after a drop; cleared on disconnect). */
+  models: { id: string; label: string; free: boolean }[];
   error: string | null;
 }
 
 /** The slice of LinkHost the manager drives (faked in tests). */
 export interface LinkHostLike {
+  cloudModels?: { id: string; label: string; free: boolean }[];
   connect(): Promise<{
     owner: { id: string; name: string };
     machine: MachineInfo;
@@ -89,6 +93,7 @@ export class CloudLink {
   private owner: { id: string; name: string } | null = null;
   private machine: MachineInfo | null = null;
   private tools: MachineTool[] = [];
+  private models: { id: string; label: string; free: boolean }[] = [];
   private error: string | null = null;
   private retryMs: number;
 
@@ -129,6 +134,7 @@ export class CloudLink {
       owner: this.owner,
       machine: this.machine,
       tools: [...this.tools],
+      models: [...this.models],
       error: this.error,
     };
   }
@@ -186,6 +192,7 @@ export class CloudLink {
     } catch {
       /* already gone */
     }
+    this.models = [];
     this.retryMs = this.baseRetryMs;
     this.markDown(null);
     return this.state();
@@ -257,6 +264,7 @@ export class CloudLink {
       this.owner = r.owner;
       this.machine = r.machine;
       this.tools = r.tools;
+      this.models = host.cloudModels ?? this.models;
       this.connected = true;
       this.connecting = false;
       this.error = null;
@@ -277,4 +285,61 @@ export class CloudLink {
       return false;
     }
   }
+
+  /** The saved link's address + token, for the model proxy below. Never part of status(). */
+  credentials(): { server: string; token: string } | null {
+    return this.config ? { ...this.config } : null;
+  }
+}
+
+/**
+ * Friday's own-model lane on a linked desktop: completions run on the cloud
+ * deployment's ready models (the catalogue from the linked frame), through
+ * the brain's machine-token API (POST /api/cloud/model-complete). Without a
+ * saved link it says so plainly instead of pretending to be a model.
+ */
+export function cloudProxyLLM(link: CloudLink): LLM {
+  const unavailable =
+    "Sign in to ACode Cloud first (Settings → Devices → This computer → ACode Cloud) to use ready models — or pick your own coding tool.";
+  return {
+    async complete(req): Promise<Completion> {
+      const creds = link.credentials();
+      if (!creds) throw new ProviderError(401, unavailable);
+      let res: Response;
+      try {
+        res = await fetch(`${creds.server.replace(/\/+$/, "")}/api/cloud/model-complete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-acode-machine-token": creds.token },
+          body: JSON.stringify({ model: req.model, system: req.system, messages: req.messages, tools: req.tools }),
+          signal: req.signal,
+        });
+      } catch (e) {
+        if ((e as Error)?.name === "AbortError") throw e;
+        throw new ProviderError(0, `Couldn't reach ACode Cloud: ${(e as Error).message}`);
+      }
+      const body = (await res.json().catch(() => null)) as {
+        text?: unknown;
+        toolCalls?: unknown;
+        finishReason?: unknown;
+        usage?: unknown;
+        model?: unknown;
+        error?: unknown;
+      } | null;
+      if (!res.ok) throw new ProviderError(res.status, typeof body?.error === "string" ? body.error : `Model call failed (${res.status}).`);
+      return {
+        text: typeof body?.text === "string" ? body.text : "",
+        toolCalls: Array.isArray(body?.toolCalls) ? (body.toolCalls as Completion["toolCalls"]) : [],
+        finishReason: typeof body?.finishReason === "string" ? body.finishReason : "stop",
+        ...(body?.usage && typeof body.usage === "object" ? { usage: body.usage as Completion["usage"] } : {}),
+        ...(typeof body?.model === "string" ? { model: body.model } : {}),
+      };
+    },
+    search: () => Promise.resolve("Web search isn't configured on this deployment yet. Answer from the code and context you have."),
+    info: () => {
+      const models = link.state().models;
+      return Promise.resolve({ model: models[0]?.id ?? "", free: models[0]?.free ?? true, configured: !!link.credentials(), creditsRemaining: null });
+    },
+    supportsImages: () => Promise.resolve(false),
+    models: () => link.state().models,
+  };
 }

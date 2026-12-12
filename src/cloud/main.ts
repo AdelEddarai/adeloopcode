@@ -30,6 +30,7 @@
  * Machine links and the archive sit behind the env flags above. Local
  * desktop mode is completely unaffected.
  */
+import type http from "node:http";
 import { createApp } from "../app.js";
 import { NO_MODELS } from "../local/no-models.js";
 import { PostgresSessionArchive, type ArchiveDb } from "./archive.js";
@@ -72,6 +73,28 @@ export async function startCloud() {
   const archiveDb: ArchiveDb | null = pool;
   const archive = wantArchive && pool ? new PostgresSessionArchive(archiveDb!) : null;
 
+  // The hosted model lane (cloud/model-gateway.ts): on with a provider key, else NO_MODELS' honest message.
+  // Usage is ledgered per account (caller u:<id>) when the DB pool is on — the Models page charts it.
+  const hostedModel = modelGatewayFromEnv(
+    process.env,
+    pool
+      ? async (rec) => {
+          const userId = usageUserId(rec.caller);
+          if (!userId) return;
+          await archiveDb!
+            .query("insert into model_usage (user_id, model, upstream, prompt_tokens, completion_tokens, total_tokens) values ($1, $2, $3, $4, $5, $6)", [
+              userId,
+              rec.model,
+              rec.upstream,
+              rec.prompt,
+              rec.completion,
+              rec.total,
+            ])
+            .catch(() => {});
+        }
+      : undefined,
+  );
+
   const links = new CloudLinks({
     verify: wantTokensDb && pool
       ? dbTokenVerifier(archiveDb!)
@@ -79,6 +102,7 @@ export async function startCloud() {
         ? fileTokenVerifier(tokensFile)
         : async () => null,
     log: (line) => console.log(line),
+    models: () => hostedModel?.models?.() ?? [],
   });
   if (pool) {
     // Persist what a machine says about itself (platform + tool inventory —
@@ -126,34 +150,25 @@ export async function startCloud() {
     }
   }
 
-  // The hosted model lane (cloud/model-gateway.ts): on with a provider key, else NO_MODELS' honest message.
-  // Usage is ledgered per account (caller u:<id>) when the DB pool is on — the Models page charts it.
-  const hostedModel = modelGatewayFromEnv(
-    process.env,
-    pool
-      ? async (rec) => {
-          const userId = usageUserId(rec.caller);
-          if (!userId) return;
-          await archiveDb!
-            .query("insert into model_usage (user_id, model, upstream, prompt_tokens, completion_tokens, total_tokens) values ($1, $2, $3, $4, $5, $6)", [
-              userId,
-              rec.model,
-              rec.upstream,
-              rec.prompt,
-              rec.completion,
-              rec.total,
-            ])
-            .catch(() => {});
-        }
-      : undefined,
-  );
+  // (hostedModel is built above, beside the links it feeds.)
 
   const app = await createApp({
     port: Number(process.env.PORT || 8080),
     redisUrl: need("REDIS_URL"),
     prefix: process.env.ACODE_REDIS_PREFIX?.trim() || "acode:",
     secret: need("ACODE_BRAIN_SECRET"),
-    identity: proxyIdentity(identitySecret),
+    identity: async (req: http.IncomingMessage) => {
+      const viaProxy = await proxyIdentity(identitySecret)(req);
+      if (viaProxy) return viaProxy;
+      // A linked desktop proxying a ready-model completion (local/cloud-link.ts): its machine token
+      // is the credential; the DB verifier resolves it to the owning account exactly like a link.
+      const tok = req.headers["x-acode-machine-token"];
+      if (typeof tok === "string" && tok && pool) {
+        const v = await dbTokenVerifier(archiveDb!)(tok).catch(() => null);
+        if (v) return { id: v.userId, provider: "email" as const, providerId: v.userId, email: "", name: v.userName, createdAt: 0, lastSeenAt: Date.now() };
+      }
+      return null;
+    },
     links,
     archive,
     ...(push ? { push } : {}),

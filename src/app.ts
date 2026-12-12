@@ -108,7 +108,7 @@ import { PHASE_WORD } from "./check-list.js";
 import { shipLoop, type ShipDeps, type ShipLoop } from "./ship-loop.js";
 import { authorToolOf, canWrite, cleanPrSettings, coalesce, parsePrCommand, permissionFor, prBrief, PrCommandStore, prReply, readOnly, toolFor, type PrComment as PrAskComment, type PrJob } from "./pr-commands.js";
 import { cleanPreflight, PREFLIGHT_TRY_N, runWords, type Preflight, type PreflightResult } from "./preflight.js";
-import { ProviderError, type LLM } from "./agent/llm.js";
+import { ProviderError, type ChatMessage, type LLM, type ToolSchema } from "./agent/llm.js";
 import { OwnModelLLM } from "./agent/own-model.js";
 import { isOwnModel, ownModelParts } from "./own-model-id.js";
 import { AgentRuntime } from "./agent/runtime.js";
@@ -189,7 +189,7 @@ import type { DiffFile, ImportedTurn, Member, PresenceMember, RepoCall, SessionE
 import { whoseWork } from "./own-plan.js";
 import { NoLinks } from "./local/no-links.js";
 import { computerDetail, LocalLinks } from "./local/computers.js";
-import { CloudLink } from "./local/cloud-link.js";
+import { CloudLink, cloudProxyLLM } from "./local/cloud-link.js";
 import { remapImportedRaws } from "./cloud/import-sessions.js";
 import { isPushSubscription } from "./cloud/push.js";
 import { parseComputerLink } from "./local/join.js";
@@ -1460,8 +1460,35 @@ export async function createApp(o: AppOptions) {
     async (method, params, ms) => {
       return callHost(method, params, { serverUrl: selfUrl, user: { id: userId, name: "" }, runners: localRunners });
     };
+  /**
+   * This computer linked to ACode Cloud (local/cloud-link.ts): dials the cloud brain with the saved
+   * machine token and stays linked, answering its calls with this machine's tools. Local-only; the
+   * hosted brain accepts links instead, through o.links. Built here, beside the llm, because the
+   * ready-model lane below proxies through it.
+   */
+  const cloudLink = o.local
+    ? new CloudLink(o.local.cloudLink, undefined, (l) => console.log(l), undefined, async () => {
+        // This computer's own sessions, whole logs as stored (already secret-redacted by the store at
+        // append time), for the cloud import (POST /api/cloud/import). Oversized logs are left out
+        // rather than stalling the link.
+        const fromId = o.local!.user.id;
+        const rows = await store.mine(fromId, 100).catch(() => []);
+        const sessions = [];
+        for (const { sid, at } of rows) {
+          if (await store.buried(sid).catch(() => false)) continue;
+          const st = await store.state(sid).catch(() => null);
+          if (!st) continue;
+          const events = await store.events(sid).catch(() => []);
+          if (!events.length || events.length > 5000) continue;
+          sessions.push({ sid, title: st.title, at, raws: events.map((e) => JSON.stringify(e)) });
+        }
+        return { fromId, sessions };
+      })
+    : null;
+  if (cloudLink) cloudLink.start();
   // No model of Friday's own (o.llm says so), only yours, set up in Settings › Your models and called from this computer.
-  const llm: LLM = new OwnModelLLM(o.llm, (userId, method, params, onProgress, signal) => callHost(method, params, { serverUrl: selfUrl, user: { id: userId, name: "" }, runners: localRunners, progress: onProgress, ...(signal ? { signal } : {}) }));
+  // On a linked desktop the base lane is the cloud proxy (ready hosted models), falling back to o.llm's honest refusal.
+  const llm: LLM = new OwnModelLLM(cloudLink ? cloudProxyLLM(cloudLink) : o.llm, (userId, method, params, onProgress, signal) => callHost(method, params, { serverUrl: selfUrl, user: { id: userId, name: "" }, runners: localRunners, progress: onProgress, ...(signal ? { signal } : {}) }));
   // The agents in a session talking to each other (agent-mesh.ts): coding tools through their runner, Friday Code directly. A
   // coding tool's hand_off is Friday Code's own, so the same lane rules and bounce limit hold for both.
   const mesh = new AgentMesh(store, bus, (sid, from, req) => handOff(store, bus, sid, from, req));
@@ -1473,7 +1500,10 @@ export async function createApp(o: AppOptions) {
   const allowedModel = async (_workspaceId: string, model: string, actorId?: string): Promise<string> => {
     if (isOwnModel(model) && ownModelParts(model)?.owner === actorId) return model;
     // A ready hosted model (cloud gateway catalogue): chosen by the person, served by the deployment's key.
-    return hostedModelIds.has(model) ? model : "";
+    if (hostedModelIds.has(model)) return model;
+    // On a linked desktop, the brain's catalogue (handed over at link time) is equally choosable.
+    if (cloudLink?.state().models.some((m) => m.id === model)) return model;
+    return "";
   };
 
   // ── the project brain (brain.ts), in both editions since 2026-11-02 ──
@@ -3314,31 +3344,7 @@ export async function createApp(o: AppOptions) {
   const links = o.links ?? (o.local ? new LocalLinks(o.local.user) : new NoLinks());
   /** The local edition's other computers, when this is it (the hosted registry is something else). */
   const localLinks = (links as unknown) instanceof LocalLinks ? (links as unknown as LocalLinks) : null;
-  /**
-   * This computer linked to ACode Cloud (local/cloud-link.ts): dials the cloud brain with the saved
-   * machine token and stays linked, answering its calls with this machine's tools. Local-only; the
-   * hosted brain accepts links instead, through o.links.
-   */
-  const cloudLink = o.local
-    ? new CloudLink(o.local.cloudLink, undefined, (l) => console.log(l), undefined, async () => {
-        // This computer's own sessions, whole logs as stored (already secret-redacted by the store at
-        // append time), for the cloud import (POST /api/cloud/import). Oversized logs are left out
-        // rather than stalling the link.
-        const fromId = o.local!.user.id;
-        const rows = await store.mine(fromId, 100).catch(() => []);
-        const sessions = [];
-        for (const { sid, at } of rows) {
-          if (await store.buried(sid).catch(() => false)) continue;
-          const st = await store.state(sid).catch(() => null);
-          if (!st) continue;
-          const events = await store.events(sid).catch(() => []);
-          if (!events.length || events.length > 5000) continue;
-          sessions.push({ sid, title: st.title, at, raws: events.map((e) => JSON.stringify(e)) });
-        }
-        return { fromId, sessions };
-      })
-    : null;
-  if (cloudLink) cloudLink.start();
+  // cloudLink is constructed beside the llm above (it needs the store, and the llm proxies through it).
   /**
    * What the listener and the links hear of your other computers (local/phone.ts, local/computers.ts): what one said of itself
    * as it linked, kept with its pairing for its row in Settings; the Friday it runs; and the same computer paired again under a
@@ -9773,6 +9779,30 @@ export async function createApp(o: AppOptions) {
       const me = await identity(req);
       if (!me) return json(res, 401, { error: "Sign in required" });
       return json(res, 200, { models: o.llm.models?.() ?? [] });
+    }
+
+    // Hosted-model completion for a linked desktop (cloud/model-gateway.ts): the desktop's own-model
+    // lane proxies here with its machine token (main.ts identity wrapper resolves it to the owner);
+    // the deployment's key does the work and the call is ledgered like any other.
+    if (!o.local && req.method === "POST" && url.pathname === "/api/cloud/model-complete") {
+      const me = await identity(req);
+      if (!me) return json(res, 401, { error: "Sign in required" });
+      if (!o.llm.models?.().length) return json(res, 503, { error: "Hosted models aren't configured on this deployment." });
+      const body = (await readJson(req)) as { model?: unknown; system?: unknown; messages?: unknown; tools?: unknown };
+      try {
+        const out = await o.llm.complete({
+          system: typeof body.system === "string" ? body.system : "",
+          messages: Array.isArray(body.messages) ? (body.messages as ChatMessage[]) : [],
+          tools: Array.isArray(body.tools) ? (body.tools as ToolSchema[]) : [],
+          signal: AbortSignal.timeout(180_000),
+          ...(typeof body.model === "string" && body.model ? { model: body.model } : {}),
+          caller: `u:${me.id}`,
+        });
+        return json(res, 200, out);
+      } catch (e) {
+        if (e instanceof ProviderError) return json(res, e.status >= 400 && e.status < 600 ? e.status : 502, { error: e.message });
+        return json(res, 502, { error: e instanceof Error ? e.message : "Model call failed." });
+      }
     }
 
     // Web push (cloud/push.ts): the VAPID public key, and subscribe/unsubscribe for this account.

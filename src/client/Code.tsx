@@ -65,6 +65,7 @@ const RunLater = lazy(() => import("./ide/RaceButton.js").then((m) => ({ default
 const RaceButton = lazy(() => import("./ide/RaceButton.js").then((m) => ({ default: m.RaceButton })));
 // The iPhone card and its code-drawing, after the box (client-bundle.test.ts: no qrcode-generator in the first load).
 const PhoneAppCard = lazy(() => import("./PhoneAppCard.js").then((m) => ({ default: m.PhoneAppCard })));
+const CloudSyncCard = lazy(() => import("./CloudSync.js").then((m) => ({ default: m.CloudSyncCard })));
 
 // The message box is this page's state, so every keystroke draws the page again. These take nothing that changes as you type,
 // so they are left as they were. The template shelf is not among them: it is given what is in the box.
@@ -1528,6 +1529,12 @@ export function Code({
       {/* Today (Today.tsx): last night's queue, work found in your repos, and Tonight, with the box's coding tool. Local edition only: it runs on this computer. */}
       {/* Friday is on iPhone: the TestFlight code and the way to pair, until a phone pairs or it is put away (PhoneAppCard.tsx). In
           both builds since v0.4.15 (Arun, 2026-12-09: "set everything even the phone stuff so users can use it"). */}
+      {/* ACode Cloud sign-in (CloudSync.tsx): link once here, continue on the phone even with this laptop off. Above the phone QR card. */}
+      {isLocal() && (
+        <Suspense fallback={null}>
+          <CloudSyncCard identity={identity} />
+        </Suspense>
+      )}
       {isLocal() && (
         <Suspense fallback={null}>
           <PhoneAppCard />

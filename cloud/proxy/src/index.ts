@@ -182,8 +182,10 @@ export default {
     // A linked machine (src/local/cloud-link.ts on the desktop) dials /link
     // with its machine token in the query — not a browser session, so no
     // ticket or dashboard cookie. Forward it untouched (spoofed x-acode-*
-    // are still stripped below); the brain verifies the token itself.
-    const machineLink = url.pathname === "/link";
+    // are still stripped below, the machine-token header itself exempted);
+    // the brain verifies the token itself. The same passthrough carries a
+    // linked desktop's ready-model completions (x-acode-machine-token).
+    const machineLink = url.pathname === "/link" || !!request.headers.get("x-acode-machine-token");
 
     // Who is asking: our own ticket first (works across sites), then the
     // dashboard's cookie (same-domain setups only).
@@ -197,7 +199,7 @@ export default {
 
     const headers = new Headers(request.headers);
     for (const key of [...headers.keys()]) {
-      if (key.startsWith("x-acode-")) headers.delete(key);
+      if (key.startsWith("x-acode-") && key !== "x-acode-machine-token") headers.delete(key);
     }
     if (!machineLink && user) {
       const signed = await signProxyHeaders(env.ACODE_CLOUD_SECRET, user);

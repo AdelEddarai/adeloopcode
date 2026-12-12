@@ -128,3 +128,27 @@ test("any sign of life reports activity (hello, frames, protocol pongs) for last
 
   links.closeAll();
 });
+
+test("the linked frame carries the deployment's ready-model catalogue", async () => {
+  const links = new CloudLinks({
+    verify: async (token) =>
+      token === "good-token" ? { userId: "user-1", userName: "Sara", machineId: "machine-1", machineName: "Sara's MBP" } : null,
+    models: () => [
+      { id: "ernie", label: "ERNIE 5.5 Flash (free)", free: true },
+      { id: "deepseek", label: "DeepSeek Chat", free: false },
+    ],
+  });
+  const ws = await connect(links, "good-token", "Sara's MBP");
+  const linked = ws.sent.find((m) => m.kind === "linked");
+  assert.deepEqual(linked?.models, [
+    { id: "ernie", label: "ERNIE 5.5 Flash (free)", free: true },
+    { id: "deepseek", label: "DeepSeek Chat", free: false },
+  ]);
+
+  const bare = registry();
+  const ws2 = await connect(bare, "good-token", "Sara's MBP");
+  assert.deepEqual(ws2.sent.find((m) => m.kind === "linked")?.models, [], "no catalogue configured: empty list, still linked");
+
+  links.closeAll();
+  bare.closeAll();
+});

@@ -207,6 +207,33 @@ test("the service worker is served at /sw.js on the app origin, brain untouched"
   }
 });
 
+test("a desktop's machine-token model call passes through (brain resolves the owner)", async () => {
+  const originalFetch = globalThis.fetch;
+  let brainHeaders: Record<string, string> | null = null;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.includes("/api/auth/get-session")) return Response.json(null);
+    brainHeaders = Object.fromEntries(new Headers(init?.headers).entries());
+    return Response.json({ text: "ok" });
+  }) as typeof fetch;
+
+  try {
+    const res = await worker.fetch(
+      new Request("https://acode-proxy.acodesync.workers.dev/api/cloud/model-complete", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-acode-machine-token": "machine-secret", "x-acode-user-id": "attacker" },
+        body: JSON.stringify({ model: "ernie" }),
+      }),
+      ENV,
+    );
+    assert.equal(res.status, 200, "forwarded without a browser session");
+    assert.equal(brainHeaders?.["x-acode-machine-token"], "machine-secret", "token header preserved for the brain");
+    assert.equal(brainHeaders?.["x-acode-user-id"], undefined, "spoofed identity still stripped");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("signed out: pages go to the pairing form, APIs get 401, /unpair clears the cookie", async () => {
   const originalFetch = globalThis.fetch;
   let brainHit = false;

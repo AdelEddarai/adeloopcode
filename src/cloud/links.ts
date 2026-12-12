@@ -56,7 +56,12 @@ export class CloudLinks {
   onChange: (() => void) | null = null;
   private termPages = new Map<string, { id: string; send: (m: unknown) => void; gone?: (why: string) => void }>();
 
-  constructor(private opts: { verify: MachineTokenVerifier; log?: (line: string) => void }) {}
+  constructor(private opts: {
+    verify: MachineTokenVerifier;
+    log?: (line: string) => void;
+    /** Ready hosted models to hand the machine at link time (main.ts gateway catalogue). */
+    models?: () => { id: string; label: string; free: boolean }[];
+  }) {}
 
   private log(line: string): void {
     this.opts.log?.(line);
@@ -116,7 +121,7 @@ export class CloudLinks {
           waits: new Map(),
         };
         this.conns.set(machineId, conn);
-        ws.send(JSON.stringify({ kind: "linked", owner: { id: userId, name: userName } }));
+        ws.send(JSON.stringify({ kind: "linked", owner: { id: userId, name: userName }, models: this.opts.models?.() ?? [] }));
         this.log(`[cloud-links] ${name} linked for ${userName}${address ? ` from ${address}` : ""}`);
         this.onHello?.(machineId, { host, platform, address });
         if (Array.isArray(m.tools)) this.onTools?.(machineId, conn.tools);

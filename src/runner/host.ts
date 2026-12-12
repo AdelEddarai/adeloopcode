@@ -130,6 +130,8 @@ export function streamTools(onChange: (tools: MachineTool[]) => void = () => {})
 export class LinkHost {
   machine: MachineInfo = machineInfo();
   owner: { id: string; name: string } | null = null;
+  /** Ready hosted models the cloud brain offered at link time (its catalogue, for the picker). */
+  cloudModels: { id: string; label: string; free: boolean }[] = [];
   closed: Promise<{ code: number; reason: string }>;
   private ws: WebSocket | null = null;
   private readonly runners: Map<string, Runner>;
@@ -210,6 +212,12 @@ export class LinkHost {
         if (m.kind === "linked" && m.owner) {
           linked = true;
           this.owner = m.owner;
+          if (Array.isArray((m as { models?: unknown }).models)) {
+            this.cloudModels = ((m as { models: unknown[] }).models).filter(
+              (x): x is { id: string; label: string; free: boolean } =>
+                !!x && typeof x === "object" && typeof (x as { id?: unknown }).id === "string" && typeof (x as { label?: unknown }).label === "string",
+            ).map((x) => ({ id: x.id, label: x.label, free: x.free === true }));
+          }
           const owner = m.owner;
           // Any sign-in answered while the server was deciding.
           flush();

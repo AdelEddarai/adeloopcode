@@ -18,6 +18,7 @@ interface CloudLinkState {
   owner: { id: string; name: string } | null;
   machine: { name?: string } | null;
   tools: { tool: string }[];
+  models: { id: string; label: string; free: boolean }[];
   error: string | null;
 }
 
@@ -86,7 +87,7 @@ export function CloudConnect({ identity }: { identity: Identity }) {
   const statusLine = !state.configured
     ? "Not linked. Create a connect token in your ACode dashboard (Connect a computer), then paste it here — this computer then answers sessions started from the web or your phone."
     : state.connected
-      ? `Connected to ${state.server} as ${state.owner?.name ?? "your account"}${state.machine?.name ? ` · ${state.machine.name}` : ""} · ${state.tools.length} tool${state.tools.length === 1 ? "" : "s"} found here`
+      ? `Connected to ${state.server} as ${state.owner?.name ?? "your account"}${state.machine?.name ? ` · ${state.machine.name}` : ""} · ${state.tools.length} tool${state.tools.length === 1 ? "" : "s"} found here${state.models?.length ? ` · ${state.models.length} ready model${state.models.length === 1 ? "" : "s"} in the picker` : ""}`
       : state.connecting
         ? `Connecting to ${state.server}…`
         : `Saved (${state.server}) — retrying on its own. ${state.error ?? ""}`.trim();

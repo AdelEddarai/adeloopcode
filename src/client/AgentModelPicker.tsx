@@ -12,6 +12,7 @@ import { EngineMark, VendorMark } from "./BrandMarks.js";
 import { ModelNameInput, useEngineModelInfo } from "./EngineModelPill.js";
 import { Icon } from "./icons.js";
 import type { Identity } from "./storage.js";
+import { api } from "./api.js";
 import { planLimits, startTeam } from "./edition.js";
 import { floating, placeCard, Switch, uiZoom, useDismiss } from "./ui.js";
 import { splitTools, toolOrder } from "./engines.js";
@@ -199,6 +200,13 @@ export function AgentModelPicker({
   // Models this person set up on their computer (Settings › Your models): any plan, and on Solo what Friday Code runs on.
   const ownHere = fridaySide.useOwnModels(identity);
   const own = ownGiven ?? ownHere;
+  // Ready models from ACode Cloud (a linked desktop's catalogue, local/cloud-link.ts): empty unless linked.
+  const [cloudModels, setCloudModels] = useState<{ id: string; label: string; free: boolean }[]>([]);
+  useEffect(() => {
+    void api<{ models?: { id: string; label: string; free: boolean }[] }>(identity, "/api/local/cloud-link")
+      .then((s) => setCloudModels(s.models ?? []))
+      .catch(() => {});
+  }, [identity]);
 
   // One of your own models: the pill says the model and where it runs ("Ollama · llama3.1:8b"), never Friday Code (Arun, 2026-11-18:
   // "NO FRIDAY CODE BS").
@@ -209,7 +217,7 @@ export function AgentModelPicker({
   const cliKnown = cliModels.find((m) => m.id === model);
   const frontierVendor = !engine && fridayModelId ? fridaySide.vendorOf(fridayModelId) : undefined;
   const reasoning = !engine && thinking && onThinking ? fridaySide.thinkingLabel(thinking) : "";
-  const modelText = engine ? (model ? (cliKnown?.label ?? model) : "") : ownNow ? ownNow.model : fridayModelId ? fridaySide.label(fridayModelId) : "";
+  const modelText = engine ? (model ? (cliKnown?.label ?? model) : "") : ownNow ? ownNow.model : fridayModelId ? (cloudModels.find((m) => m.id === fridayModelId)?.label ?? fridaySide.label(fridayModelId)) : "";
   // The effort column only for a coding tool that takes one; the pill names the level when it isn't Auto.
   const efforts = engine && effort?.options.length ? effort : null;
   const effortText = efforts?.now ? (efforts.options.find((o) => o.value === efforts.now)?.label ?? "") : "";
@@ -401,12 +409,15 @@ export function AgentModelPicker({
     // Friday's own agent is Team's: on Solo its row says so, and choosing it offers a team instead. Unless the
     // person has a model of their own, which Friday Code then runs on.
     const solo = planLimits(plan).fridayAgent === "none" || !!ownOnly;
-    const locked = solo && !own.length && !ownOnly;
+    const locked = solo && !own.length && !ownOnly && !cloudModels.length;
     const pickFriday = () => {
       if (locked) return setOpen(false), startTeam();
       onEngine("");
       // With none set up yet (ownOnly), the column says so and how to add one, rather than picking nothing.
-      if (solo && !fridaySide.isOwn(fridayModelId) && own[0]) onFridayModel(own[0].choice);
+      if (solo && !fridaySide.isOwn(fridayModelId) && !cloudModels.some((m) => m.id === fridayModelId)) {
+        const firstPick = own[0]?.choice ?? cloudModels[0]?.id;
+        if (firstPick) onFridayModel(firstPick);
+      }
     };
 
     /** A tool in the list on the left: its mark, its name, and in a word whether it's ready on this computer. */
@@ -505,7 +516,7 @@ export function AgentModelPicker({
 
     const cliMark = engine ? <EngineMark tool={engine} size={14} /> : null;
     const friday = toolRow("friday", fridayName, <EngineMark tool="" size={16} />, locked ? { disabled: false, hint: "Team" } : solo ? { disabled: false, hint: "Your model" } : null, !engine, () => (pickFriday(), setRow("model")));
-    const modelCount = engine ? cliModels.length + 1 : own.length + (solo ? 0 : fridaySide.catalogSize);
+    const modelCount = engine ? cliModels.length + 1 : own.length + cloudModels.length + (solo ? 0 : fridaySide.catalogSize);
 
     // How hard it works: Friday Code's reasoning, or a coding tool's effort, as a meter dragged along its levels (Arun,
     // 2026-11-05: "make this into a draggable meter thing").
@@ -558,7 +569,7 @@ export function AgentModelPicker({
     // says how to add one rather than switching to nothing (Arun, 2026-11-18: "make it easy to swtich between subcriptions and
     // keys/local models too").
     const shownKey = browse === "own" || browse === "fav" || browse === "more" ? browse : engine || "own";
-    const ownOffered = !solo || own.length > 0 || !!ownOnly;
+    const ownOffered = !solo || own.length > 0 || cloudModels.length > 0 || !!ownOnly;
     const favOf = (t: string, id: string) => favs.has(`${t}|${id}`);
     const flip = (t: string, id: string) => {
       const k = `${t}|${id}`;
@@ -605,7 +616,7 @@ export function AgentModelPicker({
     const markOf = (t: string, size = 14) => (t === "" ? <Icon name="key" size={size} /> : <EngineMark tool={t as EngineTool} size={size} />);
     /** A model's label wherever it is listed: this tool's live list, the catalogue, or your own models. */
     const nameOf = (t: string, id: string) =>
-      t === "" ? (own.find((m) => m.choice === id)?.model ?? fridaySide.label(id)) : ((t === engine ? cliModels : ENGINE_MODEL_INFO[t as EngineTool] ?? []).find((m) => m.id === id)?.label ?? id);
+      t === "" ? (cloudModels.find((m) => m.id === id)?.label ?? own.find((m) => m.choice === id)?.model ?? fridaySide.label(id)) : ((t === engine ? cliModels : ENGINE_MODEL_INFO[t as EngineTool] ?? []).find((m) => m.id === id)?.label ?? id);
     const blurbOf = (t: string, id: string) => (t === "" ? "" : ((t === engine ? cliModels : ENGINE_MODEL_INFO[t as EngineTool] ?? []).find((m) => m.id === id)?.blurb ?? ""));
 
     // Your own models by where they run, each by its exact model id: "Ollama · this computer", "Anthropic · your key".
@@ -616,6 +627,12 @@ export function AgentModelPicker({
     };
     const ownList = (all: boolean) => (
       <>
+        {cloudModels.length > 0 &&
+          group(
+            "ACode Cloud — ready models",
+            cloudModels.map((m) => line("", m.id, m.label, m.free ? "Free" : "", ownOn(m.id), null, `${m.label} ${m.id} acode cloud ready`)),
+            "cloud",
+          )}
         {ownGroups()}
       </>
     );
