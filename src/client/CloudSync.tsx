@@ -27,11 +27,11 @@ interface SyncState {
   error: string | null;
 }
 
-/** The brand tile at QR size, for the figure slot: emerald tile, white Adeloop mark inset. */
+/** The brand tile at QR size, for the figure slot: Adeloop black tile, white mark inset (like the app icon). */
 function BrandTile() {
   return (
     <svg viewBox="0 0 100 100" width={78} height={78} aria-hidden="true" style={{ borderRadius: 14 }}>
-      <rect width="100" height="100" rx="22" fill="#059669" />
+      <rect width="100" height="100" rx="22" fill="#000" />
       <g transform="translate(10,10) scale(0.8)" fill="#fff">
         <path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z" />
       </g>

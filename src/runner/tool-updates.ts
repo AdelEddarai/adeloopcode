@@ -89,13 +89,15 @@ const run = (cmd: string, args: string[], ms: number) =>
   new Promise<{ ok: boolean; out: string }>((resolve) => {
     // npm on Windows is npm.cmd, which Node starts only through a shell — and that shell can flash a console
     // window on the desktop (seen as a stray "cline update" cmd at launch). Run npm's own CLI with node
-    // directly instead: same npm, no shell, no window. Falls back to the .cmd through a shell when the
-    // CLI isn't where the standard global layout puts it.
-    const cli =
-      process.platform === "win32" && /npm\.cmd$/i.test(cmd) && path.isAbsolute(cmd)
-        ? path.join(path.dirname(cmd), "node_modules", "npm", "bin", "npm-cli.js")
-        : null;
-    const viaNode = cli && existsSync(cli) ? cli : null;
+    // directly instead: same npm, no shell, no window. Look beside the .cmd first, then beside node's own
+    // executable (every standard Node install bundles npm there); fall back to the .cmd through a shell last.
+    const npmCliOf = (cmd: string) =>
+      [
+        path.join(path.dirname(cmd), "node_modules", "npm", "bin", "npm-cli.js"),
+        path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js"),
+      ].find((p) => existsSync(p)) ?? null;
+    const viaNode =
+      process.platform === "win32" && /npm\.cmd$/i.test(cmd) && path.isAbsolute(cmd) ? npmCliOf(cmd) : null;
     const command = viaNode ? process.execPath : cmd;
     const argv = viaNode ? [viaNode, ...args] : args;
     execFile(
