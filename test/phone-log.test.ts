@@ -90,3 +90,27 @@ test("Work's artifact calls keep their title and artifact, Friday's check keeps 
   assert.deepEqual(verdict!.body, { type: "proof.verdict", run: 9, root: 9, try: 2, phase: "failed", why: "2 tests fail" });
   assert.equal(back!.body.type, "instruction.withdrawn");
 });
+
+test("a change set reaches the phone by name and counts, its patch text fetched on open", () => {
+  const log = [
+    ev(1, { type: "instruction", text: "go", interrupt: false }),
+    ev(7, {
+      type: "agent.diff",
+      files: [
+        { path: "src/a.ts", status: "modified", additions: 4, deletions: 1, patch: "@@ -1 +1 @@\n-old\n+new" },
+        { path: "src/b.ts", status: "added", additions: 9, deletions: 0, patch: "", at: 3 },
+      ],
+    } as SessionEvent["body"]),
+  ];
+  const [msg, diff] = phoneLog(log);
+  assert.equal(msg!.body.type, "instruction");
+  assert.ok(diff!.body.type === "agent.diff");
+  const [a, b] = diff!.body.files;
+  assert.equal(a!.path, "src/a.ts");
+  assert.equal(a!.patch, "", "the text is not sent whole");
+  assert.equal(a!.later, 7, "fetched by this change set's seq when opened");
+  assert.equal(a!.additions, 4, "counts stay, so the row still totals");
+  assert.equal(b!.patch, "");
+  assert.equal(b!.later, undefined, "a file kept as a reference already names where its text lives");
+  assert.deepEqual(phonePage(log, "main", Infinity).events.map((e) => e.seq), [1, 7], "a page further back carries it too");
+});

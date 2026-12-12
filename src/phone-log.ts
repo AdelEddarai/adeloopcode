@@ -1,5 +1,6 @@
 import { MAIN_LANE, type SessionEvent } from "./types.js";
 import { cardTextFor } from "./ade.js";
+import { lightFiles } from "./session/patches.js";
 
 /**
  * What the phone is sent of a session's log on joining (`/ws?…&view=phone`), instead of all of it.
@@ -12,7 +13,7 @@ import { cardTextFor } from "./ade.js";
  * So it gets the newest `perLane` of those per lane, with the bulky fields cut to what it shows: a screenful, so the session
  * opens at once, and the rest a page at a time as the person scrolls up (`phonePage`, `GET /api/sessions/:sid/history`).
  */
-export const PHONE_TYPES = new Set(["instruction", "suggestion", "agent.message", "tool.result", "run.ended", "folder.committed", "control.granted", "agent.task", "run.pause", "run.cancel", "mesh.posted", "peer.sent", "peer.held", "chat", "ui.card", "proof.clip", "proof.status", "proof.tests", "board.posted", "proof.verdict", "instruction.withdrawn"]);
+export const PHONE_TYPES = new Set(["instruction", "suggestion", "agent.message", "tool.result", "run.ended", "folder.committed", "control.granted", "agent.task", "run.pause", "run.cancel", "mesh.posted", "peer.sent", "peer.held", "chat", "ui.card", "proof.clip", "proof.status", "proof.tests", "board.posted", "proof.verdict", "instruction.withdrawn", "agent.diff"]);
 /** Subagents and background commands (the phone's Background tasks sheet) and stops, kept apart from the per-lane count so a busy tray never pushes the chat out. */
 const SIDE_TYPES = new Set(["agent.task", "run.pause", "run.cancel"]);
 const SIDE_PER_LANE = 80;
@@ -88,6 +89,9 @@ function slim(e: SessionEvent, calls?: Map<string, { name: string; arguments: st
   }
   // Friday's check of a run (verdict.ts): the phone says its phase in one line, never its stages, checks and files.
   if (b.type === "proof.verdict") return { ...e, body: { type: "proof.verdict", run: b.run, root: b.root, try: b.try, phase: b.phase, ...(b.why ? { why: b.why.slice(0, GIST_CHARS * 2) } : {}) } as typeof b };
+  // A change set by name and counts, its files' text fetched when opened (session/patches.ts lightFiles,
+  // GET /api/sessions/:sid/diff): whole patches in every page would dwarf the words around them.
+  if (b.type === "agent.diff") return { ...e, body: { ...b, files: lightFiles(b.files, e.seq) } };
   return e;
 }
 

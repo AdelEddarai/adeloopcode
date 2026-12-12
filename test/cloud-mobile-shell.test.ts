@@ -11,6 +11,7 @@ import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
 import { diffTotals, fileLabel, patchLines } from "../src/client/mobile/diffs.js";
 import { agoShort, clock, dayLabel } from "../src/client/mobile/time.js";
 import { filterSessions } from "../src/client/mobile/search.js";
+import { splitFences } from "../src/client/mobile/code-text.js";
 import type { SessionEvent } from "../src/types.js";
 
 test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
@@ -171,4 +172,20 @@ test("session search matches title, project and tools, case-insensitively", () =
   assert.deepEqual(filterSessions(rows, "SHOP").map((r) => r.title), ["Fix refunds"], "project matches");
   assert.deepEqual(filterSessions(rows, "claude").map((r) => r.title), ["Write docs"], "tool matches");
   assert.deepEqual(filterSessions(rows, "nope"), []);
+});
+
+test("chat code fences split into words and code, language kept, unclosed runs to the end", () => {
+  assert.deepEqual(splitFences(""), []);
+  assert.deepEqual(splitFences("just words\ntwo lines"), [{ kind: "text", text: "just words\ntwo lines" }]);
+  assert.deepEqual(splitFences("before\n```ts\nconst x = 1;\n```\nafter"), [
+    { kind: "text", text: "before" },
+    { kind: "code", lang: "ts", text: "const x = 1;" },
+    { kind: "text", text: "after" },
+  ]);
+  assert.deepEqual(splitFences("```\nno lang, no close\nstill code"), [{ kind: "code", lang: "", text: "no lang, no close\nstill code" }]);
+  assert.deepEqual(splitFences("a\n\n```\n\nin\n\n```\n\nb"), [
+    { kind: "text", text: "a" },
+    { kind: "code", lang: "", text: "\nin\n" },
+    { kind: "text", text: "b" },
+  ]);
 });

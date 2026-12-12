@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type ApiInit } from "../api.js";
 import type { Identity } from "../storage.js";
 import type { DiffFile, SessionEvent } from "../../types.js";
@@ -12,6 +12,8 @@ import { filterSessions } from "./search.js";
 import { loadQueue, saveQueue } from "./send-queue.js";
 import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
+import { splitFences } from "./code-text.js";
+import { PatchSource, useFullFiles } from "../patchSource.js";
 import "./mobile.css";
 
 /**
@@ -273,6 +275,7 @@ export function MobileShell() {
   const [atBottom, setAtBottom] = useState(true);
   const [confirmStop, setConfirmStop] = useState(false);
   const [stopping, setStopping] = useState(false);
+  const [chatView, setChatView] = useState<"chat" | "changes">("chat");
   const [pushSupported] = useState(
     () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
   );
@@ -453,6 +456,7 @@ export function MobileShell() {
     setEvents([]);
     setHasOlder(false);
     setConfirmStop(false);
+    setChatView("chat");
     setAtBottom(true);
     nearBottomRef.current = true;
     try {
@@ -613,6 +617,17 @@ export function MobileShell() {
     return { ev, showDay };
   });
 
+  /** The session's change sets and commits, for the Changes view; the file count for its tab and the status bar. */
+  const changeEvents = events.filter((e) => e.body.type === "agent.diff" || e.body.type === "folder.committed");
+  const changedFiles = changeEvents.reduce((n, e) => n + (e.body.type === "agent.diff" ? e.body.files.length + (e.body.more?.length ?? 0) : 0), 0);
+
+  /** Where the open session's patch texts are fetched from, when a diff file is opened (patchSource.ts). */
+  const patchValue = useMemo(
+    () => (open ? { sid: open.sid, invite: open.invite } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [open?.sid, open?.invite],
+  );
+
   /** Allow / Don't from the list itself (POST /api/sessions/:sid/answer) — no need to open the session. */
   const answer = async (n: AttentionItem, approve: boolean) => {
     const s = sessionOf(n.sid);
@@ -760,8 +775,9 @@ export function MobileShell() {
 
   if (open) {
     const openWorking = working.has(open.sid);
-    const subLine = [open.project, toolName, openWorking ? "Working" : null].filter(Boolean).join(" · ");
+    const subLine = [open.project, toolName, openWorking ? "Working" : null].filter(Boolean).join(" › ");
     return (
+      <PatchSource.Provider value={patchValue}>
       <div className="mp-root mp-chat">
         <header className="mp-chathead">
           <button type="button" className="mp-iconbtn" aria-label="Back to sessions" onClick={() => setOpen(null)}>
@@ -784,6 +800,33 @@ export function MobileShell() {
           )}
         </header>
 
+        <div className="mp-viewtabs" role="tablist" aria-label="Session view">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={chatView === "chat"}
+            className="mp-viewtab"
+            data-active={chatView === "chat" || undefined}
+            onClick={() => setChatView("chat")}
+          >
+            Chat
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={chatView === "changes"}
+            className="mp-viewtab"
+            data-active={chatView === "changes" || undefined}
+            onClick={() => {
+              setChatView("changes");
+              if (chatRef.current) chatRef.current.scrollTop = 0;
+            }}
+          >
+            Changes
+            {changedFiles > 0 && <span className="mp-countpill">{changedFiles}</span>}
+          </button>
+        </div>
+
         <div className="mp-chatbody">
         <main
           ref={chatRef}
@@ -795,6 +838,25 @@ export function MobileShell() {
           }}
           className="mp-chatmain"
         >
+          {chatView === "changes" ? (
+            changeEvents.length === 0 ? (
+              <div className="mp-empty">
+                <span className="mp-emptytile" aria-hidden="true">
+                  <BoardIcon />
+                </span>
+                No changes in this part of the conversation yet. Files your agent edits will be listed here, patch and all.
+              </div>
+            ) : (
+              changeEvents.map((ev) =>
+                ev.body.type === "agent.diff" ? (
+                  <DiffCard key={ev.seq} files={ev.body.files} more={ev.body.more} actor={ev.actor?.name} />
+                ) : (
+                  <CommittedCard key={ev.seq} body={ev.body} />
+                ),
+              )
+            )
+          ) : (
+            <>
           {hasOlder && (
             <button type="button" className="mp-olderbtn" disabled={loadingOlder} onClick={() => void loadOlder()}>
               {loadingOlder ? "Loading…" : "Load older messages"}
@@ -844,8 +906,14 @@ export function MobileShell() {
                   {day}
                   <div className="mp-msgrow" data-mine="true">
                     <div className="mp-msgcol">
-                      {when && <p className="mp-msgmeta">You · {when}</p>}
-                      <div className="mp-bubble">{text}</div>
+                      {when && (
+                        <p className="mp-msgmeta">
+                          You · <span className="mp-mtime">{when}</span>
+                        </p>
+                      )}
+                      <div className="mp-bubble">
+                        <FencedText text={text} />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -861,9 +929,16 @@ export function MobileShell() {
                   <div className="mp-msgcol">
                     <p className="mp-msgmeta">
                       <b>{name}</b>
-                      {when ? ` · ${when}` : ""}
+                      {when && (
+                        <>
+                          {" · "}
+                          <span className="mp-mtime">{when}</span>
+                        </>
+                      )}
                     </p>
-                    <div className="mp-bubble">{text}</div>
+                    <div className="mp-msgbody">
+                      <FencedText text={text} />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -878,7 +953,7 @@ export function MobileShell() {
                 <p className="mp-msgmeta">
                   <b>{toolName ?? "Agent"}</b> is working
                 </p>
-                <div className="mp-bubble" aria-hidden="true">
+                <div className="mp-msgbody" aria-hidden="true">
                   <span className="mp-typing">
                     <i />
                     <i />
@@ -887,6 +962,8 @@ export function MobileShell() {
                 </div>
               </div>
             </div>
+          )}
+            </>
           )}
         </main>
 
@@ -974,7 +1051,27 @@ export function MobileShell() {
             </button>
           </form>
         </div>
+
+        <div className="mp-statusbar" aria-label="Session status">
+          <span className="mp-statusitem">{open.project || "No folder"}</span>
+          {toolName && <span className="mp-statusitem">{toolName}</span>}
+          <span className="mp-statusright">
+            {queued > 0 && <span className="mp-statusitem">{queued} queued</span>}
+            {changedFiles > 0 && <span className="mp-statusitem">{changedFiles} changed</span>}
+            <span className="mp-statusitem">
+              {openWorking ? (
+                <>
+                  <span className="mp-statusdot" aria-hidden="true" />
+                  Working
+                </>
+              ) : (
+                "Idle"
+              )}
+            </span>
+          </span>
+        </div>
       </div>
+      </PatchSource.Provider>
     );
   }
 
@@ -1352,9 +1449,53 @@ export function MobileShell() {
   );
 }
 
+/** A message's words with its fenced code drawn as code (code-text.ts): language label, copy button, mono block. */
+function FencedText({ text }: { text: string }) {
+  return (
+    <>
+      {splitFences(text).map((part, i) =>
+        part.kind === "text" ? (
+          <span key={i} className="mp-textpart">
+            {part.text}
+          </span>
+        ) : (
+          <CodeBlock key={i} lang={part.lang} code={part.text} />
+        ),
+      )}
+    </>
+  );
+}
+
+function CodeBlock({ lang, code }: { lang: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    try {
+      void navigator.clipboard?.writeText(code).then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
+      }).catch(() => {});
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+  return (
+    <div className="mp-codeblock">
+      <div className="mp-codehead">
+        <span>{lang || "code"}</span>
+        <button type="button" className="mp-copybtn" onClick={copy} aria-label="Copy code">
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <pre>{code}</pre>
+    </div>
+  );
+}
+
 /** A change set (agent.diff): file list with +/− per file, one patch open at a time. */
 function DiffCard({ files, more, actor }: { files: DiffFile[]; more?: string[]; actor?: string }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
+  // Files sent by name and counts fetch their patch text when opened (patchSource.ts, the desktop's own route).
+  const { files: fullFiles, loading: patchLoading } = useFullFiles(files, openPath !== null);
   const totals = diffTotals(files, more?.length ?? 0);
   return (
     <div className="mp-diffcard">
@@ -1366,7 +1507,7 @@ function DiffCard({ files, more, actor }: { files: DiffFile[]; more?: string[]; 
         </span>
       </p>
       <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0 }}>
-        {files.map((f) => {
+        {fullFiles.map((f) => {
           const open = openPath === f.path;
           const patch = open && f.patch ? patchLines(f.patch) : null;
           const fs = f.status === "added" ? "added" : f.status === "deleted" ? "deleted" : f.status === "renamed" ? "renamed" : "modified";
@@ -1405,7 +1546,7 @@ function DiffCard({ files, more, actor }: { files: DiffFile[]; more?: string[]; 
                   </div>
                 ) : (
                   <p className="mp-help" style={{ margin: "2px 0 10px" }}>
-                    Patch not kept for this change set.
+                    {patchLoading ? "Loading patch…" : "Patch not kept for this change set."}
                   </p>
                 ))}
             </li>
