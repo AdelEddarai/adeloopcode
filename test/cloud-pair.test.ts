@@ -134,13 +134,21 @@ test("pairing: no code shows the form, a bad code is refused and sets nothing", 
   try {
     const form = await worker.fetch(new Request("https://acode-app.onrender.com/pair"), ENV);
     assert.equal(form.status, 200);
-    assert.match(await form.text(), /name="code"/);
+    const formHtml = await form.text();
+    assert.match(formHtml, /name="code"/);
+    assert.match(formHtml, /Connect this phone/, "the pairing page says what it does, with the brand above it");
+    assert.match(formHtml, /href="https:\/\/acode-dash\.netlify\.app"/, "the way back to the dashboard is linked");
+    assert.match(formHtml, /viewport-fit=cover/, "safe areas work on notched phones");
+    assert.doesNotMatch(formHtml, /999px/, "no pill shapes: flat square corners like the phone shell");
     assert.equal(pairCalls, 0);
 
     const bad = await worker.fetch(new Request("https://acode-app.onrender.com/pair?code=ZZZZ9999"), ENV);
     assert.equal(bad.status, 400);
     assert.equal(bad.headers.get("set-cookie"), null);
-    assert.match(await bad.text(), /Invalid or expired code/);
+    const badHtml = await bad.text();
+    assert.match(badHtml, /Invalid or expired code/);
+    assert.match(badHtml, /role="alert"/, "the refusal is announced, not just coloured");
+    assert.match(badHtml, /value="ZZZZ9999"/, "the typed code stays put to fix, not a blank box");
     assert.equal(pairCalls, 1);
   } finally {
     globalThis.fetch = originalFetch;

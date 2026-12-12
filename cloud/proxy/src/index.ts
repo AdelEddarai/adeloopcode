@@ -84,45 +84,131 @@ const sessionCookie = (ticket: string, days: number, secure: boolean): string =>
   `${COOKIE}=${encodeURIComponent(ticket)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86_400}` +
   (secure ? "; Secure" : "");
 
-/** The pairing page: one field, one button. No framework, no bundle. */
-const pairPage = (message = ""): Response => {
+const ESCAPES: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" };
+const esc = (s: string): string => s.replace(/[<>&"']/g, (c) => ESCAPES[c]!);
+
+/** The dashboard's public origin for the pairing page's way back, when it is a plain http(s) origin. */
+const safeDashboard = (raw: string): string => {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.origin : "";
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * The pairing page: brand, three steps, one field, one button — flat and solid
+ * like the phone shell (mobile.css), in both colour schemes. No framework, no
+ * bundle; the tiny script only uppercases the code as it's typed and marks the
+ * button busy, and the form still works without it (GET /pair?code=…).
+ */
+const pairPage = (message = "", code = "", dashboard = ""): Response => {
+  const dash = safeDashboard(dashboard);
   const note = message
-    ? `<p class="note" role="alert">${message.replace(/[<>&"]/g, "")}</p>`
-    : `<p class="hint">In the ACode dashboard, press “Connect a phone” to get a code.</p>`;
+    ? `<p class="alert" id="pair-note" role="alert"><b>Couldn't connect.</b> ${esc(message)}</p>`
+    : "";
+  const dashLink = dash
+    ? `<a class="footlink" href="${esc(dash)}" target="_blank" rel="noopener">Open the ACode dashboard</a>`
+    : "";
   return new Response(
     `<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pair your phone · ACode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9">
+<title>Connect phone · ACode</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='black'/%3E%3Cg transform='translate(10 10) scale(.8)' fill='white'%3E%3Cpath d='M46 27L51 27L30 72L18 72Z M46 46L50 46L38 72L30 72Z M54 27L49 27L70 72L82 72Z M54 46L50 46L62 72L70 72Z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: dark light }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-    font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
-    background: #0a0a0a; color: #fafafa; padding: 24px }
-  main { width: 100%; max-width: 380px }
-  h1 { font-size: 24px; margin: 0 0 8px }
-  p { margin: 0 0 20px; color: #a1a1aa }
-  input { width: 100%; box-sizing: border-box; padding: 16px; border-radius: 14px;
-    border: 1px solid #3f3f46; background: transparent; color: inherit;
-    font: 600 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-    letter-spacing: .28em; text-transform: uppercase; text-align: center }
-  input:focus { outline: none; border-color: #fafafa }
-  button { width: 100%; margin-top: 12px; padding: 15px; border: 0; border-radius: 999px;
-    background: #fafafa; color: #0a0a0a; font-weight: 600; font-size: 16px }
-  .note { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px;
-    background: #450a0a; color: #fca5a5 }
-  .hint { font-size: 14px }
+  :root {
+    color-scheme: light dark;
+    --bg: #fafaf9; --card: #ffffff; --ink: #1a1a1a; --ink2: #4a4a4a; --muted: #67676c;
+    --line: rgb(0 0 0 / .12); --acc: #2563eb; --acc-hover: #1d4ed8;
+    --red: #c62828; --red-soft: rgb(198 40 40 / .08);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191919; --card: #1f1f1f; --ink: #ededed; --ink2: #b5b5b5; --muted: #929292;
+      --line: rgb(255 255 255 / .12); --acc: #2f6bdf; --acc-hover: #285dc8;
+      --red: #ef5b5b; --red-soft: rgb(239 91 91 / .12);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center;
+    background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent; }
+  main { width: 100%; max-width: 420px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .tile { flex: none; width: 37px; height: 37px; border-radius: 9px; display: grid; place-items: center; background: #000; }
+  .brandname { font-size: 17px; font-weight: 650; line-height: 1.25; }
+  .brandsub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 24px; font-weight: 650; margin: 36px 0 6px; line-height: 1.25; }
+  .lead { margin: 0 0 20px; color: var(--ink2); }
+  .alert { margin: 0 0 16px; padding: 11px 13px; border-radius: 8px; font-size: 14px;
+    background: var(--red-soft); border: 1px solid var(--line); border-left: 3px solid var(--red); color: var(--ink); }
+  .alert b { color: var(--red); }
+  label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+  input { width: 100%; height: 55px; padding: 0 14px; border-radius: 8px; text-align: center;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: 600 19px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .22em; text-transform: uppercase; }
+  input:focus { outline: none; border-color: var(--acc); }
+  button { width: 100%; height: 51px; margin-top: 11px; border: 0; border-radius: 8px; cursor: pointer;
+    background: var(--acc); color: #fff; font-size: 15.5px; font-weight: 650; touch-action: manipulation; }
+  button:active { background: var(--acc-hover); }
+  button[disabled] { opacity: .6; cursor: default; }
+  ol.steps { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  ol.steps li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line);
+    font-size: 14px; color: var(--ink2); }
+  ol.steps .n { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+    color: var(--muted); padding-top: 2px; }
+  ol.steps b { color: var(--ink); font-weight: 600; }
+  .foot { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+  .footlink { color: var(--acc); font-size: 13.5px; font-weight: 600; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+  .footlink:active { opacity: .65; }
+  .footnote { font-size: 12.5px; color: var(--muted); }
+  .foot .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 </style>
+</head>
+<body>
 <main>
-  <h1>Pair your phone</h1>
+  <div class="brand">
+    <span class="tile" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 100 100" fill="#fff"><path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z"/></svg></span>
+    <span><span class="brandname">ACode</span><br><span class="brandsub">Phone sign-in</span></span>
+  </div>
+  <h1>Connect this phone</h1>
+  <p class="lead">Enter the code from your ACode dashboard. Your sessions, approvals and board open right here — even with your computer off.</p>
   ${note}
-  <form method="get" action="/pair">
-    <input name="code" inputmode="text" autocomplete="one-time-code"
-      autocapitalize="characters" spellcheck="false" maxlength="12" required
-      aria-label="Pairing code" placeholder="ABCD2345">
-    <button type="submit">Connect</button>
+  <form id="pair-form" method="get" action="/pair">
+    <label for="code">Pairing code</label>
+    <input id="code" name="code" value="${esc(code)}" inputmode="text" enterkeyhint="go"
+      autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" required
+      ${message ? 'aria-describedby="pair-note"' : ""} aria-label="Pairing code" placeholder="ABCD 2345">
+    <button id="pair-btn" type="submit">Connect phone</button>
   </form>
-</main>`,
+  <ol class="steps">
+    <li><span class="n">1</span><span>In the dashboard, open <b>Connect a phone</b> to get a code.</span></li>
+    <li><span class="n">2</span><span>Type it above. It works <b>once</b>, for a short time.</span></li>
+    <li><span class="n">3</span><span>You're signed in on this phone for <b>30 days</b>. Your password is never typed here.</span></li>
+  </ol>
+  <div class="foot">
+    ${dashLink}
+    <span class="footnote">To sign out later, open <span class="mono">/unpair</span> on this phone.</span>
+  </div>
+</main>
+<script>
+  var form = document.getElementById("pair-form"), btn = document.getElementById("pair-btn"), input = document.getElementById("code");
+  input.addEventListener("input", function () {
+    input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  });
+  form.addEventListener("submit", function () { btn.disabled = true; btn.textContent = "Connecting…"; });
+</script>
+</body>
+</html>`,
     { status: message ? 400 : 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
 };
@@ -142,7 +228,7 @@ const dashboardUser = async (dashboard: string, request: Request): Promise<Ticke
 /** Trade a pairing code for a long-lived ticket (single use, decided by the dashboard). */
 const pair = async (request: Request, url: URL, env: ProxyEnv, dashboard: string): Promise<Response> => {
   const code = (url.searchParams.get("code") ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  if (!code) return pairPage();
+  if (!code) return pairPage("", "", dashboard);
   if (!dashboard) return pairPage("Pairing needs DASHBOARD_URL set on this Worker.");
 
   const res = await fetch(`${dashboard}/api/pair/${encodeURIComponent(code)}`, {
@@ -152,9 +238,9 @@ const pair = async (request: Request, url: URL, env: ProxyEnv, dashboard: string
     | { user?: { id?: string; name?: string; email?: string }; error?: string }
     | null;
   const user = body?.user;
-  if (!res) return pairPage("Could not reach the dashboard. Try again in a moment.");
+  if (!res) return pairPage("Could not reach the dashboard. Try again in a moment.", code, dashboard);
   if (!res.ok || !user?.id) {
-    return pairPage(body?.error ?? "That code is wrong or has expired. Get a fresh one from your dashboard.");
+    return pairPage(body?.error ?? "That code is wrong or has expired. Get a fresh one from your dashboard.", code, dashboard);
   }
 
   const days = ticketDays(env);
