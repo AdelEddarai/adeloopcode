@@ -116,7 +116,7 @@ export const PHONE_ROUTES: [string, RegExp][] = [
   ["GET", /^\/api\/sessions\/search$/],
   ["POST", /^\/api\/sessions$/],
   ["GET", /^\/api\/sessions\/[\w-]{4,40}\/history$/],
-  ["POST", /^\/api\/sessions\/[\w-]{4,40}\/(answer|instruct)$/],
+  ["POST", /^\/api\/sessions\/[\w-]{4,40}\/(answer|instruct|stop)$/],
   // A session's work handed on to a crew mate or room from the phone's @ menu ("Hand it on"; crew-carry.ts): the phone offered it,
   // and the computer turned it away, so every "@Kit finish this" failed (found in the 2026-11-21 phone audit).
   ["POST", /^\/api\/sessions\/[\w-]{4,40}\/keep-going$/],

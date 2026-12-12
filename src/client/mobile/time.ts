@@ -21,3 +21,20 @@ export function agoShort(at: number, now = Date.now()): string {
   if (hours < 24) return `${hours}h`;
   return `${Math.round(hours / 24)}d`;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A day separator for the chat: "Today", "Yesterday", or "12 Dec"; "" when there is no timestamp. */
+export function dayLabel(ts: number, now = Date.now()): string {
+  if (!Number.isFinite(ts) || ts <= 0 || !Number.isFinite(now) || now <= 0) return "";
+  const d = new Date(ts);
+  const startOf = (t: number) => {
+    const x = new Date(t);
+    x.setHours(0, 0, 0, 0);
+    return x.getTime();
+  };
+  const diff = Math.round((startOf(now) - startOf(ts)) / 86_400_000);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}

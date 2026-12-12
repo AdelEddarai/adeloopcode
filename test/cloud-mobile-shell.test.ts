@@ -9,7 +9,7 @@ import { wantedSid } from "../src/client/mobile/deep-link.js";
 import { latestEngine, pendingApproval } from "../src/client/mobile/session-asks.js";
 import { loadQueue, saveQueue } from "../src/client/mobile/send-queue.js";
 import { diffTotals, fileLabel, patchLines } from "../src/client/mobile/diffs.js";
-import { agoShort, clock } from "../src/client/mobile/time.js";
+import { agoShort, clock, dayLabel } from "../src/client/mobile/time.js";
 import { filterSessions } from "../src/client/mobile/search.js";
 import type { SessionEvent } from "../src/types.js";
 
@@ -134,6 +134,18 @@ test("clock and short ages read like a person would say them", () => {
   assert.equal(agoShort(now - 3 * 3_600_000, now), "3h");
   assert.equal(agoShort(now - 2 * 86_400_000, now), "2d");
   assert.equal(agoShort(0, now), "");
+});
+
+test("day separators: Today, Yesterday, then a short date", () => {
+  const now = new Date(2026, 11, 12, 15, 30).getTime();
+  assert.equal(dayLabel(now - 5 * 60_000, now), "Today");
+  assert.equal(dayLabel(new Date(2026, 11, 12, 0, 1).getTime(), now), "Today", "same calendar day, whatever the hour");
+  assert.equal(dayLabel(now - 86_400_000, now), "Yesterday");
+  assert.equal(dayLabel(new Date(2026, 11, 5, 9, 0).getTime(), now), "5 Dec");
+  assert.equal(dayLabel(new Date(2026, 0, 3, 9, 0).getTime(), now), "3 Jan");
+  assert.equal(dayLabel(0, now), "");
+  assert.equal(dayLabel(now, 0), "");
+  assert.equal(dayLabel(Number.NaN, now), "");
 });
 
 test("latestEngine reads the newest reserved tool, junk aside", () => {

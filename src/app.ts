@@ -9955,6 +9955,24 @@ export async function createApp(o: AppOptions) {
       return r.ok ? json(res, 201, { seq: r.seq }) : json(res, 400, { error: r.error ?? "Could not send that." });
     }
 
+    /**
+     * Stop a session's run from the phone (POST /api/sessions/:sid/stop → run.cancel): the phone's two-tap Stop when an
+     * agent is looping or going wrong. Same invite + identity checks as /answer and /instruct; SessionCore itself
+     * refuses when nothing is running and only the driver or an owner may cancel.
+     */
+    const stopRoute = url.pathname.match(/^\/api\/sessions\/([\w-]+)\/stop$/);
+    if (stopRoute && req.method === "POST") {
+      const sid = stopRoute[1]!;
+      const inv = verifyInvite(o.secret, url.searchParams.get("invite"));
+      if (!inv || inv.sid !== sid) return json(res, 403, { error: "Invalid invite for this session" });
+      const user = await identity(req);
+      if (!user) return json(res, 401, { error: "Missing user identity" });
+      const body = (await readJson(req).catch(() => ({}))) as { lane?: unknown };
+      const lane = str(body.lane, 80) || MAIN_LANE;
+      const r = await core.handle(sid, { id: user.id, name: user.name }, { type: "run.cancel", lane });
+      return r.ok ? json(res, 201, { seq: r.seq }) : json(res, 400, { error: r.error ?? "Could not stop that run." });
+    }
+
     // Earlier in a session, a page at a time, for the phone: it opens a session with a screenful (phone-log.ts) and asks for
     // the rest as the person scrolls up. Only to someone in the session, as joining is.
     const historyRoute = url.pathname.match(/^\/api\/sessions\/([\w-]+)\/history$/);

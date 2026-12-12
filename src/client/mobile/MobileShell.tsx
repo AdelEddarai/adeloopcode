@@ -7,19 +7,24 @@ import { App } from "../App.js";
 import { answerBody } from "./attention-answer.js";
 import { latestEngine, pendingApproval } from "./session-asks.js";
 import { diffTotals, fileLabel, patchLines } from "./diffs.js";
-import { agoShort, clock } from "./time.js";
+import { agoShort, clock, dayLabel } from "./time.js";
 import { filterSessions } from "./search.js";
 import { loadQueue, saveQueue } from "./send-queue.js";
 import { wantedSid } from "./deep-link.js";
 import { useMobileWebShell } from "./shell-guard.js";
+import "./mobile.css";
 
 /**
  * Phone web shell (ACode M4): the one-hand companion for ACode Web — sessions,
  * what needs you, the board, and a chat-first session view (read, answer,
- * steer). No editor/terminal/panels: on a phone the job is unblocking agents,
- * not typing code (see root plan.md "Mobile web UX"). Same brain, same APIs
- * as the desktop (api.ts); the desktop app never sees this shell
+ * steer, stop). No editor/terminal/panels: on a phone the job is unblocking
+ * agents, not typing code (see root plan.md "Mobile web UX"). Same brain, same
+ * APIs as the desktop (api.ts); the desktop app never sees this shell
  * (shell-guard.ts checks for the Electron bridge).
+ *
+ * Layout rules (mobile.css, token-driven): 44px+ targets, 16px inputs (no iOS
+ * zoom), state said in words not colour alone, approvals pinned above the
+ * composer — never buried at the end of the message stream or truncated.
  */
 const ME: Identity = { id: "local", name: "You" };
 
@@ -63,9 +68,6 @@ interface BoardCardLite {
 
 type Tab = "sessions" | "needs" | "board";
 
-const fieldClass =
-  "w-full rounded-xl border border-black/10 bg-transparent px-4 py-3 text-base outline-none focus:border-black/40 dark:border-white/15 dark:focus:border-white/40";
-
 const WHY: Record<string, string> = {
   approval: "Wants your OK",
   question: "Waiting on your answer",
@@ -85,26 +87,28 @@ function eventText(ev: SessionEvent): string | null {
   return null;
 }
 
-/** The ACode mark (same tile as the web dashboard's BrandMark). */
-function BrandMark({ size = 28 }: { size?: number }) {
+/** The ACode mark in its black tile (same tile as the dashboard's BrandMark / app icon). */
+function BrandMark() {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="shrink-0" fill="currentColor">
-      <path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z" />
-    </svg>
+    <span className="mp-brandtile" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="#fff">
+        <path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z" />
+      </svg>
+    </span>
   );
 }
 
 const strokeProps = {
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.8,
+  strokeWidth: 1.9,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
 };
 
 function ChatIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+    <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
       <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z" />
     </svg>
   );
@@ -112,7 +116,7 @@ function ChatIcon() {
 
 function BellIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+    <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
       <path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z" />
       <path d="M10 20a2.2 2.2 0 0 0 4 0" />
     </svg>
@@ -121,16 +125,16 @@ function BellIcon() {
 
 function BoardIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+    <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M9 4v16M15 4v16" />
     </svg>
   );
 }
 
-function CheckIcon() {
+function CheckIcon({ size = 22 }: { size?: number }) {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
       <path d="M20 6 9 17l-5-5" />
     </svg>
   );
@@ -138,9 +142,83 @@ function CheckIcon() {
 
 function SearchIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.8-3.8" />
+    </svg>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="m14 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function ArrowUpIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps} strokeWidth={2.2}>
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+  );
+}
+
+function ArrowDownIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps} strokeWidth={2.1}>
+      <path d="M12 5v14M19 12l-7 7-7-7" />
+    </svg>
+  );
+}
+
+function RefreshIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </svg>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps} strokeWidth={2.1}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps} strokeWidth={2.1}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+function AlertIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps} style={{ verticalAlign: "-2px" }}>
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4M12 17h.01" />
     </svg>
   );
 }
@@ -187,6 +265,14 @@ export function MobileShell() {
   const [creatingBusy, setCreatingBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState<string | null>(null);
+  const [booted, setBooted] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [histLoading, setHistLoading] = useState(false);
+  const [hasOlder, setHasOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [atBottom, setAtBottom] = useState(true);
+  const [confirmStop, setConfirmStop] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const [pushSupported] = useState(
     () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
   );
@@ -194,19 +280,60 @@ export function MobileShell() {
   const [pushBusy, setPushBusy] = useState(false);
   const flushingRef = useRef(false);
   const chatRef = useRef<HTMLElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const nearBottomRef = useRef(true);
   const [error, setError] = useState<string | null>(null);
   const openRef = useRef<MineSession | null>(null);
   openRef.current = open;
 
   const loadHistory = useCallback(async (s: MineSession) => {
-    const got = await api<{ events: SessionEvent[] }>(
-      ME,
-      `/api/sessions/${encodeURIComponent(s.sid)}/history?invite=${encodeURIComponent(s.invite)}&limit=60`,
-      // A sleeping free host can take a minute to answer; the phone waits.      { timeout: 120_000 },
-    ).catch(() => null);
-    if (got && openRef.current?.sid === s.sid) setEvents(got.events);
+    setHistLoading(true);
+    try {
+      const got = await api<{ events: SessionEvent[]; more?: boolean }>(
+        ME,
+        `/api/sessions/${encodeURIComponent(s.sid)}/history?invite=${encodeURIComponent(s.invite)}&limit=60`,
+        // A sleeping free host can take a minute to answer; the phone waits.
+        { timeout: 120_000 },
+      ).catch(() => null);
+      if (got && openRef.current?.sid === s.sid) {
+        setEvents(got.events);
+        setHasOlder(!!got.more);
+      }
+    } finally {
+      if (openRef.current?.sid === s.sid) setHistLoading(false);
+    }
   }, []);
+
+  /** One page further back (the history route's `before`), prepended without the view jumping. */
+  const loadOlder = async () => {
+    const s = openRef.current;
+    const first = events[0];
+    if (!s || !first || loadingOlder) return;
+    setLoadingOlder(true);
+    const el = chatRef.current;
+    const prevH = el?.scrollHeight ?? 0;
+    const prevT = el?.scrollTop ?? 0;
+    try {
+      const got = await api<{ events: SessionEvent[]; more?: boolean }>(
+        ME,
+        `/api/sessions/${encodeURIComponent(s.sid)}/history?invite=${encodeURIComponent(s.invite)}&limit=60&before=${first.seq}`,
+        { timeout: 120_000 },
+      ).catch(() => null);
+      if (got && openRef.current?.sid === s.sid) {
+        setHasOlder(!!got.more);
+        setEvents((cur) => {
+          const seen = new Set(cur.map((e) => e.seq));
+          return [...got.events.filter((e) => !seen.has(e.seq)), ...cur];
+        });
+        requestAnimationFrame(() => {
+          const el2 = chatRef.current;
+          if (el2 && prevH) el2.scrollTop = prevT + (el2.scrollHeight - prevH);
+        });
+      }
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   /** Sends the oldest offline-queued message for this session, when the brain answers again. */
   const flushQueue = async (s: MineSession): Promise<boolean> => {
@@ -271,8 +398,15 @@ export function MobileShell() {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your sessions.");
+    } finally {
+      setBooted(true);
     }
   }, [loadHistory]);
+
+  const refreshNow = () => {
+    setRefreshing(true);
+    void loadAll().finally(() => setRefreshing(false));
+  };
 
   useEffect(() => {
     void loadAll();
@@ -283,8 +417,16 @@ export function MobileShell() {
   // Keep the chat pinned to the newest message while the person is at the bottom (not while reading up).
   useEffect(() => {
     const el = chatRef.current;
-    if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
+    if (el && nearBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
+      setAtBottom(true);
+    }
   }, [events, open]);
+
+  // The composer shrinks back to one line once its words are sent or cleared.
+  useEffect(() => {
+    if (!draft && composerRef.current) composerRef.current.style.height = "auto";
+  }, [draft]);
 
   // Already subscribed on this phone? (the bell then shows on, no prompt needed)
   useEffect(() => {
@@ -309,12 +451,24 @@ export function MobileShell() {
   const openSession = (s: MineSession) => {
     setOpen(s);
     setEvents([]);
+    setHasOlder(false);
+    setConfirmStop(false);
+    setAtBottom(true);
+    nearBottomRef.current = true;
     try {
       setQueued(loadQueue(window.localStorage, s.sid).length);
     } catch {
       setQueued(0);
     }
     void loadHistory(s);
+  };
+
+  const scrollToLatest = () => {
+    const el = chatRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    nearBottomRef.current = true;
+    setAtBottom(true);
   };
 
   /**
@@ -433,6 +587,32 @@ export function MobileShell() {
   const engineTool = latestEngine(events);
   const toolName = engineTool ? ENGINE_NAMES[engineTool] : null;
 
+  /** How many things wait on you, per session (the Needs You count by row). */
+  const needsBySid = new Map<string, number>();
+  for (const n of needs) needsBySid.set(n.sid, (needsBySid.get(n.sid) ?? 0) + 1);
+
+  const isWorking = (s: MineSession) => !!(s.running || working.has(s.sid));
+  const waitingSessions = filtered.filter((s) => needsBySid.has(s.sid));
+  const workingSessions = filtered.filter((s) => !needsBySid.has(s.sid) && isWorking(s));
+  const earlierSessions = filtered.filter((s) => !needsBySid.has(s.sid) && !isWorking(s));
+
+  /** Board cards grouped by their column, in the order the columns first appear. */
+  const boardGroups: { column: string; items: BoardCardLite[] }[] = [];
+  for (const c of cards) {
+    const g = boardGroups.find((x) => x.column === (c.column || "Tasks"));
+    if (g) g.items.push(c);
+    else boardGroups.push({ column: c.column || "Tasks", items: [c] });
+  }
+
+  /** Day separators: which events start a new day (Today / Yesterday / 12 Dec). */
+  let lastDay = "";
+  const dayRows = events.map((ev) => {
+    const key = Number.isFinite(ev.ts) && ev.ts > 0 ? new Date(ev.ts).toDateString() : "";
+    const showDay = !!key && key !== lastDay;
+    if (key) lastDay = key;
+    return { ev, showDay };
+  });
+
   /** Allow / Don't from the list itself (POST /api/sessions/:sid/answer) — no need to open the session. */
   const answer = async (n: AttentionItem, approve: boolean) => {
     const s = sessionOf(n.sid);
@@ -455,7 +635,7 @@ export function MobileShell() {
     }
   };
 
-  /** Allow / Don't on the in-session approval card (same /answer route as Needs You). */
+  /** Allow / Don't on the pinned approval card (same /answer route as Needs You). */
   const answerPending = async (approve: boolean) => {
     const s = openRef.current;
     if (!s || !pending || answering) return;
@@ -475,6 +655,37 @@ export function MobileShell() {
       setError(e instanceof Error ? e.message : "Could not send that. Try again.");
     } finally {
       setAnswering(null);
+    }
+  };
+
+  /**
+   * Stop the open session's run (POST /api/sessions/:sid/stop → run.cancel):
+   * two taps, so a stray thumb can't kill a run — the header button arms
+   * ("Tap again to stop") and only the second tap sends.
+   */
+  const stopRun = async () => {
+    const s = openRef.current;
+    if (!s || stopping) return;
+    if (!confirmStop) {
+      setConfirmStop(true);
+      window.setTimeout(() => setConfirmStop(false), 3000);
+      return;
+    }
+    setStopping(true);
+    setError(null);
+    try {
+      await api(ME, `/api/sessions/${encodeURIComponent(s.sid)}/stop?invite=${encodeURIComponent(s.invite)}`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      } satisfies ApiInit);
+      buzz();
+      setConfirmStop(false);
+      await loadAll();
+      await loadHistory(s);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not stop that run.");
+    } finally {
+      setStopping(false);
     }
   };
 
@@ -498,275 +709,415 @@ export function MobileShell() {
     }
   };
 
-  if (open) {
+  /** One session row: state dot + words, title, project/tool line, time and a state chip. */
+  const sessionButton = (s: MineSession) => {
+    const needCount = needsBySid.get(s.sid) ?? 0;
+    const workingNow = isWorking(s);
+    const state = needCount > 0 ? "needs" : workingNow ? "working" : "quiet";
+    const sub = [s.project, ...(s.tools ?? [])].filter(Boolean).join(" · ");
     return (
-      <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-black/10 bg-background/90 px-4 py-3 backdrop-blur dark:border-white/15 [padding-top:max(0.75rem,env(safe-area-inset-top))]">
-          <button
-            type="button"
-            className="flex items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-sm dark:border-white/20"
-            onClick={() => setOpen(null)}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" {...strokeProps}>
-              <path d="m14 6-6 6 6 6" />
-            </svg>
-            Back
+      <button type="button" className="mp-row" onClick={() => openSession(s)}>
+        <span className="mp-dot" data-s={state} aria-hidden="true" />
+        <span className="mp-rowbody">
+          <span className="mp-rowtitle">{s.title}</span>
+          {sub && <span className="mp-rowsub">{sub}</span>}
+        </span>
+        <span className="mp-rowright">
+          <span className="mp-rowtime">{agoShort(s.at)}</span>
+          {needCount > 0 ? (
+            <span className="mp-statechip" data-s="needs">
+              Needs you{needCount > 1 ? ` · ${needCount}` : ""}
+            </span>
+          ) : workingNow ? (
+            <span className="mp-statechip" data-s="working">
+              Working
+            </span>
+          ) : (
+            <ChevronRightIcon />
+          )}
+        </span>
+      </button>
+    );
+  };
+
+  /** The error banner with its way out: retry the load (or the history read, in a session). */
+  const alertBox = error ? (
+    <div className="mp-alert" role="alert">
+      <span>{error}</span>
+      <button
+        type="button"
+        className="mp-retry"
+        onClick={() => {
+          setError(null);
+          if (openRef.current) void loadHistory(openRef.current);
+          else refreshNow();
+        }}
+      >
+        Retry
+      </button>
+    </div>
+  ) : null;
+
+  if (open) {
+    const openWorking = working.has(open.sid);
+    const subLine = [open.project, toolName, openWorking ? "Working" : null].filter(Boolean).join(" · ");
+    return (
+      <div className="mp-root mp-chat">
+        <header className="mp-chathead">
+          <button type="button" className="mp-iconbtn" aria-label="Back to sessions" onClick={() => setOpen(null)}>
+            <ChevronLeftIcon />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{open.title}</h1>
-          {open.project && (
-            <span className="max-w-[35%] shrink-0 truncate rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">{open.project}</span>
+          <div className="mp-chathead-main">
+            <span className="mp-chattitle">{open.title}</span>
+            {subLine && <span className="mp-chatsub">{subLine}</span>}
+          </div>
+          {openWorking && !pending && (
+            <button
+              type="button"
+              className="mp-stopbtn"
+              data-armed={confirmStop || undefined}
+              disabled={stopping}
+              onClick={() => void stopRun()}
+            >
+              {stopping ? "Stopping…" : confirmStop ? "Tap again to stop" : "Stop"}
+            </button>
           )}
-          {toolName && (
-            <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">{toolName}</span>
-          )}
-          {working.has(open.sid) && <span className="shrink-0 animate-pulse text-xs text-emerald-500">● working</span>}
         </header>
 
+        <div className="mp-chatbody">
         <main
           ref={chatRef}
           onScroll={(e) => {
             const el = e.currentTarget;
-            nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+            const at = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+            nearBottomRef.current = at;
+            setAtBottom(at);
           }}
-          className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4 pb-28"
+          className="mp-chatmain"
         >
-          {events.length === 0 && <p className="text-sm text-zinc-500">Loading…</p>}
-          {events.map((ev) => {
-            if (ev.body.type === "agent.diff") return <DiffCard key={ev.seq} files={ev.body.files} more={ev.body.more} actor={ev.actor?.name} />;
-            if (ev.body.type === "folder.committed") return <CommittedCard key={ev.seq} body={ev.body} />;
+          {hasOlder && (
+            <button type="button" className="mp-olderbtn" disabled={loadingOlder} onClick={() => void loadOlder()}>
+              {loadingOlder ? "Loading…" : "Load older messages"}
+            </button>
+          )}
+          {histLoading && events.length === 0 ? (
+            <>
+              <p className="mp-help" role="status">
+                Loading this conversation…
+              </p>
+              <div className="mp-skelbubble" aria-hidden="true" />
+              <div className="mp-skelbubble" data-r="true" aria-hidden="true" />
+              <div className="mp-skelbubble" aria-hidden="true" />
+            </>
+          ) : events.length === 0 ? (
+            <p className="mp-help" role="status">
+              No messages yet — say hello below.
+            </p>
+          ) : null}
+          {dayRows.map(({ ev, showDay }) => {
+            const day = showDay ? (
+              <div key={`day-${ev.seq}`} className="mp-daysep">
+                {dayLabel(ev.ts)}
+              </div>
+            ) : null;
+            if (ev.body.type === "agent.diff")
+              return (
+                <div key={ev.seq} style={{ display: "contents" }}>
+                  {day}
+                  <DiffCard files={ev.body.files} more={ev.body.more} actor={ev.actor?.name} />
+                </div>
+              );
+            if (ev.body.type === "folder.committed")
+              return (
+                <div key={ev.seq} style={{ display: "contents" }}>
+                  {day}
+                  <CommittedCard body={ev.body} />
+                </div>
+              );
             const text = eventText(ev);
-            if (!text) return null;
+            if (!text) return day;
             const mine = ev.body.type === "instruction";
             const when = clock(ev.ts);
             if (mine)
               return (
-                <div key={ev.seq} className="max-w-[85%] self-end">
-                  <div className="rounded-2xl rounded-br-sm bg-foreground px-4 py-3 text-sm whitespace-pre-wrap text-background">{text}</div>
-                  {when && <p className="mt-0.5 text-right text-[11px] text-zinc-400">{when}</p>}
+                <div key={ev.seq} style={{ display: "contents" }}>
+                  {day}
+                  <div className="mp-msgrow" data-mine="true">
+                    <div className="mp-msgcol">
+                      {when && <p className="mp-msgmeta">You · {when}</p>}
+                      <div className="mp-bubble">{text}</div>
+                    </div>
+                  </div>
                 </div>
               );
             const name = ev.actor?.name ?? "Agent";
             return (
-              <div key={ev.seq} className="flex max-w-[92%] items-end gap-2 self-start">
-                <span
-                  aria-hidden="true"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600/15 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
-                >
-                  {name.trim().charAt(0).toUpperCase() || "A"}
-                </span>
-                <div className="min-w-0">
-                  <div className="rounded-2xl rounded-bl-sm bg-black/5 px-4 py-3 text-sm whitespace-pre-wrap dark:bg-white/10">
-                    <p className="mb-1 text-xs font-medium text-zinc-500">{name}</p>
-                    {text}
+              <div key={ev.seq} style={{ display: "contents" }}>
+                {day}
+                <div className="mp-msgrow">
+                  <span className="mp-avatar" aria-hidden="true">
+                    {name.trim().charAt(0).toUpperCase() || "A"}
+                  </span>
+                  <div className="mp-msgcol">
+                    <p className="mp-msgmeta">
+                      <b>{name}</b>
+                      {when ? ` · ${when}` : ""}
+                    </p>
+                    <div className="mp-bubble">{text}</div>
                   </div>
-                  {when && <p className="mt-0.5 text-[11px] text-zinc-400">{when}</p>}
                 </div>
               </div>
             );
           })}
-          {pending && (
-            <div className="self-stretch rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-3">
-              <p className="text-xs font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">
+          {openWorking && events.length > 0 && (
+            <div className="mp-msgrow" aria-label="Agent is working">
+              <span className="mp-avatar" aria-hidden="true">
+                {(toolName ?? "A").trim().charAt(0).toUpperCase() || "A"}
+              </span>
+              <div className="mp-msgcol">
+                <p className="mp-msgmeta">
+                  <b>{toolName ?? "Agent"}</b> is working
+                </p>
+                <div className="mp-bubble" aria-hidden="true">
+                  <span className="mp-typing">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+
+        {!atBottom && events.length > 0 && (
+          <button type="button" className="mp-scrolldown" aria-label="Scroll to latest message" onClick={scrollToLatest}>
+            <ArrowDownIcon />
+          </button>
+        )}
+        </div>
+
+        {pending && (
+          <div className="mp-approvewrap">
+            <div className="mp-needcard" data-tone="amber">
+              <span className="mp-kindchip">
                 Needs your OK{pending.guard ? ` · ${pending.guard}` : ""}
-              </p>
-              {pending.why && <p className="mt-1 text-sm text-zinc-500">{pending.why}</p>}
+              </span>
+              {pending.why && <span className="mp-needtext" style={{ WebkitLineClamp: 4 }}>{pending.why}</span>}
               {pending.items.length > 0 && (
-                <ul className="mt-2 flex flex-col gap-1">
-                  {pending.items.slice(0, 5).map((item, i) => (
-                    <li key={i} className="truncate font-mono text-xs text-zinc-600 dark:text-zinc-300">
-                      {item}
-                    </li>
-                  ))}
-                  {pending.items.length > 5 && <li className="text-xs text-zinc-500">+{pending.items.length - 5} more</li>}
-                </ul>
+                <div className="mp-cmdblock">
+                  {pending.items.slice(0, 8).join("\n")}
+                  {pending.items.length > 8 ? `\n…and ${pending.items.length - 8} more` : ""}
+                </div>
               )}
-              <div className="mt-3 flex gap-2">
+              {pending.guard && <p className="mp-carefulnote">Check this carefully before you allow it.</p>}
+              <div className="mp-actionrow">
                 <button
                   type="button"
+                  className="mp-allow"
+                  data-careful={pending.guard ? "true" : undefined}
                   disabled={answering === pending.id}
-                  className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
-                    pending.guard ? "border border-black/15 dark:border-white/20" : "bg-emerald-600 text-white"
-                  }`}
                   onClick={() => void answerPending(true)}
                 >
-                  {answering === pending.id ? "…" : pending.scope === "commands" ? "Run it" : "Allow"}
+                  <CheckIcon size={19} />
+                  {answering === pending.id ? "Sending…" : pending.scope === "commands" ? "Run it" : "Allow"}
                 </button>
                 <button
                   type="button"
+                  className="mp-dont"
+                  data-careful={pending.guard ? "true" : undefined}
                   disabled={answering === pending.id}
-                  className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
-                    pending.guard ? "bg-foreground text-background" : "border border-black/15 dark:border-white/20"
-                  }`}
                   onClick={() => void answerPending(false)}
                 >
                   Don't
                 </button>
               </div>
             </div>
-          )}
-        </main>
-
-        {error && <p role="alert" className="px-4 pb-2 text-sm text-red-500">{error}</p>}
-        {queued > 0 && (
-          <p className="px-4 pb-2 text-xs text-zinc-500">
-            {queued} message{queued === 1 ? "" : "s"} queued — sending itself when you're back online
-          </p>
+          </div>
         )}
-        <form
-          className="fixed right-0 bottom-0 left-0 flex items-end gap-2 border-t border-black/10 bg-background p-3 dark:border-white/15"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send();
-          }}
-        >
-          <textarea
-            aria-label="Message the agent"
-            rows={1}
-            className="max-h-[120px] min-h-[44px] min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl border border-black/15 px-4 py-2.5 text-base outline-none dark:border-white/20"
-            placeholder="Message the agent…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onInput={(e) => {
-              const el = e.currentTarget;
-              el.style.height = "auto";
-              el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+
+        <div className="mp-composerwrap">
+          {alertBox}
+          {queued > 0 && (
+            <p className="mp-queued">
+              {queued} message{queued === 1 ? "" : "s"} queued — sending itself when you're back online
+            </p>
+          )}
+          <form
+            className="mp-composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-          />
-          <button
-            type="submit"
-            disabled={sending || !draft.trim()}
-            className="shrink-0 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background disabled:opacity-40"
           >
-            {sending ? "…" : "Send"}
-          </button>
-        </form>
+            <textarea
+              ref={composerRef}
+              aria-label="Message the agent"
+              rows={1}
+              placeholder="Message the agent…"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                el.style.height = "auto";
+                el.style.height = `${Math.min(el.scrollHeight, 124)}px`;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <button type="submit" className="mp-sendbtn" aria-label="Send message" disabled={sending || !draft.trim()}>
+              {sending ? <span className="mp-spin" aria-hidden="true" /> : <ArrowUpIcon />}
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
 
+  const subStatus = needs.length > 0 ? `${needs.length} waiting on you` : working.size > 0 ? `${working.size} working now` : "All quiet — agents will ping you here";
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="px-4 pt-5 pb-3 [padding-top:max(1.25rem,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-2.5">
+    <div className="mp-root">
+      <header className="mp-appbar">
+        <div className="mp-appbar-row">
           <BrandMark />
-          <h1 className="flex-1 text-xl font-semibold">ACode</h1>
+          <div className="mp-apptitle">
+            ACode
+            <span className="mp-appsub" data-hot={needs.length > 0 || undefined} role="status">
+              {subStatus}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="mp-iconbtn"
+            aria-label={refreshing ? "Refreshing sessions" : "Refresh sessions"}
+            title="Refresh"
+            disabled={refreshing}
+            onClick={refreshNow}
+          >
+            {refreshing ? <span className="mp-spin" aria-hidden="true" /> : <RefreshIcon />}
+          </button>
           {pushSupported && (
             <button
               type="button"
+              className="mp-iconbtn"
+              data-on={pushOn || undefined}
+              aria-pressed={pushOn}
               aria-label={pushOn ? "Notifications on" : "Turn on notifications"}
               title={pushOn ? "Notifications on" : "Turn on notifications"}
               disabled={pushBusy || pushOn}
               onClick={() => void enablePush()}
-              className={`flex h-9 w-9 items-center justify-center rounded-full border ${
-                pushOn ? "border-emerald-500/40 text-emerald-600 dark:text-emerald-400" : "border-black/15 text-zinc-500 dark:border-white/20"
-              }`}
             >
-              {pushOn ? <CheckIcon /> : <BellIcon />}
+              {pushOn ? <CheckIcon size={19} /> : <BellIcon />}
             </button>
           )}
         </div>
-        <p className="text-sm text-zinc-500">
-          {needs.length > 0 ? `${needs.length} waiting on you` : "All quiet"}
-        </p>
       </header>
 
-      {error && <p role="alert" className="px-4 pb-2 text-sm text-red-500">{error}</p>}
+      <main className="mp-main">
+        {alertBox}
 
-      <main className="flex-1 overflow-y-auto px-4 pb-28">
+        {tab !== "needs" && needs.length > 0 && (
+          <button type="button" className="mp-needshero" onClick={() => setTab("needs")}>
+            <span className="mp-needshero-t">
+              <b>
+                {needs.length} waiting on you
+              </b>
+              <span>Approvals and questions — tap to review</span>
+            </span>
+            <ChevronRightIcon />
+          </button>
+        )}
+
         {tab === "sessions" && (
-          <div className="mb-3">
-            {!creating && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
-                  onClick={() => setCreating(true)}
-                >
-                  + New session
+          <div className="mp-actions">
+            {!creating ? (
+              <>
+                <button type="button" className="mp-primarybtn" onClick={() => setCreating(true)}>
+                  <PlusIcon /> New session
                 </button>
-                <button
-                  type="button"
-                  className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium dark:border-white/20"
-                  disabled={importing}
-                  onClick={() => void importFromComputer()}
-                >
+                <button type="button" className="mp-quietbtn" disabled={importing} onClick={() => void importFromComputer()}>
                   {importing ? "Importing…" : "Import from my computer"}
                 </button>
-              </div>
-            )}
-            {importNote && <p className="mt-2 text-xs text-zinc-500">{importNote}</p>}
-            {creating && (
+                {importNote && <p className="mp-importnote">{importNote}</p>}
+              </>
+            ) : (
               <form
-                className="flex flex-col gap-2 rounded-2xl border border-black/10 p-4 dark:border-white/15"
+                className="mp-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   void createSession();
                 }}
               >
-                <textarea
-                  aria-label="What should the agent do?"
-                  rows={3}
-                  className={fieldClass}
-                  placeholder="What should the agent do?"
-                  value={newGoal}
-                  onChange={(e) => setNewGoal(e.target.value)}
-                />
-                <select
-                  aria-label="Coding tool or ready model"
-                  className={`${fieldClass} [&>option]:text-black`}
-                  value={newEngine}
-                  onChange={(e) => setNewEngine(e.target.value)}
-                >
-                  <option value="">Pick a ready model or a tool on your computer</option>
-                  {cloudModels.length > 0 && (
-                    <optgroup label="ACode models — ready, no install">
-                      {cloudModels.map((m) => (
-                        <option key={m.id} value={`model:${m.id}`}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  <optgroup label="Coding tools on your computer">
-                    {ENGINE_TOOLS.filter((t) => t !== "friday").map((t) => (
-                      <option key={t} value={t}>
-                        {ENGINE_NAMES[t]}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-                <input
-                  aria-label="GitHub repo (optional)"
-                  className={fieldClass}
-                  placeholder="GitHub repo, like owner/name (optional)"
-                  value={newRepo}
-                  onChange={(e) => setNewRepo(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <p className="text-xs text-zinc-500">
-                  Starts on your linked computer. Chat and approvals happen right here; pick its folder in the web app to start the work.
+                <div>
+                  <label className="mp-fieldlabel" htmlFor="mp-new-goal">
+                    What should the agent do?
+                  </label>
+                  <textarea
+                    id="mp-new-goal"
+                    rows={3}
+                    className="mp-field"
+                    placeholder="e.g. Fix the failing refund test and explain why it broke"
+                    value={newGoal}
+                    onChange={(e) => setNewGoal(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="mp-fieldlabel" htmlFor="mp-new-engine">
+                    Use a ready model, or a tool on your computer
+                  </label>
+                  <div className="mp-selectwrap">
+                    <select id="mp-new-engine" className="mp-field" value={newEngine} onChange={(e) => setNewEngine(e.target.value)}>
+                      <option value="">Choose one…</option>
+                      {cloudModels.length > 0 && (
+                        <optgroup label="ACode models — ready, no install">
+                          {cloudModels.map((m) => (
+                            <option key={m.id} value={`model:${m.id}`}>
+                              {m.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      <optgroup label="Coding tools on your computer">
+                        {ENGINE_TOOLS.filter((t) => t !== "friday").map((t) => (
+                          <option key={t} value={t}>
+                            {ENGINE_NAMES[t]}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
+                    <span className="mp-selectchev" aria-hidden="true">
+                      <ChevronDownIcon />
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <label className="mp-fieldlabel" htmlFor="mp-new-repo">
+                    GitHub repo <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>(optional)</span>
+                  </label>
+                  <input
+                    id="mp-new-repo"
+                    className="mp-field"
+                    placeholder="owner/name — cloned on your computer"
+                    value={newRepo}
+                    onChange={(e) => setNewRepo(e.target.value)}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </div>
+                <p className="mp-help">
+                  It starts on your linked computer; chat and approvals happen right here. Pick its folder in the web app when
+                  you're ready for it to start working.
                 </p>
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    disabled={creatingBusy || !newGoal.trim() || !newEngine}
-                    className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background disabled:opacity-40"
-                  >
+                <div className="mp-formrow">
+                  <button type="submit" className="mp-primarybtn" disabled={creatingBusy || !newGoal.trim() || !newEngine}>
                     {creatingBusy ? "Starting…" : "Start session"}
                   </button>
-                  <button
-                    type="button"
-                    className="rounded-full border border-black/15 px-4 py-2.5 text-sm dark:border-white/20"
-                    onClick={() => setCreating(false)}
-                  >
+                  <button type="button" className="mp-quietbtn" onClick={() => setCreating(false)}>
                     Cancel
                   </button>
                 </div>
@@ -775,166 +1126,205 @@ export function MobileShell() {
           </div>
         )}
 
-        {tab === "sessions" && (
-          <>
-            {sessions.length > 0 && (
-              <div className="relative mb-3">
-                <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-400">
-                  <SearchIcon />
-                </span>
-                <input
-                  aria-label="Search sessions"
-                  className="w-full rounded-full border border-black/15 bg-transparent py-2.5 pr-4 pl-10 text-base outline-none dark:border-white/20"
-                  placeholder="Search sessions…"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </div>
+        {tab === "sessions" && sessions.length > 0 && (
+          <div className="mp-searchwrap">
+            <span className="mp-searchicon" aria-hidden="true">
+              <SearchIcon />
+            </span>
+            <input
+              aria-label="Search sessions"
+              className="mp-searchinput"
+              placeholder="Search sessions…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button type="button" className="mp-searchclear" aria-label="Clear search" onClick={() => setQuery("")}>
+                <XIcon />
+              </button>
             )}
-          <ul className="flex flex-col gap-2">
-            {sessions.length === 0 && (
-              <li className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
-                <span className="text-zinc-300 dark:text-zinc-600">
-                  <ChatIcon />
-                </span>
-                No sessions yet — tap New session above, or start one on your computer.
-              </li>
-            )}
-            {sessions.length > 0 && filtered.length === 0 && (
-              <li className="py-8 text-center text-sm text-zinc-500">No sessions match “{query.trim()}”.</li>
-            )}
-            {filtered.map((s) => (
-              <li key={s.sid}>
-                <button type="button" className="w-full rounded-2xl border border-black/10 px-4 py-3 text-left dark:border-white/15" onClick={() => openSession(s)}>
-                  <span className="flex items-center gap-2">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${s.running || working.has(s.sid) ? "bg-emerald-500 animate-pulse" : needs.some((n) => n.sid === s.sid) ? "bg-amber-500" : "bg-zinc-300 dark:bg-zinc-600"}`} />
-                    <span className="min-w-0 flex-1 truncate font-medium">{s.title}</span>
-                    <span className="shrink-0 text-xs text-zinc-400">{agoShort(s.at)}</span>
-                  </span>
-                  <span className="mt-1 block truncate text-xs text-zinc-500">
-                    {[s.project, ...(s.tools ?? [])].filter(Boolean).join(" · ")}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          </>
+          </div>
         )}
 
-        {tab === "needs" && (
-          <ul className="flex flex-col gap-2">
-            {needs.length === 0 && (
-              <li className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600/15 text-emerald-600 dark:text-emerald-400">
-                  <CheckIcon />
-                </span>
-                Nothing waiting on you.
-              </li>
-            )}
-            {needs.map((n) => {
-              const s = sessionOf(n.sid);
-              const key = `${n.sid}:${n.seq}`;
-              const busy = answering === key;
-              return (
-                <li
-                  key={key}
-                  className={`rounded-2xl border px-4 py-3 ${
-                    n.kind === "stopped"
-                      ? "border-red-500/40 bg-red-500/5"
-                      : n.kind === "approval" || n.kind === "question" || n.kind === "ask"
-                        ? "border-amber-500/40 bg-amber-500/5"
-                        : "border-black/10 dark:border-white/15"
-                  }`}
-                >
-                  <button type="button" className="w-full text-left" onClick={() => s && openSession(s)}>
-                    <span className="text-xs font-semibold tracking-wide text-amber-600 uppercase dark:text-amber-400">
-                      {WHY[n.kind] ?? n.kind}
-                      {n.agent ? ` · ${n.agent}` : ""}
-                    </span>
-                    <span className="mt-1 block truncate text-sm font-medium">{s?.title ?? n.sid}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-sm text-zinc-500">{n.text}</span>
-                  </button>
-                  {n.approval && (
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
-                          n.careful
-                            ? "border border-black/15 dark:border-white/20"
-                            : "bg-emerald-600 text-white"
-                        }`}
-                        onClick={() => void answer(n, true)}
-                      >
-                        {busy ? "…" : n.command ? "Run it" : "Allow"}
+        {tab === "sessions" &&
+          (!booted && sessions.length === 0 ? (
+            <div className="mp-skel" role="status" aria-label="Loading sessions">
+              <div className="mp-skelrow" />
+              <div className="mp-skelrow" />
+              <div className="mp-skelrow" />
+              <div className="mp-skelrow" />
+            </div>
+          ) : sessions.length === 0 ? (
+            <div className="mp-empty">
+              <span className="mp-emptytile" aria-hidden="true">
+                <ChatIcon />
+              </span>
+              No sessions yet.
+              <br />
+              Start one above, or start one on your computer and it will show up here.
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="mp-empty">
+              No sessions match “{query.trim()}”.
+              <button type="button" className="mp-quietbtn" style={{ width: "auto", padding: "0 20px" }} onClick={() => setQuery("")}>
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <>
+              {waitingSessions.length > 0 && (
+                <>
+                  <h2 className="mp-sectionhead">
+                    Waiting on you <span className="mp-countpill" data-hot="true">{waitingSessions.length}</span>
+                  </h2>
+                  <ul className="mp-list">
+                    {waitingSessions.map((s) => (
+                      <li key={s.sid}>{sessionButton(s)}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {workingSessions.length > 0 && (
+                <>
+                  <h2 className="mp-sectionhead">
+                    Working now <span className="mp-countpill">{workingSessions.length}</span>
+                  </h2>
+                  <ul className="mp-list">
+                    {workingSessions.map((s) => (
+                      <li key={s.sid}>{sessionButton(s)}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {earlierSessions.length > 0 && (
+                <>
+                  <h2 className="mp-sectionhead">Earlier</h2>
+                  <ul className="mp-list">
+                    {earlierSessions.map((s) => (
+                      <li key={s.sid}>{sessionButton(s)}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          ))}
+
+        {tab === "needs" &&
+          (needs.length === 0 ? (
+            <div className="mp-empty">
+              <span className="mp-emptytile" data-ok="true" aria-hidden="true">
+                <CheckIcon size={26} />
+              </span>
+              Nothing waiting on you. When an agent needs a yes, a command check or an answer, it lands here — and as a
+              notification if alerts are on.
+            </div>
+          ) : (
+            <ul className="mp-list">
+              {needs.map((n) => {
+                const s = sessionOf(n.sid);
+                const key = `${n.sid}:${n.seq}`;
+                const busy = answering === key;
+                return (
+                  <li key={key}>
+                    <div className="mp-needcard" data-tone={n.kind === "stopped" ? "red" : n.approval || n.kind === "question" || n.kind === "ask" ? "amber" : undefined}>
+                      <button type="button" className="mp-needopen" onClick={() => s && openSession(s)}>
+                        <span className="mp-kindchip">
+                          {WHY[n.kind] ?? n.kind}
+                          {n.agent ? ` · ${n.agent}` : ""}
+                        </span>
+                        <span className="mp-needtitle">{s?.title ?? n.sid}</span>
+                        <span className="mp-needtext">{n.text}</span>
                       </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40 ${
-                          n.careful
-                            ? "bg-foreground text-background"
-                            : "border border-black/15 dark:border-white/20"
-                        }`}
-                        onClick={() => void answer(n, false)}
-                      >
-                        Don't
-                      </button>
+                      {n.items && n.items.length > 0 && (
+                        <div className="mp-cmdblock">
+                          {n.items.slice(0, 8).join("\n")}
+                          {n.items.length > 8 ? `\n…and ${n.items.length - 8} more` : ""}
+                        </div>
+                      )}
+                      {n.approval && n.careful && (
+                        <p className="mp-carefulnote">
+                          <AlertIcon /> Check this carefully before you allow it.
+                        </p>
+                      )}
+                      {n.approval && (
+                        <div className="mp-actionrow">
+                          <button
+                            type="button"
+                            className="mp-allow"
+                            data-careful={n.careful ? "true" : undefined}
+                            disabled={busy}
+                            onClick={() => void answer(n, true)}
+                          >
+                            <CheckIcon size={19} />
+                            {busy ? "Sending…" : n.command ? "Run it" : "Allow"}
+                          </button>
+                          <button
+                            type="button"
+                            className="mp-dont"
+                            data-careful={n.careful ? "true" : undefined}
+                            disabled={busy}
+                            onClick={() => void answer(n, false)}
+                          >
+                            Don't
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
 
-        {tab === "board" && (
-          <ul className="flex flex-col gap-2">
-            {cards.length === 0 && <li className="py-8 text-center text-sm text-zinc-500">No active tasks right now.</li>}
-            {cards.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  className="w-full rounded-2xl border border-black/10 px-4 py-3 text-left dark:border-white/15"
-                  onClick={() => {
-                    const s = sessionOf(c.sid);
-                    if (s) openSession(s);
-                  }}
-                >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
-                    {c.column && (
-                      <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:bg-white/10">{c.column}</span>
-                    )}
-                  </span>
-                  <span className="mt-0.5 block truncate text-sm text-zinc-500">
-                    {c.agent} ·{" "}
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium ${
-                        /done|finish|complet/i.test(c.status)
-                          ? "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300"
-                          : "bg-black/5 dark:bg-white/10"
-                      }`}
-                    >
-                      {c.status}
-                    </span>
-                    {c.detail ? ` — ${c.detail}` : ""}
-                  </span>
-                  {c.task && <span className="mt-1 line-clamp-2 block text-xs text-zinc-500">{c.task}</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {tab === "board" &&
+          (cards.length === 0 ? (
+            <div className="mp-empty">
+              <span className="mp-emptytile" aria-hidden="true">
+                <BoardIcon />
+              </span>
+              No active tasks right now. Tasks your agents are working on will appear here.
+            </div>
+          ) : (
+            boardGroups.map((g) => (
+              <div key={g.column}>
+                <h2 className="mp-sectionhead">
+                  {g.column} <span className="mp-countpill">{g.items.length}</span>
+                </h2>
+                <ul className="mp-list">
+                  {g.items.map((c) => {
+                    const done = /done|finish|complet/i.test(c.status);
+                    return (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          className="mp-boardcard"
+                          onClick={() => {
+                            const s = sessionOf(c.sid);
+                            if (s) openSession(s);
+                          }}
+                        >
+                          <span className="mp-boardtitle">{c.title}</span>
+                          <span className="mp-boardmeta">
+                            <span className="mp-statuspill" data-done={done || undefined}>
+                              {c.status}
+                            </span>
+                            {c.agent && <span>{c.agent}</span>}
+                            {c.detail && <span>— {c.detail}</span>}
+                          </span>
+                          {c.task && <span className="mp-boardtask">{c.task}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          ))}
       </main>
 
-      <nav
-        className="fixed right-0 bottom-0 left-0 grid grid-cols-3 border-t border-black/10 bg-background dark:border-white/15"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-        aria-label="ACode mobile"
-      >
+      <nav className="mp-tabbar" aria-label="ACode mobile">
         {(
           [
             ["sessions", "Sessions"],
@@ -945,19 +1335,14 @@ export function MobileShell() {
           <button
             key={key}
             type="button"
+            className="mp-tabbtn"
+            data-active={tab === key || undefined}
             aria-current={tab === key ? "page" : undefined}
-            className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-              tab === key ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-400"
-            }`}
             onClick={() => setTab(key)}
           >
-            <span className="relative">
+            <span className="mp-tabicon">
               {key === "sessions" ? <ChatIcon /> : key === "needs" ? <BellIcon /> : <BoardIcon />}
-              {key === "needs" && needs.length > 0 && (
-                <span className="absolute -top-1 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
-                  {needs.length}
-                </span>
-              )}
+              {key === "needs" && needs.length > 0 && <span className="mp-tab-badge">{needs.length}</span>}
             </span>
             {label}
           </button>
@@ -972,55 +1357,61 @@ function DiffCard({ files, more, actor }: { files: DiffFile[]; more?: string[]; 
   const [openPath, setOpenPath] = useState<string | null>(null);
   const totals = diffTotals(files, more?.length ?? 0);
   return (
-    <div className="self-stretch rounded-2xl border border-black/10 px-4 py-3 dark:border-white/15">
-      <p className="text-sm font-medium">
-        Changes{actor ? ` by ${actor}` : ""}{" "}
-        <span className="text-zinc-500">
-          · {totals.files} file{totals.files === 1 ? "" : "s"} · <span className="text-emerald-600">+{totals.additions}</span>{" "}
-          <span className="text-red-500">−{totals.deletions}</span>
+    <div className="mp-diffcard">
+      <p className="mp-diffhead">
+        Changes{actor ? ` by ${actor}` : ""}
+        <span>
+          {totals.files} file{totals.files === 1 ? "" : "s"} · <span className="mp-add">+{totals.additions}</span>{" "}
+          <span className="mp-del">−{totals.deletions}</span>
         </span>
       </p>
-      <ul className="mt-2 flex flex-col divide-y divide-black/5 dark:divide-white/10">
+      <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0 }}>
         {files.map((f) => {
           const open = openPath === f.path;
           const patch = open && f.patch ? patchLines(f.patch) : null;
+          const fs = f.status === "added" ? "added" : f.status === "deleted" ? "deleted" : f.status === "renamed" ? "renamed" : "modified";
+          const fsLetter = fs === "added" ? "A" : fs === "deleted" ? "D" : fs === "renamed" ? "R" : "M";
           return (
             <li key={f.path}>
-              <button type="button" className="flex w-full items-center justify-between gap-2 py-1.5 text-left" onClick={() => setOpenPath(open ? null : f.path)}>
-                <span className={`min-w-0 truncate font-mono text-xs ${f.status === "deleted" ? "line-through" : ""}`}>
+              <button
+                type="button"
+                className="mp-filebtn"
+                aria-expanded={open}
+                onClick={() => setOpenPath(open ? null : f.path)}
+              >
+                <span className="mp-filestat" data-fs={fs} aria-label={fs}>
+                  {fsLetter}
+                </span>
+                <span className="mp-filepath" data-del={f.status === "deleted" || undefined}>
                   {fileLabel(f)}
                   {f.truncated ? " …" : ""}
                 </span>
-                <span className="shrink-0 font-mono text-xs">
-                  <span className="text-emerald-600">+{f.additions}</span> <span className="text-red-500">−{f.deletions}</span>
+                <span className="mp-filecounts">
+                  <span className="mp-add">+{f.additions}</span> <span className="mp-del">−{f.deletions}</span>
                 </span>
               </button>
               {open &&
                 (patch ? (
-                  <div className="mb-2 overflow-x-auto rounded-lg bg-black/5 p-2 font-mono text-[11px] leading-relaxed dark:bg-white/10">
+                  <div className="mp-patch">
                     {patch.lines.map((l, i) => (
                       <div
                         key={i}
-                        className={
-                          l.startsWith("+") && !l.startsWith("+++")
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : l.startsWith("-") && !l.startsWith("---")
-                              ? "text-red-500"
-                              : "text-zinc-600 dark:text-zinc-300"
-                        }
+                        className={l.startsWith("+") && !l.startsWith("+++") ? "mp-pl-add" : l.startsWith("-") && !l.startsWith("---") ? "mp-pl-del" : "mp-pl-mid"}
                       >
                         {l || " "}
                       </div>
                     ))}
-                    {patch.cut > 0 && <div className="pt-1 text-zinc-500">+{patch.cut} more lines</div>}
+                    {patch.cut > 0 && <div className="mp-patchmore">+{patch.cut} more lines</div>}
                   </div>
                 ) : (
-                  <p className="mb-2 text-xs text-zinc-500">Patch not kept for this change set.</p>
+                  <p className="mp-help" style={{ margin: "2px 0 10px" }}>
+                    Patch not kept for this change set.
+                  </p>
                 ))}
             </li>
           );
         })}
-        {!!more?.length && <li className="py-1.5 text-xs text-zinc-500">+{more.length} more files</li>}
+        {!!more?.length && <li className="mp-help" style={{ padding: "8px 0 2px" }}>+{more.length} more files</li>}
       </ul>
     </div>
   );
@@ -1029,26 +1420,33 @@ function DiffCard({ files, more, actor }: { files: DiffFile[]; more?: string[]; 
 /** A commit landing (folder.committed): message, branch, files, and the PR when there is one. */
 function CommittedCard({ body }: { body: Extract<SessionEvent["body"], { type: "folder.committed" }> }) {
   return (
-    <div className="self-stretch rounded-2xl border border-black/10 px-4 py-3 dark:border-white/15">
-      <p className="text-sm font-medium">
-        Committed{body.pushed ? " and pushed" : body.local ? " (local only)" : ""}
-        {body.prCreated ? " · PR opened" : ""}
-      </p>
-      <p className="mt-0.5 text-sm whitespace-pre-wrap text-zinc-600 dark:text-zinc-300">{body.message}</p>
-      <p className="mt-1 font-mono text-xs text-zinc-500">
-        {body.branch} · {body.files} file{body.files === 1 ? "" : "s"} · {body.sha.slice(0, 7)}
-        {body.base ? ` → ${body.base}` : ""}
-      </p>
-      {body.prUrl && (
-        <a href={body.prUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm font-medium underline underline-offset-4">
-          Open pull request
-        </a>
-      )}
-      {body.error && (
-        <p role="alert" className="mt-1 text-sm text-red-500">
-          {body.error}
-        </p>
-      )}
+    <div className="mp-commitcard">
+      <div className="mp-commitrow">
+        <span className="mp-committile" aria-hidden="true">
+          <CheckIcon size={19} />
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p className="mp-committitle">
+            Committed{body.pushed ? " and pushed" : body.local ? " (local only)" : ""}
+            {body.prCreated ? " · PR opened" : ""}
+          </p>
+          <p className="mp-commitmsg">{body.message}</p>
+          <p className="mp-commitmeta">
+            {body.branch} · {body.files} file{body.files === 1 ? "" : "s"} · {body.sha.slice(0, 7)}
+            {body.base ? ` → ${body.base}` : ""}
+          </p>
+          {body.prUrl && (
+            <a href={body.prUrl} target="_blank" rel="noreferrer" className="mp-prlink">
+              Open pull request <ChevronRightIcon />
+            </a>
+          )}
+          {body.error && (
+            <p role="alert" className="mp-commitmeta" style={{ color: "var(--red)" }}>
+              {body.error}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
