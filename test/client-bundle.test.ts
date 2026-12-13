@@ -16,9 +16,9 @@ type Load = { kb: number; modules: string[]; /** Its biggest modules as built, f
  * (`session`: what a session link waits on), for one edition.
  */
 async function loads(edition: "hosted" | "local"): Promise<{ first: Load; session: Load }> {
-  const was = process.env.FRIDAY_EDITION;
-  if (edition === "local") process.env.FRIDAY_EDITION = "local";
-  else delete process.env.FRIDAY_EDITION;
+  const was = process.env.ACODE_EDITION;
+  if (edition === "local") process.env.ACODE_EDITION = "local";
+  else delete process.env.ACODE_EDITION;
   try {
     const out = path.resolve("desktop/.bundle-test");
     const r = await build({ ...clientBuildOptions(out, false), metafile: true, write: false });
@@ -50,8 +50,8 @@ async function loads(edition: "hosted" | "local"): Promise<{ first: Load; sessio
     assert.ok(sessionChunk, "the session screen is a chunk of its own");
     return { first: closure(["app.js"]), session: closure(["app.js", sessionChunk!]) };
   } finally {
-    if (was === undefined) delete process.env.FRIDAY_EDITION;
-    else process.env.FRIDAY_EDITION = was;
+    if (was === undefined) delete process.env.ACODE_EDITION;
+    else process.env.ACODE_EDITION = was;
   }
 }
 
@@ -93,10 +93,10 @@ for (const edition of ["hosted", "local"] as const) {
     // ⌘⌥'s numbers): 475.4 local, 2026-11-19, from 473.6; all on the first screen. To 484 for Code's switch (ide/mode.ts, the
     // Agents/Code dropdown and folder pill in WindowNav.tsx, App.tsx's hand-over to the IDE; ~5.5 KB: 480.6 local, 479 hosted,
     // 2026-11-19): the IDE itself (IdeView, CodeMirror, the editor, git, terminal) is one lazy chunk and is not in this count.
-    // To 487 for Friday IDE's waves 1 and 2 on the first screen: the Code chats' links to Agents (one Waiting on you, Open in Code,
+    // To 487 for ACode IDE's waves 1 and 2 on the first screen: the Code chats' links to Agents (one Waiting on you, Open in Code,
     // Send to Agents: ide/code-chats.ts, ide/waiting.ts, Attention.tsx) and Code's box; the Race button and its picker load when
     // drawn (Code.tsx lazy). 485.4 local, 483.3 hosted, 2026-11-20, from about 481 and 484.
-    // To 489 for Friday IDE's wave 4, pings that wait while you type (ide/quiet.ts, quiet-queue.ts, the held toast in DoneToasts.tsx and
+    // To 489 for ACode IDE's wave 4, pings that wait while you type (ide/quiet.ts, quiet-queue.ts, the held toast in DoneToasts.tsx and
     // Attention.tsx's hold; the summary itself loads when one arrives: quiet-arrive.ts). 487.0 local, 2026-11-20.
     // To 491 for spec 13's live rows (Wave 3 E: the sidebar's one shared clock, a working row's step, Asks, a finished row's pull
     // request, the thread list's live line, counts that move): 490.4 local, 2026-11-24, from 489.5 (already over 489 on w13-guard).
@@ -159,19 +159,19 @@ for (const edition of ["hosted", "local"] as const) {
     // Nov 11 2026, later: 936.0 hosted, 933.4 local, with a run's NO_UPDATE said in words and a lead's hand-out lines able to move a
     // piece (Activity.tsx, AgentTalk.tsx); the plan and its actions load on their own: raised to 940 on purpose.
     // Nov 13 2026: 941.5 hosted, 938.7 local (936.5 and 933.6 before), with the same: raised to 943 on purpose.
-    // Nov 13 2026, the Friday Teams port (Code and Crew connected, the allowlist read as a shell reads it): 944.5 hosted, 941.6
+    // Nov 13 2026, the ACode Teams port (Code and Crew connected, the allowlist read as a shell reads it): 944.5 hosted, 941.6
     // local, with the 16 KB allowlist loaded at the first card that offers Always allow rather than here: raised to 946 on purpose.
-    // Nov 14 2026, the session screen matched to Friday Teams: 947.9 hosted, 945.3 local (944.2 and 941.3 before), with one agent
+    // Nov 14 2026, the session screen matched to ACode Teams: 947.9 hosted, 945.3 local (944.2 and 941.3 before), with one agent
     // state for every view and plain-words errors (agent-state.ts) and the status bar's agent list; the row's words (agent-line.ts)
     // stay in the first load without the rest, and the crew's rows in the list load when it opens: raised to 949 on purpose.
     // Nov 15 2026: 949.8 hosted, 947.2 local, with a crew mate's chat as a teammate's: the line its crew work folds to, its threads
     // found by session, and "This chat" opened as it makes something (Activity.tsx, Teammates.tsx); the panel and the thread strip
-    // load on their own (ChatPanel.tsx, TeammatePage.tsx): raised to 952 on purpose; to 956 for room replies drawn as a crew mate's chat draws them and Friday's own time field; to 962 for crew replies as chat messages (their files as cards, typing in the chat) and the crew's Browser tab; to 966 for the crew's audit (claims checked, quiet and why lines, Do this again) (2026-11-15); to 968 for the side panel's merge of Git into Changes and its opening by itself after a turn (the Pull request panel loads on its own) (2026-11-16); to 972 for several agents in one thread (the team card, the done row and the take-over line load on their own, only in a thread with two or more agents; the team's grouping, @all and @idle stay) (2026-11-16); to 976 for the thread card (it loads on its own; the environment panel it shares with the session screen becomes a chunk of its own, which packs a little worse) (2026-11-16); to 980 for a team put to you before it starts, @all and @idle, starting a thread from an issue, a pull request or a branch, and a done agent's proof on its row (each card loads on its own; their wiring stays) (2026-11-16); to 982 for the same room Project picker (980.3 hosted, 2026-11-17); to 987 for the same rail rings and accounts (985.9 hosted, 2026-11-17); to 989 for the crew's working line (986.7 hosted) and the MCP servers page, whose controls it shares move a chunk the session screen loads (988.5 hosted, 2026-11-17); to 991 for the crew talking in a room as a group chat (crew-talk.tsx), the coding session's working line and an agent's question in the chat as quick replies (decision-card.tsx; 989.3 hosted, 2026-11-17); to 992 once a thread's chat layout left it at 991.0 hosted and the MCP directory's Cloudflare addresses moved from /sse to /mcp, which packs 0.1 KB differently (991.1 hosted, 2026-11-17); to 993 for the subagents card's stop mark, code in reports and its tray there only while one works (992.1 hosted, 2026-11-17); to 995 for pictures from coding tools in the chat (a step's pictures in a row, picture paths in the words shown, the Lightbox going between several; 993.6 hosted, 2026-11-18); to 997 for pictures in the side panels (the file tree's viewer and a changed picture in Changes, its view loading on its own; 995.8 hosted, after 51655973's chat fixes had left it at 995.2, 2026-11-18); to 999 for the team's tasks in the side panel's Tasks tab with their controls: add, edit, move, assign, hold, mark done (TaskBoard.tsx, in place of the header's pill; 997.1 hosted, 2026-11-18).
+    // load on their own (ChatPanel.tsx, TeammatePage.tsx): raised to 952 on purpose; to 956 for room replies drawn as a crew mate's chat draws them and ACode's own time field; to 962 for crew replies as chat messages (their files as cards, typing in the chat) and the crew's Browser tab; to 966 for the crew's audit (claims checked, quiet and why lines, Do this again) (2026-11-15); to 968 for the side panel's merge of Git into Changes and its opening by itself after a turn (the Pull request panel loads on its own) (2026-11-16); to 972 for several agents in one thread (the team card, the done row and the take-over line load on their own, only in a thread with two or more agents; the team's grouping, @all and @idle stay) (2026-11-16); to 976 for the thread card (it loads on its own; the environment panel it shares with the session screen becomes a chunk of its own, which packs a little worse) (2026-11-16); to 980 for a team put to you before it starts, @all and @idle, starting a thread from an issue, a pull request or a branch, and a done agent's proof on its row (each card loads on its own; their wiring stays) (2026-11-16); to 982 for the same room Project picker (980.3 hosted, 2026-11-17); to 987 for the same rail rings and accounts (985.9 hosted, 2026-11-17); to 989 for the crew's working line (986.7 hosted) and the MCP servers page, whose controls it shares move a chunk the session screen loads (988.5 hosted, 2026-11-17); to 991 for the crew talking in a room as a group chat (crew-talk.tsx), the coding session's working line and an agent's question in the chat as quick replies (decision-card.tsx; 989.3 hosted, 2026-11-17); to 992 once a thread's chat layout left it at 991.0 hosted and the MCP directory's Cloudflare addresses moved from /sse to /mcp, which packs 0.1 KB differently (991.1 hosted, 2026-11-17); to 993 for the subagents card's stop mark, code in reports and its tray there only while one works (992.1 hosted, 2026-11-17); to 995 for pictures from coding tools in the chat (a step's pictures in a row, picture paths in the words shown, the Lightbox going between several; 993.6 hosted, 2026-11-18); to 997 for pictures in the side panels (the file tree's viewer and a changed picture in Changes, its view loading on its own; 995.8 hosted, after 51655973's chat fixes had left it at 995.2, 2026-11-18); to 999 for the team's tasks in the side panel's Tasks tab with their controls: add, edit, move, assign, hold, mark done (TaskBoard.tsx, in place of the header's pill; 997.1 hosted, 2026-11-18).
     // To 1002 for the same compact model picker (1000.9 hosted, 2026-11-18); to 1004 for the thread card's Go-aheads, Full access
     // and where a thread came from (Slack, Linear) (1002.4 hosted, the same day).
     // To 1007 for the Crew room's shared working line, task cards and a mate's work beside the room (1004.5 hosted, the same day).
     // To 1016 for Code's switch (the same ~5.5 KB as the first-load budget above: 1012.2 hosted, 2026-11-19).
-    // To 1028 for Friday IDE's waves 1 and 2: replies laid out for code in the IDE's column (ide/column-code.tsx, run-line.tsx), the
+    // To 1028 for ACode IDE's waves 1 and 2: replies laid out for code in the IDE's column (ide/column-code.tsx, run-line.tsx), the
     // rule card, the self-review, bisect and refactor blocks' wiring (their cards load when an answer has one: fence-cards.tsx) and a
     // race's rows in Code (race-column.tsx loads when one is on screen). 1026.0 hosted, 1023.7 local, 2026-11-20.
     // To 1030 for the same wave 4 pings that wait while you type (1028.1 hosted, 2026-11-20).

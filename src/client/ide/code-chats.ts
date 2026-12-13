@@ -31,13 +31,13 @@ export interface CodeChat {
   ran?: string;
 }
 
-const KEY = "friday.code.chats";
+const KEY = "acode.code.chats";
 /** Which chat each folder shows: a sid, or "new" for the empty box. */
-const CURRENT = "friday.code.current";
+const CURRENT = "acode.code.current";
 /** Every session ever started as a Code chat, kept when one leaves the history (removed, or past MAX): Agents never takes them in. */
-const SIDS = "friday.code.sids";
+const SIDS = "acode.code.sids";
 /** The chats open as tabs in each folder's column, in order (Arun, 2026-11-19: "make it tabbed chats instead of just one"). */
-const TABS = "friday.code.tabs";
+const TABS = "acode.code.tabs";
 /** A history this long is plenty; the oldest go. */
 const MAX = 200;
 
@@ -149,7 +149,7 @@ export const linkedChatFor = (folder: string): CodeChat | null => {
 };
 
 /**
- * "Move to Code": a linked chat becomes one of Code's own, and leaves Agents' list (App hears "friday:code-moved" and drops it).
+ * "Move to Code": a linked chat becomes one of Code's own, and leaves Agents' list (App hears "acode:code-moved" and drops it).
  */
 export function moveToCode(sid: string): void {
   const list = loadCodeChats();
@@ -162,11 +162,11 @@ export function moveToCode(sid: string): void {
   const { linked: _linked, ...rest } = copy[i]!;
   copy[i] = rest;
   changed(copy);
-  window.dispatchEvent(new CustomEvent("friday:code-moved", { detail: { sid } }));
+  window.dispatchEvent(new CustomEvent("acode:code-moved", { detail: { sid } }));
 }
 
 /**
- * "Undo" of Move to Code: the chat is Agents' again, linked in Code as it was (App hears "friday:code-handed-back" and puts the
+ * "Undo" of Move to Code: the chat is Agents' again, linked in Code as it was (App hears "acode:code-handed-back" and puts the
  * session back in Agents' list).
  */
 export function handBack(sid: string): void {
@@ -179,7 +179,7 @@ export function handBack(sid: string): void {
   const copy = list.slice();
   copy[i] = { ...copy[i]!, linked: true };
   changed(copy);
-  window.dispatchEvent(new CustomEvent("friday:code-handed-back", { detail: { chat: copy[i] } }));
+  window.dispatchEvent(new CustomEvent("acode:code-handed-back", { detail: { chat: copy[i] } }));
 }
 
 /** The session left Agents' list (removed, deleted, forgotten on another device): its link in Code goes too. Code's own are left alone. */
@@ -249,7 +249,7 @@ export function showCodeChat(folder: string, sid: string | "new"): void {
   const next = sid === "new" ? list : list.map((c) => (c.sid === sid ? { ...c, at: Date.now() } : c)).sort((a, b) => b.at - a.at);
   changed(next, { ...loadCurrent(), [key(folder)]: sid }, sid === "new" ? undefined : withTab(folder, sid));
   // Someone chose what the column shows: a "Moved to Agents" panel over it steps aside (ide/AgentPanel.tsx).
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("friday:code-shown", { detail: { folder } }));
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("acode:code-shown", { detail: { folder } }));
 }
 
 /**
@@ -301,7 +301,7 @@ const EMPTY: CodeChat[] = [];
 export const useCodeTabs = (folder: string): CodeChat[] =>
   useSyncExternalStore(subscribe, () => (folder ? tabsSnapshot(folder) : EMPTY), () => EMPTY);
 
-// Another window of Friday's changed them: read again.
+// Another window of ACode's changed them: read again.
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY && e.key !== CURRENT && e.key !== SIDS && e.key !== TABS) return;

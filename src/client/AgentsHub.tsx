@@ -76,9 +76,9 @@ export function AgentsHub({
   const own = useMemo(() => hubOf(state, events, me.id), [state, events, me.id]);
   // The agents as the panel shows them: a crew's as its sidebar has them.
   let hub = own;
-  // In a team, each teammate as the sidebar has it (offline, on its backup tool), and no Friday Code card: a team's agents are
+  // In a team, each teammate as the sidebar has it (offline, on its backup tool), and no ACode Code card: a team's agents are
   // its teammates (teamHubAgents; 2026-10-27 audit: the panel said "Ready for a task" of a teammate the sidebar said was
-  // offline, and counted Friday Code as an agent).
+  // offline, and counted ACode Code as an agent).
   if (state.options.team) hub = { ...own, agents: teamHubAgents(state, own.agents) };
   // A team's agents are its teammates, added from the sidebar's New teammate: no "Add another agent" here (Arun, 2026-10-28:
   // the critique's "the Agents panel in team sessions is team-aware").
@@ -221,7 +221,7 @@ function AgentCard({ a, state, me, send, now, limit, mayDrive }: { a: HubAgent; 
   const look = agentLook(state, a.lane, 15);
   const s = STATUS[a.status];
   const [ask, confirmUI] = useConfirm();
-  const focus = () => window.dispatchEvent(new CustomEvent("friday:focus-lane", { detail: { lane: a.lane } }));
+  const focus = () => window.dispatchEvent(new CustomEvent("acode:focus-lane", { detail: { lane: a.lane } }));
   const careful = a.ask?.scope === "commands" && !!carefulClass(a.ask.items);
   const answer = (approve: boolean) =>
     void send({ type: "instruct", ...laneArg(a.lane), text: approve ? (a.ask!.scope === "commands" ? "Yes, run it." : "Yes, go ahead.") : "No, don't.", approval: { id: a.ask!.id, approve }, quiet: true });
@@ -236,7 +236,7 @@ function AgentCard({ a, state, me, send, now, limit, mayDrive }: { a: HubAgent; 
     ...(mayDrive && a.status === "working" ? [{ label: "Stop this task", icon: "pause" as const, onSelect: () => void send({ type: "run.pause", ...laneArg(a.lane) }) }] : []),
     ...(mayDrive && a.status === "paused" ? [{ label: "Resume", icon: "play" as const, onSelect: () => void send({ type: "run.resume", ...laneArg(a.lane) }) }] : []),
     ...(mayDrive && (a.status === "working" || a.status === "paused" || a.status === "waiting") ? [{ label: "Stop this run", icon: "stop" as const, onSelect: () => void send({ type: "run.cancel", ...laneArg(a.lane) }) }] : []),
-    ...(a.status === "offline" && state.engines[a.lane]?.hostId === me.id ? [{ label: "Reconnect", icon: "refresh" as const, onSelect: () => window.dispatchEvent(new CustomEvent("friday:reconnect-lane", { detail: { lane: a.lane, sid: state.id } })) }] : []),
+    ...(a.status === "offline" && state.engines[a.lane]?.hostId === me.id ? [{ label: "Reconnect", icon: "refresh" as const, onSelect: () => window.dispatchEvent(new CustomEvent("acode:reconnect-lane", { detail: { lane: a.lane, sid: state.id } })) }] : []),
     ...(me.role === "owner" || me.role === "editor"
       ? [
           {

@@ -6,7 +6,7 @@ import { feedRefresh, feedSubscribe } from "./later-feed.js";
 
 /**
  * Run later, the page's side (src/later.ts; Arun, 2026-11-20: "Tonight from the IDE: queue a task from Code to run overnight (or at a
- * time), with the results waiting in the morning"). The box queues a task with the moment to start it; Friday starts it then, as a
+ * time), with the results waiting in the morning"). The box queues a task with the moment to start it; ACode starts it then, as a
  * chat on this computer, if it is running. A chat it started is taken into Code's history once, marked "Ran overnight"
  * (later-adopt.ts, which keeps to itself so the box's chunk and Code's don't share a module).
  */

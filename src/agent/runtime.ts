@@ -26,7 +26,7 @@ import { handOff } from "../hand-off-run.js";
 import { isOwnModel } from "../own-model-id.js";
 import { ownModelParts } from "../own-model-id.js";
 import { ownLaneRun } from "../model-lane.js";
-import { isAuto, routeFriday, taskTier } from "../routing.js";
+import { isAuto, routeACode, taskTier } from "../routing.js";
 import type { Learned } from "../route-learning.js";
 import type { AgentMesh } from "../agent-mesh.js";
 import { taskOwner } from "../own-plan.js";
@@ -40,7 +40,7 @@ const LEASE_MS = 15_000;
  * The briefs this run can reach.
  *
  * A custom agent gets exactly the skills its owner picked — narrowing it is the
- * whole point of building one. Friday's own agent gets the built-in catalog for
+ * whole point of building one. ACode's own agent gets the built-in catalog for
  * the surface, because it is the general-purpose default and the room brings it
  * whatever it has.
  */
@@ -154,7 +154,7 @@ export interface RuntimeOptions {
   budget?: {
     check(workspaceId: string, model: string, sid?: string): Promise<{ ok: boolean; reason?: string }>;
     record(workspaceId: string, model: string, tokens: number): Promise<void>;
-    /** Friday Pro's allowance in this window: whether the plan has it, how much is spent, and when it starts over (for Auto). */
+    /** ACode Pro's allowance in this window: whether the plan has it, how much is spent, and when it starts over (for Auto). */
     frontier?(workspaceId: string): Promise<{ allowed: boolean; used: number; limit: number; resetsAt?: number | null }>;
     /** What runs in this workspace have shown about each model (route-learning.ts). */
     learned?(workspaceId: string): Promise<Learned>;
@@ -167,7 +167,7 @@ export interface RuntimeOptions {
    */
   decisionLog?: boolean;
   /**
-   * Whether Friday's own agent works in this session at all; absent, it does. The open-source edition has no model of its
+   * Whether ACode's own agent works in this session at all; absent, it does. The open-source edition has no model of its
    * own, so there it is only a session on somebody's own model: anything else waits for a coding tool, as it did before.
    */
   works?: (state: SessionState) => boolean;
@@ -214,7 +214,7 @@ export class AgentRuntime {
   /**
    * A lane that runs on a model of its own rather than the session's: a teammate on one of the person's own
    * models (teammates.ts, Arun, 2026-10-27: "be able to run your own models and stuff for teammates as well"). Its model, what it
-   * is told with each run besides Friday's own prompt (who it is, its role, its memory), and tools of its own; null for any other
+   * is told with each run besides ACode's own prompt (who it is, its role, its memory), and tools of its own; null for any other
    * lane. Asked once a run, so a changed role or model applies from its next. Set by the app.
    */
   laneOwn: ((sid: string, lane: string) => Promise<{ model: string; note: string; tools?: AgentTool[]; /** A crew mate's apps (mate-apps.ts): whether it may call one of the connections' tools. */ allowTool?: (name: string) => boolean } | null>) | null = null;
@@ -479,7 +479,7 @@ export class AgentRuntime {
   }
 
   /**
-   * Friday Pro's allowance for the session's workspace in this window. Unmetered (no meter, no workspace: tests, a deployment of
+   * ACode Pro's allowance for the session's workspace in this window. Unmetered (no meter, no workspace: tests, a deployment of
    * one's own) is unlimited, as everything else is there.
    */
   private async frontierFor(state: SessionState): Promise<{ allowed: boolean; used: number; limit: number }> {
@@ -496,7 +496,7 @@ export class AgentRuntime {
 
   /** The session's tool list: shaped by session settings and, if set, the custom agent's choices. */
   /**
-   * Friday's own agent also gets what the person has added themselves; a
+   * ACode's own agent also gets what the person has added themselves; a
    * custom agent gets exactly what its owner picked, and nothing else.
    */
   private async skillsForRun(state: SessionState, agent?: AgentSnapshot | null): Promise<SkillBrief[]> {
@@ -511,8 +511,8 @@ export class AgentRuntime {
 
   private async toolsFor(state: SessionState, agent?: AgentSnapshot | null, lane: string = MAIN_LANE): Promise<AgentTool[]> {
     const at = (agent ?? state.options.agent)?.tools;
-    // Auto searches where it may reach for Friday Pro, which is a plan that has it.
-    const searchable = false; // Searching runs on Friday's key, which this edition hasn't got.
+    // Auto searches where it may reach for ACode Pro, which is a plan that has it.
+    const searchable = false; // Searching runs on ACode's key, which this edition hasn't got.
     // A session with somebody's CLI attached has a repo the hosted agent can
     // read; one without doesn't, and a tool that only ever answers "nobody is
     // connected" is worse than no tool.
@@ -544,21 +544,21 @@ export class AgentRuntime {
       const needs = REPO_TOOLS[t.name];
       if (needs && hold && MODE_RANK[needs] > 0) return false;
       // On a Manual machine commands are offered too: each one asks first (see commandGate).
-      // Left running on somebody's machine, never on Friday's server: only where a machine is connected, and where a command could be run at all.
+      // Left running on somebody's machine, never on ACode's server: only where a machine is connected, and where a command could be run at all.
       if (t.name === "run_background" || t.name === "read_background" || t.name === "stop_background") return hasRepo && !!liveMachine(state, lane) && reach >= MODE_RANK.edits;
       // The dev server is a command too, and on a Manual machine it is asked about the same way.
       if (t.name === "run_command" || t.name === "show_preview") return hasRepo && (reach >= MODE_RANK.full || (reach >= MODE_RANK.edits && !!liveMachine(state, lane)));
       if (needs) return hasRepo && reach >= MODE_RANK[needs];
       // The codebase in front of the agent is the source of truth, so search is
       // only there when the session asks for it.
-      // Searching the web is for frontier models (and for coding tools, which are not run from here): Friday's everyday model does without.
+      // Searching the web is for frontier models (and for coding tools, which are not run from here): ACode's everyday model does without.
       if (t.name === "web_search") return searchable && state.options.webSearch && (at?.webSearch ?? true);
       // Reading a page you were given the URL of is the same permission as
       // searching, minus the reason a coding session doesn't search: a linked
       // changelog or API reference is exactly what it needs.
       if (t.name === "fetch_url") return searchable && state.options.webSearch && (at?.webSearch ?? true);
       if (t.name === "ask_human") return at?.askHuman ?? true;
-      // Friday's browser only where the desktop app draws it, as for the coding tools (agent-mesh.ts meshListing).
+      // ACode's browser only where the desktop app draws it, as for the coding tools (agent-mesh.ts meshListing).
       if (t.name === "browser") return !!this.opts.mesh && !!browserDriver();
       // Handing off needs somebody to hand to.
       if (t.name === "hand_off") return state.lanes.length > 0;
@@ -678,7 +678,7 @@ export class AgentRuntime {
       // Someone's local CLI owns this lane; its runner does the work, even while
       // offline, so instructions wait for it rather than going to a different agent.
       // A folder lent with no CLI is the opposite: the machine is there to be
-      // worked in, and Friday's own agent is the one doing the working.
+      // worked in, and ACode's own agent is the one doing the working.
       if (state.engines[lane]?.tool) return;
       // A coding tool's lane whose runner is still starting: what is typed meanwhile waits for it, as it would while offline.
       if (laneDef?.engine && !state.engines[lane]) return;
@@ -709,7 +709,7 @@ export class AgentRuntime {
       } else if (pending.length && !(await this.append(sid, lane, { type: "instructions.delivered", seqs: pending }, guard)).ok) continue;
 
       const agent = laneDef ? laneDef.agent : state.options.agent;
-      // A lane on its own model may bring tools of its own besides, unless Friday's own has one by that name.
+      // A lane on its own model may bring tools of its own besides, unless ACode's own has one by that name.
       const base = await this.toolsFor(state, agent, lane);
       const given = laneRun?.tools?.length ? [...base, ...laneRun.tools.filter((t) => !base.some((b) => b.name === t.name))] : base;
       // A crew mate given its apps one by one: of the connections' tools, only those within each app's level (mate-apps.ts).
@@ -738,7 +738,7 @@ export class AgentRuntime {
         learned = state.workspaceId && this.opts.budget?.learned ? await this.opts.budget.learned(state.workspaceId).catch(() => ({})) : {};
       }
       const auto = isAuto(chosen);
-      const pick = !own && tier ? routeFriday({ tier: tier.tier, tierWhy: tier.why, exploring: exploreStreak, failing, frontier: await this.frontierFor(state), learned }) : null;
+      const pick = !own && tier ? routeACode({ tier: tier.tier, tierWhy: tier.why, exploring: exploreStreak, failing, frontier: await this.frontierFor(state), learned }) : null;
       const model = auto && pick ? pick.model : chosen;
       const effort = auto && pick ? pick.effort : (EFFORT[state.options.thinking] ?? EFFORT.balanced);
 
@@ -858,7 +858,7 @@ export class AgentRuntime {
       thoughts.flush();
       overflowed = false;
       // What the server counted the request as: how many characters make one of this model's tokens, from now on.
-      // Not from a figure Friday estimated itself (a server that sent no usage): that would only teach it its own guess.
+      // Not from a figure ACode estimated itself (a server that sent no usage): that would only teach it its own guess.
       if (own) this.windows.counted(model, sentChars, completion.usage?.estimated ? undefined : completion.usage?.prompt);
 
       const committed = await this.append(
@@ -1088,7 +1088,7 @@ export class AgentRuntime {
       if (done.text.trim()) summary = done.text.trim();
     }
     if (!summary) return false;
-    const next = [...events, { seq: Number.MAX_SAFE_INTEGER, ts: Date.now(), sid, lane, actor: { kind: "agent", id: AGENT, name: "Friday" }, body: { type: "context.compacted", before, summary, upTo: cut.upTo, turns: cut.turns } } as unknown as SessionEvent];
+    const next = [...events, { seq: Number.MAX_SAFE_INTEGER, ts: Date.now(), sid, lane, actor: { kind: "agent", id: AGENT, name: "ACode" }, body: { type: "context.compacted", before, summary, upTo: cut.upTo, turns: cut.turns } } as unknown as SessionEvent];
     const after = this.windows.tokens(model, messageChars(buildContext(next, { lane, memory, compacted: compactedFor(next, lane) })));
     // A summary as long as what it replaced (a model that rambles, or turns that were short already) isn't kept.
     if (after >= before * 0.9) {
@@ -1170,7 +1170,7 @@ export class AgentRuntime {
     const { text, tools } = transcriptOf(events, lane, sinceSeq);
     if (tools < MIN_TOOL_CALLS || !text.trim()) return;
     const state = project(sid, events);
-    // Read by the model that did the work when it is somebody's own: their key, not Friday's, for their run.
+    // Read by the model that did the work when it is somebody's own: their key, not ACode's, for their run.
     const found = await extractDecisions(this.llm, text, new AbortController().signal, isOwnModel(state.options.model) ? state.options.model : undefined);
     const have = new Set(events.flatMap((e) => (e.body.type === "memory.saved" ? [e.body.text] : [])));
     const owner = { id: state.ownerId, name: state.members[state.ownerId]?.name ?? "" };
@@ -1353,7 +1353,7 @@ export class AgentRuntime {
  *
  * The raw ones are written for whoever holds the API key, and the person
  * reading them here is usually not that person — "402 Insufficient credits"
- * against a frontier model means Friday Pro is unavailable, not that anything
+ * against a frontier model means ACode Pro is unavailable, not that anything
  * they did was wrong, and the useful next move is a different model or a
  * different conversation with whoever pays the bill.
  */
@@ -1361,7 +1361,7 @@ function describe(err: unknown): string {
   if (!(err instanceof ProviderError)) return err instanceof Error ? err.message : String(err);
   const m = err.message.toLowerCase();
   if (err.status === 402 || m.includes("insufficient credits"))
-    return "Friday Pro can't run: this workspace's model account is out of credits. Switch the model back to Friday, which is included on every plan, or top the account up.";
+    return "ACode Pro can't run: this workspace's model account is out of credits. Switch the model back to ACode, which is included on every plan, or top the account up.";
   if (err.status === 401 || m.includes("user not found")) return "The model account isn't set up: its key was refused. Nothing you did — someone with access to the deployment needs to fix the key.";
   // By the time this is seen, the call has already been retried and waited
   // out several times, so "try again in a moment" is advice that has been

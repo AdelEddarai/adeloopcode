@@ -87,7 +87,7 @@ function slim(e: SessionEvent, calls?: Map<string, { name: string; arguments: st
     const { reasoning: _, ...rest } = b;
     return { ...e, body: { ...rest, toolCalls: b.toolCalls.map((c) => ({ ...c, arguments: PLAN_TOOL.test(c.name) ? planOnly(c.arguments) : ARTIFACT_TOOL.test(c.name) ? artifactOnly(c.arguments) : gistOnly(c.arguments) })) } };
   }
-  // Friday's check of a run (verdict.ts): the phone says its phase in one line, never its stages, checks and files.
+  // ACode's check of a run (verdict.ts): the phone says its phase in one line, never its stages, checks and files.
   if (b.type === "proof.verdict") return { ...e, body: { type: "proof.verdict", run: b.run, root: b.root, try: b.try, phase: b.phase, ...(b.why ? { why: b.why.slice(0, GIST_CHARS * 2) } : {}) } as typeof b };
   // A change set by name and counts, its files' text fetched when opened (session/patches.ts lightFiles,
   // GET /api/sessions/:sid/diff): whole patches in every page would dwarf the words around them.

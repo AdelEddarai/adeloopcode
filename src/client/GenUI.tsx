@@ -29,7 +29,7 @@ import { teamColour } from "./teammate-block.js";
  * exactly what was pressed and filled in (instruction.card); a card the agent waits on hands it back to that very call.
  *
  * One card for every kind (Arun, 2026-11-17: "very advanced and beautiful generative UI in the chats... dynamic and interactive",
- * "GO ALL OUT"; the mock in Friday Work HQ product/designs/generative-ui-mock.html): its title and a line under it, the thing
+ * "GO ALL OUT"; the mock in ACode Work HQ product/designs/generative-ui-mock.html): its title and a line under it, the thing
  * itself, and a foot with what can be done; pressed, the foot says what was sent, and the card stays as it was answered.
  */
 function GenCardDrawn({ ev, state, events, send, sid, invite }: { ev: SessionEvent; state: SessionState; events: SessionEvent[]; send: Send; sid: string; invite: string; stamp?: ReactNode }) {
@@ -382,7 +382,7 @@ function PathText({ path }: { path: string }) {
   );
 }
 
-/** Changes: each file and what was added and taken out, unfolding in place; Open is Friday's own, the rest goes to the agent. */
+/** Changes: each file and what was added and taken out, unfolding in place; Open is ACode's own, the rest goes to the agent. */
 function Changes({ card, lane, answer, sender }: CardProps) {
   const files = card.files ?? [];
   const [open, setOpen] = useState<string | null>(files.length === 1 ? files[0]!.path : null);
@@ -391,7 +391,7 @@ function Changes({ card, lane, answer, sender }: CardProps) {
   const removed = files.reduce((n, f) => n + f.removed, 0);
   const done = !!answer || !!sender.sending;
   const undone = answer ? ((v) => (Array.isArray(v) ? v : v ? [v] : []))(answer.values.undo) : undo;
-  const openFile = (f: ChangedFile) => void window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: f.path, ...(lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
+  const openFile = (f: ChangedFile) => void window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: f.path, ...(lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
   const actions = card.actions ?? [];
   return (
     <Shell
@@ -514,7 +514,7 @@ function useNow(on: boolean) {
 
 /** A run: numbers that move, failures as they land; done, what can be done about it. */
 function Run({ card, lane, seq, events, answer, sender, updatedAt }: CardProps) {
-  // Friday's own fill: the command's output once it finishes, read the way the steps read test output.
+  // ACode's own fill: the command's output once it finishes, read the way the steps read test output.
   const out = useMemo(() => ranOutput(events, lane, seq, card.command), [events, lane, seq, card.command]);
   const read = useMemo(() => (out ? testCounts(out) : null), [out]);
   const done = !!card.done || !!read;
@@ -756,7 +756,7 @@ function GoAhead({ card, answer, sender }: CardProps) {
               { name: "hold", label: "Hold", input: "Why hold it? (optional, Enter to send)" },
               { name: "approve", label: card.approve || "Approve", primary: true },
             ]}
-            meta={checked.length ? `Friday checks ${checked.length === 1 ? `the ${checked[0]!.label.toLowerCase()}` : "these"} as you type` : "Nothing runs until you approve"}
+            meta={checked.length ? `ACode checks ${checked.length === 1 ? `the ${checked[0]!.label.toLowerCase()}` : "these"} as you type` : "Nothing runs until you approve"}
             disabled={(a) => a.name === "approve" && !ok}
             onPress={(a, note) => (a.name === "approve" ? sender.go("approve", a.label, values, ["Run:", ...filled(card.commands ?? [], values).map((c) => `  $ ${c}`)]) : sender.go("hold", "Hold", note ? { note } : {}))}
           />
@@ -1315,13 +1315,13 @@ function Links({ card, sid, invite }: CardProps) {
   );
 }
 
-/** File: a few lines of a file, numbered, the ones that matter marked; Open is Friday's own. */
+/** File: a few lines of a file, numbered, the ones that matter marked; Open is ACode's own. */
 function FileCard({ card, lane }: CardProps) {
   const lines = (card.body ?? "").split("\n");
   const start = card.start ?? 1;
   const marked = new Set(card.marked ?? []);
   const [copied, setCopied] = useState(false);
-  const open = () => card.path && window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: card.path, line: card.marked?.[0] ?? start, ...(lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
+  const open = () => card.path && window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: card.path, line: card.marked?.[0] ?? start, ...(lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
   return (
     <Shell
       card={card}

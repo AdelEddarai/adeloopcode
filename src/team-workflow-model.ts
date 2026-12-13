@@ -876,10 +876,10 @@ export interface RoomRun {
 
 /**
  * A step's report in a line: the "Result:" a board report carries (agent-mesh's Status / Result / Evidence / Unblock form), or
- * its first sentence; a check's PASS or FAIL line and Friday's notes left out.
+ * its first sentence; a check's PASS or FAIL line and ACode's notes left out.
  */
 export function reportLine(report: string, max = 160): string {
-  const text = report.replace(/\r/g, "").split(/\n\n(?=\[Friday\])/)[0]!;
+  const text = report.replace(/\r/g, "").split(/\n\n(?=\[ACode\])/)[0]!;
   const result = text.match(/^\s*\**Result\**:\s*(.+)$/im)?.[1];
   const plain = text
     .split("\n")

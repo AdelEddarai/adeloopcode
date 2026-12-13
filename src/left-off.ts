@@ -68,7 +68,7 @@ export const laneLabel = (state: SessionState, lane: string): string => {
   const e = state.engines[lane];
   const given = givenName(state, lane);
   if (e?.tool) return given ?? `${e.hostName}'s ${engineName(e.tool)}`;
-  if (lane === MAIN_LANE) return given ?? state.options.agent?.name ?? "Friday Code";
+  if (lane === MAIN_LANE) return given ?? state.options.agent?.name ?? "ACode Code";
   const l = state.lanes.find((x) => x.id === lane);
   return l?.agent?.name ?? l?.name ?? "An agent";
 };

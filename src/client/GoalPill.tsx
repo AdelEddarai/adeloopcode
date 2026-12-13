@@ -7,7 +7,7 @@ import { Icon } from "./icons.js";
 import type { Send } from "./useSession.js";
 
 /**
- * Goal mode, from the composer's pill row (goal.ts): say when this agent's work is done, and Friday reads every finished turn
+ * Goal mode, from the composer's pill row (goal.ts): say when this agent's work is done, and ACode reads every finished turn
  * against it and keeps the agent going until it is. The pill says where the goal stands; pressing it shows the goal, the latest
  * reading, and the way to change or stop it.
  */
@@ -71,7 +71,7 @@ export function GoalPill({ ctx, lane }: { ctx: { state: SessionState; me: Member
   };
   const running = runOf(state, lane).status === "running";
   const word = !goal ? "Goal" : goal.met ? "Goal met" : goal.last ? (goal.nudges >= MAX_GOAL_NUDGES ? "Goal · needs you" : `Goal · not yet${goal.nudges ? ` · ${goal.nudges}` : ""}`) : running ? "Goal · working" : "Goal · set";
-  const title = !goal ? "Say when this agent's work is done; Friday keeps it going until it is" : goal.text;
+  const title = !goal ? "Say when this agent's work is done; ACode keeps it going until it is" : goal.text;
 
   return (
     <span ref={wrap} className="goal-wrap">
@@ -147,7 +147,7 @@ export function GoalPill({ ctx, lane }: { ctx: { state: SessionState; me: Member
                 <span className="muted small">By when, optional</span>
                 <input type="datetime-local" value={due} aria-label="When it should be done by" onChange={(e) => setDue(e.target.value)} />
               </label>
-              <p className="muted small">After each finished turn Friday reads the turn against this and, until it is met, tells the agent to carry on; up to {MAX_GOAL_NUDGES} times, then it's yours.</p>
+              <p className="muted small">After each finished turn ACode reads the turn against this and, until it is met, tells the agent to carry on; up to {MAX_GOAL_NUDGES} times, then it's yours.</p>
               <div className="goal-pop-acts">
                 <button type="button" className="btn ghost small" onClick={() => setOpen(false)}>
                   Cancel

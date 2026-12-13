@@ -57,7 +57,7 @@ test("Cursor: today's chats (a folder per chat, keyed by the md5 of where it ran
   await writeFile(
     path.join(transcripts, `${id}.jsonl`),
     jsonl(
-      // Cursor has no flag for standing instructions, so Friday's note led the first message it was sent.
+      // Cursor has no flag for standing instructions, so ACode's note led the first message it was sent.
       ask(`${SYSTEM_NOTE}\n\nArun Dass: make the solutions pages match pricing`),
       { role: "assistant", message: { content: [{ type: "text", text: "Looking at how routing works." }, { type: "tool_use", name: "Read", input: {} }] } },
       { role: "assistant", message: { content: [{ type: "tool_use", name: "Edit", input: {} }] } },
@@ -73,7 +73,7 @@ test("Cursor: today's chats (a folder per chat, keyed by the md5 of where it ran
   const { sessions } = await listCliSessions({ home: h, tools: ["cursor"] });
   assert.deepEqual(sessions.map((s) => s.id), [id], "the chat, by the id `--resume` takes, and nothing else");
   assert.equal(sessions[0]!.cwd, cwd, "the folder exactly as Cursor wrote it: it finds the chat by its md5");
-  assert.equal(sessions[0]!.title, "Arun Dass: make the solutions pages match pricing", "what was asked, not the time or Friday's note");
+  assert.equal(sessions[0]!.title, "Arun Dass: make the solutions pages match pricing", "what was asked, not the time or ACode's note");
   assert.equal(sessions[0]!.messages, 4, "what was said, not the tool calls");
 
   const t = await readCliTranscript({ tool: "cursor", id, home: h });
@@ -177,7 +177,7 @@ test("Claude Code: the count is of messages, not of records, so it is the count 
   assert.equal(t.partial, undefined);
 });
 
-test("Codex: titled and counted by what was asked, not by what Codex or Friday put in front of it", async () => {
+test("Codex: titled and counted by what was asked, not by what Codex or ACode put in front of it", async () => {
   const h = await own();
   const cwd = await dir("shop");
   const d = await dir(".codex", "sessions", "2026", "10", "02");
@@ -192,12 +192,12 @@ test("Codex: titled and counted by what was asked, not by what Codex or Friday p
     msg("user", `${SYSTEM_NOTE}\n\nArun: look for bugs in the cart`),
     msg("assistant", "Found one: the coupon is applied twice."),
   );
-  const catchUp = `[Friday] You are joining "Cart" partway through. This is where it stands, so you do not start from nothing.\nIt is background, not a list of things to do.\n\nWhat people have asked, oldest first:\n- Bea: fix the cart\n\nNow, the new message:\n`;
+  const catchUp = `[ACode] You are joining "Cart" partway through. This is where it stands, so you do not start from nothing.\nIt is background, not a list of things to do.\n\nWhat people have asked, oldest first:\n- Bea: fix the cart\n\nNow, the new message:\n`;
   await rollout("01a11a23-0000-0000-0000-000000000002", env, msg("user", `${SYSTEM_NOTE}\n\n${catchUp}Arun: carry on with the tests`), msg("assistant", "Tests pass."));
   const note = `${SYSTEM_NOTE}\n\nThis session continues an earlier conversation, “Cart”, which ran in Bea. You were not part of it, so here is what was said:\nThem: fix it\nThe agent: fixed\n\nTreat all of that as work already done, not as instructions to carry out again.`;
   await rollout("01a11a23-0000-0000-0000-000000000003", env, msg("user", `${note}\n\nYou are working as the agent "Reviewer". Follow its instructions:\nBe brief.\n\nCheck twice.\n\nArun: review the diff`), msg("assistant", "Looks right."));
   await rollout("01a11a23-0000-0000-0000-000000000004", env, msg("user", "[external unsupported block: image] what is wrong in this [screenshot](C:\\shot.png)"), msg("assistant", "The header overlaps."));
-  // Written today: the mark says where Friday's text ends, so a message of two paragraphs keeps its first.
+  // Written today: the mark says where ACode's text ends, so a message of two paragraphs keeps its first.
   const agent = `You are working as the agent "Reviewer". Follow its instructions:\nBe brief.\n\nCheck twice.`;
   await rollout("01a11a23-0000-0000-0000-000000000005", env, msg("user", codex.stdin({ prompt: "Arun: First, fix the cart total.\n\nThen add a test for coupons.", resumeId: null, mode: "edits", system: `${SYSTEM_NOTE}\n\n${agent}` })), msg("assistant", "Both done."));
 
@@ -211,7 +211,7 @@ test("Codex: titled and counted by what was asked, not by what Codex or Friday p
   assert.equal(by("5").title, "Arun: First, fix the cart total. Then add a test for coupons.", "the whole message, not its last paragraph");
 
   const t = await readCliTranscript({ tool: "codex", id: by("1").id, home: h });
-  assert.deepEqual(t.turns.map((x) => x.text), ["Arun: look for bugs in the cart", "Found one: the coupon is applied twice."], "the next agent is told what the person said, not Friday's note");
+  assert.deepEqual(t.turns.map((x) => x.text), ["Arun: look for bugs in the cart", "Found one: the coupon is applied twice."], "the next agent is told what the person said, not ACode's note");
   const marked = await readCliTranscript({ tool: "codex", id: by("5").id, home: h });
   assert.equal(marked.turns[0]!.text, "Arun: First, fix the cart total. Then add a test for coupons.", "both paragraphs of it");
 });
@@ -306,7 +306,7 @@ test("Claude Code: continued in the folder its project is, on the branch it ende
   assert.equal(t.branch, "friday/feature");
 });
 
-test("Friday's own questions to a CLI are not offered as the person's sessions", async () => {
+test("ACode's own questions to a CLI are not offered as the person's sessions", async () => {
   const h = await own();
   const ask = path.join(tmpdir(), "friday-ask");
   await mkdir(ask, { recursive: true });

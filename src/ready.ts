@@ -51,7 +51,7 @@ export function readyIn(state: SessionState): ReadyItem[] {
     // Claude Code's work on the home screen, 2026-11-04 UX pass).
     const name =
       lane === MAIN_LANE
-        ? state.mainName?.trim() || state.options.agent?.name || (tool ? ENGINE_NAMES[tool] : "Friday Code")
+        ? state.mainName?.trim() || state.options.agent?.name || (tool ? ENGINE_NAMES[tool] : "ACode Code")
         : (state.lanes.find((l) => l.id === lane)?.name ?? (tool ? ENGINE_NAMES[tool] : lane));
     // The newest board task of this lane that is done or being checked: what this work was.
     const task = [...(state.board?.tasks ?? [])].reverse().find((t) => t.lane === lane && (t.status === "done" || t.status === "review"));
@@ -68,7 +68,7 @@ export function readyIn(state: SessionState): ReadyItem[] {
       additions: d.files.reduce((n, f) => n + (f.additions ?? 0), 0),
       deletions: d.files.reduce((n, f) => n + (f.deletions ?? 0), 0),
       ...(checks ? { checks } : {}),
-      // A review only when a second agent gave one: Friday's pass without a review, or one with no verdict, proves nothing.
+      // A review only when a second agent gave one: ACode's pass without a review, or one with no verdict, proves nothing.
       ...(task?.review && !task.review.auto && !task.review.unclear ? { review: { ok: task.review.ok, by: task.review.by, note: task.review.note.slice(0, 200) } } : {}),
       ...(state.pr ? { pr: { url: state.pr.url, merged: !!state.pr.merged } } : {}),
       seq: d.seq,

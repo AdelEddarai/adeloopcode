@@ -12,7 +12,7 @@ import { Switch } from "./settings-kit.js";
 import { AlwaysOnRows } from "./always-on.js";
 
 // ── Coding tools, Devices › This computer, Connections › GitHub, Agents › Permissions ──
-// The pieces of Settings that read the computer Friday's agents run on (useMachine), placed on their pages since the redesign
+// The pieces of Settings that read the computer ACode's agents run on (useMachine), placed on their pages since the redesign
 // (Arun, 2026-12-04: "your mockups of settings ... is good").
 
 /**
@@ -90,7 +90,7 @@ export function PermissionsRows({ identity }: { identity: Identity }) {
     <SetRow
       label="Let agents use the screen"
       setting="computer-use"
-      sub={isLocal() ? "Friday's runner isn't answering yet." : "Open Friday on the computer agents run on to choose what they may do there."}
+      sub={isLocal() ? "ACode's runner isn't answering yet." : "Open ACode on the computer agents run on to choose what they may do there."}
       help="Agents work in the folders you give them. What each session may do without asking is chosen in the box you start it from."
     />
   );

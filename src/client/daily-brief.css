@@ -179,7 +179,7 @@ button.dn-tx:focus-visible { outline: 2px solid var(--border-focus, var(--live))
 .dn-meter[data-level="full"] > i > i { background: var(--red); }
 .dn-meter[data-level="full"] b { color: var(--red); }
 
-/* Its times: a line of chips, each opening Friday's own picker. */
+/* Its times: a line of chips, each opening ACode's own picker. */
 .dn-foot { padding: 11px 22px; border-top: 1px solid var(--border); }
 .dn-foot-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .dn-foot-word { color: var(--text-muted); font-size: 12px; }

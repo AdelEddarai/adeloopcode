@@ -345,7 +345,7 @@ export const askHuman: AgentTool = {
 /**
  * Reading the code a session is working on.
  *
- * Friday's own agent runs on a server that has never seen anybody's files, so
+ * ACode's own agent runs on a server that has never seen anybody's files, so
  * asked to write about a repo it could only ask for the repo. These three
  * route through the coding agent already connected to the session, which does
  * have the folder open. Read-only: writing is the CLI's job, under whatever
@@ -648,7 +648,7 @@ function parseBg(output: string): { output: string; isError: boolean } {
 
 export const repoTools: AgentTool[] = [listFiles, readRepoFile, searchRepo, writeRepoFile, editRepoFile, runCommand, runBackground, readBackground, stopBackground, showPreview];
 
-/** Everything Friday's own agent can do, before the session narrows it. */
+/** Everything ACode's own agent can do, before the session narrows it. */
 export const handOff: AgentTool = {
   name: "hand_off",
   description:
@@ -765,11 +765,11 @@ export const messageSession: AgentTool = {
 };
 
 /**
- * The agents in this session talking to each other (agent-mesh.ts), as Friday Code's own tools: the same ones every coding tool
+ * The agents in this session talking to each other (agent-mesh.ts), as ACode Code's own tools: the same ones every coding tool
  * here gets from its `friday` MCP server. Its hand_off and remember already cover handing off and the notes. Not cut off by a
  * pause or a stop: a message sent is sent, and an ask stops waiting by itself when its run is paused or stopped.
  */
-// Not check_messages: Friday Code reads what came in between its own steps already, and the team's updates are in what it reads.
+// Not check_messages: ACode Code reads what came in between its own steps already, and the team's updates are in what it reads.
 export const meshTools: AgentTool[] = MESH_TOOLS.filter((t) => ["list_agents", "message_agent", "message_team", "ask_agent", "reply_to_agent", "post_update", "wait_for_agent", "assign_task", "post_tasks", "list_tasks", "claim_task", "post_proof", "finish_task", "claim_files", "release_files", "wake_me_when"].includes(t.name)).map((t) => ({
   name: t.name,
   description: t.description,
@@ -783,7 +783,7 @@ export const meshTools: AgentTool[] = MESH_TOOLS.filter((t) => ["list_agents", "
 }));
 
 /**
- * Friday's own browser (browser-driver.ts), for a crew mate on Friday's own model as for every coding tool here: offered only where
+ * ACode's own browser (browser-driver.ts), for a crew mate on ACode's own model as for every coding tool here: offered only where
  * the desktop app draws it (runtime.ts), and done through the mesh, which acts as this lane (Arun, 2026-11-15: "make sure the agents
  * also have access to the browser too").
  */
@@ -793,7 +793,7 @@ export const browserTool: AgentTool = {
   parameters: BROWSER_TOOL.inputSchema,
   cancellable: true,
   async run(args, ctx) {
-    if (!ctx.mesh) return { output: "Friday's browser isn't reachable from here.", isError: true };
+    if (!ctx.mesh) return { output: "ACode's browser isn't reachable from here.", isError: true };
     const r = await ctx.mesh.call("browser", args, ctx.signal);
     return { output: r.output, ...(r.isError ? { isError: true } : {}) };
   },

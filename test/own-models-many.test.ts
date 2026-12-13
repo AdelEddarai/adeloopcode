@@ -36,11 +36,11 @@ test("own models: several of one server added at once (issue #17): its key and a
 
   // Past the most: refused whole, saying how many fit; nothing is dropped.
   const many = Array.from({ length: MAX_OWN_MODELS }, (_, i) => `vendor/model-${i}`);
-  await assert.rejects(addOwnModels({ baseUrl: base, apiKey: key, models: many }), /That's 40 new models, and there's room for 36 more \(Friday keeps 40\)\. Untick 4/);
+  await assert.rejects(addOwnModels({ baseUrl: base, apiKey: key, models: many }), /That's 40 new models, and there's room for 36 more \(ACode keeps 40\)\. Untick 4/);
   assert.equal((await listOwnModels()).models.length, 4, "nothing added, nothing dropped");
   await addOwnModels({ baseUrl: base, apiKey: key, models: many.slice(0, 36) });
   assert.equal((await listOwnModels()).models.length, 40);
-  await assert.rejects(addOwnModels({ baseUrl: base, apiKey: key, models: ["vendor/one-more"] }), /You have 40 models saved, the most Friday keeps/);
+  await assert.rejects(addOwnModels({ baseUrl: base, apiKey: key, models: ["vendor/one-more"] }), /You have 40 models saved, the most ACode keeps/);
   assert.deepEqual((await addOwnModels({ baseUrl: base, apiKey: key, models: ["vendor/model-0"] })).added, [], "all already saved: nothing to add, and no refusal");
 
   await assert.rejects(addOwnModels({ baseUrl: base, models: [] }), /Tick the models to add/);

@@ -67,9 +67,9 @@ export function goneWords(reason: GoneReason): string {
 }
 
 /**
- * The error page: self-contained (no Friday server needed, nothing from the network), in the system's light or dark, which follows
+ * The error page: self-contained (no ACode server needed, nothing from the network), in the system's light or dark, which follows
  * the theme the person chose (desktop.ts sets nativeTheme from it). Its buttons go through the preload's `recover` (preload.ts),
- * which the main process answers only for this page in Friday's own window.
+ * which the main process answers only for this page in ACode's own window.
  */
 export function errorPage(o: { reason: GoneReason; times: number }): string {
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -77,7 +77,7 @@ export function errorPage(o: { reason: GoneReason; times: number }): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Friday</title>
+<title>ACode</title>
 <style>
   :root { color-scheme: light dark; --bg: #fafaf9; --panel: #ffffff; --ink: #18181b; --muted: #71717a; --line: #e4e4e7; --btn: #18181b; --btn-ink: #fafaf9; --ghost: #f4f4f5; }
   @media (prefers-color-scheme: dark) { :root { --bg: #1c1c1c; --panel: #232323; --ink: #ededed; --muted: #a1a1aa; --line: #333335; --btn: #ededed; --btn-ink: #18181b; --ghost: #2c2c2e; } }
@@ -95,7 +95,7 @@ export function errorPage(o: { reason: GoneReason; times: number }): string {
   code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
 </style></head>
 <body><main role="alert">
-  <h1>Friday's window ${esc(what)}</h1>
+  <h1>ACode's window ${esc(what)}</h1>
   <p>It was reloaded ${o.times === 1 ? "once" : `${o.times} times`} in the last minute and stopped again, so it's paused here. Your sessions and agents are still running. If this keeps happening, copy the diagnostics and send them with your feedback.</p>
   <div class="row">
     <button class="primary" id="reload" autofocus>Reload</button>
@@ -106,7 +106,7 @@ export function errorPage(o: { reason: GoneReason; times: number }): string {
 </main>
 <script>
   const said = document.getElementById("said");
-  const ask = (what) => (window.fridayDesktop && window.fridayDesktop.recover ? window.fridayDesktop.recover(what) : Promise.resolve({ ok: false, error: "Restart Friday to try again." }));
+  const ask = (what) => (window.acodeDesktop && window.acodeDesktop.recover ? window.acodeDesktop.recover(what) : Promise.resolve({ ok: false, error: "Restart ACode to try again." }));
   const say = (r, ok) => { said.textContent = r && r.ok ? ok : (r && r.error) || "That didn't work."; };
   document.getElementById("reload").onclick = () => ask("reload").then((r) => say(r, "Reloading…"));
   document.getElementById("copy").onclick = () => ask("copy").then((r) => say(r, "Copied. Paste it into your feedback."));

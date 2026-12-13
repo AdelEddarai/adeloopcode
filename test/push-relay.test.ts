@@ -1,4 +1,4 @@
-// Friday's push service (src/push-relay.ts), as anyone runs it: what Apple is given, the limits, and the HTTP route.
+// ACode's push service (src/push-relay.ts), as anyone runs it: what Apple is given, the limits, and the HTTP route.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
@@ -9,11 +9,11 @@ const config: PushConfig = { key: privateKey.export({ type: "pkcs8", format: "pe
 const phone = { token: "d".repeat(64), env: "production" as const };
 const sealed = "x".repeat(80);
 
-test("Apple is given 'Friday' and the sealed bytes, nothing of the work", async () => {
+test("Apple is given 'ACode' and the sealed bytes, nothing of the work", async () => {
   const sent: Record<string, unknown>[] = [];
   const relay = new PushRelay(config, undefined, async (_c, _d, _j, p) => (sent.push(p), 200));
   assert.equal(await relay.relay(phone, sealed, "time-sensitive", "thread1", "1.2.3.4"), 200);
-  assert.deepEqual(sent[0], { aps: { alert: { title: "Friday", body: "Something needs you" }, "mutable-content": 1, sound: "default", "interruption-level": "time-sensitive", "thread-id": "thread1" }, s: sealed });
+  assert.deepEqual(sent[0], { aps: { alert: { title: "ACode", body: "Something needs you" }, "mutable-content": 1, sound: "default", "interruption-level": "time-sensitive", "thread-id": "thread1" }, s: sealed });
   assert.equal(await relay.relay({ ...phone, token: "not hex" }, sealed, "active", "", "1.2.3.4"), 400);
   assert.equal(await relay.relay(phone, "short", "active", "", "1.2.3.4"), 400);
   assert.equal(await new PushRelay(null).relay(phone, sealed, "active", "", "1.2.3.4"), 503, "no Apple key: refused");

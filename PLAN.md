@@ -199,7 +199,7 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
 billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);
 Daytona/E2B sandbox hands + one-click shift for laptop-off execution; import of pre-link
 local sessions; team sharing/workspaces; native phone app; package rename
-(`friday-work` → `adeloopcode`, appId/updater/`FRIDAY_*` env prefix) — display name is
+(`friday-work` → `adeloopcode`, appId/updater/`ACODE_*` env prefix) — display name is
 already ACode in `README.md`/`plan.md`.
 
 ## Cost target

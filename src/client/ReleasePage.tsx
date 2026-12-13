@@ -3,7 +3,7 @@
 // each run again on its own and its output a press away; the release notes and where the changelog is filled on the right. Tag and
 // publish stays locked until "Release v… now", and its command runs only after a second confirm. The work is the runner's
 // (runner/release.ts); what is pure is release-gates.ts. On the kit's Button, Badge, AlertDialog, Dialog, TextField and CodeBlock;
-// the gate rows are Friday's own in the kit's style (step-mark.tsx).
+// the gate rows are ACode's own in the kit's style (step-mark.tsx).
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { clock } from "../land-plan.js";
 import { releaseState, type Checklist, type Gate, type GateResult } from "../release-gates.js";
@@ -105,7 +105,7 @@ export default function ReleasePage({ identity, root: asked, recents, onPick }: 
     );
 
   const state = look ? releaseState(look.checklist, look.results) : null;
-  const where = look ? (look.source === "repo" ? ".friday/release.json" : look.source === "friday" ? "Friday's own release steps" : "Friday's default checklist") : "";
+  const where = look ? (look.source === "repo" ? ".friday/release.json" : look.source === "friday" ? "ACode's own release steps" : "ACode's default checklist") : "";
 
   const gateRow = (g: Gate) => {
     const r = look!.results[g.id] ?? { id: g.id, state: "wait" as const };

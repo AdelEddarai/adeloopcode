@@ -25,7 +25,7 @@ const PLAN_FORMAT = `End your answer with one fenced block, \`\`\`${PLAN_FENCE},
 const HOW = `Plan this change across the whole codebase before anything is touched. Look through it for everything the change reaches. Don't change anything yet: I'll read the plan and say go ahead. ${PLAN_FORMAT}`;
 
 /**
- * Asked first, in the box or from the IDE ("Friday: Refactor across the codebase…"). Worded so the agent reads as a reader
+ * Asked first, in the box or from the IDE ("ACode: Refactor across the codebase…"). Worded so the agent reads as a reader
  * (smartReach: "don't change anything" puts it in Plan, where the folder can't change under it) until the plan is approved.
  */
 export function refactorAsk(change: string, symbol = ""): string {
@@ -129,28 +129,28 @@ export function parseDone(text: string): RefactorDone | null {
   return { files: Math.min(Math.floor(n), 9999), checks: checksSaid(o.checks), note: cap(o.note, 300) };
 }
 
-/** What Friday itself saw of the run: the files it changed and the tests it saw run, when it has them. */
+/** What ACode itself saw of the run: the files it changed and the tests it saw run, when it has them. */
 export interface RunSeen {
   files: number | null;
   tests: "pass" | "fail" | null;
-  /** The run is still going: what Friday will see isn't known yet, so no claim about the checks is made. */
+  /** The run is still going: what ACode will see isn't known yet, so no claim about the checks is made. */
   pending?: boolean;
 }
 
 /**
- * The closing line, from what the agent said and what Friday saw (Arun, 2026-11-19: "shows one review"): the number of files is
- * Friday's own when it has one, and the checks are said as fact only when Friday saw them run; otherwise they are the agent's
+ * The closing line, from what the agent said and what ACode saw (Arun, 2026-11-19: "shows one review"): the number of files is
+ * ACode's own when it has one, and the checks are said as fact only when ACode saw them run; otherwise they are the agent's
  * word, said as its claim underneath, so the line never contradicts the "Done · unverified" beside it.
  */
 export function doneSummary(d: RefactorDone, seen?: RunSeen | null): { title: string; claim: string } {
   const files = seen?.files != null && seen.files > 0 ? seen.files : d.files;
   const n = `${files} file${files === 1 ? "" : "s"}`;
   if (seen?.tests) return { title: `Done: ${n}, checks ${seen.tests === "pass" ? "passed" : "failed"}`, claim: "" };
-  // Nothing Friday knows (no run around the line): the agent's line as it said it.
+  // Nothing ACode knows (no run around the line): the agent's line as it said it.
   if (!seen) return { title: doneLine({ ...d, files }), claim: "" };
   if (seen.pending) return { title: `Done: ${n}`, claim: "" };
-  // Nothing Friday could see run: what it says it ran is its claim.
-  return { title: `Done: ${n}`, claim: d.checks === "none" ? "No checks run" : `It says its checks ${d.checks}, and Friday didn't see them run` };
+  // Nothing ACode could see run: what it says it ran is its claim.
+  return { title: `Done: ${n}`, claim: d.checks === "none" ? "No checks run" : `It says its checks ${d.checks}, and ACode didn't see them run` };
 }
 
 /** "Done: 6 files, checks passed". */

@@ -120,7 +120,7 @@ test("bar: nothing while idle, in a crew's room, once handed on, once limited, w
 });
 
 test("the hand-on line says who ran out and who carried on", () => {
-  assert.equal(handedOnLine({ from: "Claude Code", to: "Codex", auto: true }), "Claude Code ran out of usage. Friday handed the work to Codex, which carried on.");
+  assert.equal(handedOnLine({ from: "Claude Code", to: "Codex", auto: true }), "Claude Code ran out of usage. ACode handed the work to Codex, which carried on.");
   assert.equal(handedOnLine({ from: "Claude Code", to: "Codex", auto: false }), "Claude Code ran out of usage. Codex carried on.");
 });
 
@@ -193,9 +193,9 @@ test("a tool that ran out and had its work handed on: the column says who carrie
     [{ id: "agent", name: "Claude Code", kind: "agent" }, { type: "instruction", text: "Carry on with the refactor", interrupt: false, handoff } as EventBody, "lx"],
   ]);
   const r = await taskRouting(state, events, deps(heading));
-  assert.equal(r.handed?.text, "Claude Code ran out of usage. Friday handed the work to Codex, which carried on.");
+  assert.equal(r.handed?.text, "Claude Code ran out of usage. ACode handed the work to Codex, which carried on.");
   assert.equal(r.bar, undefined);
-  // The same hand-on pressed by the person says it without Friday in it.
+  // The same hand-on pressed by the person says it without ACode in it.
   const byMaya = events.map((e) => (e.body.type === "instruction" && e.body.handoff ? { ...e, actor: maya } : e));
   assert.equal((await taskRouting(state, byMaya, deps(heading))).handed?.text, "Claude Code ran out of usage. Codex carried on.");
 });
@@ -211,7 +211,7 @@ test("the hand-on line shows while the tool that took the work is running, not o
   const [state, events] = session([limitEnd, handOn, [tool, { type: "run.started", causedBy: 6 } as EventBody, "lx"]]);
   assert.equal(toolLane(state), "lx", "Codex is the one at work");
   const r = await taskRouting(state, events, deps(null));
-  assert.equal(r.handed?.text, "Claude Code ran out of usage. Friday handed the work to Codex, which carried on.");
+  assert.equal(r.handed?.text, "Claude Code ran out of usage. ACode handed the work to Codex, which carried on.");
   assert.equal(r.lane, "lx");
   assert.equal(r.bar, undefined);
 });

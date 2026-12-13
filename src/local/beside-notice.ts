@@ -6,11 +6,11 @@ import { gunzipSync } from "node:zlib";
 import { lastRun, neverRead, xcodeLogErrors, type SeenRaw, type TermRun } from "../beside.js";
 
 /**
- * Friday beside you, noticing (spec 23, phase 2): a command you ran in Terminal or iTerm ends in a failure, and the pill offers to
+ * ACode beside you, noticing (spec 23, phase 2): a command you ran in Terminal or iTerm ends in a failure, and the pill offers to
  * fix it. Cheap and local: every few seconds, and only while it is turned on and the app is running, it asks each window's
  * front tab whether it is busy; a tab that was busy and is now at its prompt is read once, and its last run looked at with the
- * same rules as the box (beside.ts lastRun). No model is called. An app that refuses (Automation off for Friday) is left alone
- * until Friday starts again.
+ * same rules as the box (beside.ts lastRun). No model is called. An app that refuses (Automation off for ACode) is left alone
+ * until ACode starts again.
  */
 
 export interface Noticed {

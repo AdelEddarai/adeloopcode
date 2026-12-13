@@ -3,7 +3,7 @@ import path from "node:path";
 
 /**
  * What Slack and Linear need kept on this computer: their tokens, and what the person picked (which Linear team works in which
- * folder). One file beside Friday's data, this person's alone (0600), as the coding tools' MCP connections are
+ * folder). One file beside ACode's data, this person's alone (0600), as the coding tools' MCP connections are
  * (runner/connections.ts). Nothing of it goes to the page but whether each is connected and what to show.
  */
 
@@ -25,16 +25,16 @@ export interface LinearConfig {
   since?: number;
   /** Sessions waiting for "which project": the ask and the folders offered, kept so a restart doesn't strand them. */
   choosing?: Record<string, { ask: string; folders: string[]; after: string }>;
-  /** Signed in with Friday's own Linear app (builtin-apps.ts), not one of the person's. */
+  /** Signed in with ACode's own Linear app (builtin-apps.ts), not one of the person's. */
   builtIn?: boolean;
 }
 
 export interface SlackConfig {
   /** xoxb-: the bot's token. */
   bot: string;
-  /** xapp-: the app-level token Socket Mode connects with. Empty for Friday's own app, which comes through Friday's relay. */
+  /** xapp-: the app-level token Socket Mode connects with. Empty for ACode's own app, which comes through ACode's relay. */
   app: string;
-  /** Added with Friday's own Slack app (Add to Slack, spec 11): its events come through Friday's relay, not Socket Mode. */
+  /** Added with ACode's own Slack app (Add to Slack, spec 11): its events come through ACode's relay, not Socket Mode. */
   via?: "friday";
   team?: { id: string; name: string; url?: string };
   botUser?: string;
@@ -49,18 +49,18 @@ export interface SlackConfig {
   dms?: boolean;
   /** The Slack app's id, for links to its own pages (spec 11: the App-Level Tokens page, opened for the person). */
   appId?: string;
-  /** When Friday last heard from Slack (ms): asks after it, while Friday was closed, are found when it's back (spec 11). */
+  /** When ACode last heard from Slack (ms): asks after it, while ACode was closed, are found when it's back (spec 11). */
   lastSeen?: number;
   /** Asks waiting for "which project", by "channel:thread", kept so a restart doesn't strand them. */
-  choosing?: Record<string, { text: string; title: string; by: { id: string; name: string; me: boolean }; channel: string; thread: string; asked?: string; mate?: { id: string; name: string }; /** Asked in Friday's side pane: its status line and title follow the work. */ pane?: boolean; /** A race: the tools racing. */ race?: { tool: string; model?: string }[]; tool?: string; model?: string; mode?: "plan" | "edits" | "full"; /** The projects offered, for the menu's answer (it carries a number, Slack's limit on a choice's value being short). */ choices?: string[] }>;
+  choosing?: Record<string, { text: string; title: string; by: { id: string; name: string; me: boolean }; channel: string; thread: string; asked?: string; mate?: { id: string; name: string }; /** Asked in ACode's side pane: its status line and title follow the work. */ pane?: boolean; /** A race: the tools racing. */ race?: { tool: string; model?: string }[]; tool?: string; model?: string; mode?: "plan" | "edits" | "full"; /** The projects offered, for the menu's answer (it carries a number, Slack's limit on a choice's value being short). */ choices?: string[] }>;
 }
 
 export interface ChannelsFile {
   linear?: LinearConfig;
   slack?: SlackConfig;
-  /** This computer's id and secret on Friday's Slack relay (src/slack-relay.ts), made the first time Add to Slack is pressed. */
+  /** This computer's id and secret on ACode's Slack relay (src/slack-relay.ts), made the first time Add to Slack is pressed. */
   slackRelay?: { id: string; secret: string };
-  /** This computer's id and secret on Friday's Linear wake-up relay (src/linear-relay.ts), made when Linear is first connected. */
+  /** This computer's id and secret on ACode's Linear wake-up relay (src/linear-relay.ts), made when Linear is first connected. */
   linearRelay?: { id: string; secret: string };
 }
 

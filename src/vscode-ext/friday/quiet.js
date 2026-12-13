@@ -1,6 +1,6 @@
 "use strict";
 /**
- * Friday's notices inside the IDE wait while you type (Arun, 2026-11-19, wave 4: "while you're typing in the editor, Friday holds its
+ * ACode's notices inside the IDE wait while you type (Arun, 2026-11-19, wave 4: "while you're typing in the editor, ACode holds its
  * pings; they arrive as a quiet summary when you pause"). The page holds its own pings (src/client/ide/quiet.ts); this holds the
  * one that pops over the editor itself, "an agent changed N files". Plain CommonJS, the clock and timers passed in so it tests.
  */
@@ -9,7 +9,7 @@ const QUIET_MS = 20_000;
 
 /**
  * notes: { sid, text, tool?, title? }. `show(list)` is called once with what was held, after quietMs without a keystroke.
- * `on()` says whether the setting (friday.quietWhileTyping) is on.
+ * `on()` says whether the setting (acode.quietWhileTyping) is on.
  */
 function createQuietNotes({ show, on = () => true, quietMs = QUIET_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
   let last = -Infinity;

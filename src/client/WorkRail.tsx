@@ -6,7 +6,7 @@
  *   Outputs     everything they made: collections first (a body of work in a folder of its own, opened as one; "hubs" in the
  *               code), then the newest pieces
  *   Sources     what they searched for and read
- *   Connectors  what they can reach: the folder, Friday's browser, the person's own browser, the apps they used
+ *   Connectors  what they can reach: the folder, ACode's browser, the person's own browser, the apps they used
  * An output opens in the rail, widened into a reader (a document, a page working, a video, a hub's home), and the whole gallery
  * is one press away. Its bar along the foot (WorkBar) says the same at a glance.
  *
@@ -31,7 +31,7 @@ import "./work.css";
 
 // ── whether the rail shows, and which part of it was asked for ──────
 
-const RAIL_KEY = "friday.work.rail";
+const RAIL_KEY = "acode.work.rail";
 type Part = "progress" | "outputs" | "collections" | "sources" | "connectors";
 const readRail = () => {
   try {
@@ -46,8 +46,8 @@ export function useWorkRail(): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(readRail);
   useEffect(() => {
     const heard = () => setOpen(readRail());
-    addEventListener("friday:work-rail", heard);
-    return () => removeEventListener("friday:work-rail", heard);
+    addEventListener("acode:work-rail", heard);
+    return () => removeEventListener("acode:work-rail", heard);
   }, []);
   return [
     open,
@@ -57,7 +57,7 @@ export function useWorkRail(): [boolean, (open: boolean) => void] {
       } catch {
         // A preference: losing it costs nothing.
       }
-      dispatchEvent(new Event("friday:work-rail"));
+      dispatchEvent(new Event("acode:work-rail"));
     },
   ];
 }
@@ -69,8 +69,8 @@ const showPart = (part: Part) => {
   } catch {
     // As above.
   }
-  dispatchEvent(new Event("friday:work-rail"));
-  dispatchEvent(new CustomEvent("friday:work-part", { detail: part }));
+  dispatchEvent(new Event("acode:work-rail"));
+  dispatchEvent(new CustomEvent("acode:work-part", { detail: part }));
 };
 
 // ── what the outputs are ────────────────────────────────────────────
@@ -151,7 +151,7 @@ function madeOf(work: WorkList, events: SessionEvent[]): Made {
 }
 const useMade = (work: WorkList, events: SessionEvent[]) => useMemo(() => madeOf(work, events), [work, events]);
 
-/** What the agents can reach, as many as Connectors lists, its "Friday's browser" row included (the head said 4 over 5 rows, QA 2026-10-28). */
+/** What the agents can reach, as many as Connectors lists, its "ACode's browser" row included (the head said 4 over 5 rows, QA 2026-10-28). */
 const connectorCount = (roots: string[], tools: Set<unknown>, apps: number) => Math.min(2, roots.length) + 1 + (tools.has("claude") ? 2 : 0) + (tools.has("codex") ? 1 : 0) + apps;
 
 
@@ -222,7 +222,7 @@ function stoppedShort(plan: Steps | null, agents: HubAgent[]): string | null {
 }
 
 /** Which of the rail's parts each session has folded, by session (WorkRail's toggle). */
-const RAIL_FOLDED = "friday.work.railFolded.bySession";
+const RAIL_FOLDED = "acode.work.railFolded.bySession";
 const STATUS_WORD: Record<HubAgent["status"], string> = { working: "Working", waiting: "Waiting", paused: "Paused", offline: "Offline", limited: "Out of usage", failed: "Stopped", done: "Done", ready: "Ready" };
 /**
  * How an agent stands, drawn on its mark as on every face in the app (presence.tsx; Arun, 2026-10-29: "so clean and beautiful
@@ -255,12 +255,12 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
     const fit = () => setCramped(innerWidth < 1100);
     const opened = () => setAsked(readRail());
     addEventListener("resize", fit);
-    addEventListener("friday:work-rail", opened);
-    addEventListener("friday:work-part", opened);
+    addEventListener("acode:work-rail", opened);
+    addEventListener("acode:work-part", opened);
     return () => {
       removeEventListener("resize", fit);
-      removeEventListener("friday:work-rail", opened);
-      removeEventListener("friday:work-part", opened);
+      removeEventListener("acode:work-rail", opened);
+      removeEventListener("acode:work-part", opened);
     };
   }, []);
   const work = useWork(sid, invite, true);
@@ -305,12 +305,12 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
       setShut((s) => ({ ...s, [part]: false }));
       setGoTo(part);
     };
-    addEventListener("friday:work-part", go);
-    return () => removeEventListener("friday:work-part", go);
+    addEventListener("acode:work-part", go);
+    return () => removeEventListener("acode:work-part", go);
   }, []);
   const url = (f: Pick<WorkFile, "root" | "path">) => fileUrl(sid, invite, f);
   // A file named in the chat (a step's "Edited launch-thread.md", a path in an answer) opens here as what it is: in the reader,
-  // or in its own app for one Friday can't show (SessionView's friday:open-file, in a Work session).
+  // or in its own app for one ACode can't show (SessionView's friday:open-file, in a Work session).
   // The closest match, never the first that ends the same (work-outputs.ts matchFile); one written since the last look, after
   // looking again; and only then its own app, saying so when that fails.
   const [note, setNote] = useState("");
@@ -332,20 +332,20 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
         if (f) return showNow.current(f, w.files);
         const root = w.roots[0];
         const at = asked.startsWith("/") ? asked : root ? `${root}/${asked}` : "";
-        const d = window.fridayDesktop;
+        const d = window.acodeDesktop;
         // Not one the reader shows: in its own app, from the desktop app; said when that can't be done, or when it isn't there.
         if (!at || !d?.openFile) return setNote(`${name(asked)} isn't in this session's folder yet.`);
         const err = await d.openFile(at).then((r) => (r.ok ? "" : r.error || "it couldn't be opened"), (x: Error) => x.message);
         setNote(err ? `${name(asked)}: ${err.replace(/\.$/, "")}.` : "");
       });
     };
-    addEventListener("friday:work-open", opened);
-    return () => removeEventListener("friday:work-open", opened);
+    addEventListener("acode:work-open", opened);
+    return () => removeEventListener("acode:work-open", opened);
   }, [sid, invite]); // eslint-disable-line react-hooks/exhaustive-deps
   // Outputs holds what isn't in a collection; each collection is one card of its own.
   const { hubs, loose } = useMade(work, events);
   const sources = useMemo(() => sourcesIn(events, state), [events, state]);
-  // What the agents can reach, counted as Connectors lists it: the folder, Friday's browser, each tool's own, the apps they used.
+  // What the agents can reach, counted as Connectors lists it: the folder, ACode's browser, each tool's own, the apps they used.
   const apps = useMemo(() => mcpUsed(events, new Map(agents.map((a) => [a.lane, a.name]))), [events, agents]);
   const engineTools = new Set(Object.values(state.engines).map((e) => e.tool).filter(Boolean));
   const connectors = connectorCount(work.roots, engineTools, apps.length);
@@ -365,7 +365,7 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
   // Its width, dragged by its left edge: the overview's and the reader's each kept, so reading wide doesn't widen the overview.
   const [widths, setWidths] = useState<{ rail: number; reader: number }>(() => {
     try {
-      return { rail: 336, reader: 640, ...(JSON.parse(localStorage.getItem("friday.work.railWidths") ?? "{}") as object) };
+      return { rail: 336, reader: 640, ...(JSON.parse(localStorage.getItem("acode.work.railWidths") ?? "{}") as object) };
     } catch {
       return { rail: 336, reader: 640 };
     }
@@ -426,7 +426,7 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
       setWidths((w) => {
         const kept = { ...w, [which]: next };
         try {
-          localStorage.setItem("friday.work.railWidths", JSON.stringify(kept));
+          localStorage.setItem("acode.work.railWidths", JSON.stringify(kept));
         } catch {
           // A preference.
         }
@@ -565,7 +565,7 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
           setWidths((w) => {
             const kept = { ...w, [which]: e.key === "Home" ? (which === "reader" ? 640 : 336) : width(aside.current, w[which] + by) };
             try {
-              localStorage.setItem("friday.work.railWidths", JSON.stringify(kept));
+              localStorage.setItem("acode.work.railWidths", JSON.stringify(kept));
             } catch {
               // A preference.
             }
@@ -705,7 +705,7 @@ function Progress({ state, events, agents, plan, send }: { state: SessionState; 
     // Sent the way the composer sends it, so an agent that isn't running is started first (Activity.tsx askLane). A bare send sat
     // "Queued" forever behind an agent nobody started (QA, 2026-10-28; Arun: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
     const ask: AskLane = { lane: plan.lane, text, reply: done };
-    window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (!ask.handled) void send({ type: "instruct", text, ...(plan.lane !== MAIN_LANE ? { lane: plan.lane } : {}) }).then(done);
   };
   return (
@@ -941,7 +941,7 @@ function FileRow({ f, url, onOpen, twin }: { f: WorkFile; url: (f: WorkFile) => 
 
 // ── sources and connectors ──────────────────────────────────────────
 
-/** A site's own icon, fetched from the site by Friday on this computer (work-files.ts siteIcon); its initial until then, or without one. */
+/** A site's own icon, fetched from the site by ACode on this computer (work-files.ts siteIcon); its initial until then, or without one. */
 export function SiteIcon({ host, sid, invite }: { host: string; sid: string; invite: string }) {
   // Only a public site's name is asked about: this computer, an address, or a name on its network has no icon to fetch (and the
   // server, work-files.ts publicHost, refuses those anyway).
@@ -964,7 +964,7 @@ const hostOf = (url: string) => {
 };
 /** Address parts that say nothing about the page: `item?id=4123`, `/videos`, `/watch`. */
 const GENERIC = /^(item|items|index|view|watch|page|pages|post|posts|p|a|videos?|about|home|en|en-us|docs?|wiki|article|story|status|s|r|c|w)$/i;
-/** A page with no title of its own, by the words its address names it with (github.com/splashxmoon/friday-code is "Friday",
+/** A page with no title of its own, by the words its address names it with (github.com/splashxmoon/friday-code is "ACode",
  *  youtube.com/@anthropic-ai/videos is "Anthropic ai"), else its site; never its path as written. */
 const pageWords = (s: Source) => {
   if (s.title) return s.title;
@@ -1056,14 +1056,14 @@ function Connectors({ state, events, roots, agents, onBrowser, sid, invite }: { 
   const agentsByLane = useMemo(() => new Map(agents.map((a) => [a.lane, a.name])), [agents]);
   const tools = new Set(Object.values(state.engines).map((e) => e.tool).filter(Boolean) as EngineTool[]);
   const used = useMemo(() => mcpUsed(events, agentsByLane), [events, agentsByLane]);
-  const browser = !!window.fridayDesktop?.browser;
+  const browser = !!window.acodeDesktop?.browser;
   const rows: { icon: ReactNode; name: string; says: string; on: boolean; act?: { label: string; run: () => void; tip?: string } }[] = [];
   // The folder by its name, as words, not its raw slug as a title ("folder"): "Working folder", and which one under it.
   for (const root of roots.slice(0, 2)) {
     const folder = root.split("/").pop() || root;
     rows.push({ icon: <Icon name="folderOpen" size={14} />, name: roots.length > 1 ? `Working folder: ${folder}` : "Working folder", says: `${folder} · every output is saved here`, on: true, act: { label: "Show", run: () => tryIt(showFolder(root)), tip: `Show ${folder} in the Finder` } });
   }
-  rows.push({ icon: <Icon name="webBrowser" size={14} />, name: "Friday's browser", says: browser ? "Pages the agents open, where you can watch" : "In the Friday desktop app", on: browser, ...(browser ? { act: { label: "Open", run: onBrowser } } : {}) });
+  rows.push({ icon: <Icon name="webBrowser" size={14} />, name: "ACode's browser", says: browser ? "Pages the agents open, where you can watch" : "In the ACode desktop app", on: browser, ...(browser ? { act: { label: "Open", run: onBrowser } } : {}) });
   if (tools.has("claude")) rows.push({ icon: <EngineMark tool="claude" size={14} />, name: "Claude in Chrome", says: "Your own Chrome, with your sign-ins, when the extension is on", on: true });
   if (tools.has("codex")) rows.push({ icon: <EngineMark tool="codex" size={14} />, name: "Live web search", says: "Codex searches the web as it works, and makes images", on: true });
   if (tools.has("claude")) rows.push({ icon: <EngineMark tool="claude" size={14} />, name: "Claude's connectors", says: "Mail, drive, docs and the other apps you connected to Claude Code", on: true });

@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
@@ -10,12 +11,12 @@ import { repoOf } from "./repo-rules.js";
 /**
  * A repo's way of working, read on this computer (spec 26 item 3; src/repo-ways.ts says what it means). Read-only: a few small
  * files at the repo's root, and `git log` for the last subjects. Kept for ten minutes in memory and on disk under
- * ~/.friday/repo-ways (FRIDAY_HOME honoured), so the first session in a repo is known as the first and its ways are said once.
+ * ~/.acode/repo-ways (ACODE_HOME honoured), so the first session in a repo is known as the first and its ways are said once.
  */
 
 const KEEP_MS = 10 * 60_000;
 const memo = new Map<string, { at: number; ways: Promise<RepoWays> }>();
-const store = () => path.join(process.env.FRIDAY_HOME || path.join(homedir(), ".friday"), "repo-ways");
+const store = () => path.join(process.env.ACODE_HOME || path.join(acodeHome()), "repo-ways");
 /** One file per repo however its path is spelled: a worktree names its repo by the real path (/private/var on a Mac), a person by theirs. */
 const real = (p: string) => {
   try {
@@ -71,7 +72,7 @@ export async function readRaw(root: string): Promise<WaysRaw> {
 }
 
 /**
- * The ways of the repo `cwd` is in (its main folder, for a worktree), and whether this is the first time Friday has read them.
+ * The ways of the repo `cwd` is in (its main folder, for a worktree), and whether this is the first time ACode has read them.
  * `fresh` reads again now.
  */
 export async function readWays(cwd: string, fresh = false): Promise<{ root: string; ways: RepoWays; first: boolean } | null> {

@@ -9,14 +9,14 @@ import type { RecentSession, RepoUse } from "./storage.js";
 /** A folder as the page compares them: no trailing slash, any case (the server's folderKey resolves links too). */
 // macOS's /var, /tmp and /etc are links into /private: a folder read through its link (the runner's real path) is the same one.
 export const normFolder = (x: string) => x.replace(/[\\/]+$/, "").replace(/^\/private(?=\/(?:var|tmp|etc)\/)/, "").toLowerCase();
-/** Friday's own copies of a project (~/.friday/…) and crew mates' homes (~/Friday/teammates/Ivy): never a project of yours. */
+/** ACode's own copies of a project (~/.acode/…) and crew mates' homes (~/ACode/teammates/Ivy): never a project of yours. */
 export const isCopyFolder = (x: string) => /[\\/]\.friday[\\/]|[\\/]teammates[\\/]/i.test(x);
 /** The folder a folder is in, by its name: "acme" for ~/code/acme/web. */
 export const parentWord = (folder: string) => folder.replace(/[\\/]+$/, "").split(/[\\/]/).filter(Boolean).slice(-2, -1)[0] ?? "";
 /** A folder's own name: "web" for ~/code/acme/web. */
 export const baseWord = (folder: string) => folder.replace(/[\\/]+$/, "").split(/[\\/]/).filter(Boolean).pop() ?? folder;
 
-/** A project's own folder for its Captain, from its threads: never Friday's copy of it or a crew mate's home. A folder Friday made counts. */
+/** A project's own folder for its Captain, from its threads: never ACode's copy of it or a crew mate's home. A folder ACode made counts. */
 export const capFolder = (chats: readonly RecentSession[]) => chats.map((c) => c.repos?.[0]).find((u) => !!u?.path && !isCopyFolder(u.path))?.path;
 
 type Minded = { project: { folder: string; projectId?: string } };
@@ -45,7 +45,7 @@ export const keyName = (key: string) => key.split(SEP)[0]!;
 /**
  * Which card a repo's threads go on: its name, as before, while one folder by that name is in use; with two or more, each folder its
  * own card, the busiest keeping the name alone (so its place and fold stay as they were) and the others the name and their folder.
- * Friday's copies and threads with no folder go with the busiest.
+ * ACode's copies and threads with no folder go with the busiest.
  */
 export function repoKeyer(rows: readonly { repos?: RepoUse[] }[]): (u: RepoUse) => string {
   const by = new Map<string, Map<string, number>>();

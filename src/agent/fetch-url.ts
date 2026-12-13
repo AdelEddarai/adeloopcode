@@ -9,7 +9,7 @@ import { Agent, fetch as pinnedFetch } from "undici";
  * when someone drops a changelog, an RFC, an error message from a doc site, or
  * an API reference into the room and the agent is expected to have read it.
  *
- * The care here is all about where the request lands. This runs on Friday's
+ * The care here is all about where the request lands. This runs on ACode's
  * server, inside a network that has Redis and other services on it, and the URL
  * comes from a model that reads pages written by strangers. So every hop is
  * resolved and checked before it is followed: a public name that resolves to
@@ -121,7 +121,7 @@ export async function fetchUrl(raw: string, signal: AbortSignal): Promise<string
     const res = await pinnedFetch(url, {
       redirect: "manual",
       signal: AbortSignal.any([signal, timer]),
-      headers: { "user-agent": "FridayBot/1.0 (+https://friday.app)", accept: "text/html,text/plain,application/json;q=0.9,*/*;q=0.5" },
+      headers: { "user-agent": "ACodeBot/1.0 (+https://friday.app)", accept: "text/html,text/plain,application/json;q=0.9,*/*;q=0.5" },
       dispatcher: pinned,
     }).catch((e: Error) => e);
     if (res instanceof Error) {
@@ -172,7 +172,7 @@ export async function publicUrlProblem(raw: string | URL): Promise<string | null
 
 /**
  * fetch, for addresses a person or a remote server chose: each hop is checked as fetchUrl checks it, so a URL, a redirect,
- * or an OAuth server named in another server's metadata cannot point Friday's server at its own private network (Security
+ * or an OAuth server named in another server's metadata cannot point ACode's server at its own private network (Security
  * AUDIT APP-2). The connection goes to the address its own lookup checked (checkedLookup), so a name that resolves
  * differently between a check and the connection doesn't get through either.
  */

@@ -29,9 +29,9 @@ import { useOwnModels } from "./ownModelStore.js";
 
 /**
  * Bring your own coding agent: the session's view of lanes that run on
- * someone's own Claude Code, Codex or Cursor instead of Friday Code.
+ * someone's own Claude Code, Codex or Cursor instead of ACode Code.
  *
- * Friday holds no key for any of them. The CLI runs on the host's machine
+ * ACode holds no key for any of them. The CLI runs on the host's machine
  * under their login; a small runner relays the session to it.
  */
 
@@ -66,7 +66,7 @@ export function ConnectDialog({
   send: Send;
   /** "" = let the person pick; otherwise reconnect this lane. */
   lane: string;
-  /** Open already on this agent ("" is just a folder for Friday Code), for when it was picked from the switcher. */
+  /** Open already on this agent ("" is just a folder for ACode Code), for when it was picked from the switcher. */
   tool?: EngineTool | "";
   /** The lane handing work over, when a hand-off couldn't bring the agent in by itself: its folder is offered first. */
   from?: string;
@@ -77,7 +77,7 @@ export function ConnectDialog({
   const { state: machine, refresh } = useMachine(identity);
   const hasMachine = machine.mode === "local" || machine.mode === "linked";
   const existing = lane ? state.engines[lane] : null;
-  // "" is Friday's own agent working in the folder: the computer lends it, and
+  // "" is ACode's own agent working in the folder: the computer lends it, and
   // nothing has to be installed or logged in for files, the terminal and the
   // preview to work.
   const [tool, setTool] = useState<EngineTool | "">(initialTool !== undefined ? initialTool : existing ? (existing.tool ?? "") : "claude");
@@ -91,9 +91,9 @@ export function ConnectDialog({
   const [moreTools, setMoreTools] = useState(false);
   const [model, setModel] = useState(existing?.model ?? "");
   /**
-   * One of your own models (Settings › Models), picked as the agent: Friday's agent on that model, working in the folder, as Add an
+   * One of your own models (Settings › Models), picked as the agent: ACode's agent on that model, working in the folder, as Add an
    * agent's "Your models" rows have it (model-lane-add.tsx). The message box offered these, this dialog didn't (splashxmoon/friday-code#32).
-   * Only the session owner's, as the runtime runs no one else's; "" when a coding tool (or Friday Code) is the agent.
+   * Only the session owner's, as the runtime runs no one else's; "" when a coding tool (or ACode Code) is the agent.
    */
   const ownModels = useOwnModels(identity);
   const mayOwn = mayAddModelLane(state, me, me.role === "owner" || can(state, me.id, "control")) && ownModels.length > 0;
@@ -105,7 +105,7 @@ export function ConnectDialog({
   // Which of the tool's accounts on the computer: the one it was on, else "" for the one new sessions use (Accounts.tsx
   // preferredAccount, the tool's own sign-in until another is picked).
   const [account, setAccount] = useState(existing?.account?.id ?? "");
-  // Where it runs: the main lane (instead of Friday Code) or a new lane beside it.
+  // Where it runs: the main lane (instead of ACode Code) or a new lane beside it.
   const drivable = [MAIN_LANE, ...state.lanes.filter((l) => l.control.kind !== "standing").map((l) => l.id)].filter((id) => canDriveLane(state, me.id, id));
   // An owner can add a lane to the room; anybody else who can steer can add one
   // for their own agent, which is what they want here — theirs, under their own
@@ -138,7 +138,7 @@ export function ConnectDialog({
   // Only for a new lane, and only if it may write: reading needs no copy. A folder not in git yet is made a repository first,
   // on this computer only (the runner's startRepo), so it can have copies too.
   const canSplit = where === "new" && !!folder && mode !== "plan";
-  // A copy only when picked: Friday made one by itself whenever the folder was taken (Arun, 2026-10-24). Otherwise it shares the
+  // A copy only when picked: ACode made one by itself whenever the folder was taken (Arun, 2026-10-24). Otherwise it shares the
   // folder with the agent editing it (EngineInfo.shared).
   const own = canSplit && (ownPick ?? false);
   /**
@@ -150,7 +150,7 @@ export function ConnectDialog({
   const shares = !!holder && mode !== "plan" && !own;
   // Shared by choice, so nothing is refused: one writer per folder no longer stands in the way.
   const clash = false;
-  const holderName = holder ? `${holder.hostName.split(" ")[0]}'s ${holder.tool ? ENGINE_NAMES[holder.tool] : "Friday Code"}` : "";
+  const holderName = holder ? `${holder.hostName.split(" ")[0]}'s ${holder.tool ? ENGINE_NAMES[holder.tool] : "ACode Code"}` : "";
   // A held folder takes this one in Plan, so the choice shows Plan rather than an option Connect would refuse. Once per
   // folder: somebody who then picks Manual is told why Connect waits, instead of being moved back. Never for an agent being
   // changed: its mode is what its owner set, and the note says why Connect waits.
@@ -376,7 +376,7 @@ export function ConnectDialog({
                 ) : (
                   <>
                     <EngineMark tool={tool} size={15} />
-                    {tool ? ENGINE_NAMES[tool] : "Friday Code"}
+                    {tool ? ENGINE_NAMES[tool] : "ACode Code"}
                     {accountLabel && <span className="cd-dim">{accountLabel}</span>}
                   </>
                 ),
@@ -386,7 +386,7 @@ export function ConnectDialog({
                     {!isLocal() && (
                       <button type="button" role="radio" aria-checked={tool === "" && !ownPicked} className="cd-opt" onClick={() => (pickTool(""), setOpen(""))}>
                         <EngineMark tool="" size={16} />
-                        <span className="cd-opt-name">Friday Code</span>
+                        <span className="cd-opt-name">ACode Code</span>
                         {tool === "" && !ownPicked && tick}
                       </button>
                     )}
@@ -690,7 +690,7 @@ export function FilesPanel({
     return { files: [...seen.values()], who };
   }, [state.diffs, state.engines, many]); // eslint-disable-line react-hooks/exhaustive-deps
   // Which agent's changes were picked, per session and in this browser only, so coming back to the session finds the same diff.
-  const diffKey = `friday.diff.${state.id}`;
+  const diffKey = `acode.diff.${state.id}`;
   const [pick, setPickNow] = useState<string | null>(() => {
     try {
       return lane ? null : localStorage.getItem(diffKey);

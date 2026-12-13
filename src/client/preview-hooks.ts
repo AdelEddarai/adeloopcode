@@ -19,14 +19,14 @@ export interface LocalServer {
   preview: boolean;
   /** Running on this computer but not in this project. */
   elsewhere?: boolean;
-  /** How it is stopped: the preview's own stop, the background task Friday started, or whatever listens on the port. */
+  /** How it is stopped: the preview's own stop, the background task ACode started, or whatever listens on the port. */
   stop?: { task: string } | { port: number };
 }
 
 /**
- * The servers Friday can see running for this folder: the preview's own, and each command the agent left running in the
+ * The servers ACode can see running for this folder: the preview's own, and each command the agent left running in the
  * background that printed a local address. One per port, the preview's first.
- * ponytail: only servers Friday started or saw start; one started in a terminal outside Friday needs the runner to list ports.
+ * ponytail: only servers ACode started or saw start; one started in a terminal outside ACode needs the runner to list ports.
  */
 export function localServers(info: PreviewInfo | null, tasks: { id?: string; command: string; running: boolean; log: string[] }[], found: FoundServer[] = []): LocalServer[] {
   const out: LocalServer[] = [];
@@ -61,7 +61,7 @@ export interface FoundServer {
 
 /**
  * Every web server running for `cwd`'s project, found by the runner from the computer's open ports, polled while shown. An
- * older Friday app doesn't know how to look, and says nothing: the list then has what Friday started, as before.
+ * older ACode app doesn't know how to look, and says nothing: the list then has what ACode started, as before.
  */
 export function useLocalServers(identity: Identity, cwd: string | null, every = 5000): FoundServer[] {
   const [servers, setServers] = useState<FoundServer[]>([]);
@@ -75,7 +75,7 @@ export function useLocalServers(identity: Identity, cwd: string | null, every = 
           const r = await hostApi<{ servers?: FoundServer[] }>(identity, `/api/runner/servers.list?cwd=${encodeURIComponent(cwd)}`);
           if (live) setServers(same(r.servers ?? []));
         } catch {
-          // Too old to know, or away: what Friday started still lists.
+          // Too old to know, or away: what ACode started still lists.
         }
       }
       if (live) t = setTimeout(() => void round(), every);
@@ -134,14 +134,14 @@ export function usePreviewInfo(identity: Identity, cwd: string | null, sid: stri
     // Asked at once when the window is shown again, or when something here started or stopped a server.
     const now = () => !document.hidden && void look();
     document.addEventListener("visibilitychange", now);
-    window.addEventListener("friday:preview", now);
-    window.addEventListener("friday:preview-started", now);
+    window.addEventListener("acode:preview", now);
+    window.addEventListener("acode:preview-started", now);
     return () => {
       live = false;
       clearTimeout(t);
       document.removeEventListener("visibilitychange", now);
-      window.removeEventListener("friday:preview", now);
-      window.removeEventListener("friday:preview-started", now);
+      window.removeEventListener("acode:preview", now);
+      window.removeEventListener("acode:preview-started", now);
     };
   }, [identity, cwd, sid, every]);
   return info;

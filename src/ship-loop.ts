@@ -11,7 +11,7 @@ import { ENGINE_NAMES, ENGINE_TOOLS, MAIN_LANE, type EngineTool, type EventBody,
 
 /**
  * Ticket → PR and the CI fixer, run (tickets.ts, ci-fixer.ts: the pure parts). One loop on this computer, every half minute while
- * Friday runs: each ticket's session read for where it stands (building, Friday's check and its review, the person), a proven change
+ * ACode runs: each ticket's session read for where it stands (building, ACode's check and its review, the person), a proven change
  * committed, pushed and opened as a pull request, the ticket told; each watched pull request's CI read, a red run re-run once, then
  * fixed and pushed, or said to need a person. Nothing merges but on the person's press (merge). Built from what the app hands it,
  * so app.ts only wires it.
@@ -41,8 +41,8 @@ export interface ShipDeps {
   linear?: { ticket(key: string): Promise<{ ticket: Ticket; folder?: string }>; comment(nodeId: string, body: string): Promise<void> } | null;
 }
 
-const FRIDAY = { id: "friday", name: "Friday", kind: "system" as const };
-const GRACE_MS = () => (Number(process.env.FRIDAY_SHIP_GRACE_MS) > 0 ? Number(process.env.FRIDAY_SHIP_GRACE_MS) : 40_000);
+const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
+const GRACE_MS = () => (Number(process.env.ACODE_SHIP_GRACE_MS) > 0 ? Number(process.env.ACODE_SHIP_GRACE_MS) : 40_000);
 const asJson = (s: string): Record<string, unknown> | null => {
   try {
     const v = JSON.parse(s) as unknown;
@@ -123,7 +123,7 @@ export function shipLoop(d: ShipDeps) {
     if (input.start || (await tickets.settings()).autoStart) return start(job.id, {});
     return job;
   }
-  /** The ticket as read when it was made, for its brief (read again when Friday restarted in between). */
+  /** The ticket as read when it was made, for its brief (read again when ACode restarted in between). */
   const briefs = new Map<string, Ticket>();
 
   /** Start: a session on the ticket's own branch in its own copy, told the ticket and its plan. */
@@ -202,7 +202,7 @@ export function shipLoop(d: ShipDeps) {
     // A failed check is sent back a moment after it is kept: not read as final until that moment has passed.
     if (next === "needs") {
       if (now - v.ts < 10_000) return;
-      return void (await tickets.put({ ...moved(j, "needs", now, body.why || `Friday's check says ${verdictWord(body.phase)}, after the tries it sends back.`), actedOn: end.seq }));
+      return void (await tickets.put({ ...moved(j, "needs", now, body.why || `ACode's check says ${verdictWord(body.phase)}, after the tries it sends back.`), actedOn: end.seq }));
     }
     if (!changed) return void (await tickets.put({ ...moved(j, "needs", now, "The agent finished without changing anything. Ask it again, or close the ticket."), actedOn: end.seq }));
     return openOrPush(j, state, events, end.seq, body);
@@ -221,13 +221,13 @@ export function shipLoop(d: ShipDeps) {
     const sid = j.sid!;
     const fail = async (why: string) => void (await tickets.put({ ...moved(j, "needs", now, why), actedOn: runSeq }));
     const on = await branchOf(sid);
-    if (on !== j.branch || PROTECTED.test(on)) return fail(on ? `The copy is on ${on}, not ${j.branch}, so Friday didn't commit there.` : "Friday couldn't tell which branch the copy is on.");
+    if (on !== j.branch || PROTECTED.test(on)) return fail(on ? `The copy is on ${on}, not ${j.branch}, so ACode didn't commit there.` : "ACode couldn't tell which branch the copy is on.");
     const files = state.diffs[MAIN_LANE]?.files ?? [];
     const only = commitPaths(files, state.diffs[MAIN_LANE]?.more);
     const message = j.prUrl ? `Address review: ${j.title}`.slice(0, 120) : `${j.title}${j.ref.source === "github" ? ` (#${j.ref.number})` : ` (${j.ref.key})`}`.slice(0, 120);
     const c = asJson((await d.openFolder(sid, { op: "commit", message, only }, MAIN_LANE)).output);
     const sha = String(c?.sha ?? "");
-    if (!sha && !/nothing to commit/i.test(String(c?.error ?? ""))) return fail(`Friday couldn't commit the change: ${String(c?.error ?? "no answer").replace(/\.$/, "")}.`);
+    if (!sha && !/nothing to commit/i.test(String(c?.error ?? ""))) return fail(`ACode couldn't commit the change: ${String(c?.error ?? "no answer").replace(/\.$/, "")}.`);
     const reviewed = v.review && !v.review.skipped && v.review.verdict ? v.review.name : undefined;
     const said = events.findLast((e) => onMain(e) && e.seq < runSeq && e.body.type === "agent.message" && !!e.body.text.trim());
     const summary = said?.body.type === "agent.message" ? said.body.text : "";
@@ -261,7 +261,7 @@ export function shipLoop(d: ShipDeps) {
     done = { ...done, commented: told };
     if (done.comment) await d.host("gh.prAct", { do: "react", repo: done.comment.repo, kind: "issue", comment: done.comment.id, content: "rocket" }).catch(() => null);
     await tickets.put(done);
-    // Its CI watched from here (the CI fixer, on Friday's own pull requests by default).
+    // Its CI watched from here (the CI fixer, on ACode's own pull requests by default).
     const s = await ci.settings();
     if (s.on) await watch({ repo: done.repo!, pr: done.prNumber!, url: prUrl, branch: j.branch, base: String(p.base ?? ""), title: j.title, origin: "friday", ticket: j.id, sid, ...(j.invite ? { invite: j.invite } : {}), ...(j.tool ? { tool: j.tool } : {}) });
   }
@@ -302,7 +302,7 @@ export function shipLoop(d: ShipDeps) {
   async function retry(id: string): Promise<TicketJob> {
     const j = await tickets.get(id);
     if (!j?.sid) return start(id, {});
-    await d.core.handle(j.sid, owner(), { type: "instruct", text: `[Friday] Carry on with the ticket. Where it stopped: ${j.note ?? "it waited on the person"}.` });
+    await d.core.handle(j.sid, owner(), { type: "instruct", text: `[ACode] Carry on with the ticket. Where it stopped: ${j.note ?? "it waited on the person"}.` });
     const next = moved(j, "building", Date.now());
     await tickets.put(next);
     return next;
@@ -389,7 +389,7 @@ export function shipLoop(d: ShipDeps) {
       tool = (s.tool !== "auto" && ready.includes(s.tool) ? s.tool : undefined) ?? ready[0];
       if (!tool) return giveUp(w, look, "No coding tool is ready on this computer to fix it.", now);
       const folder = (await d.host<{ folder: { path: string } | null }>("repo.local", { repo: w.repo }).catch(() => null))?.folder?.path;
-      if (!folder) return giveUp(w, look, `${w.repo} isn't cloned on this computer, so Friday couldn't reproduce it.`, now);
+      if (!folder) return giveUp(w, look, `${w.repo} isn't cloned on this computer, so ACode couldn't reproduce it.`, now);
       sid = randomBytes(6).toString("base64url");
       await d.store.create(sid, `CI fix: #${w.pr} ${w.title ?? ""}`.trim().slice(0, 120), me, { webSearch: false, controlMode: "ask", mcp: true, pr: { url: w.url, repo: w.repo, number: w.pr, title: (w.title ?? "").slice(0, 200), head: w.branch, ...(w.base ? { base: w.base } : {}) } }, d.workspaceId);
       await d.store.append(sid, { id: me.id, name: me.name, kind: "human" }, { type: "engine.expected", tool, hostId: me.id, hostName: me.name });
@@ -427,16 +427,16 @@ export function shipLoop(d: ShipDeps) {
     if (!diff || diff.body.type !== "agent.diff") return nothing();
     const on = await branchOf(w.sid);
     const may = mayTouch({ branch: on, base: w.base, defaultBranch: defaults.get(w.repo) ?? "" }, "friday", s, "");
-    if (on !== w.branch || !may.ok) return giveUp(w, look, on !== w.branch ? `The copy is on ${on || "no branch"}, not ${w.branch}, so Friday didn't push.` : may.ok ? "" : may.why, now);
+    if (on !== w.branch || !may.ok) return giveUp(w, look, on !== w.branch ? `The copy is on ${on || "no branch"}, not ${w.branch}, so ACode didn't push.` : may.ok ? "" : may.why, now);
     const files = state.diffs[MAIN_LANE]?.files ?? diff.body.files;
     const message = `Fix CI: ${(w.failing?.[0] ?? "failing check").slice(0, 60)}`;
     const c = asJson((await d.openFolder(w.sid, { op: "commit", message, only: commitPaths(files, state.diffs[MAIN_LANE]?.more) }, MAIN_LANE)).output);
     const sha = String(c?.sha ?? "");
     // A copy's change set runs from where it was made: files an earlier fix committed are still in it, with nothing new to commit.
     if (!sha && /nothing to commit|aren't in the folder/i.test(String(c?.error ?? ""))) return nothing();
-    if (!sha) return giveUp(w, look, `Friday couldn't commit the fix: ${String(c?.error ?? "no answer")}`, now);
+    if (!sha) return giveUp(w, look, `ACode couldn't commit the fix: ${String(c?.error ?? "no answer")}`, now);
     const p = asJson((await d.openFolder(w.sid, { op: "publish", message, pr: false, approved: true, auto: true, approvedBy: d.me().id } as RepoCall, MAIN_LANE)).output);
-    if (!p?.pushed) return giveUp(w, look, `Friday committed the fix but couldn't push it: ${String(p?.error ?? "no answer")}`, now);
+    if (!p?.pushed) return giveUp(w, look, `ACode committed the fix but couldn't push it: ${String(p?.error ?? "no answer")}`, now);
     await say(w.sid, { type: "folder.committed", sha, branch: w.branch, message, files: files.length, pushed: true });
     const body = ciFixComment({ failing: w.failing ?? [], error: firstError(w.log ?? ""), why: words.replace(/^[\s>*_-]*local re-?run:.*$/im, "").trim(), files: files.map((f) => ({ path: f.path, add: f.additions, del: f.deletions })), sha, rerun: localRerun(words), ...(w.tool ? { tool: w.tool } : {}), tries: w.tries });
     await d.host("gh.prAct", { do: "reply", repo: w.repo, pr: w.pr, body }).catch(() => null);
@@ -492,12 +492,12 @@ export function shipLoop(d: ShipDeps) {
     })().catch(() => {});
   }
 
-  /** What waits on the person: a ticket that stopped, a pull request whose CI Friday couldn't fix. */
+  /** What waits on the person: a ticket that stopped, a pull request whose CI ACode couldn't fix. */
   const needs = {
     asks: async () => {
       const out: { id: string; kind: "ticket" | "ci"; title: string; text: string; detail: string; at: number; sid?: string; url?: string }[] = [];
       for (const j of await tickets.list()) if (j.stage === "needs") out.push({ id: `t~${j.id}`, kind: "ticket", title: j.ref.key, text: `${j.ref.key} ${j.title}: ${j.note ?? "it stopped"}`, detail: "Try again tells the agent to carry on; or open the session.", at: j.stageAt, ...(j.sid ? { sid: j.sid } : {}), ...(j.ref.url ? { url: j.ref.url } : {}) });
-      for (const w of await ci.list()) if (w.state === "gave-up") out.push({ id: `c~${w.id}`, kind: "ci", title: `${w.repo} #${w.pr}`, text: `CI is red on ${w.repo} #${w.pr} and Friday couldn't fix it.${w.note ? ` ${w.note}` : ""}`, detail: (w.log ?? "").split("\n").slice(-12).join("\n"), at: w.stateAt, ...(w.sid ? { sid: w.sid } : {}), url: w.url });
+      for (const w of await ci.list()) if (w.state === "gave-up") out.push({ id: `c~${w.id}`, kind: "ci", title: `${w.repo} #${w.pr}`, text: `CI is red on ${w.repo} #${w.pr} and ACode couldn't fix it.${w.note ? ` ${w.note}` : ""}`, detail: (w.log ?? "").split("\n").slice(-12).join("\n"), at: w.stateAt, ...(w.sid ? { sid: w.sid } : {}), url: w.url });
       return out;
     },
     answer: async (id: string, ok: boolean) => {

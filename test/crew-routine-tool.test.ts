@@ -11,13 +11,13 @@ import { NO_MODELS } from "../src/local/no-models.js";
 import { teammateNote, type Teammate, type TeammateView } from "../src/teammates.js";
 import { MAIN_LANE } from "../src/types.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 test("a crew mate keeps its own routines with manage_routine; another session names whose, and may change only one that may do no more than it", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-routine-tool-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const local = { "Content-Type": "application/json", "x-friday-local": "1" };
   const post = <T>(url: string, body: unknown) => fetch(`${app.url}${url}`, { method: "POST", headers: local, body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>);
@@ -82,5 +82,5 @@ test("a crew mate keeps its own routines with manage_routine; another session na
 
 test("a crew mate is told recurring work is a routine of its own, not an automation", () => {
   const t = { id: "t1", name: "Ivy", role: "Growth", tool: "claude", folder: "/tmp/Ivy", lane: "l1", created: 0 } as unknown as Teammate;
-  assert.match(teammateNote(t, []), /make it one of your routines with Friday's manage_routine: it runs here, in your chat/);
+  assert.match(teammateNote(t, []), /make it one of your routines with ACode's manage_routine: it runs here, in your chat/);
 });

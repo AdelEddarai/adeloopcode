@@ -5,8 +5,8 @@ import type { FrontApp } from "./beside-read.js";
 
 /**
  * A picture of the app you were in, taken only when you press "Add a picture" in the ⌘⇧Space box (spec 23, phase 4, use cases 5 and
- * 24: "a design on screen, build this", and an app Friday can't read gets a picture only if you ask). Only that app's front window,
- * never the whole screen, and only where Screen Recording is allowed for Friday. Kept in the box until the task starts, then sent
+ * 24: "a design on screen, build this", and an app ACode can't read gets a picture only if you ask). Only that app's front window,
+ * never the whole screen, and only where Screen Recording is allowed for ACode. Kept in the box until the task starts, then sent
  * with it as an attachment; never saved anywhere else.
  */
 
@@ -34,14 +34,14 @@ export async function shotOf(front: FrontApp | null): Promise<Shot> {
   if (process.platform === "darwin") {
     const status = systemPreferences.getMediaAccessStatus("screen");
     if (status === "denied" || status === "restricted")
-      return { ok: false, error: "Friday needs Screen Recording to take a picture of another app.", settings: true };
+      return { ok: false, error: "ACode needs Screen Recording to take a picture of another app.", settings: true };
   }
   const want = process.platform === "darwin" && front.pid ? await macWindowId(front.pid) : null;
   let sources: Electron.DesktopCapturerSource[];
   try {
     sources = await desktopCapturer.getSources({ types: ["window"], thumbnailSize: { width: 1600, height: 1600 }, fetchWindowIcons: false });
   } catch {
-    return { ok: false, error: "Friday needs Screen Recording to take a picture of another app.", settings: process.platform === "darwin" };
+    return { ok: false, error: "ACode needs Screen Recording to take a picture of another app.", settings: process.platform === "darwin" };
   }
   const name = (s: string) => s.toLowerCase();
   const pick =
@@ -53,7 +53,7 @@ export async function shotOf(front: FrontApp | null): Promise<Shot> {
     // macOS hands back no windows at all until Screen Recording is allowed.
     const none = process.platform === "darwin" && systemPreferences.getMediaAccessStatus("screen") !== "granted";
     return none
-      ? { ok: false, error: "Friday needs Screen Recording to take a picture of another app.", settings: true }
+      ? { ok: false, error: "ACode needs Screen Recording to take a picture of another app.", settings: true }
       : { ok: false, error: `Couldn't find ${front.app}'s window.` };
   }
   const size = pick.thumbnail.getSize();

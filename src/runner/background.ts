@@ -15,7 +15,7 @@ import { own } from "./owned.js";
  *
  * It is the same shell the same host allowed for commands, behind the same gate: a machine that cannot run a command
  * cannot start one in the background either. Everything started here dies with the runner, and none of it is started on
- * Friday's own server (an uploaded folder), where a process that outlives its request is not something to hand out.
+ * ACode's own server (an uploaded folder), where a process that outlives its request is not something to hand out.
  */
 
 export interface BackgroundInfo {
@@ -62,7 +62,7 @@ let foundBash: string | null | undefined;
  *
  * Found from where git itself is (`…\Git\cmd\git.exe` or `…\Git\mingw64\bin\git.exe` → `…\Git\bin\bash.exe`), then the
  * usual install folders. Never a bare `bash`, and never anything under Windows' own folder: that one is the WSL launcher,
- * which runs the line in a different machine's filesystem. FRIDAY_BASH names one somewhere else. Looked up once.
+ * which runs the line in a different machine's filesystem. ACODE_BASH names one somewhere else. Looked up once.
  */
 function gitBash(): string | null {
   if (foundBash !== undefined) return foundBash;
@@ -74,7 +74,7 @@ function gitBash(): string | null {
   const installed = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs")]
     .filter((dir): dir is string => !!dir)
     .map((dir) => path.join(dir, "Git", "bin", "bash.exe"));
-  foundBash = [process.env.FRIDAY_BASH, ...fromGit, ...installed].find((p): p is string => !!p && !path.resolve(p).toLowerCase().startsWith(system) && existsSync(p)) ?? null;
+  foundBash = [process.env.ACODE_BASH, ...fromGit, ...installed].find((p): p is string => !!p && !path.resolve(p).toLowerCase().startsWith(system) && existsSync(p)) ?? null;
   return foundBash;
 }
 
@@ -155,7 +155,7 @@ export async function startBackground(cwd: string, command: string, opts: { sett
     detached: !win,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  // Ended as Friday quits, what it started included, while anything in its group is left (owned.ts): the exit hook below sees
+  // Ended as ACode quits, what it started included, while anything in its group is left (owned.ts): the exit hook below sees
   // only a leader still running, and a desktop app's main process quits without it.
   if (child.pid) {
     const pid = child.pid;

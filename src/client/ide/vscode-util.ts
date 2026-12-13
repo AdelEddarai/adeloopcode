@@ -10,7 +10,7 @@ export interface VsStatus {
   platform: string;
   version: string;
   downloadBytes: number | null;
-  installed: { version: string; dir: string; bytes: number; /** Shipped inside Friday's app: nothing to download, nothing to remove. */ bundled?: boolean } | null;
+  installed: { version: string; dir: string; bytes: number; /** Shipped inside ACode's app: nothing to download, nothing to remove. */ bundled?: boolean } | null;
   /** About what the unpacked build takes (the download is a third of it). */
   unpackedBytes?: number;
   /** What the person's own extensions, settings and caches take; counted when status is asked {sizes:true}. */
@@ -22,7 +22,7 @@ export interface VsStatus {
 
 export type Editor = "vscode" | "friday";
 
-/** The stored choice as an editor: VS Code unless Friday's own was picked. */
+/** The stored choice as an editor: VS Code unless ACode's own was picked. */
 export const editorOf = (saved: string | null | undefined): Editor => (saved === "friday" ? "friday" : "vscode");
 
 /** A size in the units a person reads: 214 MB, 1.2 GB. Megabytes are 1000 × 1000 here, as the download's own size is quoted. */
@@ -54,13 +54,13 @@ export function progressOf(p: NonNullable<VsStatus["installing"]>): { fraction: 
 export type CodeView = "loading" | "friday" | "install" | "vscode";
 
 /**
- * Which view fills Code. Friday's editor when it is the choice, or where VS Code can't run (said in `note`); while the first look
+ * Which view fills Code. ACode's editor when it is the choice, or where VS Code can't run (said in `note`); while the first look
  * at the runner is out, a loading state rather than a flash of the wrong view.
  */
 export function chooseView(a: { editor: Editor; status: VsStatus | null; failed?: boolean }): { view: CodeView; note: string } {
   if (a.editor === "friday") return { view: "friday", note: "" };
-  if (!a.status) return a.failed ? { view: "friday", note: "Friday couldn't reach this computer's runner. Restart Friday and open Code again." } : { view: "loading", note: "" };
-  if (!a.status.supported) return { view: "friday", note: `Friday IDE has no build for this computer (${a.status.platform || "unknown"}).` };
+  if (!a.status) return a.failed ? { view: "friday", note: "ACode couldn't reach this computer's runner. Restart ACode and open Code again." } : { view: "loading", note: "" };
+  if (!a.status.supported) return { view: "friday", note: `ACode IDE has no build for this computer (${a.status.platform || "unknown"}).` };
   return { view: a.status.installed ? "vscode" : "install", note: "" };
 }
 
@@ -103,7 +103,7 @@ export interface VsAsk {
   root?: string;
   /** When the server got it (ms): an ask held for long is stale, not wanted. */
   at?: number;
-  /** A problem to fix or explain (the extension's "Fix with Friday", a failed command), with what it said and where. */
+  /** A problem to fix or explain (the extension's "Fix with ACode", a failed command), with what it said and where. */
   kind?: "fix" | "explain" | "test" | "refactor" | "edit" | "debug" | "bisect" | "cover" | "restructure" | "restack" | "todo" | "question" | "ci";
   problem?: string;
   source?: string;
@@ -157,7 +157,7 @@ export function sameRoot(a: string, b: string): boolean {
 
 /** A failure text as a plain sentence for the person: the browser's own wording for a dropped connection is not one. */
 export function plainTrouble(text: string): string {
-  if (/failed to fetch|networkerror|load failed|couldn't reach friday/i.test(text)) return "Friday couldn't reach this computer's runner. Check that Friday is still running, then try again.";
+  if (/failed to fetch|networkerror|load failed|couldn't reach friday/i.test(text)) return "ACode couldn't reach this computer's runner. Check that ACode is still running, then try again.";
   return text || "Something went wrong.";
 }
 

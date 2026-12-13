@@ -6,9 +6,9 @@ import {
   checkable,
   DEFAULT_CHECKLIST,
   fill,
-  FRIDAY_CHECKLIST,
+  ACODE_CHECKLIST,
   holds,
-  isFridayRepo,
+  isACodeRepo,
   notesTitle,
   parseChecklist,
   pinnedCheck,
@@ -73,9 +73,9 @@ async function saveKept(top: string, k: Kept): Promise<void> {
   await writeFile(await stateFile(top), `${JSON.stringify(k, null, 2)}\n`, "utf8");
 }
 
-/** The repository's checklist: its own .friday/release.json, Arun's for Friday's repository, else Friday's default. */
+/** The repository's checklist: its own .friday/release.json, Arun's for ACode's repository, else ACode's default. */
 async function checklistOf(top: string): Promise<{ list: Checklist; source: "repo" | "friday" | "default"; error?: string }> {
-  const own = await read(path.join(top, ".friday", "release.json"));
+  const own = await read(path.join(top, ".acode", "release.json"));
   if (own !== null) {
     try {
       return { list: parseChecklist(own), source: "repo" };
@@ -85,7 +85,7 @@ async function checklistOf(top: string): Promise<{ list: Checklist; source: "rep
   }
   const pkg = await read(path.join(top, "package.json"));
   const hasExport = await stat(path.join(top, "scripts", "oss-export.mts")).then(() => true, () => false);
-  return isFridayRepo(pkg, hasExport) && FRIDAY_CHECKLIST ? { list: FRIDAY_CHECKLIST, source: "friday" } : { list: DEFAULT_CHECKLIST, source: "default" };
+  return isACodeRepo(pkg, hasExport) && ACODE_CHECKLIST ? { list: ACODE_CHECKLIST, source: "friday" } : { list: DEFAULT_CHECKLIST, source: "default" };
 }
 
 const home = () => homedir();
@@ -208,7 +208,7 @@ async function runCommand(top: string, g: Gate, version: string, title: string |
   const cmd = fill(g.run!, { version, home: linePath(home()), ...(tmp ? { tmp: linePath(tmp) } : {}), ...(title ? { title } : {}) });
   const t0 = Date.now();
   l.results[g.id] = { id: g.id, state: "run", detail: cmd, at: t0 };
-  const r = runStep(top, cmd, { FRIDAY_NO_TELEMETRY: "1" });
+  const r = runStep(top, cmd, { ACODE_NO_TELEMETRY: "1" });
   l.current = r;
   const res = await r.done;
   if (l.current === r) delete l.current;
@@ -254,7 +254,7 @@ export async function releaseOp(method: string, p: Record<string, unknown>): Pro
       const ids = id ? [id] : checkable(list).map((g) => g.id);
       for (const g of ids) {
         const gate = list.gates.find((x) => x.id === g);
-        if (!gate || gate.kind === "approval" || gate.kind === "locked") throw new Error("That gate isn't one Friday checks.");
+        if (!gate || gate.kind === "approval" || gate.kind === "locked") throw new Error("That gate isn't one ACode checks.");
         if (!l.queue.includes(g)) {
           l.queue.push(g);
           if (gate.kind === "command") l.results[g] = { id: g, state: "run", detail: "Waiting its turn" };
@@ -331,7 +331,7 @@ export async function releaseOp(method: string, p: Record<string, unknown>): Pro
     }
     case "release.save": {
       // Writes the checklist the page shows into .friday/release.json, for the person to edit; never over one already there.
-      const file = path.join(top, ".friday", "release.json");
+      const file = path.join(top, ".acode", "release.json");
       if ((await read(file)) !== null) return { path: ".friday/release.json", made: false };
       const { list } = await checklistOf(top);
       await mkdir(path.dirname(file), { recursive: true });

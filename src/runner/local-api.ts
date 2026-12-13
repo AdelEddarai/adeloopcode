@@ -65,12 +65,12 @@ import { buildImage, clearIdle, clearSandbox, docker, dockerState, loginHere, lo
 import { imagePlan, loadSetup } from "./sandbox-setup.js";
 
 /**
- * Everything Friday can ask someone's machine to do on their behalf: what
+ * Everything ACode can ask someone's machine to do on their behalf: what
  * coding CLIs are installed, which repos and past sessions are there, clone
  * from GitHub, sign a CLI in, and start a runner.
  *
- * One implementation, two callers. When Friday runs on your own machine the
- * server calls this directly; when Friday is hosted, your linked machine runs
+ * One implementation, two callers. When ACode runs on your own machine the
+ * server calls this directly; when ACode is hosted, your linked machine runs
  * the very same code and answers over the link. The hosted UI is then exactly
  * the local one, because it is asking exactly the same questions.
  */
@@ -98,10 +98,10 @@ function prettyName(): string {
   }
   return pretty;
 }
-export const machineInfo = (): MachineInfo => ({ name: process.env.FRIDAY_MACHINE_NAME || prettyName() || hostname().replace(/\.local$/i, ""), platform: process.platform, home: homedir() });
+export const machineInfo = (): MachineInfo => ({ name: process.env.ACODE_MACHINE_NAME || prettyName() || hostname().replace(/\.local$/i, ""), platform: process.platform, home: homedir() });
 
 export interface HostContext {
-  /** The Friday server runners started here should connect back to. */
+  /** The ACode server runners started here should connect back to. */
   serverUrl: string;
   /** Who these runners act as in a session. */
   user: { id: string; name: string };
@@ -183,7 +183,7 @@ export const HOST_METHODS = [
   // A local model's context: what each window would cost here, and its choices and window changed (own-context.ts).
   "models.own.context",
   "models.own.context.save",
-  // Local models Friday starts itself (local-launch.ts), and getting one from Hugging Face (hf.ts).
+  // Local models ACode starts itself (local-launch.ts), and getting one from Hugging Face (hf.ts).
   "models.local.list",
   "models.local.running",
   "models.local.start",
@@ -219,13 +219,13 @@ export const HOST_METHODS = [
   "sessions",
   "acp.get",
   "acp.set",
-  // "Other ACP agent" picked from the ACP registry: its list, and one installed into Friday's own folder (acp-registry.ts).
+  // "Other ACP agent" picked from the ACP registry: its list, and one installed into ACode's own folder (acp-registry.ts).
   "acp.registry",
   "acp.install",
   "login",
   "login.code",
   "login.cancel",
-  // Where a sign-in Friday is carrying out stands (Antigravity's, agy-signin.ts), for the page waiting on it.
+  // Where a sign-in ACode is carrying out stands (Antigravity's, agy-signin.ts), for the page waiting on it.
   "login.state",
   // Where a sign-in run here stands (terminal.ts loginProgress): waiting, signed in, failed and why, or out of time.
   "login.progress",
@@ -263,7 +263,7 @@ export const HOST_METHODS = [
   "dirs",
   "worktree.drop",
   "worktree.state",
-  // What Friday keeps on this computer, and keeping it from piling up (storage.ts).
+  // What ACode keeps on this computer, and keeping it from piling up (storage.ts).
   "storage.measure",
   "storage.tidy",
   "storage.retire",
@@ -351,7 +351,7 @@ async function scratchFolder(sid: string, lane: string): Promise<string> {
   // otherwise refuse a second "no folder" agent for sharing a directory that
   // holds nothing worth protecting.
   const clean = (v: string, fallback: string) => v.replace(/[^\w-]/g, "").slice(0, 40) || fallback;
-  const dir = path.join(homedir(), "Friday", "sessions", clean(sid, "session"), clean(lane, "agent"));
+  const dir = path.join(homedir(), "ACode", "sessions", clean(sid, "session"), clean(lane, "agent"));
   await mkdir(dir, { recursive: true });
   return dir;
 }
@@ -365,7 +365,7 @@ async function clearAfter(sid: string, cwd: string, made: { copy: boolean; scrat
   // A project folder made for it that nothing was ever put in, to the trash (storage.ts retireProject).
   if (made.project) await retireProject(cwd, inUse, null).catch(() => false);
   if (!made.scratch) return;
-  const sessions = path.join(homedir(), "Friday", "sessions");
+  const sessions = path.join(homedir(), "ACode", "sessions");
   // Only ever a folder scratchFolder made, never one somebody chose.
   if (path.dirname(path.dirname(cwd)) !== sessions) return;
   await rm(cwd, { recursive: true, force: true }).catch(() => {});
@@ -401,13 +401,13 @@ export function projectName(ask: string): string {
 /**
  * A project folder for a session started with no folder, the way Claude Code makes one when no folder is picked (Arun,
  * 2026-10-22: "allow coding tools and agents and stuff create folders when there is no folder when starting a session, like
- * how claude code does it"). ~/Friday/Projects/<name>, named from what was asked, a new one each time (a -2 after a name
+ * how claude code does it"). ~/ACode/Projects/<name>, named from what was asked, a new one each time (a -2 after a name
  * taken), and made a git repository on this computer, so the agents added to the session later each work in a copy of it.
  *
  * Unlike scratchFolder above, this is the session's code: the Files tab, the Preview and every agent that joins find it as
  * they would a folder somebody picked.
  */
-export async function projectFolder(ask: string, who: { name: string }, root = path.join(homedir(), "Friday", "Projects")): Promise<string> {
+export async function projectFolder(ask: string, who: { name: string }, root = path.join(homedir(), "ACode", "Projects")): Promise<string> {
   await mkdir(root, { recursive: true });
   const base = projectName(ask);
   for (let n = 1; n <= 200; n++) {
@@ -429,7 +429,7 @@ export async function projectFolder(ask: string, who: { name: string }, root = p
 
 /**
  * An automation's own project folder, shared by its runs (app.ts runAutomation): made, and made a repository, when it isn't there
- * yet. Only a folder straight under ~/Friday/Projects. One an agent here is still working in (a run before this one) gets a new
+ * yet. Only a folder straight under ~/ACode/Projects. One an agent here is still working in (a run before this one) gets a new
  * folder for this run, as every run had before.
  */
 export async function keptProject(dir: string, ask: string, ctx: Pick<HostContext, "runners" | "user">): Promise<string> {
@@ -569,7 +569,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return (await import("./machine-facts.js")).machineFacts(ctx.runners.size);
     case "folders":
       return { home, cloneRoot: defaultCloneRoot(), recent: await recentReposCached() };
-    // A new folder for a project you made, so its Captain has somewhere to work: ~/Friday/Projects/<its name>, as a session started
+    // A new folder for a project you made, so its Captain has somewhere to work: ~/ACode/Projects/<its name>, as a session started
     // with no folder gets (Arun, 2026-12-05: "Build it", projects + Captains mock, "Make a new one").
     case "folder.new":
       return { folder: await projectFolder(str(params.name, 120) || "project", ctx.user) };
@@ -802,7 +802,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return discoverModels({ baseUrl: str(params.baseUrl, 300), apiKey: str(params.apiKey, 500), id: str(params.id, 20) });
     case "models.own.detect":
       return detectLocal();
-    // Local models Friday starts itself (local-launch.ts): only files in the places it looks, on this computer's own address.
+    // Local models ACode starts itself (local-launch.ts): only files in the places it looks, on this computer's own address.
     case "models.local.list":
       return listLocal({ fresh: params.fresh === true });
     case "models.local.running":
@@ -841,7 +841,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return hfDismiss({ id: str(params.id, 300) });
     case "models.local.recommended":
       return recommended();
-    // A step of Friday's agent on one of those models: asked by the server, answered here, the text passed back as it comes.
+    // A step of ACode's agent on one of those models: asked by the server, answered here, the text passed back as it comes.
     case "llm.complete": {
       let gathered = "";
       let thought = "";
@@ -926,7 +926,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       const env = accountEnv(tool, account);
       noteSignInStarted(tool);
       const a = ADAPTERS[tool];
-      // A sign-in run in a terminal: inside Friday, in its own terminal under the tool's row, when the page can draw one on this
+      // A sign-in run in a terminal: inside ACode, in its own terminal under the tool's row, when the page can draw one on this
       // computer (the line to type, its shell ending with it, so its end says it is over), or a terminal window of its own.
       // `verify`: once it is over, a conversation proves it (login.verify).
       const inTerminal = async (run: string[], vars: Record<string, string>) =>
@@ -1042,7 +1042,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     }
     // Signing out needs no browser, so it happens here rather than in a
     // terminal. It signs that CLI out on this machine for every use of it,
-    // not just Friday's — which is why the UI asks first.
+    // not just ACode's — which is why the UI asks first.
     case "logout": {
       forgetLoginStatus();
       forgetProof(str(params.tool, 20) as EngineTool);
@@ -1130,7 +1130,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "connections": {
       const st = await readStore();
       const mine = await claudeCodeServers();
-      // builtInApps: the providers Friday signs in to with its own app, so the page asks for no app of the person's (builtin-apps.ts).
+      // builtInApps: the providers ACode signs in to with its own app, so the page asks for no app of the person's (builtin-apps.ts).
       return { servers: st.servers.map(viewOf), claudeCode: !!st.claudeCode, claudeCodeNames: Object.keys(mine), builtInApps: builtInKeys() };
     }
     case "connections.parse":
@@ -1161,7 +1161,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "connections.remove":
       await removeConnection(str(params.id, 40));
       return { ok: true };
-    // A sign-in to a remote server (OAuth): where to send the person's browser, which comes back to this Friday (app.ts).
+    // A sign-in to a remote server (OAuth): where to send the person's browser, which comes back to this ACode (app.ts).
     case "connections.signin": {
       const url = str(params.url, 2000);
       if (!/^https?:\/\//i.test(url)) throw new Error("That isn't a server's address.");
@@ -1222,7 +1222,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       // runner already on it, mid-turn, once for every window that asked.
       const kept = params.ifOffline === true && str(params.lane, 40) ? ctx.runners.get(`${str(params.sid, 64)}|${str(params.lane, 40)}`) : undefined;
       if (kept && !kept.stopped) return { lane: kept.lane, laneName: kept.laneName, already: true };
-      // No tool is a folder lent to the session with no CLI behind it: Friday's
+      // No tool is a folder lent to the session with no CLI behind it: ACode's
       // own agent reads, edits and runs commands in it through this runner.
       const tool = str(params.tool, 20) as EngineTool | "";
       if (tool && !ENGINE_TOOLS.includes(tool)) throw new Error(`Pick ${toolList()}.`);
@@ -1245,9 +1245,9 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       // Only somewhere to stand, not anybody's code: no spare copies, no setup run.
       const scratch = noFolder && !project;
       let cwd = project ? (str(params.projectDir, 600) ? await keptProject(at(params.projectDir), project, ctx) : await projectFolder(project, ctx.user)) : noFolder ? await scratchFolder(sid, str(params.lane, 40) || str(params.newLane, 40)) : at(params.cwd);
-      // A teammate's own folder on this computer, started from another computer's Friday (local/computers.ts): made if it isn't
-      // there yet, as that Friday makes one on its own computer. Under ~/Friday only: nothing else is made from afar.
-      if (params.makeDir === true && cwd.startsWith(path.join(homedir(), "Friday") + path.sep) && !(await isDir(cwd))) await mkdir(cwd, { recursive: true });
+      // A teammate's own folder on this computer, started from another computer's ACode (local/computers.ts): made if it isn't
+      // there yet, as that ACode makes one on its own computer. Under ~/ACode only: nothing else is made from afar.
+      if (params.makeDir === true && cwd.startsWith(path.join(homedir(), "ACode") + path.sep) && !(await isDir(cwd))) await mkdir(cwd, { recursive: true });
       // A lane's copy put away while idle (git.ts parkLane) made again on its branch before its tool starts, when someone opens its
       // session or asks it to go on (Arun, 2026-12-05: "we need to really optimize for storage and disk space"). Not for a quiet
       // start nobody asked for (the lanes brought back at launch): those stay parked until their session is opened (`restore`).
@@ -1268,12 +1268,12 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       let copyOf = params.worktree ? "" : str(params.copyOf, 600);
       // The folders beside it that its tool may work in too, as chosen now or as kept for the folder it was started from.
       // Before any copy is made, so a folder refused here leaves none behind. A teammate's own folder among them, started from
-      // another computer's Friday, is made as its working folder is (makeDir, under ~/Friday only): a teammate with a project
+      // another computer's ACode, is made as its working folder is (makeDir, under ~/ACode only): a teammate with a project
       // there never started, for its own folder that nothing had made (2026-11-04 linking test).
       if (params.makeDir === true && Array.isArray(params.dirs))
         for (const raw of params.dirs.slice(0, 8)) {
           const d = typeof raw === "string" && raw.trim() ? at(raw) : "";
-          if (d.startsWith(path.join(homedir(), "Friday", "teammates") + path.sep) && !(await isDir(d))) await mkdir(d, { recursive: true });
+          if (d.startsWith(path.join(homedir(), "ACode", "teammates") + path.sep) && !(await isDir(d))) await mkdir(d, { recursive: true });
         }
       const dirs = await startDirs(params.dirs, copyOf || cwd, at);
       if (params.worktree) {
@@ -1292,9 +1292,9 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
           throw new Error(on ? `Couldn't make a separate copy on ${on.branch}: ${e.message}` : `Couldn't make a separate copy to race in: ${e.message}`);
         });
         cwd = w.path;
-        // Made by Friday on this computer, so its clean-up may put it away once no session here names it (storage.ts); a linked
-        // Friday's runner shares the folder, and its copies are its own.
-        if (process.env.FRIDAY_EDITION === "local") await markMadeHere(w.path).catch(() => undefined);
+        // Made by ACode on this computer, so its clean-up may put it away once no session here names it (storage.ts); a linked
+        // ACode's runner shares the folder, and its copies are its own.
+        if (process.env.ACODE_EDITION === "local") await markMadeHere(w.path).catch(() => undefined);
         raceBranch = w.branch;
         made = w;
       }
@@ -1402,11 +1402,11 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
         ...(runner.opts.followBranch ? { followed: runner.followed } : {}),
       };
     }
-    // Running the project: only scripts it already declares, or Friday's own
+    // Running the project: only scripts it already declares, or ACode's own
     // file server for a folder of HTML. Never a command someone typed.
     // What each CLI says about its own limits, read here and shown by the page; nothing leaves the machine but the numbers.
     // One question to the person's own CLI, for the agent builder: plan mode, a scratch folder, text back.
-    // A picture, video or sound a teammate showed in a hosted session's chat, read here a piece at a time for the hosted Friday to
+    // A picture, video or sound a teammate showed in a hosted session's chat, read here a piece at a time for the hosted ACode to
     // show (app.ts mediaFromComputer; Arun, 2026-10-31: "make sure the crews can also handle like the work stuff too like sending
     // videos"): only those kinds, and only in the folders the session's lanes work in on this computer.
     case "workFile": {
@@ -1504,7 +1504,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "background.list":
       return { tasks: listBackground(at(params.cwd)).map((t) => ({ ...t, log: t.log.slice(-30) })) };
     // Every web server running for this folder, whoever started it (ports.ts): the Preview's server menu and the
-    // Environment's "running" list read this, not only what Friday itself started.
+    // Environment's "running" list read this, not only what ACode itself started.
     case "servers.list":
       return { servers: await listServers(at(params.cwd)) };
     // Its stop button in the same menu.

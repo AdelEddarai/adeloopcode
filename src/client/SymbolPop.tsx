@@ -1,5 +1,5 @@
 /**
- * Going to a name's definition from Friday's own file and diff views (Arun, 2026-11-30, mock 4 in Friday Work HQ/product/designs/
+ * Going to a name's definition from ACode's own file and diff views (Arun, 2026-11-30, mock 4 in ACode Work HQ/product/designs/
  * 2026-11-30-sessions-plus): ⌘-click a name (Ctrl-click off a Mac), or F12 with the cursor on it, and a small card lists where it is
  * defined and where it is used, found by searching the folder (symbols.ts). A row opens the file at that line. Any language, nothing
  * to install; the IDE keeps its own full language features.

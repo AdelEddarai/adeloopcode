@@ -1,6 +1,6 @@
 /**
  * The pages a web search turned up, with their titles where the search gave them, for the reply's Sources (citations).
- * Friday's own search ends with "Sources:" and "- Title https://…" lines; Claude Code's lists {"title","url"} pairs; others
+ * ACode's own search ends with "Sources:" and "- Title https://…" lines; Claude Code's lists {"title","url"} pairs; others
  * write Markdown links or bare addresses. Each page once, in the order it first appears.
  *
  * Search output is anyone's text, so this never throws (a title with a Windows path or a regex in it was a bad JSON

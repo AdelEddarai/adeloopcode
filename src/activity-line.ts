@@ -106,7 +106,7 @@ function askedOf(events: SessionEvent[], started: number, lane: string): string 
     const e = events[i]!;
     if ((e.lane ?? MAIN_LANE) !== lane || e.body.type !== "instruction") continue;
     const b = e.body as { text?: string; mesh?: { title?: string } };
-    const line = (b.mesh?.title || (b.text ?? "").split("\n").find((l) => l.trim()) || "").replace(/^\[Friday\][^\n]*$/, "").replace(/@\S+\s*/g, "").trim();
+    const line = (b.mesh?.title || (b.text ?? "").split("\n").find((l) => l.trim()) || "").replace(/^\[ACode\][^\n]*$/, "").replace(/@\S+\s*/g, "").trim();
     return line;
   }
   return "";
@@ -178,7 +178,7 @@ export function doingNow(events: SessionEvent[], lane: string, /** What it is st
 export function isRawError(text: string): boolean {
   const t = text.trim();
   if (t.split("\n").filter((l) => l.trim()).length > 2) return true;
-  return /node:internal|\bnode:[a-z_]+:\d+|\x1b\[|^\s*at\s|\bat\s+\S+\s+\(|\(\S+:\d+:\d+\)|\S+\.(?:[cm]?[jt]sx?|py|rb|go|rs|java):\d+|\b[A-Z][A-Za-z]*(?:Error|Exception)\b|\bTraceback\b|\b(?:E[A-Z]{3,}|MODULE_NOT_FOUND|ERR_[A-Z_]+)\b|^\s*(?:[{<]|\[(?!Friday\]))|npm ERR!|^panic:|\berrno\b/m.test(t);
+  return /node:internal|\bnode:[a-z_]+:\d+|\x1b\[|^\s*at\s|\bat\s+\S+\s+\(|\(\S+:\d+:\d+\)|\S+\.(?:[cm]?[jt]sx?|py|rb|go|rs|java):\d+|\b[A-Z][A-Za-z]*(?:Error|Exception)\b|\bTraceback\b|\b(?:E[A-Z]{3,}|MODULE_NOT_FOUND|ERR_[A-Z_]+)\b|^\s*(?:[{<]|\[(?!ACode\]))|npm ERR!|^panic:|\berrno\b/m.test(t);
 }
 
 /**

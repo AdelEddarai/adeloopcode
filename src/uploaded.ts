@@ -26,7 +26,7 @@ import type { Attachment, RepoCall, SessionEvent } from "./types.js";
  * Running commands here is off by default, and the reason is worth stating
  * plainly. The environment a command gets is built from nothing and its
  * working directory is this folder, but neither is a boundary. The built
- * environment only keeps Friday's keys out of the command's own `env`: it
+ * environment only keeps ACode's keys out of the command's own `env`: it
  * runs as the same user as the server, so on Linux it can read them from
  * /proc/<server pid>/environ, and it can read any file the server can, the
  * server's .env included. `cd ..` is not a guard anybody wrote either, so a
@@ -65,7 +65,7 @@ const GIT_OPS = new Set<RepoCall["op"]>(["checkpoint", "restore", "commit", "pub
 
 /**
  * Whether an uploaded path is git's own folder, or inside one, at any depth (`.git`, `vendor/lib/.git/config`, a `.git` file).
- * Never written: git runs the programs its config and hooks name, and Friday runs git in this folder as the server, so an
+ * Never written: git runs the programs its config and hooks name, and ACode runs git in this folder as the server, so an
  * upload that brought its own `.git` chose what the server ran (2026-11-27 security review). Any depth, because git also reads
  * a nested repository's settings once it is added as one. Spelled as a filesystem might fold it: any case, Windows' dropped
  * trailing dots and spaces and its short name, and the characters HFS+ ignores in a name.
@@ -135,8 +135,8 @@ export class UploadedFolders {
    * The environment a process started in this folder gets.
    *
    * The same build-from-nothing the shell uses, and for the same reason: a
-   * dev server from an uploaded project runs on Friday's machine, and
-   * `process.env` there holds Friday's keys. That keeps them out of its own
+   * dev server from an uploaded project runs on ACode's machine, and
+   * `process.env` there holds ACode's keys. That keeps them out of its own
    * environment and no further (see the note at the top of this file).
    */
   envFor(sid: string): NodeJS.ProcessEnv {
@@ -172,7 +172,7 @@ export class UploadedFolders {
       // thing that stops being true.
       const full = path.resolve(root, rel);
       if (full !== root && !full.startsWith(root + path.sep)) continue;
-      // Nor git's own folder: its settings are Friday's to write here, never an upload's (see inUploadedGitDir).
+      // Nor git's own folder: its settings are ACode's to write here, never an upload's (see inUploadedGitDir).
       if (inUploadedGitDir(rel)) continue;
       count++;
       if (seen.has(a.id)) continue;
@@ -255,7 +255,7 @@ export class UploadedFolders {
     if (req.op === "shell" && !uploadsMayRun()) {
       return {
         output:
-          "These files were uploaded to Friday, so there is nowhere here to run them. You can read, search, edit and commit them. To build or test anything, someone in the session can connect their machine from the session header, and the same tools then work in their own checkout.",
+          "These files were uploaded to ACode, so there is nowhere here to run them. You can read, search, edit and commit them. To build or test anything, someone in the session can connect their machine from the session header, and the same tools then work in their own checkout.",
       };
     }
     // Every git question gets this folder's own repository — never whatever repository happens to enclose the uploads directory.
@@ -269,11 +269,11 @@ export class UploadedFolders {
   }
 }
 
-/** Beside the folder, as the upload's own marker is: it says the `.git` inside was made by Friday, at this moment. */
+/** Beside the folder, as the upload's own marker is: it says the `.git` inside was made by ACode, at this moment. */
 const repoMarker = (root: string) => `${root}.repo.json`;
 
 /**
- * Remove a `.git` in an uploaded folder that Friday did not make. One that came with an upload (before uploads were kept from
+ * Remove a `.git` in an uploaded folder that ACode did not make. One that came with an upload (before uploads were kept from
  * bringing one, or by a way nobody has thought of yet) names programs for git to run as the server. Told apart by the marker
  * beside the folder, which no upload can write: every uploaded path lands inside it.
  */

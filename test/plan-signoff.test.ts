@@ -70,7 +70,7 @@ test("a revised plan starts the reviews over", async (t) => {
   await add(bob, "editor");
   await core.handle("s1", ada, { type: "settings.update", planFirst: true, signoff: 1 });
   await core.handle("s1", bob, { type: "plan.review", verdict: "approve" });
-  await store.append("s1", { id: "friday", name: "Friday Code", kind: "agent" }, { type: "agent.message", text: "", toolCalls: [{ id: "c1", name: "update_plan", arguments: "{}" }] } as never);
+  await store.append("s1", { id: "friday", name: "ACode Code", kind: "agent" }, { type: "agent.message", text: "", toolCalls: [{ id: "c1", name: "update_plan", arguments: "{}" }] } as never);
   const r = await core.handle("s1", ada, { type: "plan.approve" });
   assert.equal(r.ok, false, "Bob approved the old plan, not this one");
 });

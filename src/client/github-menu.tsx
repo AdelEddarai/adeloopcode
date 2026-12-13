@@ -41,8 +41,8 @@ export async function forkSession(sid: string, invite: string, upTo?: number): P
   const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/fork?invite=${encodeURIComponent(invite)}${upTo ? `&upTo=${upTo}` : ""}`, { method: "POST" });
   const d = (await r.json()) as { sessionId?: string; invites?: { owner?: string }; title?: string; error?: string; note?: string };
   if (!d.sessionId || !d.invites?.owner) return d.error ?? "Couldn't fork this session. Try again in a moment.";
-  window.dispatchEvent(new CustomEvent("friday:forked", { detail: { from: sid, sid: d.sessionId, invite: d.invites.owner, title: d.title ?? "Fork" } }));
-  window.dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: d.sessionId, invite: d.invites.owner } }));
+  window.dispatchEvent(new CustomEvent("acode:forked", { detail: { from: sid, sid: d.sessionId, invite: d.invites.owner, title: d.title ?? "Fork" } }));
+  window.dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: d.sessionId, invite: d.invites.owner } }));
   // Made, with something left behind (an agent whose tool wouldn't start): said where an error would be, so it isn't missed.
   return d.note ?? null;
 }
@@ -99,7 +99,7 @@ export function GitMenu({ state, sid, invite, send, children, clickToo, below }:
     { label: "Fork repository", icon: "gitFork", disabled: !slug, onSelect: () => go("/fork") },
     { heading: "Fork" },
     { label: "Fork this session", icon: "gitFork", onSelect: () => void forkSession(sid, invite).then((e) => e && setNote(e)) },
-    { label: "Copy session as Markdown", icon: "copy", onSelect: () => dispatchEvent(new CustomEvent("friday:export-markdown", { detail: { how: "copy" } })) },
+    { label: "Copy session as Markdown", icon: "copy", onSelect: () => dispatchEvent(new CustomEvent("acode:export-markdown", { detail: { how: "copy" } })) },
     branch ? { label: "Copy branch name", icon: "copy", onSelect: () => void navigator.clipboard?.writeText(branch) } : null,
     engine?.cwd ? { label: "Copy path", icon: "copy", onSelect: () => void navigator.clipboard?.writeText(engine.cwd) } : null,
     // The folder in your own editor, file manager or terminal, in the desktop app (desktop-native.ts).

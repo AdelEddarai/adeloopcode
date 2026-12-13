@@ -53,7 +53,7 @@ function byFolder(files: DiffFile[], prefix: string): TreeNode[] {
 // One agent's changes in several repositories: each its own Commit beside its name, which opens the Git view on that one
 // (Arun, 2026-11-30, mock 3; GitPanel.tsx and Workbench.tsx listen for it). Everyone's changes name who changed files there instead.
 const commit = (r: string): ReactNode => (
-  <button type="button" className="ch-who-name diff-repo-commit" title={`Commit the changes in ${repoName(r) || "this folder"}`} onClick={(ev) => (ev.stopPropagation(), dispatchEvent(new CustomEvent("friday:commit-in", { detail: { dir: r } })))}>
+  <button type="button" className="ch-who-name diff-repo-commit" title={`Commit the changes in ${repoName(r) || "this folder"}`} onClick={(ev) => (ev.stopPropagation(), dispatchEvent(new CustomEvent("acode:commit-in", { detail: { dir: r } })))}>
     Commit
   </button>
 );
@@ -93,8 +93,8 @@ export function ChangedFiles({ files, repoNote, diff }: { files: DiffFile[]; /**
       setPicked(keyOf(f));
       setReveal(Date.now());
     };
-    addEventListener("friday:show-diff", on);
-    return () => removeEventListener("friday:show-diff", on);
+    addEventListener("acode:show-diff", on);
+    return () => removeEventListener("acode:show-diff", on);
   }, [files, shown]);
   useEffect(() => {
     if (reveal) root.current?.querySelector(".chx-diff")?.scrollIntoView({ block: "start" });

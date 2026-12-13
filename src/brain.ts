@@ -13,7 +13,7 @@ const SECRET_REFUSED = "That looks like a key or password. Project memory never 
  * The project brain: what a team has learned working on a repo, from every agent that worked on it.
  *
  * Every coding tool starts cold: Claude Code doesn't know what Codex tried yesterday, and tomorrow's session forgets the
- * dead end found today. Friday sees all of them, so each finished run of any of them (Friday's agent, Claude Code, Codex,
+ * dead end found today. ACode sees all of them, so each finished run of any of them (ACode's agent, Claude Code, Codex,
  * Cursor and the rest) is read for what the next person would want to know, and kept per repo: decisions and why,
  * approaches that failed and why, the team's conventions, facts about the code. Whichever agent starts next on that repo
  * is briefed with the part of it that bears on its task, and the session says so. The longer a team works here, the less
@@ -24,15 +24,15 @@ const SECRET_REFUSED = "That looks like a key or password. Project memory never 
  * `correction`: a mistake an agent made here that a person, a check or a reviewer had to put right, and what to do instead
  * (Arun, 2026-11-02, from "How to build a harness that actually improves your agent": "turn past failures into rules", "delete
  * rules you can't prove help", "back up your rules with scripts", "garden your harness"). The same mistake corrected again is
- * the same entry, counted; one that comes back after agents were told about it is offered to the person as a check Friday runs
+ * the same entry, counted; one that comes back after agents were told about it is offered to the person as a check ACode runs
  * (the prose didn't hold, so a script should); and a lesson nobody needs, or a run finds out of date, is retired.
  */
 export type BrainKind = "correction" | "decision" | "pitfall" | "convention" | "fact";
 export const BRAIN_KINDS: BrainKind[] = ["correction", "decision", "pitfall", "convention", "fact"];
 
 /**
- * A command that catches a correction's mistake, as Friday offers it once the mistake came back: `proposed` in the session where
- * it came back (and Needs you), until the person adds it (Friday then runs it after agents change files in the repo) or says no.
+ * A command that catches a correction's mistake, as ACode offers it once the mistake came back: `proposed` in the session where
+ * it came back (and Needs you), until the person adds it (ACode then runs it after agents change files in the repo) or says no.
  */
 export interface BrainCheck {
   /** A `command` check's shell command; a rule read off the change (`how`) keeps its words here (rules.ts ruleWords). */
@@ -62,8 +62,8 @@ export interface BrainEntry {
   key: string;
   text: string;
   kind: BrainKind;
-  /** Where it came from: the agent whose run taught it (a coding tool, Friday's agent), or a person who wrote it. */
-  from: { tool: string; name: string; sid?: string; title?: string; /** Which side of Friday it was learned in: Code's chats or Agents' sessions (code-brain.ts). */ surface?: "code" | "agents" };
+  /** Where it came from: the agent whose run taught it (a coding tool, ACode's agent), or a person who wrote it. */
+  from: { tool: string; name: string; sid?: string; title?: string; /** Which side of ACode it was learned in: Code's chats or Agents' sessions (code-brain.ts). */ surface?: "code" | "agents" };
   at: number;
   /** How many briefings it has been in: what keeps coming up rises. */
   uses: number;
@@ -145,9 +145,9 @@ export function briefText(name: string, chosen: BrainEntry[], sessions: number):
   if (!chosen.length) return "";
   const parts = BRAIN_KINDS.flatMap((k) => {
     const of = chosen.filter((e) => e.kind === k);
-    return of.length ? [`${KIND_TITLE[k]}:\n${of.map((e) => `- ${e.text}${e.check?.state === "added" ? (e.check.how && e.check.how !== "command" ? " Friday checks every change here for it." : ` Friday runs \`${e.check.command}\` after changes here to catch it.`) : ""}`).join("\n")}`] : [];
+    return of.length ? [`${KIND_TITLE[k]}:\n${of.map((e) => `- ${e.text}${e.check?.state === "added" ? (e.check.how && e.check.how !== "command" ? " ACode checks every change here for it." : ` ACode runs \`${e.check.command}\` after changes here to catch it.`) : ""}`).join("\n")}`] : [];
   });
-  return `[Friday] What this team has learned working on ${name}, from ${sessions} earlier session${sessions === 1 ? "" : "s"} with any coding agent. It is background and may be out of date: where it and the code disagree, the code is right, and say so.\n\n${parts.join("\n\n")}\n\n`;
+  return `[ACode] What this team has learned working on ${name}, from ${sessions} earlier session${sessions === 1 ? "" : "s"} with any coding agent. It is background and may be out of date: where it and the code disagree, the code is right, and say so.\n\n${parts.join("\n\n")}\n\n`;
 }
 
 // ── reading a run for what it taught ─────────────────────────────────
@@ -242,7 +242,7 @@ export const clipText = (t: string, n: number) => (t.length > n ? `${t.slice(0, 
 
 /**
  * Whether the run on `lane` after `since` (the end of the run before it) began with a correction, and what it said, for the
- * model to read the run as the fix of a mistake: a check Friday ran that failed, work a person or a reviewer sent back, a
+ * model to read the run as the fix of a mistake: a check ACode ran that failed, work a person or a reviewer sent back, a
  * workflow's check or OK that didn't pass, or a person's own next message after the last run finished (which may only be the
  * next ask: the model tells). Empty when it began with none of these.
  */
@@ -253,9 +253,9 @@ export function correctionOf(events: SessionEvent[], lane: string, since: number
   for (const e of opening) {
     if (e.body.type !== "instruction") continue;
     const b = e.body;
-    if (b.check) return `A check failed: Friday ran \`${b.check}\` after the agent's last change, and it failed.\n${clipText(b.text, 1200)}`;
+    if (b.check) return `A check failed: ACode ran \`${b.check}\` after the agent's last change, and it failed.\n${clipText(b.text, 1200)}`;
     if (!b.mesh) continue;
-    if (/^Friday ran `[^`]+` in your folder after you finished/.test(b.text)) return `A check failed:\n${clipText(b.text, 1200)}`;
+    if (/^ACode ran `[^`]+` in your folder after you finished/.test(b.text)) return `A check failed:\n${clipText(b.text, 1200)}`;
     if (/ sent "[^"]+" back to you:\n/.test(b.text) || /checked your work on "[^"]+" and found:\n/.test(b.text)) return `The work was sent back:\n${clipText(b.text, 1200)}`;
     if (/^This is try \d+ of \d+\. (You were sent back|The check)/.test(b.text)) return `A workflow sent the work back:\n${clipText(b.text.split("\n\nWhat it came to last time:")[0]!, 1200)}`;
   }
@@ -488,7 +488,7 @@ export class BrainRegistry {
     }
   }
 
-  /** The person's answer to an offered check: added, Friday runs it after agents change files here; or not wanted. */
+  /** The person's answer to an offered check: added, ACode runs it after agents change files here; or not wanted. */
   async answerCheck(repo: string, id: string, take: boolean, by: string): Promise<BrainEntry> {
     const e = await this.store.entry(repo, id);
     if (!e) throw new Error("That's no longer in project memory.");
@@ -548,7 +548,7 @@ export class BrainRegistry {
     const text = p.text.trim().slice(0, MAX_TEXT);
     if (text.length < 3) throw new Error("Say what the rule is.");
     if (holdsSecret(text) || holdsSecret(p.check.pattern)) throw new Error(SECRET_REFUSED);
-    if (p.check.how !== "paths" && !ruleRegexOk(p.check.pattern)) throw new Error("That pattern isn't a regular expression Friday can read.");
+    if (p.check.how !== "paths" && !ruleRegexOk(p.check.pattern)) throw new Error("That pattern isn't a regular expression ACode can read.");
     if (p.check.how === "paths" && !p.check.pattern.trim()) throw new Error("Name the files or folders.");
     const now = Date.now();
     const before = p.id ? await this.store.entry(repo, p.id) : null;

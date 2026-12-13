@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { spawn, spawnSync } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -6,13 +7,13 @@ import { PREFLIGHT_SCRIPT_MS, scriptResult, type PreflightResult } from "../pref
 
 /**
  * A script preflight, run on this computer in the project (preflight.ts): written to a file and run by the platform's shell (sh,
- * or PowerShell on Windows), with $FRIDAY_STATE (a small file kept between runs), $FRIDAY_TRIGGER and $FRIDAY_EVENT (what started
+ * or PowerShell on Windows), with $ACODE_STATE (a small file kept between runs), $ACODE_TRIGGER and $ACODE_EVENT (what started
  * the run). Exit 0 goes; anything else skips; the first line it prints is the reason. Stopped after 30 seconds, its whole process
  * tree with it.
  */
 
-/** Where an automation's preflight keeps its state between runs: ~/.friday/preflight/<id>.state (FRIDAY_HOME honoured). */
-export const preflightStatePath = (id: string): string => path.join(process.env.FRIDAY_HOME || path.join(homedir(), ".friday"), "preflight", `${id.replace(/[^\w-]/g, "_").slice(0, 60) || "x"}.state`);
+/** Where an automation's preflight keeps its state between runs: ~/.acode/preflight/<id>.state (ACODE_HOME honoured). */
+export const preflightStatePath = (id: string): string => path.join(process.env.ACODE_HOME || path.join(acodeHome()), "preflight", `${id.replace(/[^\w-]/g, "_").slice(0, 60) || "x"}.state`);
 
 export interface ScriptRun {
   script: string;
@@ -42,7 +43,7 @@ export async function runPreflightScript(r: ScriptRun): Promise<PreflightResult>
       let settled = false;
       const child = spawn(cmd, args, {
         cwd,
-        env: { ...process.env, FRIDAY_STATE: r.statePath, FRIDAY_TRIGGER: r.trigger.slice(0, 500), FRIDAY_EVENT: r.event.slice(0, 8000) },
+        env: { ...process.env, ACODE_STATE: r.statePath, ACODE_TRIGGER: r.trigger.slice(0, 500), ACODE_EVENT: r.event.slice(0, 8000) },
         stdio: ["ignore", "pipe", "pipe"],
         // Its own process group on macOS and Linux, so a timeout stops what it started too.
         detached: !win,

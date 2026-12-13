@@ -14,15 +14,15 @@ function diffView(path: string) {
     did.scroll++;
     did.flash++;
   };
-  return { did, mount: () => window.addEventListener("friday:show-diff", on), unmount: () => window.removeEventListener("friday:show-diff", on) };
+  return { did, mount: () => window.addEventListener("acode:show-diff", on), unmount: () => window.removeEventListener("acode:show-diff", on) };
 }
 
 /** Every show-diff asked, taken or not. */
 function asks() {
   const n = { count: 0 };
   const on = () => n.count++;
-  window.addEventListener("friday:show-diff", on);
-  return { n, stop: () => window.removeEventListener("friday:show-diff", on) };
+  window.addEventListener("acode:show-diff", on);
+  return { n, stop: () => window.removeEventListener("acode:show-diff", on) };
 }
 
 test("show-diff is answered exactly once, and the asking stops there", (t) => {

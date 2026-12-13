@@ -1,13 +1,13 @@
 "use strict";
 // Actions above functions (Arun, 2026-11-19: "Inline actions above functions: Explain · Test · Fix · Refactor, one click with the
-// code attached."): a CodeLens row over each function, method and class, each link an ask to Friday with the symbol's code in it.
+// code attached."): a CodeLens row over each function, method and class, each link an ask to ACode with the symbol's code in it.
 // Plain CommonJS; the vscode API is passed in so a test can hand it a stand-in.
 
 const ACTIONS = [
-  { kind: "explain", title: "✳ Explain", tip: "Explain this with Friday, changing nothing" },
-  { kind: "test", title: "Test", tip: "Write and run tests for this with Friday" },
-  { kind: "fix", title: "Fix", tip: "Find and fix bugs in this with Friday" },
-  { kind: "refactor", title: "Refactor", tip: "Make this clearer with Friday, same behaviour" },
+  { kind: "explain", title: "✳ Explain", tip: "Explain this with ACode, changing nothing" },
+  { kind: "test", title: "Test", tip: "Write and run tests for this with ACode" },
+  { kind: "fix", title: "Fix", tip: "Find and fix bugs in this with ACode" },
+  { kind: "refactor", title: "Refactor", tip: "Make this clearer with ACode, same behaviour" },
 ];
 /** A file with more symbols than this gets rows over the first of them only: the row is for reading code, not for a generated file. */
 const MAX_SYMBOLS = 40;
@@ -76,7 +76,7 @@ function register(vscode, context, postAsk, rootOf) {
             lenses.push(new vscode.CodeLens(at, { command: o.command, title: o.title, tooltip: o.tooltip, arguments: o.arguments }));
             continue;
           }
-          lenses.push(new vscode.CodeLens(at, { command: "friday.lensAction", title: a.title, tooltip: a.tip, arguments: [a.kind, document.uri, s.name, s.kind, s.range] }));
+          lenses.push(new vscode.CodeLens(at, { command: "acode.lensAction", title: a.title, tooltip: a.tip, arguments: [a.kind, document.uri, s.name, s.kind, s.range] }));
         }
       }
       return lenses;
@@ -90,11 +90,11 @@ function register(vscode, context, postAsk, rootOf) {
   api.refresh = () => changed.fire();
   // Rows follow the code on their own (the editor re-asks a provider when the shown file changes); only the switch needs a fire.
   // A fire per edit of any document rebuilt every visible row and re-ran the symbol request while an agent streamed edits.
-  if (vscode.workspace.onDidChangeConfiguration) context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("friday.functionActions") && changed.fire()));
+  if (vscode.workspace.onDidChangeConfiguration) context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("acode.functionActions") && changed.fire()));
 
   let last = { key: "", at: 0 };
   context.subscriptions.push(
-    vscode.commands.registerCommand("friday.lensAction", (kind, uri, name, symbolKind, range) => {
+    vscode.commands.registerCommand("acode.lensAction", (kind, uri, name, symbolKind, range) => {
       // A double-click would start two agents on the same function: a repeat within a moment is the same click.
       const key = `${kind}|${uri.toString()}|${name}`;
       if (key === last.key && Date.now() - last.at < 1500) return;

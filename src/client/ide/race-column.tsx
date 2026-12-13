@@ -87,8 +87,8 @@ export function RaceColumn({ state, me, events, identity, sid, send }: { state: 
   const compare = (cwd: string, tool: string) => {
     setNote(null);
     const detail = { ...compareDetail(cwd, base, tool), handled: false, failed: (why: string) => setNote({ text: why, bad: true }) };
-    window.dispatchEvent(new CustomEvent("friday:vsc-review", { detail }));
-    if (!detail.handled) setNote({ text: "Open Friday IDE to compare in it.", bad: true });
+    window.dispatchEvent(new CustomEvent("acode:vsc-review", { detail }));
+    if (!detail.handled) setNote({ text: "Open ACode IDE to compare in it.", bad: true });
   };
 
   const end = async () => {

@@ -4,7 +4,7 @@ import { ENGINE_NAMES, ENGINE_TOOLS, type EngineTool } from "./types.js";
 /**
  * `/friday` in pull request comments (Arun, 2026-12-06, the Devin-inspired mock's item 6): a comment on a pull request that starts
  * `/friday <ask>` (`/friday fix this`, `/friday review`, `/friday explain …`, anything else a task in plain words) is picked up by
- * this computer's own `gh` looking every two minutes, so no webhook has to reach it. Friday reacts 👀 on the comment, starts a
+ * this computer's own `gh` looking every two minutes, so no webhook has to reach it. ACode reacts 👀 on the comment, starts a
  * session on the pull request's branch in a copy of its own (a review read-only, by a different tool than the one that wrote it; a
  * fix pushing a commit to the branch, never merging), then replies once, with what changed, the check's verdict and the way back,
  * and swaps 👀 for 👍 or 😕 (GitHub has no ✅ or ❌ reaction). No progress posts.
@@ -23,7 +23,7 @@ export interface PrCommand {
   text: string;
 }
 
-/** Hidden in every reply, so Friday never reads its own reply as an ask. */
+/** Hidden in every reply, so ACode never reads its own reply as an ask. */
 export const REPLY_MARK = "<!-- friday:pr-command -->";
 
 /**
@@ -173,7 +173,7 @@ export function prBrief(job: PrJob, pr: { title: string; url: string; branch: st
   const c = job.comments[0]!;
   const where = c.path ? ` on ${c.path}${c.line ? `:${c.line}` : ""}` : "";
   const parts = [
-    `[Friday] @${job.author} asked on pull request #${job.pr} in ${job.repo}, “${pr.title}”${where}:`,
+    `[ACode] @${job.author} asked on pull request #${job.pr} in ${job.repo}, “${pr.title}”${where}:`,
     `> /friday ${job.text.replace(/\n/g, "\n> ")}`,
     `${pr.url}`,
     `You are in a copy of the repository on the pull request's branch, ${pr.branch}${pr.base ? ` (it goes into ${pr.base})` : ""}.`,
@@ -181,13 +181,13 @@ export function prBrief(job: PrJob, pr: { title: string; url: string; branch: st
   if (job.verb === "review") parts.push("Review the pull request: read the change against what it says it does, run the tests if you can, and list what must change before it merges, each with its file and line. Change nothing.");
   else if (job.verb === "explain") parts.push("Answer the question from the code, briefly, pointing at files and lines. Change nothing.");
   else parts.push(`Do what was asked${c.path ? ", at that place in the code" : ""}. Keep the change to what was asked, run the tests, then commit it and push it to ${pr.branch} (git push). Never merge the pull request, never force-push, and never push to another branch.`);
-  parts.push("Don't comment on the pull request or react to comments yourself: Friday replies once, for you. End with a short summary a reviewer can read on GitHub: what you changed (or found), and anything to check.");
+  parts.push("Don't comment on the pull request or react to comments yourself: ACode replies once, for you. End with a short summary a reviewer can read on GitHub: what you changed (or found), and anything to check.");
   return parts.join("\n\n");
 }
 
 /** The one reply on the pull request: the result, the check's verdict, the way back to the session. */
 export function prReply(job: PrJob, r: { outcome: "done" | "failed"; summary: string; verdict?: string; commit?: string; link?: string }): string {
-  const tool = job.tool ? ENGINE_NAMES[job.tool] : "Friday";
+  const tool = job.tool ? ENGINE_NAMES[job.tool] : "ACode";
   const head =
     r.outcome === "failed"
       ? `${tool} couldn't finish this.`
@@ -199,7 +199,7 @@ export function prReply(job: PrJob, r: { outcome: "done" | "failed"; summary: st
   const verdict = r.verdict && !readOnly(job.verb) ? `Check: ${r.verdict}.` : "";
   const body = r.summary.trim().slice(0, 3500);
   const quoted = `> /friday ${job.text.split("\n")[0]!.slice(0, 200)}${job.comments.length > 1 ? ` (and ${job.comments.length - 1} more)` : ""}`;
-  return [quoted, [head, verdict].filter(Boolean).join(" "), body, r.link ? `[Open in Friday](${r.link}) · ${tool} on @${job.author}'s ask, through their own GitHub login.` : `${tool}, through @${job.author === "" ? "the owner" : job.author}'s own GitHub login.`, REPLY_MARK].filter(Boolean).join("\n\n");
+  return [quoted, [head, verdict].filter(Boolean).join(" "), body, r.link ? `[Open in ACode](${r.link}) · ${tool} on @${job.author}'s ask, through their own GitHub login.` : `${tool}, through @${job.author === "" ? "the owner" : job.author}'s own GitHub login.`, REPLY_MARK].filter(Boolean).join("\n\n");
 }
 
 /** Where `/friday` asks are kept: settings, what each repository's look has seen, and the jobs. */

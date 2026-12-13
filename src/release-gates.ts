@@ -1,7 +1,7 @@
 /**
  * Release as gates (Arun, 2026-12-02, workflow boost frame 3: "Your release checklist as gates. Each is checked or done for you;
  * nothing is tagged or published until you say"). A project's checklist, read from `.friday/release.json` in its repository (or,
- * without one, Friday's default, or Arun's own process for Friday's repository), and what is pure about running it: each gate's
+ * without one, ACode's default, or Arun's own process for ACode's repository), and what is pure about running it: each gate's
  * kind, the words it fills in ({version}, {home}), which gate comes next, and when Tag and publish may unlock. The runner checks the
  * gates (runner/release.ts); the page is client/ReleasePage.tsx.
  *
@@ -205,7 +205,7 @@ export function releaseState(list: Checklist, results: Readonly<Record<string, G
   return { text: "Not checked yet", tone: "none" };
 }
 
-/** Friday's checklist for a project without one of its own: its tests, and a tag it publishes only once you say. */
+/** ACode's checklist for a project without one of its own: its tests, and a tag it publishes only once you say. */
 export const DEFAULT_CHECKLIST: Checklist = parseChecklist({
   version: { from: "package.json", key: "version", bump: "patch" },
   notes: "CHANGELOG.md",
@@ -219,16 +219,16 @@ export const DEFAULT_CHECKLIST: Checklist = parseChecklist({
 });
 
 /**
- * Arun's own release of Friday's open-source edition, as his notes and scripts do it, for Friday's repository (it has
+ * Arun's own release of ACode's open-source edition, as his notes and scripts do it, for ACode's repository (it has
  * scripts/oss-export.mts and an oss:publish script): private parts stripped (the export's --check, offline, writing nothing), the
  * local e2e specs, Electron pinned, the changelog in its three places, the cover looked at, the Actions minutes said, then the
  * publish (oss-publish.mts --release, which tags, and its workflow builds the installers).
  */
 // His folders are his alone (Arun's own build): the public edition has no seeded checklist and uses the plain default.
-export let FRIDAY_CHECKLIST: Checklist | null = null;
+export let ACODE_CHECKLIST: Checklist | null = null;
 
-/** Whether a repository is Friday's own, by what it holds: the export script and its oss:publish script. */
-export function isFridayRepo(packageJson: string | null, hasExport: boolean): boolean {
+/** Whether a repository is ACode's own, by what it holds: the export script and its oss:publish script. */
+export function isACodeRepo(packageJson: string | null, hasExport: boolean): boolean {
   if (!packageJson || !hasExport) return false;
   try {
     return typeof (JSON.parse(packageJson) as { scripts?: Record<string, string> }).scripts?.["oss:publish"] === "string";

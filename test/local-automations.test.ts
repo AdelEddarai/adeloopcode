@@ -1,5 +1,5 @@
 // Automations in the open-source edition (Arun, 2026-10-26: "get rid of the profile button ... and instead add automations"):
-// your coding tools working on their own, on a schedule, a webhook or another session's end, on this computer. Friday's own
+// your coding tools working on their own, on a schedule, a webhook or another session's end, on this computer. ACode's own
 // agent isn't one of them here, and saying so is the run's whole outcome rather than a session that never moves.
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -8,7 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import { startLocal } from "../src/local/start.js";
 
-test("on this computer, automations are made, listed, changed and removed, and one for Friday's own agent says it can't run", async (t) => {
+test("on this computer, automations are made, listed, changed and removed, and one for ACode's own agent says it can't run", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-autos-"));
   const friday = await startLocal({ home, port: 0 });
   t.after(async () => {
@@ -42,7 +42,7 @@ test("on this computer, automations are made, listed, changed and removed, and o
   await call(`/api/automations/${hook.id}`, "DELETE");
   assert.deepEqual((await call<{ automations: View[] }>("/api/automations")).automations.map((a) => a.name), ["Nightly checks"]);
 
-  const { automation: cloud } = await call<{ automation: View }>("/api/automations", "POST", { name: "Friday", who: { tool: "friday" } });
+  const { automation: cloud } = await call<{ automation: View }>("/api/automations", "POST", { name: "ACode", who: { tool: "friday" } });
   const { run } = await call<{ run: { status: string; note?: string } }>(`/api/automations/${cloud.id}/run`, "POST", {});
   assert.equal(run.status, "failed");
   assert.match(run.note ?? "", /coding tools/);
@@ -50,13 +50,13 @@ test("on this computer, automations are made, listed, changed and removed, and o
 
 test("on this computer, an automation's run is marked done when its session's run ends, and \"an agent finishes\" starts the one watching (2026-10-27 QA)", async (t) => {
   // No computer to start a tool on: a run that starts waits for one, rather than starting a real coding tool here.
-  process.env.FRIDAY_LOCAL_RUNNER = "0";
+  process.env.ACODE_LOCAL_RUNNER = "0";
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const home = await mkdtemp(path.join(tmpdir(), "friday-autos-end-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
     const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
@@ -68,8 +68,8 @@ test("on this computer, an automation's run is marked done when its session's ru
   const { sessionId } = await call<{ sessionId: string }>("/api/sessions", "POST", { title: "Nightly run" });
   const { automation: nightly } = await call<{ automation: { id: string } }>("/api/automations", "POST", { name: "Nightly tests", does: "Run the tests.", who: { tool: "codex" } });
   // The session is that automation's run, as running it makes one.
-  await kv.redis.lpush(`friday:automation-runs:local:${nightly.id}`, JSON.stringify({ id: "r1", at: Date.now(), trigger: "Run now", status: "running", sid: sessionId }));
-  await kv.redis.set(`friday:automation-run:${sessionId}`, JSON.stringify({ ws: "local", id: nightly.id, run: "r1" }));
+  await kv.redis.lpush(`acode:automation-runs:local:${nightly.id}`, JSON.stringify({ id: "r1", at: Date.now(), trigger: "Run now", status: "running", sid: sessionId }));
+  await kv.redis.set(`acode:automation-run:${sessionId}`, JSON.stringify({ ws: "local", id: nightly.id, run: "r1" }));
   const { automation: after } = await call<{ automation: { id: string } }>("/api/automations", "POST", { name: "Then review", does: "Review what it did.", when: { kind: "session", sessionId, on: "finished" }, who: { tool: "claude" } });
 
   await app.store.append(sessionId, { id: "agent", name: "Codex", kind: "agent" }, { type: "run.ended", outcome: "done" });

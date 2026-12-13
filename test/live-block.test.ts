@@ -4,15 +4,15 @@ import { liveDocument } from "../src/client/LiveBlock.js";
 
 /**
  * What an agent shows in the chat runs in a sandboxed frame. These are the parts of the page that keep it safe and in
- * Friday's look, whatever the agent wrote.
+ * ACode's look, whatever the agent wrote.
  */
 
 const CSP = /<meta http-equiv="Content-Security-Policy" content="[^"]*connect-src 'none'[^"]*form-action 'none'/;
 
-test("every page carries Friday's policy first in its head, so an agent's page can only narrow it", () => {
+test("every page carries ACode's policy first in its head, so an agent's page can only narrow it", () => {
   const own = liveDocument("html", `<html><head><meta http-equiv="Content-Security-Policy" content="default-src *"></head><body><p>hi</p></body></html>`, true);
   assert.match(own, CSP);
-  assert.ok(own.indexOf("connect-src 'none'") < own.indexOf("default-src *"), "Friday's comes before the page's own");
+  assert.ok(own.indexOf("connect-src 'none'") < own.indexOf("default-src *"), "ACode's comes before the page's own");
   assert.match(liveDocument("html", `<div class="card">a fragment</div>`, false), CSP, "a fragment is set on a page with it too");
   assert.match(liveDocument("svg", `<svg viewBox="0 0 10 10"></svg>`, true), CSP);
   assert.match(liveDocument("mermaid", "flowchart LR\n A --> B", true), CSP);
@@ -24,7 +24,7 @@ test("a diagram's source goes in as text: markup in it never runs", () => {
   assert.match(doc, /&lt;img src=x onerror=alert\(1\)>/);
 });
 
-test("the page has Friday's kit in the theme it is shown in, and Chart.js is themed as it loads", () => {
+test("the page has ACode's kit in the theme it is shown in, and Chart.js is themed as it loads", () => {
   const dark = liveDocument("html", "<canvas></canvas>", true);
   const light = liveDocument("html", "<canvas></canvas>", false);
   assert.match(dark, /--fg:#ededed/);
@@ -67,7 +67,7 @@ test("a page's policy is the first thing in it: before a script written above it
   assert.match(header, /^<meta http-equiv="Content-Security-Policy"/);
   assert.match(header, /<header>Top<\/header>/, "a <header> is left as it was, not taken for the head");
   assert.equal(header.split("Content-Security-Policy").length, 2, "said once");
-  assert.match(header, /--fg:#ededed/, "and the page still has Friday's kit");
+  assert.match(header, /--fg:#ededed/, "and the page still has ACode's kit");
 });
 
 test("no picture or clip from the web in a live block: asking for one is a way to send something out", () => {

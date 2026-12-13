@@ -25,7 +25,7 @@ export interface Mate {
   tool?: string;
 }
 
-const notice = (text: string) => window.dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string) => window.dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 const first = (n: string) => n.split(/\s+/)[0] || n;
 
 /** The hand-off's answer: where the teammate works on it. `why` is said when it can't start yet (its computer is away). */
@@ -47,8 +47,8 @@ export async function handToMate(identity: Identity, chat: CodeChat, mate: Mate,
     method: "POST",
     body: JSON.stringify({ mate: mate.id, carry: { leftOff: true, branch: true, question: false, conversation: false }, note: "", packet }),
   });
-  window.dispatchEvent(new Event("friday:attention"));
-  window.dispatchEvent(new Event("friday:teammates"));
+  window.dispatchEvent(new Event("acode:attention"));
+  window.dispatchEvent(new Event("acode:teammates"));
   if (r.why) notice(r.why);
   const m: MovedChat = { sid: chat.sid, invite: chat.invite, folder: chat.folder, title: chat.title, mate: { id: mate.id, name: mate.name, ...(mate.look ? { look: mate.look } : {}), job: r.job.id } };
   // The tab is noted and chosen before the chat's own closes (as sendToAgents does): the column never shows the next chat in between.
@@ -65,7 +65,7 @@ export function openMateThread(m: Pick<MovedChat, "sid" | "invite" | "mate">): v
       // From Code the page is on Code's side: Agents, with the Crew in view, first.
       setMode("agents");
       if (o.mate) setTeamTab(true);
-      window.dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: o.sid, invite: o.invite } }));
+      window.dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: o.sid, invite: o.invite } }));
     },
     (e: Error & { status?: number }) => {
       // The hand-off is gone (taken back, finished and cleared, the teammate deleted): the tab that says "With" no longer is true.

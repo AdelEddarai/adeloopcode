@@ -33,7 +33,7 @@ export interface SettingDef {
   /** Other words it is found by. */
   words?: string;
   control?: (p: { identity: Identity }) => ReactNode;
-  /** Only where this holds (this computer's Friday, say). */
+  /** Only where this holds (this computer's ACode, say). */
   when?: () => boolean;
 }
 
@@ -71,7 +71,7 @@ export const SETTINGS: SettingDef[] = [
   // General › Beside you
   { id: "beside", page: "general", card: "Beside you", label: "See what you're on", words: "beside you context terminal browser mail email front app quick start shortcut privacy read" , when: local },
   { id: "beside-who", page: "general", card: "Beside you", label: "Who takes a task", words: "beside you friday decides pick crew mate coding tool route agent who box", when: local },
-  { id: "beside-place", page: "general", card: "Beside you", label: "Where Friday sits", words: "beside you notch dock taskbar corner island top place position menu bar", when: local },
+  { id: "beside-place", page: "general", card: "Beside you", label: "Where ACode sits", words: "beside you notch dock taskbar corner island top place position menu bar", when: local },
   { id: "beside-notice", page: "general", card: "Beside you", label: "Notice failed commands", words: "beside you terminal iterm failed command tests error fix notice corner", when: local },
   { id: "beside-clip", page: "general", card: "Beside you", label: "Notice copied stack traces", words: "beside you clipboard copy stack trace exception error explain corner", when: local },
   { id: "beside-editors", page: "general", card: "Beside you", label: "Editor selections", words: "beside you vs code cursor windsurf editor extension selection errors problems", when: local },
@@ -88,7 +88,7 @@ export const SETTINGS: SettingDef[] = [
   { id: "add-tool", page: "tools", card: "On this computer", label: "Add a coding tool", words: "install download acp other agent junie kiro amp droid pi" },
   { id: "local-models", page: "tools", card: "Models", label: "Local models on this computer", words: "llama.cpp llama-server gguf start stop run spin up local model hugging face download get a model ollama lm studio context gpu layers port", when: local },
   { id: "own-models", page: "tools", card: "Models", label: "Your own models", words: "api key byok bring your own ollama lm studio local openai anthropic gemini groq deepseek mistral" },
-  { id: "editor", page: "tools", card: "Editor", label: "Friday IDE", words: "editor vs code vscode install code", when: local },
+  { id: "editor", page: "tools", card: "Editor", label: "ACode IDE", words: "editor vs code vscode install code", when: local },
 
   // Agents
   { id: "memory", page: "agents", card: "Memory", label: "Learn from every run", words: "memory lessons learned remember forget project brain" },
@@ -133,7 +133,7 @@ export const SETTINGS: SettingDef[] = [
   { id: "diagnostics", page: "about", card: "About", label: "Diagnostics", words: "copy log file bug report crash", when: local },
   { id: "setup", page: "about", card: "Help", label: "Set up again", words: "setup onboarding welcome intro tour" },
   { id: "feedback", page: "about", card: "Help", label: "Send feedback", words: "bug report issue github help" },
-  { id: "star", page: "about", card: "Help", label: "Star Friday on GitHub", words: "github star", when: local },
+  { id: "star", page: "about", card: "Help", label: "Star ACode on GitHub", words: "github star", when: local },
 ];
 
 /**

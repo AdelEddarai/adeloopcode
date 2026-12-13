@@ -48,9 +48,9 @@ test("Pause then Resume: the waiting action goes ahead on the page as it was", a
 test("a hold longer than the wait: the mate hears to wait for a message, and gets one at Hand back", async () => {
   takeScreen("s1", "ivy");
   const r = await screenGate("s1", "ivy", "type", undefined, 20);
-  assert.match(r.answer!.output, /The person still has the page, so that typing wasn't done\. Friday sends you a message/);
+  assert.match(r.answer!.output, /The person still has the page, so that typing wasn't done\. ACode sends you a message/);
   const told = handBack("s1", "ivy", { url: "https://x.com/home" });
-  assert.match(told.tell ?? "", /^\[Friday\] The person had the page and handed it back: it's on https:\/\/x\.com\/home\. Read it and carry on\.$/);
+  assert.match(told.tell ?? "", /^\[ACode\] The person had the page and handed it back: it's on https:\/\/x\.com\/home\. Read it and carry on\.$/);
 });
 
 test("handed back while the mate wasn't on the page: said once, with its next action, nothing posted", async () => {
@@ -97,7 +97,7 @@ test("a sign-in asked: the mate waits, Open the sign-in gives the person the pag
   assert.equal(openSignIn("s1", "ivy"), true);
   assert.equal(screensIn("s1").ivy?.hold, "person");
   const told = handBack("s1", "ivy", { url: "https://x.com/home", title: "Home / X" });
-  assert.match(told.tell ?? "", /^\[Friday\] The person signed in to x\.com and handed the page back: it's on https:\/\/x\.com\/home \(“Home \/ X”\)\. Read it and carry on with the step you needed the sign-in for\.$/);
+  assert.match(told.tell ?? "", /^\[ACode\] The person signed in to x\.com and handed the page back: it's on https:\/\/x\.com\/home \(“Home \/ X”\)\. Read it and carry on with the step you needed the sign-in for\.$/);
   assert.equal(screensIn("s1").ivy?.signin?.state, "signed");
   assert.equal(openSignIn("s1", "ivy"), false, "answered once");
   assert.equal((await browserCall("s1", { action: "read" }, undefined, "ivy")).output, "did read");
@@ -106,7 +106,7 @@ test("a sign-in asked: the mate waits, Open the sign-in gives the person the pag
 test("Skip this step: the mate is told to carry on without it", () => {
   askSignIn("s1", "ivy", "https://x.com/login");
   const told = skipSignIn("s1", "ivy");
-  assert.match(told.tell ?? "", /^\[Friday\] The person skipped signing in to x\.com\. Carry on without that step/);
+  assert.match(told.tell ?? "", /^\[ACode\] The person skipped signing in to x\.com\. Carry on without that step/);
   assert.equal(screensIn("s1").ivy?.signin?.state, "skipped");
   assert.deepEqual(skipSignIn("s1", "ivy"), {}, "once");
 });
@@ -119,7 +119,7 @@ const READ = [
   '<page url="https://github.com/splashxmoon/friday-code/releases/tag/v0.4.8">',
   "Release v0.4.8 · splashxmoon/friday-code",
   "",
-  "Friday-0.4.8-arm64.dmg 412",
+  "ACode-0.4.8-arm64.dmg 412",
   "",
   "What can be pressed or filled (click or type with ref):",
   '[1] link "Releases" → https://github.com/splashxmoon/friday-code/releases',
@@ -141,7 +141,7 @@ test("step words: opened, read, clicked and typed, named from the page", () => {
   assert.deepEqual(stepOf({ action: "click", ref: 9 }, { output: "There's no element 9 on the page now: read it again for the current numbers.", isError: true }), { state: "failed", words: "Couldn't click", detail: "There's no element 9 on the page now" });
   assert.deepEqual(stepOf({ action: "type", ref: 3 }, { output: `${SIGN_IN_MARK} x.com. This step needs…`, isError: false }), { state: "needs", words: "Needs you to sign in", detail: "x.com" });
   assert.equal(stepOf({ action: "click", ref: 1 }, { output: "The person had the page and handed it back: it's on https://x.com/home. That click wasn't done, since the page may have changed.", isError: false }).words, "Waited while you had the page");
-  assert.equal(liveWords("click", { label: "Friday-Setup-0.4.8.exe" }), "Clicking Friday-Setup-0.4.8.exe");
+  assert.equal(liveWords("click", { label: "ACode-Setup-0.4.8.exe" }), "Clicking ACode-Setup-0.4.8.exe");
   assert.equal(liveWords("open", { url: "https://www.github.com/x" }), "Opening github.com");
 });
 

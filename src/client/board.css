@@ -3,7 +3,7 @@
    (radius 10, its edge a ring in the shadow, never a border; title 13/500/20, the live line 13/400 in the second ink, meta 12/400/16);
    what needs you is a row of Approval Gates request cards (radius 14, raised, padding 14 16, the question 15/500/22, the answers under
    a hairline with the main one last on the right). Buttons 28 tall at radius 6 (small 24), chips 18 at radius 5: rounded squares,
-   never pills (Arun, 2026-11-14). Friday's colours and Geist stay. */
+   never pills (Arun, 2026-11-14). ACode's colours and Geist stay. */
 .board-page {
   --bd-ring: var(--aui-shadow-card, 0 0 0 1px var(--border)), 0 1px 2px rgb(0 0 0 / .05);
   --bd-ring-hover: 0 0 0 var(--hair) var(--border-hover), 0 4px 14px -6px rgb(0 0 0 / .12);

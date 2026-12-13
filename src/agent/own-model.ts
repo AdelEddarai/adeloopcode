@@ -5,11 +5,11 @@ import { ProviderError, type Completion, type CompletionRequest, type LLM } from
 export type ViaComputer = (userId: string, method: string, params: Record<string, unknown>, onProgress: (v: unknown) => void, signal?: AbortSignal) => Promise<unknown>;
 
 /**
- * Friday's model, or somebody's own.
+ * ACode's model, or somebody's own.
  *
  * A model id of `own:<user>:<id>` is a key or a local model server set up on that person's computer, so the step goes
  * there and comes back with the same shape the provider's does: text as it is written, tool calls, usage. Everything else
- * goes to the provider as before. The id stays as given on the completion, so the meter knows it isn't Friday's to count.
+ * goes to the provider as before. The id stays as given on the completion, so the meter knows it isn't ACode's to count.
  */
 export class OwnModelLLM implements LLM {
   constructor(
@@ -46,7 +46,7 @@ export class OwnModelLLM implements LLM {
 
   /**
    * An own model's context window, asked of its server through its owner's computer (runner/own-models.ts ownWindow): a few
-   * seconds at most, and null for Friday's models, a hosted key, a server that doesn't say, or an older runner.
+   * seconds at most, and null for ACode's models, a hosted key, a server that doesn't say, or an older runner.
    */
   async contextWindow(model?: string): Promise<{ window: number | null; whenFull?: "compact" | "ask" | "drop"; reply?: number; summarizer?: string } | null> {
     const own = isOwnModel(model) ? ownModelParts(model!) : null;
@@ -80,7 +80,7 @@ export class OwnModelLLM implements LLM {
   }
 }
 
-/** A model fixed for every call made through it: Friday's helpers (review, commit messages, skills) on somebody's own model. */
+/** A model fixed for every call made through it: ACode's helpers (review, commit messages, skills) on somebody's own model. */
 export function withModel(llm: LLM, model: string | undefined): LLM {
   if (!model) return llm;
   return { complete: (req) => llm.complete({ ...req, model }), search: (q, s) => llm.search(q, s), supportsImages: (m) => llm.supportsImages?.(m ?? model) ?? Promise.resolve(false), contextWindow: (m) => llm.contextWindow?.(m ?? model) ?? Promise.resolve(null) };

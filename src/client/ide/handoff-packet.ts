@@ -92,7 +92,7 @@ export function buildPacket(f: PacketFacts, to: { kind: "agents" } | { kind: "ma
     ...packetSections(f, { carried: true }),
     // The repo's memory is not copied in: this teammate's run is briefed from it on its own (app.ts briefFor reads it by the repo's
     // key, and a copy of the folder, "<name>-<id>", has the same key: test/handoff-packet.test.ts), as it is for any run here.
-    "Whatever Friday has learned about this repo (its project memory) is given to you with your first run, as it is for any run here.",
+    "Whatever ACode has learned about this repo (its project memory) is given to you with your first run, as it is for any run here.",
     "Carry on from here, on your own copy of the branch. When you finish, say what you did, which files changed, and what is still open.",
   ].join("\n\n");
 }

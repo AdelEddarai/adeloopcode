@@ -11,7 +11,7 @@ import type { ActorRef, EventBody, SessionEvent } from "../src/types.js";
  * An imported session has to be something the whole room can work on.
  *
  * The host's own CLI resumes it from its own memory. Nobody else has that:
- * not Friday's agent, and not a teammate's Claude Code, because the transcript
+ * not ACode's agent, and not a teammate's Claude Code, because the transcript
  * is a file on one machine. So the conversation goes in the log, and these
  * tests hold every consumer of it to that.
  */
@@ -79,7 +79,7 @@ test("an unknown id is reported as missing rather than guessed at", async () => 
   assert.deepEqual(t.turns, []);
 });
 
-test("Friday's agent gets the imported conversation as history, not as an instruction", () => {
+test("ACode's agent gets the imported conversation as history, not as an instruction", () => {
   const msgs = buildContext([
     ev({
       type: "session.imported",

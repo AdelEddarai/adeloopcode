@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Redis } from "ioredis";
 import type { LaterTask } from "./later.js";
 
-/** Where tasks for later are kept: a hash per Friday home, beside its other things. */
+/** Where tasks for later are kept: a hash per ACode home, beside its other things. */
 export class LaterStore {
   constructor(
     private redis: Redis,
@@ -38,7 +38,7 @@ export class LaterStore {
     await this.redis.hdel(this.key(), id);
   }
 
-  /** One at a time per task: Friday is one process on one computer, so a lock in it is what makes read-then-write whole. */
+  /** One at a time per task: ACode is one process on one computer, so a lock in it is what makes read-then-write whole. */
   private locks = new Map<string, Promise<unknown>>();
   private async locked<T>(id: string, f: () => Promise<T>): Promise<T> {
     const prev = this.locks.get(id) ?? Promise.resolve();

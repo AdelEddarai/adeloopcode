@@ -6,7 +6,7 @@ import { ADAPTERS, muse, uuidv7, type AdapterOut, type TurnSpec } from "../src/r
 
 /**
  * Muse Code over its session protocol (runner/adapters.ts muse), checked against real `muse serve` sessions recorded by T3 Code
- * (test/fixtures/muse, MIT, see NOTICE). Each recording is played back as the tool's side: Friday's requests are answered with
+ * (test/fixtures/muse, MIT, see NOTICE). Each recording is played back as the tool's side: ACode's requests are answered with
  * the recorded answers to the same method, its notifications and questions are fed in order, up to the first turn's end.
  */
 const DIR = path.join(import.meta.dirname, "fixtures", "muse");
@@ -21,7 +21,7 @@ function replay(name: string, spec: Partial<TurnSpec>, during?: (outs: AdapterOu
   const turn = { prompt: "Do the thing", system: "", resumeId: null, mode: "full", ...spec } as TurnSpec;
   const parser = muse.parser(turn, { cwd: "/work", write: (l) => writes.push(JSON.parse(l)), end: () => (ended = true) });
   const outs: AdapterOut[] = [];
-  /** Friday's requests not answered yet, by method: the recorded answer to that method goes to the latest one. */
+  /** ACode's requests not answered yet, by method: the recorded answer to that method goes to the latest one. */
   const answered = new Set<number | string>();
   const ours = (method: string) => (method === "initialize" ? 0 : [...writes].reverse().find((w) => w.method === method && w.id !== undefined && !answered.has(w.id))?.id);
   for (const l of lines) {
@@ -41,7 +41,7 @@ function replay(name: string, spec: Partial<TurnSpec>, during?: (outs: AdapterOu
   return { outs, writes, ended };
 }
 
-test("Muse Code is one of Friday's coding tools, started as `muse serve`", () => {
+test("Muse Code is one of ACode's coding tools, started as `muse serve`", () => {
   assert.equal(ADAPTERS.muse, muse);
   assert.deepEqual(muse.args({ mode: "full" } as TurnSpec), ["serve", "--trust-workspace", "--disable-sandbox"]);
   assert.deepEqual(muse.args({ mode: "edits" } as TurnSpec), ["serve", "--trust-workspace"]);
@@ -128,7 +128,7 @@ test("Stop interrupts the turn Muse's way, and the turn ends", { skip: !recorded
   assert.equal(outs.at(-1)?.kind, "done");
 });
 
-test("Grok Build is held to Friday's mode on its command line, whatever its own config says", async () => {
+test("Grok Build is held to ACode's mode on its command line, whatever its own config says", async () => {
   const { grok } = await import("../src/runner/adapters.js");
   assert.deepEqual(grok.args({ mode: "edits" } as TurnSpec), ["--permission-mode", "default", "agent", "stdio"]);
   assert.deepEqual(grok.args({ mode: "plan", model: "grok-code-2" } as TurnSpec), ["--permission-mode", "default", "agent", "-m", "grok-code-2", "stdio"]);

@@ -143,7 +143,7 @@ export async function resolveAttachments(store: FileStore, sid: string, atts: At
 
 /**
  * The headers an uploaded file is served with. Its type is whatever the uploader's request said, so only the few kinds that
- * are safe to show on Friday's own address go out as themselves: pictures, PDFs, video and sound. Text of any kind goes out
+ * are safe to show on ACode's own address go out as themselves: pictures, PDFs, video and sound. Text of any kind goes out
  * as plain text, and everything else (markup and script first of all) comes down as a file to save. It used to be the other
  * way round, a list of what to refuse, and a type the list didn't know that a browser reads as a document with script in it
  * opened as a page on the app's origin, acting as whoever clicked the attachment (2026-11-27 security review).

@@ -1,9 +1,10 @@
 /**
- * Real VS Code inside Friday's Code mode, kept off the app download: code-server (MIT, github.com/coder/code-server) is an
- * optional, on-demand download into ~/.friday/vscode/ (or $FRIDAY_HOME/vscode/). This module downloads and verifies it, starts
- * one copy for the whole computer, installs Friday's own extension (src/vscode-ext/friday) and default settings, and stops it
- * when Code mode is left (10 minutes without the page's status heartbeat), on vscode.stop, and when Friday quits.
+ * Real VS Code inside ACode's Code mode, kept off the app download: code-server (MIT, github.com/coder/code-server) is an
+ * optional, on-demand download into ~/.acode/vscode/ (or $ACODE_HOME/vscode/). This module downloads and verifies it, starts
+ * one copy for the whole computer, installs ACode's own extension (src/vscode-ext/friday) and default settings, and stops it
+ * when Code mode is left (10 minutes without the page's status heartbeat), on vscode.stop, and when ACode quits.
  */
+import { acodeHome } from "../home-dir.js";
 import { createHash, randomBytes } from "node:crypto";
 import { spawn, spawnSync, execFile, type ChildProcess } from "node:child_process";
 import { createWriteStream, existsSync, rmSync } from "node:fs";
@@ -19,7 +20,7 @@ import { isOwnCheckout } from "./git.js";
 import { VSCODE_MENU_COMMANDS } from "../vscode-menu.js";
 
 export const VSCODE_VERSION = "4.145.2";
-const IDLE_MS = Number(process.env.FRIDAY_VSCODE_IDLE_MS) || 10 * 60_000;
+const IDLE_MS = Number(process.env.ACODE_VSCODE_IDLE_MS) || 10 * 60_000;
 /** The unpacked build, in bytes: `du` of the real macOS arm64 build was 644 MB (2026-11-19); the node inside is most of the platform difference. */
 export const UNPACKED_ESTIMATE = 660_000_000;
 
@@ -29,18 +30,18 @@ export interface VsStatus {
   version: string;
   downloadBytes: number | null;
   /** What the unpacked build takes on disk (measured once, then remembered). */
-  installed: { version: string; dir: string; bytes: number; /** Shipped inside Friday's app: nothing to download, nothing to remove. */ bundled?: boolean } | null;
+  installed: { version: string; dir: string; bytes: number; /** Shipped inside ACode's app: nothing to download, nothing to remove. */ bundled?: boolean } | null;
   /** What it will take once unpacked, measured on the real 4.145.2 macOS arm64 build (644 MB by du); a good guide for the others. */
   unpackedBytes: number;
   /** What the person's own extensions, settings and caches take (data/ and extensions/), counted only when status is asked {sizes:true}; the last count otherwise, null before one. */
   dataBytes: number | null;
   installing: { received: number; total: number; stage: "download" | "verify" | "unpack" } | null;
   error: string | null;
-  /** ready: the Friday extension inside has started for this folder (VS Code is drawn and listening), so the page can lift its cover. */
+  /** ready: the ACode extension inside has started for this folder (VS Code is drawn and listening), so the page can lift its cover. */
   running: { url: string; root: string; ready: boolean } | null;
 }
 
-const home = () => process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday");
+const home = () => process.env.ACODE_HOME || path.join(acodeHome());
 const base = () => path.join(home(), "vscode");
 const buildDir = () => path.join(base(), `code-server-${VSCODE_VERSION}`);
 const dataDir = () => path.join(base(), "data");
@@ -75,9 +76,9 @@ const assetName = (plat: string) => `code-server-${VSCODE_VERSION}-${plat}.tar.g
 const binPath = (dir: string) => path.join(dir, "bin", process.platform === "win32" ? "code-server.cmd" : "code-server");
 
 /**
- * What a build carries that Friday never uses, left out of what ships and of what is kept after a download (Arun, 2026-11-19:
+ * What a build carries that ACode never uses, left out of what ships and of what is kept after a download (Arun, 2026-11-19:
  * "make sure this is light and not disk space usage heavy", then "just package it up within friday"): GitHub Copilot and its
- * SDK (277 MB; Friday's agent panel is the AI here, and chat.disableAIFeatures is on) and Mermaid's diagram previews (64 MB).
+ * SDK (277 MB; ACode's agent panel is the AI here, and chat.disableAIFeatures is on) and Mermaid's diagram previews (64 MB).
  * code-server 4.145.2 for Apple silicon goes from 629 MB to 288 MB unpacked, 82 MB compressed, and starts and opens a folder.
  */
 export const SLIM_PATHS = ["lib/vscode/extensions/copilot", "lib/vscode/node_modules/@github", "lib/vscode/extensions/mermaid-markdown-features"];
@@ -88,7 +89,7 @@ export async function slimBuild(dir: string): Promise<void> {
 }
 
 /**
- * The Accounts button at the foot of the activity bar, hidden from the start (Arun, 2026-11-19: "get rid of this too"): Friday
+ * The Accounts button at the foot of the activity bar, hidden from the start (Arun, 2026-11-19: "get rid of this too"): ACode
  * signs nothing in through VS Code. It isn't a setting VS Code reads from settings.json but a stored preference that defaults to
  * shown, so the build's default is flipped. A build where the line isn't found is left as it is: the button shows, nothing breaks.
  */
@@ -101,20 +102,20 @@ async function hideAccountsByDefault(dir: string): Promise<void> {
 }
 
 /**
- * The copy that ships inside Friday's app (scripts/vscode-bundle.mts, electron-builder's extraResources "code-server"), when this
- * is the app: used first, so Code opens VS Code with nothing to download. FRIDAY_VSCODE_BUNDLED points elsewhere for tests.
+ * The copy that ships inside ACode's app (scripts/vscode-bundle.mts, electron-builder's extraResources "code-server"), when this
+ * is the app: used first, so Code opens VS Code with nothing to download. ACODE_VSCODE_BUNDLED points elsewhere for tests.
  */
 export function bundledDir(): string | null {
   const resources = (process as { resourcesPath?: string }).resourcesPath;
-  const dir = process.env.FRIDAY_VSCODE_BUNDLED || (resources ? path.join(resources, "code-server") : "");
+  const dir = process.env.ACODE_VSCODE_BUNDLED || (resources ? path.join(resources, "code-server") : "");
   return dir && existsSync(binPath(dir)) ? dir : null;
 }
-/** The build Code runs: the app's own, else the one downloaded into ~/.friday/vscode. */
+/** The build Code runs: the app's own, else the one downloaded into ~/.acode/vscode. */
 const activeDir = () => bundledDir() ?? buildDir();
 
 /**
  * The reviewed release, pinned: the sha256 and size of each build of code-server 4.145.2 (from the GitHub release's own digests),
- * so what Friday runs is what was looked at when this version was chosen, with no lookup at install time and no API rate limit.
+ * so what ACode runs is what was looked at when this version was chosen, with no lookup at install time and no API rate limit.
  * Moving VSCODE_VERSION means copying the new digests here (test/vscode-runner.test.ts checks every platform has an entry).
  */
 export const PINNED_ASSETS: Record<string, { sha256: string; size: number }> = {
@@ -132,18 +133,18 @@ interface Asset {
 }
 
 /**
- * Where to get a platform's build and what it must hash to. Tests may point FRIDAY_VSCODE_DOWNLOAD_BASE at a local server; the
- * download is still checked against the pinned digest unless the test also gives FRIDAY_VSCODE_SHA256 (and FRIDAY_VSCODE_SIZE).
+ * Where to get a platform's build and what it must hash to. Tests may point ACODE_VSCODE_DOWNLOAD_BASE at a local server; the
+ * download is still checked against the pinned digest unless the test also gives ACODE_VSCODE_SHA256 (and ACODE_VSCODE_SIZE).
  */
 export function assetFor(plat: string): Asset {
   const pin = PINNED_ASSETS[plat];
-  if (!pin) throw new Error("Friday IDE has no download for this computer.");
-  const override = process.env.FRIDAY_VSCODE_DOWNLOAD_BASE;
+  if (!pin) throw new Error("ACode IDE has no download for this computer.");
+  const override = process.env.ACODE_VSCODE_DOWNLOAD_BASE;
   if (!override) return { url: `https://github.com/coder/code-server/releases/download/v${VSCODE_VERSION}/${assetName(plat)}`, sha256: pin.sha256, size: pin.size };
   return {
     url: `${override.replace(/\/+$/, "")}/${assetName(plat)}`,
-    sha256: (process.env.FRIDAY_VSCODE_SHA256 || pin.sha256).toLowerCase(),
-    size: Number(process.env.FRIDAY_VSCODE_SIZE) || 0,
+    sha256: (process.env.ACODE_VSCODE_SHA256 || pin.sha256).toLowerCase(),
+    size: Number(process.env.ACODE_VSCODE_SIZE) || 0,
   };
 }
 
@@ -345,7 +346,7 @@ async function sweep() {
   }
 }
 
-/** Once per process, the first time VS Code is touched: end an orphan a dead Friday left, and clear leftovers. */
+/** Once per process, the first time VS Code is touched: end an orphan a dead ACode left, and clear leftovers. */
 function init(): Promise<void> {
   inited ??= (async () => {
     const rec = await readRecord();
@@ -362,7 +363,7 @@ export async function vscodeStatus(opts: { sizes?: boolean; root?: string } = {}
   if (opts.sizes) dataMemo = (await dirBytes(dataDir())) + (await dirBytes(extDir()));
   const plat = assetPlatform();
   const dir = activeDir();
-  const stand = process.env.FRIDAY_CODE_SERVER_BIN;
+  const stand = process.env.ACODE_CODE_SERVER_BIN;
   let inst: VsStatus["installed"] = null;
   if (stand && existsSync(stand)) inst = { version: VSCODE_VERSION, dir: path.dirname(stand), bytes: 0 };
   else if (existsSync(binPath(dir))) {
@@ -401,23 +402,23 @@ function run(file: string, args: string[]): Promise<void> {
 const tarBin = () => (process.platform === "win32" ? path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar");
 
 const MIN_FREE = 1.2 * 1024 ** 3;
-const STALL_MS = Number(process.env.FRIDAY_VSCODE_STALL_MS) || 60_000;
+const STALL_MS = Number(process.env.ACODE_VSCODE_STALL_MS) || 60_000;
 
 function friendlyDiskError(e: unknown): unknown {
   const code = (e as NodeJS.ErrnoException | undefined)?.code;
-  if (code === "ENOSPC" || code === "EDQUOT") return new Error("Not enough room on this disk: Friday IDE needs about 1 GB free.");
+  if (code === "ENOSPC" || code === "EDQUOT") return new Error("Not enough room on this disk: ACode IDE needs about 1 GB free.");
   return e;
 }
 
 async function doInstall(plat: string, ctl: NonNullable<typeof installCtl>) {
   const root = base();
   await mkdir(root, { recursive: true });
-  // One install at a time on this computer, whichever Friday asks: an exclusive lock file holding the installer's pid.
+  // One install at a time on this computer, whichever ACode asks: an exclusive lock file holding the installer's pid.
   const holder = await lockHolder();
-  if (holder) throw new Error("Another Friday on this computer is installing Friday IDE. Try again in a minute.");
+  if (holder) throw new Error("Another ACode on this computer is installing ACode IDE. Try again in a minute.");
   await rm(lockFile(), { force: true });
   const lock = await open(lockFile(), "wx").catch(() => null);
-  if (!lock) throw new Error("Another Friday on this computer is installing Friday IDE. Try again in a minute.");
+  if (!lock) throw new Error("Another ACode on this computer is installing ACode IDE. Try again in a minute.");
   await lock.writeFile(String(process.pid));
   await lock.close();
   const archive = path.join(root, `${assetName(plat)}.${process.pid}.part`);
@@ -436,7 +437,7 @@ async function doInstall(plat: string, ctl: NonNullable<typeof installCtl>) {
     installing = { received: 0, total: asset.size, stage: "download" };
     try {
       const fs = await statfs(root);
-      if (asset.size && fs.bavail * fs.bsize < Math.max(MIN_FREE, asset.size * 2)) throw new Error("Not enough room on this disk: Friday IDE needs about 1 GB free.");
+      if (asset.size && fs.bavail * fs.bsize < Math.max(MIN_FREE, asset.size * 2)) throw new Error("Not enough room on this disk: ACode IDE needs about 1 GB free.");
     } catch (e) {
       if (e instanceof Error && /Not enough room/.test(e.message)) throw e;
     }
@@ -467,7 +468,7 @@ async function doInstall(plat: string, ctl: NonNullable<typeof installCtl>) {
     await run(tarBin(), ["-xzf", archive, "-C", staging]);
     if (ctl.reason === "cancel") throw new Error("cancelled");
     const inner = (await readdir(staging, { withFileTypes: true })).find((e) => e.isDirectory());
-    if (!inner || !existsSync(binPath(path.join(staging, inner.name)))) throw new Error("The download didn't unpack to a Friday IDE build.");
+    if (!inner || !existsSync(binPath(path.join(staging, inner.name)))) throw new Error("The download didn't unpack to a ACode IDE build.");
     await slimBuild(path.join(staging, inner.name));
     await rmr(buildDir());
     await renameRetry(path.join(staging, inner.name), buildDir());
@@ -489,7 +490,7 @@ async function doInstall(plat: string, ctl: NonNullable<typeof installCtl>) {
 
 export async function vscodeInstall(): Promise<VsStatus> {
   const plat = assetPlatform();
-  if (!plat) throw new Error("Friday IDE isn't available for this computer.");
+  if (!plat) throw new Error("ACode IDE isn't available for this computer.");
   const s = await vscodeStatus();
   if (s.installed || installing) return s;
   installError = null;
@@ -519,11 +520,11 @@ export async function vscodeCancel(): Promise<VsStatus> {
   return vscodeStatus();
 }
 
-/** Friday's extension folder: beside the source in development, beside the bundle in the app, FRIDAY_VSCODE_EXT to point elsewhere. */
+/** ACode's extension folder: beside the source in development, beside the bundle in the app, ACODE_VSCODE_EXT to point elsewhere. */
 export function extensionSource(): string | null {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const tries = [
-    process.env.FRIDAY_VSCODE_EXT,
+    process.env.ACODE_VSCODE_EXT,
     path.join(here, "..", "vscode-ext", "friday"),
     path.join(here, "vscode-ext", "friday"),
     path.join(here, "..", "src", "vscode-ext", "friday"),
@@ -534,9 +535,9 @@ export function extensionSource(): string | null {
 }
 
 /**
- * Friday's extension as one of VS Code's built-in ones (Arun, 2026-11-19: "dont have this be there", of Friday in the Installed
+ * ACode's extension as one of VS Code's built-in ones (Arun, 2026-11-19: "dont have this be there", of ACode in the Installed
  * list): in the build's own extensions folder it runs the same, and isn't listed as something the person installed. The copy in
- * the app has it from packing (scripts/vscode-bundle.mts); a downloaded copy gets it here, kept up to date with Friday's.
+ * the app has it from packing (scripts/vscode-bundle.mts); a downloaded copy gets it here, kept up to date with ACode's.
  */
 export const builtinExtDir = (dir: string) => path.join(dir, "lib", "vscode", "extensions", "friday");
 
@@ -558,7 +559,7 @@ async function sameFolder(a: string, b: string): Promise<boolean> {
   }
 }
 
-/** Friday's extension into a build's built-in folder, when it differs. Returns false when there is no source to copy. */
+/** ACode's extension into a build's built-in folder, when it differs. Returns false when there is no source to copy. */
 export async function syncBuiltinExtension(dir: string, src: string | null = extensionSource()): Promise<boolean> {
   if (!src) return false;
   const dest = builtinExtDir(dir);
@@ -568,16 +569,16 @@ export async function syncBuiltinExtension(dir: string, src: string | null = ext
   return true;
 }
 
-/** Where Friday's extension runs from: built in when the build has it (or can be given it), else installed as a user extension. */
+/** Where ACode's extension runs from: built in when the build has it (or can be given it), else installed as a user extension. */
 async function placeExtension(): Promise<void> {
   const dir = activeDir();
   const bundled = bundledDir() === dir;
   // The app's own copy is read-only (and signed): it has the extension from packing, or it doesn't.
   const builtin = bundled ? existsSync(path.join(builtinExtDir(dir), "package.json")) : await syncBuiltinExtension(dir).catch(() => false);
   if (!builtin) return installExtension();
-  // The installed copy an older Friday put there goes, or it would load twice.
+  // The installed copy an older ACode put there goes, or it would load twice.
   for (const e of await readdir(extDir()).catch(() => [] as string[])) {
-    if (e.startsWith("friday.friday-")) await rm(path.join(extDir(), e), { recursive: true, force: true });
+    if (e.startsWith("acode.friday-")) await rm(path.join(extDir(), e), { recursive: true, force: true });
   }
 }
 
@@ -599,8 +600,8 @@ async function installExtension() {
 
 export const DEFAULT_SETTINGS: Record<string, unknown> = {
   "window.autoDetectColorScheme": true,
-  "workbench.preferredDarkColorTheme": "Friday Dark",
-  "workbench.preferredLightColorTheme": "Friday Light",
+  "workbench.preferredDarkColorTheme": "ACode Dark",
+  "workbench.preferredLightColorTheme": "ACode Light",
   "telemetry.telemetryLevel": "off",
   "update.mode": "none",
   "workbench.startupEditor": "none",
@@ -610,15 +611,15 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   // application-wide setting that no folder's own settings can turn on.
   "task.allowAutomaticTasks": "off",
   "chat.disableAIFeatures": true,
-  // The same stack as Friday's own code font (--mono), so both halves of the window agree: a web page cannot name Geist Mono or
-  // SF Mono unless installed, and Friday's webfont does not cross into this origin.
+  // The same stack as ACode's own code font (--mono), so both halves of the window agree: a web page cannot name Geist Mono or
+  // SF Mono unless installed, and ACode's webfont does not cross into this origin.
   "editor.fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
   "terminal.integrated.fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
   "editor.fontSize": 13,
   "window.commandCenter": false,
-  // Inside Friday's window, VS Code's own chrome that only repeats Friday's (checked against code-server 4.145.2): no title strip
+  // Inside ACode's window, VS Code's own chrome that only repeats ACode's (checked against code-server 4.145.2): no title strip
   // ("index.ts — scratch — code-server"; the menu stays in the activity bar), no empty right-hand bar where its AI chat would be
-  // (Friday's agent sits there), no accounts button, no layout buttons.
+  // (ACode's agent sits there), no accounts button, no layout buttons.
   "window.titleBarStyle": "native",
   "window.title": "\${activeEditorShort}\${separator}\${rootName}",
   "workbench.secondarySideBar.defaultVisibility": "hidden",
@@ -628,15 +629,15 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   // One flush surface, not VS Code 1.145's floating cards with gaps between them (Arun, 2026-11-19: "all of this needs to be flush
   // with everything and not like gaps between each other"): its "modern UI" is on by default there.
   "workbench.experimental.modernUI": false,
-  // No menu button (Friday's own menus and ⌘⇧P cover it) (Arun, 2026-11-19: "get rid of this too"). The activity bar's size and
-  // look are Friday's skin's (vscode-skin.ts), on the full-width bar.
+  // No menu button (ACode's own menus and ⌘⇧P cover it) (Arun, 2026-11-19: "get rid of this too"). The activity bar's size and
+  // look are ACode's skin's (vscode-skin.ts), on the full-width bar.
   "window.menuBarVisibility": "hidden",
   // A touch taller row for the editor's inline actions, so a merge conflict's banner (vscode-skin.ts) has room.
   "editor.codeLensFontSize": 13,
 };
 
 /**
- * Defaults Friday wrote once and has taken back: a key still holding exactly that value goes, so VS Code's own default applies again.
+ * Defaults ACode wrote once and has taken back: a key still holding exactly that value goes, so VS Code's own default applies again.
  * The compact activity bar made its icons too small (Arun, 2026-11-19: "making these bigger"); the skin sizes them now.
  */
 const RETIRED_SETTINGS: Record<string, unknown> = {
@@ -686,11 +687,11 @@ function freePort(): Promise<number> {
 }
 
 /**
- * The same port launch after launch, when it is free (Arun, 2026-11-19, wave 4: "quit Friday mid-work and come back exactly where you
+ * The same port launch after launch, when it is free (Arun, 2026-11-19, wave 4: "quit ACode mid-work and come back exactly where you
  * were"). The IDE keeps each folder's open editors, layout and scroll positions in the page's own storage, and a page's storage
  * belongs to its origin, port included: a new random port every launch started every folder from nothing. The last port used is
- * kept in the IDE's folder; if something else holds it now, a free one is taken and kept instead. Friday builds on one home (the
- * production app and a test one both use ~/.friday) share that file; one IDE per computer is already the rule (killRecorded), so
+ * kept in the IDE's folder; if something else holds it now, a free one is taken and kept instead. ACode builds on one home (the
+ * production app and a test one both use ~/.acode) share that file; one IDE per computer is already the rule (killRecorded), so
  * the one launched last takes the port.
  */
 export async function stablePort(file: string = path.join(base(), "port"), free: (port: number) => Promise<boolean> = portFree, fresh: () => Promise<number> = freePort): Promise<number> {
@@ -741,12 +742,12 @@ async function attempt(bin: string, port: number, withIdle: boolean, serverUrl: 
     "--user-data-dir", dataDir(),
     "--extensions-dir", extDir(),
     "--ignore-last-opened",
-    // Its own name inside it, the title and About (Arun, 2026-11-19: "name it Friday IDE do not mention Vscode").
-    "--app-name", "Friday IDE",
-    // The server's own dead-man switch: one with no page connected for an hour ends itself, even with no Friday left to say so.
+    // Its own name inside it, the title and About (Arun, 2026-11-19: "name it ACode IDE do not mention Vscode").
+    "--app-name", "ACode IDE",
+    // The server's own dead-man switch: one with no page connected for an hour ends itself, even with no ACode left to say so.
     ...(withIdle ? ["--idle-timeout-seconds", "3600"] : []),
   ];
-  const env: NodeJS.ProcessEnv = { ...process.env, PASSWORD: key!, FRIDAY_VSCODE_BRIDGE: bridgeDir(), FRIDAY_URL: serverUrl, FRIDAY_VSCODE_TOKEN: token!, PORT: String(port) };
+  const env: NodeJS.ProcessEnv = { ...process.env, PASSWORD: key!, ACODE_VSCODE_BRIDGE: bridgeDir(), ACODE_URL: serverUrl, ACODE_VSCODE_TOKEN: token!, PORT: String(port) };
   delete env.HASHED_PASSWORD;
   delete env.EXTENSIONS_GALLERY;
   const market = await readMarketplace();
@@ -796,20 +797,20 @@ async function attempt(bin: string, port: number, withIdle: boolean, serverUrl: 
   if (!exited) {
     await killChild();
     child = null;
-    throw new Error("Friday IDE didn't start in time.");
+    throw new Error("ACode IDE didn't start in time.");
   }
   child = null;
-  throw Object.assign(new Error("Friday IDE stopped as it started."), { exited: true });
+  throw Object.assign(new Error("ACode IDE stopped as it started."), { exited: true });
 }
 
 async function launch(serverUrl: string): Promise<{ url: string; port: number }> {
-  const stand = process.env.FRIDAY_CODE_SERVER_BIN;
+  const stand = process.env.ACODE_CODE_SERVER_BIN;
   const bin = stand || binPath(activeDir());
-  if (!existsSync(bin)) throw new Error("Friday IDE isn't installed yet.");
+  if (!existsSync(bin)) throw new Error("ACode IDE isn't installed yet.");
   await init();
   await mkdir(bridgeDir(), { recursive: true });
   await mkdir(dataDir(), { recursive: true });
-  // One VS Code per computer: one an earlier run (or another Friday) left on the same folders goes first.
+  // One VS Code per computer: one an earlier run (or another ACode) left on the same folders goes first.
   await killRecorded();
   await placeExtension().catch(() => {});
   await writeDefaultSettings().catch(() => {});
@@ -888,9 +889,9 @@ export async function vscodeRemove(all = false): Promise<VsStatus> {
   return vscodeStatus({ sizes: true });
 }
 
-/** Ask the running VS Code to open a file: a request the Friday extension watches for. */
+/** Ask the running VS Code to open a file: a request the ACode extension watches for. */
 export async function vscodeOpen(file: string, line?: number, root?: string, end?: number, side?: boolean): Promise<{ ok: true }> {
-  if (!running) throw new Error("Friday IDE isn't running.");
+  if (!running) throw new Error("ACode IDE isn't running.");
   await mkdir(bridgeDir(), { recursive: true });
   const tmp = path.join(bridgeDir(), `open.${process.pid}.tmp`);
   await writeFile(tmp, JSON.stringify({ path: file, line: line && line > 0 ? Math.floor(line) : undefined, end: line && end && end > line ? Math.floor(end) : undefined, root: root || running.root, ...(side ? { side: true } : {}), at: Date.now() }));
@@ -900,7 +901,7 @@ export async function vscodeOpen(file: string, line?: number, root?: string, end
 }
 
 /**
- * The layout buttons in Friday's window bar and its search pill, run in VS Code (Arun, 2026-11-19: "we need a button for the
+ * The layout buttons in ACode's window bar and its search pill, run in VS Code (Arun, 2026-11-19: "we need a button for the
  * bottom panel", "the search bar at the top of the page needs to be designed and fixed and works properly"). Only these: the
  * page names one, the extension runs VS Code's own command for it.
  */
@@ -921,27 +922,27 @@ export const VSCODE_COMMANDS = {
   revert: "workbench.action.files.revert",
   autoSave: "workbench.action.toggleAutoSave",
   closeEditor: "workbench.action.closeActiveEditor",
-  // The chat's branch, every change on it, in the IDE's own diff (the Friday extension's friday.reviewChanges).
-  reviewChanges: "friday.reviewChanges",
+  // The chat's branch, every change on it, in the IDE's own diff (the ACode extension's acode.reviewChanges).
+  reviewChanges: "acode.reviewChanges",
   // A commit's own diff (find what broke's card): runs with the commit's hash, which vscodeCommand checks.
-  openCommit: "friday.openCommit",
+  openCommit: "acode.openCommit",
   // The footer's task line: the IDE's task board.
   showTasks: "workbench.view.extension.friday",
-  // The chat column lies over the IDE's own right side bar (Friday's "Agent" container there), so the IDE's status bar runs under
+  // The chat column lies over the IDE's own right side bar (ACode's "Agent" container there), so the IDE's status bar runs under
   // it: showing and hiding the chat opens and closes that bar (Arun, 2026-11-20: "the native vscode footer needs to the be running
   // across the full length of the footer").
   chatOpen: "workbench.view.extension.fridayChat",
   chatClose: "workbench.action.closeAuxiliaryBar",
   // The Stack view (stacked pull requests, the stack card's "Open the stack"): refreshed and shown.
-  showStack: "friday.showStack",
-  // Friday's palette in the IDE (Arun, 2026-11-19, wave 4): what the page's palette runs there for the rows that are the IDE's own.
-  askCodebase: "friday.askCodebase",
-  findBreak: "friday.findBreak",
-  refactorAcross: "friday.refactorAcross",
-  // Friday's one search hands the typed words on to the IDE's own symbol search and Find in Files (Arun, 2026-11-20: "the window
+  showStack: "acode.showStack",
+  // ACode's palette in the IDE (Arun, 2026-11-19, wave 4): what the page's palette runs there for the rows that are the IDE's own.
+  askCodebase: "acode.askCodebase",
+  findBreak: "acode.findBreak",
+  refactorAcross: "acode.refactorAcross",
+  // ACode's one search hands the typed words on to the IDE's own symbol search and Find in Files (Arun, 2026-11-20: "the window
   // bar's search finds files and symbols in the IDE's folder AND Code chats AND Agents sessions, in one list"): they take the words.
-  searchSymbols: "friday.searchSymbols",
-  searchText: "friday.searchText",
+  searchSymbols: "acode.searchSymbols",
+  searchText: "acode.searchText",
 } as const;
 export type VsCommand = keyof typeof VSCODE_COMMANDS;
 let commandSeq = 0;
@@ -954,7 +955,7 @@ export interface ReviewArg { dir: string; base?: string; label?: string; /** The
 export function reviewArg(v: unknown, root?: string): ReviewArg | undefined {
   const o = v && typeof v === "object" ? (v as Record<string, unknown>) : null;
   const dir = typeof o?.dir === "string" ? o.dir.trim().slice(0, 600) : "";
-  // Only a checkout Friday made: the IDE opens it as a repository, and git reads that folder's own config when it does.
+  // Only a checkout ACode made: the IDE opens it as a repository, and git reads that folder's own config when it does.
   // The folder the IDE is known to have open, compared as the bridge names folders (rootKey: case only matters on a drive letter or a share).
   const isRoot = !!root && !!dir && rootKey(path.resolve(dir)) === rootKey(path.resolve(root));
   if (!o || !dir || dir.includes("\0") || (!isRoot && !isOwnCheckout(dir))) return undefined;
@@ -969,8 +970,8 @@ export function reviewArg(v: unknown, root?: string): ReviewArg | undefined {
 /** A name from VSCODE_COMMANDS (the window bar's buttons), or a command from the Mac menu bar's VS Code menus (src/vscode-menu.ts). */
 export async function vscodeCommand(name: string, root?: string, review?: unknown, arg?: string): Promise<{ ok: true }> {
   const command = (VSCODE_COMMANDS as Record<string, string>)[name] ?? (VSCODE_MENU_COMMANDS.has(name) ? name : undefined);
-  if (!command) throw new Error("That isn't something Friday asks the IDE to do.");
-  if (!running) throw new Error("Friday IDE isn't running.");
+  if (!command) throw new Error("That isn't something ACode asks the IDE to do.");
+  if (!running) throw new Error("ACode IDE isn't running.");
   // The one command that takes an argument: a commit's hash, and nothing else (it goes to git).
   if (name === "openCommit" && !/^[0-9a-f]{7,40}$/i.test(arg ?? "")) throw new Error("That isn't a commit hash.");
   // The search hand-offs take the words typed: one line, never a command.
@@ -979,7 +980,7 @@ export async function vscodeCommand(name: string, root?: string, review?: unknow
   const tmp = path.join(bridgeDir(), `command.${process.pid}.tmp`);
   const only = command === VSCODE_COMMANDS.reviewChanges ? reviewArg(review, running.root || root) : undefined;
   // Asked for a folder that isn't one of ours: said, rather than the folder's own diff shown as if it were that one.
-  if (review !== undefined && review !== null && command === VSCODE_COMMANDS.reviewChanges && !only) throw new Error("That isn't one of Friday's race copies.");
+  if (review !== undefined && review !== null && command === VSCODE_COMMANDS.reviewChanges && !only) throw new Error("That isn't one of ACode's race copies.");
   await writeFile(tmp, JSON.stringify({ command, ...(name === "openCommit" ? { arg } : {}), ...(words !== undefined ? { arg: words } : {}), root: root || running.root, at: Date.now(), n: ++commandSeq, ...(only ? { review: only } : {}) }));
   await rename(tmp, path.join(bridgeDir(), "command.json"));
   heartbeat();
@@ -1032,7 +1033,7 @@ export async function vscodeSetMarketplace(next: { serviceUrl?: unknown; itemUrl
   return vscodeMarketplace();
 }
 
-/** Tell the extension which theme Friday is in, so VS Code follows Friday's choice and not only the operating system's. */
+/** Tell the extension which theme ACode is in, so VS Code follows ACode's choice and not only the operating system's. */
 export async function vscodeTheme(dark: boolean): Promise<{ ok: true }> {
   await mkdir(bridgeDir(), { recursive: true });
   const tmp = path.join(bridgeDir(), `theme.${process.pid}.tmp`);

@@ -1,9 +1,9 @@
 /**
- * Friday's own browser for the agents (Arun, 2026-10-26: "the coding tools can use our own browser side panel or use the users
+ * ACode's own browser for the agents (Arun, 2026-10-26: "the coding tools can use our own browser side panel or use the users
  * personal browser if they have the extension"): one `browser` tool on the friday MCP server (agent-mesh.ts), with which any
  * coding tool opens, reads, clicks, types in and looks at pages in the session's Browser panel, the one the person watches.
  *
- * The page is drawn by the desktop app, which registers the driver (local/desktop-browser.ts); without it (Friday in a terminal,
+ * The page is drawn by the desktop app, which registers the driver (local/desktop-browser.ts); without it (ACode in a terminal,
  * the hosted product) the tool isn't offered.
  */
 import { askSignIn, screenGate } from "./browser-screen.js";
@@ -54,7 +54,7 @@ const ACTIONS: BrowserAction[] = ["open", "read", "click", "type", "press", "scr
 export const BROWSER_TOOL = {
   name: "browser",
   description:
-    "Use the web in Friday's own browser, the Browser panel beside the chat, where the people in this session watch what you do. action: open (url; new_tab for a tab of its own), read (the page's text and its links, buttons and fields, each with a number), click (ref: that number), type (ref, text; submit to press Enter after), press (key: Enter, Escape, Tab, ArrowDown…), scroll (direction up or down), back, screenshot (see the page as an image), console (the page's recent errors and warnings with where they came from, to debug what you built; all for every message). Read after you open or click to see what is there now. Use it for any site: research, checking a page, filling a form the person asked for. It has its own cookies, not the person's: for something that needs their accounts, use their own browser (Claude in Chrome, Codex's browser) if you have it. Never type passwords, card numbers or other secrets, and ask the person before you submit, send, post, buy or delete anything. A page that wants a sign-in is the person's to sign in on: Friday asks them when you go to type or press on it. The person may pause you or take over the page: your next action then waits until they let go, and you hear where the page is now. A page only you need, such as a test or check page you wrote that prints its results, opens with background: true, out of the person's sight (a page named like check.html or test.html always does): read or screenshot it there as usual.",
+    "Use the web in ACode's own browser, the Browser panel beside the chat, where the people in this session watch what you do. action: open (url; new_tab for a tab of its own), read (the page's text and its links, buttons and fields, each with a number), click (ref: that number), type (ref, text; submit to press Enter after), press (key: Enter, Escape, Tab, ArrowDown…), scroll (direction up or down), back, screenshot (see the page as an image), console (the page's recent errors and warnings with where they came from, to debug what you built; all for every message). Read after you open or click to see what is there now. Use it for any site: research, checking a page, filling a form the person asked for. It has its own cookies, not the person's: for something that needs their accounts, use their own browser (Claude in Chrome, Codex's browser) if you have it. Never type passwords, card numbers or other secrets, and ask the person before you submit, send, post, buy or delete anything. A page that wants a sign-in is the person's to sign in on: ACode asks them when you go to type or press on it. The person may pause you or take over the page: your next action then waits until they let go, and you hear where the page is now. A page only you need, such as a test or check page you wrote that prints its results, opens with background: true, out of the person's sight (a page named like check.html or test.html always does): read or screenshot it there as usual.",
   inputSchema: {
     type: "object",
     properties: {
@@ -127,7 +127,7 @@ const lines = new Map<string, Promise<unknown>>();
 /** The tool's call: checked, then handed to the desktop app, for the agent on `lane`; one at a time for each agent, each in time. */
 export async function browserCall(sid: string, args: Record<string, unknown>, signal?: AbortSignal, lane: string = MAIN_LANE, deadlines = BROWSER_DEADLINE_MS): Promise<BrowserAnswer> {
   const d = driver;
-  if (!d) return { output: "Friday's browser is in the Friday desktop app, and this Friday isn't running in it.", isError: true };
+  if (!d) return { output: "ACode's browser is in the ACode desktop app, and this ACode isn't running in it.", isError: true };
   const ask = browserAsk(args);
   if (typeof ask === "string") return { output: ask, isError: true };
   // A crew mate's page held by the person (paused, or taken over), or a sign-in waiting on them: answered here (browser-screen.ts).
@@ -161,7 +161,7 @@ function actInTime(d: BrowserDriver, sid: string, lane: string, ask: BrowserAsk,
         // Putting it right is a courtesy: the agent hears either way.
       }
       resolve({
-        output: `The page didn't answer within ${Math.round(ms / 1000)} seconds, so Friday stopped waiting: it may be showing a dialog, stuck in a script, or still loading. Nothing after that was done. Read it again; if it still doesn't answer, open it again to load it fresh.`,
+        output: `The page didn't answer within ${Math.round(ms / 1000)} seconds, so ACode stopped waiting: it may be showing a dialog, stuck in a script, or still loading. Nothing after that was done. Read it again; if it still doesn't answer, open it again to load it fresh.`,
         isError: true,
       });
     }, ms);
@@ -190,9 +190,9 @@ export function webPage(url: string): boolean {
 }
 
 /**
- * Whether `target` is Friday's own app on this computer (`app`, its address, http://127.0.0.1:<port>): the same port on any name
+ * Whether `target` is ACode's own app on this computer (`app`, its address, http://127.0.0.1:<port>): the same port on any name
  * for this computer (127.x, 0.0.0.0, ::1, localhost), except the previews' own address (`preview`, http://localhost:<port>),
- * which answers previews only. Loaded in an agent's browser, Friday's page would be Friday's own origin, trusted with its whole
+ * which answers previews only. Loaded in an agent's browser, ACode's page would be ACode's own origin, trusted with its whole
  * API: an agent, or a page steering it, could press its own approvals or switch itself to Auto. Refused by name and by redirect.
  */
 export function appAddress(target: string, app: string | null | undefined, preview?: string | null): boolean {
@@ -219,8 +219,8 @@ export function appAddress(target: string, app: string | null | undefined, previ
 }
 
 /**
- * The same, from the app's address alone, for a Friday that runs on this computer (the open-source edition, or FRIDAY_URL=local):
- * the previews' own address is http://localhost:<port> beside the app's (local/start.ts). Never true of a Friday on the web, whose
+ * The same, from the app's address alone, for a ACode that runs on this computer (the open-source edition, or ACODE_URL=local):
+ * the previews' own address is http://localhost:<port> beside the app's (local/start.ts). Never true of a ACode on the web, whose
  * address no page of this computer can be. What takes a picture of a page for an agent, or walks one for a proof clip, is held off
  * it as the agents' browser is (Security M3): the picture would show the person's other sessions, and a clip presses what it finds.
  */

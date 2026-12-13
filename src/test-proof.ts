@@ -3,7 +3,7 @@
  * A clip shows a page; a library, an API or a script is shown by the tests that ran on it. Read from the run itself (no model call): each
  * test command its agent ran, its last attempt (one that failed and was then fixed is a pass), whether it passed, the counts its runner
  * printed, the tests that failed by name (baseline.ts failingTests), how long it took, and the end of its output. Kept as a proof.tests
- * event as the run ends, so the chat, the phone and Code Review show the same thing; Friday's own run of a check a reply only claimed
+ * event as the run ends, so the chat, the phone and Code Review show the same thing; ACode's own run of a check a reply only claimed
  * comes the same way (by: "friday").
  */
 import { failingTests } from "./baseline.js";
@@ -110,7 +110,7 @@ export function noneFailed(output: string, counts = testCounts(output)): boolean
 }
 
 /**
- * The exit code a command's output says it ended with: Friday's runner writes "(exited N)" under the command, Claude Code's Bash
+ * The exit code a command's output says it ended with: ACode's runner writes "(exited N)" under the command, Claude Code's Bash
  * starts a failed one "Exit code N". Null when it says neither.
  */
 export function exitIn(output: string): number | null {
@@ -159,7 +159,7 @@ export function durationIn(output: string): number | undefined {
  * Code command ending `(npm test > log; tail -1 log; grep "^  fail" log)` printed "254 passed, 0 failed" and exited 1, grep's 1 for
  * finding no failure, and the check said "1 test failed"). The status is the last piece's: when that piece isn't the check and the
  * tests' own summary says none failed, they passed and the status was the other piece's; when it can't be told, it is "unsure",
- * which proves nothing either way, and Friday runs the project's own instead. `said` is the tool's own failed flag; `isCheck`
+ * which proves nothing either way, and ACode runs the project's own instead. `said` is the tool's own failed flag; `isCheck`
  * whether a piece runs the check.
  */
 export interface RunRead {

@@ -11,7 +11,7 @@ import { Lightbox } from "./Lightbox.js";
  * An agent writes it as a fenced block — ```html for a page (a chart, a calculator, a mock-up), ```svg for a drawing,
  * ```mermaid for a diagram — and it renders where the block is, with its code a press away. It runs in a frame of its own
  * with no origin (sandbox without allow-same-origin): it can draw and run its scripts, load a library from a public CDN,
- * and nothing else. It can't read Friday's cookies or storage, reach the page around it, submit a form, open a window or
+ * and nothing else. It can't read ACode's cookies or storage, reach the page around it, submit a form, open a window or
  * send anything anywhere (connect-src 'none'). Agents write what is in a repository, and a repository can be anyone's, so
  * that fence is what makes drawing it safe for everyone watching the session.
  */
@@ -77,11 +77,11 @@ const panZoom = (big: boolean) =>
   `const hook=()=>{const n=[...document.querySelectorAll("body svg")].find(g=>!g.closest(".pz-tools"));if(n&&n!==el){el=n;apply();document.body.classList.add("pz-on");if(!tools.isConnected)document.body.append(tools)}};new MutationObserver(hook).observe(document.body,{childList:true,subtree:true});hook()})()</script>`;
 
 /**
- * Friday's look, inside the page: the app's colours as variables, and a series palette validated for colour-blind
- * separation on Friday's own cards (the dataviz reference eight, which Friday's tool colours already come from).
+ * ACode's look, inside the page: the app's colours as variables, and a series palette validated for colour-blind
+ * separation on ACode's own cards (the dataviz reference eight, which ACode's tool colours already come from).
  */
 const THEME = {
-  // Friday's own neutrals (2026-11-30): the cool lavender-grey tiles and their strong edges read as another app inside the chat.
+  // ACode's own neutrals (2026-11-30): the cool lavender-grey tiles and their strong edges read as another app inside the chat.
   dark: { fg: "#ededed", muted: "#a0a0a0", surface: "#232324", raised: "#2b2b2c", border: "#333335", grid: "rgba(255,255,255,.06)", accent: "#4fd1a1", good: "#3fb67b", warn: "#f2b453", bad: "#ff7b72", inverse: "#131315", series: ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"] },
   light: { fg: "#18181b", muted: "#5c5b57", surface: "#f5f4f1", raised: "#ffffff", border: "#e2e0db", grid: "rgba(17,17,24,.06)", accent: "#0b6c55", good: "#126c34", warn: "#855500", bad: "#b0331f", inverse: "#ffffff", series: ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"] },
 };
@@ -104,7 +104,7 @@ input,select,textarea{font:13px var(--font);padding:7px 10px;border-radius:9px;b
 canvas,svg,img{max-width:100%}.chart{position:relative;height:260px}`;
 
 /**
- * Chart.js in Friday's look without the agent asking: the library sets `window.Chart` when it loads, before any chart is
+ * Chart.js in ACode's look without the agent asking: the library sets `window.Chart` when it loads, before any chart is
  * made, so defaults and the series colours are set at that moment. A chart that names its own colours keeps them.
  */
 const chartTheme = (t: Theme) => `<script>(()=>{const T=${JSON.stringify(t)};let C;Object.defineProperty(window,"Chart",{configurable:true,get(){return C},set(v){C=v;try{const d=v.defaults;d.font.family='Inter,ui-sans-serif,system-ui,sans-serif';d.font.size=12;d.color=T.muted;d.borderColor=T.grid;d.maintainAspectRatio=false;d.animation.duration=500;
@@ -113,7 +113,7 @@ d.elements.bar.borderRadius=4;d.elements.bar.borderSkipped="start";d.elements.li
 d.scale.grid.color=T.grid;d.scale.border.display=false;d.scale.ticks.color=T.muted;
 v.register({id:"friday",beforeUpdate(ch){const round=["pie","doughnut","polarArea"].includes(ch.config.type);ch.data.datasets.forEach((ds,i)=>{if(ds.backgroundColor||ds.borderColor)return;if(round){ds.backgroundColor=ch.data.labels.map((_,j)=>T.series[j%8]);return}const c=T.series[i%8];ds.borderColor=c;ds.backgroundColor=(ds.type||ch.config.type)==="line"?c+"22":c;if((ds.type||ch.config.type)==="line"&&ds.fill===undefined)ds.fill=ch.data.datasets.length===1})}})}catch(e){}}})})()</script>`;
 
-/** Mermaid in Friday's look: its own surfaces, borders and type, rounded boxes and soft curves. */
+/** Mermaid in ACode's look: its own surfaces, borders and type, rounded boxes and soft curves. */
 const mermaidInit = (t: Theme, dark: boolean) =>
   JSON.stringify({
     startOnLoad: false,
@@ -125,7 +125,7 @@ const mermaidInit = (t: Theme, dark: boolean) =>
     sequence: { mirrorActors: false, actorMargin: 60 },
   });
 
-/** The page the frame shows, from the block's code: the agent's page, or a drawing or diagram set on one, all in Friday's look. */
+/** The page the frame shows, from the block's code: the agent's page, or a drawing or diagram set on one, all in ACode's look. */
 export function liveDocument(kind: LiveKind, code: string, dark: boolean, big = false): string {
   const scheme = dark ? "dark" : "light";
   const t = dark ? THEME.dark : THEME.light;
@@ -149,13 +149,13 @@ export function liveDocument(kind: LiveKind, code: string, dark: boolean, big = 
       : `const fit=()=>{const g=p.querySelector("svg");if(!g)return;const w=g.viewBox.baseVal.width;if(!w)return;const narrow=w*0.7>document.body.clientWidth;g.style.maxWidth=narrow?"none":w+"px";g.style.width=narrow?Math.round(w*0.7)+"px":"";g.style.flex=narrow?"none":"";document.body.style.overflowX=narrow?"auto":"";p.style.justifyContent=narrow?"flex-start":"center"};fit();new ResizeObserver(fit).observe(document.body);`;
     return `<!doctype html><html><head>${base}<style>${big ? `${fill}.mermaid{width:100%;height:100%}.mermaid svg{width:100%!important;height:100%!important;max-width:none!important}` : ""}.mermaid{display:flex;justify-content:center;margin:0;font:inherit}.mermaid svg{height:auto}.mermaid .node rect,.mermaid .node polygon,.mermaid .cluster rect{rx:9px;ry:9px}.mermaid .edgeLabel{font-size:12px;color:var(--muted)}</style></head><body><pre class="mermaid">${src}</pre><script type="module">import m from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";m.initialize(${mermaidInit(t, dark)});${draw}${fit}addEventListener("message",e=>{if(e.data&&e.data.friday==="live-export")parent.postMessage({friday:"live-svg",svg:(p.querySelector("svg")||{}).outerHTML||""},"*")});parent.postMessage({friday:"live-drawn"},"*");</script>${panZoom(big)}${SIZER}</body></html>`;
   }
-  // A page: the agent's own, with Friday's policy first in it, straight after the doctype (a policy can only be narrowed by
+  // A page: the agent's own, with ACode's policy first in it, straight after the doctype (a policy can only be narrowed by
   // another, never widened). First in the page, not first in its <head>: a script written above the head ran before the
   // policy was read, and a <header> was taken for the head, where a policy in the body counts for nothing (audit M2).
   const doc = /<html[\s>]/i.test(code) ? code : `<!doctype html><html><head></head><body>${code}</body></html>`;
   const doctype = /^\s*<!doctype[^>]*>/i.exec(doc)?.[0] ?? "";
   const rest = doc.slice(doctype.length);
-  // Friday's kit goes after it, wherever the page's own head is: a parser gathers what comes before the body into the head.
+  // ACode's kit goes after it, wherever the page's own head is: a parser gathers what comes before the body into the head.
   const page = `${doctype}${policy}${base}${rest}`;
   return /<\/body>/i.test(page) ? page.replace(/<\/body>/i, `${SIZER}</body>`) : `${page}${SIZER}`;
 }
@@ -299,7 +299,7 @@ function LiveFrame({ kind, code, tall, exporter }: { kind: LiveKind; code: strin
       f.title = KINDS[kind].label;
       // Scripts, and nothing else: no origin of its own, no forms, no popups, no navigating the app.
       f.setAttribute("sandbox", "allow-scripts");
-      // Friday's frame page (page-csp.ts), which carries the policy an agent's page is held to as a header and writes the page
+      // ACode's frame page (page-csp.ts), which carries the policy an agent's page is held to as a header and writes the page
       // it is handed in its name. Not srcdoc: that takes the policy of the app around it, under which no script of the agent's runs.
       f.name = doc;
       f.src = "/api/frame";
@@ -392,7 +392,7 @@ function LiveBlockDrawn({ code, language, isIncomplete }: CustomRendererProps) {
   const meta = KINDS[kind];
   const exporter = useRef<(() => Promise<string>) | null>(null);
   /**
-   * Download: a page as a page that opens on its own (in Friday's look, its libraries from the same CDNs), a drawing as its SVG,
+   * Download: a page as a page that opens on its own (in ACode's look, its libraries from the same CDNs), a drawing as its SVG,
    * a diagram as the SVG it was drawn to. A diagram not drawn yet (its code showing) goes as its source, still a valid file.
    */
   const download = async () => {
@@ -403,7 +403,7 @@ function LiveBlockDrawn({ code, language, isIncomplete }: CustomRendererProps) {
     if (svg) return save(name, "image/svg+xml", svg.includes("xmlns=") ? svg : svg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"'));
     save(name.replace(/\.svg$/, ".mmd"), "text/plain", code);
   };
-  // Large, it fills Friday's window, not the screen (Arun, 2026-11-02: "it doesnt load up full screen like completely but like
+  // Large, it fills ACode's window, not the screen (Arun, 2026-11-02: "it doesnt load up full screen like completely but like
   // full screen on window size of the app"): the screen's own full screen took the Mac to a space of its own. Esc closes it.
   const bigEl = useRef<HTMLDivElement>(null);
   const copy = () => {
@@ -526,7 +526,7 @@ export function LiveImage(props: React.ImgHTMLAttributes<HTMLImageElement> & { /
   const [gone, setGone] = useState(false);
   // One from the web waits to be asked for, as in a document (WorkPanels DocImage): an answer can be steered by what the agent
   // read, and a picture fetched the moment it is drawn tells whoever wrote its address who is watching, and whatever the
-  // address was made to carry (audit M1, 2026-11-27). Friday's own, a data: or blob: one and one from the folder show at once.
+  // address was made to carry (audit M1, 2026-11-27). ACode's own, a data: or blob: one and one from the folder show at once.
   const [asked, setAsked] = useState(false);
   const far = typeof rest.src === "string" && /^https?:/i.test(rest.src) && !rest.src.startsWith(`${location.origin}/`) ? rest.src : "";
   const own = src ?? (typeof rest.src === "string" && rest.src.startsWith("/api/") ? rest.src : null);
@@ -562,7 +562,7 @@ export function LiveImage(props: React.ImgHTMLAttributes<HTMLImageElement> & { /
   // folder, among the others beside it (WorkRail, friday:work-open), not a second viewer of its own with a path for a caption
   // (Arun, 2026-10-28: "iron everything… focusing on UI and UX"; the critique's "make one viewer").
   const named = typeof props.src === "string" ? props.src.replace(/^file:\/\//i, "") : "";
-  if (src && named && !/^(\/|~|[a-z]:[\\/])/i.test(named) && document.documentElement.classList.contains("work-session")) enlarge = () => dispatchEvent(new CustomEvent("friday:work-open", { detail: { path: named } }));
+  if (src && named && !/^(\/|~|[a-z]:[\\/])/i.test(named) && document.documentElement.classList.contains("work-session")) enlarge = () => dispatchEvent(new CustomEvent("acode:work-open", { detail: { path: named } }));
   return (
     <>
       <img {...rest} className={`live-img${quiet && !loaded ? " quiet-wait" : ""}`} loading={quiet ? "eager" : "lazy"} onLoad={() => setLoaded(true)} onClick={() => enlarge()} />

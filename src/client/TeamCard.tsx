@@ -294,7 +294,7 @@ export function ProposedTeam({ ev, state, send, notify }: { ev: SessionEvent; st
   );
 }
 
-const openSession = (sid: string, invite?: string) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
+const openSession = (sid: string, invite?: string) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
 
 /**
  * A thread an agent here opened for a separate piece of work (app-tools start_session; Arun, 2026-11-16, "Also work on 8", T3's

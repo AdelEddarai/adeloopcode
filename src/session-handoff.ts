@@ -10,11 +10,11 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
 /**
  * A session handed to another person as one file (Arun, 2026-11-28, layer 1 of people working together: "session handoff").
  *
- * Your agents are half way through and you're out, or a teammate is better placed to finish. Friday writes the session down: its
+ * Your agents are half way through and you're out, or a teammate is better placed to finish. ACode writes the session down: its
  * title, your note, the repository it is in (address, branch, the commit it started from), what each agent was asked, read, ran,
  * concluded and changed (handoff.ts handoffBrief, the same record an agent taking over inside a session gets), the board, and the
  * changes themselves as one patch from that commit. The other person picks it up in their own clone with their own coding tool,
- * on their own plan: Friday starts a session in a fresh copy of it, the patch beside it, and the first message tells their agent to
+ * on their own plan: ACode starts a session in a fresh copy of it, the patch beside it, and the first message tells their agent to
  * bring the changes in, check where the code stands, and carry on.
  *
  * It's two people's computers, so: nothing runs on yours from theirs; a remote's password never leaves; this computer's own folder
@@ -32,7 +32,7 @@ export const HANDOFF_MAX_BYTES = 4_000_000;
 export interface HandoffAgent {
   name: string;
   tool?: string;
-  /** What it was asked, read, ran, concluded and changed, in Friday's words (handoffBrief). */
+  /** What it was asked, read, ran, concluded and changed, in ACode's words (handoffBrief). */
   brief: string;
   files: {
     path: string;
@@ -241,9 +241,9 @@ export function readHandoff(raw: unknown): HandoffBundle | string {
   }
   const b = v as Record<string, unknown> | null;
   if (!b || typeof b !== "object" || b.friday !== HANDOFF_KIND)
-    return "That isn't a Friday handoff file.";
+    return "That isn't a ACode handoff file.";
   if (typeof b.version !== "number" || b.version > HANDOFF_VERSION)
-    return "That handoff was made by a newer Friday. Update Friday to pick it up.";
+    return "That handoff was made by a newer ACode. Update ACode to pick it up.";
   const s = (x: unknown, n: number) =>
     typeof x === "string" ? x.slice(0, n) : "";
   const r = (b.repo ?? {}) as Record<string, unknown>;
@@ -396,7 +396,7 @@ export async function checkPickUp(
   };
 }
 
-/** Where the patch waits for the agent picking it up: Friday's own data folder, never inside their repository. */
+/** Where the patch waits for the agent picking it up: ACode's own data folder, never inside their repository. */
 export async function keepPatch(
   home: string,
   sid: string,

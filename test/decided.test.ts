@@ -8,7 +8,7 @@ import { SessionStore } from "../src/session/store.js";
 import { MAIN_LANE, type EventBody, type SessionEvent } from "../src/types.js";
 
 /**
- * "Mark as decided" (ported from Friday Teams f262d06c): a message marked as decided from its menu is kept in the session's memory
+ * "Mark as decided" (ported from ACode Teams f262d06c): a message marked as decided from its menu is kept in the session's memory
  * (`decision:<seq>`) and told to every agent: on joining (the catch-up), every turn after (decidedSince), and in where we left off
  * (left-off reads the session's memory).
  */
@@ -37,7 +37,7 @@ test("a message marked as decided is kept in the session's memory, by who said i
   assert.equal(on.ok, true);
   const kept = (await store.state("s1")).memory.find((m) => m.key === `decision:${said.seq}`);
   assert.equal(kept?.text, "Decided (Ada): Totals are computed on the server only.");
-  // Only something someone said: a line Friday drew isn't a decision.
+  // Only something someone said: a line ACode drew isn't a decision.
   const created = (await store.events("s1")).find((e) => e.body.type === "session.created")!;
   assert.equal((await core.handle("s1", ada, { type: "decide", seq: created.seq, on: true })).ok, false);
   assert.equal((await core.handle("s1", ada, { type: "decide", seq: 999, on: true })).ok, false);
@@ -48,7 +48,7 @@ test("a message marked as decided is kept in the session's memory, by who said i
 
 test("a watcher can't mark a decision", async (t) => {
   const { core, store } = await room(t);
-  const said = await core.handle("s1", ada, { type: "say", text: "Ship it Friday." });
+  const said = await core.handle("s1", ada, { type: "say", text: "Ship it ACode." });
   assert.ok(said.ok);
   await store.ensureMember("s1", { id: "u-viewer", name: "Vic", role: "viewer" }, await store.state("s1"));
   const r = await core.handle("s1", { id: "u-viewer", name: "Vic" }, { type: "decide", seq: said.seq!, on: true });

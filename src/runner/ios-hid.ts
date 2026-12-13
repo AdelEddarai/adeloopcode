@@ -13,11 +13,11 @@ import { childEnv } from "./adapters.js";
  * (measured on an iPhone 18 Pro simulator: a tap took 660ms); its batch runs only once its input has closed, and a held
  * finger can't be moved from one command to the next. So a drag could only be played back after it had ended.
  *
- * This is a small helper of Friday's own that does what AXe does underneath, through the same FBSimulatorControl
+ * This is a small helper of ACode's own that does what AXe does underneath, through the same FBSimulatorControl
  * frameworks AXe ships with, but keeps one connection to the simulator's touch input open: a press costs a millisecond or
  * two, and a finger put down stays down and moves until it is lifted. Its Swift source is below; it is compiled on this Mac
- * the first time it is needed (with Xcode's swiftc, which building an iOS app needs anyway) against the AXe Friday already
- * uses, and kept in ~/Friday/ios-hid, a new one made when this source or that AXe changes. Until it is ready, or if it can't
+ * the first time it is needed (with Xcode's swiftc, which building an iOS app needs anyway) against the AXe ACode already
+ * uses, and kept in ~/ACode/ios-hid, a new one made when this source or that AXe changes. Until it is ready, or if it can't
  * be made, ios.ts sends input through AXe as before.
  *
  * Run with "stream", the same helper is the live view's picture (ios-live.ts): the simulator's display surface as it is
@@ -69,7 +69,7 @@ async function compile(fw: string): Promise<string> {
   const lib = path.join(fw, "FBSimulatorControl.framework", "FBSimulatorControl");
   const s = await stat(lib);
   const key = createHash("sha1").update(`${SOURCE}\n${fw}\n${s.size}\n${s.mtimeMs}`).digest("hex").slice(0, 12);
-  const dir = path.join(homedir(), "Friday", "ios-hid", key);
+  const dir = path.join(homedir(), "ACode", "ios-hid", key);
   const exe = path.join(dir, "friday-hid");
   if (existsSync(exe)) return exe;
   const work = path.join(dir, `work-${process.pid}`);
@@ -119,7 +119,7 @@ const IDLE_MS = 10 * 60_000;
 function start(exe: string, udid: string): Helper {
   const child = spawn(exe, [udid], { env: childEnv(), stdio: ["pipe", "pipe", "ignore"] });
   const h: Helper = { child, ready: Promise.resolve(false), up: false, waiting: [] };
-  // Never what keeps Friday (or a test of it) running: the helper and its pipes are let go, as its idle timer is, and every helper
+  // Never what keeps ACode (or a test of it) running: the helper and its pipes are let go, as its idle timer is, and every helper
   // ends with the process (release check, 2026-12-07: a spec's runner sat 29 minutes on a helper with nothing more to do).
   child.unref();
   for (const io of [child.stdin, child.stdout] as ({ unref?: () => void } | null)[]) io?.unref?.();
@@ -214,7 +214,7 @@ import FBControlCore
 import FBSimulatorControl
 import ImageIO
 
-// Friday's simulator touch helper (src/runner/ios-hid.ts). One connection to a booted simulator's HID, kept open, and one
+// ACode's simulator touch helper (src/runner/ios-hid.ts). One connection to a booted simulator's HID, kept open, and one
 // command a line on stdin, each answered with a line on stdout ("ok …" or "err …") in the order they came:
 //   size                     the screen in points, portrait
 //   down X Y | move X Y | up X Y   one finger, in points; a down where the finger already is moves it

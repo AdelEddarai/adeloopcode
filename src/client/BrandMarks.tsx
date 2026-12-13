@@ -106,13 +106,13 @@ export function AntigravityMark({ size = 16, className }: MarkProps) {
 
 /** The mark for a vendor as the catalogue names it, or nothing for one we have no mark for. */
 /**
- * Friday's own model.
+ * ACode's own model.
  *
  * The default row had no vendor, so VendorMark fell through to null and the
  * row drew an empty 16px gap where every other row has a logo — which reads
  * as a missing image rather than as "this one is ours".
  */
-export function FridayMark({ size = 16, className }: MarkProps) {
+export function ACodeMark({ size = 16, className }: MarkProps) {
   // The company mark itself since the new logo (friday-mark.ts), in the colour of the row around it.
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={`friday-mark${className ? ` ${className}` : ""}`} fill="currentColor">
@@ -133,8 +133,8 @@ export function VendorMark({ vendor, size = 15, className }: { vendor?: string }
     case "DeepSeek":
       return <DeepSeekMark size={size} className={className} />;
     default:
-      // No vendor means Friday's own.
-      return <FridayMark size={size} className={className} />;
+      // No vendor means ACode's own.
+      return <ACodeMark size={size} className={className} />;
   }
 }
 
@@ -193,7 +193,7 @@ function PathMark({ d, label, size, className }: { d: string[]; label: string; s
 
 /**
  * The mark for a coding agent: Claude Code's, Codex's (OpenAI's), Cursor's, GitHub Copilot's and the others',
- * and Friday's own for Friday Code. Anywhere one of them is named, this is what
+ * and ACode's own for ACode Code. Anywhere one of them is named, this is what
  * sits beside the name.
  */
 export function EngineMark({ tool, size = 15, className }: { tool: EngineTool | ""; size?: number; className?: string }) {
@@ -217,7 +217,7 @@ export function EngineMark({ tool, size = 15, className }: { tool: EngineTool | 
   if (tool === "auggie") return <BotIcon size={size} className={className} aria-label={ENGINE_NAMES.auggie} style={{ flex: "none" }} />;
   if (tool === "acp") return <BotIcon size={size} className={className} aria-label={ENGINE_NAMES.acp} style={{ flex: "none" }} />;
   if (tool && TOOL_PATHS[tool]) return <PathMark d={TOOL_PATHS[tool]!} label={ENGINE_NAMES[tool]} size={size} className={className} />;
-  return <FridayMark size={size} className={className} />;
+  return <ACodeMark size={size} className={className} />;
 }
 
 /** Muse Code's mark: a scribbled "M" in a blue that brightens along it, as its own icon draws it. */

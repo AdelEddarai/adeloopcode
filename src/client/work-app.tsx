@@ -71,8 +71,8 @@ export function AppKind(p: KindProps) {
   const lines = p.edit.body.split("\n").length;
   const openOut = () => {
     const url = `${location.origin}/api/sessions/${encodeURIComponent(p.sid)}/artifacts/${encodeURIComponent(p.a.id)}/page?invite=${encodeURIComponent(p.invite)}`;
-    const w = window as unknown as { fridayDesktop?: { openExternal?: (u: string) => Promise<boolean> } };
-    if (w.fridayDesktop?.openExternal) void w.fridayDesktop.openExternal(url);
+    const w = window as unknown as { acodeDesktop?: { openExternal?: (u: string) => Promise<boolean> } };
+    if (w.acodeDesktop?.openExternal) void w.acodeDesktop.openExternal(url);
     else window.open(url, "_blank", "noopener");
   };
   useInMore(() => [

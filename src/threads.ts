@@ -91,5 +91,5 @@ export function threadsToSettle(events: SessionEvent[], threads: Thread[], lane:
   return open.filter((t) => events.some((e) => touched(t, e))).map((t) => t.id);
 }
 
-/** Friday's own editing tools, and the names the coding tools' runner gives theirs. */
+/** ACode's own editing tools, and the names the coding tools' runner gives theirs. */
 const WRITES = new Set(["edit_file", "write_file", "edit", "write"]);

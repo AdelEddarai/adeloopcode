@@ -12,7 +12,7 @@ import { untrusted, UNTRUSTED_NOTE } from "../untrusted.js";
 /**
  * What Code Review does to a pull request, as the person, through this computer's GitHub login: merge it, review it,
  * mark it ready, re-run what failed, bring it up to date with its base. And the agent review: the person's own Claude
- * Code, Codex or Cursor reads the change and says what is wrong with it, the way Friday's second review does a session's.
+ * Code, Codex or Cursor reads the change and says what is wrong with it, the way ACode's second review does a session's.
  * Nothing here runs unless somebody pressed the button for it.
  */
 
@@ -217,7 +217,7 @@ export async function githubItem(p: { url: string }): Promise<{ pr: Pr } | { iss
   return parsePrLink(p.url) ? { pr: await fetchPr(p.url, token) } : { issue: await fetchIssue(p.url, token) };
 }
 
-/** A copy of this repo already on this computer: a recent folder, the one Friday clones into, or one found by name. */
+/** A copy of this repo already on this computer: a recent folder, the one ACode clones into, or one found by name. */
 export async function localRepo(p: { repo: string }): Promise<{ folder: FolderInfo | null }> {
   const want = parseRepo(p.repo);
   if (!want?.slug) return { folder: null };

@@ -43,7 +43,7 @@ export function TerminalSignIn({ name, command, onDone }: { name: string; comman
   );
 }
 
-/** A sign-in running in a shell of Friday's own, drawn under the row: the tool's own screen, typed into there. */
+/** A sign-in running in a shell of ACode's own, drawn under the row: the tool's own screen, typed into there. */
 export function ShellSignIn({ name, shell, onOutside, onEnd }: { name: string; shell: { id: string; line: string }; onOutside?: () => void; onEnd?: () => void }) {
   return (
     <div className="mb-login-shell">
@@ -73,7 +73,7 @@ const loopback = (url: string) => {
 };
 
 /**
- * A sign-in in the browser: finish it in the page that opened, its link offered again. `ours`: one Friday carries out with the
+ * A sign-in in the browser: finish it in the page that opened, its link offered again. `ours`: one ACode carries out with the
  * tool (its link may come a moment later). Where the page sends the browser back to the tool's computer, a browser on another
  * device can't get there: its address is pasted here instead (as T3 Code and Orca take it), and sent on.
  */

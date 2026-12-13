@@ -32,7 +32,7 @@ function opened(spec: Partial<TurnSpec> = {}, cwd?: string) {
 
 test("a new conversation: initialize, initialized, a thread in the folder, then the turn with the standing note in front", () => {
   const s = server({ model: "gpt-6.1-sol", effort: "xhigh" });
-  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "Friday", version: "1" }, capabilities: { experimentalApi: true } } }, "no jsonrpc field, as its docs have it; its experimental API asked for (codex-context.test.ts)");
+  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } }, "no jsonrpc field, as its docs have it; its experimental API asked for (codex-context.test.ts)");
   assert.deepEqual(s.say({ id: 0, result: { userAgent: "codex" } }), []);
   assert.deepEqual(s.sent[1], { method: "initialized", params: {} });
   assert.equal(s.last().method, "thread/start");
@@ -42,7 +42,7 @@ test("a new conversation: initialize, initialized, a thread in the folder, then 
   assert.equal(turn.method, "turn/start");
   assert.equal(turn.params.threadId, "thr_1");
   assert.match(turn.params.input[0].text, /^Standing note[\s\S]*Fix the test$/);
-  assert.deepEqual([turn.params.model, turn.params.effort], ["gpt-6.1-sol", "xhigh"], "the model and effort picked in Friday go with the turn");
+  assert.deepEqual([turn.params.model, turn.params.effort], ["gpt-6.1-sol", "xhigh"], "the model and effort picked in ACode go with the turn");
   assert.deepEqual(turn.params.sandboxPolicy, { type: "readOnly", networkAccess: true }, "Edits with no yes yet: it reads");
   assert.equal(turn.params.approvalPolicy, "never");
 });
@@ -300,7 +300,7 @@ test("a turn's usage says the model it ran on: the one picked, else the one Code
   assert.equal((picked.notify("turn/completed", { threadId: "thr_2", turn: { id: "turn_2", status: "completed", items: [] } })[0] as Extract<AdapterOut, { kind: "usage" }>).model, "gpt-5-mini");
 });
 
-test("a sub-agent's thread starting and ending a turn doesn't end Friday's run or take over its turn (2026-11-28: Getting started for 2m15s)", () => {
+test("a sub-agent's thread starting and ending a turn doesn't end ACode's run or take over its turn (2026-11-28: Getting started for 2m15s)", () => {
   const s = opened();
   s.notify("turn/started", { threadId: "thr_1", turn: { id: "turn_1", status: "inProgress" } });
   // Codex sends off vuln_verify: its own thread, its own turn.

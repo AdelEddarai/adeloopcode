@@ -4,10 +4,10 @@ import path from "node:path";
 import { shotsDir } from "../work-files.js";
 
 /**
- * Pictures a coding tool's step gave back (a screenshot from an MCP tool, Claude Code reading a PNG, Friday's preview_screenshot),
+ * Pictures a coding tool's step gave back (a screenshot from an MCP tool, Claude Code reading a PNG, ACode's preview_screenshot),
  * shown in the chat with the step (Arun, 2026-11-18: "allow for the coding tools and stuff to send images in the chat too").
  *
- * Their bytes never go in the session's log: each is kept as a file in Friday's screenshots folder on the computer the tool runs on,
+ * Their bytes never go in the session's log: each is kept as a file in ACode's screenshots folder on the computer the tool runs on,
  * the folder the session already serves pictures from (work-files.ts shownFile), and the step's result names it by its path.
  */
 export type Picture = { data: string; mimeType: string };
@@ -53,7 +53,7 @@ export function withoutPictures(content: unknown, depth = 0): unknown {
 let pruned = false;
 
 /**
- * Each picture as a file in Friday's screenshots folder, named by what is in it (the same screenshot twice is one file), and the
+ * Each picture as a file in ACode's screenshots folder, named by what is in it (the same screenshot twice is one file), and the
  * paths. One that can't be kept is left out; nothing here stops the step. A tool's pictures older than 30 days are cleared once
  * per run of the runner, so the folder doesn't grow for ever (a picture gone says so in the chat, LiveImage).
  */

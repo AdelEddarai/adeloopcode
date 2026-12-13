@@ -1,5 +1,5 @@
 // Moving the crew to an always-on computer of your own and back (crew-move.ts, crew-home.ts, spec 24; Arun, 2026-12-08: "I WANT
-// TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY AGENTS"). Two Fridays' stores side by side, the host's crew routes on a real
+// TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY AGENTS"). Two ACodes' stores side by side, the host's crew routes on a real
 // HTTP server: everything of the crew goes and comes back, its paths changed for each computer, a folder mapped or skipped, what
 // stands in the way said first, and the crew never running on both.
 import assert from "node:assert/strict";
@@ -16,29 +16,29 @@ import { crewKeys, isCrewKey, mapPath, movePlan, nextHome, packSnapshot, remapRo
 import { TeammateStore, type Room, type Teammate } from "../src/teammates.js";
 import type { HostView } from "../src/local/hosts.js";
 
-const P = "friday:";
+const P = "acode:";
 
 test("which keys are the crew's: its own, and any about its sessions; never where it lives, a runner's lease or who's looking", () => {
   const sids = new Set(["team1", "room1"]);
-  for (const k of ["friday:teammates", "friday:teammates:rooms", "friday:teammates:paused", "friday:teammates:skills", "friday:teammates:workflows", "friday:crew:memory", "friday:wake:t1:c1", "friday:{team1}:events", "friday:{room1}:control", "friday:tree:team1", "friday:teammates:workflow-board:room1:3", "friday:gone:{room1}", "friday:selfrun-spent:room1"]) assert.equal(isCrewKey(k, P, sids), true, k);
-  for (const k of ["friday:crew:home", "friday:{team1}:runner", "friday:{team1}:runner:lane2", "friday:{team1}:presence", "friday:{other}:events", "friday:teammatesx", "friday:ws:local", "other:teammates", "friday:strengths:local"]) assert.equal(isCrewKey(k, P, sids), false, k);
+  for (const k of ["acode:teammates", "acode:teammates:rooms", "acode:teammates:paused", "acode:teammates:skills", "acode:teammates:workflows", "acode:crew:memory", "acode:wake:t1:c1", "acode:{team1}:events", "acode:{room1}:control", "acode:tree:team1", "acode:teammates:workflow-board:room1:3", "acode:gone:{room1}", "acode:selfrun-spent:room1"]) assert.equal(isCrewKey(k, P, sids), true, k);
+  for (const k of ["acode:crew:home", "acode:{team1}:runner", "acode:{team1}:runner:lane2", "acode:{team1}:presence", "acode:{other}:events", "acode:teammatesx", "acode:ws:local", "other:teammates", "acode:strengths:local"]) assert.equal(isCrewKey(k, P, sids), false, k);
 });
 
 test("paths: the home folder swapped, a mapped folder wins over it, a skipped one is dropped", () => {
   const plan = { fromHome: "/Users/arun", toHome: "/home/arun", map: { "/Users/arun/code/site": "/srv/site", "/Users/arun/code/old": null } as Record<string, string | null> };
-  assert.equal(mapPath("/Users/arun/Friday/teammates/Nova", plan), "/home/arun/Friday/teammates/Nova");
+  assert.equal(mapPath("/Users/arun/ACode/teammates/Nova", plan), "/home/arun/ACode/teammates/Nova");
   assert.equal(mapPath("/Users/arun/code/site/src", plan), "/srv/site/src");
   assert.equal(mapPath("/Users/arun/code/old", plan), null);
   assert.equal(mapPath("/opt/shared", plan), "/opt/shared");
   assert.equal(mapPath("/Users/arunx/y", plan), "/Users/arunx/y", "only the home folder itself, not a name starting the same");
   const rows: DumpRow[] = [
-    { k: `${P}teammates`, t: "hash", v: { t1: JSON.stringify({ id: "t1", name: "Nova", folder: "/Users/arun/Friday/teammates/Nova", projects: ["/Users/arun/code/site", "/Users/arun/code/old"] }) } },
+    { k: `${P}teammates`, t: "hash", v: { t1: JSON.stringify({ id: "t1", name: "Nova", folder: "/Users/arun/ACode/teammates/Nova", projects: ["/Users/arun/code/site", "/Users/arun/code/old"] }) } },
     { k: `${P}teammates:rooms`, t: "hash", v: { r1: JSON.stringify({ id: "r1", sid: "room1", folders: ["/Users/arun/code/old", "/Users/arun/notes"] }) } },
     { k: `${P}{room1}:events`, t: "list", v: [JSON.stringify({ text: "look at /Users/arun/code/site/README.md" })] },
   ];
   const out = remapRows(rows, P, plan);
   const nova = JSON.parse((out[0]!.v as Record<string, string>).t1!);
-  assert.equal(nova.folder, "/home/arun/Friday/teammates/Nova");
+  assert.equal(nova.folder, "/home/arun/ACode/teammates/Nova");
   assert.deepEqual(nova.projects, ["/srv/site"]);
   assert.deepEqual(JSON.parse((out[1]!.v as Record<string, string>).r1!).folders, ["/home/arun/notes"]);
   assert.match((out[2]!.v as string[])[0]!, /\/srv\/site\/README\.md/);
@@ -48,7 +48,7 @@ test("paths: the home folder swapped, a mapped folder wins over it, a skipped on
 });
 
 test("what stands in the way: a tool missing or signed out there (with the command), folders that aren't there, a crew of its own", () => {
-  const s: MoveSummary = { mates: [{ name: "Nova", tool: "claude", folder: "/Users/a/Friday/teammates/Nova", projects: ["/Users/a/code/site"] }, { name: "Ivy", tool: "codex", folder: "/Users/a/Friday/teammates/Ivy", projects: [] }, { name: "Sol", tool: "friday", folder: "/Users/a/F/Sol", projects: [] }, { name: "Max", tool: "cursor", folder: "/x", projects: [] }], rooms: 1, routines: 2, goals: 0, roomFolders: ["/Users/a/notes"] };
+  const s: MoveSummary = { mates: [{ name: "Nova", tool: "claude", folder: "/Users/a/ACode/teammates/Nova", projects: ["/Users/a/code/site"] }, { name: "Ivy", tool: "codex", folder: "/Users/a/ACode/teammates/Ivy", projects: [] }, { name: "Sol", tool: "friday", folder: "/Users/a/F/Sol", projects: [] }, { name: "Max", tool: "cursor", folder: "/x", projects: [] }], rooms: 1, routines: 2, goals: 0, roomFolders: ["/Users/a/notes"] };
   const host: HostCheck = {
     name: "mini",
     platform: "linux",
@@ -113,7 +113,7 @@ test("the move's steps: only from here, never back to here before the other comp
   assert.ok(!("error" in nextHome(host2, { type: "came", from: "MacBook", id: "m3", at: 3 })), "and takes it in again later");
 });
 
-// ── two Fridays' crews, side by side ─────────────────────────────────────────────────────────────────────────────────────
+// ── two ACodes' crews, side by side ─────────────────────────────────────────────────────────────────────────────────────
 
 interface Side {
   redis: Redis;
@@ -210,7 +210,7 @@ test("the whole crew moves to the host and runs there, the laptop's copy stops, 
   lap = await side("Arun's MacBook Pro", lapHome, { port: () => port, watch: () => void watch() });
   try {
     // The laptop's crew: two mates with memory and knowledge in their folders, a routine and a goal, a room, the Crew room's log, a wake key.
-    const folder = (n: string) => path.join(lapHome, "Friday", "teammates", n);
+    const folder = (n: string) => path.join(lapHome, "ACode", "teammates", n);
     for (const n of ["Nova", "Ivy"]) {
       await mkdir(path.join(folder(n), "Knowledge"), { recursive: true });
       await writeFile(path.join(folder(n), "MEMORY.md"), `${n} remembers: Arun likes short answers.\n`);
@@ -270,15 +270,15 @@ test("the whole crew moves to the host and runs there, the laptop's copy stops, 
     const mates = await box.store.list();
     assert.deepEqual(mates.map((t) => t.name), ["Nova", "Ivy"]);
     const n2 = mates[0]!;
-    assert.equal(n2.folder, path.join(boxHome, "Friday", "teammates", "Nova"));
+    assert.equal(n2.folder, path.join(boxHome, "ACode", "teammates", "Nova"));
     assert.deepEqual(n2.projects, [path.join(root, "srv", "site")]);
     assert.deepEqual((n2 as unknown as { budget: unknown }).budget, { daily: 5 });
     assert.equal(n2.checkins?.length, 1);
     assert.deepEqual((await box.store.rooms())[0]!.folders, [], "the skipped folder is off the room");
     assert.equal(await box.store.team(), "team1");
-    assert.equal(await readFile(path.join(boxHome, "Friday", "teammates", "Nova", "MEMORY.md"), "utf8"), "Nova remembers: Arun likes short answers.\n");
-    assert.equal(await readFile(path.join(boxHome, "Friday", "teammates", "Ivy", "Knowledge", "brand.md"), "utf8"), "Cobalt blue.\n");
-    assert.equal(existsSync(path.join(boxHome, "Friday", "teammates", "Nova", "node_modules")), false, "a build's folders stay behind");
+    assert.equal(await readFile(path.join(boxHome, "ACode", "teammates", "Nova", "MEMORY.md"), "utf8"), "Nova remembers: Arun likes short answers.\n");
+    assert.equal(await readFile(path.join(boxHome, "ACode", "teammates", "Ivy", "Knowledge", "brand.md"), "utf8"), "Cobalt blue.\n");
+    assert.equal(existsSync(path.join(boxHome, "ACode", "teammates", "Nova", "node_modules")), false, "a build's folders stay behind");
     assert.equal(await readFile(path.join(box.data, "artifacts", "a1", "doc.md"), "utf8"), "# Launch plan\n");
     assert.match((await box.redis.lrange(`${P}{team1}:events`, 0, -1))[0]!, new RegExp(`look in ${root}/srv/site`.replace(/[/.]/g, "\\$&")));
     assert.equal(await box.redis.get(`${P}wake:t1:c1`), "2026-12-08");
@@ -291,8 +291,8 @@ test("the whole crew moves to the host and runs there, the laptop's copy stops, 
     assert.equal(both, false);
 
     // Work happens on the box: a new line in the Crew room, a mate's memory grows.
-    await box.redis.rpush(`${P}{team1}:events`, JSON.stringify({ seq: 3, body: { type: "agent.message", text: `wrote ${boxHome}/Friday/teammates/Nova/plan.md` } }));
-    await writeFile(path.join(boxHome, "Friday", "teammates", "Nova", "MEMORY.md"), "Nova remembers: Arun likes short answers.\nThe deploy runs at 9.\n");
+    await box.redis.rpush(`${P}{team1}:events`, JSON.stringify({ seq: 3, body: { type: "agent.message", text: `wrote ${boxHome}/ACode/teammates/Nova/plan.md` } }));
+    await writeFile(path.join(boxHome, "ACode", "teammates", "Nova", "MEMORY.md"), "Nova remembers: Arun likes short answers.\nThe deploy runs at 9.\n");
 
     // Back: the box stops first, then the laptop runs it, with what happened there and its own paths.
     lap.keeper.back();
@@ -305,7 +305,7 @@ test("the whole crew moves to the host and runs there, the laptop's copy stops, 
     assert.equal(await box.store.paused(), true, "the box's copy reads as paused");
     const log = await lap.redis.lrange(`${P}{team1}:events`, 0, -1);
     assert.equal(log.length, 3);
-    assert.match(log[2]!, new RegExp(`wrote ${lapHome}/Friday/teammates/Nova/plan\\.md`.replace(/\//g, "\\/")));
+    assert.match(log[2]!, new RegExp(`wrote ${lapHome}/ACode/teammates/Nova/plan\\.md`.replace(/\//g, "\\/")));
     assert.match(await readFile(path.join(folder("Nova"), "MEMORY.md"), "utf8"), /The deploy runs at 9\./);
     assert.equal(await lap.redis.get(`${P}unrelated`), "stays");
     assert.deepEqual((await lap.store.list())[0]!.projects, [path.join(lapHome, "code", "site")], "the mapped folder mapped back");
@@ -360,6 +360,6 @@ test("a snapshot packs and unpacks, and something that isn't one is refused", ()
   const s = { friday: "crew-move" as const, version: 1, id: "x", from: { name: "a", platform: "darwin", home: "/Users/a" }, made: 1, keys: [], files: [], skipped: [], summary: { mates: [], rooms: 0, routines: 0, goals: 0, roomFolders: [] } };
   assert.deepEqual(unpackSnapshot(packSnapshot(s)), s);
   assert.throws(() => unpackSnapshot(Buffer.from(JSON.stringify({ friday: "crew" }))), /isn't a crew/);
-  assert.throws(() => unpackSnapshot(packSnapshot({ ...s, version: 99 })), /newer Friday/);
+  assert.throws(() => unpackSnapshot(packSnapshot({ ...s, version: 99 })), /newer ACode/);
   void crewKeys;
 });

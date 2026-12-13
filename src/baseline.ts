@@ -5,7 +5,7 @@ import { isTestRun, keyOf, splitCommand } from "./receipt.js";
  * Already failing at the start (Arun, 2026-11-03, of the shortlist: "Was it already broken?"; docs/plans/dev-essentials.md §1).
  *
  * Agents spend turns chasing test failures that were there before they began, and a person reading "3 tests failed" can't tell
- * which are the agent's. So the first time a test command fails in a repo, Friday runs the same command on the commit the agent's
+ * which are the agent's. So the first time a test command fails in a repo, ACode runs the same command on the commit the agent's
  * copy started from, once, in a throwaway copy of its own (the runner's `baseline` op), and keeps what failed there. Every agent
  * and teammate working from that commit shares it, and only a failure that wasn't there before counts against a change.
  *
@@ -158,9 +158,9 @@ export function preNote(c: Compared | null, command: string, base: string): stri
   const at = base.slice(0, 7);
   if (c.pre.length) {
     const list = c.pre.slice(0, 12).map((n) => `- ${n}`).join("\n");
-    return `[Friday] These tests already failed at ${at}, the commit your copy started from, before any change of yours, so they aren't yours to fix unless you're asked to (\`${command}\`):\n${list}${c.pre.length > 12 ? `\n…and ${c.pre.length - 12} more` : ""}`;
+    return `[ACode] These tests already failed at ${at}, the commit your copy started from, before any change of yours, so they aren't yours to fix unless you're asked to (\`${command}\`):\n${list}${c.pre.length > 12 ? `\n…and ${c.pre.length - 12} more` : ""}`;
   }
-  return `[Friday] \`${command}\` already fails at ${at}, the commit your copy started from, before any change of yours: don't spend your turn on its failures unless you're asked to, and say which are new if you can tell.`;
+  return `[ACode] \`${command}\` already fails at ${at}, the commit your copy started from, before any change of yours: don't spend your turn on its failures unless you're asked to, and say which are new if you can tell.`;
 }
 
 /**

@@ -8,7 +8,7 @@ import { ENGINE_NAMES, type EngineMode, type EngineTool } from "./types.js";
  * (team-workflow-model.ts): columns one after another, side by side within one, checks that say PASS or FAIL and send the work
  * back, your OK, fix steps and wires. Its trigger, preflight, limits and owner stay the automation's own (automations.ts).
  *
- * A step is a crew workflow's step whose `mate` is a coding tool (or Friday's own agent, on Team, alone), with the way it works,
+ * A step is a crew workflow's step whose `mate` is a coding tool (or ACode's own agent, on Team, alone), with the way it works,
  * its model and its folder. A run is one session: each tool, way of working, model and folder its steps name is an agent there,
  * the steps a board posted for them stage by stage (auto-flows.ts). Every agent in one folder works in one copy of it, so a step
  * picks up where the one before left the files.
@@ -27,7 +27,7 @@ export type AutoStep = WorkflowStep & {
   folder?: string;
 };
 
-/** Who may do a step: a coding tool, or Friday's own agent (Team only, and only as the one step). */
+/** Who may do a step: a coding tool, or ACode's own agent (Team only, and only as the one step). */
 export type StepTool = EngineTool | "friday";
 
 /** The id an automation from before steps gives its one step. */
@@ -59,7 +59,7 @@ export function agentsOf(steps: readonly AutoStep[]): { key: string; tool: StepT
   return out;
 }
 
-const toolName = (t: string) => (t === "friday" ? "Friday" : (ENGINE_NAMES[t as EngineTool] ?? t));
+const toolName = (t: string) => (t === "friday" ? "ACode" : (ENGINE_NAMES[t as EngineTool] ?? t));
 
 /** Who does it, in a few words: "Claude Code", "Claude Code, then Codex", "Claude Code and Codex, then Cursor". */
 export function describeSteps(steps: readonly AutoStep[]): string {
@@ -129,7 +129,7 @@ export function autoChecks(d: { name: string; when: Pick<AutomationWhen, "kind">
     if (!s.mate) out.push({ level: "fix", text: `Pick the coding tool ${s.kind === "check" ? "that checks at" : "for"} step ${n}`, on: s.id });
     else if (s.mate === "friday") {
       if (o.local) out.push({ level: "fix", text: `Step ${n}: automations here run your coding tools. Pick one of them`, on: s.id });
-      else if (steps.length > 1) out.push({ level: "fix", text: `Step ${n}: Friday's own agent runs an automation alone. Pick a coding tool for a workflow of steps`, on: s.id });
+      else if (steps.length > 1) out.push({ level: "fix", text: `Step ${n}: ACode's own agent runs an automation alone. Pick a coding tool for a workflow of steps`, on: s.id });
     } else if (o.installed?.length && !o.installed.includes(s.mate)) out.push({ level: "warn", text: `Step ${n}: ${toolName(s.mate)} isn't on this computer`, on: s.id });
     if (!s.does.trim() && s.kind !== "check") out.push({ level: "fix", text: `Say what step ${n} does`, on: s.id });
   });

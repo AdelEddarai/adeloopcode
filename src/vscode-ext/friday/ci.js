@@ -1,20 +1,20 @@
 "use strict";
 // CI in the IDE (Arun, 2026-11-19, wave 3: "CI in the IDE: the PR's checks in the status bar; a failure opens at the failing line with the
-// log, and Fix with Friday."): the folder's pull request, its checks counted in the status bar ("✓ 12 checks", "✗ 2 failing",
+// log, and Fix with ACode."): the folder's pull request, its checks counted in the status bar ("✓ 12 checks", "✗ 2 failing",
 // "◌ 3 running"), a pick of the checks on a click, a failed check's log in an Output channel with the places it names as Problems (a
-// "CI" collection, each with the Fix with Friday action every Problem has), and Fix with Friday on the failed ones as a whole.
-// Read from Friday (/api/vscode/ci, which asks this computer's own gh): every 15 s while any check runs (ci-parse nextDelay), every minute otherwise, and
+// "CI" collection, each with the Fix with ACode action every Problem has), and Fix with ACode on the failed ones as a whole.
+// Read from ACode (/api/vscode/ci, which asks this computer's own gh): every 15 s while any check runs (ci-parse nextDelay), every minute otherwise, and
 // nothing at all while there is no open pull request. The pure parts are ci-parse.js, tested on their own.
 const { parseLog, resolveFile, statusWords, signature, cleanText, nextDelay, notice, droppedIds, channelLabel } = require("./ci-parse.js");
 
 function register(vscode, context, { postAsk, roots }) {
   if (!vscode.window || !vscode.window.createStatusBarItem || !vscode.languages || !vscode.languages.createDiagnosticCollection) return null;
-  const base = () => (process.env.FRIDAY_URL || "").replace(/\/+$/, "");
-  const token = () => process.env.FRIDAY_VSCODE_TOKEN || "";
+  const base = () => (process.env.ACODE_URL || "").replace(/\/+$/, "");
+  const token = () => process.env.ACODE_VSCODE_TOKEN || "";
   const root = () => roots()[0] || "";
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 8);
-  item.name = "Friday: pull request checks";
-  item.command = "friday.ciChecks";
+  item.name = "ACode: pull request checks";
+  item.command = "acode.ciChecks";
   const problems = vscode.languages.createDiagnosticCollection("CI");
   const channels = new Map();
   // Each failed check's places, by check, so the Problems list holds those the person opened and drops those that pass now.
@@ -38,7 +38,7 @@ function register(vscode, context, { postAsk, roots }) {
       const res = await fetch(`${base()}/api/vscode/ci?folder=${encodeURIComponent(root())}${query || ""}`, { headers: { "x-friday-vscode": token() } });
       return res.ok ? await res.json() : null;
     } catch {
-      // Friday is away a moment: the item keeps what it had.
+      // ACode is away a moment: the item keeps what it had.
       return null;
     }
   }
@@ -94,9 +94,9 @@ function register(vscode, context, { postAsk, roots }) {
       armed = true;
       if (say.say) {
         const n = say.say;
-        void vscode.window.showWarningMessage(`${n} check${n === 1 ? "" : "s"} failing on #${o.pr.number}`, "Show the checks", "Fix with Friday").then((pick) => {
-          if (pick === "Show the checks") void vscode.commands.executeCommand("friday.ciChecks");
-          else if (pick === "Fix with Friday") void vscode.commands.executeCommand("friday.ciFix");
+        void vscode.window.showWarningMessage(`${n} check${n === 1 ? "" : "s"} failing on #${o.pr.number}`, "Show the checks", "Fix with ACode").then((pick) => {
+          if (pick === "Show the checks") void vscode.commands.executeCommand("acode.ciChecks");
+          else if (pick === "Fix with ACode") void vscode.commands.executeCommand("acode.ciFix");
         });
       }
     }
@@ -128,7 +128,7 @@ function register(vscode, context, { postAsk, roots }) {
     const got = await busy(`Reading the log of ${check.name}…`, () => ask(`&log=${encodeURIComponent(id)}`));
     if (!got || !got.log) {
       const pick = await vscode.window.showInformationMessage(
-        !got ? `Couldn't reach Friday to read the log of “${check.name}”.` : check.bucket === "cancel" ? `“${check.name}” was cancelled: it has no log.` : `No log to read for “${check.name}” here.`,
+        !got ? `Couldn't reach ACode to read the log of “${check.name}”.` : check.bucket === "cancel" ? `“${check.name}” was cancelled: it has no log.` : `No log to read for “${check.name}” here.`,
         ...(check.link ? ["Open on GitHub"] : []),
       );
       if (pick) open();
@@ -177,7 +177,7 @@ function register(vscode, context, { postAsk, roots }) {
     const failing = (overview.checks || []).filter((c) => c.bucket === "fail" || c.bucket === "cancel");
     const running = (overview.checks || []).filter((c) => c.bucket === "pending");
     const passed = (overview.checks || []).filter((c) => c.bucket === "pass" || c.bucket === "skipping");
-    if (failing.length) rows.push({ label: "$(sparkle) Fix with Friday", description: `hand ${failing.length === 1 ? "this check" : `these ${failing.length} checks`} to a chat`, act: "fix" });
+    if (failing.length) rows.push({ label: "$(sparkle) Fix with ACode", description: `hand ${failing.length === 1 ? "this check" : `these ${failing.length} checks`} to a chat`, act: "fix" });
     const group = (title, list, icon) => {
       if (!list.length) return;
       if (vscode.QuickPickItemKind) rows.push(sep(title));
@@ -190,7 +190,7 @@ function register(vscode, context, { postAsk, roots }) {
     rows.push({ label: "$(link-external) Open the pull request", description: `#${overview.pr.number}`, act: "pr" });
     const pick = await vscode.window.showQuickPick(rows, { title: `Checks on #${overview.pr.number} ${overview.pr.title}`.slice(0, 90), placeHolder: failing.length ? "Pick a failed check to read its log at the line it names" : "Pick a check to open it" });
     if (!pick) return;
-    if (pick.act === "fix") return void vscode.commands.executeCommand("friday.ciFix");
+    if (pick.act === "fix") return void vscode.commands.executeCommand("acode.ciFix");
     if (pick.act === "pr") return void (vscode.env && vscode.env.openExternal && vscode.env.openExternal(vscode.Uri.parse(overview.pr.url)));
     if (pick.check) await openCheck(pick.check);
   }
@@ -198,24 +198,24 @@ function register(vscode, context, { postAsk, roots }) {
   async function fixAll() {
     const got = await (vscode.window.withProgress && vscode.ProgressLocation ? vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Reading the logs of the failed checks…" }, () => ask("&fix=1")) : ask("&fix=1"));
     if (!got) {
-      void vscode.window.showInformationMessage("Couldn't reach Friday to read the failed checks. Try again in a moment.");
+      void vscode.window.showInformationMessage("Couldn't reach ACode to read the failed checks. Try again in a moment.");
       return;
     }
     if (!got.text) {
       void vscode.window.showInformationMessage("No check is failing on this branch's pull request.");
       return;
     }
-    if (await postAsk({ kind: "ci", path: "", from: 1, to: 1, text: "", root: root(), problem: got.text, source: "CI" })) vscode.window.setStatusBarMessage("Sent the failed checks to Friday's agent panel", 2500);
+    if (await postAsk({ kind: "ci", path: "", from: 1, to: 1, text: "", root: root(), problem: got.text, source: "CI" })) vscode.window.setStatusBarMessage("Sent the failed checks to ACode's agent panel", 2500);
   }
 
   context.subscriptions.push(
     item,
     problems,
     { dispose: () => ((disposed = true), clearTimeout(timer), clearTimeout(later)) },
-    vscode.commands.registerCommand("friday.ciChecks", () => void pickCheck()),
-    vscode.commands.registerCommand("friday.ciFix", () => void fixAll()),
-    vscode.commands.registerCommand("friday.ciOpenCheck", (name) => typeof name === "string" && void openCheck(name)),
-    vscode.commands.registerCommand("friday.ciRefresh", () => void look(true)),
+    vscode.commands.registerCommand("acode.ciChecks", () => void pickCheck()),
+    vscode.commands.registerCommand("acode.ciFix", () => void fixAll()),
+    vscode.commands.registerCommand("acode.ciOpenCheck", (name) => typeof name === "string" && void openCheck(name)),
+    vscode.commands.registerCommand("acode.ciRefresh", () => void look(true)),
   );
   // A window brought back to the front looks again at once: checks moved on while it was away.
   if (vscode.window.onDidChangeWindowState) context.subscriptions.push(vscode.window.onDidChangeWindowState((s) => s.focused && void look(false)));

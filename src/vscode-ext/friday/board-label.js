@@ -8,12 +8,12 @@ function whereLabel(x) {
 }
 
 /**
- * What a row is, for its context menu: "friday.task.agents" (open it in Agents, or as a tab in Code), "friday.task.linked" (a tab in
- * Code, still Agents' own), "friday.task.code".
+ * What a row is, for its context menu: "acode.task.agents" (open it in Agents, or as a tab in Code), "acode.task.linked" (a tab in
+ * Code, still Agents' own), "acode.task.code".
  */
 function contextOf(x) {
-  if (x && x.where === "agents") return x.linked ? "friday.task.linked" : "friday.task.agents";
-  return "friday.task.code";
+  if (x && x.where === "agents") return x.linked ? "acode.task.linked" : "acode.task.agents";
+  return "acode.task.code";
 }
 
 /** The codicon each row wears, so where it lives shows even when a long title cuts the description off. */

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FridayMark, Icon } from "../icons.js";
+import { ACodeMark, Icon } from "../icons.js";
 import type { Identity } from "../storage.js";
 import { errorText, ide } from "./api.js";
 import { rememberFolder, loadFolders } from "./store.js";
@@ -17,7 +17,7 @@ export function RootPicker({ identity, recent, onOpen }: { identity: Identity; r
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const known: RecentFolder[] = [...recent, ...loadFolders().filter((f) => !recent.some((r) => r.path === f.path))];
-  const pick = window.fridayDesktop?.pickFolder;
+  const pick = window.acodeDesktop?.pickFolder;
 
   const open = async (p: string, sid?: string) => {
     const root = p.trim();
@@ -39,7 +39,7 @@ export function RootPicker({ identity, recent, onOpen }: { identity: Identity; r
   return (
     <div className="ix ix-rootpick">
       <div className="ix-rp-card">
-        <span className="ix-rp-mark"><FridayMark size={24} /></span>
+        <span className="ix-rp-mark"><ACodeMark size={24} /></span>
         <h2>Open a folder</h2>
         <p>Code works in a folder on this computer. Pick one you've used with an agent, or type its path.</p>
         {known.length > 0 && (

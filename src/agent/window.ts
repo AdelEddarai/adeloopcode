@@ -2,7 +2,7 @@
  * How much an own model can be sent (Arun, 2026-11-28: "more control over the local models like raising context size...
  * compacting so we can continue"; handoff HANDOFF-local-models-2026-11-28, phase 1).
  *
- * Friday's agent used to replay up to a fixed 320,000 characters of a session to every model, about 80k tokens, whatever its
+ * ACode's agent used to replay up to a fixed 320,000 characters of a session to every model, about 80k tokens, whatever its
  * window. A local model on llama.cpp at 32k was sent 36k, refused it, and Try again sent the same 36k. Now:
  *  - each own model's window is learned: asked of its server (llama.cpp, Ollama, LM Studio, runner/own-models.ts ownWindow),
  *    else read out of the overflow error itself, which every server words with the number in it;
@@ -54,7 +54,7 @@ export const DEFAULT_PREFS: WindowPrefs = { whenFull: "compact", reply: REPLY_RO
 /** What a model's server and settings say: its window, when known, and the person's choices. */
 export type WindowAnswer = { window: number | null } & Partial<WindowPrefs>;
 
-/** What Friday knows of one model: its window, and how many characters make one of its tokens. */
+/** What ACode knows of one model: its window, and how many characters make one of its tokens. */
 interface Known {
   window: number | null;
   ratio: number;
@@ -70,7 +70,7 @@ interface Known {
 const ASK_AGAIN_MS = 5 * 60_000;
 
 /**
- * Each own model's window and token ratio, kept per model id for as long as Friday runs. `ask` is its server, through the
+ * Each own model's window and token ratio, kept per model id for as long as ACode runs. `ask` is its server, through the
  * computer that runs it; it may answer null (a hosted key, an older runner, a server that doesn't say).
  */
 export class WindowBook {
@@ -178,12 +178,12 @@ export function roomError(o: { window: number | null; asked: number | null }, wi
   const n = (x: number) => x.toLocaleString("en-US");
   const w = o.window ?? window;
   const asked = o.asked ?? estimate;
-  return `Out of room: ${n(asked)} tokens asked, and its window is ${w ? n(w) : "smaller"}. Friday fitted it and tried once more; what's left is too big for this window. Raise its window in Settings, Your models, or shorten the output that filled it.`;
+  return `Out of room: ${n(asked)} tokens asked, and its window is ${w ? n(w) : "smaller"}. ACode fitted it and tried once more; what's left is too big for this window. Raise its window in Settings, Your models, or shorten the output that filled it.`;
 }
 
 /**
  * Instructions and tools made to fit a small window (Arun, 2026-12-04: "make the context and compacting actually functional").
- * Friday's instructions and tool list came to 7,578 tokens on its own on his llama.cpp model with an 8,192 window (measured
+ * ACode's instructions and tool list came to 7,578 tokens on its own on his llama.cpp model with an 8,192 window (measured
  * against llama-server b12774): nothing was left for the conversation, every turn went past the compaction mark, and the reply
  * had a few dozen tokens to be written in. When they take more than a share of the window they are sent shorter, in two steps:
  *  1. the tools: each described by its first sentence, each argument by its first few words (names and types stay whole);

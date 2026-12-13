@@ -1,4 +1,4 @@
-// "Keep this going" in the app (Code and Crew, connected, ported to the open-source edition from Friday Teams e4d637ea, 1584f368,
+// "Keep this going" in the app (Code and Crew, connected, ported to the open-source edition from ACode Teams e4d637ea, 1584f368,
 // 773e15e7, 75d5712d, 7afa7b97, f0721afd, b3c206f2, cd68a6b5, 1452f28c and d9efb667, keep-going.tsx): the one line the session
 // keeps for a hand-off to a crew mate or a crew room. Loaded with the first such line (Activity.tsx); what "@" in the box offers
 // and the run's action are in crew-at.tsx, what opens the sheet in crew-carry-open.tsx, the sheet in CrewCarrySheet.tsx.
@@ -16,7 +16,7 @@ import { prefillComposer } from "./prefill.js";
 import { loadRecents } from "./storage.js";
 import "./crew-carry.css";
 
-const notice = (text: string) => dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string) => dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 const first = (n: string) => n.split(/\s+/)[0] || n;
 
 /**
@@ -35,14 +35,14 @@ function backInBox(note: string) {
 export async function takeBack(sid: string, invite: string, job: string, opts: { refill?: boolean } = {}): Promise<void> {
   const r = await workReq<{ note?: string }>(kgPath(sid, invite, `/${job}/back`), { method: "POST", body: JSON.stringify({ how: "back" }) });
   // The sidebar's row says "Rio is on it" no longer, now rather than at its next read.
-  dispatchEvent(new Event("friday:attention"));
+  dispatchEvent(new Event("acode:attention"));
   if (opts.refill !== false) backInBox(r.note ?? "");
 }
 
 /** Work handed to a crew room taken back: its message there taken back or its turn on it stopped, its line gone, your words back. */
 export async function takeRoomBack(sid: string, invite: string, room: string, opts: { refill?: boolean } = {}): Promise<void> {
   const r = await workReq<{ note?: string }>(kgPath(sid, invite, "", `&roomBack=${encodeURIComponent(room)}`), { method: "POST", body: "{}" });
-  dispatchEvent(new Event("friday:attention"));
+  dispatchEvent(new Event("acode:attention"));
   if (opts.refill !== false) backInBox(r.note ?? "");
 }
 
@@ -64,13 +64,13 @@ export const roomShown = (room: string, team: Team | null): boolean => !team || 
 function openMateThread(o: { sid: string; invite: string; lane: string; mate?: string }) {
   if (o.mate) setTeamTab(true);
   focusAgent(o.sid, o.lane);
-  dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: o.sid, invite: o.invite } }));
+  dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: o.sid, invite: o.invite } }));
 }
 
 type RoomNow = { state: "working" | "waiting" | "done" | "stopped" | "queued" | "unknown"; line: string; said: string; working: string[]; at: number | null; crew?: { name: string; look?: string; working: boolean; lead: boolean }[] };
 
 /** Whether the "With the crew" list is folded, kept on this computer for every session (Arun, 2026-11-16: "make it collapseable"). */
-const FOLD_KEY = "friday.crewList.folded";
+const FOLD_KEY = "acode.crewList.folded";
 const readFold = () => {
   try {
     return localStorage.getItem(FOLD_KEY) === "1";
@@ -112,7 +112,7 @@ export function HandedRows({ state, events, onPick }: { state: SessionState; eve
       return !f;
     });
   const openJob = (job: string) => void workReq<{ sid: string; invite: string; lane: string; mate?: string }>(kgPath(state.id, invite, `/${job}`)).then(openMateThread, (e: Error) => notice(e.message));
-  const openRoom = (room: string) => void workReq<{ sid: string; invite: string }>(kgPath(state.id, invite, "", `&room=${encodeURIComponent(room)}`)).then((o) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: o.sid, invite: o.invite } })), (e: Error) => notice(e.message));
+  const openRoom = (room: string) => void workReq<{ sid: string; invite: string }>(kgPath(state.id, invite, "", `&room=${encodeURIComponent(room)}`)).then((o) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: o.sid, invite: o.invite } })), (e: Error) => notice(e.message));
   const off = (key: string, go: () => Promise<void>, said: string) => {
     setBusy(key);
     void go().then(
@@ -221,7 +221,7 @@ export function RoomHandedLine({ by, me, roomName, room, to, carried, sid, invit
   }, [sid, invite, room, settled]);
   const go = () =>
     void workReq<{ sid: string; name: string; invite: string }>(kgPath(sid, invite, "", `&room=${encodeURIComponent(room)}`)).then(
-      (o) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: o.sid, invite: o.invite } })),
+      (o) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: o.sid, invite: o.invite } })),
       (e: Error) => notice(e.message),
     );
   const live = now?.state === "working" || now?.state === "waiting";
@@ -307,7 +307,7 @@ export function HandedLine({ h, me, sid, invite, stamp }: { h: Handed; me: strin
   // Its crew mate or thread taken away: the sidebar's row that said "Rio is on it" is read again now, not at its next read.
   const gone = !shown && !handedCleared(h);
   useEffect(() => {
-    if (gone) setTimeout(() => dispatchEvent(new Event("friday:attention")), 500);
+    if (gone) setTimeout(() => dispatchEvent(new Event("acode:attention")), 500);
   }, [gone]);
   useEffect(() => {
     if (!live) return;
@@ -328,7 +328,7 @@ export function HandedLine({ h, me, sid, invite, stamp }: { h: Handed; me: strin
   // Where its crew mate works on it: its thread on its own page (crew-carry.ts); one handed before that, its lane in this session.
   const openJob = () =>
     void workReq<{ sid: string; invite: string; lane: string; mate?: string }>(kgPath(sid, invite, `/${h.job}`)).then(
-      (o) => (o.sid === sid ? dispatchEvent(new CustomEvent("friday:focus-lane", { detail: { lane: o.lane } })) : openMateThread(o)),
+      (o) => (o.sid === sid ? dispatchEvent(new CustomEvent("acode:focus-lane", { detail: { lane: o.lane } })) : openMateThread(o)),
       (e: Error) => notice(e.message),
     );
   const sub = handedSub(h);
@@ -392,10 +392,10 @@ export function HandedLine({ h, me, sid, invite, stamp }: { h: Handed; me: strin
 // ── Finished work ready to come in ───────────────────────────────────────────────────────────────────────────────────────
 
 type Ready = { key: string; at: number; relation: string; skip?: string; files?: string[]; who?: { name: string; look?: string } };
-const seenKey = (sid: string) => `friday:bring-seen:${sid}`;
+const seenKey = (sid: string) => `acode:bring-seen:${sid}`;
 
 /**
- * Finished crew work this session can take, said once over the box (Friday Teams ffdd8820; Arun, 2026-11-13: "make it easy to bring
+ * Finished crew work this session can take, said once over the box (ACode Teams ffdd8820; Arun, 2026-11-13: "make it easy to bring
  * in new work from the crew rooms and crewmates"): who finished, and one press for a look at all of it together, ticked and checked
  * for clashes before anything comes in. Gone once it is brought in or put away, back when there is newer work. Read every minute
  * while the page is in sight, and right after something is brought in. Its look is all here and in crew-carry.css (.kg-ready).
@@ -417,9 +417,9 @@ export function BringReady({ sid, invite }: { sid: string; invite: string }) {
     };
     look();
     const t = setInterval(look, 60_000);
-    addEventListener("friday:bring-done", look);
+    addEventListener("acode:bring-done", look);
     addEventListener("visibilitychange", look);
-    return () => ((live = false), clearInterval(t), removeEventListener("friday:bring-done", look), removeEventListener("visibilitychange", look));
+    return () => ((live = false), clearInterval(t), removeEventListener("acode:bring-done", look), removeEventListener("visibilitychange", look));
   }, [sid, invite]);
   const fresh = ready.filter((x) => x.at > seen);
   if (!fresh.length) return null;

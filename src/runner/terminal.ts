@@ -4,7 +4,7 @@ import { execFile, spawn, type ChildProcess } from "node:child_process";
  * Open a terminal on this machine running one fixed command.
  *
  * The sign-ins that matter here (Claude Code, Codex, Cursor, gh) are browser
- * flows owned by those tools, and Friday must not stand in the middle of one.
+ * flows owned by those tools, and ACode must not stand in the middle of one.
  * So it opens the tool's own login in a real terminal and steps back. The
  * command is returned either way, so a platform we can't open a terminal on
  * can still show it to copy.
@@ -20,11 +20,11 @@ export function windowsTerminalArgs(command: string): string[] {
 }
 
 /**
- * The line that runs `argv` (with `env` set for it) when typed into the shell Friday's own terminal starts on this computer: its
- * login shell on a Mac or Linux, PowerShell on Windows (desktop-terminal.ts), or the one FRIDAY_SHELL names. For a sign-in run
- * inside Friday rather than in a window of its own (Arun, 2026-11-10: "Build all four", after T3 Code's sign-ins in its own page).
+ * The line that runs `argv` (with `env` set for it) when typed into the shell ACode's own terminal starts on this computer: its
+ * login shell on a Mac or Linux, PowerShell on Windows (desktop-terminal.ts), or the one ACODE_SHELL names. For a sign-in run
+ * inside ACode rather than in a window of its own (Arun, 2026-11-10: "Build all four", after T3 Code's sign-ins in its own page).
  */
-export function shellLine(argv: string[], env: Record<string, string> = {}, platform: NodeJS.Platform = process.platform, shell = process.env.FRIDAY_SHELL ?? "", exit = false): string {
+export function shellLine(argv: string[], env: Record<string, string> = {}, platform: NodeJS.Platform = process.platform, shell = process.env.ACODE_SHELL ?? "", exit = false): string {
   const kind = /(?:^|[\\/])cmd(?:\.exe)?$/i.test(shell) ? "cmd" : platform === "win32" && !/(?:ba|z|fi)?sh(?:\.exe)?$/i.test(shell) ? "pwsh" : "posix";
   const vars = Object.entries(env);
   if (kind === "pwsh") {

@@ -9,8 +9,8 @@ import { contains, folderKey } from "../src/folder-key.js";
 import { readRepo } from "../src/runner/repo-read.js";
 
 /**
- * The folder a host lends is the whole of what Friday's agent may touch on
- * that machine: not where a link inside it points, not Friday's own state,
+ * The folder a host lends is the whole of what ACode's agent may touch on
+ * that machine: not where a link inside it points, not ACode's own state,
  * and not the secrets a project keeps next to its code.
  */
 
@@ -68,8 +68,8 @@ test("a link that points at nothing yet can't be written through", async (t) => 
   assert.equal(existsSync(path.join(outside, "made.txt")), false);
 });
 
-test("Friday's own folder is refused however it is spelled", { skip: process.platform === "linux" && "case-sensitive file system" }, async () => {
-  for (const p of [".friday/x", ".FRIDAY/x", ".Friday/x"]) assert.equal(await readRepo(repo, { op: "read", path: p }), OUT, p);
+test("ACode's own folder is refused however it is spelled", { skip: process.platform === "linux" && "case-sensitive file system" }, async () => {
+  for (const p of [".friday/x", ".FRIDAY/x", ".ACode/x"]) assert.equal(await readRepo(repo, { op: "read", path: p }), OUT, p);
   assert.equal(await readRepo(repo, { op: "write", path: ".FRIDAY/y", content: "x", ...edits }), OUT);
 });
 
@@ -95,7 +95,7 @@ test("a .env shows its variable names, never their values", async () => {
 });
 
 test("key files are refused outright", async () => {
-  const words = "That file holds credentials, so Friday's agent doesn't read it.";
+  const words = "That file holds credentials, so ACode's agent doesn't read it.";
   assert.equal(await readRepo(repo, { op: "read", path: "id_rsa" }), words);
   assert.equal(await readRepo(repo, { op: "edit", path: "id_rsa", find: "BEGIN", content: "x", ...edits }), words);
   assert.equal(await readRepo(repo, { op: "write", path: "certs/server.pem", content: "x", ...edits }), words);

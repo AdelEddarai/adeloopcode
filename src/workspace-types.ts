@@ -1,4 +1,4 @@
-/** What a workspace is, as the rest of Friday sees it (workspaces.ts keeps them; on someone's own computer there is one). */
+/** What a workspace is, as the rest of ACode sees it (workspaces.ts keeps them; on someone's own computer there is one). */
 
 export type { Plan } from "./plan-types.js";
 import type { Plan } from "./plan-types.js";

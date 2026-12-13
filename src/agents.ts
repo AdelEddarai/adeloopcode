@@ -436,7 +436,7 @@ export function dueSlot(s: AgentSchedule, now: Date): string | null {
   return c.date;
 }
 
-/** How far back a missed slot is still run: a computer asleep or Friday closed through the minute, opened again soon after. */
+/** How far back a missed slot is still run: a computer asleep or ACode closed through the minute, opened again soon after. */
 export const CATCH_UP_MS = 2 * 60 * 60_000;
 
 /**

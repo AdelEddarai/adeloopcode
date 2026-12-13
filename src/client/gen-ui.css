@@ -75,7 +75,7 @@
 .gu-send { border-radius: var(--r-md); }
 
 /* ---------- Every kind, one card (GenUI.tsx Shell; Arun, 2026-11-17: "very advanced and beautiful generative UI in the chats",
-   "GO ALL OUT"; the mock in Friday Work HQ product/designs/generative-ui-mock.html): a title and a line under it, the thing,
+   "GO ALL OUT"; the mock in ACode Work HQ product/designs/generative-ui-mock.html): a title and a line under it, the thing,
    then a foot with what can be done, or what was sent. Under the reply that drew it, on the reply's measure. ---------- */
 .gu-wrap { --gu-green-soft: color-mix(in srgb, var(--green) 10%, transparent); --gu-red-soft: var(--red-soft, color-mix(in srgb, var(--red) 10%, transparent)); margin: -8px 0 6px var(--gu-indent, 44px); max-width: min(640px, calc(100% - var(--gu-indent, 44px))); }
 .gu-wrap[data-kind="select"] { max-width: min(680px, calc(100% - var(--gu-indent, 44px))); }

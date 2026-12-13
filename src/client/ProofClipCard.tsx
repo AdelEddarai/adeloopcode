@@ -21,7 +21,7 @@ type Which = "after" | "before" | "phone";
 const pageName = (p: string) => (p === "/" ? "the home page" : p);
 
 /** The clips this person put away in a session, by event seq, kept on this computer (fifty a session at most). */
-const HIDDEN_KEY = (sid: string) => `friday.proofHidden.${sid}`;
+const HIDDEN_KEY = (sid: string) => `acode.proofHidden.${sid}`;
 function hiddenClips(sid: string): Set<number> {
   try {
     return new Set((JSON.parse(localStorage.getItem(HIDDEN_KEY(sid)) ?? "[]") as number[]).filter((n) => typeof n === "number"));
@@ -191,7 +191,7 @@ export function ProofStatusCard({ ev, events, sid, invite, onRetry }: { ev: Sess
   const [now, setNow] = useState(Date.now());
   const newer = events.some((e) => e.seq > ev.seq && (e.lane ?? "main") === lane && (e.body.type === "proof.status" || e.body.type === "proof.clip" || e.body.type === "proof.tests"));
   const failed = b.type === "proof.status" && b.stage === "failed";
-  // Counting while it works; a status left over from a recording that never finished (Friday closed) stops showing after ten minutes.
+  // Counting while it works; a status left over from a recording that never finished (ACode closed) stops showing after ten minutes.
   const stale = !failed && Date.now() - ev.ts > 10 * 60_000;
   useEffect(() => {
     if (newer || failed || stale) return;

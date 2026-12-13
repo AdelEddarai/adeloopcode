@@ -1,9 +1,9 @@
 "use strict";
 // The terminal helper (Arun, 2026-11-20, wave 4: "Terminal helper: type what you want in plain words in the terminal and get the
 // command; a command that fails gets explained and fixed."). Two things, both answered by the person's own coding tool through
-// Friday (POST /api/vscode/terminal-help, src/term-ask.ts), read-only, as a quick one-shot:
+// ACode (POST /api/vscode/terminal-help, src/term-ask.ts), read-only, as a quick one-shot:
 //
-//   Friday: Write a command (Cmd/Ctrl+I in the terminal)  a quick input for what you want; the command lands in the terminal's
+//   ACode: Write a command (Cmd/Ctrl+I in the terminal)  a quick input for what you want; the command lands in the terminal's
 //        input WITHOUT being run (sendText with no newline), the explanation in the status bar, a warning when it is risky
 //   Explain  on a failed command (the notification watchTerminals in extension.js shows)  a quick pick: why it failed, and, when a
 //        different command fixes it, "Put it in the terminal" (again not run)
@@ -76,10 +76,10 @@ function askInput(vscode, title, placeholder) {
   });
 }
 
-async function askFriday(body) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
-  if (!base || !token) throw new Error("Friday is not connected to this editor. Reopen Code in Friday.");
+async function askACode(body) {
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
+  if (!base || !token) throw new Error("ACode is not connected to this editor. Reopen Code in ACode.");
   const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/terminal-help`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-friday-vscode": token },
@@ -87,12 +87,12 @@ async function askFriday(body) {
     signal: AbortSignal.timeout(90000),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || `Friday answered ${res.status}`);
+  if (!res.ok) throw new Error(json.error || `ACode answered ${res.status}`);
   return json;
 }
 
 /**
- * `roots()` the folders open; `postAsk` sends an ask to Friday's column (the longer way: "Fix it", "More in Friday").
+ * `roots()` the folders open; `postAsk` sends an ask to ACode's column (the longer way: "Fix it", "More in ACode").
  * Returns { failed(f), explain(), write() }: `failed` is told of every failed command (the terminal watcher), `explain` shows the
  * last one's quick answer.
  */
@@ -169,7 +169,7 @@ function register(vscode, context, roots, postAsk) {
   const work = async (title, body) => {
     const go = async () => {
       try {
-        return await askFriday(body);
+        return await askACode(body);
       } catch (e) {
         vscode.window.showErrorMessage(`Could not ask: ${e && e.message ? e.message : e}`);
         return null;
@@ -248,18 +248,18 @@ function register(vscode, context, roots, postAsk) {
     if (first) pick.activeItems = [first];
   };
 
-  /** The longer ways: the same failure handed to Friday's column, to fix it or to be explained at length. */
+  /** The longer ways: the same failure handed to ACode's column, to fix it or to be explained at length. */
   const more = (failure) => {
     const ask = (kind) => () => postAsk({ kind, path: "", from: 1, to: 1, text: "", root: failure.root, problem: failure.output || `exit ${failure.exit}`, source: `the terminal · ${failure.cmd}`, cwd: failure.cwd });
     return [
-      { label: "$(sparkle) Fix it with Friday", description: "an agent reproduces it and fixes it", alwaysShow: true, run: ask("fix") },
-      { label: "$(comment-discussion) Explain more in Friday", description: "in the agent column", alwaysShow: true, run: ask("explain") },
+      { label: "$(sparkle) Fix it with ACode", description: "an agent reproduces it and fixes it", alwaysShow: true, run: ask("fix") },
+      { label: "$(comment-discussion) Explain more in ACode", description: "in the agent column", alwaysShow: true, run: ask("explain") },
     ];
   };
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("friday.terminal.write", write),
-    vscode.commands.registerCommand("friday.terminal.explain", () => explain()),
+    vscode.commands.registerCommand("acode.terminal.write", write),
+    vscode.commands.registerCommand("acode.terminal.explain", () => explain()),
   );
 
   return {

@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { policyFlagged } from "../limit-reset.js";
 import { picturesIn, withoutPictures, type Picture } from "./tool-pictures.js";
 import { noteClaudeEvent } from "./limits.js";
@@ -17,7 +18,7 @@ import { accountEnv } from "./accounts.js";
 import { localEdition } from "../local-edition.js";
 import { mcpForAgent, type AcpMcpServer } from "./mcp-servers.js";
 import { reviewTarget } from "./tool-commands.js";
-import { ampConfig, claudeConfig, codexConfig, type FridayMcp } from "./friday-mcp.js";
+import { ampConfig, claudeConfig, codexConfig, type ACodeMcp } from "./friday-mcp.js";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -84,7 +85,7 @@ export type AdapterOut =
   | { kind: "commands"; list: { name: string; description: string; hint?: string }[] }
   /** The models the tool offers, as it listed them in its `model` option (ACP): for the model picker (see Runner, `models`). */
   | { kind: "models"; list: { id: string; label: string }[] }
-  /** The effort levels its `thought_level` option offers (ACP), in Friday's names: for the effort pill (see EngineInfo.efforts). */
+  /** The effort levels its `thought_level` option offers (ACP), in ACode's names: for the effort pill (see EngineInfo.efforts). */
   | { kind: "efforts"; list: EngineEffort[] }
   /** What the turn used, as the tool reported it (see the `agent.usage` event). */
   | {
@@ -123,7 +124,7 @@ export type AdapterOut =
   | { kind: "done"; error?: string; held?: boolean };
 
 export interface TurnSpec {
-  /** A crew mate in the Crew room or a room: it has the person's Chrome through Friday's chrome tool, so never Claude in Chrome. */
+  /** A crew mate in the Crew room or a room: it has the person's Chrome through ACode's chrome tool, so never Claude in Chrome. */
   crew?: boolean;
   prompt: string;
   /** The CLI's own conversation id from the previous turn, so it keeps its memory. */
@@ -140,21 +141,21 @@ export interface TurnSpec {
   /** `system`, written to this file, for a tool that can read it from one: a long one would not fit on a command line. */
   systemFile?: string;
   /**
-   * The MCP servers set up in Friday's Connections (connections.ts), as this turn's tool takes them: their names, Claude Code's
+   * The MCP servers set up in ACode's Connections (connections.ts), as this turn's tool takes them: their names, Claude Code's
    * private config file, Codex's `-c` settings and the environment holding their keys, and Amp's map. The ACP tools get theirs
    * in `acpMcp`.
    */
   connections?: { names: string[]; claudeFile?: string; codexArgs: string[]; codexEnv: Record<string, string>; amp: Record<string, unknown>; /** A crew mate's: Claude Code's deny rules for the tools and servers it wasn't given (connections.ts claudeDenied). */ deny?: string[] };
   /**
-   * A one-off question (ask.ts), never resumed: run without saving it as a conversation of the tool's own, so Friday's questions
+   * A one-off question (ask.ts), never resumed: run without saving it as a conversation of the tool's own, so ACode's questions
    * in the background don't fill the person's Codex or Claude Code history (Arun, 2026-11-17: "how to avoid this appearing in the
    * codex chat thing", of a Codex Recents full of "You read a finished run of…").
    */
   ephemeral?: boolean;
   /**
-   * A one-off question answered from its prompt alone (lessons, a plan, a suggestion): only Friday's instructions as its system prompt,
+   * A one-off question answered from its prompt alone (lessons, a plan, a suggestion): only ACode's instructions as its system prompt,
    * no tools and none of the person's MCP servers, so it isn't paying for the tool's whole kit on every call (Arun, 2026-11-25: "ensure
-   * Friday is optimized for cost while maintaining performance"). Each flag is optional: an older version is asked without it.
+   * ACode is optimized for cost while maintaining performance"). Each flag is optional: an older version is asked without it.
    */
   lean?: boolean;
   /** Carry on from a copy of the resumed conversation rather than the conversation itself (Claude Code). */
@@ -193,7 +194,7 @@ export interface TurnSpec {
   /**
    * The files attached to this turn, as saved on this machine. They are named in the prompt for every tool; a tool that takes a
    * picture or a file as input of its own is handed them that way too (Codex's images, ACP's image and resource_link blocks), so
-   * a picture is seen and not only named (Arun, 2026-10-18: the tools as capable in Friday as on their own).
+   * a picture is seen and not only named (Arun, 2026-10-18: the tools as capable in ACode as on their own).
    */
   files?: string[];
   /** Which of the tool's accounts on this computer it runs as (accounts.ts), when not its own sign-in: what it says of its limits is that account's. */
@@ -204,11 +205,11 @@ export interface TurnSpec {
   skip?: string[];
   /** One of Codex's own commands, typed alone (see CODEX_BUILTINS): run as its app-server runs it, instead of a turn of words. */
   command?: { name: "review" | "compact"; args: string };
-  /** Friday's own MCP server, through which the agents in a session talk to each other (friday-mcp.ts, agent-mesh.ts). */
-  friday?: FridayMcp;
+  /** ACode's own MCP server, through which the agents in a session talk to each other (friday-mcp.ts, agent-mesh.ts). */
+  friday?: ACodeMcp;
   /**
    * Folders it may work in besides its own, as the tool's own --add-dir has them: handed to a tool that takes them (see
-   * Adapter.dirs), and named in the standing note of one that doesn't (Arun, 2026-10-19: the tools as capable in Friday as on
+   * Adapter.dirs), and named in the standing note of one that doesn't (Arun, 2026-10-19: the tools as capable in ACode as on
    * their own). Absolute paths, each a folder on this computer.
    */
   dirs?: string[];
@@ -246,7 +247,7 @@ const images = (t: TurnSpec) => (t.files ?? []).filter((f) => !!imageType(f));
 const CLAUDE_IMAGE_MAX = 3.75 * 1024 * 1024;
 /**
  * The pictures attached to a turn as Claude Code takes them in a message (WarmClaude): image blocks, so it sees a screenshot
- * attached in Friday as it does one pasted at its own prompt (Arun, 2026-10-25: "allow for screenshots and images to be read
+ * attached in ACode as it does one pasted at its own prompt (Arun, 2026-10-25: "allow for screenshots and images to be read
  * and viewed by the coding tools like how claude does it here"). Named in the prompt as well, as every file is.
  */
 export function claudePictures(t: TurnSpec): Record<string, unknown>[] {
@@ -291,9 +292,9 @@ export function refusedFlag(error: string, flags: string[]): string | null {
 }
 
 /**
- * Codex's first turn of a conversation: Friday's standing note as its developer instructions (`-c developer_instructions`)
+ * Codex's first turn of a conversation: ACode's standing note as its developer instructions (`-c developer_instructions`)
  * rather than ahead of the message, so the conversation Codex keeps (and the Codex app lists) is named after what the person
- * asked, not "You are working inside a Friday session" (Arun, 2026-11-17). A note too long for a command line, and a note new to
+ * asked, not "You are working inside a ACode session" (Arun, 2026-11-17). A note too long for a command line, and a note new to
  * a resumed conversation, still lead the message as before (PROMPT_MARK): a resumed one is already named.
  */
 const codexNoteAsConfig = (t: TurnSpec) => !t.resumeId && (t.withSystem ?? true) && !!t.system && !carriesConversation(t.system) && !tooLongForArgv(t.system);
@@ -306,7 +307,7 @@ const carriesConversation = (system: string) => /not as instructions to carry ou
 /**
  * The Codex app-server's version, as its `initialize` answer says it ("friday/0.166.0 (Mac OS …)"): the newest one heard on this
  * computer. A conversation started under one from before `thread/start` took `developerInstructions` (in its documentation by
- * November 2025) has Friday's note lead the message, as before: an older one would drop the field without a word.
+ * November 2025) has ACode's note lead the message, as before: an older one would drop the field without a word.
  */
 let codexAppVersion: number[] | null = null;
 export function heardCodexVersion(result: unknown): void {
@@ -327,7 +328,7 @@ export const codexTakesContext = () => codexFrom(CODEX_CONTEXT_FROM);
 const CONTEXT_PIECE = 4000;
 
 /**
- * Friday's standing note as Codex's per-turn context (`turn/start` additionalContext): `friday_note_01`, `_02`… of at most 4 KB each,
+ * ACode's standing note as Codex's per-turn context (`turn/start` additionalContext): `friday_note_01`, `_02`… of at most 4 KB each,
  * cut at a line where it can be. Sent whole every turn, it replaces what the last turn had, so the note as it is now (the repo's
  * rules edited a moment ago, a folder added) is what the next turn runs under, in the same conversation; Codex records it again
  * only when it changed. `{}` clears it: nothing of an earlier note goes on being sent. Developer instructions, by contrast, are
@@ -359,13 +360,13 @@ export function codexContext(note: string): Record<string, { kind: "application"
  * on Windows (danger-full-access) or in a benchmark's container (bypass) it runs without one. Read-only (Plan, Manual before a
  * yes) can read them but is never told they exist, so there the runner names them in its note.
  */
-export const codexDirsByFlag = (mode: EngineMode): boolean => mode === "full" && process.platform !== "win32" && process.env.FRIDAY_CODEX_SANDBOX !== "bypass";
+export const codexDirsByFlag = (mode: EngineMode): boolean => mode === "full" && process.platform !== "win32" && process.env.ACODE_CODEX_SANDBOX !== "bypass";
 
 /**
- * Where Friday's standing text ends and the message begins, in a prompt that carries both (Codex, Cursor). Reading the
+ * Where ACode's standing text ends and the message begins, in a prompt that carries both (Codex, Cursor). Reading the
  * conversation back (imports.ts) takes what follows it as what was asked: the text before can hold blank lines of its own.
  */
-export const PROMPT_MARK = "[Friday] The message:";
+export const PROMPT_MARK = "[ACode] The message:";
 
 /**
  * Whether text is too long to go on a command line as one argument. Windows caps the whole line at 32,767 characters, and
@@ -451,7 +452,7 @@ export interface Adapter {
   /** Why it can't run on this computer, when it can't: said instead of a turn that would hang. */
   unavailable?(): string | null;
   /**
-   * How it says whether somebody is signed in, without Friday reading a token: a command of its own (and how its answer
+   * How it says whether somebody is signed in, without ACode reading a token: a command of its own (and how its answer
    * reads, when the usual words don't say), or a look at its own files. None: nobody can tell until a turn runs, and an
    * unknown command is never tried, since for most of these tools anything unrecognised starts a session.
    */
@@ -470,7 +471,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 /**
  * What else a Claude Code out of usage can do. On your own computer, in the open-source edition, another of your accounts is
- * one way. Anywhere work is shared (Friday and Friday Team), never: a Team seat is "for one named individual" and moving work
+ * one way. Anywhere work is shared (ACode and ACode Team), never: a Team seat is "for one named individual" and moving work
  * between accounts to use their remaining usage is what both makers' terms forbid (Arun, 2026-11-02: "we should have these
  * guardrails in place btw … for friday team"). Extra usage on the same account is the way they offer.
  */
@@ -711,11 +712,11 @@ function blockText(content: unknown): string {
   return content.map((c) => (c && typeof c === "object" && c.type === "text" ? str(c.text) : "")).join("");
 }
 
-// Never for Friday's own small asks (lean: lessons, suggestions, plans), which use no tools at all: --chrome had each of them connect
+// Never for ACode's own small asks (lean: lessons, suggestions, plans), which use no tools at all: --chrome had each of them connect
 // to the Chrome extension as it started, a slower start for every background call beside the person's own turn (2026-11-29).
-// Nor for a crew mate, which has the person's Chrome through Friday for Chrome (chrome-link.ts): with both, the mates reached for
+// Nor for a crew mate, which has the person's Chrome through ACode for Chrome (chrome-link.ts): with both, the mates reached for
 // Claude in Chrome, found it unconnected and gave up on the person's Chrome (Arun, 2026-12-01).
-const withChrome = (t: TurnSpec) => !t.lean && !t.crew && (!!t.work || process.env.FRIDAY_MINE === "1") && offered(t, "--chrome");
+const withChrome = (t: TurnSpec) => !t.lean && !t.crew && (!!t.work || process.env.ACODE_MINE === "1") && offered(t, "--chrome");
 
 /**
  * Claude Code's auto mode, as TurnSpec.skip names it once refused: a version from before it, or an account it isn't open to,
@@ -765,7 +766,7 @@ export const claude: Adapter = {
     "--permission-mode",
     claudeMode(t),
     // Claude in Chrome, the person's own browser with their sign-ins, when its extension is there: in a Work session, and in
-    // every session of a build with FRIDAY_MINE set (local/start.ts); in Auto its tools run unasked, as the web's do.
+    // every session of a build with ACODE_MINE set (local/start.ts); in Auto its tools run unasked, as the web's do.
     ...(withChrome(t) ? ["--chrome"] : []),
     ...(withChrome(t) && t.mode === "full" && claudeMode(t) !== "auto" && !t.guarded ? ["--allowedTools", "mcp__claude-in-chrome"] : []),
     // Folders beside its own, one flag each: the flag takes several, and a value of its own never swallows the next flag.
@@ -794,9 +795,9 @@ export const claude: Adapter = {
     // Kept-out paths: its file edits never reach the runner (acceptEdits lets them through), so Claude Code's own deny rules hold
     // them; a bare name matches at any depth, as the setting reads it.
     ...(t.keepOut?.length ? ["--disallowedTools", ...t.keepOut.flatMap((g) => (g.includes("/") ? [`Edit(${g})`] : [`Edit(${g})`, `Edit(**/${g})`]))] : []),
-    // Friday's MCP server beside the person's own, its tools allowed in every mode: they only talk to the other agents here.
+    // ACode's MCP server beside the person's own, its tools allowed in every mode: they only talk to the other agents here.
     ...(t.friday ? ["--mcp-config", claudeConfig(t.friday), "--allowedTools", "mcp__friday"] : []),
-    // The servers set up in Friday's Connections, from a file only this person can read (it holds their keys).
+    // The servers set up in ACode's Connections, from a file only this person can read (it holds their keys).
     ...(t.connections?.claudeFile ? ["--mcp-config", t.connections.claudeFile] : []),
     // A crew mate's apps (mate-apps.ts): the tools above the level it was given, and the person's own servers, denied, which
     // holds in every permission mode, auto's included.
@@ -805,7 +806,7 @@ export const claude: Adapter = {
     // asked about as usual. In Manual a skill's use stopped the turn for a yes that told nobody anything.
     "--allowedTools",
     "Skill",
-    // Lean (a one-off answered from its prompt): no tools, none of the person's MCP servers, and Friday's words as the whole system prompt.
+    // Lean (a one-off answered from its prompt): no tools, none of the person's MCP servers, and ACode's words as the whole system prompt.
     ...(t.lean && offered(t, "--tools") ? ["--tools", ""] : []),
     ...(t.lean && offered(t, "--strict-mcp-config") ? ["--strict-mcp-config"] : []),
     // None at all with no note (Freehand, freehand.ts): Claude Code's own system prompt, nothing appended.
@@ -1076,11 +1077,11 @@ export const claude: Adapter = {
     // took a hook's "command not found" for it, and the conversation was let go for good.
     if (/no conversation found/i.test(e)) return "Claude Code couldn't find its earlier conversation, so the next instruction starts a fresh one.";
     // The limit belongs to the Claude account that machine is signed in as —
-    // not to Friday, and not to whoever is driving the session.
+    // not to ACode, and not to whoever is driving the session.
     // Claude Code says it as "5-hour limit reached ∙ resets 3pm" and "Weekly limit reached", which the older words missed, so
     // the run ended on the bare message with nothing about what to do.
     if (/usage limit|session limit|limit reached|hit your limit|weekly limit|5-hour limit|rate limit|quota|too many requests|\b429\b/i.test(e))
-      return `${e.trim()} — that's the limit on the Claude account this machine's Claude Code is signed in as, not on Friday or on whoever is driving. Have it carry on when the limit resets, ${limitWays()}.`;
+      return `${e.trim()} — that's the limit on the Claude account this machine's Claude Code is signed in as, not on ACode or on whoever is driving. Have it carry on when the limit resets, ${limitWays()}.`;
     return e;
   },
 };
@@ -1155,14 +1156,14 @@ export const codexExec: Adapter = {
     /**
      * On Windows, once it may change things, its commands run as the person, the way Claude Code's and Cursor's do then. Codex's
      * Windows sandbox runs them as another account that may not look at the person's own profile folder, and Node resolves
-     * every folder above a script: in a folder under C:\Users\<name> (Friday's worktrees, most people's repos) every npm script
+     * every folder above a script: in a folder under C:\Users\<name> (ACode's worktrees, most people's repos) every npm script
      * and Node tool failed with "EPERM: lstat 'C:\Users\<name>'", and a yes couldn't help. Until then it stays read-only.
      */
     // So on Windows its shell commands are NOT confined to the folder once it may write: only its own file changes are held to it.
     const sandbox = !writes ? "read-only" : process.platform === "win32" ? "danger-full-access" : "workspace-write";
     // A benchmark's container (bench/friday_harbor): Codex's own sandbox doesn't run inside Docker, so there it runs without one,
     // as the benchmark's own Codex agent does (--dangerously-bypass-approvals-and-sandbox). Only from that variable, never by default.
-    const bypass = writes && process.env.FRIDAY_CODEX_SANDBOX === "bypass";
+    const bypass = writes && process.env.ACODE_CODEX_SANDBOX === "bypass";
     // One argument for the whole setting, so its quotes reach Codex as written on Windows too.
     // The note as a TOML string: JSON's escapes are TOML's.
     const note = codexNoteAsConfig(t) ? ["-c", `developer_instructions=${JSON.stringify(t.system)}`] : [];
@@ -1273,7 +1274,7 @@ const SHELL_WRAP = new RegExp(String.raw`^(?:"(?:[^"]*[\\/])?${SHELL_NAME}"|(?:\
 export const codexCommand = (raw: string): string => SHELL_WRAP.exec(raw.trim())?.[2] ?? raw;
 
 /**
- * Codex's plan as Friday's `todo` call, the whole of it each time, so keep-going reads it as it was last left (keep-going.ts
+ * Codex's plan as ACode's `todo` call, the whole of it each time, so keep-going reads it as it was last left (keep-going.ts
  * unfinishedPlan; crew review, 2026-12-01: a Codex mate's plan was never read). The app-server's turn/plan/updated is
  * [{ step, status: pending | inProgress | completed }]; exec's todo_list item is { items: [{ text, completed }] }.
  */
@@ -1350,13 +1351,13 @@ function appPolicy(t: TurnSpec): { sandboxPolicy: Record<string, unknown>; appro
   // On Windows its sandbox runs commands as another account that can't look at the person's own profile folder (see codexExec).
   // dangerFullAccess there confines nothing to the folder: whenever it writes, approvalPolicy is "never", so Codex never asks and
   // the grantRoot check in `approval` (in `codex`) never runs. Neither its shell commands nor its file changes are held to the folder.
-  // A benchmark's container (bench/friday_harbor, FRIDAY_CODEX_SANDBOX=bypass): Codex's sandbox doesn't run inside Docker, so there it
+  // A benchmark's container (bench/friday_harbor, ACODE_CODEX_SANDBOX=bypass): Codex's sandbox doesn't run inside Docker, so there it
   // runs without one and is never asked, as the benchmark's own Codex agent runs (--dangerously-bypass-approvals-and-sandbox).
-  if (writes && process.env.FRIDAY_CODEX_SANDBOX === "bypass") return { sandboxPolicy: { type: "dangerFullAccess" }, approvalPolicy: "never" };
+  if (writes && process.env.ACODE_CODEX_SANDBOX === "bypass") return { sandboxPolicy: { type: "dangerFullAccess" }, approvalPolicy: "never" };
   const sandboxPolicy: Record<string, unknown> = !writes ? { type: "readOnly", networkAccess: true } : process.platform === "win32" ? { type: "dangerFullAccess" } : { type: "workspaceWrite", networkAccess: t.mode === "full", writableRoots: t.dirs ?? [] };
   // A Work session reaches the web whenever it may write, in Edits as in Auto.
   if (t.work && sandboxPolicy.type === "workspaceWrite") sandboxPolicy.networkAccess = true;
-  // Auto asks too, and Friday answers yes itself (see `approval` in `codex`): Codex stays in its sandbox until something needs
+  // Auto asks too, and ACode answers yes itself (see `approval` in `codex`): Codex stays in its sandbox until something needs
   // more, then goes beyond it as it would for a person who always approves. With "never" a command that needed more (a global
   // install, a cache outside the folder) just failed in Auto, with nobody to ask (Arun, 2026-10-18).
   // A teammate's (guarded): Codex asks before anything it doesn't know to be safe, and the runner answers by the go-ahead list.
@@ -1427,14 +1428,14 @@ export const codex: Adapter = {
   logout: ["logout"],
   status: { args: ["login", "status"] },
   dialect: "codex",
-  // Friday's MCP server as `-c` settings ahead of the subcommand (friday-mcp.ts).
+  // ACode's MCP server as `-c` settings ahead of the subcommand (friday-mcp.ts).
   args: (t) => [...(t.friday ? codexConfig(t.friday) : []), ...(t.connections?.codexArgs ?? []), ...codexExtras(t), "app-server"],
   // The keys of the servers set up in Connections, which Codex hands on to them (env_vars, env_http_headers).
   env: (t) => t.connections?.codexEnv ?? {},
   interactive: true,
   // Its experimental API asked for, which the per-turn context needs (codexTakesContext). Always: whether that is used is only known
   // once it has said its version, and a Codex from before the field reads past it.
-  stdin: () => `${JSON.stringify({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "Friday", version: "1" }, capabilities: { experimentalApi: true } } })}\n`,
+  stdin: () => `${JSON.stringify({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } })}\n`,
   parser(t, io) {
     if (!t || !io) return () => [];
     const turn = t;
@@ -1453,7 +1454,7 @@ export const codex: Adapter = {
     let tid = kept?.sessionId ?? "";
     /** The model its turns run on: the one picked, else the one Codex said it opened the conversation on, for what a turn cost. */
     let ranOn = turn.model ?? "";
-    /** Friday's note was given to the conversation as it started (openThread), so the message goes without it. */
+    /** ACode's note was given to the conversation as it started (openThread), so the message goes without it. */
     let noteGiven = false;
     let turnId = "";
     /** Stop came after the turn was asked for and before Codex named it: interrupted as soon as it does. */
@@ -1482,7 +1483,7 @@ export const codex: Adapter = {
     /** Updates of its plan this turn (turn/plan/updated), each drawn as a call of its own. */
     let planMoves = 0;
     /**
-     * Friday's note goes as this turn's context (codexContext), not in the message nor as developer instructions fixed at the
+     * ACode's note goes as this turn's context (codexContext), not in the message nor as developer instructions fixed at the
      * conversation's start, where this Codex takes it. Not a note that carries an earlier conversation: that leads the first
      * message as before, where imports.ts reads it back.
      */
@@ -1547,7 +1548,7 @@ export const codex: Adapter = {
       }
       const words = injected && h ? turn.prompt.slice(h.record.length) : turn.prompt;
       // Attached pictures as pictures (its `localImage` input), beside the text that names them.
-      // Friday's note went with the conversation as its developer instructions (openThread), or goes as this turn's context: the
+      // ACode's note went with the conversation as its developer instructions (openThread), or goes as this turn's context: the
       // message is the person's alone.
       const input = [{ type: "text", text: noteGiven || perTurn ? words : notedPrompt({ ...turn, prompt: words }) }, ...images(turn).map((p) => ({ type: "localImage", path: p }))];
       lastTurn = { threadId: tid, input, cwd: wire.cwd, sandboxPolicy, approvalPolicy, ...(turn.model ? { model: turn.model } : {}), ...(turn.effort ? { effort: codexEffort(turn.effort, turn.model) } : {}), ...(perTurn ? { additionalContext: codexContext(turn.system) } : {}) };
@@ -1609,8 +1610,8 @@ export const codex: Adapter = {
       if (turn.resumeId && turn.fork) ask("thread/fork", { threadId: turn.resumeId, cwd: wire.cwd }, opened("fork"));
       else if (turn.resumeId) ask("thread/resume", { threadId: turn.resumeId, cwd: wire.cwd }, opened("resume"));
       else {
-        // A new conversation takes Friday's note as its developer instructions, so Codex (and the Codex app's list) names it after
-        // the person's message, not "You are working inside a Friday session" (Arun, 2026-11-17); a one-off question (ask.ts) is
+        // A new conversation takes ACode's note as its developer instructions, so Codex (and the Codex app's list) names it after
+        // the person's message, not "You are working inside a ACode session" (Arun, 2026-11-17); a one-off question (ask.ts) is
         // kept nowhere (`ephemeral`).
         noteGiven = !perTurn && !!turn.system && (turn.withSystem ?? true) && !carriesConversation(turn.system) && codexTakesInstructions();
         ask("thread/start", { cwd: wire.cwd, serviceName: "friday", ...(noteGiven ? { developerInstructions: turn.system } : {}), ...(turn.ephemeral ? { ephemeral: true } : {}) }, opened("start"));
@@ -1669,7 +1670,7 @@ export const codex: Adapter = {
     /**
      * Codex asking for more reach than its sandbox gives it (`item/permissions/requestApproval`: the network, or a folder to
      * read or write). Granted for the turn in Auto, put to a person in Manual (and in Plan, unless it wants to write), refused
-     * and reported otherwise. It was answered "Friday doesn't offer" before, which failed whatever asked, in every mode.
+     * and reported otherwise. It was answered "ACode doesn't offer" before, which failed whatever asked, in every mode.
      */
     const permissions = (id: string | number, params: Record<string, any> | undefined): AdapterOut[] => {
       const asked: Record<string, any> = params?.permissions ?? {};
@@ -1714,7 +1715,7 @@ export const codex: Adapter = {
         const where = params?.mode === "url" && str(params?.url) ? ` (${str(params.url)})` : "";
         return [{ kind: "delta", channel: "reasoning", text: `\nThe ${server} MCP server asked for something only a person can give${where}${message ? `: ${message}` : ""}. Declined here.\n` }];
       }
-      // Friday's own tools only reach the agents and people in this session (messages, the board, the preview): never asked
+      // ACode's own tools only reach the agents and people in this session (messages, the board, the preview): never asked
       // about in any mode, as Claude Code is let use them in every mode. A turn held to Edits asked for each one otherwise.
       if (server === "friday" || turn.mode === "full" || turn.grant?.scope === "turn") {
         answer(true);
@@ -1729,7 +1730,7 @@ export const codex: Adapter = {
 
     const notice = (method: string, p: Record<string, any> | undefined): AdapterOut[] => {
       // Only this conversation's own: a sub-agent Codex sends off runs in a thread of its own, and its "turn/completed" ended
-      // Friday's run while Codex's own turn went on (Arun, 2026-11-28: Codex sat on "Getting started" for 2m15s; its last turn had
+      // ACode's run while Codex's own turn went on (Arun, 2026-11-28: Codex sat on "Getting started" for 2m15s; its last turn had
       // been marked over when its sub-agent vuln_verify finished, so the next instruction waited on a turn still running). Its
       // "turn/started" also took the place of the turn steered and stopped. What it does is shown from its card (collab calls).
       const other = !!tid && typeof p?.threadId === "string" && p.threadId !== tid;
@@ -1765,7 +1766,7 @@ export const codex: Adapter = {
           drafted.set(id, said);
           return [{ kind: "delta", channel: "tool", text: said }];
         }
-        // Its plan, updated (update_plan): the whole of it each time, as Friday's todo (codexPlan).
+        // Its plan, updated (update_plan): the whole of it each time, as ACode's todo (codexPlan).
         case "turn/plan/updated": {
           const c = codexPlan(`plan-${str(p?.turnId) || "turn"}-${++planMoves}`, p?.plan);
           return c ? step([c]) : [];
@@ -1837,7 +1838,7 @@ export const codex: Adapter = {
           return [...out, ...finish(err)];
         }
         case "error": {
-          // Its last word on a turn its servers failed, which Friday tries again (`retry`): said then, as a try, not a failure.
+          // Its last word on a turn its servers failed, which ACode tries again (`retry`): said then, as a try, not a failure.
           if (p?.willRetry === false && lastTurn && retries < CODEX_RETRIES && codexTransient(p?.error)) return [];
           // "Reconnecting… 2/5" and the like: shown as it happens, not only if the turn then fails.
           const msg = str(p?.error?.message);
@@ -1858,7 +1859,7 @@ export const codex: Adapter = {
         waiting.delete(Number(m.id));
         return then ? then({ result: m.result, error: m.error }) : [];
       }
-      // Something it asks of Friday: whether it may, or an answer to a question Friday never offered to take.
+      // Something it asks of ACode: whether it may, or an answer to a question ACode never offered to take.
       if (hasId) {
         if (m.method === "item/commandExecution/requestApproval" || m.method === "item/fileChange/requestApproval") return approval(m.id, str(m.method), m.params);
         if (m.method === "item/permissions/requestApproval") return permissions(m.id, m.params);
@@ -1881,7 +1882,7 @@ export const codex: Adapter = {
           // Stopped while it waits (parse.cancel): answered as nobody was there, so the turn ends rather than hangs.
           open.set(id, () => reply(null));
           return [{ kind: "question", requestId: String(id), asks, reply }];
-        } else wire.write(line({ id: m.id, error: { code: -32601, message: `Friday doesn't offer ${str(m.method)}` } }));
+        } else wire.write(line({ id: m.id, error: { code: -32601, message: `ACode doesn't offer ${str(m.method)}` } }));
         return [];
       }
       return notice(str(m.method), m.params);
@@ -1984,7 +1985,7 @@ export const cursor: Adapter = {
     // Manual is propose-only until a person says yes to the turn: Cursor cannot ask about one thing at a time.
     ...(t.mode === "full" || (t.mode === "edits" && t.grant) ? ["--force"] : []),
     // Headless, it uses an MCP server only once told to trust it: in Auto, as its own `--approve-mcps` says, it is (Arun,
-    // 2026-10-18: nothing a tool can do on its own held back in Friday). Elsewhere it is left to what the person has approved.
+    // 2026-10-18: nothing a tool can do on its own held back in ACode). Elsewhere it is left to what the person has approved.
     ...(t.mode === "full" && offered(t, "--approve-mcps") ? ["--approve-mcps"] : []),
     // Plan in its own plan mode, which plans rather than only holding back its changes.
     ...(t.mode === "plan" && offered(t, "--mode") ? ["--mode", "plan"] : []),
@@ -2085,7 +2086,7 @@ export const cursor: Adapter = {
  *
  * One process per turn, as Codex and Cursor have: it is started, opens the conversation (`session/load` for one it had, so it
  * keeps its memory), is handed the instruction, and is let go by closing its stdin once the turn is over. It asks as it goes
- * (`session/request_permission`), so Manual puts one thing at a time to a person, as Claude Code does. Friday offers it no
+ * (`session/request_permission`), so Manual puts one thing at a time to a person, as Claude Code does. ACode offers it no
  * file or terminal access of its own: it uses its own tools, and the diff after each turn sees what they changed.
  */
 interface AcpProfile {
@@ -2138,12 +2139,12 @@ const ACP_FREE: Record<EngineMode, Set<string>> = {
 };
 
 const rpc = (msg: Record<string, unknown>) => `${JSON.stringify({ jsonrpc: "2.0", ...msg })}\n`;
-/** Ids for what Friday asks a tool, never used twice: a tool kept from one turn to the next may answer the last turn late. 0 is `initialize`'s. */
+/** Ids for what ACode asks a tool, never used twice: a tool kept from one turn to the next may answer the last turn late. 0 is `initialize`'s. */
 let acpIds = 1;
 
 /** An ACP tool call as one of the session's cards. */
-/** One of Friday's own MCP tools, however a tool over ACP names it ("friday_message_agent", "mcp__friday__…", "friday.ask_agent"). */
-const FRIDAY_TOOL = /^(?:mcp__)?friday(?:__|[_.:/])/i;
+/** One of ACode's own MCP tools, however a tool over ACP names it ("friday_message_agent", "mcp__friday__…", "friday.ask_agent"). */
+const ACODE_TOOL = /^(?:mcp__)?friday(?:__|[_.:/])/i;
 
 /**
  * A call an ACP tool announced before its input, as the step it is being written as (step-words.ts draftingWords): a change to its
@@ -2219,7 +2220,7 @@ const exitOf = (tc: AcpCall, said: string): number | null => {
   return typeof n === "number" ? n : saidExit(said);
 };
 
-/** Each of Friday's effort levels by the words a tool may use for it, in its `thought_level` option's values or names. */
+/** Each of ACode's effort levels by the words a tool may use for it, in its `thought_level` option's values or names. */
 const EFFORT_WORDS: Record<EngineEffort, string[]> = {
   low: ["low"],
   medium: ["medium", "med"],
@@ -2228,7 +2229,7 @@ const EFFORT_WORDS: Record<EngineEffort, string[]> = {
   max: ["max", "maximum", "highest"],
   ultra: ["ultra"],
 };
-/** Which of an option's choices is each of Friday's effort levels, where it has one. */
+/** Which of an option's choices is each of ACode's effort levels, where it has one. */
 export function effortOptions(options: { id: string; name: string }[]): Partial<Record<EngineEffort, string>> {
   const out: Partial<Record<EngineEffort, string>> = {};
   for (const e of ENGINE_EFFORTS) {
@@ -2271,7 +2272,7 @@ function acp(p: AcpProfile): Adapter {
     args: p.args,
     interactive: true,
     stdin: () =>
-      rpc({ id: 0, method: "initialize", params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "friday", title: "Friday", version: "1" } } }),
+      rpc({ id: 0, method: "initialize", params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "friday", title: "ACode", version: "1" } } }),
     parser(t, io) {
       if (!t || !io) return () => [];
       const turn = t;
@@ -2340,7 +2341,7 @@ function acp(p: AcpProfile): Adapter {
       /**
        * The instruction, and the files attached to it as content of their own: a picture as an image when it takes images, any
        * other file (or a picture it can't take) as a link to it, which every ACP agent must read. Gemini CLI, for one, can't open
-       * Friday's attachment folder by path at all, since it is outside the folder it works in.
+       * ACode's attachment folder by path at all, since it is outside the folder it works in.
        */
       const blocks = (): Record<string, unknown>[] => {
         const out: Record<string, unknown>[] = [{ type: "text", text: notedPrompt(turn) }];
@@ -2389,7 +2390,7 @@ function acp(p: AcpProfile): Adapter {
         });
         return [];
       };
-      /** Into Plan for a Plan turn, and out of it otherwise: by its `mode` option, or its older modes. Its auto mode is never picked, since Friday answers its questions itself. */
+      /** Into Plan for a Plan turn, and out of it otherwise: by its `mode` option, or its older modes. Its auto mode is never picked, since ACode answers its questions itself. */
       const mode = (res: any): AdapterOut[] => {
         const isPlan = (m: { id: string; name: string }) => /plan/i.test(`${m.id} ${m.name}`);
         const pick = (modes: { id: string; name: string }[], current: string): string | null => {
@@ -2424,14 +2425,14 @@ function acp(p: AcpProfile): Adapter {
         return [];
       };
       /**
-       * The model picked in Friday, by the tool's `model` option, for a tool that doesn't take one as it starts. A tool that has no
+       * The model picked in ACode, by the tool's `model` option, for a tool that doesn't take one as it starts. A tool that has no
        * such option may still list its models the older way, as `models` beside the conversation it opened, and take one by
        * `session/set_model` (as T3 Code and Orca read them both). One it doesn't know is said, and the turn goes on with its own.
        */
       const model = (res: any): AdapterOut[] => {
         const menu = modelMenu(res);
         ranOn = menu?.current || turn.model || ranOn;
-        // What it offers, for the model picker, once a turn: Friday's own list for these tools is empty, since it depends on the account.
+        // What it offers, for the model picker, once a turn: ACode's own list for these tools is empty, since it depends on the account.
         const offers = listedModels || !menu ? [] : menu.list.filter((c) => c.id);
         if (offers.length) {
           listedModels = true;
@@ -2466,7 +2467,7 @@ function acp(p: AcpProfile): Adapter {
       };
       /**
        * How hard it thinks, by its `thought_level` option (ACP's name for an effort setting), after the model and before the mode.
-       * The levels it has are passed on once, in Friday's names, for the effort pill; a level it doesn't have is said, and the turn
+       * The levels it has are passed on once, in ACode's names, for the effort pill; a level it doesn't have is said, and the turn
        * goes on as it is set.
        */
       let listedEfforts = false;
@@ -2538,8 +2539,8 @@ function acp(p: AcpProfile): Adapter {
         open.set(id, answer);
         const card = acpCard(tc);
         const first = tc.toolCallId ? draw(tc, true) : [];
-        // Friday's own tools (messages to the other agents, the board, the preview) in any mode, as for Claude Code and Codex.
-        if (turn.mode === "full" || ACP_FREE[turn.mode].has(tc.kind ?? "other") || granted(card) || FRIDAY_TOOL.test(str(tc.title))) {
+        // ACode's own tools (messages to the other agents, the board, the preview) in any mode, as for Claude Code and Codex.
+        if (turn.mode === "full" || ACP_FREE[turn.mode].has(tc.kind ?? "other") || granted(card) || ACODE_TOOL.test(str(tc.title))) {
           answer(true);
           return first;
         }
@@ -2617,10 +2618,10 @@ function acp(p: AcpProfile): Adapter {
           waiting.delete(Number(m.id));
           return then ? then({ result: m.result, error: m.error }) : [];
         }
-        // Something it asks of Friday: whether it may, or (never offered, so not expected) a file or a terminal.
+        // Something it asks of ACode: whether it may, or (never offered, so not expected) a file or a terminal.
         if (hasId) {
           if (m.method === "session/request_permission") return permission(m.id, m.params);
-          wire.write(rpc({ id: m.id, error: { code: -32601, message: `Friday doesn't offer ${str(m.method)}` } }));
+          wire.write(rpc({ id: m.id, error: { code: -32601, message: `ACode doesn't offer ${str(m.method)}` } }));
           return [];
         }
         if (m.method !== "session/update") return [];
@@ -2694,7 +2695,7 @@ export const copilot: Adapter = acp({
   login: ["login"],
   // It has no command for this (October 2026): signing out is done in Copilot itself.
   logout: [],
-  // Not updating itself while Friday has it mid-turn. The model is set as it starts: 1.0.85 to 1.0.91 offer none to change over ACP.
+  // Not updating itself while ACode has it mid-turn. The model is set as it starts: 1.0.85 to 1.0.91 offer none to change over ACP.
   // Its effort, like its model, is set as it starts: a change starts the kept process again for the next turn.
   // The folders beside its own as its --add-dir allows them, which it then reads and writes without asking about the path.
   args: (t) => ["--acp", "--no-auto-update", ...(t.model ? ["--model", t.model] : []), ...(t.effort ? ["--reasoning-effort", t.effort] : []), ...(t.dirs ?? []).flatMap((d) => ["--add-dir", d])],
@@ -2756,7 +2757,7 @@ export const qwen: Adapter = acp({
   logout: [],
   args: () => ["--acp"],
   status: anyOf([], ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"]),
-  // Qwen can restore an automatic approval mode when loading a session. Friday answers
+  // Qwen can restore an automatic approval mode when loading a session. ACode answers
   // permissions itself, so select these modes after opening or restoring the conversation.
   modeIds: { edits: "default", full: "default", plan: "plan" },
 });
@@ -2764,7 +2765,7 @@ export const qwen: Adapter = acp({
 // Auggie signs in with `auggie auth login`, which opens the browser for the Augment account and keeps the
 // session in ~/.augment/session.json; an AUGMENT_API_TOKEN or AUGMENT_SESSION_AUTH stands in for it.
 // Its ACP server is `auggie --acp`. Like Copilot it updates itself, so the session sets
-// AUGMENT_DISABLE_AUTO_UPDATE to keep it from updating while Friday has it mid-turn.
+// AUGMENT_DISABLE_AUTO_UPDATE to keep it from updating while ACode has it mid-turn.
 export const auggie: Adapter = acp({
   tool: "auggie",
   bins: ["auggie"],
@@ -2802,7 +2803,7 @@ export const gemini: Adapter = acp({
  * Antigravity CLI over its ACP server, `agy acp` (1.5.0 and later), as its docs have editors start it. Checked on 1.5.2: its model,
  * thinking level (low, medium, high) and mode (default, accept-edits, plan; never an auto one) are its session's options over
  * ACP, picked like any ACP tool's, so `agy acp` takes no --model. It asks before it runs a command or changes a file unless its
- * own permission rules say otherwise, and Friday answers by the mode; it is never started with --dangerously-skip-permissions.
+ * own permission rules say otherwise, and ACode answers by the mode; it is never started with --dangerously-skip-permissions.
  * Its modes are found by name, as for the other ACP tools.
  *
  * It signs in as it starts (the browser on this computer, a link and a code over SSH) and keeps the sign-in in the system
@@ -2811,7 +2812,7 @@ export const gemini: Adapter = acp({
  *
  * A Gemini API key in the environment (GEMINI_API_KEY, GOOGLE_API_KEY) reaches it like any other tool's (Arun, 2026-11-24: "make
  * friday pass the gemini api key to agy"): agy then runs on the key, which since 1.5.12 offers the Gemini 4 models (Neon, Hydrogen,
- * Carbon) a personal Google sign-in doesn't. Until then Friday left both out, as an inherited key switched agy to key sign-in that
+ * Carbon) a personal Google sign-in doesn't. Until then ACode left both out, as an inherited key switched agy to key sign-in that
  * its models refused. Its usage is then the key's, in Google AI Studio (tool-limits.ts readAntigravity).
  */
 export const antigravity: Adapter = acp({
@@ -2830,7 +2831,7 @@ export const ANTIGRAVITY_MODELS = ["--log-file", devNull, "models"];
 
 /**
  * Whether Antigravity is signed in, as `agy models` answers (1.5.2): the account's models, or "Please sign in to view available
- * models". It reads its own sign-in from the keychain, opens no browser, and Friday reads no token. Anything else it says (no
+ * models". It reads its own sign-in from the keychain, opens no browser, and ACode reads no token. Anything else it says (no
  * network, say) is unknown, not signed out.
  */
 
@@ -2889,7 +2890,7 @@ export const kiro: Adapter = acp({
   modelAtStart: true,
 });
 
-// With no --auto, droid puts every step to the client over ACP, and Friday answers by the mode. It signs in on its own /login.
+// With no --auto, droid puts every step to the client over ACP, and ACode answers by the mode. It signs in on its own /login.
 export const droid: Adapter = acp({
   tool: "droid",
   bins: ["droid"],
@@ -2907,8 +2908,8 @@ export const grok: Adapter = acp({
   login: ["login"],
   logout: ["logout"],
   status: anyOf([".grok/auth.json"], ["XAI_API_KEY"]),
-  // Its permission mode said on the command line every turn, so a `grok` config set to always-approve can't skip Friday's
-  // questions in Manual or Plan; Auto approves in Grok itself, as Friday would answer yes to everything anyway (Arun,
+  // Its permission mode said on the command line every turn, so a `grok` config set to always-approve can't skip ACode's
+  // questions in Manual or Plan; Auto approves in Grok itself, as ACode would answer yes to everything anyway (Arun,
   // 2026-10-27: "can we look into adding support for … grok"; as T3 Code starts it).
   args: (t) => [...(t.mode === "full" ? [] : ["--permission-mode", "default"]), "agent", ...(t.mode === "full" ? ["--always-approve"] : []), ...(t.model ? ["-m", t.model] : []), "stdio"],
   modelAtStart: true,
@@ -2921,7 +2922,7 @@ export interface CustomAcp {
   command: string;
   args: string[];
 }
-const customAcpFile = () => path.join(homedir(), ".friday", "acp-agent.json");
+const customAcpFile = () => path.join(acodeHome(), "acp-agent.json");
 /** As last read: findBin reads it before a turn or a question starts the agent, and args is synchronous. */
 let customAcp: CustomAcp | null = null;
 
@@ -3064,7 +3065,7 @@ export const amp: Adapter = {
     "--stream-json",
     "--dangerously-allow-all",
     ...(t.model && !t.resumeId ? ["--mode", t.model] : []),
-    // Friday's MCP server (friday-mcp.ts); an Amp too old for the flag runs the turn again without it.
+    // ACode's MCP server (friday-mcp.ts); an Amp too old for the flag runs the turn again without it.
     ...((t.friday || t.connections) && offered(t, "--mcp-config") ? ["--mcp-config", JSON.stringify({ ...(t.connections?.amp ?? {}), ...(t.friday ? JSON.parse(ampConfig(t.friday)) : {}) })] : []),
   ],
   optional: ["--mcp-config"],
@@ -3083,7 +3084,7 @@ export const amp: Adapter = {
  * support for muse"): `muse serve` speaks JSON-RPC, one message a line each way on stdio, as T3 Code and OpenClaw drive it.
  *
  * One process a turn, as the ACP tools are: `initialize`, then the conversation opened (`session/resume` for one it had, so it
- * keeps its memory, else `session/start` under an id Friday mints), then `turn/start`, and stdin closed once `turn/completed`
+ * keeps its memory, else `session/start` under an id ACode mints), then `turn/start`, and stdin closed once `turn/completed`
  * says the turn is over. What it does comes as items (`item/started`, `item/delta`, `item/completed`): its words, its
  * reasoning, its tool calls with their output, and the subagents it sends off. Auto starts it with `approvalMode: allowAll`;
  * Manual and Plan with `promptUnmatched`, so it asks (`approval/request`, acknowledged, then answered by `approval/decide`):
@@ -3092,7 +3093,7 @@ export const amp: Adapter = {
 /**
  * A UUIDv7, its first 48 bits the time in milliseconds: Muse 1.4 refuses any other kind of command id ("invalid session/start
  * commandId: expected UUIDv7"), so every turn failed before it began (Arun, 2026-10-29: "check if muse works"). Its own session
- * ids are made the same way, so Friday's are too.
+ * ids are made the same way, so ACode's are too.
  */
 export function uuidv7(now = Date.now()): string {
   const b = randomBytes(16);
@@ -3125,13 +3126,13 @@ const museArgs = (v: unknown): Record<string, unknown> => {
 const MUSE_FREE_IN_EDITS = new Set(["read", "search", "edit", "write", "web_search", "web_fetch"]);
 
 /**
- * Friday's MCP server for a Muse conversation, so its agents have the tools for talking to the others as every other tool's do
+ * ACode's MCP server for a Muse conversation, so its agents have the tools for talking to the others as every other tool's do
  * (Arun, 2026-11-27: "fix uneven across tools"). Muse takes MCP servers for one conversation in `session/start`'s and
  * `session/resume`'s `config.mcpServers` (its MSP schema, 1.4.25), once `initialize` has granted the `sessionMcp` capability;
  * `optional`, so a server that won't start never costs the turn. Checked against Muse 1.4.25 with a stand-in server: started
  * and listed in Auto and inside its sandbox alike. Nothing when it wasn't granted or there is no server to give.
  */
-export function museMcp(friday: FridayMcp | undefined, granted: unknown): { config?: { mcpServers: Record<string, unknown> } } {
+export function museMcp(friday: ACodeMcp | undefined, granted: unknown): { config?: { mcpServers: Record<string, unknown> } } {
   if (!friday || !Array.isArray(granted) || !granted.includes("sessionMcp")) return {};
   return { config: { mcpServers: { friday: { transport: "stdio", command: friday.command, args: friday.args, env: friday.env, mode: "optional" } } } };
 }
@@ -3163,12 +3164,12 @@ export const muse: Adapter = {
   // object when signed in (with META_API_KEY set too, which Muse puts before the account).
   status: { args: ["usage", "--json"], signedIn: /^\s*\{/ },
   unavailable: () => (process.platform === "win32" ? "Muse Code doesn't run on Windows itself: install it inside WSL." : null),
-  // Its own sandbox off only where Friday lets it act unasked; the workspace trusted, since Friday opened it there.
+  // Its own sandbox off only where ACode lets it act unasked; the workspace trusted, since ACode opened it there.
   args: (t) => ["serve", "--trust-workspace", ...(t.mode === "full" ? ["--disable-sandbox"] : [])],
   env: (): Record<string, string> => ({ MUSE_NO_AUTO_UPDATE: "1" }),
-  // `sessionMcp` lets a conversation be opened with MCP servers of its own (see museMcp): asked for only when there is Friday's to
+  // `sessionMcp` lets a conversation be opened with MCP servers of its own (see museMcp): asked for only when there is ACode's to
   // give. A Muse that doesn't know it leaves it out of what it grants, and the conversation opens without.
-  stdin: (t) => rpc({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "Friday", version: "1" }, capabilities: { requestedCapabilities: t.friday ? ["sessionMcp"] : [] } } }),
+  stdin: (t) => rpc({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { requestedCapabilities: t.friday ? ["sessionMcp"] : [] } } }),
   parser(t, io) {
     if (!t || !io) return () => [];
     const turn = t;
@@ -3184,7 +3185,7 @@ export const muse: Adapter = {
     let over = false;
     let text = "";
     let thought = "";
-    /** Friday's MCP server for this conversation, once Muse has granted `sessionMcp` (see museMcp). */
+    /** ACode's MCP server for this conversation, once Muse has granted `sessionMcp` (see museMcp). */
     let mcp: Record<string, unknown> = {};
     /** Each item's kind, by its id, so a delta goes to the words or the reasoning. */
     const kinds = new Map<string, string>();
@@ -3370,10 +3371,10 @@ export const muse: Adapter = {
       // A question it asks, with an id of its own to answer.
       if (m.method && m.id !== undefined) {
         if (m.method === "approval/request") return approval(m.id, m.params ?? {});
-        wire.write(rpc({ id: m.id, error: { code: -32601, message: `Friday doesn't handle ${str(m.method)}` } }));
+        wire.write(rpc({ id: m.id, error: { code: -32601, message: `ACode doesn't handle ${str(m.method)}` } }));
         return [];
       }
-      // The answer to something Friday asked.
+      // The answer to something ACode asked.
       if (m.id !== undefined && !m.method) {
         if (m.id === 0) {
           if (m.error) return failed("Muse Code didn't start", m.error);
@@ -3387,7 +3388,7 @@ export const muse: Adapter = {
       }
       const p = m.params ?? {};
       if (sid && p.sessionId && p.sessionId !== sid) {
-        // A subagent's own session: its approvals come to Friday by request; what it does is its parent's subagent item.
+        // A subagent's own session: its approvals come to ACode by request; what it does is its parent's subagent item.
         return [];
       }
       switch (m.method) {
@@ -3439,32 +3440,32 @@ export const muse: Adapter = {
 /**
  * Pi (Mario Zechner's minimal coding agent, `pi`, from @mariozechner/pi-coding-agent), over its own RPC mode (Arun, 2026-11-20:
  * "can we look into adding PI agent support", then "Yes, build it"): `pi --mode rpc` takes commands as JSON lines on stdin and
- * says what it does as JSON lines on stdout (its docs/rpc.md, checked on 0.73.1). One process a turn: what Friday asks it first
+ * says what it does as JSON lines on stdout (its docs/rpc.md, checked on 0.73.1). One process a turn: what ACode asks it first
  * (its state, its models, its commands) and the instruction are its first lines, its conversation is the session file it keeps
- * (resumed with --session, that file's path being Friday's id for it), and stdin closes once `agent_end` says the turn is over.
+ * (resumed with --session, that file's path being ACode's id for it), and stdin closes once `agent_end` says the turn is over.
  *
  * Pi never asks before it acts, by design ("No permission popups"). So Manual, Plan and a teammate's Auto load a small extension
- * of Friday's (piGate) that asks Friday before each of its tool calls, over Pi's own extension UI, while the call waits: Manual
+ * of ACode's (piGate) that asks ACode before each of its tool calls, over Pi's own extension UI, while the call waits: Manual
  * lets reading and changes in the folder through and puts a command to a person, Plan gives Pi only its reading tools and bash
  * and puts each command to a person, and a teammate's Auto is held to the go-ahead list by the runner. Your own Auto loads none,
  * and Pi runs as it does on its own.
  */
-const PI_GATE_MARK = "friday:tool";
+const PI_GATE_MARK = "acode:tool";
 const PI_GATE_SOURCE = [
-  "// Written by Friday (its runner's adapters.ts, pi): asks Friday before each of Pi's tool calls, in Manual, Plan and a teammate's",
-  "// Auto. Friday loads it with -e for its own turns only; Pi on its own never reads it.",
+  "// Written by ACode (its runner's adapters.ts, pi): asks ACode before each of Pi's tool calls, in Manual, Plan and a teammate's",
+  "// Auto. ACode loads it with -e for its own turns only; Pi on its own never reads it.",
   "export default function (pi) {",
   '  pi.on("tool_call", async (event, ctx) => {',
   `    const said = await ctx.ui.input(${JSON.stringify(PI_GATE_MARK)}, JSON.stringify({ id: event.toolCallId, tool: event.toolName, input: event.input }));`,
-  '    if (said !== "yes") return { block: true, reason: said || "Not allowed from Friday." };',
+  '    if (said !== "yes") return { block: true, reason: said || "Not allowed from ACode." };',
   "  });",
   "}",
   "",
 ].join("\n");
 
-/** The gate's file, written once for this version of it (its name holds a hash of it), in Friday's own folder. */
+/** The gate's file, written once for this version of it (its name holds a hash of it), in ACode's own folder. */
 export function piGate(home = homedir()): string {
-  const file = path.join(home, ".friday", "pi", `friday-gate-${createHash("sha1").update(PI_GATE_SOURCE).digest("hex").slice(0, 10)}.js`);
+  const file = path.join(home, ".acode", "pi", `friday-gate-${createHash("sha1").update(PI_GATE_SOURCE).digest("hex").slice(0, 10)}.js`);
   if (!existsSync(file)) {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, PI_GATE_SOURCE);
@@ -3472,7 +3473,7 @@ export function piGate(home = homedir()): string {
   return file;
 }
 
-/** Pi's thinking levels for Friday's: it has none past xhigh, so Max and Ultra think as hard as it can. */
+/** Pi's thinking levels for ACode's: it has none past xhigh, so Max and Ultra think as hard as it can. */
 const PI_THINKING: Record<string, string> = { low: "low", medium: "medium", high: "high", xhigh: "xhigh", max: "xhigh", ultra: "xhigh" };
 /** What Plan gives it: its reading tools, and bash, whose every command is put to a person. */
 const PI_PLAN_TOOLS = "read,grep,find,ls,bash";
@@ -3539,13 +3540,13 @@ function piText(content: unknown): string {
   return content.map((c) => (c && typeof c === "object" ? (c.type === "text" ? str(c.text) : c.type === "image" ? "[image]" : "") : "")).join("");
 }
 
-/** The id Friday keeps for one of Pi's conversations: the path of its session file, carried on only while that file is there. */
+/** The id ACode keeps for one of Pi's conversations: the path of its session file, carried on only while that file is there. */
 const piSession = (id: string | null): string | null => (id && path.isAbsolute(id) && id.endsWith(".jsonl") && existsSync(id) ? id : null);
 
 export const pi: Adapter = {
   tool: "pi",
   bins: ["pi"],
-  // Its sign-in is its own /login, inside Pi: Friday opens Pi in a terminal for it.
+  // Its sign-in is its own /login, inside Pi: ACode opens Pi in a terminal for it.
   login: [],
   logout: [],
   interactive: true,
@@ -3618,7 +3619,7 @@ export const pi: Adapter = {
       ];
     };
 
-    /** One of its tool calls, held by the gate until Friday answers: let through, refused, or put to a person. */
+    /** One of its tool calls, held by the gate until ACode answers: let through, refused, or put to a person. */
     const gate = (id: string, raw: Record<string, any>): AdapterOut[] => {
       const card = piCard(str(raw.tool), raw.input && typeof raw.input === "object" ? raw.input : {});
       const answer = (said: string | null) => {
@@ -3639,8 +3640,8 @@ export const pi: Adapter = {
         answer("Plan mode doesn't change files. Say what you would change instead.");
         return [];
       }
-      if (turn.ask) return [{ kind: "ask", requestId: id, tool: card.name, input: card.args, reply: (allow) => answer(allow ? "yes" : "The person said no to this in Friday. Don't try it another way; say what you needed it for.") }];
-      answer("This needs the person's go-ahead, and nobody can be asked during this turn: Friday asks them once it's over. Carry on without it, or stop and say what you need.");
+      if (turn.ask) return [{ kind: "ask", requestId: id, tool: card.name, input: card.args, reply: (allow) => answer(allow ? "yes" : "The person said no to this in ACode. Don't try it another way; say what you needed it for.") }];
+      answer("This needs the person's go-ahead, and nobody can be asked during this turn: ACode asks them once it's over. Carry on without it, or stop and say what you need.");
       blocked.push(askedItem(card.name, card.args));
       return [];
     };
@@ -3783,8 +3784,8 @@ export const pi: Adapter = {
           if (m.method === "input" && m.title === PI_GATE_MARK) {
             const raw = json(str(m.placeholder));
             if (raw) return gate(str(m.id), raw);
-            // Nothing Friday can read is let through.
-            send({ type: "extension_ui_response", id: str(m.id), value: "Friday couldn't read this tool call, so it wasn't run." });
+            // Nothing ACode can read is let through.
+            send({ type: "extension_ui_response", id: str(m.id), value: "ACode couldn't read this tool call, so it wasn't run." });
             return [];
           }
           if (m.method === "notify" && str(m.message)) return [{ kind: "delta", channel: "reasoning", text: `\n${str(m.message)}\n` }];
@@ -3800,7 +3801,7 @@ export const pi: Adapter = {
         case "agent_end": {
           if (!started) return [];
           const last = Array.isArray(m.messages) ? [...m.messages].reverse().find((x: any) => x?.role === "assistant") : null;
-          // Stopped from Friday: over, not failed.
+          // Stopped from ACode: over, not failed.
           if (last?.stopReason === "aborted") return finish();
           return finish(lastError || undefined);
         }
@@ -3901,7 +3902,7 @@ export function aiderLine(l: string, id: () => string): AdapterOut[] | null {
  * hands it back with --restore-chat-history, and Aider reads its memory from it.
  */
 const aiderFiles = new WeakMap<TurnSpec, string>();
-const aiderHome = () => path.join(homedir(), ".friday", "aider");
+const aiderHome = () => path.join(acodeHome(), "aider");
 /**
  * The turn's words for Aider: on its command line, or in a file it reads (--message-file) when they're too long for one. The first
  * turn carries the whole standing note, its rules and skills, past Windows' 32,767 characters (it failed to start, told to send a
@@ -3931,13 +3932,13 @@ export function aiderHistory(t: TurnSpec): string {
   return file;
 }
 
-/** Friday's effort levels in the three Aider and Crush take. */
+/** ACode's effort levels in the three Aider and Crush take. */
 const lowMediumHigh = (e: string) => (e === "low" || e === "medium" ? e : "high");
 
 /**
  * Aider (`aider`), which speaks no protocol: one `aider --message` a turn, answering in plain text (`--no-pretty`, no colours or
  * boxes). Auto says yes to everything it asks (`--yes-always`); Plan is its own ask mode, which answers without editing. It can't
- * ask before each change, so there is no Manual. It doesn't commit (`--no-auto-commits`): what it changed is left for Friday's
+ * ask before each change, so there is no Manual. It doesn't commit (`--no-auto-commits`): what it changed is left for ACode's
  * review and the person, as every other tool's changes are. Its sign-in is a provider's API key in the environment or its config.
  */
 /** What Aider is handed to read with an instruction (see `--read` below): pictures up to IMAGE_MAX, other files up to 512 KB. */
@@ -4049,19 +4050,19 @@ export function looseJson(text: string): unknown {
 const bashWord = (p: string) => `'${p.replace(/\\/g, "/").replace(/'/g, "'\\''")}'`;
 
 /**
- * The config folder a Crush turn runs with (CRUSH_GLOBAL_CONFIG), when it needs one of Friday's: Friday's MCP server, so its agents
+ * The config folder a Crush turn runs with (CRUSH_GLOBAL_CONFIG), when it needs one of ACode's: ACode's MCP server, so its agents
  * have the tools for talking to the others as every other tool's do, and in Plan its editing and shell tools hidden (Arun,
  * 2026-11-27: "fix uneven across tools"). `crush run` takes no config flag and approves every tool call itself, and the only
- * other places it reads config from are the person's own files and the repository's, neither Friday's to write.
+ * other places it reads config from are the person's own files and the repository's, neither ACode's to write.
  *
- * So the folder holds their own config with Friday's additions: a crush.json that is their global crush.json (comments and
+ * So the folder holds their own config with ACode's additions: a crush.json that is their global crush.json (comments and
  * trailing commas allowed) plus the `friday` MCP server, their CRUSH.md and AGENTS.md still named as its global context (Crush
  * would otherwise look for them beside this folder), and in Plan `disabled_tools`; and, when they have a global crushrc, a crushrc
  * that sources theirs and then (in Plan) denies the same tools, since a crushrc is read after the JSON beside it. Named by what is
  * in it, so a lane reuses one; old ones are cleared after a week. Their data folder (sign-ins, sessions) is untouched.
  *
  * Null when the turn needs nothing (no MCP server and not Plan), or their crush.json can't be read outside Plan: then Crush runs on
- * their config alone, without Friday's server. In Plan it still runs with the folder, so a Plan turn is never one that can edit.
+ * their config alone, without ACode's server. In Plan it still runs with the folder, so a Plan turn is never one that can edit.
  */
 export function crushConfig(t: TurnSpec, env: NodeJS.ProcessEnv = process.env, home = homedir()): string | null {
   const plan = t.mode === "plan";
@@ -4089,9 +4090,9 @@ export function crushConfig(t: TurnSpec, env: NodeJS.ProcessEnv = process.env, h
   };
   const theirRc = path.join(real, "crushrc");
   const rcLines = [...(existsSync(theirRc) ? [`source ${bashWord(theirRc)}`] : []), ...(plan ? [`permissions deny ${CRUSH_PLAN_DENY.join(" ")}`] : [])];
-  const rc = rcLines.length ? `# Written by Friday for its own turns of Crush (CRUSH_GLOBAL_CONFIG names this folder): your crushrc, then Friday's additions.\n${rcLines.join("\n")}\n` : "";
+  const rc = rcLines.length ? `# Written by ACode for its own turns of Crush (CRUSH_GLOBAL_CONFIG names this folder): your crushrc, then ACode's additions.\n${rcLines.join("\n")}\n` : "";
   const body = `${JSON.stringify(json, null, 2)}\n`;
-  const root = path.join(home, ".friday", "crush");
+  const root = path.join(home, ".acode", "crush");
   const dir = path.join(root, createHash("sha1").update(body).update(rc).digest("hex").slice(0, 12));
   if (!existsSync(path.join(dir, "crush.json"))) {
     mkdirSync(dir, { recursive: true });
@@ -4119,7 +4120,7 @@ const CRUSH_SESSION = /^INFO (?:Created|Continuing) session for non-interactive 
  * Crush (Charm's coding agent, `crush`), which speaks no ACP: one `crush run` a turn, the instruction on stdin and its answer
  * printed as plain text (`--quiet`, no spinner). A non-interactive run approves everything itself, so there is no Manual; Plan
  * hides its editing and shell tools (crushConfig). Its logs (`--verbose`, on stderr) name the conversation's id, which the next
- * turn hands back (`--session`), so two Friday sessions in one folder keep their own. Without an id it carries on the most recent
+ * turn hands back (`--session`), so two ACode sessions in one folder keep their own. Without an id it carries on the most recent
  * conversation in the folder (`--continue`).
  */
 export const crush: Adapter = {
@@ -4190,7 +4191,7 @@ function extraDirs(): string[] {
       path.join(h, ".cursor", "bin"),
       // Where Cursor's command-line agent installs itself on Windows.
       path.join(local, "cursor-agent"),
-      // Devin's, Kiro's and Antigravity CLI's own installers: on PATH only for programs started after them, so Friday looks here itself.
+      // Devin's, Kiro's and Antigravity CLI's own installers: on PATH only for programs started after them, so ACode looks here itself.
       path.join(local, "devin", "cli", "bin"),
       path.join(local, "Kiro-Cli"),
       path.join(local, "agy", "bin"),
@@ -4249,7 +4250,7 @@ const HOST_SESSION_VARS = new Set([
 /**
  * A person's own shell's variables: this process's, less the ones a host Claude Code session set, which a coding tool started in
  * the shell would take as its own. Claude Code reading an inherited CLAUDE_CODE_CHILD_SESSION stopped saving its transcript, so
- * the conversation carried on in the terminal view was lost to Friday (Arun's screenshot, 2026-10-30).
+ * the conversation carried on in the terminal view was lost to ACode (Arun's screenshot, 2026-10-30).
  */
 export function shellEnv(base: NodeJS.ProcessEnv = process.env): Record<string, string> {
   const env: Record<string, string> = {};
@@ -4258,17 +4259,17 @@ export function shellEnv(base: NodeJS.ProcessEnv = process.env): Record<string, 
 }
 
 /**
- * Friday's own server's secrets, which sit in this process's environment where the server and the runner are one (the open-source
- * edition, FRIDAY_URL=local): what signs every session's sign-in and seals the kept tokens. No coding tool has a use for them, and
+ * ACode's own server's secrets, which sit in this process's environment where the server and the runner are one (the open-source
+ * edition, ACODE_URL=local): what signs every session's sign-in and seals the kept tokens. No coding tool has a use for them, and
  * one that printed its environment put them in the session for everyone in it to read (Security L10). A model's key
  * (OPENROUTER_API_KEY and the like) stays: the tools read those.
  */
-const FRIDAY_SERVER_SECRETS = new Set(["SESSION_SECRET", "TOKEN_ENCRYPTION_KEY", "TOKEN_ENCRYPTION_KEYS"]);
+const ACODE_SERVER_SECRETS = new Set(["SESSION_SECRET", "TOKEN_ENCRYPTION_KEY", "TOKEN_ENCRYPTION_KEYS"]);
 
 export function childEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const hosted = !!(base.CLAUDECODE || base.CLAUDE_CODE_ENTRYPOINT || base.CLAUDE_CODE_DESKTOP_APP_VERSION);
   const env: NodeJS.ProcessEnv = { ...base, PATH: childPath() };
-  for (const k of Object.keys(env)) if (HOST_SESSION_VARS.has(k) || k.startsWith("CLAUDE_CODE_SDK_") || FRIDAY_SERVER_SECRETS.has(k)) delete env[k];
+  for (const k of Object.keys(env)) if (HOST_SESSION_VARS.has(k) || k.startsWith("CLAUDE_CODE_SDK_") || ACODE_SERVER_SECRETS.has(k)) delete env[k];
   // Inside a host session this points at the host's local auth proxy, not at
   // anything the person configured, and it only works with the host's token.
   if (hosted && env.ANTHROPIC_BASE_URL && /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(env.ANTHROPIC_BASE_URL)) delete env.ANTHROPIC_BASE_URL;
@@ -4302,11 +4303,11 @@ export async function runCli(bin: string, args: string[], timeoutMs = 20_000, ex
  */
 export async function loginStatus(tool: EngineTool, bin: string, account?: string): Promise<boolean | null> {
   const own = await toolsOwnStatus(tool, bin, account);
-  // A tool that can't say, whose sign-in Friday proved here: signed in (acp-signin.ts).
+  // A tool that can't say, whose sign-in ACode proved here: signed in (acp-signin.ts).
   return own === null && !account && wasProven(tool) ? true : own;
 }
 async function toolsOwnStatus(tool: EngineTool, bin: string, account?: string): Promise<boolean | null> {
-  // A sign-in Friday is carrying out with the tool answers for itself (acp-signin.ts), rather than the tool being started every
+  // A sign-in ACode is carrying out with the tool answers for itself (acp-signin.ts), rather than the tool being started every
   // few seconds to ask; one that ran in a terminal is the tool's own to say, as before.
   const going = account ? null : acpSignInState(tool);
   if (going?.phase === "done") return true;
@@ -4356,8 +4357,8 @@ export async function copilotSignedIn(home = process.env.COPILOT_HOME || path.jo
   }
 }
 
-/** FRIDAY_CLAUDE_BIN, FRIDAY_COPILOT_BIN...: a tool's executable named by hand. */
-const envBin = (tool: EngineTool) => `FRIDAY_${tool.toUpperCase()}_BIN`;
+/** ACODE_CLAUDE_BIN, ACODE_COPILOT_BIN...: a tool's executable named by hand. */
+const envBin = (tool: EngineTool) => `ACODE_${tool.toUpperCase()}_BIN`;
 
 /**
  * Extensions a Windows executable can carry, best first.
@@ -4437,7 +4438,7 @@ const lookOnce = (key: string, tool: EngineTool, bin: string, account?: string):
   }
   return p;
 };
-/** When a sign-in was last started through Friday, by tool: its check is kept quick for a while after (see `quietFor`). */
+/** When a sign-in was last started through ACode, by tool: its check is kept quick for a while after (see `quietFor`). */
 const signInStarted = new Map<EngineTool, number>();
 export function noteSignInStarted(tool: EngineTool): void {
   signInStarted.set(tool, Date.now());
@@ -4445,7 +4446,7 @@ export function noteSignInStarted(tool: EngineTool): void {
 /**
  * How long an answer other than "signed in" stands before the CLI is asked again: five seconds, but a minute for Antigravity,
  * whose every start unpacks about a gigabyte (T3 Code's note), unless somebody started signing in to it here in the last ten
- * minutes. A sign-in Friday carries out answers for itself meanwhile (agy-signin.ts), and ends by forgetting what was learned.
+ * minutes. A sign-in ACode carries out answers for itself meanwhile (agy-signin.ts), and ends by forgetting what was learned.
  */
 const quietFor = (tool: EngineTool) => (tool === "antigravity" && Date.now() - (signInStarted.get(tool) ?? 0) > 600_000 ? 60_000 : 5_000);
 export async function loginStatusCached(tool: EngineTool, bin: string, account?: string, trueFor = 600_000): Promise<boolean | null> {
@@ -4458,7 +4459,7 @@ export async function loginStatusCached(tool: EngineTool, bin: string, account?:
         refreshing.add(key);
         void Promise.race([lookOnce(key, tool, bin, account), new Promise<null>((r) => setTimeout(() => r(null), 5_000))])
           .then((v) => {
-            // Not over a sign-in or sign-out through Friday that happened meanwhile (forgetLoginStatus).
+            // Not over a sign-in or sign-out through ACode that happened meanwhile (forgetLoginStatus).
             if (v === null || statusMemo.get(key) !== hit) return;
             statusMemo.set(key, { at: Date.now(), value: Promise.resolve(v) });
             lastStatus.set(key, v);
@@ -4563,8 +4564,8 @@ async function scanBin(tool: EngineTool): Promise<string | null> {
  *
  * Cursor is the case that matters: the editor is what most people download,
  * and it ships a `cursor` command that only opens files. The headless agent
- * Friday drives is a separate install, so "Cursor is on this computer" and
- * "Friday can use Cursor" are different facts and the card should say which.
+ * ACode drives is a separate install, so "Cursor is on this computer" and
+ * "ACode can use Cursor" are different facts and the card should say which.
  */
 export async function findApp(tool: EngineTool): Promise<boolean> {
   if (tool !== "cursor") return false;
@@ -4710,7 +4711,7 @@ export async function launcher(bin: string): Promise<Launch> {
     const versioned = await versionedNode(bin);
     if (versioned) return versioned;
     throw new Error(
-      `${bin} is a script wrapper this runner can't start directly. Point its FRIDAY_<TOOL>_BIN (FRIDAY_CODEX_BIN, FRIDAY_COPILOT_BIN...) at the real executable (a .exe, or the CLI's own .js entry point).`,
+      `${bin} is a script wrapper this runner can't start directly. Point its ACODE_<TOOL>_BIN (ACODE_CODEX_BIN, ACODE_COPILOT_BIN...) at the real executable (a .exe, or the CLI's own .js entry point).`,
     );
   }
   // On macOS and Linux npm's `codex` is a link to that same launcher script.

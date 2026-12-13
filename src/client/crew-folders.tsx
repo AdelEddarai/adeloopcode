@@ -38,7 +38,7 @@ export function useCrewFolders(identity: Identity): [CrewFolders, (next: CrewFol
   return [f, save];
 }
 
-const SHUT = "friday.crewFolders.shut";
+const SHUT = "acode.crewFolders.shut";
 export function useShutFolders(): [Set<string>, (id: string) => void] {
   const [shut, setShut] = useState<Set<string>>(() => {
     try {

@@ -4,8 +4,8 @@ import type { AgentTool } from "./agent/tools.js";
 import { mountedServers, type Mounted } from "./runner/connections.js";
 
 /**
- * The MCP servers set up on this computer (runner/connections.ts), as tools for Friday's own agent too (Arun, 2026-11-17: "like
- * these connections can be used by any of my agents too"). The coding tools get them in their own configs on each turn; Friday's
+ * The MCP servers set up on this computer (runner/connections.ts), as tools for ACode's own agent too (Arun, 2026-11-17: "like
+ * these connections can be used by any of my agents too"). The coding tools get them in their own configs on each turn; ACode's
  * agent speaks MCP itself, here: each server opened when first used, kept open while it's used, closed after five idle minutes.
  * A server that's down is left out of that step's tools rather than holding it up.
  */
@@ -164,7 +164,7 @@ async function open(m: Mounted): Promise<Live> {
   }
 }
 
-/** Every server Friday's agent has open, closed: at shutdown, and for a test to end. */
+/** Every server ACode's agent has open, closed: at shutdown, and for a test to end. */
 export function closeConnectionTools(): void {
   for (const l of live.values()) l.close();
   live.clear();
@@ -182,7 +182,7 @@ function rendered(r: any): string {
   return text || (r?.structuredContent ? JSON.stringify(r.structuredContent) : "(no output)");
 }
 
-/** Every connected server's tools, for one step of Friday's agent: mcp__<server>__<tool>, as the hosted edition names them. */
+/** Every connected server's tools, for one step of ACode's agent: mcp__<server>__<tool>, as the hosted edition names them. */
 export async function connectionTools(): Promise<AgentTool[]> {
   const servers = await mountedServers("friday").catch(() => [] as Mounted[]);
   const out: AgentTool[] = [];
@@ -226,7 +226,7 @@ export async function connectionTools(): Promise<AgentTool[]> {
   return out;
 }
 
-/** A connected server by its name, as Friday's agent sees it (mountedServers), or null when it isn't on. */
+/** A connected server by its name, as ACode's agent sees it (mountedServers), or null when it isn't on. */
 async function serverNamed(name: string): Promise<Mounted | null> {
   return (await mountedServers("friday").catch(() => [] as Mounted[])).find((m) => m.name === name) ?? null;
 }
@@ -253,7 +253,7 @@ export async function connectionToolList(server: string): Promise<{ name: string
 }
 
 /**
- * One tool of a connected server called by Friday itself, not an agent (Arun, 2026-11-30: crew mates woken by "an email from
+ * One tool of a connected server called by ACode itself, not an agent (Arun, 2026-11-30: crew mates woken by "an email from
  * *@acme.com"): what it returned, its text and any structured content. Only a wake's look calls it, with a tool that reads.
  */
 export async function callConnectionTool(server: string, tool: string, args: Record<string, unknown>): Promise<{ text: string; structured?: unknown; isError: boolean }> {

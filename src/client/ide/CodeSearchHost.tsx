@@ -9,8 +9,8 @@ export function CodeSearchHost({ identity, folder }: { identity: Identity; folde
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const on = () => setOpen(true);
-    window.addEventListener("friday:code-search", on);
-    return () => window.removeEventListener("friday:code-search", on);
+    window.addEventListener("acode:code-search", on);
+    return () => window.removeEventListener("acode:code-search", on);
   }, []);
   useEffect(() => {
     if (!folder) return;

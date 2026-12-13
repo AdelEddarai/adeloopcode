@@ -10,8 +10,8 @@ import { localKV } from "../src/local/kv.js";
  * each session's log in a file of its own: Arun, "ensure when the user updates their sessions and things dont disappear").
  */
 
-const LOG = "friday:{s1}:events";
-const CONTROL = "friday:{s1}:control";
+const LOG = "acode:{s1}:events";
+const CONTROL = "acode:{s1}:control";
 
 async function home(t: { after(fn: () => Promise<void>): void }) {
   const dir = await mkdtemp(path.join(tmpdir(), "friday-kv-update-"));

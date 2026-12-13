@@ -54,7 +54,7 @@ test("a place is kept, replaced and forgotten by chat", async () => {
   const { rememberPlace, placeOf } = await import("../src/client/ide/restore.js");
   rememberPlace("s1", { seq: 4, off: -10, top: 290 });
   assert.equal(placeOf("s1")?.seq, 4);
-  assert.match(String((globalThis as unknown as { localStorage: Storage }).localStorage.getItem("friday.code.scroll")), /"s1"/);
+  assert.match(String((globalThis as unknown as { localStorage: Storage }).localStorage.getItem("acode.code.scroll")), /"s1"/);
   rememberPlace("s1", null);
   assert.equal(placeOf("s1"), null);
 });
@@ -67,7 +67,7 @@ test("a place whose row is not drawn yet is not put back, so the feed is asked a
 test("Code opens on this window's folder, else the last one kept, and a choice changes both", async () => {
   g.sessionStorage = store();
   g.localStorage = store();
-  (g.localStorage as Storage).setItem("friday.ide.last", "/work/last");
+  (g.localStorage as Storage).setItem("acode.ide.last", "/work/last");
   const m = await import("../src/client/ide/mode.js");
   assert.equal(m.restoredIdeRoot(), "/work/last", "a launch starts from the last one");
   assert.equal(m.getIdeRoot(), null, "held back until the check answers");
@@ -75,7 +75,7 @@ test("Code opens on this window's folder, else the last one kept, and a choice c
   assert.equal(m.getIdeRoot(), "/work/last");
   m.setIdeRoot("/work/new");
   assert.equal(m.restoredIdeRoot(), null, "a choice is not a restored folder");
-  assert.equal((g.localStorage as Storage).getItem("friday.ide.last"), "/work/new");
+  assert.equal((g.localStorage as Storage).getItem("acode.ide.last"), "/work/new");
   m.setIdeRoot(null);
-  assert.equal((g.localStorage as Storage).getItem("friday.ide.last"), null, "closing the folder forgets it");
+  assert.equal((g.localStorage as Storage).getItem("acode.ide.last"), null, "closing the folder forgets it");
 });

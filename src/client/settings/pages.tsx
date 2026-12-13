@@ -54,7 +54,7 @@ import { SetDialog, SetMore, SetRow, SetSection, Status } from "./kit.js";
 
 /**
  * Settings' eight pages (Arun, 2026-12-04, approving the redesign mock), each cards of rows under plain headings. Every setting of
- * the 21 old sections is on one of them (Friday Work HQ/product/designs/settings-redesign/audit.md, "Where every current control
+ * the 21 old sections is on one of them (ACode Work HQ/product/designs/settings-redesign/audit.md, "Where every current control
  * lands"); what each stores and does is as it was.
  */
 
@@ -124,13 +124,13 @@ export function GeneralPage({ identity }: { identity: Identity }) {
           </SetRow>
         )}
         {isLocal() && (
-          <SetRow label="Morning brief in Slack" setting="brief-slack" help="Also as a direct message from Friday's Slack app, when Slack is connected.">
+          <SetRow label="Morning brief in Slack" setting="brief-slack" help="Also as a direct message from ACode's Slack app, when Slack is connected.">
             <BriefSlackControl identity={identity} />
           </SetRow>
         )}
       </SetSection>
 
-      {/* Voice input (VoiceSettings.tsx): this computer's Friday only. */}
+      {/* Voice input (VoiceSettings.tsx): this computer's ACode only. */}
       {isLocal() && (
         <SetSection id="voice" title="Voice">
           <SpeechRow />
@@ -150,7 +150,7 @@ export function GeneralPage({ identity }: { identity: Identity }) {
       )}
 
       {/* Beside you (spec 23): what ⌘⇧Space reads of the app you were in; the desktop app only. */}
-      {isLocal() && typeof window !== "undefined" && !!(window as unknown as { fridayDesktop?: unknown }).fridayDesktop && (
+      {isLocal() && typeof window !== "undefined" && !!(window as unknown as { acodeDesktop?: unknown }).acodeDesktop && (
         <SetSection id="beside" title="Beside you">
           <BesideRows />
         </SetSection>
@@ -165,13 +165,13 @@ export function GeneralPage({ identity }: { identity: Identity }) {
   );
 }
 
-export function ToolsPage({ identity, workspace, models }: { identity: Identity; workspace: WorkspaceUsage | null; /** Friday's own models, on a plan with Friday's agent (the hosted edition). */ models?: ReactNode }) {
+export function ToolsPage({ identity, workspace, models }: { identity: Identity; workspace: WorkspaceUsage | null; /** ACode's own models, on a plan with ACode's agent (the hosted edition). */ models?: ReactNode }) {
   return (
     <>
       <CodingToolsSection identity={identity} />
       {models}
       <SetHeading id="models" title="Models">
-        {/* Models on this computer that Friday starts itself (Arun, 2026-12-04: "spin up local models within Friday"). */}
+        {/* Models on this computer that ACode starts itself (Arun, 2026-12-04: "spin up local models within ACode"). */}
         <LocalModelsSection identity={identity} />
         <div data-setting="own-models">
           <SettingsGroup className="set-own-models">
@@ -234,7 +234,7 @@ interface ChromeState {
   browsers: { id: string; name: string; connected: boolean }[];
 }
 
-/** Friday for Chrome as one row: whether a Chrome is paired and connected, and Set up or Manage for the steps and pairing. */
+/** ACode for Chrome as one row: whether a Chrome is paired and connected, and Set up or Manage for the steps and pairing. */
 function ChromeRow() {
   const [state, setState] = useState<ChromeState | null>(null);
   const [open, setOpen] = useState(false);
@@ -263,7 +263,7 @@ function ChromeRow() {
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         {paired ? "Manage" : "Set up"}
       </Button>
-      <SetDialog open={open} onOpenChange={setOpen} title="Friday for Chrome" wide>
+      <SetDialog open={open} onOpenChange={setOpen} title="ACode for Chrome" wide>
         <ChromeSettings />
       </SetDialog>
     </SetRow>

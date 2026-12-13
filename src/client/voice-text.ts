@@ -72,10 +72,10 @@ export function promptFor(o: { repo?: string; branch?: string; text?: string }):
   return [where ? `${where}.` : "", box].filter(Boolean).join(" ");
 }
 
-/** One line on turning the microphone on, for where Friday runs: the desktop app, or a browser (which asks for the page first). */
+/** One line on turning the microphone on, for where ACode runs: the desktop app, or a browser (which asks for the page first). */
 export function micRefusedLine(p: string, desktop: boolean): string {
   const where = /Mac/.test(p) ? "System Settings › Privacy & Security › Microphone" : /Win/.test(p) ? "Settings › Privacy › Microphone" : "";
-  if (desktop) return where ? `Turn on the microphone for Friday in ${where}.` : "Friday can't use the microphone: check it's connected and allowed in your sound settings.";
+  if (desktop) return where ? `Turn on the microphone for ACode in ${where}.` : "ACode can't use the microphone: check it's connected and allowed in your sound settings.";
   return where ? `Allow the microphone for this page, and in ${where}.` : "Allow the microphone for this page, in the address bar.";
 }
 

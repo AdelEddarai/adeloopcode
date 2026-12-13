@@ -135,13 +135,13 @@ export function NewInWork({ sid, invite, state, onBack, onMade }: { sid: string;
     if (ext === "md" || ext === "markdown" || ext === "txt") return make({ kind: "doc", title, body: text });
     if (ext === "html" || ext === "htm") return make({ kind: "app", title, body: text });
     if (ext === "json" && /"items"\s*:/.test(text)) return make({ kind: "canvas", title, body: text });
-    setSaid(`Friday can't read .${ext} files here yet. Bring in a CSV, Markdown, text or HTML file, or ask a mate to turn it into one.`);
+    setSaid(`ACode can't read .${ext} files here yet. Bring in a CSV, Markdown, text or HTML file, or ask a mate to turn it into one.`);
   };
   const askMate = () => {
     if (!target || !askText.trim()) return;
     const text = `Make this in Work: ${askText.trim()}`;
-    const ask: AskLane = { lane: target, text, sid, reply: (r) => (r.ok ? (setAskText(""), dispatchEvent(new CustomEvent("friday:notice", { detail: `Asked ${nameOf(target)}` })), onBack()) : setSaid(r.error ?? "That didn't send")) };
-    dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    const ask: AskLane = { lane: target, text, sid, reply: (r) => (r.ok ? (setAskText(""), dispatchEvent(new CustomEvent("acode:notice", { detail: `Asked ${nameOf(target)}` })), onBack()) : setSaid(r.error ?? "That didn't send")) };
+    dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (!ask.handled) setSaid("Open the room's chat to ask a mate.");
   };
   const shown = STARTS.filter((x) => tab === "all" || x.kind === tab);

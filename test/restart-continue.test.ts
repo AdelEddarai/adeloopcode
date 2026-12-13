@@ -1,4 +1,4 @@
-// A turn cut short by Friday or its runner restarting (restart-continue.ts): resumed with one line where its conversation holds
+// A turn cut short by ACode or its runner restarting (restart-continue.ts): resumed with one line where its conversation holds
 // it, at most three times in five minutes on a lane.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -15,7 +15,7 @@ function log(rows: [ActorRef, EventBody, number?][]): SessionEvent[] {
 const asked: EventBody = { type: "instruction", text: "Fix the cart total.", interrupt: false };
 
 test("a turn the tool had got going on is resumed with a line; one cut before it did anything is sent again whole", () => {
-  assert.equal(CONTINUE_RESTART, "Continue where you left off. Your last turn was cut short when Friday restarted.");
+  assert.equal(CONTINUE_RESTART, "Continue where you left off. Your last turn was cut short when ACode restarted.");
   const worked = log([
     [ada, asked],
     [tool, { type: "run.started", causedBy: 1 }],

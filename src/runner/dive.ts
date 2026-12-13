@@ -20,7 +20,7 @@ import { remoteOf } from "./git.js";
  * Inside the folder only, the same as repo-read: never `..` out of it, never git's own folder, never a .env or a key.
  */
 
-const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".venv", "venv", "__pycache__", "target", ".turbo", ".cache", "coverage", "vendor", ".friday", ".svelte-kit", "Pods", "DerivedData"]);
+const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".venv", "venv", "__pycache__", "target", ".turbo", ".cache", "coverage", "vendor", ".acode", ".svelte-kit", "Pods", "DerivedData"]);
 const MAX_FILES = 6000;
 /** A file past this is data or generated, not something a page explains by its lines: counted as a file, its lines not read. */
 const MAX_BYTES = 1_000_000;

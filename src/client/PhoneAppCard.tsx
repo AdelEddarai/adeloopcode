@@ -7,7 +7,7 @@ import { TESTFLIGHT_URL, cardHidden, hideCard, markGotApp, type PhoneDevice } fr
 import "./phone.css";
 
 /**
- * On a new thread, under the box: Friday is on iPhone, with the TestFlight code to scan and the way to pair (Arun, 2026-11-24: "a
+ * On a new thread, under the box: ACode is on iPhone, with the TestFlight code to scan and the way to pair (Arun, 2026-11-24: "a
  * persistent tag or something in the new thread page where it will show the user that they can now use ios mobile app", B of
  * designs/2026-11-24-phone-settings). It stays until a phone pairs or it is answered: closing it asks first whether they got the
  * app ("add cofirmation to close it like if did they install and join"). Never shown to someone with a phone paired already.
@@ -22,7 +22,7 @@ function Qr({ text, size }: { text: string; size: number }) {
   let d = "";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 3},${r + 3}h1v1h-1z`;
   return (
-    <svg className="phone-qr" width={size} height={size} viewBox={`0 0 ${n + 6} ${n + 6}`} role="img" aria-label="Code that opens Friday in TestFlight" shapeRendering="crispEdges">
+    <svg className="phone-qr" width={size} height={size} viewBox={`0 0 ${n + 6} ${n + 6}`} role="img" aria-label="Code that opens ACode in TestFlight" shapeRendering="crispEdges">
       <rect width={n + 6} height={n + 6} fill="#fff" />
       <path d={d} fill="#111" />
     </svg>
@@ -40,7 +40,7 @@ export function PhoneAppCard() {
   const [step, setStep] = useState<Step | null>(null);
   const [name, setName] = useState("");
   const [copied, setCopied] = useState(false);
-  // Shown only once Friday has said no phone is paired; and while shown, it watches for one pairing.
+  // Shown only once ACode has said no phone is paired; and while shown, it watches for one pairing.
   useEffect(() => {
     if (cardHidden()) return;
     let gone = false;
@@ -80,13 +80,13 @@ export function PhoneAppCard() {
 
   if (step === "ask")
     return (
-      <section className="pa-card" data-step="ask" aria-label="Friday for iPhone" aria-live="polite">
+      <section className="pa-card" data-step="ask" aria-label="ACode for iPhone" aria-live="polite">
         <span className="pa-ic" aria-hidden="true">
           <SmartphoneIcon className="size-4" />
         </span>
         <div className="pa-body">
           <h4>Did you get it on your phone?</h4>
-          <p>Installed TestFlight, joined Friday's test and opened the app?</p>
+          <p>Installed TestFlight, joined ACode's test and opened the app?</p>
           <div className="pa-acts">
             <Button type="button" size="sm" onClick={() => (markGotApp(), setStep("pair"))}>
               Yes, I'm in
@@ -104,7 +104,7 @@ export function PhoneAppCard() {
     );
   if (step === "pair")
     return (
-      <section className="pa-card" data-step="pair" aria-label="Friday for iPhone" aria-live="polite">
+      <section className="pa-card" data-step="pair" aria-label="ACode for iPhone" aria-live="polite">
         <span className="pa-ic" aria-hidden="true">
           <LinkIcon className="size-4" />
         </span>
@@ -124,7 +124,7 @@ export function PhoneAppCard() {
     );
   if (step === "paired")
     return (
-      <section className="pa-card" data-step="paired" aria-label="Friday for iPhone" aria-live="polite">
+      <section className="pa-card" data-step="paired" aria-label="ACode for iPhone" aria-live="polite">
         <span className="pa-ic" data-tone="ok" aria-hidden="true">
           <CheckIcon className="size-4" />
         </span>
@@ -135,7 +135,7 @@ export function PhoneAppCard() {
       </section>
     );
   return (
-    <section className="pa-card" data-step="card" aria-label="Friday for iPhone">
+    <section className="pa-card" data-step="card" aria-label="ACode for iPhone">
       <button type="button" className="pa-x" aria-label="Close" onClick={() => setStep("ask")}>
         <XIcon className="size-3.5" />
       </button>
@@ -151,7 +151,7 @@ export function PhoneAppCard() {
           <i aria-hidden="true" />
           New · in testing
         </div>
-        <h4>Friday is on iPhone</h4>
+        <h4>ACode is on iPhone</h4>
         <p>Watch your agents work, answer their go-aheads and hear the moment work lands, wherever you are.</p>
         <div className="pa-acts">
           <Button type="button" size="sm" onClick={pair}>

@@ -41,7 +41,7 @@ export const pinnedColour = (seed: string): number | null => ((m) => (m ? Number
 export const withColour = (seed: string, n: number) => `${shapeSeed(seed)}~c${n}`;
 
 /** A teammate's colour: its mascot, its @name in the box, its name over its words. */
-export const teamColour = (seed: string) => ((p) => (p !== null ? ALL_COLOURS[p]! : isV2(seed) ? ALL_COLOURS[(hash(seed) >>> 3) % ALL_COLOURS.length]! : TEAM_COLOURS[SLOTS[(hash(seed || "Friday") >>> 3) % SLOTS.length]!]!))(pinnedColour(seed));
+export const teamColour = (seed: string) => ((p) => (p !== null ? ALL_COLOURS[p]! : isV2(seed) ? ALL_COLOURS[(hash(seed) >>> 3) % ALL_COLOURS.length]! : TEAM_COLOURS[SLOTS[(hash(seed || "ACode") >>> 3) % SLOTS.length]!]!))(pinnedColour(seed));
 
 /**
  * A look for a new teammate whose colour none of the team's has, while one is free: `seed` itself when its colour is free, else

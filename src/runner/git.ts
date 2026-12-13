@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile, spawn } from "node:child_process";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
@@ -46,21 +47,21 @@ const at = (cwd: string, shadow?: Shadow): string[] => (shadow ? ["--git-dir", s
  * adds 70 characters to the repository's own path, and in a deep folder git refused to write it: no checkpoint, so no undo.
  * Git for Windows reads this; everywhere else it is an unknown key that git ignores.
  */
-// core.fsmonitor off: git runs its value as a command on every status and add, so a repository's config could make Friday's
+// core.fsmonitor off: git runs its value as a command on every status and add, so a repository's config could make ACode's
 // own checkpoint or commit run anything (2026-11-04 security review). It only makes status faster where it is set.
 const LONG = ["-c", "core.longpaths=true", "-c", "core.quotePath=false", "-c", "core.fsmonitor=false"];
 // quotePath: a file name past ASCII as it is. Quoted and octal-escaped, `café.ts` came back as `"b/caf\303\251.ts"`, which
 // the Diff panel showed as such and no later pathspec matched, so the file couldn't be committed from the app.
 
 /**
- * A folder that isn't its owner's own checkout on their own computer: one uploaded to Friday's server, where git runs as the
+ * A folder that isn't its owner's own checkout on their own computer: one uploaded to ACode's server, where git runs as the
  * server beside everyone else's sessions. Git runs programs a repository's settings name (hooks, a filter or textconv driver
  * bound by .gitattributes, an external diff, a pager, a credential or signing helper), so there every call is made as below.
  * The first guard is uploaded.ts, which never lets an upload bring a `.git`; this is the second, for the day that one slips
  * (2026-11-27 security review: an uploaded archive's own .git/config ran its programs as the server).
  */
 const untrusted = new AsyncLocalStorage<true>();
-/** Every git call `fn` makes, however deep, is made as for a folder Friday doesn't trust. */
+/** Every git call `fn` makes, however deep, is made as for a folder ACode doesn't trust. */
 export const inUntrustedRepo = <T>(fn: () => Promise<T>): Promise<T> => untrusted.run(true, fn);
 
 /** The subcommands that draw a diff, which is where a textconv or external diff program would run. */
@@ -71,7 +72,7 @@ const DRAWS_DIFF = new Set(["diff", "show", "log", "diff-tree", "diff-index", "d
  * no system or per-user settings or attributes, no hooks, no external diff or textconv program, no prompt, and an environment
  * built up from nothing (as a command's is there, see repo-read.ts) plus what the call itself passed, so a program git did start
  * would find none of the server's keys in its own environment.
- * ponytail: a clean/smudge filter has no switch; what stops one is that the folder's .git/config is Friday's own (uploaded.ts).
+ * ponytail: a clean/smudge filter has no switch; what stops one is that the folder's .git/config is ACode's own (uploaded.ts).
  */
 /**
  * An empty folder for no hooks and an empty file for no global settings, made once: git on Windows can't open the null device
@@ -261,7 +262,7 @@ export async function trackBranch(cwd: string, name: string): Promise<void> {
 }
 
 /**
- * Files Friday itself put in the folder.
+ * Files ACode itself put in the folder.
  *
  * The old connect command downloaded the runner into whatever directory it was
  * run in, which was usually the project, and those copies are still out there —
@@ -274,12 +275,12 @@ export async function trackBranch(cwd: string, name: string): Promise<void> {
 // sqlite folder that showed in the Diff panel and went into commits and copies (sweep, 2026-11-28).
 const OURS = /^(friday-runner\.mjs|runner\.log|\.friday\/(?!rules\.md$)|\.claude\/scheduled_tasks\.lock$|\.aider\.tags\.cache\.v\d+\/)|(^|\/)\.DS_Store$/;
 /**
- * The pathspecs that leave Friday's own .friday/ out of a commit or a copy's patch: everything in it but rules.md, which is the repo's
+ * The pathspecs that leave ACode's own .friday/ out of a commit or a copy's patch: everything in it but rules.md, which is the repo's
  * (a rule saved in a chat travels with the team's commits; Arun, 2026-11-19: "correct the agent once ... it becomes a rule every tool
  * follows"). A pathspec can't name "all but one", so each other entry is named.
  */
 async function fridayExcludes(root: string): Promise<string[]> {
-  const names = await readdir(path.join(root, ".friday")).catch(() => [] as string[]);
+  const names = await readdir(path.join(root, ".acode")).catch(() => [] as string[]);
   return [...names.filter((n) => n !== "rules.md").map((n) => `:(exclude,literal).friday/${n}`), ":(exclude,glob).aider.tags.cache.v*/**"];
 }
 
@@ -355,13 +356,13 @@ export async function shadowSnapshot(cwd: string, onSkip?: (why: string) => void
     return null;
   }
   const gitDir = path.join(tmpdir(), `friday-shadow-${randomUUID().slice(0, 8)}`);
-  const id = ["-c", "user.email=runner@friday.local", "-c", "user.name=Friday"];
+  const id = ["-c", "user.email=runner@friday.local", "-c", "user.name=ACode"];
   try {
     await git(cwd, ["init", "-q", "--bare", gitDir]);
     await writeFile(path.join(gitDir, "info", "exclude"), `${NEVER.join("\n")}\n`, "utf8");
     const g = at(cwd, { gitDir, head: "" });
     await git(cwd, [...g, "add", "-A"]);
-    await git(cwd, [...g, ...id, "commit", "-q", "--allow-empty", "-m", "what the folder looked like when Friday arrived"]);
+    await git(cwd, [...g, ...id, "commit", "-q", "--allow-empty", "-m", "what the folder looked like when ACode arrived"]);
     const head = (await git(cwd, [...g, "rev-parse", "HEAD"])).trim();
     return { gitDir, head };
   } catch {
@@ -384,7 +385,7 @@ const LANE_DIR = /-[0-9a-f]{8}$/;
  * even the folder.
  */
 export function worktreeRoot(): string {
-  return path.resolve(process.env.FRIDAY_WORKTREES || path.join(homedir(), ".friday", "worktrees"));
+  return path.resolve(process.env.ACODE_WORKTREES || path.join(acodeHome(), "worktrees"));
 }
 
 const slug = (s: string) =>
@@ -430,7 +431,7 @@ async function ignoreLink(dir: string): Promise<void> {
   const had = await readFile(file, "utf8").catch(() => "");
   if (had.split(/\r?\n/).includes("/node_modules")) return;
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${had}${had && !had.endsWith("\n") ? "\n" : ""}# Friday: the node_modules link in its copies of this folder\n/node_modules\n`, "utf8");
+  await writeFile(file, `${had}${had && !had.endsWith("\n") ? "\n" : ""}# ACode: the node_modules link in its copies of this folder\n/node_modules\n`, "utf8");
 }
 
 /** The dependency folders a copy links from its folder rather than installs again. */
@@ -497,7 +498,7 @@ async function excludeLinks(dir: string, rels: string[]): Promise<void> {
   const add = lines.filter((l) => !have.has(l));
   if (!add.length) return;
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${had}${had && !had.endsWith("\n") ? "\n" : ""}# Friday: dependency links in its copies of this folder\n${add.join("\n")}\n`, "utf8");
+  await writeFile(file, `${had}${had && !had.endsWith("\n") ? "\n" : ""}# ACode: dependency links in its copies of this folder\n${add.join("\n")}\n`, "utf8");
 }
 
 /** The dependency links in a copy (linkDeps), taken out as links and never followed. False when one won't come out. */
@@ -549,9 +550,9 @@ const START_EXCLUDE = [
 
 /**
  * The home folder, a whole disk, or a folder straight under a disk's top (/Users, C:\\Users): never a project, whatever git
- * says. A repository there takes in everything the person has, so Friday neither makes one there (startRepo) nor snapshots one
+ * says. A repository there takes in everything the person has, so ACode neither makes one there (startRepo) nor snapshots one
  * (snapshotTree): a ~/.git made by mistake had every lane under home snapshot all of home at once, each holding git's whole
- * list of untracked files, and Friday ran out of memory minutes after every launch (2026-12-02).
+ * list of untracked files, and ACode ran out of memory minutes after every launch (2026-12-02).
  */
 const realpathOr = (p: string): string => {
   try {
@@ -589,17 +590,17 @@ export async function startRepo(cwd: string, who: { name: string; email?: string
     const file = path.join(dir, ".git", "info", "exclude");
     const had = await readFile(file, "utf8").catch(() => "");
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, `${had}${had && !had.endsWith("\n") ? "\n" : ""}# Friday: kept out of the first commit it made here\n${START_EXCLUDE.join("\n")}\n`, "utf8");
+    await writeFile(file, `${had}${had && !had.endsWith("\n") ? "\n" : ""}# ACode: kept out of the first commit it made here\n${START_EXCLUDE.join("\n")}\n`, "utf8");
   }
   await git(dir, ["add", "-A"], [0], 120_000);
   // As the person, when git doesn't know who they are: the commit needs a name, and it is theirs.
   const known = (await git(dir, ["config", "user.email"], [0, 1]).catch(() => "")).trim();
-  const ident = known ? [] : ["-c", `user.name=${who.name || "Friday"}`, "-c", `user.email=${who.email || "friday@localhost"}`];
-  await git(dir, [...ident, "commit", "-q", "--allow-empty", "--no-verify", "-m", "Starting point\n\nWhat was in this folder when Friday made it a git repository, so each agent can work in its own copy."], [0], 120_000);
+  const ident = known ? [] : ["-c", `user.name=${who.name || "ACode"}`, "-c", `user.email=${who.email || "friday@localhost"}`];
+  await git(dir, [...ident, "commit", "-q", "--allow-empty", "--no-verify", "-m", "Starting point\n\nWhat was in this folder when ACode made it a git repository, so each agent can work in its own copy."], [0], 120_000);
 }
 
 /**
- * `on`: a copy on a branch of the person's choosing rather than one of Friday's own, for a folder whose uncommitted work keeps
+ * `on`: a copy on a branch of the person's choosing rather than one of ACode's own, for a folder whose uncommitted work keeps
  * it where it is (Arun, 2026-10-26). `branch` alone is an existing branch (or origin's, which git then tracks); with `base`,
  * `branch` is a new one started from `base`.
  */
@@ -607,7 +608,7 @@ export async function addWorktree(cwd: string, name?: string, carry = false, on?
   const root = (await git(cwd, ["rev-parse", "--show-toplevel"])).trim();
   const own = name ? slug(name) || "agent" : "";
   // A lane's copy is a spare made ahead of time when there is one (see topUpSpares): `worktree add` is 3-9s of the attach.
-  // Not for a branch of its own: a spare is cut at the folder's HEAD, on a branch of Friday's.
+  // Not for a branch of its own: a spare is cut at the folder's HEAD, on a branch of ACode's.
   const spare = own && !on ? await takeSpare(root, own) : null;
   const id = spare?.id ?? randomUUID().slice(0, 8);
   const dir = spare?.dir ?? (own ? path.join(worktreeRoot(), `${slug(path.basename(root)) || "repo"}-${id}`) : path.join(tmpdir(), `friday-race-${id}`));
@@ -677,8 +678,8 @@ export async function isSpareCopy(dir: string): Promise<boolean> {
   return branch === "HEAD" && (await spareMark(dir).then((m) => access(m)).then(() => true, () => false));
 }
 /**
- * Which Friday made a copy, in its own git folder: "local" for the app on this computer (storage.ts puts away its copies no session
- * names any more). A linked Friday's runner shares the worktrees folder, and leaves what it made unmarked.
+ * Which ACode made a copy, in its own git folder: "local" for the app on this computer (storage.ts puts away its copies no session
+ * names any more). A linked ACode's runner shares the worktrees folder, and leaves what it made unmarked.
  */
 const MADE_MARK = "friday-made";
 export async function markMadeHere(dir: string): Promise<void> {
@@ -890,7 +891,7 @@ function ownTop(dir: string): string | null {
   return LANE_DIR.test(top) ? path.resolve(top) : null;
 }
 
-/** Whether `dir` is, or is inside, a checkout Friday made (a racer's copy, a lane's worktree): the only folders it opens as a repository for the IDE. */
+/** Whether `dir` is, or is inside, a checkout ACode made (a racer's copy, a lane's worktree): the only folders it opens as a repository for the IDE. */
 export const isOwnCheckout = (dir: string): boolean => path.isAbsolute(dir) && ownTop(dir) !== null;
 
 /**
@@ -1028,7 +1029,7 @@ export interface ParkedLane {
   made: boolean;
   env: Record<string, string>;
 }
-const parkedRoot = () => path.join(path.resolve(process.env.FRIDAY_HOME || path.join(homedir(), ".friday")), "parked");
+const parkedRoot = () => path.join(path.resolve(process.env.ACODE_HOME || path.join(acodeHome())), "parked");
 const parkedFile = (top: string) => path.join(parkedRoot(), `${path.basename(top)}.json`);
 /** Park and restore of one copy, one at a time: a session opened while tidy parks it waits for that, then brings it back. */
 const laneLine = new Map<string, Promise<unknown>>();
@@ -1081,7 +1082,7 @@ export async function parkLane(dir: string, bytes = 0): Promise<"parked" | "not-
     if (await isSpareCopy(top)) return "not-ours";
     const branch = (await git(top, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")).trim();
     if (!branch || branch === "HEAD") return "detached";
-    // Untracked files included; the dependency links are Friday's own (a link at the top of an older copy shows as `?? node_modules`).
+    // Untracked files included; the dependency links are ACode's own (a link at the top of an older copy shows as `?? node_modules`).
     const status = (await git(top, ["status", "--porcelain", "-z", "--untracked-files=all"]).catch(() => null));
     if (status === null) return "failed";
     const lines = status.split("\0").filter(Boolean);
@@ -1132,7 +1133,7 @@ export async function parkLane(dir: string, bytes = 0): Promise<"parked" | "not-
 /**
  * A parked copy made again where it was, on its branch, before anything runs in it: its dependency links, its .env files as they
  * were and what .worktreeinclude names, its stack. Also a copy cleared before copies were parked (the three-day sweep), found by
- * the branch its folder's id names in the folder it was a copy of (`copyOf`). Null when `dir` is no copy of Friday's or has no
+ * the branch its folder's id names in the folder it was a copy of (`copyOf`). Null when `dir` is no copy of ACode's or has no
  * record and no branch to come back from; the folder's path once it is there. Marks the copy as used now, so it isn't parked again
  * for a while. Throws when the branch can't be checked out (somebody has it checked out elsewhere).
  */
@@ -1232,7 +1233,7 @@ export async function sweepWorktrees(olderThanMs = 3 * 24 * 60 * 60_000, inUse: 
     if (await dropWorktree(dir, "committed").catch(() => false)) gone++;
   }
   // The kept snapshot indexes of folders not looked at in a fortnight: a cache, made again when one is (10,600 files on one computer).
-  const kept = path.join(homedir(), ".friday", "snapshot-index");
+  const kept = path.join(acodeHome(), "snapshot-index");
   for (const f of await readdir(kept).catch(() => [] as string[])) {
     if (!/^[0-9a-f]{16}/.test(f)) continue;
     const at = path.join(kept, f);
@@ -1473,7 +1474,7 @@ const headerPath = (h: string) => h.replace(/^diff --git a\//, "").replace(/ b\/
 // changes and their stash are exactly as they left them. Ignored files are
 // neither saved nor restored, which is what keeps node_modules out of it.
 
-const FRIDAY_IDENT = { GIT_AUTHOR_NAME: "Friday", GIT_AUTHOR_EMAIL: "checkpoint@friday.local", GIT_COMMITTER_NAME: "Friday", GIT_COMMITTER_EMAIL: "checkpoint@friday.local" };
+const ACODE_IDENT = { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "checkpoint@friday.local", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "checkpoint@friday.local" };
 
 /**
  * Undo has to give back the bytes that were there, so line-ending conversion is
@@ -1510,7 +1511,7 @@ function gitEnv(cwd: string, args: string[], env: Record<string, string>, { inpu
  * a name anyone can work out would be trusted for what the files hold, so a checkpoint, and an undo to it, would put back
  * someone else's choice of old content. A worktree's goes with the worktree (see dropWorktree).
  */
-const keptIndex = (root: string) => path.join(homedir(), ".friday", "snapshot-index", createHash("sha1").update(root).digest("hex").slice(0, 16));
+const keptIndex = (root: string) => path.join(acodeHome(), "snapshot-index", createHash("sha1").update(root).digest("hex").slice(0, 16));
 
 /**
  * Untracked files a snapshot leaves out: a picture, video or sound over a megabyte, anything over 25 MB, and, past
@@ -1566,7 +1567,7 @@ async function snapshotExcludes(root: string, env: Record<string, string>, file:
   }
   const lines = [...leftOut(sized)].map(ignoreLine).filter((l): l is string => !!l);
   const own = await globalExcludes(root);
-  await writeFile(file, `${own}${own && !own.endsWith("\n") ? "\n" : ""}# Friday: left out of its checkpoints (big, or a picture, video or sound)\n${lines.join("\n")}\n`, "utf8");
+  await writeFile(file, `${own}${own && !own.endsWith("\n") ? "\n" : ""}# ACode: left out of its checkpoints (big, or a picture, video or sound)\n${lines.join("\n")}\n`, "utf8");
 }
 
 /**
@@ -1639,7 +1640,7 @@ const keptHead = new Map<string, string | null>();
 /**
  * The working tree as a tree object, via an index that is not the person's.
  *
- * One at a time per repository (2026-12-02: a dozen lanes snapshotting one folder at once ran Friday out of memory). One asked
+ * One at a time per repository (2026-12-02: a dozen lanes snapshotting one folder at once ran ACode out of memory). One asked
  * for while another runs waits for it and then takes its own, which starts from the index that one kept, so it sees the folder
  * as it is when asked; everyone who asks while that one waits shares it. Refused for a folder that is no project
  * (notAProjectFolder), and for a while for one found to have too many untracked files.
@@ -1797,7 +1798,7 @@ export async function checkpoint(cwd: string, label: string): Promise<string | n
   });
   if (!snap) return null;
   const { tree, head } = snap;
-  const sha = (await gitEnv(root, ["commit-tree", tree, ...(head ? ["-p", head] : []), "-m", `friday checkpoint: ${label}`.slice(0, 200)], FRIDAY_IDENT)).trim();
+  const sha = (await gitEnv(root, ["commit-tree", tree, ...(head ? ["-p", head] : []), "-m", `friday checkpoint: ${label}`.slice(0, 200)], ACODE_IDENT)).trim();
   await git(root, ["update-ref", `refs/friday/checkpoints/${sha}`, sha]);
   return sha;
 }
@@ -1917,7 +1918,7 @@ export async function baseAfterCommit(cwd: string, base: string, from: string, t
     await gitEnv(root, ["read-tree", base], env);
     await gitEnv(root, ["--literal-pathspecs", "reset", "-q", to, "--pathspec-from-file=-", "--pathspec-file-nul"], env, { input: `${paths.join("\0")}\0` });
     const tree = (await gitEnv(root, ["write-tree"], env)).trim();
-    return (await gitEnv(root, ["commit-tree", tree, "-p", to, "-m", "friday base: after a commit"], FRIDAY_IDENT)).trim();
+    return (await gitEnv(root, ["commit-tree", tree, "-p", to, "-m", "friday base: after a commit"], ACODE_IDENT)).trim();
   } finally {
     await rm(index, { force: true }).catch(() => {});
   }
@@ -2094,7 +2095,7 @@ export interface Committed {
  * Stage everything and commit it, optionally on a new branch.
  *
  * Everything means what the Files tab shows: tracked changes and new files git
- * doesn't ignore, minus Friday's own runner and log. The person's own git
+ * doesn't ignore, minus ACode's own runner and log. The person's own git
  * identity signs it — it is their commit, made from their session.
  */
 /**
@@ -2794,7 +2795,7 @@ const GH_READS = /^repos\/[\w.-]{1,100}\/[\w.-]{1,100}\/(events|actions\/runs|is
  * doesn't count, and a crew mate's wake can ask every minute for nothing. gh exits 1 on a 304, its headers still printed.
  */
 export async function repoGet(route: string, etag: string): Promise<GhGot | { error: string }> {
-  if (!GH_READS.test(route) || route.includes("..")) return { error: "Friday only reads a repository's events, runs and comments here." };
+  if (!GH_READS.test(route) || route.includes("..")) return { error: "ACode only reads a repository's events, runs and comments here." };
   const args = ["api", "-i", ...(etag ? ["-H", `If-None-Match: ${etag.replace(/[\r\n]/g, "")}`] : []), route];
   const out = await gh(homedir(), args).catch((e: Error & { stdout?: string }) => {
     if (e.stdout && /^HTTP\/[\d.]+ \d{3}/.test(e.stdout)) return e.stdout;
@@ -2926,7 +2927,7 @@ async function showVscode(dir: string): Promise<void> {
 
 /** What a pull request's checkout is of (pr-ide.ts PrContext), kept in the copy's own git folder, where nothing else looks. */
 export async function prKeep(dir: string, json: string): Promise<void> {
-  if (!isOwnCheckout(dir)) throw new Error("That isn't a copy Friday made.");
+  if (!isOwnCheckout(dir)) throw new Error("That isn't a copy ACode made.");
   await writeFile(path.join((await git(dir, ["rev-parse", "--absolute-git-dir"])).trim(), "friday-pr.json"), json);
 }
 export async function prKept(dir: string): Promise<string | null> {
@@ -2937,7 +2938,7 @@ export async function prKept(dir: string): Promise<string | null> {
 
 /** The change a pull request makes, as git sees it in its copy: what the head has that the base's merge point doesn't. Read-only. */
 export async function prDiff(dir: string, base: string): Promise<string> {
-  if (!isOwnCheckout(dir)) throw new Error("That isn't a pull request copy of Friday's.");
-  if (!SAFE_BASE.test(base)) throw new Error(`Friday can't compare against a branch named "${base.slice(0, 60)}": it has characters git would read as something else.`);
+  if (!isOwnCheckout(dir)) throw new Error("That isn't a pull request copy of ACode's.");
+  if (!SAFE_BASE.test(base)) throw new Error(`ACode can't compare against a branch named "${base.slice(0, 60)}": it has characters git would read as something else.`);
   return git(dir, ["diff", "--no-color", "--no-ext-diff", "-U3", `origin/${base}...HEAD`], [0], 60_000);
 }

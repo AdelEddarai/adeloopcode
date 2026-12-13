@@ -35,7 +35,7 @@ export function memoryBudget(total = os.totalmem(), platform: NodeJS.Platform = 
 }
 
 export type Fit = "ok" | "tight" | "no";
-/** Whether `need` bytes fit in `budget`, less what is already taken by other models Friday runs (`taken`). */
+/** Whether `need` bytes fit in `budget`, less what is already taken by other models ACode runs (`taken`). */
 export const fitOf = (need: number, budget: number, taken = 0): Fit => (need > budget - taken ? "no" : need > (budget - taken) * 0.85 ? "tight" : "ok");
 
 export const CONTEXT_STEPS = [2048, 4096, 8192, 16_384, 32_768, 65_536, 131_072, 262_144];
@@ -92,7 +92,7 @@ export function splitFlags(line: string): string[] {
   return out;
 }
 
-/** Flags Friday sets itself: given again in the extra flags they'd fight Friday's, so they're refused with the field to use. */
+/** Flags ACode sets itself: given again in the extra flags they'd fight ACode's, so they're refused with the field to use. */
 const OWN_FLAGS: Record<string, string> = { "-m": "the model", "--model": "the model", "--port": "Port", "--host": "", "-c": "Context", "--ctx-size": "Context", "--alias": "", "-a": "" };
 
 /** llama-server's arguments for a model, with what the person chose. Listens on this computer only. */
@@ -100,7 +100,7 @@ export function serverArgs(p: { file: string; alias: string; port: number; ctx: 
   const extra = splitFlags(p.opts.extra ?? "");
   for (const f of extra) {
     const name = f.split("=")[0]!;
-    if (name in OWN_FLAGS) throw new Error(OWN_FLAGS[name] ? `Set ${OWN_FLAGS[name]} in its own field, not in the extra flags (${name}).` : `Friday sets ${name} itself; take it out of the extra flags.`);
+    if (name in OWN_FLAGS) throw new Error(OWN_FLAGS[name] ? `Set ${OWN_FLAGS[name]} in its own field, not in the extra flags (${name}).` : `ACode sets ${name} itself; take it out of the extra flags.`);
   }
   const has = (...names: string[]) => extra.some((f) => names.includes(f.split("=")[0]!));
   const args = ["-m", p.file, "--alias", p.alias, "--host", "127.0.0.1", "--port", String(p.port), "-c", String(p.ctx)];
@@ -124,7 +124,7 @@ export const portFree = (port: number, host = "127.0.0.1") =>
     srv.listen(port, host, () => srv.close(() => resolve(true)));
   });
 
-/** The first free port from `from`, skipping `taken` (ports Friday's own models hold, even mid-start). */
+/** The first free port from `from`, skipping `taken` (ports ACode's own models hold, even mid-start). */
 export async function pickPort(from = 8081, taken: Iterable<number> = [], free = portFree): Promise<number> {
   const skip = new Set(taken);
   for (let p = from; p < from + 200; p++) if (!skip.has(p) && (await free(p))) return p;
@@ -148,7 +148,7 @@ export function loadProgress(log: string): number {
 /** Why a llama-server didn't start or stopped, in plain words, from the end of its log. */
 export function failureReason(log: string, code: number | null): string {
   const t = log.slice(-6000);
-  if (/address already in use|couldn't bind|bind.*failed/i.test(t)) return "Its port was taken by something else. Start it again: Friday picks another.";
+  if (/address already in use|couldn't bind|bind.*failed/i.test(t)) return "Its port was taken by something else. Start it again: ACode picks another.";
   if (/unknown (model )?architecture[: ]+'?([\w.-]+)/i.test(t)) return `This llama.cpp doesn't know the model's architecture (${/unknown (?:model )?architecture[: ]+'?([\w.-]+)/i.exec(t)![1]}). Update llama.cpp, then start it again.`;
   // A newer model than this llama.cpp knows: its tokenizer (Qwen4's 'qwen4' on llama.cpp 1.1.0; Arun, 2026-12-06: "i donwload this too but wont start").
   if (/unknown pre-tokenizer type[: ]+'?([\w.-]+)/i.test(t)) return `This llama.cpp doesn't know the model's tokenizer (${/unknown pre-tokenizer type[: ]+'?([\w.-]+)/i.exec(t)![1]}) yet: it needs a newer llama.cpp than the one installed.`;
@@ -157,6 +157,6 @@ export function failureReason(log: string, code: number | null): string {
   if (/error: invalid argument|unknown argument|error while handling argument/i.test(t)) return `llama-server didn't take one of its flags: ${(/(?:invalid|unknown) argument:?\s*(\S+)/i.exec(t)?.[1] ?? "check the extra flags")}.`;
   if (/failed to load model|error loading model|unable to load model/i.test(t)) return "llama-server couldn't load the model file. Its log says why.";
   if (/GGML_ASSERT|segmentation fault|SIGSEGV|abort trap|signal SIGABRT/i.test(t)) return "llama-server crashed (an internal error in llama.cpp).";
-  if (code === null) return "llama-server was stopped from outside Friday.";
+  if (code === null) return "llama-server was stopped from outside ACode.";
   return `llama-server stopped (exit ${code}). Its log says why.`;
 }

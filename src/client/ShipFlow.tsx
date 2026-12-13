@@ -150,7 +150,7 @@ export function ShipFlow({ state, me, sid, invite, send, lane, events }: { state
               <button
                 type="button"
                 className="sd-act"
-                title="Friday watches the pull request, hands red checks and new review comments to the agent, and pushes the fixes until it merges"
+                title="ACode watches the pull request, hands red checks and new review comments to the agent, and pushes the fixes until it merges"
                 onClick={async () => {
                   const r = await send({ type: "pr.shepherd", on: state.shepherd?.prUrl !== prUrl, lane });
                   if (!r.ok) setFetched(r.error ?? "Couldn't hand the pull request over.");

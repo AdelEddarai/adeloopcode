@@ -77,7 +77,7 @@ test("the cards agents draw come too, and what a step gave back to look at (Arun
   assert.equal(phonePage(log, "main", Infinity).events.length, 2);
 });
 
-test("Work's artifact calls keep their title and artifact, Friday's check keeps only its phase, and a taken-back message comes too", () => {
+test("Work's artifact calls keep their title and artifact, ACode's check keeps only its phase, and a taken-back message comes too", () => {
   const body = "x".repeat(3000);
   const log = [
     ev(1, { type: "agent.message", text: "", toolCalls: [{ id: "m", name: "mcp__friday__make_artifact", arguments: JSON.stringify({ kind: "table", title: "Launch tracker", content: body }) }, { id: "e", name: "mcp__friday__edit_artifact", arguments: JSON.stringify({ artifact: "Launch brief", edits: [{ find: body, replace: body }] }) }] }),

@@ -18,7 +18,7 @@ test("the block: a heading, the walk inline, before and after side by side, the 
   assert.match(block, /### Proof\n\n!\[\/checkout, walked through what changed\]\(https:\/\/x\/a\.gif\)/);
   assert.match(block, /\| Before \| After \|\n\| --- \| --- \|\n\| !\[\/checkout before the change\]\(https:\/\/x\/b\.gif\) \| !\[\/checkout after the change\]\(https:\/\/x\/a\.gif\) \|/);
   assert.match(block, /- 2\.4s · New: “Pay now”\n- 5\.2s · Clicked “Pay now”/);
-  assert.match(block, /Recorded by Friday when the work finished/);
+  assert.match(block, /Recorded by ACode when the work finished/);
   const lone = proofBlock({ page: "/", after: "https://x/a.gif" });
   assert.ok(!lone.includes("| Before |"), "no table without a before clip");
   assert.ok(!proofBlock({ page: "/a]|b", after: "u" }).includes("a]|b"), "a page can't break its alt text or the table");

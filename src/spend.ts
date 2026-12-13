@@ -11,7 +11,7 @@ export * from "./spend-price.js";
  * visibility to the user for them to trust an agent working autonomously").
  *
  * From the log alone: each turn's `agent.usage` as its tool reported it (fresh input, what it wrote to its cache, what it read back
- * from it, output and the reasoning in it, and the model), and Friday's own steps' tokens. Priced at the model's list price: on a
+ * from it, output and the reasoning in it, and the model), and ACode's own steps' tokens. Priced at the model's list price: on a
  * plan that is what the work would have cost on the API, the only dollar figure there is. A model with no known list price is
  * counted in tokens and said to be unpriced, never given a made-up figure.
  */
@@ -26,7 +26,7 @@ export interface SpendRun {
   endedAt: number | null;
   /** What it was asked, in a line. */
   ask: string;
-  /** Why it started (run-why.ts): a person asked, a crew mate, a routine, a wake, Friday. */
+  /** Why it started (run-why.ts): a person asked, a crew mate, a routine, a wake, ACode. */
   by: Why;
   tokens: Tokens;
   turns: number;
@@ -94,7 +94,7 @@ export function spendOf(places: readonly Place[], from: number, tz?: string): Sp
       }
       if (b.type === "run.started") {
         const asked = b.causedBy !== undefined ? p.events.find((x) => x.seq === b.causedBy) : undefined;
-        const ask = asked?.body.type === "instruction" ? line(asked.body.text.replace(/^\[(Check-in|Friday)\]\s*/, "")) : "";
+        const ask = asked?.body.type === "instruction" ? line(asked.body.text.replace(/^\[(Check-in|ACode)\]\s*/, "")) : "";
         const by = whyRun(p.events, e);
         const r: SpendRun = { sid: p.sid, lane, seq: e.seq, startedAt: e.ts, endedAt: null, ask, by, tokens: NO_TOKENS, turns: 0, models: [], usd: null, unpriced: 0 };
         open.set(lane, r);
@@ -123,7 +123,7 @@ export function spendOf(places: readonly Place[], from: number, tz?: string): Sp
       if (!t || e.ts < from) continue;
       const price = priceFor(tool, model, e.ts);
       const cost = price ? usdOf(t, price) : null;
-      const name = model ? plainModel(model) : tool === "friday" ? "Friday's own model" : `${(tool && ENGINE_NAMES[tool as EngineTool]) || tool || "A coding tool"}'s own pick`;
+      const name = model ? plainModel(model) : tool === "friday" ? "ACode's own model" : `${(tool && ENGINE_NAMES[tool as EngineTool]) || tool || "A coding tool"}'s own pick`;
       tokens = add(tokens, t);
       turns += b.type === "agent.usage" ? 1 : 0;
       if (cost === null || !price) unpriced += tokensTotal(t);

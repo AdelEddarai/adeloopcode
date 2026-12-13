@@ -24,7 +24,7 @@ import type { Identity, RecentSession } from "./storage.js";
 import "./needs-you.css";
 
 /**
- * Needs you: everything waiting on you, across your sessions, Crew rooms and teammates, worst first, each with Friday's suggested
+ * Needs you: everything waiting on you, across your sessions, Crew rooms and teammates, worst first, each with ACode's suggested
  * answer and why (Arun, 2026-10-31: "most decisions take one tap"). The list is the server's (needs-you.ts); pull requests waiting
  * on your review are read from your computer and ranked in here the same way (needs-rank.ts).
  *
@@ -78,12 +78,12 @@ export function NeedsYou({ identity, recents, onReview, onCrew, onBoard }: { ide
     void load();
     const t = setInterval(() => document.visibilityState === "visible" && void load(), EVERY_MS);
     const now = () => void load();
-    addEventListener("friday:attention", now);
+    addEventListener("acode:attention", now);
     addEventListener(NEEDS_CHANGED, now);
     addEventListener("focus", now);
     return () => {
       clearInterval(t);
-      removeEventListener("friday:attention", now);
+      removeEventListener("acode:attention", now);
       removeEventListener(NEEDS_CHANGED, now);
       removeEventListener("focus", now);
     };
@@ -146,7 +146,7 @@ export function NeedsYou({ identity, recents, onReview, onCrew, onBoard }: { ide
     const next = shown[index + 1] ?? shown[index - 1];
     setGone((g) => new Set(g).add(n.id));
     if (next) (setCursor(next.id), focusRow(next.id));
-    dispatchEvent(new Event("friday:attention"));
+    dispatchEvent(new Event("acode:attention"));
     // The sidebar's faces and rows and the crew list say it at once too, not on their next read (audit CREW-7, 2026-11-04).
     void refreshTeam(identity);
   };
@@ -189,7 +189,7 @@ export function NeedsYou({ identity, recents, onReview, onCrew, onBoard }: { ide
     if (n.putOff) return;
     // A review too, by its id, so it stays put off on every count and after a reload; the counts read it again once it is kept.
     void api(identity, "/api/needs-you/dismiss", { method: "POST", body: JSON.stringify({ id: n.id }) })
-      .then(() => dispatchEvent(new Event("friday:attention")))
+      .then(() => dispatchEvent(new Event("acode:attention")))
       .catch(() => {});
     setSaid(`Put off: ${n.text}`);
     const next = shown.filter((x) => !x.putOff && x.id !== n.id)[Math.min(index, shown.length - 2)];
@@ -244,7 +244,7 @@ export function NeedsYou({ identity, recents, onReview, onCrew, onBoard }: { ide
             )
           }
         >
-          When an agent, a teammate or a room needs a decision from you, it waits here with Friday's suggested answer.
+          When an agent, a teammate or a room needs a decision from you, it waits here with ACode's suggested answer.
         </EmptyState>
       ) : !error || shown.length > 0 ? (
       <header className="ny-head">
@@ -258,7 +258,7 @@ export function NeedsYou({ identity, recents, onReview, onCrew, onBoard }: { ide
         {shown.length > 0 && (
           <p className="ny-keys" aria-hidden="true">
             <kbd>j</kbd>
-            <kbd>k</kbd> move · <kbd>↵</kbd> take Friday's answer · <kbd>e</kbd> edit · <kbd>x</kbd> not now · <kbd>o</kbd> open
+            <kbd>k</kbd> move · <kbd>↵</kbd> take ACode's answer · <kbd>e</kbd> edit · <kbd>x</kbd> not now · <kbd>o</kbd> open
           </p>
         )}
       </header>
@@ -367,12 +367,12 @@ export function NeedsYou({ identity, recents, onReview, onCrew, onBoard }: { ide
                       <p className="ny-suggest">
                         <Icon name="bulb" size={14} />
                         <span>
-                          <span className="ny-suggest-by">{s.by === "asker" ? `${n.who} recommends` : "Friday suggests"}</span> <b>{pick?.label ?? `“${s.answer}”`}</b>
+                          <span className="ny-suggest-by">{s.by === "asker" ? `${n.who} recommends` : "ACode suggests"}</span> <b>{pick?.label ?? `“${s.answer}”`}</b>
                           <span className="ny-reason"> · {s.reason}</span>
                         </span>
                       </p>
                     ) : n.thinking ? (
-                      <p className="ny-suggest quiet">Friday is reading it…</p>
+                      <p className="ny-suggest quiet">ACode is reading it…</p>
                     ) : n.noSuggestion ? (
                       <p className="ny-suggest quiet">{n.noSuggestion}</p>
                     ) : null}
@@ -473,7 +473,7 @@ function CrewNow({ team }: { team: Team }) {
   }, []);
   if (!mates.length) return null;
   const working = mates.filter((m) => m.status === "working").length;
-  const go = (lane: string) => openTeammate(team, lane, (r) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: r.sid, invite: r.invite } })));
+  const go = (lane: string) => openTeammate(team, lane, (r) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: r.sid, invite: r.invite } })));
   return (
     <section className="ny-crew" aria-label="Your crew right now">
       <div className="ny-crew-head">

@@ -11,7 +11,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "../
 
 const ada: ActorRef = { id: "u-ada", name: "Ada", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 const NOW = Date.UTC(2026, 9, 20, 12);
 
 function log(rows: [ActorRef, EventBody, string?, number?][]): SessionEvent[] {
@@ -42,7 +42,7 @@ function session(engines: Record<string, LaneEngine>, more: [ActorRef, EventBody
 test("out of usage: another tool in the same code, free first; never the same tool, someone else's own plan, one also out, offline, or on its own triggers", () => {
   const codex = engine({ tool: "codex" });
   const [s, e] = session({ lc: engine({}), lx: codex });
-  assert.deepEqual(limitTargets(s, e, "lc", NOW).map((t) => t.id), ["lx", MAIN_LANE], "Codex, free and on its own subscription, then Friday Code (borrowing the folder)");
+  assert.deepEqual(limitTargets(s, e, "lc", NOW).map((t) => t.id), ["lx", MAIN_LANE], "Codex, free and on its own subscription, then ACode Code (borrowing the folder)");
   assert.match(limitTargets(s, e, "lc", NOW)[0]!.why, /Codex is free/);
 
   // Never the same tool: on this computer it is the same sign-in, out too; anywhere else, carrying on as another sign-in is getting
@@ -72,7 +72,7 @@ test("out of usage: another tool in the same code, free first; never the same to
   assert.ok(!stillLimited(e6, "lx", NOW + 4 * 3_600_000), "until its limit lifts");
 });
 
-test("a busy agent comes after a free one, and the task handed on is what the run was asked, not Friday's nudges", () => {
+test("a busy agent comes after a free one, and the task handed on is what the run was asked, not ACode's nudges", () => {
   const [s, e] = session({ lc: engine({}), lx: engine({ tool: "codex" }) }, [[tool, { type: "run.started", causedBy: 5 }, "lx"]]);
   assert.deepEqual(limitTargets(s, e, "lc", NOW).map((t) => t.id), [MAIN_LANE, "lx"]);
   assert.match(limitTargets(s, e, "lc", NOW)[1]!.why, /takes it after what it is doing/);
@@ -219,7 +219,7 @@ test("a task handed on is still the person's: when the second tool runs out too,
   assert.equal(humanCause(e, "lc", 6)?.id, ada.id, "Ada's own message");
   assert.equal(humanCause(e, "lx", 12)?.id, ada.id, "handed on from Ada's run, so Ada's too");
   const [, nudged] = session({ lc: engine({}) }, [[friday, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }, "lc"], [tool, { type: "run.started", causedBy: 11 }, "lc"]]);
-  assert.equal(humanCause(nudged, "lc", 12), null, "Friday's own nudge is nobody's");
+  assert.equal(humanCause(nudged, "lc", 12), null, "ACode's own nudge is nobody's");
 });
 
 test("the carry-on sent when a limit lifts isn't the task: the task is what the run before it was on", () => {

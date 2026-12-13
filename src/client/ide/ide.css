@@ -1,4 +1,4 @@
-/* Code's shell (IdeView.tsx and the panels around the editor). Every colour is one of Friday's variables, so dark and light
+/* Code's shell (IdeView.tsx and the panels around the editor). Every colour is one of ACode's variables, so dark and light
    flip with the app. The editor's own look is editor.css; the chat column's is agent-panel.css. Prefix: ix-. */
 
 .ix {

@@ -100,7 +100,7 @@ function lookup<T>(table: Record<string, T>, id: string): T | null {
   return key ? table[key]! : null;
 }
 
-/** The list price of the model a turn ran on, or null when Friday doesn't know one. */
+/** The list price of the model a turn ran on, or null when ACode doesn't know one. */
 export function priceFor(tool: string | undefined, model: string | undefined, at?: number): Price | null {
   if (!model) return null;
   const id = plainModel(model);

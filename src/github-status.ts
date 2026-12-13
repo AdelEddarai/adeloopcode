@@ -16,7 +16,7 @@ export interface PrStatus {
   mergeable: boolean | null;
   /** Which of the two answered. */
   source: "github" | "gh";
-  /** When it merged, from GitHub: the chat's merged card says so (MergedCard), not when Friday noticed. */
+  /** When it merged, from GitHub: the chat's merged card says so (MergedCard), not when ACode noticed. */
   mergedAt?: number;
 }
 

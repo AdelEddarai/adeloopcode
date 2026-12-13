@@ -3,7 +3,7 @@ import { ASKS_SEVERAL, type Ask } from "./ask-parse.js";
 /**
  * A coding tool's own question to the person, asked mid-turn while the tool waits for the answer: Claude Code's AskUserQuestion
  * and Codex's requestUserInput. T3 Code and Orca put both to the person in every mode, Full access included, and never answer
- * them for the person (Arun, 2026-12-07, after the T3 Code and Orca research). Friday does the same while the person is around:
+ * them for the person (Arun, 2026-12-07, after the T3 Code and Orca research). ACode does the same while the person is around:
  * the question goes up as the coding tool's question card (the AskCard the session already draws for a question at the end of a
  * turn), its answer goes back into the waiting tool, and only when nobody is there to answer (Away, a crew's room) is the tool
  * told to decide for itself, as before.

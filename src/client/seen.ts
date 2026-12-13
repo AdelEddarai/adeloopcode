@@ -12,7 +12,7 @@ import { awayFromApp } from "./prefs.js";
 
 /** Unlooked at this long is "away": shorter and the card would greet every coffee. */
 export const AWAY_MS = 30 * 60_000;
-const KEY = "friday.seen";
+const KEY = "acode.seen";
 const EVERY_MS = 30_000;
 
 export interface Seen {

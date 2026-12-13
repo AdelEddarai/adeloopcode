@@ -13,7 +13,7 @@ export interface LimitSaid {
   carrier: string;
   /** The tool it carried on with, when that isn't the carrier's own name (a crew mate on its backup). */
   with?: string | null;
-  /** For whom, when Friday moved it by itself: " for you", " for Ada" (limit-card.ts forWhomText). */
+  /** For whom, when ACode moved it by itself: " for you", " for Ada" (limit-card.ts forWhomText). */
   forWhom?: string;
 }
 

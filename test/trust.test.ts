@@ -9,8 +9,8 @@ import type { DiffFile, EventBody, SessionEvent } from "../src/types.js";
  * Trust: the reasons people stay.
  *
  * The diff is explained before it is shown, in three sentences read from the log. "Done" carries one word about
- * whether anything checked it. And a pull request carries a "Verified by Friday" block with a recording anyone can
- * open, so reviewers who have never used Friday can see the run for themselves.
+ * whether anything checked it. And a pull request carries a "Verified by ACode" block with a recording anyone can
+ * open, so reviewers who have never used ACode can see the run for themselves.
  */
 
 const file = (path: string, additions: number, deletions: number, status: DiffFile["status"] = "modified"): DiffFile => ({ path, status, additions, deletions, patch: "" });
@@ -39,10 +39,10 @@ test("done means one thing: checked, failed, or unverified; and nothing when not
   assert.equal(doneVerdict(0, "pass"), null);
 });
 
-test("the pull request carries a Verified by Friday block with the recording, when there is one", () => {
+test("the pull request carries a Verified by ACode block with the recording, when there is one", () => {
   let seq = 0;
   const t0 = 1_700_000_000_000;
-  const ev = (body: EventBody, kind: "human" | "agent" = "human"): SessionEvent => ({ seq: ++seq, ts: t0 + seq * 1000, actor: kind === "human" ? { id: "Priya", name: "Priya", kind } : { id: "engine:x", name: "Friday Code", kind }, body });
+  const ev = (body: EventBody, kind: "human" | "agent" = "human"): SessionEvent => ({ seq: ++seq, ts: t0 + seq * 1000, actor: kind === "human" ? { id: "Priya", name: "Priya", kind } : { id: "engine:x", name: "ACode Code", kind }, body });
   const events = [
     ev({ type: "session.created", title: "Dark mode", ownerId: "Priya", ownerName: "Priya", workspaceId: "w", options: { webSearch: false, controlMode: "ask", mcp: true, model: "", agent: null } } as EventBody),
     ev({ type: "instruction", text: "Add the toggle.", interrupt: false }),
@@ -55,7 +55,7 @@ test("the pull request carries a Verified by Friday block with the recording, wh
   ];
   const state = project("s", events);
   const body = prBodyFor(state, events, "https://friday.test/?session=s", "https://friday.test/?replay=s&t=tok");
-  assert.match(body, /## Verified by Friday\n\*\*Tests passed\*\* \(`npm test`\) · 1 command ran · 1 file changed\n▶ \[Watch the run\]\(https:\/\/friday\.test\/\?replay=s&t=tok\) — a read-only recording/);
-  assert.match(body, /Opened from a Friday session: https:\/\/friday\.test\/\?session=s$/);
+  assert.match(body, /## Verified by ACode\n\*\*Tests passed\*\* \(`npm test`\) · 1 command ran · 1 file changed\n▶ \[Watch the run\]\(https:\/\/friday\.test\/\?replay=s&t=tok\) — a read-only recording/);
+  assert.match(body, /Opened from a ACode session: https:\/\/friday\.test\/\?session=s$/);
   assert.ok(!/Watch the run/.test(prBodyFor(state, events, "https://friday.test/?session=s")), "no recording link when the viewer link is off");
 });

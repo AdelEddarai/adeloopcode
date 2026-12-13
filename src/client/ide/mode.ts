@@ -4,19 +4,19 @@ import { editorOf, type Editor } from "./vscode-util.js";
 import { sameFolder } from "./code-chats.js";
 
 /**
- * Agents or Code: which of Friday's two views fills the window (Arun, 2026-11-19: "make it a toggle for switching back and forth
+ * Agents or Code: which of ACode's two views fills the window (Arun, 2026-11-19: "make it a toggle for switching back and forth
  * with our current ADE to the IDE"). Agents is the app as it always was; Code is the built-in IDE (src/client/ide/IdeView.tsx).
  *
  * Kept tiny on purpose: the window bar and App read it, so it is part of the first load. Everything of the IDE itself is in the
  * lazy chunk behind IdeView.
  */
-export type FridayMode = "agents" | "code";
+export type ACodeMode = "agents" | "code";
 
-const KEY = "friday.mode";
+const KEY = "acode.mode";
 const listeners = new Set<() => void>();
-let current: FridayMode | null = null;
+let current: ACodeMode | null = null;
 
-function read(): FridayMode {
+function read(): ACodeMode {
   if (current) return current;
   let saved: string | null = null;
   try {
@@ -27,9 +27,9 @@ function read(): FridayMode {
   return (current = saved === "code" ? "code" : "agents");
 }
 
-export const getMode = (): FridayMode => read();
+export const getMode = (): ACodeMode => read();
 
-export function setMode(next: FridayMode): void {
+export function setMode(next: ACodeMode): void {
   if (read() === next) return;
   current = next;
   // Review changes was asked for Code; leaving Code withdraws it, so it can't pop open some other time.
@@ -51,7 +51,7 @@ export const toggleMode = (): void => setMode(read() === "code" ? "agents" : "co
  * Without App to hear it (a test page), it is the plain toggle.
  */
 export function swapMode(): void {
-  const ev = new CustomEvent("friday:swap-mode", { cancelable: true });
+  const ev = new CustomEvent("acode:swap-mode", { cancelable: true });
   window.dispatchEvent(ev);
   if (!ev.defaultPrevented) toggleMode();
 }
@@ -65,7 +65,7 @@ let reviewWanted: { root: string; at: number } | null = null;
 const REVIEW_FOR_MS = 45_000;
 export function wantReview(root: string): void {
   reviewWanted = { root, at: Date.now() };
-  window.dispatchEvent(new Event("friday:code-review"));
+  window.dispatchEvent(new Event("acode:code-review"));
 }
 export const takeReviewWanted = (root: string): boolean => {
   const w = reviewWanted;
@@ -82,17 +82,17 @@ export const takeReviewWanted = (root: string): boolean => {
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 
 /** The current mode and a way to change it, shared by every component that asks (and kept between runs). */
-export function useMode(): [FridayMode, (m: FridayMode) => void] {
-  return [useSyncExternalStore(subscribe, read, () => "agents" as FridayMode), setMode];
+export function useMode(): [ACodeMode, (m: ACodeMode) => void] {
+  return [useSyncExternalStore(subscribe, read, () => "agents" as ACodeMode), setMode];
 }
 
 /**
- * Which editor Code shows: real VS Code (an optional download, ide/VsCodeView.tsx) or Friday's own (ide/IdeView.tsx). VS Code is
- * the default where it can run; where it can't, or is not installed and the person says so, Friday's own fills in. Kept between
- * runs. Opening a file from elsewhere (openInCode) reaches either: VsCodeView and IdeView both listen for "friday:ide-open"
+ * Which editor Code shows: real VS Code (an optional download, ide/VsCodeView.tsx) or ACode's own (ide/IdeView.tsx). VS Code is
+ * the default where it can run; where it can't, or is not installed and the person says so, ACode's own fills in. Kept between
+ * runs. Opening a file from elsewhere (openInCode) reaches either: VsCodeView and IdeView both listen for "acode:ide-open"
  * and take the pending request, and VsCodeView hands it to the runner's vscode.open.
  */
-const EDITOR_KEY = "friday.ide.editor";
+const EDITOR_KEY = "acode.ide.editor";
 const editorListeners = new Set<() => void>();
 let editorNow: Editor | undefined;
 function readEditor(): Editor {
@@ -123,7 +123,7 @@ export function useEditorPref(): [Editor, (e: Editor) => void] {
 
 /**
  * Whether real VS Code is what Code is showing right now (VsCodeView sets it while its frame is up). The window bar reads it:
- * its sidebar, quick-open and bottom-panel buttons drive Friday's own editor and do nothing to VS Code's frame, so they are
+ * its sidebar, quick-open and bottom-panel buttons drive ACode's own editor and do nothing to VS Code's frame, so they are
  * left off while it shows. Not stored.
  */
 let vscodeShowing = false;
@@ -136,7 +136,7 @@ export function setVscodeShowing(on: boolean): void {
 export const useVscodeShowing = (): boolean => useSyncExternalStore((l) => (showingListeners.add(l), () => void showingListeners.delete(l)), () => vscodeShowing, () => false);
 
 /**
- * What the shell part (IdeView) listens for: `window` event "friday:ide-open" with detail `{ path: string; line?: number }`, a
+ * What the shell part (IdeView) listens for: `window` event "acode:ide-open" with detail `{ path: string; line?: number }`, a
  * file to open in the editor. `path` is relative to the IDE's root when it can be told, else absolute: IdeView resolves it.
  * Sent after the switch, so IdeView may not be mounted yet: openInCode keeps the last request in `pendingOpen`, which IdeView
  * takes with takePendingOpen() when it mounts, and an event reaches it when it was already there (cancelable: IdeView calls preventDefault() once it has opened the file).
@@ -144,7 +144,7 @@ export const useVscodeShowing = (): boolean => useSyncExternalStore((l) => (show
 export interface IdeOpenDetail {
   path: string;
   line?: number;
-  /** Opened from Friday's search (CodeSearch.tsx): the editor takes the keyboard, and `side` opens it in a column beside. */
+  /** Opened from ACode's search (CodeSearch.tsx): the editor takes the keyboard, and `side` opens it in a column beside. */
   focus?: boolean;
   side?: boolean;
 }
@@ -182,7 +182,7 @@ export function openInCode(path?: string, line?: number, opts: { review?: boolea
   // A session's file: Code opens that session's folder and shows the session as a linked tab (App's friday:code-session-root, the
   // one place it takes a session's), before the switch so it knows the mode was Agents.
   if (opts.folder) setIdeRoot(opts.folder);
-  else if (path) window.dispatchEvent(new CustomEvent("friday:code-session-root", { detail: { review: !!opts.review, ...(opts.dir ? { folder: opts.dir } : {}) } }));
+  else if (path) window.dispatchEvent(new CustomEvent("acode:code-session-root", { detail: { review: !!opts.review, ...(opts.dir ? { folder: opts.dir } : {}) } }));
   // A session App can't place (not in its list), or a teammate's or race lane's own folder: the file would open outside the
   // workspace, or on the last session's folder. The folder it was found in is where Code goes then.
   if (path && opts.dir) {
@@ -196,7 +196,7 @@ export function openInCode(path?: string, line?: number, opts: { review?: boolea
   // After the switch has drawn: when IdeView was already there the event opens it and clears the wait.
   setTimeout(() => {
     if (pending !== detail) return;
-    const ev = new CustomEvent("friday:ide-open", { detail, cancelable: true });
+    const ev = new CustomEvent("acode:ide-open", { detail, cancelable: true });
     window.dispatchEvent(ev);
     // Taken by an IdeView that was already there (it calls preventDefault): nothing left to hand a later mount.
     if (ev.defaultPrevented) pending = null;
@@ -204,7 +204,7 @@ export function openInCode(path?: string, line?: number, opts: { review?: boolea
 }
 
 /**
- * A session's folder on this computer: the folder its agents actually edit, not a project folder Friday made for it. A main lane
+ * A session's folder on this computer: the folder its agents actually edit, not a project folder ACode made for it. A main lane
  * working in a worktree edits the worktree (`cwd`), not the repo it was copied from (`path`): looking at the repo would show none
  * of the agent's changes.
  */
@@ -225,12 +225,12 @@ export function foldersOf(r: Pick<RecentSession, "repos"> | undefined): string[]
  * The folder Code has open: only one the person chose (Open Folder, a recent, "Open in Code" on a session's changes). Code opens
  * with none, on its start screen, and doesn't follow the agents' sessions (Arun, 2026-11-19: "make sure the ide opens blank and not
  * like agent work, like the user needs to select the stuff to get started"). Kept through a reload, and, since wave 4, to the next
- * launch: the last folder the person chose is where they come back to (Arun, 2026-11-19: "quit Friday mid-work and come back
+ * launch: the last folder the person chose is where they come back to (Arun, 2026-11-19: "quit ACode mid-work and come back
  * exactly where you were"). This window's own choice (sessionStorage) wins over the last one kept (localStorage), which is what a
  * new window or a launch starts from; closing the folder forgets both.
  */
-const ROOT_KEY = "friday.ide.root";
-const LAST_ROOT_KEY = "friday.ide.last";
+const ROOT_KEY = "acode.ide.root";
+const LAST_ROOT_KEY = "acode.ide.last";
 const rootListeners = new Set<() => void>();
 let rootNow: string | null | undefined;
 /** Whether the folder came from the last launch and not from a choice made in this window: App checks it still exists. */

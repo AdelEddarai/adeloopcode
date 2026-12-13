@@ -201,7 +201,7 @@ test("a coding tool asking before it runs something is waiting on whoever drives
 
 test("nobody driving: a permission request is the owner's", () => {
   const s = session({ driver: null, approvals: { main: { id: "k2", seq: 31, scope: "turn", items: [] } } } as Partial<SessionState>);
-  assert.equal(attentionIn(s, ME)[0]!.text, "Friday Code is asking before it goes on");
+  assert.equal(attentionIn(s, ME)[0]!.text, "ACode Code is asking before it goes on");
   assert.deepEqual(attentionIn(s, "u-maya"), []);
 });
 
@@ -267,7 +267,7 @@ test("an answer that asks nothing, or goes on working, is not waiting on anyone"
   assert.deepEqual(attentionIn(s, ME), []);
 });
 
-test("Friday's own agent asks with ask_human, so its prose is not read for questions", () => {
+test("ACode's own agent asks with ask_human, so its prose is not read for questions", () => {
   const s = engineLane({ engines: {} } as Partial<SessionState>);
   apply(s, ev(41, { type: "agent.message", text: ASKING, toolCalls: [] }));
   apply(s, ev(42, { type: "run.ended", outcome: "done" }));

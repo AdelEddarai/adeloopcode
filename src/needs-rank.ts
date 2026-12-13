@@ -1,6 +1,6 @@
 /**
  * The "Needs you" queue's shape and its order (needs-you.ts collects it): one list of everything waiting on a person, across
- * their sessions, Crew rooms and teammates, worst first, each with Friday's suggested answer (Arun, 2026-10-31: Friday as the
+ * their sessions, Crew rooms and teammates, worst first, each with ACode's suggested answer (Arun, 2026-10-31: ACode as the
  * intelligence layer, "most decisions take one tap").
  *
  * No imports, so the page (client/NeedsYou.tsx) ranks what only it knows (pull requests waiting on your review, read from your
@@ -44,9 +44,9 @@ export type NeedKind =
   | "review"
   /** A goal you set that is at risk (goals.ts): carry on, or re-plan. */
   | "goal"
-  /** A mistake agents were corrected for came back after they were told (brain.ts): add the check Friday offers, or not. */
+  /** A mistake agents were corrected for came back after they were told (brain.ts): add the check ACode offers, or not. */
   | "check"
-  /** Someone with write access asked Friday on a pull request (pr-commands.ts): Allow once or Deny, as the work runs on your plans. */
+  /** Someone with write access asked ACode on a pull request (pr-commands.ts): Allow once or Deny, as the work runs on your plans. */
   | "permission";
 
 export interface NeedChoice {
@@ -60,7 +60,7 @@ export interface Suggestion {
   answer: string;
   /** One line: why this answer. */
   reason: string;
-  /** The asker's own pick, Friday's model reading it, or Friday's rule for its kind. */
+  /** The asker's own pick, ACode's model reading it, or ACode's rule for its kind. */
   by: "asker" | "friday" | "rule";
 }
 
@@ -85,7 +85,7 @@ export interface Need {
   blocks: Blocks;
   /** The goal the work is for, when it has one. */
   goal?: string;
-  /** Friday's suggestion, when it has one; `thinking` while the model is still reading it. */
+  /** ACode's suggestion, when it has one; `thinking` while the model is still reading it. */
   suggestion?: Suggestion;
   thinking?: boolean;
   /** Why there is no suggestion (it touches a key or password, say). */

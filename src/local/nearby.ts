@@ -5,16 +5,16 @@ import { parseComputerLink } from "./join.js";
 
 /**
  * Linking your computers in two clicks (Arun, 2026-11-21: "make it way easier to link up machines too"). Before this, adding one
- * meant copying a link or a command from one computer to the other. Now each Friday on the same network can be found from the
+ * meant copying a link or a command from one computer to the other. Now each ACode on the same network can be found from the
  * other: Add a computer lists the ones nearby, Link sends that one an offer, and it asks its person "Allow?", showing a six-digit
  * check number both screens show. Yes, and it pairs with the offer's link exactly as a pasted one does (join.ts): the same
  * one-time code, the same pinned certificate. Nothing here can link anything by itself.
  *
  * On the wire: small JSON over UDP on one port (4391), on the local network only.
- * - "who": broadcast by a Friday looking; every Friday whose page is open answers "here" to the sender with its name and system,
+ * - "who": broadcast by a ACode looking; every ACode whose page is open answers "here" to the sender with its name and system,
  *   and whether it is already used from the one asking (a hash only the asker can match, so the list can say "Linked").
- * - "offer": sent to one Friday, by id: who it's from, where to pair (the link without its code) and a proof made from the code.
- *   It is kept for that link's ten minutes until its person answers. A Friday that isn't named ignores it.
+ * - "offer": sent to one ACode, by id: who it's from, where to pair (the link without its code) and a proof made from the code.
+ *   It is kept for that link's ten minutes until its person answers. A ACode that isn't named ignores it.
  *
  * Anyone on the network can send an offer, under any name (security audit 2026-11-27, server H1: a six-digit number taken
  * from the offered certificate could be matched by making certificates until one fit, so a forged offer showed the expected
@@ -24,7 +24,7 @@ import { parseComputerLink } from "./join.js";
  * prompt nobody started has no code to type. The same code then pairs this computer there (join.ts), so each side has checked
  * the other.
  *
- * And it listens only while this computer's page is open (need): a Friday running as a service, or with nobody at it, is found
+ * And it listens only while this computer's page is open (need): a ACode running as a service, or with nobody at it, is found
  * by nobody and takes no offers.
  */
 
@@ -36,7 +36,7 @@ export interface NearbyFound {
   platform: string;
   version: string;
   address: string;
-  /** The certificate of the Friday it's used from, if it's paired with one. */
+  /** The certificate of the ACode it's used from, if it's paired with one. */
   pairedWith: string | null;
 }
 
@@ -87,7 +87,7 @@ function withCode(link: string, code: string | null): string {
   return `${link.slice(0, at)}?${q}`;
 }
 
-/** Whether this computer is used from the one asking, said so only the asker can tell: a hash of its nonce and that Friday's certificate. */
+/** Whether this computer is used from the one asking, said so only the asker can tell: a hash of its nonce and that ACode's certificate. */
 const pairedTag = (nonce: string, fingerprint: string) => createHash("sha256").update(`friday-nearby-paired:${nonce}:${fingerprint.toLowerCase()}`).digest("hex").slice(0, 32);
 
 /** Each network's broadcast address, and the general one: Wi-Fi drops the general one on some routers. */
@@ -117,19 +117,19 @@ export class Nearby {
       id: string;
       name: () => string;
       version: string;
-      /** The certificate of the Friday this one is used from, if any. */
+      /** The certificate of the ACode this one is used from, if any. */
       pairedWith: () => Promise<string | null>;
-      /** Where it listens; FRIDAY_NEARBY_PORT for two Fridays on one computer (tests). */
+      /** Where it listens; ACODE_NEARBY_PORT for two ACodes on one computer (tests). */
       port?: number;
-      /** The ports it asks on when it looks: FRIDAY_NEARBY_PORTS, else the one port. */
+      /** The ports it asks on when it looks: ACODE_NEARBY_PORTS, else the one port. */
       ask?: number[];
       /**
        * Addresses asked one by one as well as the broadcast: your machines on Tailscale (tailnet.ts), which a broadcast on the Wi-Fi
-       * never reaches. Their Friday answers as one on the Wi-Fi does, and an offer to it still needs the code typed there.
+       * never reaches. Their ACode answers as one on the Wi-Fi does, and an offer to it still needs the code typed there.
        */
       targets?: () => string[];
       /**
-       * Where a datagram to a tailnet address really goes: a loopback UDP port Friday's own Tailscale carries (tailnet-builtin.ts
+       * Where a datagram to a tailnet address really goes: a loopback UDP port ACode's own Tailscale carries (tailnet-builtin.ts
        * builtinUdpRoute), when that is what runs here. Null: sent as it is.
        */
       route?: (address: string, port: number) => Promise<number | null>;
@@ -142,7 +142,7 @@ export class Nearby {
   }
 
   /**
-   * This computer's page is open and asking: listen from now until a few minutes after it last asked. Friday listens on the
+   * This computer's page is open and asking: listen from now until a few minutes after it last asked. ACode listens on the
    * network only while someone is at it to answer an offer, and says nothing about this computer the rest of the time.
    */
   need(): void {
@@ -157,7 +157,7 @@ export class Nearby {
     return !!this.sock;
   }
 
-  /** Listens for "who" and "offer". A port already taken (another Friday here) leaves this one findable by nobody, said once. */
+  /** Listens for "who" and "offer". A port already taken (another ACode here) leaves this one findable by nobody, said once. */
   start(): Promise<void> {
     if (this.sock) return Promise.resolve();
     return new Promise((resolve) => {
@@ -198,7 +198,7 @@ export class Nearby {
     if (m.t === "who") {
       for (const [k, at] of this.asked) if (now - at > WHO_WINDOW_MS) this.asked.delete(k);
       if (this.asked.size < 200 || this.asked.has(from.address)) this.asked.set(from.address, now);
-      // Its name and system, to be picked from a list; not its Friday's version, and not which computer it is used from: only
+      // Its name and system, to be picked from a list; not its ACode's version, and not which computer it is used from: only
       // whether that is the one asking, which the asker alone can read (pairedTag).
       const hub = typeof m.n === "string" && /^[\w-]{8,64}$/.test(m.n) ? await this.o.pairedWith().catch(() => null) : null;
       const here = { t: "here", v: 2, id: this.o.id, name: this.o.name(), platform: process.platform, paired: hub ? pairedTag(m.n!, hub) : null };
@@ -225,7 +225,7 @@ export class Nearby {
   }
 
   /**
-   * The Fridays on this network that answer within `ms`. `mine`: this Friday's own certificate, to tell which of them are
+   * The ACodes on this network that answer within `ms`. `mine`: this ACode's own certificate, to tell which of them are
    * already used from it (their `pairedWith` is then `mine`; "another" when it is some other computer's).
    */
   find(ms = 1200, mine: string | null = null): Promise<NearbyFound[]> {
@@ -233,7 +233,7 @@ export class Nearby {
       const s = dgram.createSocket("udp4");
       const found = new Map<string, NearbyFound>();
       const nonce = randomBytes(12).toString("base64url");
-      /** Replies through Friday's own Tailscale come from its loopback port: by that port, the tailnet address they're from. */
+      /** Replies through ACode's own Tailscale come from its loopback port: by that port, the tailnet address they're from. */
       const via = new Map<number, string>();
       s.on("error", () => (s.close(), resolve([...found.values()])));
       s.on("message", (buf, from) => {
@@ -267,7 +267,7 @@ export class Nearby {
   }
 
   /**
-   * Sends one Friday found nearby an offer to link: where to pair (this computer's pairing link, without its code) and a proof
+   * Sends one ACode found nearby an offer to link: where to pair (this computer's pairing link, without its code) and a proof
    * made from the code. The code itself is never sent: this computer's page shows it, to be typed there.
    */
   async offer(to: NearbyFound, link: string): Promise<void> {

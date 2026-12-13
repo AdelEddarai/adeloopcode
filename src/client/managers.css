@@ -1031,7 +1031,7 @@ h3.mgr-p-label { margin: 0 0 4px; font-size: 12px; line-height: 18px; letter-spa
 /* ── The Captain surfaces measured to the shared kit's spec (affect-pro SPEC.md, 2026-11-27): titles and buttons 13/500/20, body
    13/400/20, meta 12/400/16, chips 11/500/18 at 18px with radius 5, uppercase labels 10/500/16 with 0.5px tracking; cards 10
    (the decision card 14, the away card 12), inputs 8, buttons and rows 6; buttons 28 tall, padding 0 10; rows 44/48; a card's
-   edge a soft ring in its shadow rather than a border; entrances on the EXPO curve, hovers .15s. Friday's colours and Geist stay. */
+   edge a soft ring in its shadow rather than a border; entrances on the EXPO curve, hovers .15s. ACode's colours and Geist stay. */
 .mgr-one { --mgr-expo: cubic-bezier(.22, 1, .36, 1); --mgr-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05); }
 @keyframes mgr-in { from { opacity: 0; transform: translateY(4px); filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: no-preference) {

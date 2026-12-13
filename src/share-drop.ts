@@ -6,9 +6,9 @@ import path from "node:path";
 
 /**
  * Share links, on the relay (Arun, 2026-11-28: "utilize my domain ... local builds send their work to each other easily with a
- * link"; on a subdomain of its own, apart from the hosted Friday Team). A Friday on someone's computer encrypts a crew or a
+ * link"; on a subdomain of its own, apart from the hosted ACode Team). A ACode on someone's computer encrypts a crew or a
  * handoff (drop-link.ts) and leaves the ciphertext here; the link carries the key after a #, which a browser never sends, so
- * what is kept here can't be read here. The other person's Friday fetches it and opens it.
+ * what is kept here can't be read here. The other person's ACode fetches it and opens it.
  *
  * What it keeps per drop: the ciphertext, what kind it says it is (crew or handoff, so its page can say), its size, when it goes,
  * and whether it goes once opened. No account, no names. Gone after 7 days at most, sooner when asked.
@@ -16,7 +16,7 @@ import path from "node:path";
  *   POST /api/drop        body: the ciphertext. Headers: x-friday-kind (crew|handoff), x-friday-days (1 to 7), x-friday-once (1).
  *                         → { id, expires }
  *   GET  /api/drop/<id>   → the ciphertext (and gone, if once)
- *   GET  /s/<id>          → a page for a person who clicked it: what it is, and how to open it in Friday
+ *   GET  /s/<id>          → a page for a person who clicked it: what it is, and how to open it in ACode
  */
 
 export const DROP_MAX_BYTES = 5_000_000;
@@ -273,16 +273,16 @@ export class ShareDrops {
 
 const WHAT: Record<Kind, { title: string; how: string }> = {
   crew: {
-    title: "Someone shared a Friday crew with you",
+    title: "Someone shared a ACode crew with you",
     how: "Agents › + › Add a crew, and paste the link.",
   },
   handoff: {
-    title: "Someone handed you a Friday session",
+    title: "Someone handed you a ACode session",
     how: "⌘K › Pick up a handoff, and paste the link.",
   },
 };
 
-/** The page a person lands on: what it is, and the link to paste into Friday. The key stays in the address bar's # part. */
+/** The page a person lands on: what it is, and the link to paste into ACode. The key stays in the address bar's # part. */
 export function linkPage(m: Meta | null): string {
   const w = m ? WHAT[m.kind] : null;
   const days = m
@@ -290,12 +290,12 @@ export function linkPage(m: Meta | null): string {
     : 0;
   const body = w
     ? `<h1>${w.title}</h1>
-<p>Open it in Friday on your computer: ${w.how}</p>
+<p>Open it in ACode on your computer: ${w.how}</p>
 <div class="row"><input id="u" readonly aria-label="The link"><button id="c" type="button">Copy link</button></div>
 <p class="fine">It's encrypted. The key is in the part of this link after the #, which never reaches our server. ${m!.once ? "It can be opened once." : `It expires in ${days} day${days === 1 ? "" : "s"}.`}</p>
-<p class="fine">No Friday yet? <a href="https://tryfridaywork.com" rel="noopener">Get Friday</a>.</p>`
+<p class="fine">No ACode yet? <a href="https://tryfridaywork.com" rel="noopener">Get ACode</a>.</p>`
     : `<h1>This link has expired</h1><p>Or it was already opened. Ask for a new one.</p>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Friday</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ACode</title>
 <style>
 :root{color-scheme:light dark;--bg:#fafaf9;--fg:#1c1917;--muted:#57534e;--line:#d6d3d1;--btn:#1c1917;--btnfg:#fafaf9}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1c1c;--fg:#f5f5f4;--muted:#a8a29e;--line:#44403c;--btn:#f5f5f4;--btnfg:#1c1917}}

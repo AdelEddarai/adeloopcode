@@ -6,8 +6,8 @@ import { setIdeRoot, setMode, swapMode } from "./mode.js";
 import type { VsCodeCommand } from "../WindowNav.js";
 
 /**
- * Running Friday's palette in Code (Arun, 2026-11-19, wave 4: "one key for every Friday action from the IDE"). An action chosen in the
- * IDE's quick pick arrives as a key "action" (VsCodeView hands it to "friday:ide-action"), one chosen in the page's palette is
+ * Running ACode's palette in Code (Arun, 2026-11-19, wave 4: "one key for every ACode action from the IDE"). An action chosen in the
+ * IDE's quick pick arrives as a key "action" (VsCodeView hands it to "acode:ide-action"), one chosen in the page's palette is
  * that same event: so each has one way of running, here, and it does what the button for it does (it clicks the button where the
  * button holds the logic: Self-review, Race, the tool picker).
  */
@@ -18,7 +18,7 @@ export interface RunCtx {
   openChat: () => void;
 }
 
-const notice = (text: string): void => void window.dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string): void => void window.dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 
 /** Something the column draws a moment after it is asked for (a new chat's box is lazy): looked for until it is there. */
 function whenFound<T extends HTMLElement>(selector: string, then: (el: T) => void, miss?: () => void, tries = 50): void {
@@ -105,7 +105,7 @@ export function runIdeAction(id: string, c: RunCtx, arg: { sid?: string; invite?
       // Its More menu holds Self-review now: the chat's head is told, once it is drawn.
       whenFound<HTMLElement>(
         ".ia-head-acts",
-        () => window.dispatchEvent(new CustomEvent("friday:self-review", { detail: chat.sid })),
+        () => window.dispatchEvent(new CustomEvent("acode:self-review", { detail: chat.sid })),
         () => notice("Open a chat first, then self-review it"),
         20,
       );
@@ -117,7 +117,7 @@ export function runIdeAction(id: string, c: RunCtx, arg: { sid?: string; invite?
       // The column's own "Send to Agents" does it (its double-send guard, its Moved to Agents panel).
       showCodeChat(root, chat.sid);
       c.openChat();
-      window.dispatchEvent(new CustomEvent("friday:send-away", { detail: chat.sid }));
+      window.dispatchEvent(new CustomEvent("acode:send-away", { detail: chat.sid }));
       return;
     }
     case "hand-to-mate": {
@@ -137,34 +137,34 @@ export function runIdeAction(id: string, c: RunCtx, arg: { sid?: string; invite?
     }
     case "search":
       window.focus();
-      window.dispatchEvent(new Event("friday:search"));
+      window.dispatchEvent(new Event("acode:search"));
       return;
     case "settings":
       setMode("agents");
-      window.dispatchEvent(new CustomEvent("friday:settings", { detail: {} }));
+      window.dispatchEvent(new CustomEvent("acode:settings", { detail: {} }));
       return;
     case "open-session":
       {
         // The invite comes from this page's own list of sessions, never from what came back through the IDE.
         const mine = arg.sid ? loadRecents().find((r) => r.sid === arg.sid && !isCodeChat(r.sid)) : undefined;
-        if (mine) window.dispatchEvent(new CustomEvent("friday:code-to-agents", { detail: { sid: mine.sid, invite: mine.invite, title: "", open: true } }));
+        if (mine) window.dispatchEvent(new CustomEvent("acode:code-to-agents", { detail: { sid: mine.sid, invite: mine.invite, title: "", open: true } }));
       }
       return;
     case "open-folder":
-      window.dispatchEvent(new Event("friday:ide-open-folder"));
+      window.dispatchEvent(new Event("acode:ide-open-folder"));
       return;
     case "agents":
       swapMode();
       return;
     case "toggle-chat":
-      window.dispatchEvent(new Event("friday:vsc-agent"));
+      window.dispatchEvent(new Event("acode:vsc-agent"));
       return;
     // The IDE's own commands, from the page's palette (the runner and the extension each check the name).
     case "ask-codebase":
     case "review":
     case "find-break":
     case "refactor":
-      window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: IDE_COMMAND[id] }));
+      window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: IDE_COMMAND[id] }));
       return;
     default: {
       // One of Code's chats, picked by its id.
@@ -178,7 +178,7 @@ export function runIdeAction(id: string, c: RunCtx, arg: { sid?: string; invite?
 }
 
 /**
- * What the IDE's palette and the page's palette need of this page: the "friday:ide-action" events that run an action, ⇧⌘' on the
+ * What the IDE's palette and the page's palette need of this page: the "acode:ide-action" events that run an action, ⇧⌘' on the
  * page itself (inside the IDE's frame the IDE's own key rules, and opens its quick pick), and a feed of what only this page knows
  * (the Agents sessions to open, the chat the column shows) for the IDE to read when its palette opens (/api/vscode/palette).
  */
@@ -200,14 +200,14 @@ export function useIdeActions(c: RunCtx & { active: boolean }): void {
       if (e.code === "Quote" && e.shiftKey && !e.altKey && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         e.stopPropagation();
-        window.dispatchEvent(new Event("friday:palette"));
+        window.dispatchEvent(new Event("acode:palette"));
       }
     };
-    window.addEventListener("friday:ide-action", run);
+    window.addEventListener("acode:ide-action", run);
     window.addEventListener("keydown", key, true);
     return () => {
       setIdeUp(false);
-      window.removeEventListener("friday:ide-action", run);
+      window.removeEventListener("acode:ide-action", run);
       window.removeEventListener("keydown", key, true);
     };
   }, [active]);

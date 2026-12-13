@@ -4,8 +4,8 @@ import type { EngineTool } from "./types.js";
 
 /**
  * Deep Dive: a repo explained, page by page, with every claim pointing at the lines it is about, and questions about the code
- * answered the same way (Arun, 2026-11-11, after what Devin has that Friday doesn't: "Repo wiki and Q&A: docs, diagrams and
- * answers about a codebase … Deep Dive is what we should call it"). The plan is Friday Work HQ/product/specs/06-repo-wiki.md.
+ * answered the same way (Arun, 2026-11-11, after what Devin has that ACode doesn't: "Repo wiki and Q&A: docs, diagrams and
+ * answers about a codebase … Deep Dive is what we should call it"). The plan is ACode Work HQ/product/specs/06-repo-wiki.md.
  *
  * Written by the person's own coding tool on the computer the repo is on, in plan mode, so it reads and changes nothing and
  * costs nothing beyond their own plan; the code never leaves that computer, only the pages do. The steps:
@@ -19,7 +19,7 @@ import type { EngineTool } from "./types.js";
  *    if it were true. That is the complaint people have about DeepWiki: wrong details, stated confidently.
  * 5. What no page covers is listed as not covered yet, rather than the outline silently skipping a part of the repo.
  *
- * Kept per repo key (repo-key.ts), as the project brain is, inside Friday rather than in the repo (Arun's call, 2026-11-11).
+ * Kept per repo key (repo-key.ts), as the project brain is, inside ACode rather than in the repo (Arun's call, 2026-11-11).
  */
 
 export interface DiveFolder {
@@ -178,7 +178,7 @@ function bookends(pages: DivePlan[], s: DiveSurvey): DivePlan[] {
   return [overview, ...pages.filter((p) => p !== overview && p !== glossary), glossary];
 }
 
-/** When the model gave no outline Friday can read: a page for each of the biggest folders, which is still a useful start. */
+/** When the model gave no outline ACode can read: a page for each of the biggest folders, which is still a useful start. */
 export function fallbackOutline(s: DiveSurvey): DivePlan[] {
   const n = pagesFor(s.lines) - 2;
   const big = s.folders.filter((f) => f.lines > 0 && f.path !== ".").sort((a, b) => b.lines - a.lines).slice(0, n);
@@ -190,7 +190,7 @@ export function fallbackOutline(s: DiveSurvey): DivePlan[] {
 
 const RULES = [
   "Write it in Markdown, for someone new to this code: plain words, short paragraphs.",
-  "Start with a paragraph saying what this part is for. Then use ## sections. Don't add a title heading: Friday shows the page's title.",
+  "Start with a paragraph saying what this part is for. Then use ## sections. Don't add a title heading: ACode shows the page's title.",
   "Cite every claim about the code as `path:start-end` in backticks (for example `src/server.ts:40-62`): paths from the repo's root with forward slashes, line numbers as the files are now. A claim you can't point at doesn't go in.",
   "Use a diagram where it helps, at most two: a ```mermaid block, flowchart or sequenceDiagram, with short labels in double quotes.",
   "End each ## section with one line that begins `Sources:` and lists the citations the section rests on, most important first.",
@@ -329,7 +329,7 @@ export function mermaidOk(code: string): boolean {
 export const badDiagramsIn = (md: string) => [...md.matchAll(/```mermaid\s*\n([\s\S]*?)```/g)].filter((m) => !mermaidOk(m[1]!)).length;
 
 /** A diagram that still can't be drawn is shown as its text, with a line saying so, rather than as an error box. */
-export const unDraw = (md: string) => md.replace(/```mermaid\s*\n([\s\S]*?)```/g, (whole, code: string) => (mermaidOk(code) ? whole : `*A diagram Friday couldn't draw:*\n\n\`\`\`text\n${code}\`\`\``));
+export const unDraw = (md: string) => md.replace(/```mermaid\s*\n([\s\S]*?)```/g, (whole, code: string) => (mermaidOk(code) ? whole : `*A diagram ACode couldn't draw:*\n\n\`\`\`text\n${code}\`\`\``));
 
 /** What the model wrote around the page, taken off: a fence round the whole of it, or a line of preamble before the first heading or paragraph. */
 export function cleanPage(text: string): string {
@@ -613,7 +613,7 @@ export function diveBrief(d: Pick<Dive, "status" | "head" | "branch" | "name">, 
     return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t;
   };
   const list = rest.slice(0, 20).map((p) => `- ${p.title}: ${clipLine(p.purpose, 140)}${p.files.length ? ` (${p.files.slice(0, 6).join(", ")}${p.files.length > 6 ? ", …" : ""})` : ""}`).join("\n");
-  return `[Friday] ${d.name} has a Deep Dive, written at ${d.head.slice(0, 7)}${d.branch ? ` on ${d.branch}` : ""}: start from it rather than exploring from scratch, and open the files the page for your task names first. A page whose files changed since may be out of date; the code wins.\n\n${plain(overview!.body, 2400)}${list ? `\n\nIts other pages:\n${list}` : ""}\n\n`;
+  return `[ACode] ${d.name} has a Deep Dive, written at ${d.head.slice(0, 7)}${d.branch ? ` on ${d.branch}` : ""}: start from it rather than exploring from scratch, and open the files the page for your task names first. A page whose files changed since may be out of date; the code wins.\n\n${plain(overview!.body, 2400)}${list ? `\n\nIts other pages:\n${list}` : ""}\n\n`;
 }
 const clipLine = (s: string, n: number) => {
   const t = s.replace(/\s+/g, " ").trim();

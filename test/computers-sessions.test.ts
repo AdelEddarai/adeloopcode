@@ -22,21 +22,21 @@ const me = { id: "local", name: "Maya" };
 
 async function hub(t: test.TestContext) {
   // Nothing is started on the computer running the test: a start here would be a real coding tool.
-  const was = process.env.FRIDAY_LOCAL_RUNNER;
-  process.env.FRIDAY_LOCAL_RUNNER = "0";
+  const was = process.env.ACODE_LOCAL_RUNNER;
+  process.env.ACODE_LOCAL_RUNNER = "0";
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const home = await mkdtemp(path.join(tmpdir(), "friday-computers-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: me } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: me } });
   const open: WebSocket[] = [];
   t.after(async () => {
     for (const w of open) w.terminate();
     await app.close();
     await kv.close();
-    if (was === undefined) delete process.env.FRIDAY_LOCAL_RUNNER;
-    else process.env.FRIDAY_LOCAL_RUNNER = was;
+    if (was === undefined) delete process.env.ACODE_LOCAL_RUNNER;
+    else process.env.ACODE_LOCAL_RUNNER = was;
     await rm(home, { recursive: true, force: true });
   });
   const call = async (p: string, method = "GET", json?: unknown, headers: Record<string, string> = {}) => {
@@ -126,7 +126,7 @@ test("a new session's first agent goes to the computer picked for it, though its
   assert.equal(mini.asked.filter((a) => a.method === "start").length, 1, "started there, not here in that computer's folder path");
 });
 
-test("Friday opening again brings back only this computer's lanes; another computer's wait for it", () => {
+test("ACode opening again brings back only this computer's lanes; another computer's wait for it", () => {
   const s = initialState("s1");
   const engine = (extra: Record<string, unknown>) => ({ tool: "claude" as const, hostId: me.id, hostName: me.name, cwd: "/code/app", mode: "full" as const, online: false, sinceSeq: 1, ...extra });
   s.engines[MAIN_LANE] = engine({ computer: MINI, machine: "mini" });

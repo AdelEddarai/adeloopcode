@@ -401,8 +401,8 @@ test("the room a layout needs: the chat's least and the others', across a row, t
 
 test("a thread that had the side panel open comes back with its views as tabs to the right of the chat, as wide as the panel was", () => {
   assert.equal(panelWas(SID, store({})), null, "never opened: nothing to carry over");
-  assert.equal(panelWas(SID, store({ "friday.panel.tabs.s1": '["files"]' })), null, "closed: nothing either");
-  const was = panelWas(SID, store({ "mpa.benchOpen.s1": "1", "friday.panel.tabs.s1": '["overview","files","git","terminal","rules","nonsense"]', "mpa.bench.s1": "files", "mpa.benchWidth.s1": "640" }));
+  assert.equal(panelWas(SID, store({ "acode.panel.tabs.s1": '["files"]' })), null, "closed: nothing either");
+  const was = panelWas(SID, store({ "mpa.benchOpen.s1": "1", "acode.panel.tabs.s1": '["overview","files","git","terminal","rules","nonsense"]', "mpa.bench.s1": "files", "mpa.benchWidth.s1": "640" }));
   assert.deepEqual(was, { views: ["tasks", "changes", "terminal"], active: "changes", width: 640 });
   const l = adoptPanel(initial(SID), was!);
   assert.deepEqual(groupOrder(l.root), ["g1", "g2"]);
@@ -610,7 +610,7 @@ test("the one Browser tab of before becomes a tab for each of its pages, the one
     },
     root: { dir: "row", kids: [{ g: "g1" }, { g: "g2" }], sizes: [50, 50] },
   });
-  const kept = new Map([[storeKey(SID), raw], [`friday.preview.${SID}`, JSON.stringify({ tabs: ["", "http://localhost:3000/a", "https://example.com/", "javascript:x"], at: 1, took: 5 })]]);
+  const kept = new Map([[storeKey(SID), raw], [`acode.preview.${SID}`, JSON.stringify({ tabs: ["", "http://localhost:3000/a", "https://example.com/", "javascript:x"], at: 1, took: 5 })]]);
   const read = (k: string) => kept.get(k) ?? null;
   const was = pagesWere(SID, read)!;
   assert.deepEqual(was, { pages: ["", "http://localhost:3000/a", "https://example.com/"], at: 1 });

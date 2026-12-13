@@ -4,9 +4,9 @@ import type { Redis } from "ioredis";
  * Pull request autopilot (Arun, 2026-11-19: "I want this to be like Devin… people are addicted to this software", the first of
  * four, mocked and then "Yes, build #1").
  *
- * Friday looks at the person's own open pull requests now and then and, when one needs work (a check gone red, a reviewer's
- * comment, a conflict with its base), starts a session on its branch, in a separate copy of their clone, with Friday's shepherd
- * on (shepherd.ts): the agent fixes it, Friday commits and pushes, and keeps watching until it is merged or closed. Merging stays
+ * ACode looks at the person's own open pull requests now and then and, when one needs work (a check gone red, a reviewer's
+ * comment, a conflict with its base), starts a session on its branch, in a separate copy of their clone, with ACode's shepherd
+ * on (shepherd.ts): the agent fixes it, ACode commits and pushes, and keeps watching until it is merged or closed. Merging stays
  * the person's. Each pull request keeps a short log of what autopilot did, for Code Review's Yours tab.
  *
  * This is the decision and the record; app.ts runs the loop and starts the sessions.
@@ -203,12 +203,12 @@ export function shouldStart(pr: PilotPr, reasons: PilotReason[], rec: PilotPrRec
   return true;
 }
 
-/** The first message of an autopilot session: what it is for, before Friday's shepherd hands it each thing to fix. */
+/** The first message of an autopilot session: what it is for, before ACode's shepherd hands it each thing to fix. */
 export function pilotBrief(pr: PilotPr, reasons: PilotReason[]): string {
   return [
     `Autopilot on pull request #${pr.number}, “${pr.title}” (${pr.url}), on its branch ${pr.branch}${pr.base ? ` into ${pr.base}` : ""}.`,
-    `It needs: ${needsText(pr, reasons)}. Friday hands you each failing check, review comment or conflict as it comes, with what it says.`,
-    "Fix each one properly on this branch, run the project's tests, and say in a sentence what you changed. Friday commits and pushes your changes; don't open a new pull request, and never merge.",
+    `It needs: ${needsText(pr, reasons)}. ACode hands you each failing check, review comment or conflict as it comes, with what it says.`,
+    "Fix each one properly on this branch, run the project's tests, and say in a sentence what you changed. ACode commits and pushes your changes; don't open a new pull request, and never merge.",
     "If something needs the person to decide (a reviewer asks a question only they can answer, or a fix would change what the pull request does), stop and ask instead of guessing.",
   ].join("\n\n");
 }

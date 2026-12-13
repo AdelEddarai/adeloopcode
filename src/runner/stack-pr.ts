@@ -244,7 +244,7 @@ interface PartRec {
   onto: string;
   /** The branch its pull request merges into, as last set. */
   baseName: string;
-  /** The tip Friday last pushed or saw on the remote: what a restack's push is leased against, so a commit someone else pushed is never overwritten. */
+  /** The tip ACode last pushed or saw on the remote: what a restack's push is leased against, so a commit someone else pushed is never overwritten. */
   pushed?: string;
 }
 interface StackRec {
@@ -734,7 +734,7 @@ export async function restack(p: { root: string; id?: string }): Promise<Restack
         }
         const inFolder = checkedOut.get(s.branch);
         let tipSha = await sh(repo.top, ["rev-parse", `refs/heads/${s.branch}`]);
-        // What GitHub has on this branch that Friday didn't put there (a suggestion committed in review, "Update branch", a teammate's
+        // What GitHub has on this branch that ACode didn't put there (a suggestion committed in review, "Update branch", a teammate's
         // push) is never thrown away: a remote that is ahead is taken in first, and one that has gone its own way stops the restack.
         const remoteTip = await sh(repo.top, ["rev-parse", "--verify", "-q", `refs/remotes/origin/${s.branch}^{commit}`]).catch(() => "");
         if (remoteTip && remoteTip !== tipSha) {

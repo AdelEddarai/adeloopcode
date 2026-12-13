@@ -1,5 +1,5 @@
 /* Deep Dive's code map as a repo map (CodeMap.tsx; Arun, 2026-11-28, mockup A): the parts as tiles tinted by where they sit, a
-   picked part's links in the gaps, and its files and code at the side. Friday's own tokens, both themes; still at rest (nothing
+   picked part's links in the gaps, and its files and code at the side. ACode's own tokens, both themes; still at rest (nothing
    loops), and the only movement is a fade as a part is pointed at. */
 
 /* Where a part sits and which way a link runs, in the accent and the ink ladder only: green, amber and violet are states (done,

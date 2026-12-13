@@ -1,4 +1,4 @@
-// Preview checks (Arun, 2026-11-19, wave 3: "after a change, Friday opens the app's preview, clicks through what changed and
+// Preview checks (Arun, 2026-11-19, wave 3: "after a change, ACode opens the app's preview, clicks through what changed and
 // shows you screenshots before you look."): which of a run's changed files are the page's own, and which pages they draw.
 // Pure, so the runner (which can read the project) and the tests both use it; the page only needs hasUiChange.
 

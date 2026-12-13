@@ -177,7 +177,7 @@ test("a turn: initialize, session/new in the folder, its model and thinking leve
   });
   assert.deepEqual([a.last().method, a.last().params], ["session/set_config_option", { sessionId: "s1", configId: "model", value: "gemini-4-argon" }]);
   const levels = a.answer({ configOptions: [model("gemini-4-argon"), thinking()] });
-  assert.deepEqual(levels.find((o) => o.kind === "efforts"), { kind: "efforts", list: ["low", "medium", "high", "xhigh", "max"] }, "Extra is Friday's xhigh");
+  assert.deepEqual(levels.find((o) => o.kind === "efforts"), { kind: "efforts", list: ["low", "medium", "high", "xhigh", "max"] }, "Extra is ACode's xhigh");
   assert.deepEqual([a.last().method, a.last().params], ["session/set_config_option", { sessionId: "s1", configId: "thinking_level", value: "extra" }]);
   a.answer({ configOptions: [model("gemini-4-argon"), thinking("extra")] });
   assert.equal(a.last().method, "session/prompt", "default is left as it is outside Plan");
@@ -275,7 +275,7 @@ test("a Plan turn with a thinking level picked still goes into its plan mode", (
 // ── recorded from Antigravity CLI 1.5.2 ─────────────────────────────────────────────────────────────────────────────────
 
 /**
- * One of the recorded conversations played back to the parser: what Friday sends has to be what was sent (its own requests' ids
+ * One of the recorded conversations played back to the parser: what ACode sends has to be what was sent (its own requests' ids
  * aside, which count up across a process), and what Antigravity said goes back in. A question it asks is answered `allow`.
  */
 function replay(name: string, spec: Partial<TurnSpec>, allow = true) {
@@ -290,7 +290,7 @@ function replay(name: string, spec: Partial<TurnSpec>, allow = true) {
   for (const { direction, frame } of recording) {
     if (direction === "out") {
       const actual = sent[at++];
-      assert.ok(actual, `Friday sent ${frame.method ?? "its answer"}`);
+      assert.ok(actual, `ACode sent ${frame.method ?? "its answer"}`);
       if (frame.method && frame.id !== undefined) {
         ids.set(frame.id, actual.id);
         assert.deepEqual({ ...actual, id: frame.id }, frame);
@@ -308,15 +308,15 @@ function replay(name: string, spec: Partial<TurnSpec>, allow = true) {
 }
 
 test("recorded (1.5.2): Manual puts its command to you, allowed it runs, and the answer and the account's models come back", () => {
-  const r = replay("manual-command", { prompt: "Run the shell command: echo FRIDAY_AGY_CMD — then reply with exactly what it printed.", mode: "edits" });
+  const r = replay("manual-command", { prompt: "Run the shell command: echo ACODE_AGY_CMD — then reply with exactly what it printed.", mode: "edits" });
   const models = r.outs.find((o) => o.kind === "models");
   assert.deepEqual(models?.kind === "models" && models.list.map((m) => m.id), ["gemini-3.8-flash", "claude-sonnet-4-6", "claude-opus-4-6-thinking", "gpt-oss-120b-medium"]);
   assert.deepEqual(r.outs.find((o) => o.kind === "efforts"), { kind: "efforts", list: ["low", "medium", "high"] });
   const ask = r.outs.find((o) => o.kind === "ask");
-  assert.ok(ask?.kind === "ask" && ask.tool === "shell" && ask.input.command === "echo FRIDAY_AGY_CMD", "the command is put to a person");
+  assert.ok(ask?.kind === "ask" && ask.tool === "shell" && ask.input.command === "echo ACODE_AGY_CMD", "the command is put to a person");
   const ran = r.outs.find((o) => o.kind === "result");
-  assert.ok(ran?.kind === "result" && !ran.isError && /FRIDAY_AGY_CMD/.test(ran.output));
-  assert.equal(r.text.trim(), "FRIDAY_AGY_CMD");
+  assert.ok(ran?.kind === "result" && !ran.isError && /ACODE_AGY_CMD/.test(ran.output));
+  assert.equal(r.text.trim(), "ACODE_AGY_CMD");
   assert.deepEqual(r.outs.at(-1), { kind: "done" });
   assert.ok(r.ended());
 });
@@ -332,8 +332,8 @@ test("recorded (1.5.2): a command that fails is an error, though Antigravity cal
 });
 
 test("recorded (1.5.2): a Plan turn sets its thinking level, then its mode to plan, before the instruction", () => {
-  const r = replay("plan", { prompt: "Reply exactly FRIDAY_AGY_PLAN. Do not use tools.", mode: "plan" });
-  assert.equal(r.text.trim(), "FRIDAY_AGY_PLAN");
+  const r = replay("plan", { prompt: "Reply exactly ACODE_AGY_PLAN. Do not use tools.", mode: "plan" });
+  assert.equal(r.text.trim(), "ACODE_AGY_PLAN");
   assert.deepEqual(r.outs.at(-1), { kind: "done" });
 });
 

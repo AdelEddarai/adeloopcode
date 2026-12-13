@@ -79,7 +79,7 @@ export class Guard extends Component<Props, State> {
 /** The error, where it was and the first lines of both stacks: enough to find it, nothing of what was on screen. */
 export function detailsOf(where: string, e: Error, componentStack = ""): string {
   const lines = (s: string, n: number) => s.split("\n").map((l) => l.trimEnd()).filter(Boolean).slice(0, n).join("\n");
-  return [`Friday couldn't draw a ${where}: ${e.message || e.name || "unknown error"}`, lines(e.stack ?? "", 8), componentStack ? `In:\n${lines(componentStack, 8)}` : ""].filter(Boolean).join("\n\n");
+  return [`ACode couldn't draw a ${where}: ${e.message || e.name || "unknown error"}`, lines(e.stack ?? "", 8), componentStack ? `In:\n${lines(componentStack, 8)}` : ""].filter(Boolean).join("\n\n");
 }
 
 function copy(text: string) {
@@ -124,7 +124,7 @@ export function GuardPanel({ caught, title }: { caught: Caught; title: string })
           </>
         }
       >
-        The rest of Friday is fine. Try again, or copy the details to report it.
+        The rest of ACode is fine. Try again, or copy the details to report it.
       </EmptyState>
     </div>
   );

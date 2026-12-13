@@ -47,7 +47,7 @@ export interface NeedIn {
   /** A key for the tree the check would look at, and the key of the last tree a check passed on in this lane, if any. */
   tree?: string;
   passedTree?: string;
-  /** The project has a test command Friday knows (claims.ts commandFor), or the agent ran tests in its turn. */
+  /** The project has a test command ACode knows (claims.ts commandFor), or the agent ran tests in its turn. */
   hasTests: boolean;
 }
 
@@ -92,7 +92,7 @@ export function checkNeed(t: NeedIn): NeedOut {
 
 /**
  * Whether the agent changed files after it last ran a check of this kind in its turn: then what it ran is not of the tree it left,
- * and Friday runs it again. `calls` is the turn's tool calls in order, each an edit or a check of some kind.
+ * and ACode runs it again. `calls` is the turn's tool calls in order, each an edit or a check of some kind.
  */
 export function editedAfter(calls: readonly { seq: number; edit?: boolean; kind?: ClaimKind | null }[], kind: ClaimKind): boolean {
   let lastCheck = -1;

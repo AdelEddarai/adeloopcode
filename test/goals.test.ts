@@ -1,5 +1,5 @@
-// Goals Friday drives (goals.ts): every goal the person has going, from a session's own, a hub's and a Crew room's run on its
-// own, each on track, waiting on them, at risk and why, or met (Arun, 2026-10-31: Friday as the intelligence layer).
+// Goals ACode drives (goals.ts): every goal the person has going, from a session's own, a hub's and a Crew room's run on its
+// own, each on track, waiting on them, at risk and why, or met (Arun, 2026-10-31: ACode as the intelligence layer).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Redis } from "ioredis";
@@ -109,11 +109,11 @@ test("a goal at risk is in its setter's Needs you with keep going and re-plan, a
   assert.equal(needsIn(s.state, s.events, maya.id, now).filter((f) => f.need.kind === "goal").length, 0);
   const brief = collectBrief({ me: maya.id, kind: "morning", since: now - H, until: now, tz: "UTC", sessions: [s] });
   assert.match(brief!.plan.find((p) => p.source === "goal")!.text, /“Refunds page shipped” is due/);
-  // Stalled three hours later: one item, Friday's, with the two answers, sent to the agent on the goal.
+  // Stalled three hours later: one item, ACode's, with the two answers, sent to the agent on the goal.
   s = await read();
   const items = needsIn(s.state, s.events, maya.id, now + 3 * H).filter((f) => f.need.kind === "goal");
   assert.equal(items.length, 1);
-  assert.deepEqual([items[0]!.need.who, items[0]!.need.choices.map((c) => c.label), items[0]!.act], ["Friday", ["Keep going", "Re-plan"], { do: "say", sid, lane: MAIN_LANE }]);
+  assert.deepEqual([items[0]!.need.who, items[0]!.need.choices.map((c) => c.label), items[0]!.act], ["ACode", ["Keep going", "Re-plan"], { do: "say", sid, lane: MAIN_LANE }]);
   assert.match(items[0]!.need.text, /“Refunds page shipped” is at risk: Nothing has moved for 3h/);
   // Not someone else's queue: they didn't set it.
   assert.equal(needsIn(s.state, s.events, "u-sam", now + 3 * H).filter((f) => f.need.kind === "goal").length, 0);

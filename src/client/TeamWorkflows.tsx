@@ -362,7 +362,7 @@ export function useCrewWorkflows(identity: Identity, on = true) {
   useEffect(() => {
     if (!on) return;
     // A run moves on by itself (its steps, then done), and a crew mate builds one with manage_workflow: read again when this
-    // computer's Friday says a workflow or a session changed (app.ts appChanged), or every 5s where nothing tells it.
+    // computer's ACode says a workflow or a session changed (app.ts appChanged), or every 5s where nothing tells it.
     return pollWhileShown(() => void load(), { every: 5000, on: ["workflows", "sessions"] });
   }, [load, on]);
 
@@ -416,12 +416,12 @@ export function TeamWorkflowsPage({ identity, open, onList }: { identity: Identi
     else onList();
   }, [list, open]); // eslint-disable-line react-hooks/exhaustive-deps
   // Its own name in the tab, however it was reached.
-  useEffect(() => void (document.title = "Crew workflow · Friday"), []);
+  useEffect(() => void (document.title = "Crew workflow · ACode"), []);
   // The sidebar's Automations, pressed in the builder, is the way back to the list.
   useEffect(() => {
     const again = (e: Event) => (e as CustomEvent).detail === "automations" && onList();
-    addEventListener("friday:same-page", again);
-    return () => removeEventListener("friday:same-page", again);
+    addEventListener("acode:same-page", again);
+    return () => removeEventListener("acode:same-page", again);
   }, [onList]);
 
   if (!editing)
@@ -520,7 +520,7 @@ export function CrewWorkflowRow({ w, wf, onEdit }: { w: WorkflowView; wf: CrewWo
 }
 
 /**
- * Describe it, and Friday drafts it (POST /api/workflows/draft): who does what, the checks and your OKs, the trigger, opened in
+ * Describe it, and ACode drafts it (POST /api/workflows/draft): who does what, the checks and your OKs, the trigger, opened in
  * the builder to look over before it is saved. The quickest way in; templates and the builder stay for the rest.
  */
 function DraftBox({ identity, over, onDraft, onClose }: { identity: Identity; /** Steps are there already: the draft takes their place. */ over: boolean; onDraft: (d: Partial<Draft>) => void; onClose: () => void }) {
@@ -559,7 +559,7 @@ function DraftBox({ identity, over, onDraft, onClose }: { identity: Identity; /*
       />
       <div className="wf-draft-foot">
         <span className={error ? "wf-draft-note bad" : "wf-draft-note"} role={error ? "alert" : undefined}>
-          {error || (busy ? "Drafting it with your coding tool…" : over ? "Friday drafts it in place of these steps. Nothing is saved until you save." : "Friday drafts it here. You look it over before it's saved.")}
+          {error || (busy ? "Drafting it with your coding tool…" : over ? "ACode drafts it in place of these steps. Nothing is saved until you save." : "ACode drafts it here. You look it over before it's saved.")}
         </span>
         <Button type="submit" size="sm" className="h-8 px-3 text-[13px]" disabled={busy || text.trim().length < 8}>
           {busy ? <span className="spinner" aria-hidden="true" /> : null}
@@ -700,7 +700,7 @@ export function Builder({
   // The templates closed on load, a new workflow's too: opened from the button in the head (Arun, 2026-11-03: "have the template
   // side panel thing in the workflow page be closed by default on load").
   const [side, setSide] = useState(false);
-  // Describe it, and Friday drafts it, here on the canvas it fills (Arun, 2026-11-02: "add this into the workflow page… instead of
+  // Describe it, and ACode drafts it, here on the canvas it fills (Arun, 2026-11-02: "add this into the workflow page… instead of
   // in the automations page"): open on a new one, a button away on one with steps.
   const [describing, setDescribing] = useState(!kit && fresh && !initial.steps.length);
   // A new workflow says what is left in neutral words until it is first saved or run: red before anything was typed read as
@@ -770,7 +770,7 @@ export function Builder({
   /** What can be added, down the canvas's left: open on a wide canvas until it is put away, remembered. */
   const [pal, setPalState] = useState(() => {
     try {
-      return localStorage.getItem("friday.wf-palette") !== "0";
+      return localStorage.getItem("acode.wf-palette") !== "0";
     } catch {
       return true;
     }
@@ -778,7 +778,7 @@ export function Builder({
   const setPal = (on: boolean) => {
     setPalState(on);
     try {
-      localStorage.setItem("friday.wf-palette", on ? "1" : "0");
+      localStorage.setItem("acode.wf-palette", on ? "1" : "0");
     } catch {
       // A preference; the canvas works without it.
     }
@@ -991,8 +991,8 @@ export function Builder({
         </label>
         <div className="wf-head-tools">
           {!owner && !kit && (
-            <Tip label={describing ? "Hide the description box" : "Describe it, and Friday drafts it"}>
-              <Button variant="ghost" size="icon-sm" aria-label={describing ? "Hide the description box" : "Describe it, and Friday drafts it"} aria-pressed={describing} onClick={() => setDescribing((x) => !x)}>
+            <Tip label={describing ? "Hide the description box" : "Describe it, and ACode drafts it"}>
+              <Button variant="ghost" size="icon-sm" aria-label={describing ? "Hide the description box" : "Describe it, and ACode drafts it"} aria-pressed={describing} onClick={() => setDescribing((x) => !x)}>
                 <MessageSquareTextIcon />
               </Button>
             </Tip>
@@ -1237,7 +1237,7 @@ function RunsButton({ identity, id, runs: recent, team, onRan, kit }: { identity
   const openRoom = (r: WorkflowRun) => {
     if (kit) return kit.openRun(r);
     const invite = r.sid === team?.sid ? team?.invite : team?.rooms.find((x) => x.sid === r.sid)?.invite;
-    if (r.sid && invite) dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: r.sid, invite } }));
+    if (r.sid && invite) dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: r.sid, invite } }));
   };
   return (
     <Popover open={open} onOpenChange={setOpen}>

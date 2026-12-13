@@ -39,14 +39,14 @@ export type ThinkingStateProps = {
   onDone?: (seconds: number) => void;
   className?: string;
   /**
-   * Friday: driven by a real run instead of the demo's timer. `live` while it works (every step shown, the last one active), its
+   * ACode: driven by a real run instead of the demo's timer. `live` while it works (every step shown, the last one active), its
    * clock from `since` (ms), `title` the words for the step under way in place of "Thinking"; done, `took` (ms) is its time.
    */
   live?: boolean;
   since?: number;
   took?: number;
   title?: string;
-  /** Friday: the header line alone (the run's tool card under it holds the steps). */
+  /** ACode: the header line alone (the run's tool card under it holds the steps). */
   headOnly?: boolean;
 };
 
@@ -69,7 +69,7 @@ export function ThinkingState(props: ThinkingStateProps) {
   return props.live === undefined ? <DemoThinking {...props} /> : <LiveThinking {...props} live={props.live} />;
 }
 
-/** Friday's: a real run's state, no timers but the clock. */
+/** ACode's: a real run's state, no timers but the clock. */
 function LiveThinking({ steps, live, since, took, title, headOnly, doneLabel = "Finished thinking", className }: ThinkingStateProps & { live: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(!headOnly);

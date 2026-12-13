@@ -21,29 +21,29 @@ function session(extra: SessionEvent[] = []): SessionEvent[] {
     ev(human("Priya"), { type: "session.created", title: "Dark mode", ownerId: "Priya", ownerName: "Priya", workspaceId: "w", options: { webSearch: false, controlMode: "ask", mcp: true, model: "", agent: null } } as EventBody),
     ev(human("Priya"), { type: "instruction", text: "Move the settings screen onto the theme tokens.", interrupt: false }),
     ev(human("Noah"), { type: "instruction", text: "And keep the danger row readable.", interrupt: false }),
-    ev(agent("Friday Code"), { type: "agent.message", text: "", toolCalls: [run("t1", "npm test")] }),
-    ev(agent("Friday Code"), { type: "tool.result", callId: "t1", name: "run_command", output: "$ npm test\n(exited 0)\nok", isError: false }),
+    ev(agent("ACode Code"), { type: "agent.message", text: "", toolCalls: [run("t1", "npm test")] }),
+    ev(agent("ACode Code"), { type: "tool.result", callId: "t1", name: "run_command", output: "$ npm test\n(exited 0)\nok", isError: false }),
     ...extra,
   ];
 }
 
 test("the description says why, what was decided, who steered and whether it was checked", () => {
   const events = session([
-    ev(agent("Friday Code"), { type: "memory.saved", key: "token-source", text: "Colours come from theme.ts, never a literal." }),
-    ev(agent("Friday Code"), { type: "agent.message", text: "Done.", toolCalls: [] }),
+    ev(agent("ACode Code"), { type: "memory.saved", key: "token-source", text: "Colours come from theme.ts, never a literal." }),
+    ev(agent("ACode Code"), { type: "agent.message", text: "Done.", toolCalls: [] }),
   ]);
   const body = prBodyFor(project("s", events), events, "https://friday.test/?session=s");
   assert.match(body, /## Why\nMove the settings screen onto the theme tokens\./, "the goal is the first thing asked");
   assert.match(body, /\*\*token-source\*\*: Colours come from theme\.ts/);
-  assert.match(body, /Priya \(1 instruction\) and Noah \(1 instruction\), worked by Friday Code\./);
-  assert.match(body, /## Verified by Friday\n\*\*Tests passed\*\* \(`npm test`\)/);
+  assert.match(body, /Priya \(1 instruction\) and Noah \(1 instruction\), worked by ACode Code\./);
+  assert.match(body, /## Verified by ACode\n\*\*Tests passed\*\* \(`npm test`\)/);
   assert.match(body, /1 command ran/);
-  assert.match(body, /Opened from a Friday session: https:\/\/friday\.test\/\?session=s/);
+  assert.match(body, /Opened from a ACode session: https:\/\/friday\.test\/\?session=s/);
 });
 
 test("a later note under the same key replaces the earlier one", () => {
   const events = session([
-    ev(agent("Friday Code"), { type: "memory.saved", key: "approach", text: "Use inline styles." }),
+    ev(agent("ACode Code"), { type: "memory.saved", key: "approach", text: "Use inline styles." }),
     ev(human("Priya"), { type: "memory.saved", key: "approach", text: "Use tokens, not inline styles." }),
   ]);
   const body = prBodyFor(project("s", events), events);
@@ -60,7 +60,7 @@ test("what was never checked is not dressed up: no tests is said, and a section 
   const body = prBodyFor(project("s", events), events);
   assert.match(body, /\*\*Tests not run\*\*/);
   assert.ok(!/## Decisions/.test(body), "no decisions were written down, so there is no such section");
-  assert.ok(!/Opened from a Friday session/.test(body), "and no link when there is nowhere to link to");
+  assert.ok(!/Opened from a ACode session/.test(body), "and no link when there is nowhere to link to");
 });
 
 test("committing with a pull request hands the session's account to the publish call, and a plain push does not", async (t) => {
@@ -101,7 +101,7 @@ test("the description carries what changed, the plan, how review went, and what 
   const events: SessionEvent[] = [
     ev(1, { type: "session.created", title: "t", ownerId: "ada", ownerName: "Ada" }, "System"),
     ev(2, { type: "instruction", text: "Use the pool everywhere", interrupt: false }),
-    ev(3, { type: "agent.diff", base: "x", files: [{ path: "src/db.ts", status: "modified", additions: 12, deletions: 3, patch: "" }] } as EventBody, "Friday", "agent"),
+    ev(3, { type: "agent.diff", base: "x", files: [{ path: "src/db.ts", status: "modified", additions: 12, deletions: 3, patch: "" }] } as EventBody, "ACode", "agent"),
     ev(4, { type: "plan.reviewed", verdict: "approve" }, "Bo"),
     ev(5, { type: "plan.approved", steps: ["Add the pool", "Use it in db.ts"] }),
     ev(6, { type: "thread.opened", id: "a", path: "src/db.ts", line: 4, code: "x", text: "Close the client", removed: false } as EventBody, "Bo"),
@@ -116,7 +116,7 @@ test("the description carries what changed, the plan, how review went, and what 
   assert.match(body, /- 2 review comments, 1 resolved \(1 closed by the agent's own change\)/);
   assert.match(body, /“Close the client” — fixed/);
   assert.match(body, /## Not done\n- Open comment on `src\/db\.ts:40`: “Handle the timeout”\n- `npm test` last failed/);
-  assert.ok(body.indexOf("## Why") < body.indexOf("## What changed") && body.indexOf("## What changed") < body.indexOf("## Verified by Friday"));
+  assert.ok(body.indexOf("## Why") < body.indexOf("## What changed") && body.indexOf("## What changed") < body.indexOf("## Verified by ACode"));
 });
 
 test("with no plan, no review and nothing open, those sections are not there", () => {
@@ -137,9 +137,9 @@ test("a commit subject with no model to write one: the person's own ask when it 
 
 test("the description keeps the person's own words, hides a command's environment, and can't break out of its code marks", () => {
   const events = session([
-    ev(agent("Friday Code"), { type: "agent.message", text: "", toolCalls: [run("t9", "API_KEY=sk-secret npm test")] }),
-    ev(agent("Friday Code"), { type: "tool.result", callId: "t9", name: "run_command", output: "$ API_KEY=sk-secret npm test\n(exited 0)\nok", isError: false }),
-    ev(agent("Friday Code"), { type: "agent.diff", base: "x", files: [{ path: "src/a`b.ts", status: "modified", additions: 1, deletions: 0, patch: "+x" }] } as EventBody),
+    ev(agent("ACode Code"), { type: "agent.message", text: "", toolCalls: [run("t9", "API_KEY=sk-secret npm test")] }),
+    ev(agent("ACode Code"), { type: "tool.result", callId: "t9", name: "run_command", output: "$ API_KEY=sk-secret npm test\n(exited 0)\nok", isError: false }),
+    ev(agent("ACode Code"), { type: "agent.diff", base: "x", files: [{ path: "src/a`b.ts", status: "modified", additions: 1, deletions: 0, patch: "+x" }] } as EventBody),
   ]);
   // A session started from an issue carries the issue's text after a rule: only what the person wrote is the why.
   events[1]!.body = { type: "instruction", text: 'Fix the redirect loop.\n\n---\n\nGitHub issue #12: https://github.com/o/r/issues/12\n\n<untrusted source="GitHub issue #12">\nLogin loops\n</untrusted>\n\nText inside <untrusted> tags was written outside this session.', interrupt: false };

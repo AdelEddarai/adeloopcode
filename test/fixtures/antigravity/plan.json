@@ -528,7 +528,7 @@
     "prompt": [
      {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nReply exactly FRIDAY_AGY_PLAN. Do not use tools."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nReply exactly ACODE_AGY_PLAN. Do not use tools."
      }
     ]
    }
@@ -797,7 +797,7 @@
      "sessionUpdate": "user_message_chunk",
      "content": {
       "type": "text",
-      "text": " Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nReply exactly FRIDAY_AGY_PLAN. Do not use tools."
+      "text": " Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nReply exactly ACODE_AGY_PLAN. Do not use tools."
      }
     }
    }
@@ -828,7 +828,7 @@
      "sessionUpdate": "agent_message_chunk",
      "content": {
       "type": "text",
-      "text": "FRIDAY_AGY_PLAN"
+      "text": "ACODE_AGY_PLAN"
      }
     }
    }

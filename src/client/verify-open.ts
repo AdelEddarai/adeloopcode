@@ -14,7 +14,7 @@ const ping = () => subs.forEach((f) => f());
 export function showVerify(sid: string, entry: VerifyEntry): void {
   opened.set(sid, { ...entry, at: Date.now() });
   ping();
-  dispatchEvent(new CustomEvent("friday:open-verify", { detail: { sid } }));
+  dispatchEvent(new CustomEvent("acode:open-verify", { detail: { sid } }));
 }
 
 /** The same, picked without opening the side panel: a Check tab in a tab group shows it (TabGroups.tsx, 2026-12-05). */

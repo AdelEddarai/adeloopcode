@@ -1,7 +1,7 @@
 /**
- * Code, Friday's built-in IDE (Arun, 2026-11-19: "I want to add an actual ide within Friday, like devin has... everything that
+ * Code, ACode's built-in IDE (Arun, 2026-11-19: "I want to add an actual ide within ACode, like devin has... everything that
  * VScode and devin have... make it a toggle for switching back and forth with our current ADE to the IDE", mocked in
- * ~/Desktop/Friday Work HQ/product/designs/2026-11-19-ide and approved: "Yes, build it").
+ * ~/Desktop/ACode Work HQ/product/designs/2026-11-19-ide and approved: "Yes, build it").
  *
  * The contract between the page (src/client/ide/*) and this computer's runner (src/runner/ide.ts, src/runner/ide-git.ts),
  * shared by both sides. Every op is called from the page as `hostApi(identity, "/api/runner/ide.<name>", { method: "POST",
@@ -71,7 +71,7 @@ export interface IdeWriteResult { mtime: number; size?: number; conflict?: boole
 
 export interface IdeCreateParams { root: string; path: string; kind: "file" | "dir" }
 export interface IdeRenameParams { root: string; from: string; to: string }
-/** Deleted things go to Friday's trash folder (~/.friday/trash/ide/...), never gone for good. */
+/** Deleted things go to ACode's trash folder (~/.acode/trash/ide/...), never gone for good. */
 export interface IdeDeleteParams { root: string; path: string }
 export interface IdeOkResult { ok: true; trashed?: string }
 

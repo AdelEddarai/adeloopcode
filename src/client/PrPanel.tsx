@@ -22,14 +22,14 @@ import { Switch } from "@/components/affect/switch";
 /**
  * The session's pull request, a panel of its own beside the chat (Arun, 2026-11-16: "let's add these", after the other tools' side
  * panels, where PR and checks are a tab of their own): where it stands on GitHub in three steps (checks, review, merge), the
- * checks that failed with their links, the ways to hand them or the reviewers' comments to the agent, and Friday seeing it through
+ * checks that failed with their links, the ways to hand them or the reviewers' comments to the agent, and ACode seeing it through
  * to merge. With none yet, the way to open one: the commit box, at "Open a pull request".
  *
  * Reworked to Arun's mock (2026-12-05: "completely rework the PR side panel as well to more cleaner and informational", then
  * "PR panel should have descriptions section near the top and it can be collapsed and other small important stuff too"; mock
  * Q3gqzArAzw9fwjF6SjZtQ8): its state and number, title, branch into base and its lines; a facts row (who opened it and when, when it
  * was updated, its commits and files) and its issues, labels and whether it merges cleanly; the description, folded by its heading;
- * Checks · Review · Merge as three bars; Friday seeing it through as one switch row; then Reviewers (an ask for changes as a card
+ * Checks · Review · Merge as three bars; ACode seeing it through as one switch row; then Reviewers (an ask for changes as a card
  * with Send to the agent), Checks (failing and running first, the rest a press away), Commits and Files. Read from the person's gh
  * (pr-detail.ts); without it, where it stands alone.
  */
@@ -56,7 +56,7 @@ export function PrPanel({ state, events, sid, invite, send, me, shown, onTab }: 
   const [fetched, setGot] = useState<Got | undefined>(undefined);
   // What was asked about another pull request (the one before a newer was opened) isn't this one's.
   const got = fetched && fetched.url !== prUrl ? undefined : fetched;
-  // What opened it: Friday's commit (its message, branch and base), or the agent's tool call.
+  // What opened it: ACode's commit (its message, branch and base), or the agent's tool call.
   const opener = current ? events.find((e) => e.seq === current.seq) : undefined;
   const commit = opener?.body.type === "folder.committed" ? opener : undefined;
   const [busy, setBusy] = useState("");
@@ -112,7 +112,7 @@ export function PrPanel({ state, events, sid, invite, send, me, shown, onTab }: 
           <Icon name="gitPullRequest" size={20} />
         </span>
         <h3>No pull request yet</h3>
-        <p>{changed ? `The agents have changed ${changed} file${changed === 1 ? "" : "s"}. Commit them and open one, and its checks and reviews show here.` : "When the agents' work is ready, commit it and open one. Its checks and reviews show here, and Friday can see it through to merge."}</p>
+        <p>{changed ? `The agents have changed ${changed} file${changed === 1 ? "" : "s"}. Commit them and open one, and its checks and reviews show here.` : "When the agents' work is ready, commit it and open one. Its checks and reviews show here, and ACode can see it through to merge."}</p>
         {may && changed > 0 && (
           <button type="button" className="prp-btn primary" onClick={() => setShipping(true)}>
             <Icon name="gitPullRequest" size={13} /> Open a pull request
@@ -132,7 +132,7 @@ export function PrPanel({ state, events, sid, invite, send, me, shown, onTab }: 
   const d = got?.detail ?? null;
   const number = prUrl.match(/\/pull\/(\d+)/)?.[1];
   const repo = prUrl.match(/github\.com\/([^/]+\/[^/]+)\//)?.[1];
-  // Seen through to merge by Friday: that one is merged, whichever is shown.
+  // Seen through to merge by ACode: that one is merged, whichever is shown.
   const merged = st?.state === "merged" || (state.pr?.url === prUrl && !!state.pr.merged) || !!d?.mergedAt;
   const closed = !merged && (st?.state === "closed" || (!!d?.closedAt && !st));
   const open = !merged && !closed;
@@ -323,7 +323,7 @@ export function PrPanel({ state, events, sid, invite, send, me, shown, onTab }: 
       </header>
 
       {got === undefined && <p className="prx-quiet">Asking GitHub where it stands…</p>}
-      {got !== undefined && !st && !d && <p className="prx-quiet">GitHub didn't answer. Signing in to gh on this computer (gh auth login) lets Friday read the pull request.</p>}
+      {got !== undefined && !st && !d && <p className="prx-quiet">GitHub didn't answer. Signing in to gh on this computer (gh auth login) lets ACode read the pull request.</p>}
 
       {d && <Description text={d.body} />}
 
@@ -339,7 +339,7 @@ export function PrPanel({ state, events, sid, invite, send, me, shown, onTab }: 
         </ol>
       )}
 
-      {open && <SeeItThrough prUrl={prUrl} state={state} events={events} status={st} lane={lane} seeing={seeing} may={may} viewer={me.role === "viewer"} busy={busy === "see"} repo={repo} ago={ago} onToggle={() => void act("see", { type: "pr.shepherd", on: !seeing, lane }, seeing ? "Friday stopped watching it." : "Friday is seeing it through.")} />}
+      {open && <SeeItThrough prUrl={prUrl} state={state} events={events} status={st} lane={lane} seeing={seeing} may={may} viewer={me.role === "viewer"} busy={busy === "see"} repo={repo} ago={ago} onToggle={() => void act("see", { type: "pr.shepherd", on: !seeing, lane }, seeing ? "ACode stopped watching it." : "ACode is seeing it through.")} />}
 
       {note && (
         <p className="prx-quiet" role="status">
@@ -474,7 +474,7 @@ function Checks({ checks, act, took }: { checks: PrDetail["checks"]; act: ReactN
   );
 }
 
-const DESC_KEY = "friday.prp.description";
+const DESC_KEY = "acode.prp.description";
 /** Its description, near the top and folded by its heading; once open, the first lines and Show all. Open or shut is remembered. */
 function Description({ text }: { text: string }) {
   const [open, setOpen] = useState(() => {
@@ -663,7 +663,7 @@ function PrList({ all, shown, sid, invite, onPick }: { all: { url: string; ts: n
 
 type LogLine = { seq: number; ts: number; icon: IconName; text: string; tone?: "ok" | "bad" | "warn"; sha?: string };
 
-/** What Friday does next, in words, from the same decision its loop makes every 45 seconds (shepherd.ts). */
+/** What ACode does next, in words, from the same decision its loop makes every 45 seconds (shepherd.ts). */
 function nowWords(a: ReturnType<typeof shepherdNext>): { text: string; tone?: "bad" | "ok" } {
   switch (a.kind) {
     case "wait":
@@ -698,7 +698,7 @@ function SeeItThrough({ prUrl, state, events, status, lane, seeing, may, viewer,
   const log: LogLine[] = [];
   for (const e of inWatch) {
     const b = e.body;
-    if (b.type === "pr.shepherd") log.push({ seq: e.seq, ts: e.ts, icon: b.on ? "play" : "stop", text: b.on ? `${e.actor.name.split(/\s+/)[0]} handed it to Friday` : `${e.actor.name.split(/\s+/)[0]} took it back` });
+    if (b.type === "pr.shepherd") log.push({ seq: e.seq, ts: e.ts, icon: b.on ? "play" : "stop", text: b.on ? `${e.actor.name.split(/\s+/)[0]} handed it to ACode` : `${e.actor.name.split(/\s+/)[0]} took it back` });
     else if (b.type === "pr.shepherd.step") {
       if (b.step !== "pushed" && b.step !== "rerequested") handedAt = e.seq;
       log.push({ seq: e.seq, ts: e.ts, icon: b.step === "pushed" ? "gitCommit" : b.step === "comments" ? "chat" : b.step === "conflicts" ? "gitMerge" : b.step === "rerequested" ? "refresh" : "x", text: b.text, tone: b.step === "checks" || b.step === "conflicts" ? "bad" : b.step === "pushed" ? "ok" : undefined, ...(b.sha ? { sha: b.sha } : {}) });
@@ -717,7 +717,7 @@ function SeeItThrough({ prUrl, state, events, status, lane, seeing, may, viewer,
   const newest = log.at(-1);
   // Under its name: what it does while off; the last thing it did while on (or who handed it over); why it stopped last time.
   const sub = seeing
-    ? newest && newest.text && !/handed it to Friday$/.test(newest.text)
+    ? newest && newest.text && !/handed it to ACode$/.test(newest.text)
       ? `${newest.text.replace(/\.$/, "")} · ${ago(newest.ts)}`
       : `Handed over by ${handedBy ?? "you"}${from ? ` ${ago(from.ts)}` : ""}`
     : last?.outcome === "stopped"
@@ -731,12 +731,12 @@ function SeeItThrough({ prUrl, state, events, status, lane, seeing, may, viewer,
         </span>
         {viewer ? (
           <div className="prx-see-text">
-            <b>Friday sees it through</b>
+            <b>ACode sees it through</b>
             <span>{sub}</span>
           </div>
         ) : (
-          <span className="prx-see-switch" title={may ? undefined : "Its agent isn't connected: start or reconnect it, then Friday can see this through."}>
-            <Switch placement="end" checked={seeing} disabled={busy || !may} onChange={onToggle} label="Friday sees it through" description={sub} />
+          <span className="prx-see-switch" title={may ? undefined : "Its agent isn't connected: start or reconnect it, then ACode can see this through."}>
+            <Switch placement="end" checked={seeing} disabled={busy || !may} onChange={onToggle} label="ACode sees it through" description={sub} />
           </span>
         )}
       </div>
@@ -751,11 +751,11 @@ function SeeItThrough({ prUrl, state, events, status, lane, seeing, may, viewer,
       {seeing && log.length > 0 && (
         <div className="prx-see-log">
           <button type="button" className="prx-more" aria-expanded={logOpen} onClick={() => setLogOpen((o) => !o)}>
-            <Icon name={logOpen ? "chevronDown" : "chevronRight"} size={12} /> What Friday did
+            <Icon name={logOpen ? "chevronDown" : "chevronRight"} size={12} /> What ACode did
           </button>
           {logOpen && (
             <>
-              <ol aria-label="What Friday did">
+              <ol aria-label="What ACode did">
                 {shown.map((l) => (
                   <li key={l.seq} data-tone={l.tone}>
                     <span className="prx-see-log-text">

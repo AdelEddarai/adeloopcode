@@ -10,20 +10,20 @@ import { MAIN_LANE, type SessionEvent, type TeamBrief } from "./types.js";
  *
  */
 
-/** "08:00": a time as this computer's clock says it, which is the person's (Friday runs on their computer). */
+/** "08:00": a time as this computer's clock says it, which is the person's (ACode runs on their computer). */
 export const clockOf = (at: number, tz?: string): string => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(tz ? { timeZone: tz } : {}) }).format(at);
 
 /**
- * What every teammate turn is told while the person is away: don't ask, decide, note what was assumed, carry on. Said as Friday
+ * What every teammate turn is told while the person is away: don't ask, decide, note what was assumed, carry on. Said as ACode
  * with the turn's prompt (EngineHub's preamble), short, so a night of turns doesn't spend much on it.
  */
 export function awayNote(until: number, tz?: string): string {
-  return `[Friday] The person is away until ${clockOf(until, tz)} and can't answer. Don't ask them anything and don't wait for them: when a choice is theirs, take the safest reasonable option (one that is easy to undo, keeps to what they asked, and touches nothing outside it), record it with write_note under a key starting "assumption" (what you chose, and why), and carry on. Never push to a shared branch's default, deploy, delete data or spend money while they are away: leave that for them, say so, and do the rest.`;
+  return `[ACode] The person is away until ${clockOf(until, tz)} and can't answer. Don't ask them anything and don't wait for them: when a choice is theirs, take the safest reasonable option (one that is easy to undo, keeps to what they asked, and touches nothing outside it), record it with write_note under a key starting "assumption" (what you chose, and why), and carry on. Never push to a shared branch's default, deploy, delete data or spend money while they are away: leave that for them, say so, and do the rest.`;
 }
 
-/** Friday's one answer to a teammate whose turn ended on a question while the person is away. */
+/** ACode's one answer to a teammate whose turn ended on a question while the person is away. */
 export function awayAnswer(until: number, tz?: string): string {
-  return `[Friday] The person is away until ${clockOf(until, tz)}, so nobody will answer that tonight. Decide it yourself: take the safest reasonable option, record it with write_note under a key starting "assumption" (what you chose and why, so they can change it in the morning), and carry on with the work. If it really can't be decided without them, say what is blocked in one line and do everything else that can be done.`;
+  return `[ACode] The person is away until ${clockOf(until, tz)}, so nobody will answer that tonight. Decide it yourself: take the safest reasonable option, record it with write_note under a key starting "assumption" (what you chose and why, so they can change it in the morning), and carry on with the work. If it really can't be decided without them, say what is blocked in one line and do everything else that can be done.`;
 }
 
 /** Whether a note a teammate saved is an assumption it made (the brief collects them). */
@@ -32,7 +32,7 @@ export const isAssumption = (key: string, text: string) => /^assum/i.test(key.tr
 /** A turn's last words that end on a question to the person. */
 export const endsOnQuestion = (text: string) => /\?\s*(?:\*\*)?\s*$/.test(text.trim());
 
-/** Tokens a turn counted: a coding tool's usage reports, or Friday Code's own steps. */
+/** Tokens a turn counted: a coding tool's usage reports, or ACode Code's own steps. */
 function tokensOf(e: SessionEvent): number {
   const b = e.body;
   if (b.type === "agent.usage") return (b.input ?? 0) + (b.output ?? 0);
@@ -317,11 +317,11 @@ export function briefLine(b: TeamBrief): string {
 /**
  * Two agents going round in circles (Arun, 2026-10-28: the hourly turn budget replaced by loop detection): their last
  * LOOP_EXCHANGES messages to each other, within LOOP_WINDOW_MS, with no work done by either in between (a file changed, a
- * command or tool other than Friday's messaging), or the same message sent again. Null when they are working.
+ * command or tool other than ACode's messaging), or the same message sent again. Null when they are working.
  */
 export const LOOP_EXCHANGES = 6;
 export const LOOP_WINDOW_MS = 30 * 60_000;
-/** Friday's own messaging tools: calling them is talking, not working. */
+/** ACode's own messaging tools: calling them is talking, not working. */
 const TALK = /^(?:mcp__friday__)?(?:message_agent|message_team|ask_agent|reply_to_agent|check_messages|post_update|wait_for_agent|list_agents|read_notes|list_tasks|wake_me_when|assign_task|steer_agent)$/;
 const same = (a: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 400);
 export function loopBetween(events: readonly SessionEvent[], a: string, b: string, text: string, now = Date.now()): string | null {
@@ -367,7 +367,7 @@ export function roomNews(events: readonly SessionEvent[], lead: string | null | 
   for (const e of events) {
     const lane = e.lane ?? MAIN_LANE;
     const b = e.body;
-    if (b.type === "instruction" && e.actor.kind === "human" && !b.approval && !b.text.startsWith("[session]") && !b.text.startsWith("[Friday] ")) persons.add(e.seq);
+    if (b.type === "instruction" && e.actor.kind === "human" && !b.approval && !b.text.startsWith("[session]") && !b.text.startsWith("[ACode] ")) persons.add(e.seq);
     if (b.type === "instruction" && isCheckIn(b.text) && !quiet.has(e.seq)) persons.add(e.seq);
     if (b.type === "run.started") run.set(lane, { person: persons.has(b.causedBy), said: false });
     else if (b.type === "instructions.delivered") {

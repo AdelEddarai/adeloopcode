@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { MAIN_LANE } from "../types.js";
 
 /**
- * The end of what a check Friday is running prints, as it runs (the check audit, 2026-12-06: "the checks side panel is dynamic"):
+ * The end of what a check ACode is running prints, as it runs (the check audit, 2026-12-06: "the checks side panel is dynamic"):
  * the server sends it every few seconds while the command runs (bus.ts check.out, app.ts runStepped), never logged. Kept per
  * session, lane, run and kind, the newest only, for the Check panel's running row; dropped once the session is left behind.
  */

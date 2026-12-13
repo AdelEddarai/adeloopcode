@@ -1,5 +1,5 @@
 "use strict";
-// Friday's extension for its own VS Code: Ask an agent (Cmd/Ctrl+L) and files opened from Friday.
+// ACode's extension for its own VS Code: Ask an agent (Cmd/Ctrl+L) and files opened from ACode.
 // Plain CommonJS, no dependencies beyond node built-ins and vscode.
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -34,10 +34,10 @@ function buildAsk(editor) {
 async function askAgent() {
   const editor = vscode.window.activeTextEditor;
   if (!editor) return;
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   if (!base || !token) {
-    vscode.window.showWarningMessage("Friday is not connected to this editor. Reopen Code in Friday.");
+    vscode.window.showWarningMessage("ACode is not connected to this editor. Reopen Code in ACode.");
     return;
   }
   try {
@@ -46,23 +46,23 @@ async function askAgent() {
       headers: { "content-type": "application/json", "x-friday-vscode": token },
       body: JSON.stringify(buildAsk(editor)),
     });
-    if (!res.ok) throw new Error(`Friday answered ${res.status}`);
-    vscode.window.setStatusBarMessage("Sent to Friday's agent panel", 2500);
+    if (!res.ok) throw new Error(`ACode answered ${res.status}`);
+    vscode.window.setStatusBarMessage("Sent to ACode's agent panel", 2500);
   } catch (e) {
-    vscode.window.showErrorMessage(`Could not reach Friday: ${e && e.message ? e.message : e}`);
+    vscode.window.showErrorMessage(`Could not reach ACode: ${e && e.message ? e.message : e}`);
   }
 }
 
 /**
  * Fix with an agent, wherever something broke (Arun, 2026-11-19, the engineer loop: "Fix with Claude Code" on a red squiggle, a
- * Fix chip on a failing command). Sent to Friday as an ask with the problem in it: Friday starts a chat in its column that
+ * Fix chip on a failing command). Sent to ACode as an ask with the problem in it: ACode starts a chat in its column that
  * reproduces it, finds the cause, fixes it and adds a test (kind "fix"), or explains it without changing anything ("explain").
  */
 async function postAsk(body) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   if (!base || !token) {
-    vscode.window.showWarningMessage("Friday is not connected to this editor. Reopen Code in Friday.");
+    vscode.window.showWarningMessage("ACode is not connected to this editor. Reopen Code in ACode.");
     return false;
   }
   try {
@@ -71,10 +71,10 @@ async function postAsk(body) {
       headers: { "content-type": "application/json", "x-friday-vscode": token },
       body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`Friday answered ${res.status}`);
+    if (!res.ok) throw new Error(`ACode answered ${res.status}`);
     return true;
   } catch (e) {
-    vscode.window.showErrorMessage(`Could not reach Friday: ${e && e.message ? e.message : e}`);
+    vscode.window.showErrorMessage(`Could not reach ACode: ${e && e.message ? e.message : e}`);
     return false;
   }
 }
@@ -96,11 +96,11 @@ class FixActions {
     const out = [];
     for (const diag of context.diagnostics) {
       if (diag.severity > vscode.DiagnosticSeverity.Warning) continue;
-      const fix = new vscode.CodeAction("Fix with Friday", vscode.CodeActionKind.QuickFix);
-      fix.command = { command: "friday.fixProblem", title: "Fix with Friday", arguments: ["fix", document.uri, diag] };
+      const fix = new vscode.CodeAction("Fix with ACode", vscode.CodeActionKind.QuickFix);
+      fix.command = { command: "acode.fixProblem", title: "Fix with ACode", arguments: ["fix", document.uri, diag] };
       fix.diagnostics = [diag];
-      const explain = new vscode.CodeAction("Explain this error with Friday", vscode.CodeActionKind.QuickFix);
-      explain.command = { command: "friday.fixProblem", title: "Explain with Friday", arguments: ["explain", document.uri, diag] };
+      const explain = new vscode.CodeAction("Explain this error with ACode", vscode.CodeActionKind.QuickFix);
+      explain.command = { command: "acode.fixProblem", title: "Explain with ACode", arguments: ["explain", document.uri, diag] };
       explain.diagnostics = [diag];
       out.push(fix, explain);
       if (out.length >= 4) break;
@@ -110,7 +110,7 @@ class FixActions {
 }
 
 /**
- * A command in the terminal that failed: its output, read as it ran (shell integration), offered to Friday once it ends with an
+ * A command in the terminal that failed: its output, read as it ran (shell integration), offered to ACode once it ends with an
  * error. Only the last of it is kept, which is where the failure is said.
  */
 function watchTerminals(context) {
@@ -118,8 +118,8 @@ function watchTerminals(context) {
   const outputs = new WeakMap();
   // Commands that passed before (Arun, 2026-11-19, wave 2: a command that used to pass and fails now is offered "Find what broke"):
   // kept per folder so it holds across reloads (bisect.js passedMemory: hashes, the last 60; the old key held the lines as typed).
-  const passed = require("./bisect.js").passedMemory(context.workspaceState ? context.workspaceState.get("friday.passedHashes", []) : []);
-  if (context.workspaceState && context.workspaceState.get("friday.passed")) void context.workspaceState.update("friday.passed", undefined);
+  const passed = require("./bisect.js").passedMemory(context.workspaceState ? context.workspaceState.get("acode.passedHashes", []) : []);
+  if (context.workspaceState && context.workspaceState.get("acode.passed")) void context.workspaceState.update("acode.passed", undefined);
   context.subscriptions.push(
     vscode.window.onDidStartTerminalShellExecution((e) => {
       const kept = { text: "" };
@@ -138,7 +138,7 @@ function watchTerminals(context) {
       const line = (e.execution.commandLine && e.execution.commandLine.value) || "";
       if (e.exitCode === 0 && line) {
         passed.remember(line);
-        if (context.workspaceState) void context.workspaceState.update("friday.passedHashes", passed.list());
+        if (context.workspaceState) void context.workspaceState.update("acode.passedHashes", passed.list());
       }
       if (!e.exitCode) return;
       const cmd = (e.execution.commandLine && e.execution.commandLine.value) || "the command";
@@ -171,8 +171,8 @@ function clean(s) {
 
 /**
  * The task board (Arun, 2026-11-19, the engineer loop: "every task at once, in Code"): Code's chats, by where they stand: waiting
- * on you first, then running, pull requests open, done. Read from Friday (/api/vscode/tasks) every few seconds while the view
- * shows, and for the status bar's line always, a light look. A task picked opens its chat in Friday's column.
+ * on you first, then running, pull requests open, done. Read from ACode (/api/vscode/tasks) every few seconds while the view
+ * shows, and for the status bar's line always, a light look. A task picked opens its chat in ACode's column.
  */
 const GROUPS = [
   { id: "waiting", label: "Waiting on you", icon: "circle-filled", color: "charts.yellow" },
@@ -193,8 +193,8 @@ class TaskBoard {
     this.onDidChangeTreeData = this.changed.event;
   }
   async refresh(force) {
-    const base = process.env.FRIDAY_URL;
-    const token = process.env.FRIDAY_VSCODE_TOKEN;
+    const base = process.env.ACODE_URL;
+    const token = process.env.ACODE_VSCODE_TOKEN;
     if (!base || !token) return this.tasks;
     try {
       const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/tasks`, { headers: { "x-friday-vscode": token } });
@@ -214,7 +214,7 @@ class TaskBoard {
         this.changed.fire();
       }
     } catch {
-      // Friday is away a moment: the board keeps what it had.
+      // ACode is away a moment: the board keeps what it had.
     }
     return this.tasks;
   }
@@ -247,7 +247,7 @@ class TaskBoard {
     item.description = [whereLabel(x), ran, away, x.detail, ago(x.since || x.at)].filter(Boolean).join(" · ");
     item.contextValue = contextOf(x);
     item.tooltip = new vscode.MarkdownString(`**${(x.title || "Untitled").replace(/[*_`]/g, "")}**  \n${[whereLabel(x), ran, TOOL[x.tool] || "", x.detail, x.folder].filter(Boolean).join(" · ").replace(/[*_`]/g, "")}`);
-    item.command = { command: "friday.openTask", title: "Open task", arguments: [x.sid] };
+    item.command = { command: "acode.openTask", title: "Open task", arguments: [x.sid] };
     item.id = `task:${x.sid}`;
     return item;
   }
@@ -301,7 +301,7 @@ function watchTasks(context) {
   // How many files each task had changed when last looked at: more than that is said once, with Review.
   const seen = new Map();
   let first = true;
-  // While you type, the notice waits for a pause and comes as one (quiet.js; Arun, 2026-11-19: "Friday holds its pings").
+  // While you type, the notice waits for a pause and comes as one (quiet.js; Arun, 2026-11-19: "ACode holds its pings").
   const quietOn = () => {
     try {
       return vscode.workspace.getConfiguration("friday").get("quietWhileTyping") !== false;
@@ -333,7 +333,7 @@ function watchTasks(context) {
     );
   }
   if (vscode.workspace.onDidChangeConfiguration) {
-    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("friday.quietWhileTyping") && !quietOn() && quiet.release()));
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("acode.quietWhileTyping") && !quietOn() && quiet.release()));
   }
   const announce = (tasks) => {
     for (const x of tasks) {
@@ -356,14 +356,14 @@ function watchTasks(context) {
     }
     first = false;
   };
-  const view = vscode.window.createTreeView("friday.tasks", { treeDataProvider: board, showCollapseAll: false });
-  // What waits in Agents, in the IDE's own status bar: Friday's chat lies over the IDE's right side bar, so this status bar runs under
+  const view = vscode.window.createTreeView("acode.tasks", { treeDataProvider: board, showCollapseAll: false });
+  // What waits in Agents, in the IDE's own status bar: ACode's chat lies over the IDE's right side bar, so this status bar runs under
   // it and is the window's one footer (Arun, 2026-11-20). Code's own counts aren't said there (Arun, 2026-11-20: "get rid of this"
   // of "● 1 running"): the Tasks view's badge has what waits on you.
-  const inAgents = vscode.window.createStatusBarItem && vscode.window.createStatusBarItem("friday.agentsWaiting", vscode.StatusBarAlignment.Right, 999);
+  const inAgents = vscode.window.createStatusBarItem && vscode.window.createStatusBarItem("acode.agentsWaiting", vscode.StatusBarAlignment.Right, 999);
   if (inAgents) {
-    inAgents.name = "Friday: waiting in Agents";
-    inAgents.command = "friday.openNeeds";
+    inAgents.name = "ACode: waiting in Agents";
+    inAgents.command = "acode.openNeeds";
     inAgents.tooltip = "Open Needs you in Agents";
     context.subscriptions.push(inAgents);
   }
@@ -397,15 +397,15 @@ function watchTasks(context) {
     view,
     { dispose: () => clearTimeout(timer) },
     view.onDidChangeVisibility(() => view.visible && void tick(true)),
-    vscode.commands.registerCommand("friday.refreshTasks", () => void tick()),
-    vscode.commands.registerCommand("friday.openTask", (arg) => sidOf(arg) && sendKey("task", { sid: sidOf(arg) })),
+    vscode.commands.registerCommand("acode.refreshTasks", () => void tick()),
+    vscode.commands.registerCommand("acode.openTask", (arg) => sidOf(arg) && sendKey("task", { sid: sidOf(arg) })),
     // An Agents session, as a linked tab in Code's column (the same as "Open in Code" on the session in Agents).
-    vscode.commands.registerCommand("friday.openTaskInCode", (arg) => sidOf(arg) && sendKey("task", { sid: sidOf(arg), inCode: true })),
-    vscode.commands.registerCommand("friday.newTask", () => sendKey("new")),
-    vscode.commands.registerCommand("friday.showTasks", () => vscode.commands.executeCommand("workbench.view.extension.friday")),
-    vscode.commands.registerCommand("friday.openNeeds", () => sendKey("needs")),
-    // The right side bar's "Agent" view is the room Friday's chat lies over: empty, the chat draws there (VsCodeView.tsx).
-    ...(vscode.window.registerTreeDataProvider ? [vscode.window.registerTreeDataProvider("friday.chatSpace", { getChildren: () => [], getTreeItem: (x) => x })] : []),
+    vscode.commands.registerCommand("acode.openTaskInCode", (arg) => sidOf(arg) && sendKey("task", { sid: sidOf(arg), inCode: true })),
+    vscode.commands.registerCommand("acode.newTask", () => sendKey("new")),
+    vscode.commands.registerCommand("acode.showTasks", () => vscode.commands.executeCommand("workbench.view.extension.friday")),
+    vscode.commands.registerCommand("acode.openNeeds", () => sendKey("needs")),
+    // The right side bar's "Agent" view is the room ACode's chat lies over: empty, the chat draws there (VsCodeView.tsx).
+    ...(vscode.window.registerTreeDataProvider ? [vscode.window.registerTreeDataProvider("acode.chatSpace", { getChildren: () => [], getTreeItem: (x) => x })] : []),
   );
 }
 
@@ -466,10 +466,10 @@ async function reviewChanges(arg) {
   await vscode.commands.executeCommand("vscode.changes", race.reviewTitle(arg, head, rows.length), rows);
 }
 
-/** A Friday key pressed while focus is inside VS Code: the page cannot see it from the frame, so it goes over the local server. */
+/** A ACode key pressed while focus is inside VS Code: the page cannot see it from the frame, so it goes over the local server. */
 function sendKey(key, extra) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   if (!base || !token) return;
   fetch(`${base.replace(/\/+$/, "")}/api/vscode/key`, {
     method: "POST",
@@ -485,7 +485,7 @@ function rootKey(root) {
   return crypto.createHash("sha1").update(r).digest("hex").slice(0, 12);
 }
 
-/** Whether a request's folder is one this window has open (every VS Code window of Friday's shares the bridge). No folder named: any. */
+/** Whether a request's folder is one this window has open (every VS Code window of ACode's shares the bridge). No folder named: any. */
 function isForThisWindow(root, folders) {
   if (!root) return true;
   const want = rootKey(root);
@@ -523,7 +523,7 @@ async function openRequest(file) {
 }
 
 /**
- * A layout button or the search pill in Friday's window bar (bridge/command.json, src/runner/vscode.ts vscodeCommand): VS Code's
+ * A layout button or the search pill in ACode's window bar (bridge/command.json, src/runner/vscode.ts vscodeCommand): VS Code's
  * own command for it, run once, only for a request a few seconds old (not one left from before this window started), and only
  * these three.
  */
@@ -547,17 +547,17 @@ async function commandRequest(file) {
   if (!isForThisWindow(req.root, workspaceRoots())) return;
   try {
     // Review changes on a racer's checkout (race.js) and "open a commit" (a hash only) are the commands that take an argument.
-    if (req.command === "friday.reviewChanges" && req.review) await reviewChanges(req.review);
-    else if (req.command === "friday.openCommit") await vscode.commands.executeCommand(req.command, req.arg);
-    else if (req.command === "friday.searchSymbols" || req.command === "friday.searchText") await require("./search.js")[req.command === "friday.searchText" ? "text" : "symbols"](vscode, req.arg);
+    if (req.command === "acode.reviewChanges" && req.review) await reviewChanges(req.review);
+    else if (req.command === "acode.openCommit") await vscode.commands.executeCommand(req.command, req.arg);
+    else if (req.command === "acode.searchSymbols" || req.command === "acode.searchText") await require("./search.js")[req.command === "acode.searchText" ? "text" : "symbols"](vscode, req.arg);
     else await vscode.commands.executeCommand(req.command);
   } catch {
     // Nothing to show or toggle: the button did nothing.
   }
 }
 
-/** Friday's current theme, written by the runner on start and when it changes (bridge/theme.json): VS Code follows it, not only the operating system. */
-const THEMES = { dark: "Friday Dark", light: "Friday Light" };
+/** ACode's current theme, written by the runner on start and when it changes (bridge/theme.json): VS Code follows it, not only the operating system. */
+const THEMES = { dark: "ACode Dark", light: "ACode Light" };
 async function applyTheme(file) {
   try {
     const mtime = fs.statSync(file).mtimeMs;
@@ -573,7 +573,7 @@ async function applyTheme(file) {
   }
 }
 
-/** The quiet-while-typing setting, told to Friday's page (the skin tells it each key: vscode-skin.ts), now and whenever it changes. */
+/** The quiet-while-typing setting, told to ACode's page (the skin tells it each key: vscode-skin.ts), now and whenever it changes. */
 function tellQuiet() {
   try {
     sendKey("focus", { quiet: vscode.workspace.getConfiguration("friday").get("quietWhileTyping") !== false });
@@ -585,13 +585,13 @@ function tellQuiet() {
 function activate(context) {
   if (vscode.workspace.onDidChangeConfiguration) {
     tellQuiet();
-    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("friday.quietWhileTyping") && tellQuiet()));
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("acode.quietWhileTyping") && tellQuiet()));
   }
-  context.subscriptions.push(vscode.commands.registerCommand("friday.askAgent", askAgent));
-  context.subscriptions.push(vscode.commands.registerCommand("friday.switchMode", () => sendKey("mode")));
-  context.subscriptions.push(vscode.commands.registerCommand("friday.toggleAgent", () => sendKey("agent")));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.askAgent", askAgent));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.switchMode", () => sendKey("mode")));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.toggleAgent", () => sendKey("agent")));
   context.subscriptions.push(
-    vscode.commands.registerCommand("friday.fixProblem", (kind, uri, diag) => postAsk(problemAsk(kind === "explain" ? "explain" : "fix", uri, diag))),
+    vscode.commands.registerCommand("acode.fixProblem", (kind, uri, diag) => postAsk(problemAsk(kind === "explain" ? "explain" : "fix", uri, diag))),
   );
   // Each part only where the IDE has what it needs (an older build, or a test's stand-in, may not).
   if (vscode.languages && vscode.languages.registerCodeActionsProvider && vscode.CodeActionKind) {
@@ -607,7 +607,7 @@ function activate(context) {
   require("./commitmsg.js").register(vscode, context, workspaceRoots);
   // Refactor across the codebase: plan every file first, then do them all (refactor.js).
   require("./refactor.js").register(vscode, context, postAsk, (uri) => workspaceRoots().find((r) => uri.fsPath.startsWith(r)) || workspaceRoots()[0] || "");
-  // The terminal helper (Arun, 2026-11-20): "Friday: Write a command" and a quick "Explain" on a failed command (termhelp.js).
+  // The terminal helper (Arun, 2026-11-20): "ACode: Write a command" and a quick "Explain" on a failed command (termhelp.js).
   termhelp = require("./termhelp.js").register(vscode, context, workspaceRoots, postAsk);
   watchTerminals(context);
   // A stop in the debugger, offered to the agent with its stack and variables (debug.js).
@@ -624,21 +624,21 @@ function activate(context) {
   require("./cover.js").register(vscode, context, { postAsk, roots: workspaceRoots, rootOf: (uri) => workspaceRoots().find((r) => uri.fsPath.startsWith(r)) || workspaceRoots()[0] || "", relative: relativePath, lens: lensApi });
   // TODOs become tasks: the TODO comments in the folder, listed, and handed to an agent in a click (todos.js).
   require("./todos.js").register(vscode, context, { postAsk, roots: workspaceRoots, rootOf: (uri) => workspaceRoots().find((r) => uri.fsPath.startsWith(r)) || workspaceRoots()[0] || "" });
-  context.subscriptions.push(vscode.commands.registerCommand("friday.reviewChanges", (arg) => void reviewChanges(arg)));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.reviewChanges", (arg) => void reviewChanges(arg)));
   require("./review.js").watchReview(context, vscode);
-  // A teammate's pull request, when this window is open on the copy Friday checked it out in: its comments, drafts and Submit review (pr-review.js).
+  // A teammate's pull request, when this window is open on the copy ACode checked it out in: its comments, drafts and Submit review (pr-review.js).
   prReviewApi = require("./pr-review.js").register(vscode, context, { roots: workspaceRoots });
-  // The pull request's checks in the status bar, a failed one at the line it names, and Fix with Friday on them (ci.js).
+  // The pull request's checks in the status bar, a failed one at the line it names, and Fix with ACode on them (ci.js).
   require("./ci.js").register(vscode, context, { postAsk, roots: workspaceRoots });
   // The coding tool's remaining window, in the status bar only when it is low (usage.js).
   require("./usage.js").register(vscode, context, { roots: workspaceRoots });
   // Which files have unsaved edits, for a rewind's confirm (dirty.js).
   require("./dirty.js").register(vscode, context, { roots: workspaceRoots, relative: relativePath, post: require("./dirty.js").poster(process.env) });
-  // Dev servers Friday keeps for the folder: a status item and a list with Start, Stop, Restart, Open and logs (servers.js).
+  // Dev servers ACode keeps for the folder: a status item and a list with Start, Stop, Restart, Open and logs (servers.js).
   require("./servers.js").register(vscode, context, { roots: workspaceRoots });
-  // Everything Friday can do from here, in one quick pick: a key and the ✳ in the status bar (palette.js).
+  // Everything ACode can do from here, in one quick pick: a key and the ✳ in the status bar (palette.js).
   require("./palette.js").register(vscode, context, { roots: workspaceRoots, sendKey });
-  const bridge = process.env.FRIDAY_VSCODE_BRIDGE;
+  const bridge = process.env.ACODE_VSCODE_BRIDGE;
   if (!bridge) return;
   const file = path.join(bridge, "open.json");
   try {
@@ -666,9 +666,9 @@ function activate(context) {
   context.subscriptions.push({ dispose: () => fs.unwatchFile(file, onChange) });
   // Started and listening: one mark per open folder, carrying this start's token, which the runner reads to say "ready" and the page
   // lifts its cover on (a window drawn is not a window that loaded).
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   if (token) {
-    // An empty window (no folder yet) marks "" the same way, which is what Friday waits on then.
+    // An empty window (no folder yet) marks "" the same way, which is what ACode waits on then.
     const roots = workspaceRoots();
     for (const root of roots.length ? roots : [""]) {
       try {
@@ -679,7 +679,7 @@ function activate(context) {
     }
   }
   void applyTheme(themeFile);
-  // The folder this window opened, told to Friday: one opened from inside VS Code (its own Open Folder, a recent) becomes Code's
+  // The folder this window opened, told to ACode: one opened from inside VS Code (its own Open Folder, a recent) becomes Code's
   // folder there too, so the agent column and the window bar follow it.
   const opened = workspaceRoots()[0];
   if (opened) sendKey("root", { root: opened });

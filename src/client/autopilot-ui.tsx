@@ -30,7 +30,7 @@ let who: Identity | null = null;
 const read = () =>
   who
     ? api<{ settings: AutopilotSettings; prs: PilotPrRecord[] }>(who, "/api/autopilot").then(take, (e: Error) => {
-        // An edition without it (Friday Team's hosted app) says so once and is left alone.
+        // An edition without it (ACode Team's hosted app) says so once and is left alone.
         snap = { settings: { ...AUTOPILOT_DEFAULTS }, prs: new Map(), off: e.message };
         tell();
       })

@@ -46,7 +46,7 @@ export interface HubAgent {
   /** Where it stands as the one selector says it (agent-state.ts), for every place that shows it: its phase and words. */
   now: AgentNow;
   /**
-   * Tokens it has used in this session, read and written, as its turns counted them (agent.usage; Friday's own steps carry theirs):
+   * Tokens it has used in this session, read and written, as its turns counted them (agent.usage; ACode's own steps carry theirs):
    * whose subscription the session is spending, at a glance (Arun, 2026-10-25). Cache reads left out, as tool-usage.ts leaves them.
    */
   tokens: number;

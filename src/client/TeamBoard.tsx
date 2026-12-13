@@ -191,8 +191,8 @@ function Row({ t, state, lane, proof, onMenu, onOpen }: { t: Task; state: Sessio
       : t.status === "review"
         ? `${t.reviewer?.name ?? "A teammate"} is checking it`
         : t.status === "done"
-          ? // Its words, not its markdown ("**Notes**", backticks; QA, 2026-10-28), nor Friday's record under them: its proof says that.
-            plainLine((t.report ?? "").split("\n\n[Friday, from the record]")[0]!)
+          ? // Its words, not its markdown ("**Notes**", backticks; QA, 2026-10-28), nor ACode's record under them: its proof says that.
+            plainLine((t.report ?? "").split("\n\n[ACode, from the record]")[0]!)
           : t.status === "claimed"
             ? t.checks?.running
               ? "Running its checks"

@@ -1,4 +1,4 @@
-// Notifications on your phone from the Friday on this computer (local/phone-push.ts, local/phone.ts): sealed so only the phone
+// Notifications on your phone from the ACode on this computer (local/phone-push.ts, local/phone.ts): sealed so only the phone
 // reads them, each once, only to phones that said where, and none while phone access is off.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -50,7 +50,7 @@ test("sealed for the phone's key only: it opens with that key, and a changed byt
   assert.throws(() => open(key, b.toString("base64url")));
 });
 
-test("a phone's key and token are checked; the service is Friday's unless one is named or it is off", () => {
+test("a phone's key and token are checked; the service is ACode's unless one is named or it is off", () => {
   const key = randomBytes(32);
   assert.equal(pushKey(key.toString("base64"))?.length, 32);
   assert.equal(pushKey(key.toString("base64url"))?.length, 32);
@@ -59,8 +59,8 @@ test("a phone's key and token are checked; the service is Friday's unless one is
   assert.equal(pushOf({ token: "not hex", key: key.toString("base64") }), null);
   assert.equal(pushOf({ token: "ab".repeat(32), key: "short" }), null);
   assert.equal(relayFromEnv({}), "https://www.app.tryfridaywork.com/api/push/relay");
-  assert.equal(relayFromEnv({ FRIDAY_PUSH_RELAY: "https://push.example.com/relay" }), "https://push.example.com/relay");
-  assert.equal(relayFromEnv({ FRIDAY_PUSH_RELAY: "off" }), null);
+  assert.equal(relayFromEnv({ ACODE_PUSH_RELAY: "https://push.example.com/relay" }), "https://push.example.com/relay");
+  assert.equal(relayFromEnv({ ACODE_PUSH_RELAY: "off" }), null);
 });
 
 test("each wait is sent once to each phone, sealed with its own key; a phone Apple says is gone stops being sent to", async () => {
@@ -95,7 +95,7 @@ test("each wait is sent once to each phone, sealed with its own key; a phone App
   assert.equal(await push.done("done:s1:12", { title: "Checkout", body: "The run finished.", sid: "s1", kind: "done" }), 1);
   assert.equal(await push.done("done:s1:12", { title: "Checkout", body: "The run finished.", sid: "s1", kind: "done" }), 0);
   const off = new PhonePush({ kv: memKV(), targets: async () => targets, gone: async () => {}, relay: null, send: async () => 200 });
-  assert.equal(await off.notify([approval]), 0, "FRIDAY_PUSH_RELAY=off sends nothing");
+  assert.equal(await off.notify([approval]), 0, "ACODE_PUSH_RELAY=off sends nothing");
 });
 
 test("a phone pairs with where its notifications go, can change it, and is sent nothing while phone access is off", async () => {

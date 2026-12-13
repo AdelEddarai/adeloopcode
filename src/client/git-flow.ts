@@ -238,7 +238,7 @@ export const STEP_CMD: Record<"publish" | "push" | "pull" | "sync" | "fetch" | "
 };
 
 /** The commit box and the PR form opened from elsewhere (the thread card's row): which session, and which. */
-export const FLOW_OPEN = "friday:git-flow";
+export const FLOW_OPEN = "acode:git-flow";
 export type FlowOpen = { sid: string; what: "commit" | "pr" };
 export function openFlow(sid: string, what: FlowOpen["what"]): void {
   // A moment later: the Changes tab is opened first, and its box has to be drawn to take the focus.

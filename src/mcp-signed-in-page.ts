@@ -2,7 +2,7 @@ import { MCP_CATALOG } from "./client/mcp-catalog.js";
 
 /**
  * The page a browser lands on after signing in to an MCP server from this computer (app.ts /api/mcp/signed-in; Arun, 2026-11-17:
- * "also design the signed in page better in the browser too, with the mascots together and stuff"): three of Friday's faces in a
+ * "also design the signed in page better in the browser too, with the mascots together and stuff"): three of ACode's faces in a
  * small group beside the service's own logo, what happened in a line, and what happens next. Its faces are the app's own drawing
  * (teammate-face.tsx), drawn here once to SVG; awake when it worked, eyes shut when it didn't. Light or dark, as the browser is.
  */
@@ -33,7 +33,7 @@ export async function signedInPage(o: { ok: boolean; text: string; /** The serve
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · Friday</title>
+<title>${esc(title)} · ACode</title>
 <style>
   :root { --bg: #f6f5f2; --card: #ffffff; --ink: #1b1b1a; --muted: #6c6b67; --line: rgba(27, 27, 26, 0.09); --ok: #1f8a4c; --bad: #c2412d; color-scheme: light; }
   @media (prefers-color-scheme: dark) { :root { --bg: #151514; --card: #1e1e1d; --ink: #ecebe8; --muted: #9a9994; --line: rgba(236, 235, 232, 0.1); --ok: #4cc27c; --bad: #ef7a64; color-scheme: dark; } }
@@ -74,7 +74,7 @@ export async function signedInPage(o: { ok: boolean; text: string; /** The serve
   <span class="badge">${o.ok ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>Signed in' : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 4v5M8 12v.01"/></svg>Not signed in'}</span>
   <h1>${esc(title)}</h1>
   <p>${esc(o.text)}</p>
-  <p class="next">${o.ok ? "You can close this tab and go back to Friday." : "Close this tab and start the sign-in again from Friday."}</p>
+  <p class="next">${o.ok ? "You can close this tab and go back to ACode." : "Close this tab and start the sign-in again from ACode."}</p>
 </main>
 </body>
 </html>`;

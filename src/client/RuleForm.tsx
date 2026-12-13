@@ -46,7 +46,7 @@ export function RuleForm({ start, busy, onSave, onCancel, saveWord = "Save rule"
   const [r, setR] = useState<RuleDraft>(start);
   const [only, setOnly] = useState((start.only ?? []).join(", "));
   const [except, setExcept] = useState((start.except ?? []).join(", "));
-  const bad = r.how !== "paths" && r.pattern.trim() && !ruleRegex(r.pattern.trim()) ? "That isn't a regular expression Friday can read." : "";
+  const bad = r.how !== "paths" && r.pattern.trim() && !ruleRegex(r.pattern.trim()) ? "That isn't a regular expression ACode can read." : "";
   const ok = r.text.trim().length >= 3 && r.pattern.trim() && !bad;
   return (
     <form

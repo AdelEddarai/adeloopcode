@@ -2,7 +2,7 @@ import type { Redis } from "ioredis";
 import { SESSION_LANES } from "./types.js";
 
 /**
- * A crew mate brought into a coding session (Code and Crew, connected, ported to the open-source edition from Friday Teams
+ * A crew mate brought into a coding session (Code and Crew, connected, ported to the open-source edition from ACode Teams
  * 6e231ada, 79b27a67 and cdd44714): "Add Rex to a coding session as a lane, with its memory and role. 'Add an agent' lists your
  * crew first".
  *
@@ -61,12 +61,12 @@ export function visitNote(
   memory: { file: string; text: string; how: string },
 ): string {
   return [
-    `You are ${t.name}, one of the person's AI crew mates in Friday, running on their ${runsOn} on their own computer. They brought you into the coding session "${place.title}"${place.with.length ? ` with ${place.with.join(", ")}` : ""}, as an agent beside the others there.`,
+    `You are ${t.name}, one of the person's AI crew mates in ACode, running on their ${runsOn} on their own computer. They brought you into the coding session "${place.title}"${place.with.length ? ` with ${place.with.join(", ")}` : ""}, as an agent beside the others there.`,
     t.role ? `Your role, in their words: ${t.role}` : "You have no set role: help with what you are given.",
     "Only the person drives you here.",
     place.copy
       ? `You work in a copy of the session's folder of your own, ${place.copy.path}${place.copy.branch ? `, on the branch ${place.copy.branch}` : ""}: commit your work there, on that branch, and the session brings it in from there. Never change the session's own folder.`
-      : "Work in the session's folder and on its branch, as the other agents here do. Before you change files another agent may be in, claim them with Friday's claim_files.",
+      : "Work in the session's folder and on its branch, as the other agents here do. Before you change files another agent may be in, claim them with ACode's claim_files.",
     "Don't start work nobody gave you.",
     "When you finish, lead with the outcome in a few lines: what you did, what is left, what you need. Say it once.",
     `Your memory is ${memory.file}: what you learn that you will want next time. ${memory.how}, in short lines; keep it under a page.${memory.text.trim() ? `\nWhat it holds now:\n${memory.text.trim()}` : " It is empty so far."}`,

@@ -125,7 +125,7 @@ export function breachText(found: { rule: string; check: RuleCheck; breaches: Br
     const list = f.breaches.slice(0, 12).map((b) => `- ${b.where}: ${b.what}`).join("\n");
     return `Rule: ${f.rule}\n(${ruleWords(f.check)})\n${list}${f.breaches.length > 12 ? `\n…and ${f.breaches.length - 12} more` : ""}`;
   });
-  return `[Friday] Your change breaks ${found.length === 1 ? "a rule" : `${found.length} rules`} this repo keeps, set after an agent was corrected for it before:\n\n${parts.join("\n\n")}\n\nPut it right, then end your turn with a short report. Friday checks again when you do.`;
+  return `[ACode] Your change breaks ${found.length === 1 ? "a rule" : `${found.length} rules`} this repo keeps, set after an agent was corrected for it before:\n\n${parts.join("\n\n")}\n\nPut it right, then end your turn with a short report. ACode checks again when you do.`;
 }
 
 // ── drafting a rule from a correction ───────────────────────────────────

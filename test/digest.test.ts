@@ -87,7 +87,7 @@ test("the flat lines keep every fact the groups carry", () => {
 
 test("with several agents, a line each: who answered, changed files, finished tasks or stopped", () => {
   const lane = { id: "lc", name: "Claude Code", control: { kind: "open" as const }, trigger: { kind: "manual" as const } };
-  const s = state({ lanes: [lane] as never, mainName: "Friday" });
+  const s = state({ lanes: [lane] as never, mainName: "ACode" });
   const inLane = (e: SessionEvent, l?: string) => (l ? { ...e, lane: l } : e);
   const missed = [
     inLane(ev(2, agent, { type: "agent.message", text: "Done with the API", toolCalls: [] })),
@@ -99,7 +99,7 @@ test("with several agents, a line each: who answered, changed files, finished ta
   const d = buildDigest(missed, s, ME, 1)!;
   const agents = d.groups.find((g) => g.label === "The agents")!;
   assert.ok(agents, `groups were ${d.groups.map((g) => g.label).join(", ")}`);
-  assert.ok(agents.items.includes("Friday answered once"), agents.items.join(" | "));
+  assert.ok(agents.items.includes("ACode answered once"), agents.items.join(" | "));
   assert.ok(agents.items.includes("Claude Code answered once, changed 2 files, stopped on an error"), agents.items.join(" | "));
   assert.ok(agents.items.includes("The agents sent each other 1 message"), agents.items.join(" | "));
 });

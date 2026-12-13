@@ -1,6 +1,6 @@
 /**
  * "Done · unverified" as the way to check the work (spec 13, "Where it sits still" 3; working-clock audit 3): the badge under a
- * finished run that changed files and ran no test is also its one action. Check it asks Friday to test the lane's finished work
+ * finished run that changed files and ran no test is also its one action. Check it asks ACode to test the lane's finished work
  * (proof-clips.ts testWork: the tests the run ran, else the project's own, and a clip when it changed a page), the same as Test it
  * under a reply, which this replaces for such a run. While that runs the badge turns and reads "Checking…"; once the tests are in
  * its own card says how they went (TestProofCard.tsx), with Fix it on a failure, which asks the same agent to fix the first
@@ -44,7 +44,7 @@ export function CheckBadge({ verdict, title, sid, invite, lane, endSeq, events, 
     const cmd = st.phase === "checking" ? st.command : undefined;
     return (
       <span className="rsp-check" role="status">
-        <span className="rsp-verdict none checking" title={cmd ? `Running ${cmd}` : "Friday is checking the work"}>
+        <span className="rsp-verdict none checking" title={cmd ? `Running ${cmd}` : "ACode is checking the work"}>
           <StateRing state="working" title="Checking" /> Checking…
         </span>
         {cmd && <span className="rsp-check-note">{testPart(cmd)}</span>}
@@ -80,7 +80,7 @@ export function CheckBadge({ verdict, title, sid, invite, lane, endSeq, events, 
         <button
           type="button"
           className="test-it"
-          title="Friday runs the tests this needs (the project's own when the run ran none), and records the page when it changed one"
+          title="ACode runs the tests this needs (the project's own when the run ran none), and records the page when it changed one"
           onClick={() => {
             setAsked(true);
             void testWork(sid, invite, lane).catch((e: Error) => (setAsked(false), notify(e.message || "Couldn't start the check. Try again.")));

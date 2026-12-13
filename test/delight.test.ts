@@ -10,7 +10,7 @@ import type { EventBody, SessionEvent } from "../src/types.js";
 
 const t0 = 1_700_000_000_000;
 const build = (bodies: [EventBody, "human" | "agent"][], from = 0): SessionEvent[] =>
-  bodies.map(([body, kind], i) => ({ seq: from + i + 1, ts: t0 + (from + i) * 3600_000, actor: kind === "human" ? { id: "Priya", name: "Priya", kind } : { id: "engine:x", name: "Friday Code", kind }, body }));
+  bodies.map(([body, kind], i) => ({ seq: from + i + 1, ts: t0 + (from + i) * 3600_000, actor: kind === "human" ? { id: "Priya", name: "Priya", kind } : { id: "engine:x", name: "ACode Code", kind }, body }));
 const created: EventBody = { type: "session.created", title: "x", ownerId: "Priya", ownerName: "Priya", workspaceId: "w", options: { webSearch: false, controlMode: "ask", mcp: true, model: "", agent: null } } as EventBody;
 
 test("the tab's dot: amber when you are needed, violet while an agent works, green after a run finished well, none otherwise", () => {

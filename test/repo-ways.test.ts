@@ -79,7 +79,7 @@ test("the note says the repo's own commands and style, and nothing when there is
 
 test("the runner reads a real repo: files, git history, and says the first read once", async () => {
   const home = mkdtempSync(path.join(tmpdir(), "ways-home-"));
-  process.env.FRIDAY_HOME = home;
+  process.env.ACODE_HOME = home;
   const repo = mkdtempSync(path.join(tmpdir(), "ways-repo-"));
   const g = (...a: string[]) => execFileSync("git", a, { cwd: repo, stdio: "ignore" });
   g("init", "-q", "-b", "main");

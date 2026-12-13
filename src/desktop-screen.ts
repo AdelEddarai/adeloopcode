@@ -1,6 +1,6 @@
 // Computer use's side in the desktop app (src/runner/computer.ts): the screen as a picture, on macOS, Windows and Linux alike
 // (desktopCapturer), the bar that says an agent is using the computer, with Stop, and macOS's two permissions. Both shells: the
-// open-source app runs the runner in its own process and hands it this as its driver (local/desktop.ts registerScreen); Friday's
+// open-source app runs the runner in its own process and hands it this as its driver (local/desktop.ts registerScreen); ACode's
 // own app answers its runner child over the channel it started it with (desktop/main.ts onScreenMessage): `screen.capture`,
 // `screen.status` and `screen.allow` answered with `screen.done`, `screen.using` to show or hide the bar, Stop sent as `screen.stop`.
 import type { ChildProcess } from "node:child_process";
@@ -10,7 +10,7 @@ import { BrowserWindow, desktopCapturer, screen, shell, systemPreferences } from
 type Ask = { kind?: string; id?: string; maxWidth?: number; lane?: string; name?: string | null };
 
 let bar: BrowserWindow | null = null;
-/** Bars Friday is closing itself, told from the person's Stop. */
+/** Bars ACode is closing itself, told from the person's Stop. */
 const closing = new Set<BrowserWindow>();
 function closeBar(): void {
   if (bar && !bar.isDestroyed()) {
@@ -76,7 +76,7 @@ function showBar(stop: (key: string) => void): void {
     bar.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
     // Kept out of the agent's own screenshots (macOS and Windows): it sees the screen as the person would without it.
     bar.setContentProtection(true);
-    // Stop, from the page: it closes its window, and every agent using the computer is stopped. Closed by Friday (nobody is
+    // Stop, from the page: it closes its window, and every agent using the computer is stopped. Closed by ACode (nobody is
     // using it any more), it isn't a stop.
     const mine = bar;
     mine.on("closed", () => {
@@ -93,9 +93,9 @@ function showBar(stop: (key: string) => void): void {
 /** The primary screen, at most `maxWidth` wide, and where it sits in the mouse's coordinates. */
 async function capture(maxWidth: number): Promise<Record<string, unknown>> {
   if (process.platform === "darwin" && systemPreferences.getMediaAccessStatus("screen") !== "granted") {
-    // Asking is a capture: the first one brings up the system's prompt and puts Friday in the list.
+    // Asking is a capture: the first one brings up the system's prompt and puts ACode in the list.
     void desktopCapturer.getSources({ types: ["screen"], thumbnailSize: { width: 1, height: 1 } }).catch(() => {});
-    return { error: "Friday can't see the screen yet: allow it under System Settings › Privacy & Security › Screen Recording, then try again." };
+    return { error: "ACode can't see the screen yet: allow it under System Settings › Privacy & Security › Screen Recording, then try again." };
   }
   const d = screen.getPrimaryDisplay();
   // Linux can't keep a window out of a capture (setContentProtection does nothing there): the bar steps aside for it.

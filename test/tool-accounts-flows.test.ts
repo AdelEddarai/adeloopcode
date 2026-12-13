@@ -44,19 +44,19 @@ before(async () => {
   fake = path.join(dir, "fake-claude.mjs");
   await writeFile(fake, FAKE);
   await chmod(fake, 0o755);
-  for (const k of ["HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "FRIDAY_STATE_DIR", "FRIDAY_CLAUDE_BIN"]) saved[k] = process.env[k];
+  for (const k of ["HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ACODE_STATE_DIR", "ACODE_CLAUDE_BIN"]) saved[k] = process.env[k];
   process.env.HOME = home;
   process.env.USERPROFILE = home;
   delete process.env.CLAUDE_CONFIG_DIR;
   delete process.env.CODEX_HOME;
-  process.env.FRIDAY_STATE_DIR = path.join(dir, "state");
-  process.env.FRIDAY_CLAUDE_BIN = fake;
+  process.env.ACODE_STATE_DIR = path.join(dir, "state");
+  process.env.ACODE_CLAUDE_BIN = fake;
 });
 after(async () => {
   for (const [k, v] of Object.entries(saved)) (v === undefined ? delete process.env[k] : (process.env[k] = v));
   await rm(dir, { recursive: true, force: true, maxRetries: 10 });
 });
-const reset = () => rm(process.env.FRIDAY_STATE_DIR!, { recursive: true, force: true });
+const reset = () => rm(process.env.ACODE_STATE_DIR!, { recursive: true, force: true });
 const until = async (f: () => boolean | Promise<boolean>, ms = 8000) => {
   for (const t = Date.now(); Date.now() - t < ms; await new Promise((r) => setTimeout(r, 50))) if (await f()) return;
   throw new Error("waited too long");

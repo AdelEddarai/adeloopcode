@@ -150,18 +150,18 @@ export function prBodyFor(state: SessionState, events: SessionEvent[], link?: st
   const answer = [...events].reverse().find((e) => e.body.type === "agent.message" && !e.body.toolCalls.length && e.body.text);
   const receipt = receiptOf({ calls, failed: (id) => results.get(id) ?? null, files, answer: answer?.body.type === "agent.message" ? answer.body.text : undefined });
   // The block a reviewer can trust without opening anything: what was run, what it said, and the recording to click
-  // through to. The recording link needs no account, so it reaches people who have never used Friday.
+  // through to. The recording link needs no account, so it reaches people who have never used ACode.
   const testCmd = receipt.commands.filter((c) => c.test).at(-1)?.command;
   const checks = [
     `**Tests ${receipt.tests === "pass" ? "passed" : receipt.tests === "fail" ? "failed" : "not run"}**${testCmd ? ` (${tick(safeCmd(testCmd))})` : ""} · ${receipt.commands.length} command${receipt.commands.length === 1 ? "" : "s"} ran · ${receipt.files} file${receipt.files === 1 ? "" : "s"} changed`,
     ...receipt.flags.map((f) => `- ${f.level === "bad" ? "🚩" : "⚠️"} ${f.text}`),
     ...(replay ? [`▶ [Watch the run](${replay}) — a read-only recording of the session; no sign-in needed.`] : []),
   ];
-  out.push(`## Verified by Friday\n${checks.join("\n")}`);
+  out.push(`## Verified by ACode\n${checks.join("\n")}`);
 
   let text = out.join("\n\n");
   if (text.length > MAX_BODY) text = `${text.slice(0, MAX_BODY)}\n\n… (cut short)`;
-  return link ? `${text}\n\n---\nOpened from a Friday session: ${link}` : text;
+  return link ? `${text}\n\n---\nOpened from a ACode session: ${link}` : text;
 }
 
 /**

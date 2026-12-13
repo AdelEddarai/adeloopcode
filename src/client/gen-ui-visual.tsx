@@ -59,7 +59,7 @@ export function openItem(sid: string, card: UiCard, id: string, lane: string, at
   const item = card.shown?.[at];
   if (item?.url) {
     openInPreview(item.url, sid, "new");
-    dispatchEvent(new CustomEvent("friday:open-preview", { detail: { sid } }));
+    dispatchEvent(new CustomEvent("acode:open-preview", { detail: { sid } }));
     return;
   }
   showCanvas(sid, { kind: "visual", card, id, lane, at });

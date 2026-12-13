@@ -50,7 +50,7 @@ gx.requestAnimationFrame ??= (f: (t: number) => void) => setTimeout(() => f(perf
 gx.cancelAnimationFrame ??= (id: number) => clearTimeout(id);
 
 const ada = { id: "u1", name: "Ada", kind: "human" as const };
-const bot = { id: "agent", name: "Friday", kind: "agent" as const };
+const bot = { id: "agent", name: "ACode", kind: "agent" as const };
 const VOCAB = "the a to of and in is it that for on with as this file test run src const function return error build agent".split(" ");
 let seed = 7;
 const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;

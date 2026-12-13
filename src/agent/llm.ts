@@ -50,7 +50,7 @@ export interface Completion {
   toolCalls: ToolCall[];
   finishReason: string;
   /** What the call cost, as the provider counted it. Absent if it didn't say. */
-  usage?: { prompt: number; completion: number; total: number; cached?: number; /** Counted by Friday, not the server, which sent none (stream.ts estimateTokens). */ estimated?: boolean };
+  usage?: { prompt: number; completion: number; total: number; cached?: number; /** Counted by ACode, not the server, which sent none (stream.ts estimateTokens). */ estimated?: boolean };
   /** The model that actually ran, which decides which pool it is charged to. */
   model?: string;
   /** Provider reasoning blocks; replayed verbatim on the next request. */

@@ -45,7 +45,7 @@ export interface RepoUse {
   name: string;
   branch?: string;
   live: boolean;
-  /** A project folder Friday made for the session (~/Friday/Projects/…), not one somebody picked. */
+  /** A project folder ACode made for the session (~/ACode/Projects/…), not one somebody picked. */
   made?: boolean;
   /** The folder on this computer, the main lane's (or the folder its worktree is a copy of): where a new thread in the project starts. */
   path?: string;
@@ -132,10 +132,10 @@ export const saveRecents = (list: RecentSession[]) => set("mpa.sessions", JSON.s
  * again, until it has. A removal whose request failed came back the next time the app opened (spec 13, What can break 12).
  */
 export function loadForgetting(): string[] {
-  const v = getJson<string[]>("friday.forgetting", []);
+  const v = getJson<string[]>("acode.forgetting", []);
   return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
 }
-export const saveForgetting = (sids: string[]) => set("friday.forgetting", JSON.stringify([...new Set(sids)].slice(-200)));
+export const saveForgetting = (sids: string[]) => set("acode.forgetting", JSON.stringify([...new Set(sids)].slice(-200)));
 
 export function loadProjects(): Project[] {
   const v = getJson<Project[]>("mpa.projects", []);
@@ -241,5 +241,5 @@ export function tellDesktopTheme(theme: Theme = currentTheme()): void {
   // With the choice too, so the app's own sheets (the folder picker) follow it: dark sheets over a dark page, and the
   // computer's own look when the choice is System (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
   const saved = get("mpa.theme");
-  window.fridayDesktop?.setTheme?.(theme, saved === "light" || saved === "dark" ? saved : "system");
+  window.acodeDesktop?.setTheme?.(theme, saved === "light" || saved === "dark" ? saved : "system");
 }

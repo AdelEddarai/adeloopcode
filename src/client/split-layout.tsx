@@ -71,7 +71,7 @@ const none = (): undefined => undefined;
 /** What a thread drawn beside another hands its side views, while it is drawn; undefined otherwise. */
 export const usePaneCtx = (sid: string | null): PaneCtx | undefined => useSyncExternalStore(sid ? subOf(sid) : noSub, sid ? () => paneCtxs.get(sid) : none);
 
-const SPLIT_CMD = "friday:split-cmd";
+const SPLIT_CMD = "acode:split-cmd";
 type Cmd = { preset: S.Preset } | { reset: true } | { pin: boolean } | { max: "toggle" } | { add: true };
 const send = (sid: string, cmd: Cmd) => void dispatchEvent(new CustomEvent(SPLIT_CMD, { detail: { sid, cmd } }));
 
@@ -107,7 +107,7 @@ const stores: S.Stores = {
   all: { get: (k) => localStorage.getItem(k), set: (k, v) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)) },
 };
 
-const notice = (detail: string) => dispatchEvent(new CustomEvent("friday:notice", { detail }));
+const notice = (detail: string) => dispatchEvent(new CustomEvent("acode:notice", { detail }));
 const mac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** A thread's state in a word, and its tone: amber only when it needs you, red when it failed. */

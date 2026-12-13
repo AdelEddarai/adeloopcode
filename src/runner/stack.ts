@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { copyFile, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
@@ -22,7 +23,7 @@ import { contains } from "../folder-key.js";
  * - its database: a SQLite file the env names is copied with it; a local Postgres database is copied for it when the folder is
  *   set to (Environment: "Each agent's copy gets its own database"), and the copy's env points at the copy.
  *
- * Gone with the copy (dropWorktree): its ports freed and its database copy dropped. Friday only ever drops a database it made,
+ * Gone with the copy (dropWorktree): its ports freed and its database copy dropped. ACode only ever drops a database it made,
  * named `<name>_f<8 hex>` and kept in this registry.
  */
 
@@ -51,7 +52,7 @@ const LAST = 59980;
 /** The ports of servers every copy shares (databases, caches, queues): never moved. */
 const SHARED = new Set([5432, 5433, 3306, 3307, 6379, 6380, 27017, 9200, 9300, 11211, 5672, 15672, 1433, 1521, 2181, 9092, 8983, 4317, 4318, 26257, 8086]);
 
-const FILE = () => process.env.FRIDAY_STACKS ?? path.join(homedir(), ".friday", "stacks.json");
+const FILE = () => process.env.ACODE_STACKS ?? path.join(acodeHome(), "stacks.json");
 function readAll(): Record<string, Stack> {
   try {
     return JSON.parse(readFileSync(FILE(), "utf8")) as Record<string, Stack>;
@@ -77,7 +78,7 @@ export function stackFor(cwd: string | undefined): Stack | null {
 /** What everything run in a copy with a stack is given: its first port as PORT, and the block. */
 export function stackVars(cwd: string | undefined): Record<string, string> {
   const s = stackFor(cwd);
-  return s ? { PORT: String(s.ports), FRIDAY_PORT_BASE: String(s.ports), FRIDAY_PORTS: `${s.ports}-${s.ports + BLOCK - 1}` } : {};
+  return s ? { PORT: String(s.ports), ACODE_PORT_BASE: String(s.ports), ACODE_PORTS: `${s.ports}-${s.ports + BLOCK - 1}` } : {};
 }
 
 const free = (port: number) =>
@@ -264,7 +265,7 @@ export async function setupStack(root: string, dir: string, env: string[], opts:
   return s;
 }
 
-/** A copy gone: its database copy dropped (only one Friday made, by the name it gave it), its ports freed. */
+/** A copy gone: its database copy dropped (only one ACode made, by the name it gave it), its ports freed. */
 export async function releaseStack(dir: string): Promise<void> {
   const all = readAll();
   const key = Object.keys(all).find((k) => path.resolve(k) === path.resolve(dir));

@@ -2,7 +2,7 @@ import type { SessionState } from "./session/projection.js";
 import { MAIN_LANE } from "./types.js";
 
 /**
- * Each of Friday's own agents in a session wears a face of its own (audit B-20: Friday Code and Juno had the same face, so which
+ * Each of ACode's own agents in a session wears a face of its own (audit B-20: ACode Code and Juno had the same face, so which
  * one had spoken was in the name alone). A face is one of the mascot's bodies in a colour of its own, picked from the agent's lane
  * the same way on every page and the server alike, so the same agent looks the same in the header, the feed, the sidebar and the
  * roster, and no two agents in a session share one while there are faces to go round.
@@ -16,7 +16,7 @@ export interface Face {
   tint: string;
 }
 
-/** The session's own agent keeps Friday's look; the others take the next free one, in this order. */
+/** The session's own agent keeps ACode's look; the others take the next free one, in this order. */
 export const FACES: readonly Face[] = [
   { kind: "sprout", hue: "#8d9cff", tint: "#7c5cff" },
   { kind: "cat", hue: "#ffb886", tint: "#e07a2f" },
@@ -36,7 +36,7 @@ function hash(id: string): number {
 }
 
 /**
- * Which face the agent on `lane` wears: the main lane Friday's own, every other lane the face its id picks, moved on to the next
+ * Which face the agent on `lane` wears: the main lane ACode's own, every other lane the face its id picks, moved on to the next
  * free one when an agent added before it already wears that one. Only the lanes added before it count, so an agent keeps its face
  * when others come after it.
  */

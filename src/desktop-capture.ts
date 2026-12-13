@@ -18,7 +18,7 @@ export interface CaptureAsk {
   fullPage: boolean;
   /** Also report the page's console errors (a preview check, src/preview-check.ts). */
   console?: boolean;
-  /** Friday's own address when it runs on this computer (runner/screenshot.ts): never captured, by name or by a redirect. */
+  /** ACode's own address when it runs on this computer (runner/screenshot.ts): never captured, by name or by a redirect. */
   own?: string;
 }
 
@@ -34,17 +34,17 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/i;
 const clamp = (v: unknown, fallback: number, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.round(Math.min(max, Math.max(min, v))) : fallback);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Its own session, in memory: no cookies or storage shared with Friday's window, and nothing a page asks for is granted. */
+/** Its own session, in memory: no cookies or storage shared with ACode's window, and nothing a page asks for is granted. */
 function shots(own?: unknown) {
   const s = session.fromPartition("friday-screenshots");
   s.setPermissionRequestHandler((_wc, _p, grant) => grant(false));
-  // Friday's own page, loaded here, would be Friday's own origin drawn for an agent: its other sessions in the picture, and a
+  // ACode's own page, loaded here, would be ACode's own origin drawn for an agent: its other sessions in the picture, and a
   // clip's walk pressing what it finds there. Every request of these windows to it is refused, whatever led there (the address
   // asked for, a redirect, a frame, a script), as the agents' browser is held off it (Security M3).
   if (typeof own === "string" && own) s.webRequest.onBeforeRequest((d, cb) => cb({ cancel: ownLocalApp(d.url, own) }));
   return s;
 }
-const OWN_PAGE = "That is Friday's own page, which isn't captured or recorded.";
+const OWN_PAGE = "That is ACode's own page, which isn't captured or recorded.";
 
 export async function capturePreview(ask: CaptureAsk): Promise<CaptureResult> {
   let url: URL;
@@ -133,7 +133,7 @@ export interface ClipAsk {
   url: string;
   width: number;
   height: number;
-  /** Friday's own address when it runs on this computer (runner/screenshot.ts): never recorded, by name or by a redirect. */
+  /** ACode's own address when it runs on this computer (runner/screenshot.ts): never recorded, by name or by a redirect. */
   own?: string;
   /** The words the change added, to visit (the runner reads them from the diff). */
   targets?: ClipTarget[];

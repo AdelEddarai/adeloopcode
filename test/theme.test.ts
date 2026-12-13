@@ -30,7 +30,7 @@ const NIGHT = {
   ],
 };
 
-test("Themes: a VS Code theme becomes Friday's tokens, dark or light by its type or its background, with what it doesn't say derived", () => {
+test("Themes: a VS Code theme becomes ACode's tokens, dark or light by its type or its background, with what it doesn't say derived", () => {
   const t = vscodeTheme(NIGHT)!;
   assert.equal(t.name, "Night Owl");
   assert.equal(t.dark, true);

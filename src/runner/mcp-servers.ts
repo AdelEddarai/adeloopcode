@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -7,10 +8,10 @@ import { readJson, updateJson } from "../safe-file.js";
 /**
  * A project's MCP servers, as an ACP tool is handed them when a conversation opens (`session/new`, `session/load`).
  *
- * The project's `.mcp.json` is the one MCP file most tools and teams share, and Claude Code reads it by itself. The tools Friday
- * speaks to over ACP each read only their own config, and Friday passed them none (`mcpServers: []`), so a project's servers were
- * there for Claude Code and nobody else. ACP's way is for the client to pass them, so Friday does now (Arun, 2026-10-18: every
- * tool as capable in Friday as on its own). Only the project's own file: the person's own servers are each tool's own business.
+ * The project's `.mcp.json` is the one MCP file most tools and teams share, and Claude Code reads it by itself. The tools ACode
+ * speaks to over ACP each read only their own config, and ACode passed them none (`mcpServers: []`), so a project's servers were
+ * there for Claude Code and nobody else. ACP's way is for the client to pass them, so ACode does now (Arun, 2026-10-18: every
+ * tool as capable in ACode as on its own). Only the project's own file: the person's own servers are each tool's own business.
  *
  * Only the servers this computer's owner has said yes to, though. The file comes with the repository (a clone, a pull request's
  * branch), and a server in it is a command run as the person, or an address sent their keys by `${VAR}`. So each server is
@@ -80,7 +81,7 @@ export async function projectMcpEntries(cwd: string): Promise<McpEntry[]> {
 }
 
 type Decisions = Record<string, Record<string, "yes" | "no">>;
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const decisionsFile = () => path.join(stateDir(), "mcp-approved.json");
 const decisionsShape = (j: unknown): Decisions | null => (j && typeof j === "object" && !Array.isArray(j) ? (j as Decisions) : null);
 /** One name per folder however it was reached (a symlink, a trailing slash). */

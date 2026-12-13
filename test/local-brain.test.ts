@@ -1,4 +1,4 @@
-// Project memory in the open-source edition (Arun, 2026-11-02: "Yes, bring it to OSS"): with no model of Friday's own, a run is
+// Project memory in the open-source edition (Arun, 2026-11-02: "Yes, bring it to OSS"): with no model of ACode's own, a run is
 // read for what it taught by the coding tool that did it, on this computer; a run that began with a correction becomes one, and
 // the lesson, its count and its check are the person's to tend on this computer's Memory page.
 import assert from "node:assert/strict";
@@ -27,26 +27,26 @@ process.stdin.on("end", () => {
 `;
 
 test("on this computer, a run that began with a correction is read by its own coding tool and kept as one, to tend on the Memory page", async (t) => {
-  process.env.FRIDAY_LOCAL_RUNNER = "0";
+  process.env.ACODE_LOCAL_RUNNER = "0";
   const home = await mkdtemp(path.join(tmpdir(), "friday-local-brain-"));
   const fake = path.join(home, "fake-claude.mjs");
   await writeFile(fake, FAKE);
   await chmod(fake, 0o755);
   const log = path.join(home, "asked.txt");
   await writeFile(log, "");
-  const had = { bin: process.env.FRIDAY_CLAUDE_BIN, log: process.env.FAKE_ASK_LOG };
-  process.env.FRIDAY_CLAUDE_BIN = fake;
+  const had = { bin: process.env.ACODE_CLAUDE_BIN, log: process.env.FAKE_ASK_LOG };
+  process.env.ACODE_CLAUDE_BIN = fake;
   process.env.FAKE_ASK_LOG = log;
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, decisionLog: true, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, decisionLog: true, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => {
     await app.close();
     await kv.close();
     await rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); // Windows holds a file a moment after close
-    for (const [k, v] of [["FRIDAY_CLAUDE_BIN", had.bin], ["FAKE_ASK_LOG", had.log]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    for (const [k, v] of [["ACODE_CLAUDE_BIN", had.bin], ["FAKE_ASK_LOG", had.log]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
     const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });

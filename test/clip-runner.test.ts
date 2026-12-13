@@ -10,7 +10,7 @@ import { previewStatus, startPreview, stopPreview } from "../src/runner/preview.
 // Proof clips, the runner's half (Arun, 2026-11-21: "i want this proof clips to be very advanced.... and can be toggled on or off"):
 // the words a change added, read from a real repository's diff; a clip that walks through them; and the page before the change, from a
 // copy of the code at the last commit, served by a second server and cleaned up after. Chrome through playwright-core records here (the
-// desktop app does it in the real Friday), so these run only where its Chromium is installed.
+// desktop app does it in the real ACode), so these run only where its Chromium is installed.
 
 // By a name in a variable: the public repo's typecheck runs without playwright-core installed (v0.4.0 and v0.4.1 failed on it).
 const pw = "playwright-core";

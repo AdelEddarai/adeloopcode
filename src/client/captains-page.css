@@ -1,5 +1,5 @@
-/* The Captains page (CaptainsPage.tsx), as the approved v5 mock drew it (Friday Work HQ/product/designs/captains-goals/mock-v5,
-   styles.css): Friday's tokens, one table language (a primary line over a grey secondary line, hairlines, tabular numbers),
+/* The Captains page (CaptainsPage.tsx), as the approved v5 mock drew it (ACode Work HQ/product/designs/captains-goals/mock-v5,
+   styles.css): ACode's tokens, one table language (a primary line over a grey secondary line, hairlines, tabular numbers),
    one meaning per colour (amber needs you, red failed, everything else grey). Light and dark come from the tokens. */
 .cps { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr) var(--side-w, 288px); height: 100%; min-height: 0; background: var(--bg); color: var(--ink); font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; overflow: hidden; }
 .cps.noside { grid-template-columns: 200px minmax(0, 1fr); }

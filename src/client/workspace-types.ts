@@ -12,7 +12,7 @@ export interface WorkspaceUsage {
   planNow?: Plan;
   /** When its trial ends, while one is running. */
   trialEndsAt?: number;
-  /** A new team's trial, waiting to start at its first invite or Friday agent run. */
+  /** A new team's trial, waiting to start at its first invite or ACode agent run. */
   trialPending?: boolean;
   /** A new account's workspace on no paid plan yet: it shows the plans instead of starting work (plans.ts needsPlan). */
   needsPlan?: boolean;

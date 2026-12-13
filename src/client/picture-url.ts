@@ -6,7 +6,7 @@
 /** The session the chat being drawn is, for a page whose address doesn't say (SessionView sets it). */
 export const pictureSession: { sid: string; invite: string } = { sid: "", invite: "" };
 
-/** A picture's address on this computer, as the session serves it; null for one on the web (or Friday's own). */
+/** A picture's address on this computer, as the session serves it; null for one on the web (or ACode's own). */
 export function localPicture(src: string): string | null {
   const q = new URLSearchParams(location.search);
   const sid = q.get("session") || pictureSession.sid;

@@ -6,19 +6,19 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 /**
- * Tailscale built into Friday (spec 21, Arun 2026-12-06: "package tailscale within friday too", "also have it auto be activated too").
+ * Tailscale built into ACode (spec 21, Arun 2026-12-06: "package tailscale within friday too", "also have it auto be activated too").
  *
- * On a computer without Tailscale, Friday starts its own small Tailscale node (tailnet/main.go, built on Tailscale's tsnet: userspace,
+ * On a computer without Tailscale, ACode starts its own small Tailscale node (tailnet/main.go, built on Tailscale's tsnet: userspace,
  * no VPN, no admin rights) as soon as it opens. It joins the person's own tailnet with their own Tailscale sign-in, in their browser
- * (Friday never sees a credential or holds a key); after that one sign-in it comes back signed in every time Friday opens. It shows on
- * the tailnet as friday-<computer>, lets the tailnet reach this Friday's device listener (TLS end to end, Friday's own pinned
+ * (ACode never sees a credential or holds a key); after that one sign-in it comes back signed in every time ACode opens. It shows on
+ * the tailnet as friday-<computer>, lets the tailnet reach this ACode's device listener (TLS end to end, ACode's own pinned
  * certificate), and answers the same status JSON `tailscale status --json` prints, so tailnet.ts reads both one way.
  *
  * A computer that has Tailscale installed uses that one, as before: this never starts beside it.
  */
 
 export interface BuiltinState {
-  /** The helper ships with this Friday (a build without Go has none). */
+  /** The helper ships with this ACode (a build without Go has none). */
   available: boolean;
   /** The person hasn't turned it off. */
   on: boolean;
@@ -31,9 +31,9 @@ export interface BuiltinState {
 const exe = process.platform === "win32" ? "friday-tailnet.exe" : "friday-tailnet";
 const plat = () => `${process.platform === "win32" ? "win" : process.platform === "darwin" ? "mac" : "linux"}-${process.arch}`;
 
-/** Where the helper is: FRIDAY_TAILNET_BIN (a stand-in, for tests), the app's Resources/tailnet, else a build beside the source. */
+/** Where the helper is: ACODE_TAILNET_BIN (a stand-in, for tests), the app's Resources/tailnet, else a build beside the source. */
 export function builtinBin(env = process.env): string | null {
-  if (env.FRIDAY_TAILNET_BIN) return existsSync(env.FRIDAY_TAILNET_BIN) ? env.FRIDAY_TAILNET_BIN : null;
+  if (env.ACODE_TAILNET_BIN) return existsSync(env.ACODE_TAILNET_BIN) ? env.ACODE_TAILNET_BIN : null;
   const res = (process as { resourcesPath?: string }).resourcesPath;
   const here = path.dirname(fileURLToPath(import.meta.url));
   const tries = [res && path.join(res, "tailnet", exe), path.join(here, "..", "..", "build", "tailnet", plat(), exe), path.join(here, "..", "build", "tailnet", plat(), exe)].filter((x): x is string => !!x);
@@ -41,7 +41,7 @@ export function builtinBin(env = process.env): string | null {
 }
 
 /** Its name on the tailnet: friday-<this computer>, in the letters a tailnet name takes. */
-export const builtinName = (host = process.env.FRIDAY_MACHINE_NAME || hostname()): string =>
+export const builtinName = (host = process.env.ACODE_MACHINE_NAME || hostname()): string =>
   `friday-${host
     .replace(/\.local$/i, "")
     .toLowerCase()
@@ -76,9 +76,9 @@ export class BuiltinTailnet {
 
   private spawn(): Promise<void> {
     const bin = this.o.bin === undefined ? builtinBin() : this.o.bin;
-    if (!bin) return Promise.reject(new Error("This Friday was built without its own Tailscale."));
+    if (!bin) return Promise.reject(new Error("This ACode was built without its own Tailscale."));
     return new Promise((resolve, reject) => {
-      // No logs sent to Tailscale from this node: only the tailnet's own coordination, nothing about what Friday does.
+      // No logs sent to Tailscale from this node: only the tailnet's own coordination, nothing about what ACode does.
       const child = spawn(bin, ["-dir", this.o.dir, "-hostname", this.o.name ?? builtinName()], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, env: { ...process.env, TS_NO_LOGS_NO_SUPPORT: "true" } });
       this.child = child;
       let done = false;
@@ -88,7 +88,7 @@ export class BuiltinTailnet {
         this.error = why;
         reject(new Error(why));
       };
-      const timer = setTimeout(() => (fail("Friday's Tailscale didn't start in time."), child.kill()), 20_000);
+      const timer = setTimeout(() => (fail("ACode's Tailscale didn't start in time."), child.kill()), 20_000);
       let err = "";
       child.stderr?.on("data", (d) => (err = (err + String(d)).slice(-2000)));
       createInterface({ input: child.stdout! }).once("line", (line) => {
@@ -102,7 +102,7 @@ export class BuiltinTailnet {
           this.o.log?.(`started as ${this.o.name ?? builtinName()}`);
           resolve();
         } catch {
-          fail("Friday's Tailscale said something it shouldn't.");
+          fail("ACode's Tailscale said something it shouldn't.");
           child.kill();
         }
       });
@@ -113,8 +113,8 @@ export class BuiltinTailnet {
         this.exposed.clear();
         this.exposedUdp.clear();
         if (this.child === child) this.child = null;
-        fail(err.trim().split("\n").pop() || `Friday's Tailscale stopped (${code}).`);
-        // Gone by itself (not turned off, not Friday closing): started again, a few times, with a pause between.
+        fail(err.trim().split("\n").pop() || `ACode's Tailscale stopped (${code}).`);
+        // Gone by itself (not turned off, not ACode closing): started again, a few times, with a pause between.
         if (!this.stopped && this.restarts < 5) {
           this.restarts++;
           this.o.log?.(`stopped (${code}); starting it again`);
@@ -138,10 +138,10 @@ export class BuiltinTailnet {
   }
 
   private async ask<T>(method: "GET" | "POST", p: string, body?: unknown): Promise<T> {
-    if (!this.control) throw new Error("Friday's Tailscale isn't running.");
+    if (!this.control) throw new Error("ACode's Tailscale isn't running.");
     const r = await fetch(this.control.url + p, { method, headers: { "x-friday-tailnet-key": this.control.key, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12_000) });
     const j = (await r.json().catch(() => ({}))) as T & { error?: string };
-    if (!r.ok) throw new Error(j.error || `Friday's Tailscale said ${r.status}.`);
+    if (!r.ok) throw new Error(j.error || `ACode's Tailscale said ${r.status}.`);
     return j;
   }
 
@@ -155,13 +155,13 @@ export class BuiltinTailnet {
   async logout(): Promise<void> {
     await this.ask("POST", "/logout");
   }
-  /** The tailnet let in to this Friday's device listener on `port`. Once per port while it runs. */
+  /** The tailnet let in to this ACode's device listener on `port`. Once per port while it runs. */
   async expose(port: number): Promise<void> {
     if (this.exposed.has(port)) return;
     await this.ask("POST", "/expose", { port });
     this.exposed.add(port);
   }
-  /** The tailnet's datagrams to `port` let in to Friday's on 127.0.0.1 (nearby's "who" and "offer"). Once per port while it runs. */
+  /** The tailnet's datagrams to `port` let in to ACode's on 127.0.0.1 (nearby's "who" and "offer"). Once per port while it runs. */
   async exposeUdp(port: number): Promise<void> {
     if (this.exposedUdp.has(port)) return;
     await this.ask("POST", "/expose-udp", { port });
@@ -181,7 +181,7 @@ export class BuiltinTailnet {
   }
 }
 
-/** The one this Friday runs, when it does: tailnet.ts reads the tailnet from it when no Tailscale is installed. */
+/** The one this ACode runs, when it does: tailnet.ts reads the tailnet from it when no Tailscale is installed. */
 let current: BuiltinTailnet | null = null;
 export const builtinTailnet = (): BuiltinTailnet | null => current;
 export const useBuiltin = (b: BuiltinTailnet | null): void => void ((current = b), (ips = []));
@@ -194,7 +194,7 @@ export const builtinAddresses = (): string[] => (current?.running ? ips : []);
 export const tailnetIp = (a: string): boolean => /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}$/.test(a) || /^fd7a:115c:a1e0:/i.test(a);
 
 /**
- * A dial to another computer's tailnet address (spec 21 phase 2: two computers that both have only Friday's own Tailscale). Friday's
+ * A dial to another computer's tailnet address (spec 21 phase 2: two computers that both have only ACode's own Tailscale). ACode's
  * own is userspace, so nothing on this computer routes 100.x: the dial goes to a loopback port the helper carries over the tailnet.
  * Null (dial it as it is) for any other address, or when it isn't running: it never runs beside an installed Tailscale, which routes
  * these itself.
@@ -212,22 +212,22 @@ export async function builtinUdpRoute(address: string, port: number): Promise<nu
   return b.forwardUdp(`${address}:${port}`);
 }
 
-const OFF_KEY = "friday:tailnet:builtin";
+const OFF_KEY = "acode:tailnet:builtin";
 
 /**
- * Whether Friday's own Tailscale may run here: on by default ("also have it auto be activated too"), off once the person turns it off
- * in Settings › Devices. FRIDAY_BUILTIN_TAILNET=0 or 1 decides for a run; a test server (FRIDAY_NO_TELEMETRY=1) never starts it, so no
+ * Whether ACode's own Tailscale may run here: on by default ("also have it auto be activated too"), off once the person turns it off
+ * in Settings › Devices. ACODE_BUILTIN_TAILNET=0 or 1 decides for a run; a test server (ACODE_NO_TELEMETRY=1) never starts it, so no
  * test run joins anything.
  */
 export async function builtinWanted(kv: { get(k: string): Promise<string | null> }, env = process.env): Promise<boolean> {
-  if (env.FRIDAY_BUILTIN_TAILNET === "0") return false;
-  if (env.FRIDAY_BUILTIN_TAILNET !== "1" && env.FRIDAY_NO_TELEMETRY === "1") return false;
+  if (env.ACODE_BUILTIN_TAILNET === "0") return false;
+  if (env.ACODE_BUILTIN_TAILNET !== "1" && env.ACODE_NO_TELEMETRY === "1") return false;
   return (await kv.get(OFF_KEY).catch(() => null)) !== "off";
 }
 export const setBuiltinWanted = (kv: { set(k: string, v: string): Promise<unknown>; del(k: string): Promise<unknown> }, on: boolean) => (on ? kv.del(OFF_KEY) : kv.set(OFF_KEY, "off"));
 
 /**
- * Started by itself when Friday opens, where no Tailscale is installed and the person hasn't turned it off; then, every 20 seconds
+ * Started by itself when ACode opens, where no Tailscale is installed and the person hasn't turned it off; then, every 20 seconds
  * while it runs and is signed in, the tailnet let in to the device listener (whose port is known once a phone or computer is paired).
  */
 export function keepBuiltin(b: BuiltinTailnet, o: { kv: { get(k: string): Promise<string | null> }; installed: () => Promise<boolean>; devicePort: () => Promise<number | null>; /** Nearby's port, whose datagrams it lets in too. */ udpPort?: () => number | null; log?: (l: string) => void; everyMs?: number }): (() => void) & { first: Promise<void> } {
@@ -251,7 +251,7 @@ export function keepBuiltin(b: BuiltinTailnet, o: { kv: { get(k: string): Promis
   // reached through this one, so it pairs once this has started rather than before.
   const first = tick()
     .catch(() => {})
-    .then(() => void o.installed().then((yes) => yes && o.log?.("Tailscale is installed here, so Friday uses it, not its own")).catch(() => {}));
+    .then(() => void o.installed().then((yes) => yes && o.log?.("Tailscale is installed here, so ACode uses it, not its own")).catch(() => {}));
   const t = setInterval(() => void tick(), o.everyMs ?? 20_000);
   t.unref?.();
   return Object.assign(

@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { expandCommand, installSkill, skillCommands, skillHomes, toolCommandsIn } from "../src/runner/tool-commands.js";
 
 /**
- * Codex's and Cursor's own `/` commands, when Friday runs them headless: their built-in ones only work in their terminals, so
+ * Codex's and Cursor's own `/` commands, when ACode runs them headless: their built-in ones only work in their terminals, so
  * what carries over is what people wrote for them (prompt and command files, skills), expanded as their terminals would.
  */
 
@@ -54,7 +54,7 @@ test("Cursor: the project's commands over the person's, its skills, and a comman
   assert.match((await expandCommand("/create-rule for tests", found))!, /^Use the "create-rule" skill: read .*SKILL\.md and follow it\.\n\nfor tests$/);
 });
 
-test("a Friday skill put into the coding tools lands where each reads its skills, and never over one of their own", async (t) => {
+test("a ACode skill put into the coding tools lands where each reads its skills, and never over one of their own", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-skill-"));
   t.after(() => rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const saved = process.env.CODEX_HOME;
@@ -73,7 +73,7 @@ test("a Friday skill put into the coding tools lands where each reads its skills
   await installSkill(skill, ["kiro"], home);
   assert.deepEqual((await skillCommands("kiro", home)).map((c) => c.insert), ["/review-a-diff "]);
 
-  // Their own skill of that name is theirs; Friday's own copy is Friday's to update.
+  // Their own skill of that name is theirs; ACode's own copy is ACode's to update.
   await writeFile(path.join(skillHomes(home).cursor!, "review-a-diff", "SKILL.md"), "---\nname: review-a-diff\n---\nMine.\n");
   const again = await installSkill({ ...skill, instructions: "Read it twice." }, ["claude", "cursor"], home);
   assert.deepEqual(again.added.map((a) => a.tool), ["claude"]);

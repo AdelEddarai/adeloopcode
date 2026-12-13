@@ -13,7 +13,7 @@ import "./ask-code.css";
 
 /**
  * "Ask the codebase" in Code's column (Arun, 2026-11-19, wave 2: "a question about how the code works, answered with the exact
- * lines, from inside the IDE"). The IDE's ⌘⌥A box posts the question; Friday answers it through Deep Dive (src/ask-code.ts); the
+ * lines, from inside the IDE"). The IDE's ⌘⌥A box posts the question; ACode answers it through Deep Dive (src/ask-code.ts); the
  * answer opens as a tab of its own, "Ask: <question>", beside the chats, with every line it cites as a chip that opens the file at
  * those lines in the IDE. A tab is a read, not a chat: nothing here can change the code.
  *
@@ -37,14 +37,14 @@ export interface AskTab {
   at: number;
 }
 
-const KEY = "friday.code.asks";
+const KEY = "acode.code.asks";
 const MAX_TABS = 8;
 const listeners = new Set<() => void>();
 const load = (): AskTab[] => {
   try {
     const v = JSON.parse(sessionStorage.getItem(KEY) || "[]");
     // One still being answered when the page went away is followed again (resumeAsks) if the server had taken it; one it never took is lost.
-    return Array.isArray(v) ? v.filter((t) => t && typeof t.id === "string" && typeof t.folder === "string").map((t: AskTab) => (t.status === "asking" && !t.qid ? { ...t, status: "failed" as const, error: "Friday was reloaded before it answered. Ask again." } : t)) : [];
+    return Array.isArray(v) ? v.filter((t) => t && typeof t.id === "string" && typeof t.folder === "string").map((t: AskTab) => (t.status === "asking" && !t.qid ? { ...t, status: "failed" as const, error: "ACode was reloaded before it answered. Ask again." } : t)) : [];
   } catch {
     return [];
   }
@@ -123,8 +123,8 @@ async function follow(identity: Identity, id: string, qid: string, since: number
       } catch (e) {
         const m = (e as Error).message || "";
         // Gone from the server (it was restarted): nothing more is coming. Anything else may pass.
-        if (/gone/i.test(m)) return patch(id, { status: "failed", error: "Friday was restarted before it answered. Ask again." });
-        if (++fails >= POLL_FAILS) return patch(id, { status: "failed", error: m || "Friday couldn't answer that." });
+        if (/gone/i.test(m)) return patch(id, { status: "failed", error: "ACode was restarted before it answered. Ask again." });
+        if (++fails >= POLL_FAILS) return patch(id, { status: "failed", error: m || "ACode couldn't answer that." });
       }
       if (Date.now() - since > GIVE_UP_MS) return patch(id, { status: "failed", error: "It took too long. Try a narrower question." });
     }
@@ -139,7 +139,7 @@ export function resumeAsks(identity: Identity | null): void {
   for (const t of tabs) if (t.status === "asking" && t.qid) void follow(identity, t.id, t.qid, t.at);
 }
 
-/** Starts the question: its tab is there at once, asking, and fills in when Friday has the answer. Returns the tab's id. `tool` is the one the column is using. */
+/** Starts the question: its tab is there at once, asking, and fills in when ACode has the answer. Returns the tab's id. `tool` is the one the column is using. */
 export function startAsk(identity: Identity | null, folder: string, a: QuestionAsk, tool?: string, id = `ask-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`): string | null {
   const question = (a.instruction ?? "").trim();
   if (!identity || !folder || !question) return null;
@@ -156,7 +156,7 @@ export function startAsk(identity: Identity | null, folder: string, a: QuestionA
       patch(id, { qid: r.question.id });
       await follow(identity, id, r.question.id, at);
     } catch (e) {
-      patch(id, { status: "failed", error: (e as Error).message || "Friday couldn't answer that." });
+      patch(id, { status: "failed", error: (e as Error).message || "ACode couldn't answer that." });
     }
   })();
   return id;
@@ -201,8 +201,8 @@ export function AskPanel({ tab, root, identity, onOpenFile }: { tab: AskTab; roo
       e.stopImmediatePropagation();
       open.current(rel, d.line);
     };
-    window.addEventListener("friday:open-file", on, true);
-    return () => window.removeEventListener("friday:open-file", on, true);
+    window.addEventListener("acode:open-file", on, true);
+    return () => window.removeEventListener("acode:open-file", on, true);
   }, [root, tab.id]);
   const mark = () => {
     pressed.current = true;
@@ -270,7 +270,7 @@ export function AskPanel({ tab, root, identity, onOpenFile }: { tab: AskTab; roo
             <p className="aq-foot">
               {tab.source === "dive" ? `Answered from the Deep Dive of ${tab.from || "this repo"}.` : `Answered by ${tab.tool ? ENGINE_NAMES[tab.tool] : tab.from || "your coding tool"} reading the code, read-only.`}
               {tab.source === "tool" && tab.tool && identity && (building === "started" || dive === "building" ? (
-                <span> A Deep Dive is being written: it’s under Deep Dive in Friday.</span>
+                <span> A Deep Dive is being written: it’s under Deep Dive in ACode.</span>
               ) : dive === "ready" ? (
                 <span> This repo has a Deep Dive: ask again to answer from it.</span>
               ) : dive === "none" ? (

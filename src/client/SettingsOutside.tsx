@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-// Settings › Other agents (MCP) is gone from the open-source app (Arun, 2026-11-14: "get rid of this too"). What it set up, Friday's
+// Settings › Other agents (MCP) is gone from the open-source app (Arun, 2026-11-14: "get rid of this too"). What it set up, ACode's
 // MCP server for the coding tools on this computer (outside-mcp.ts), still answers anyone who added it; the copy mark stays here.
 
 /** Copy, as a mark beside what it copies: the same in Your computers' command and link. */

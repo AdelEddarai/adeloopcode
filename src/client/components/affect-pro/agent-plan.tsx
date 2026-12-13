@@ -9,7 +9,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
  * focus, an "Add step" row, and a footer with Cancel and Run plan. Running: the grip column glides away, the numbers turn into a
  * ray spinner and then a blue check that draws itself, the line between numbers fills segment by segment, each step gets its time
  * on the right, Add step folds away and the footer swaps to "Running · 2 of 5" with a shimmer and the elapsed time, then
- * "Stopped · step 4 failed" or "Done in 14s" with Run again. Friday's rule: the "Drag to reorder · double-click to rename" helper
+ * "Stopped · step 4 failed" or "Done in 14s" with Run again. ACode's rule: the "Drag to reorder · double-click to rename" helper
  * line of the preview is left out (the same words stay for screen readers).
  */
 

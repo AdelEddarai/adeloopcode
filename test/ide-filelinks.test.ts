@@ -1,5 +1,5 @@
 // "Review in the IDE" on the session's own pull request (Arun, 2026-11-20: "Review in the IDE from anywhere"): the folder the IDE has
-// open may be named in a review request, with the pull request's base; any other folder still has to be one of Friday's own checkouts.
+// open may be named in a review request, with the pull request's base; any other folder still has to be one of ACode's own checkouts.
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
@@ -57,7 +57,7 @@ test("installFileLinks marks a Shift-click's file event for the IDE, once, and l
   const off = installFileLinks();
   const click = (shiftKey: boolean) => win.dispatchEvent(Object.assign(new Event("click"), { shiftKey }));
   const fire = (detail: Record<string, unknown>) => {
-    win.dispatchEvent(new CustomEvent("friday:open-file", { detail, cancelable: true }));
+    win.dispatchEvent(new CustomEvent("acode:open-file", { detail, cancelable: true }));
     return detail;
   };
   try {
@@ -81,13 +81,13 @@ test("installFileLinks marks a Shift-click's file event for the IDE, once, and l
     // askForIde says whether a page opened it: a listener that sets `taken` did, one that only prevents the default did not.
     assert.equal(askForIde({ path: "a.ts" }), false, "nobody there");
     const only = (e: Event) => e.preventDefault();
-    win.addEventListener("friday:open-file", only);
+    win.addEventListener("acode:open-file", only);
     assert.equal(askForIde({ path: "a.ts" }), false, "a viewer took it, the IDE did not open");
-    win.removeEventListener("friday:open-file", only);
+    win.removeEventListener("acode:open-file", only);
     const opens = (e: Event) => ((e as CustomEvent).detail.taken = true);
-    win.addEventListener("friday:open-file", opens);
+    win.addEventListener("acode:open-file", opens);
     assert.equal(askForIde({ path: "a.ts", line: 7 }), true);
-    win.removeEventListener("friday:open-file", opens);
+    win.removeEventListener("acode:open-file", opens);
   } finally {
     off();
   }

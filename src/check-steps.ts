@@ -1,11 +1,11 @@
 /**
  * A check's command as its steps (the Check panel v2, Arun, 2026-12-06: "make this side panel more clearer"; frames 2 and 7 of the
- * mock in Friday Work HQ/product/designs/check-panel-v2). One command line often runs several things in a row (`rsync … && npm
+ * mock in ACode Work HQ/product/designs/check-panel-v2). One command line often runs several things in a row (`rsync … && npm
  * test && docker compose restart functions`), and the shell reports one exit code for the lot: a restart that timed out after the
  * tests passed read as "the tests failed". Here a command is cut into the steps the shell runs one after another (`&&`, `||`, `;`, a
  * new line; never inside quotes, brackets or `$( )`, and a pipe stays inside its step), each named in plain words.
  *
- * Friday records each step's own exit code and time only for a command it runs itself (its checks, and Run it here): `steppedScript`
+ * ACode records each step's own exit code and time only for a command it runs itself (its checks, and Run it here): `steppedScript`
  * wraps the line so every step prints a marker as it ends, and `readSteps` reads them back. A command an agent ran in its own turn
  * has one exit code, so it is shown as one step unless its output carries those markers: a step is never blamed on a guess.
  */
@@ -17,7 +17,7 @@ export interface CommandStep {
   what: string;
 }
 
-/** A step as Friday ran it: its exit code and time when it ran, and what it printed. */
+/** A step as ACode ran it: its exit code and time when it ran, and what it printed. */
 export interface CheckStep {
   cmd: string;
   what: string;

@@ -12,7 +12,7 @@ import type { SessionEvent } from "../src/types.js";
 // Kept a few minutes ago: a check older than STALE_MS with no word reads as stopped (verdict-read.ts settled).
 const T0 = Date.now() - 5 * 60_000;
 const ev = (seq: number, body: unknown, o: { lane?: string; human?: string } = {}): SessionEvent =>
-  ({ seq, ts: T0 + seq * 1000, actor: o.human ? { id: "u1", name: o.human, kind: "human" } : { id: "friday", name: "Friday", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) }) as unknown as SessionEvent;
+  ({ seq, ts: T0 + seq * 1000, actor: o.human ? { id: "u1", name: o.human, kind: "human" } : { id: "friday", name: "ACode", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) }) as unknown as SessionEvent;
 const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "friday", ok: true, ran: true, tail: "", ...o });
 const verdict = (o: Partial<VerdictBody>): VerdictBody => ({ type: "proof.verdict", run: 10, root: 10, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "src/cart.ts", add: 6, del: 2 }], notChecked: [], where: "This computer", started: 0, ...o });
 const issues = { tool: "amp", name: "Amp", verdict: "issues", summary: "", issues: [{ file: "src/note.js", line: 2, severity: "high", text: "Leaves a marker" }, { severity: "nit", text: "Say why" }], extra: [], looked: [], notJudged: [] } as unknown as VerdictBody["review"];
@@ -78,7 +78,7 @@ test("fixItText: Fix it sends the first failure, else the review's real issues, 
   assert.equal(fixItText({ phase: "none" }), null);
 });
 
-test("fixedBy and triesWords: a person's Fix it is said on the card it came from, as Friday's send-back is", () => {
+test("fixedBy and triesWords: a person's Fix it is said on the card it came from, as ACode's send-back is", () => {
   const v = verdict({ phase: "needs", try: 3, root: 4, review: issues, checks: [check({ passed: 3 })] });
   const base = [ev(10, { type: "run.ended" }), ev(11, v)];
   const text = fixItText(checkStateOf(base, "main", 10))!;
@@ -88,7 +88,7 @@ test("fixedBy and triesWords: a person's Fix it is said on the card it came from
   assert.equal(fixedBy([...base, ev(12, { type: "instruction", text }, { human: "Arun", lane: "b" })], "main", 10), null);
   assert.equal(fixedBy(base, "main", 10), null);
   assert.equal(triesWords(v, 0, "Claude Code", "Arun"), "Arun sent it back to Claude Code with the review");
-  assert.equal(triesWords(v, 2, "Claude Code", "Arun"), "Friday sent it back twice with the failures, then Arun sent it back");
-  assert.equal(triesWords(v, 2, "Claude Code"), "Friday sent it back twice with the failures");
-  assert.equal(triesWords({ ...v, sent: true }, 0, "Claude Code", null), "Friday sent it back to Claude Code with the review");
+  assert.equal(triesWords(v, 2, "Claude Code", "Arun"), "ACode sent it back twice with the failures, then Arun sent it back");
+  assert.equal(triesWords(v, 2, "Claude Code"), "ACode sent it back twice with the failures");
+  assert.equal(triesWords({ ...v, sent: true }, 0, "Claude Code", null), "ACode sent it back to Claude Code with the review");
 });

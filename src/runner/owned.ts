@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 
 /**
- * What Friday started on this computer and must not leave behind: the coding tools (spawn-cli.ts), the commands agents leave
- * running (background.ts), and the shells of the terminal panels (terminals.ts, desktop-terminal.ts). Ended as Friday quits,
+ * What ACode started on this computer and must not leave behind: the coding tools (spawn-cli.ts), the commands agents leave
+ * running (background.ts), and the shells of the terminal panels (terminals.ts, desktop-terminal.ts). Ended as ACode quits,
  * with the same steps for all: a moment to stop on what they were already sent, SIGTERM, then SIGKILL. Only what is listed
- * here, which is only what Friday started (and what that started in turn): never anything the person started elsewhere.
+ * here, which is only what ACode started (and what that started in turn): never anything the person started elsewhere.
  */
 export interface Owned {
   alive(): boolean;
@@ -33,7 +33,7 @@ export function killTools(): void {
 process.on("exit", killTools);
 
 /**
- * Friday quitting: whatever is still running has half of `ms` to finish what it was already told (a tool's Ctrl-C, a shell's
+ * ACode quitting: whatever is still running has half of `ms` to finish what it was already told (a tool's Ctrl-C, a shell's
  * hangup), then SIGTERM, then SIGKILL when `ms` is up. Resolves as soon as nothing is left.
  */
 export async function endTools(ms: number): Promise<void> {

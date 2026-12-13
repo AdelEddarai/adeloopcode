@@ -21,7 +21,7 @@ export async function bundleTextFrom(
 ): Promise<{ text: string; from: string } | string> {
   const w = where.trim();
   if (!w) return "Paste a share link, a GitHub address or a project folder.";
-  // A Friday share link (drop-link.ts): fetched and opened here, its key never leaving this computer.
+  // A ACode share link (drop-link.ts): fetched and opened here, its key never leaving this computer.
   if (parseLink(w)) {
     const got = await openLink(w);
     if (typeof got === "string") return got;

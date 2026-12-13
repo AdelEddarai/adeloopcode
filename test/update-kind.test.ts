@@ -4,7 +4,7 @@ import test from "node:test";
 import { cannotSelfUpdate } from "../src/update-kind.js";
 
 test("on Linux only an AppImage updates itself; a package manager's copy says who updates it", () => {
-  assert.equal(cannotSelfUpdate("linux", { APPIMAGE: "/home/a/Friday-x86_64.AppImage" }), null);
+  assert.equal(cannotSelfUpdate("linux", { APPIMAGE: "/home/a/ACode-x86_64.AppImage" }), null);
   assert.match(cannotSelfUpdate("linux", {})!, /package manager/);
   assert.match(cannotSelfUpdate("linux", { APPIMAGE: "" })!, /package manager/);
 });

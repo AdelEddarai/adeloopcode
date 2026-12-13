@@ -147,19 +147,19 @@ export function taskPrompt(goal: string, task: HubTask, all: HubTask[]): string 
   const owned = task.files.length ? `Files you own: ${task.files.join(", ")}. Leave every other file alone: other agents are changing them in their own copies, and the copies are brought together afterwards.` : "Keep to the files this task needs; other agents are changing others in their own copies.";
   const theirs = others.length ? `\n\nThe other agents are doing, at the same time: ${others.map((t) => `${t.title}${t.files.length ? ` (${t.files.slice(0, 4).join(", ")}${t.files.length > 4 ? ", …" : ""})` : ""}`).join("; ")}.` : "";
   const check = task.check ? `\n\nWhen you think it is done, run \`${task.check}\` and make it pass; say what it printed.` : "\n\nWhen you think it is done, run the repository's own checks that bear on it, and say what they printed.";
-  return `[Friday] You are one of ${all.length} agents working at once on: ${goal}\n\nYour task: ${task.title}\n${task.instruction}\n\n${owned}${theirs}${check}\n\nFinish by saying, in two or three lines, what you changed and how you checked it.`;
+  return `[ACode] You are one of ${all.length} agents working at once on: ${goal}\n\nYour task: ${task.title}\n${task.instruction}\n\n${owned}${theirs}${check}\n\nFinish by saying, in two or three lines, what you changed and how you checked it.`;
 }
 
 /** What a task's agent is told after a miss: what went wrong, and to go again. */
 export function retryPrompt(task: HubTask, why: string): string {
-  return `[Friday] That didn't pass: ${why}\n\nFix it and go again on the same task: ${task.title}.${task.check ? ` Run \`${task.check}\` until it passes, and say what it printed.` : ""}`;
+  return `[ACode] That didn't pass: ${why}\n\nFix it and go again on the same task: ${task.title}.${task.check ? ` Run \`${task.check}\` until it passes, and say what it printed.` : ""}`;
 }
 
 export interface HubDeps {
   store: SessionStore;
   bus: Bus;
   core: Pick<SessionCore, "handle">;
-  /** The model that plans, as the session's learner (app.ts learnerFor): the session's own, Friday's, or the owner's own. */
+  /** The model that plans, as the session's learner (app.ts learnerFor): the session's own, ACode's, or the owner's own. */
   llm: (sid: string, lane: string) => Promise<{ llm: LLM; model?: string } | null>;
   /** A look at, or a command in, the session's folder on its machine (app.ts openFolder). */
   folder: (sid: string, req: RepoCall, lane: string) => Promise<{ output: string }>;
@@ -467,7 +467,7 @@ export class Hubs {
       await this.deps.store.append(sid, FRIDAY, { type: "hub.merged", id: hub.id, task: task.id, files, conflicts: r.ok ? found : [r.error ?? "couldn't be brought over"] });
     }
     if (conflicts.length) {
-      await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: `[Friday] Bringing the hub's copies together left conflict markers in: ${[...new Set(conflicts)].slice(0, 20).join(", ")}. Resolve each one, keeping what both sides meant, then run the repository's checks and say what they printed.`, interrupt: false });
+      await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: `[ACode] Bringing the hub's copies together left conflict markers in: ${[...new Set(conflicts)].slice(0, 20).join(", ")}. Resolve each one, keeping what both sides meant, then run the repository's checks and say what they printed.`, interrupt: false });
       void this.deps.bus.wake(sid, MAIN_LANE);
       return;
     }
@@ -484,7 +484,7 @@ export class Hubs {
     const missed = hub.tasks.filter((t) => hub.runs[t.id]?.status !== "done");
     // A Captain's split: brought together in the session's own copy and left there, uncommitted, for the person to review and ship
     // from the thread. A Captain never commits, pushes or opens a pull request (spec 14's guard).
-    // Split from a person's own task (spec 25 item 3) likewise: Friday never commits or pushes work nobody asked it to ship.
+    // Split from a person's own task (spec 25 item 3) likewise: ACode never commits or pushes work nobody asked it to ship.
     if (state.options.byCaptain || hub.from !== undefined) {
       await this.deps.store.append(sid, FRIDAY, { type: "hub.ended", id: hub.id, outcome: "done", ...(missed.length ? { why: `Left out, not done: ${missed.map((t) => t.title).join("; ")}.` } : {}), tasks: hub.tasks.length, done: done.length });
       return;

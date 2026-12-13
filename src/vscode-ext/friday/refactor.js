@@ -1,7 +1,7 @@
 "use strict";
 // Refactor across the codebase (Arun, 2026-11-19: "rename a concept, move a module, change an API — the agent plans every file
-// first, you approve, it does them all and shows one review"): "Friday: Refactor across the codebase…" asks what to change (the
-// word under the cursor already in the box) and sends it to Friday's column as a "restructure" ask, which starts a chat that plans
+// first, you approve, it does them all and shows one review"): "ACode: Refactor across the codebase…" asks what to change (the
+// word under the cursor already in the box) and sends it to ACode's column as a "restructure" ask, which starts a chat that plans
 // first (src/client/refactor-plan.ts). Plain CommonJS; the vscode API is passed in so a test can hand it a stand-in.
 
 /** The word under the cursor of the active editor, or "" (a selection, if there is one and it is a single short line, wins). */
@@ -48,7 +48,7 @@ function register(vscode, context, postAsk, rootOf) {
     const line = doc && ed.selection ? ed.selection.active.line + 1 : 1;
     return postAsk({ kind: "restructure", path: doc ? doc.uri.fsPath : "", from: line, to: line, text: "", root, problem: change.slice(0, 2000), source: "the IDE", ...(symbol ? { symbol, symbolKind: "" } : {}) });
   };
-  context.subscriptions.push(vscode.commands.registerCommand("friday.refactorAcross", run));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.refactorAcross", run));
 }
 
 module.exports = { register, symbolAtCursor };

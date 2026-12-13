@@ -9,7 +9,7 @@ import { MessageResponse } from "../src/client/components/ai-elements/message.js
 /**
  * Security audit 2026-11-27, client M1: an answer can be steered by what the agent read, and a picture from the web fetched
  * the moment the answer is drawn tells whoever wrote its address who is watching, and whatever the address carries. So it
- * waits to be asked for; Friday's own show at once.
+ * waits to be asked for; ACode's own show at once.
  */
 (globalThis as { window?: unknown }).window ??= { dispatchEvent: () => true };
 (globalThis as { location?: unknown }).location ??= { origin: "http://127.0.0.1:4321", search: "?session=s1&invite=i1", href: "http://127.0.0.1:4321/?session=s1&invite=i1" };
@@ -26,8 +26,8 @@ test("a picture from the web in an answer is not fetched until asked for, and sa
   assert.match(answer("![x](https://friday.example@evil.example/c.png)"), /from evil\.example\./, "the host it would really be asked of");
 });
 
-test("Friday's own pictures still show at once", () => {
+test("ACode's own pictures still show at once", () => {
   assert.match(answer("![own](http://127.0.0.1:4321/api/sessions/s1/files/f1)"), /<img[^>]*src="http:\/\/127\.0\.0\.1:4321\/api\/sessions\/s1\/files\/f1"/);
   assert.match(answer("![api](/api/sessions/s1/files/f1)"), /<img[^>]*src="\/api\/sessions\/s1\/files\/f1"/);
-  assert.doesNotMatch(answer("![own](http://127.0.0.1:4321.evil.example/c.png)"), /<img/, "an address that only starts like Friday's is not Friday's");
+  assert.doesNotMatch(answer("![own](http://127.0.0.1:4321.evil.example/c.png)"), /<img/, "an address that only starts like ACode's is not ACode's");
 });

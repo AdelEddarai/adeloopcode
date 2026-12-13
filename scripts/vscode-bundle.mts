@@ -1,5 +1,5 @@
 /**
- * VS Code packed inside Friday's app (Arun, 2026-11-19: "just package it up within friday", after "make sure this is light and not
+ * VS Code packed inside ACode's app (Arun, 2026-11-19: "just package it up within friday", after "make sure this is light and not
  * disk space usage heavy too like the entire app download should be small if possible").
  *
  * For each platform the app is built for, code-server (the pinned build, src/runner/vscode.ts) is downloaded once into a cache,
@@ -8,8 +8,8 @@
  * scripts/oss-export.mts). The runner uses it from there first (bundledDir), so Code opens VS Code with nothing to download.
  *
  *   tsx scripts/vscode-bundle.mts                 the platforms this computer builds: a Mac both chips, else its own
- *   FRIDAY_VSCODE_ARCH=arm64 tsx scripts/...      one chip only (npm run mine builds for this Mac's chip)
- *   FRIDAY_NO_VSCODE=1                            skip: an app without VS Code (Code offers the download instead)
+ *   ACODE_VSCODE_ARCH=arm64 tsx scripts/...      one chip only (npm run mine builds for this Mac's chip)
+ *   ACODE_NO_VSCODE=1                            skip: an app without VS Code (Code offers the download instead)
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -23,13 +23,13 @@ import { PINNED_ASSETS, slimBuild, syncBuiltinExtension, VSCODE_VERSION } from "
 
 const root = path.resolve(import.meta.dirname, "..");
 const out = path.join(root, "build", "code-server");
-const cache = process.env.FRIDAY_VSCODE_CACHE || path.join(os.homedir(), ".cache", "friday", "code-server");
+const cache = process.env.ACODE_VSCODE_CACHE || path.join(os.homedir(), ".cache", "friday", "code-server");
 
 /** electron-builder's os and arch names, to code-server's release names. */
 const PLATFORMS: Record<string, string> = { "mac-arm64": "macos-arm64", "mac-x64": "macos-amd64", "win-x64": "windows-amd64", "linux-x64": "linux-amd64", "linux-arm64": "linux-arm64" };
 
 function targets(): string[] {
-  const only = process.env.FRIDAY_VSCODE_ARCH;
+  const only = process.env.ACODE_VSCODE_ARCH;
   if (process.platform === "darwin") return only ? [`mac-${only}`] : ["mac-arm64", "mac-x64"];
   if (process.platform === "win32") return ["win-x64"];
   return [`linux-${only || (process.arch === "arm64" ? "arm64" : "x64")}`];
@@ -105,15 +105,15 @@ async function du(dir: string): Promise<number> {
   return n;
 }
 
-if (process.env.FRIDAY_NO_VSCODE) {
-  console.log("VS Code not packed (FRIDAY_NO_VSCODE).");
+if (process.env.ACODE_NO_VSCODE) {
+  console.log("VS Code not packed (ACODE_NO_VSCODE).");
 } else {
   // Only the platforms being built, so an old one doesn't ride along into an installer it doesn't belong in.
   const keep = new Set(targets());
   for (const e of await readdir(out).catch(() => [] as string[])) if (!keep.has(e)) await rm(path.join(out, e), { recursive: true, force: true });
   for (const t of keep) {
     await bundle(t);
-    // Friday's extension built in (src/runner/vscode.ts builtinExtDir), copied fresh each build so the app carries the current one.
+    // ACode's extension built in (src/runner/vscode.ts builtinExtDir), copied fresh each build so the app carries the current one.
     await syncBuiltinExtension(path.join(out, t), path.join(root, "src", "vscode-ext", "friday"));
   }
 }

@@ -1,5 +1,5 @@
 /* Settings › Coding tools › Models › On this computer (LocalModels.tsx): the settings kit's rows, a thin progress line under a row
-   that is loading or downloading, the log, Start options and Get a model. Friday's tokens, so both themes follow. */
+   that is loading or downloading, the log, Start options and Get a model. ACode's tokens, so both themes follow. */
 
 .set-page .lm-item { display: flex; flex-direction: column; min-width: 0; }
 .set-page .lm-item + .lm-item, .set-page .set-card2 > .lm-item + * { border-top: 1px solid var(--border); }

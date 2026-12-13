@@ -25,7 +25,7 @@ interface Made {
   partial?: string;
 }
 
-const MADE_KEY = "friday.stack.made";
+const MADE_KEY = "acode.stack.made";
 /** The stacks made from this page, by the proposal and folder they came from: a reload shows the result, not the button again (which would make a second set). */
 function madeBefore(key: string): Made | null {
   try {
@@ -108,7 +108,7 @@ export function StackCard({ plan: first }: { plan: StackPlan }) {
         const m: Made = { base: r.base, parts: r.parts.map((x) => ({ branch: x.branch, title: x.title ?? x.branch, ...(x.url ? { url: x.url } : {}), ...(x.number ? { number: x.number } : {}), created: !!x.number })), notes: r.notes };
         rememberMade(madeKey, m);
         setMade(m);
-        window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "showStack" }));
+        window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "showStack" }));
       },
       (e: Error) => {
         setErr(e.message || "That didn't work.");
@@ -125,7 +125,7 @@ export function StackCard({ plan: first }: { plan: StackPlan }) {
         rememberMade(madeKey, m);
         setMade(m);
         setBusy(false);
-        window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "showStack" }));
+        window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "showStack" }));
       },
       (e: Error) => {
         const msg = e.message || "That didn't work.";
@@ -140,7 +140,7 @@ export function StackCard({ plan: first }: { plan: StackPlan }) {
       },
     );
   };
-  const openFile = (path: string) => window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path }, cancelable: true }));
+  const openFile = (path: string) => window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path }, cancelable: true }));
   const two = plan.parts.length >= 2;
   const dropped = seen ? plan.parts.length - seen.parts.length : 0;
   const inIde = mode === "code";
@@ -266,7 +266,7 @@ export function StackCard({ plan: first }: { plan: StackPlan }) {
       )}
       {madeDone && inIde && (
         <div className="stk-acts">
-          <button type="button" className="stk-btn" onClick={() => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "showStack" }))}>
+          <button type="button" className="stk-btn" onClick={() => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "showStack" }))}>
             Open the stack
           </button>
         </div>

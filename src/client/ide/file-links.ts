@@ -4,7 +4,7 @@ import { getMode } from "./mode.js";
 /**
  * Every file mention opens in the IDE (Arun, 2026-11-20, Code and Agents wired together: "Every file mention opens in the IDE"). In
  * Agents a file named anywhere (a chip in an answer, a step row, the changes card's files, a Deep Dive citation) fires
- * "friday:open-file", and the page that is showing takes it into its own viewer: that stays the plain click. Shift-click, or the
+ * "acode:open-file", and the page that is showing takes it into its own viewer: that stays the plain click. Shift-click, or the
  * "Open in the IDE" entry beside it, asks for the IDE instead: the event says `ide`, and the page that knows where its files are (a
  * session: SessionView, a repo's Deep Dive) opens Code on that folder with the file at its line (mode.ts openInCode).
  *
@@ -12,7 +12,7 @@ import { getMode } from "./mode.js";
  * after the first paint (App): nobody has pressed a file yet.
  */
 
-/** The detail of a "friday:open-file" event. */
+/** The detail of a "acode:open-file" event. */
 export interface FileOpenDetail {
   path?: string;
   line?: number;
@@ -33,7 +33,7 @@ export interface FileOpenDetail {
  */
 export const askForIde = (d: { path: string; line?: number; lane?: string; from?: Element | null }): boolean => {
   const detail: FileOpenDetail = { ...d, ide: true, taken: false };
-  window.dispatchEvent(new CustomEvent("friday:open-file", { detail, cancelable: true }));
+  window.dispatchEvent(new CustomEvent("acode:open-file", { detail, cancelable: true }));
   return !!detail.taken;
 };
 
@@ -49,9 +49,9 @@ export function installFileLinks(): () => void {
     if (click.shift && performance.now() - click.at < 120) d.ide = true;
   };
   window.addEventListener("click", onClick, true);
-  window.addEventListener("friday:open-file", onOpen, true);
+  window.addEventListener("acode:open-file", onOpen, true);
   return () => {
     window.removeEventListener("click", onClick, true);
-    window.removeEventListener("friday:open-file", onOpen, true);
+    window.removeEventListener("acode:open-file", onOpen, true);
   };
 }

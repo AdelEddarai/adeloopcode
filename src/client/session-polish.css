@@ -1,8 +1,8 @@
 /* An open coding session, to the measured affectUI system (scratchpad SPEC.md: Response Stream, AI Answer, Message Actions, Code
-   Block, Agent Plan), in Friday's own tokens: user bubbles, the answer's headings, chips, tables and code, the actions under it, the
+   Block, Agent Plan), in ACode's own tokens: user bubbles, the answer's headings, chips, tables and code, the actions under it, the
    change card's buttons, the side panel's rows and the to-do list. app.css loads before style.css, whose rules for these carry
    !important in places, so each rule here is scoped under .session-view and keeps !important where the one it takes over had it.
-   Kept as Friday has them, by recorded calls: the 14/22 reading size of answers and bubbles (the type direction, 2026-10-29) and the
+   Kept as ACode has them, by recorded calls: the 14/22 reading size of answers and bubbles (the type direction, 2026-10-29) and the
    message box's 14px words, 30px controls and 32px send (Arun, 2026-11-16, design A: "A"). Buttons and chips are rounded squares,
    never pills (Arun, 2026-11-14). */
 
@@ -94,7 +94,7 @@
 /* A phone: the window's whole width for them, where the avatar's column would leave the card too little. */
 @media (max-width: 480px) { .session-view .feed-item > :is(.apv, .tpc, .pcc-folded) { margin-left: 0; width: 100%; } }
 
-/* ── A finished-work toast ("Like Friday?") sits over the message box rather than on it: the tool picker and send are at the box's
+/* ── A finished-work toast ("Like ACode?") sits over the message box rather than on it: the tool picker and send are at the box's
    right edge now, where the toast's corner was. */
 html.with-session-dock .done-toasts { bottom: 124px; }
 /* The same for the corner they live in now (DoneToasts.tsx .done-corner), which sat over the send button with the side panel closed

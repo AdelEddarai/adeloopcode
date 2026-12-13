@@ -55,7 +55,7 @@ function DocLink({ href, from, children }: { href: string; from: string; childre
       if (!target) return setNowhere(true);
       return void target.scrollIntoView({ block: "start", behavior: "smooth" });
     }
-    window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: besideFile(from, href) }, cancelable: true }));
+    window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: besideFile(from, href) }, cancelable: true }));
   };
   return (
     <>

@@ -22,7 +22,7 @@ function kv(): ChromeKV & { rows: Map<string, string> } {
   };
 }
 
-/** The extension's end of the socket: what Friday sent it, and a way to answer. */
+/** The extension's end of the socket: what ACode sent it, and a way to answer. */
 class FakeSocket extends EventEmitter {
   readyState = 1;
   sent: Record<string, unknown>[] = [];
@@ -40,7 +40,7 @@ class FakeSocket extends EventEmitter {
   }
 }
 const tick = () => new Promise((r) => setTimeout(r, 5));
-// A command's deadline timer is unref'd (it never holds Friday open), so a test awaiting one would let Node's loop run dry on a
+// A command's deadline timer is unref'd (it never holds ACode open), so a test awaiting one would let Node's loop run dry on a
 // quiet CI runner and cancel the file ("Promise resolution is still pending", public CI for v0.4.10 and v0.4.11): this holds it.
 const alive = setInterval(() => {}, 1000);
 after(() => clearInterval(alive));
@@ -92,7 +92,7 @@ test("the key left in the extension's folder pairs it with no code; a key from a
   assert.ok("token" in r && (await link.check(r.token)), "paired, and its token works");
   const other = new ChromeLink({ kv: kv(), prefix: "t:", friday: "http://127.0.0.1:4321" });
   const no = await other.pair(undefined, "Chrome", f.key);
-  assert.ok("status" in no && no.status === 401 && /earlier Friday/.test(no.error));
+  assert.ok("status" in no && no.status === 401 && /earlier ACode/.test(no.error));
 });
 
 test("five wrong codes end the one on screen, and ten tries a minute is the most", async () => {
@@ -128,7 +128,7 @@ test("only the extension's few routes, with its token, on this computer's own ad
   // Pairing: from an extension's page only, no token needed (the code is checked).
   assert.equal(chromeRequest("POST", "/api/chrome/pair", { host: "127.0.0.1:4321", origin: EXT }), "pair");
   assert.equal(chromeRequest("POST", "/api/chrome/pair", { host: "127.0.0.1:4321" }), null);
-  // Everything else is Friday's usual rules: not the extension's.
+  // Everything else is ACode's usual rules: not the extension's.
   for (const [m, p] of [["POST", "/api/chrome/code"], ["GET", "/api/chrome"], ["DELETE", "/api/chrome/browsers/abcdef123456"], ["POST", "/api/runner/start"], ["GET", "/api/teammates"], ["DELETE", "/api/teammates/abcd1234"], ["POST", "/api/teammates/abcd1234/visit"], ["GET", "/"]] as const) assert.equal(chromeRequest(m, p, h()), null, `${m} ${p}`);
   assert.equal(chromeRequest("GET", "/api/chrome/crew", h({ origin: "https://evil.example" })), null, "another site's page");
   assert.equal(chromeRequest("GET", "/api/chrome/crew", h({ host: "evil.example:4321" })), null, "a rebound name");
@@ -190,7 +190,7 @@ test("a click that sends waits for a go-ahead: the runner is handed a pass, whic
   const tool = chromeTool(link, async (sid) => sid === "team", async (sid, lane) => (sid === "team" && lane === "ivy" ? { id: "m1", name: "Ivy", tint: "#9a7cf0" } : null));
   // Offered to a crew mate before any Chrome connects (its tool list is read once, at its start), and says so when called then.
   assert.equal(await tool.offered("team"), true, "offered with no Chrome connected yet");
-  assert.match((await tool.call("team", "ivy", { action: "list_tabs" })).output, /isn't connected to Friday right now/);
+  assert.match((await tool.call("team", "ivy", { action: "list_tabs" })).output, /isn't connected to ACode right now/);
   const { ws } = await connected(link);
   assert.equal(await tool.offered("team"), true);
   assert.equal(await tool.offered("coding-session"), false);
@@ -246,7 +246,7 @@ test("a pass is for its own lane and runs out", async () => {
   assert.deepEqual(link.takePass("team", "ivy", r), { ask: { action: "click", ref: 1 }, label: "Send" });
 });
 
-test("the extension's folder: one a person can see, kept up to date there and where an earlier Friday put it", async () => {
+test("the extension's folder: one a person can see, kept up to date there and where an earlier ACode put it", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "friday-chrome-folder-"));
   assert.equal(visibleExtensionFolder("/Users/ada"), path.join("/Users/ada", "Friday", "Friday for Chrome"));
   const from = path.join(root, "extension");

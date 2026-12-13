@@ -13,7 +13,7 @@ test("a linked chat stays Agents' own until it is moved to Code", async () => {
   const moved: string[] = [];
   (globalThis as { window?: unknown }).window = {
     addEventListener: () => {},
-    dispatchEvent: (e: { type: string; detail?: { sid: string } }) => (e.type === "friday:code-moved" && moved.push(e.detail!.sid), true),
+    dispatchEvent: (e: { type: string; detail?: { sid: string } }) => (e.type === "acode:code-moved" && moved.push(e.detail!.sid), true),
   };
   const m = await import("../src/client/ide/code-chats.js");
 
@@ -40,7 +40,7 @@ test("a linked chat stays Agents' own until it is moved to Code", async () => {
   assert.equal(m.isCodeChat("a1"), true);
   assert.equal(m.linkedChatFor("/work/app"), null);
   assert.deepEqual(moved, ["a1"]);
-  assert.ok(JSON.parse(store.get("friday.code.sids")!).includes("a1"), "kept for the next start");
+  assert.ok(JSON.parse(store.get("acode.code.sids")!).includes("a1"), "kept for the next start");
 });
 
 test("linking follows a session's folder, closing a link ends it, and a session that leaves Agents loses its link", async () => {
@@ -69,7 +69,7 @@ test("linking follows a session's folder, closing a link ends it, and a session 
   m.handBack("s1");
   assert.equal(m.isCodeChat("s1"), false);
   assert.equal(m.linkedChatFor("C:/work/app-wt")?.sid, "s1");
-  assert.ok(events.includes("friday:code-handed-back"));
+  assert.ok(events.includes("acode:code-handed-back"));
 
   // Closing the linked tab ends the link; a Code chat's tab close keeps it in the history.
   m.addCodeChat({ sid: "c9", invite: "i", folder: "/p", title: "mine", at: 1 });

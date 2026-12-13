@@ -15,21 +15,21 @@ import WebSocket from "ws";
 const edition = { skip: existsSync("src/link") ? "the open-source edition's: run in its export (scripts/oss-export.mts)" : false };
 const me = { id: "local", name: "Maya" };
 // Teammates are the open-source edition's; nothing of theirs really starts in a test.
-process.env.FRIDAY_EDITION = "local";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_EDITION = "local";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 async function hub(t: test.TestContext) {
-  const was = process.env.FRIDAY_LOCAL_RUNNER;
-  process.env.FRIDAY_LOCAL_RUNNER = "0";
+  const was = process.env.ACODE_LOCAL_RUNNER;
+  process.env.ACODE_LOCAL_RUNNER = "0";
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const { PhoneAccess } = await import("../src/local/phone.js");
   const home = await mkdtemp(path.join(tmpdir(), "friday-comp-set-"));
   const kv = await localKV(home);
-  // Friday's port isn't known until it listens: the listener is told it after.
+  // ACode's port isn't known until it listens: the listener is told it after.
   const phone = new PhoneAccess({ kv: kv.redis, home, appPort: 0, computer: "Studio", addresses: () => [{ address: "127.0.0.1", via: "tailscale" }], version: "0.2.11" });
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), teammatesHome: home, local: { redis: kv.redis, sub: kv.sub, user: me, phone } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), teammatesHome: home, local: { redis: kv.redis, sub: kv.sub, user: me, phone } });
   (phone as unknown as { o: { appPort: number } }).o.appPort = Number(new URL(app.url).port);
   const open: WebSocket[] = [];
   t.after(async () => {
@@ -37,15 +37,15 @@ async function hub(t: test.TestContext) {
     await phone.stop();
     await app.close();
     await kv.close();
-    if (was === undefined) delete process.env.FRIDAY_LOCAL_RUNNER;
-    else process.env.FRIDAY_LOCAL_RUNNER = was;
+    if (was === undefined) delete process.env.ACODE_LOCAL_RUNNER;
+    else process.env.ACODE_LOCAL_RUNNER = was;
     await rm(home, { recursive: true, force: true });
   });
   const call = async (p: string, method = "GET", json?: unknown) => {
     const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> };
   };
-  /** Another computer pairing with a code, as its Friday does (join.ts): its install's id, its token and device. */
+  /** Another computer pairing with a code, as its ACode does (join.ts): its install's id, its token and device. */
   const pair = async (machine: string, name: string) => {
     const c = (await call("/api/computers/code", "POST")).body as { code: string };
     const st = await phone.state();
@@ -117,8 +117,8 @@ test("a computer paired before this one made a new certificate says so on its ro
   const a = await h.pair("e".repeat(32), "Mac mini");
   // As if its certificate files were made again: the fingerprint it paired with is no longer this computer's.
   const kv = (h.phone as unknown as { o: { kv: { hget(k: string, f: string): Promise<string | null>; hset(k: string, f: string, v: string): Promise<unknown> } } }).o.kv;
-  const raw = JSON.parse((await kv.hget("friday:phone:devices", a.device)) ?? "{}") as Record<string, unknown>;
-  await kv.hset("friday:phone:devices", a.device, JSON.stringify({ ...raw, fp: "0".repeat(64), port: 1 }));
+  const raw = JSON.parse((await kv.hget("acode:phone:devices", a.device)) ?? "{}") as Record<string, unknown>;
+  await kv.hset("acode:phone:devices", a.device, JSON.stringify({ ...raw, fp: "0".repeat(64), port: 1 }));
   const row = ((await h.call("/api/computers")).body.computers as Row[])[0]!;
   assert.match(row.problem ?? "", /Pair it again/);
 });

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Limits } from "../runner/limits.js";
 import { shortTokens, USAGE_TOOLS, type CarriedEntry, type Tokens, type UsageDay, type UsageTool } from "../tool-usage.js";
 import { EngineMark } from "./BrandMarks.js";
-import { FridayMark } from "./icons.js";
+import { ACodeMark } from "./icons.js";
 import { hostApi, useMachine } from "./local.js";
 import { refreshToolLimits, useToolLimits } from "./toolLimits.js";
 import type { Identity } from "./storage.js";
@@ -18,15 +18,15 @@ import "./settings-polish.css";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 
 /**
- * Every agent a workspace runs, in tokens: Friday's own and the coding tools people bring (Claude Code, Codex, Cursor), side by
+ * Every agent a workspace runs, in tokens: ACode's own and the coding tools people bring (Claude Code, Codex, Cursor), side by
  * side, which no tool shows on its own. Tokens, not money: most people run those tools on a subscription, where what they meet
  * is a limit, so each tool's limit as it stands now is here too.
  *
  * And "tokens saved", said as what it is: when an agent joined or took over, what the agents before it had spent getting the
- * work there, less what Friday passed on. Both measured; that redoing the work would have cost as much again is the estimate.
+ * work there, less what ACode passed on. Both measured; that redoing the work would have cost as much again is the estimate.
  */
 
-const NAMES: Record<UsageTool, string> = { friday: "Friday", ...ENGINE_NAMES };
+const NAMES: Record<UsageTool, string> = { friday: "ACode", ...ENGINE_NAMES };
 const RANGES: ["7" | "30" | "90", string][] = [
   ["7", "7 days"],
   ["30", "30 days"],
@@ -34,7 +34,7 @@ const RANGES: ["7" | "30" | "90", string][] = [
 ];
 type Range = (typeof RANGES)[number][0];
 /** The range picked, kept in this browser: leaving the page and coming back put it back to 30 days (audit e2e, Arun 2026-11-04). */
-const RANGE_KEY = "friday.usage.range";
+const RANGE_KEY = "acode.usage.range";
 function savedRange(): Range {
   try {
     const v = localStorage.getItem(RANGE_KEY);
@@ -59,7 +59,7 @@ function keepRange(r: Range): void {
 const sum = (t: Tokens) => t.input + t.output;
 
 function Mark({ tool }: { tool: UsageTool }) {
-  return tool === "friday" ? <FridayMark size={16} /> : <EngineMark tool={tool} size={16} />;
+  return tool === "friday" ? <ACodeMark size={16} /> : <EngineMark tool={tool} size={16} />;
 }
 
 /** The newest of a reading's windows: when the limits on the page were read. */
@@ -79,7 +79,7 @@ function readAgo(at: number, now: number): string {
 const dayName = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 /**
- * `solo`: your own coding tools, on your own plans. Friday's own agent isn't there (its row shows only if your history has it),
+ * `solo`: your own coding tools, on your own plans. ACode's own agent isn't there (its row shows only if your history has it),
  * there is no allowance to point at, and everything listed is yours, so nobody's name goes in front of it.
  */
 export function UsagePage({ identity, solo = false }: { identity: Identity; solo?: boolean }) {
@@ -109,7 +109,7 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
     return () => clearTimeout(t);
   }, [rereading]);
   const [hover, setHover] = useState<number | null>(null);
-  // The coding tools on this computer: the table lists those and any that did work in the range, not all sixteen Friday knows,
+  // The coding tools on this computer: the table lists those and any that did work in the range, not all sixteen ACode knows,
   // most of them dashes (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
   const { state: machine } = useMachine(identity);
   const installed = new Set<string>(machine.tools.filter((t) => t.path).map((t) => t.tool));
@@ -122,11 +122,11 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
     const again = () => document.visibilityState === "visible" && setBeat((n) => n + 1);
     const t = setInterval(again, 60_000);
     document.addEventListener("visibilitychange", again);
-    addEventListener("friday:attention", again);
+    addEventListener("acode:attention", again);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", again);
-      removeEventListener("friday:attention", again);
+      removeEventListener("acode:attention", again);
     };
   }, []);
   const shownRange = useRef<Range | null>(null);
@@ -135,9 +135,9 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
     const quiet = beat > 0 && shownRange.current === range;
     if (!quiet) setFailed("");
     fetch(`/api/workspace/tool-usage?days=${range}`, { credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Friday didn't answer."))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("ACode didn't answer."))))
       .then((b) => live && ((shownRange.current = range), setData(b), setFailed("")))
-      .catch((e) => live && !quiet && setFailed(e instanceof TypeError ? "Friday can't be reached. Check your connection." : (e as Error).message));
+      .catch((e) => live && !quiet && setFailed(e instanceof TypeError ? "ACode can't be reached. Check your connection." : (e as Error).message));
     return () => {
       live = false;
     };
@@ -195,7 +195,7 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
           <SectionHeader
             className="mb-0"
             title="Activity"
-            description={solo ? `Your coding tools, in tokens: ${toolList("and")}.` : "Every agent in this workspace, in tokens: Friday's own and the coding tools people bring."}
+            description={solo ? `Your coding tools, in tokens: ${toolList("and")}.` : "Every agent in this workspace, in tokens: ACode's own and the coding tools people bring."}
             action={<Choice<Range> label="Range" value={range} options={RANGES} onChange={(r) => (setRange(r), keepRange(r))} />}
           />
 
@@ -225,8 +225,8 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
                   title="Nothing counted in this range"
                   text={
                     <>
-                      {solo ? "" : "Friday's own agent is counted from its next step; "}
-                      {toolList("and")} {solo ? "are counted " : ""}from their next turn on a computer running Friday 0.1.32 or later.
+                      {solo ? "" : "ACode's own agent is counted from its next step; "}
+                      {toolList("and")} {solo ? "are counted " : ""}from their next turn on a computer running ACode 0.1.32 or later.
                     </>
                   }
                 />
@@ -336,8 +336,8 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
               <p className="m-0 max-w-[80ch] text-[12px] leading-relaxed text-[var(--text-muted)]">
                 Counted from what each tool reports at the end of every turn: its tokens, not what they cost.{" "}
                 {solo
-                  ? `${toolList("and")} run on your own plans, so Friday never meters them.`
-                  : `${toolList("and")} run on their own plans, so they never count against Friday's; Friday's own allowance is under Settings › Usage.`}
+                  ? `${toolList("and")} run on your own plans, so ACode never meters them.`
+                  : `${toolList("and")} run on their own plans, so they never count against ACode's; ACode's own allowance is under Settings › Usage.`}
               </p>
             </>
           )}

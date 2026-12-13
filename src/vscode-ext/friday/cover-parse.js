@@ -1,5 +1,5 @@
 "use strict";
-// Coverage reports, read (Arun, wave 2: "Test generation from coverage: Friday reads your coverage report and writes tests for what
+// Coverage reports, read (Arun, wave 2: "Test generation from coverage: ACode reads your coverage report and writes tests for what
 // isn't covered, starting with what changed."). The pure part of the IDE's coverage view (cover.js draws it): lcov, istanbul's
 // coverage-final.json and cobertura xml, as one shape (per file, a line -> hit count map), plus the git diff's changed lines to
 // set against it. No vscode in here, so it is tested on its own (test/vscode-cover.test.ts). .coverage (python's) is binary: skipped.

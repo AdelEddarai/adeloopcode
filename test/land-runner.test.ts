@@ -11,7 +11,7 @@ import { after, test } from "node:test";
 import type { LandBranch, LandJob } from "../src/land-plan.js";
 
 const scratch = await mkdtemp(path.join(tmpdir(), "friday-land-test-"));
-process.env.FRIDAY_WORKTREES = path.join(scratch, "worktrees");
+process.env.ACODE_WORKTREES = path.join(scratch, "worktrees");
 const { landOp } = await import("../src/runner/land.js");
 after(() => rm(scratch, { recursive: true, force: true, maxRetries: 5 }));
 
@@ -88,7 +88,7 @@ test("branches ready to land are listed with their commits and files; Land merge
   assert.deepEqual(((await landOp("land.list", { root: dir })) as { branches: LandBranch[] }).branches, []);
 });
 
-test("a conflict Friday can't settle waits on the person: Take theirs carries the landing on; Merge only leaves the build where it was", async () => {
+test("a conflict ACode can't settle waits on the person: Take theirs carries the landing on; Merge only leaves the build where it was", async () => {
   const dir = await repo(PASS);
   await branch(dir, "a", () => writeFile(path.join(dir, "app.txt"), "one\nTWO from a\nthree\n"));
   await branch(dir, "b", () => writeFile(path.join(dir, "app.txt"), "one\nTWO from b\nthree\n"));

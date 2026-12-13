@@ -22,7 +22,7 @@ import { draftingOf, livePhase, type LivePhase, type Streaming } from "./step-wo
  */
 
 /**
- * `ask`: a coding tool ended its turn asking something (ask-parse.ts), where Friday's own agents raise a `question`. `decision`: an
+ * `ask`: a coding tool ended its turn asking something (ask-parse.ts), where ACode's own agents raise a `question`. `decision`: an
  * agent ended a turn on a decision for you in prose ("Decision for you", "Should I …?", decisions.ts).
  */
 export type AttentionKind = "approval" | "question" | "ask" | "decision" | "control" | "handover" | "stopped" | "mention";
@@ -116,7 +116,7 @@ export function attentionIn(state: SessionState, meId: string): Attention[] {
       out.push(of("ask", `${asked.questions[0]!.question}${more ? ` (and ${more} more)` : ""}`, asked.seq, lane));
       continue;
     }
-    // It stopped, and you are the one who can restart it. Not a coding tool out on its usage limit: Friday hands its task to
+    // It stopped, and you are the one who can restart it. Not a coding tool out on its usage limit: ACode hands its task to
     // another agent and it carries on when the limit lifts, and its tab says so; a card nagging about it sat for an hour on
     // Arun's screen (2026-10-25: "can you get rid of this for me"). A passing per-minute 429 is an error like any other, worth
     // trying again (agent-state.ts plainError).
@@ -158,10 +158,10 @@ export function attentionFor(state: SessionState, meId: string): Attention | nul
   return attentionIn(state, meId)[0] ?? null;
 }
 
-/** "Claude Code", "Reviewer", or Friday's own agent: the lane tabs say "Main", which means nothing outside the session. */
+/** "Claude Code", "Reviewer", or ACode's own agent: the lane tabs say "Main", which means nothing outside the session. */
 function agentName(state: SessionState, lane: string): string {
   const name = laneName(state, lane);
-  return lane === MAIN_LANE && name === "Main" ? "Friday Code" : name;
+  return lane === MAIN_LANE && name === "Main" ? "ACode Code" : name;
 }
 
 /** Newest first: what just started waiting is what somebody is standing next to. */
@@ -186,7 +186,7 @@ export interface Working {
   lanes: number;
   /** One of them, for the tooltip: an agent's lane, or the main one. */
   what: string;
-  /** The coding tool the first of them runs on, for its mark beside its name; none for Friday Code. */
+  /** The coding tool the first of them runs on, for its mark beside its name; none for ACode Code. */
   tool?: EngineTool;
   /** When the liveliest of them was last heard from (projection.ts heardAt), for "no update in 14m" once it has gone quiet. */
   heardAt?: number;
@@ -233,7 +233,7 @@ export interface Crew {
    * plan short ("short"). While it works, `doing` is its latest step and `heardAt` when it last said anything; stopped on an error,
    * `why` is the error's first line and `plain` what it means; out of usage, `until` when it lifts.
    */
-  agents: { lane: string; name: string; tool?: EngineTool; /** Friday's own agent's face (agent-face.ts), the same one its tab and its replies wear. */ face?: number; state: CrewState; word: string; /** Held up on the person asking: only then is it amber. */ you?: true; plan?: string; /** Its plan, done of all, whatever state it is in (the phone's Live Activity bar). */ steps?: { done: number; of: number }; /** Its last words, once it isn't working. */ said?: string; doing?: { name: string; target?: string }; /** Working with no step under way: where it is between steps (step-words.ts liveWords). */ phase?: LivePhase; /** Its last step, back, while it thinks (step-words.ts goingOver). */ over?: { name: string; target?: string }; /** The step it is writing out, in words, while `phase` is "drafting". */ drafting?: string; heardAt?: number; why?: string; plain?: string; until?: number | null }[];
+  agents: { lane: string; name: string; tool?: EngineTool; /** ACode's own agent's face (agent-face.ts), the same one its tab and its replies wear. */ face?: number; state: CrewState; word: string; /** Held up on the person asking: only then is it amber. */ you?: true; plan?: string; /** Its plan, done of all, whatever state it is in (the phone's Live Activity bar). */ steps?: { done: number; of: number }; /** Its last words, once it isn't working. */ said?: string; doing?: { name: string; target?: string }; /** Working with no step under way: where it is between steps (step-words.ts liveWords). */ phase?: LivePhase; /** Its last step, back, while it thinks (step-words.ts goingOver). */ over?: { name: string; target?: string }; /** The step it is writing out, in words, while `phase` is "drafting". */ drafting?: string; heardAt?: number; why?: string; plain?: string; until?: number | null }[];
   /** A crew mate has its work now (crew.handed): "Kit is on it", and the lanes it works on it in here, for one handed before it went to the crew mate's own thread (crew-carry.ts). */
   handed?: string;
   handedLanes?: string[];

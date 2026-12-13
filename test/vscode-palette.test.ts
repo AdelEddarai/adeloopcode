@@ -14,7 +14,7 @@ const chats = [{ sid: "a", title: "Fix login", folder: "/work/app", detail: "Run
 const full = { folder: "/work/app", chat: true, changes: true, editor: true, codeChats: chats, agents: [{ sid: "s", invite: "i", title: "T" }] };
 const ids = (state: object, mac = true) => palette.actionList(state, mac).map((a: { id: string }) => a.id);
 
-test("the IDE's list, with everything there: each Friday action in order", () => {
+test("the IDE's list, with everything there: each ACode action in order", () => {
   assert.deepEqual(ids(full), ["new-chat", "ask-codebase", "ask-agent", "race", "review", "self-review", "send-to-agents", "hand-to-mate", "find-break", "refactor", "switch-tool", "open-chat", "open-session", "search", "agents", "toggle-chat", "settings"]);
 });
 
@@ -96,29 +96,29 @@ test("the ids the IDE sends to the page are the ones the server passes on", () =
   // Everything an action runs in the IDE is a command the extension has.
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
   const have = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
-  for (const d of palette.DEFS) if (d.command) assert.ok(have.has(d.command) || d.command === "friday.askAgent", d.command);
-  assert.ok(have.has("friday.palette"));
+  for (const d of palette.DEFS) if (d.command) assert.ok(have.has(d.command) || d.command === "acode.askAgent", d.command);
+  assert.ok(have.has("acode.palette"));
 });
 
 // VS Code's key codes and modifier bits (vs/base/common/keyCodes): a default binding is stored as one number, mods + key.
 const MOD = { ctrlCmd: 2048, shift: 1024, alt: 512 };
 const QUOTE = 95;
 // Chords the IDE binds by default that a palette key might be mistaken for (read off the bundled workbench; "Focus Breadcrumbs" is
-// Cmd/Ctrl+Shift+; and was Friday's first pick).
+// Cmd/Ctrl+Shift+; and was ACode's first pick).
 const IDE_TAKES = [["ctrl+shift+;", "breadcrumbs.focus"], ["ctrl+shift+.", "breadcrumbs.focusAndSelect"], ["ctrl+shift+,", "the breadcrumbs' neighbour"], ["ctrl+shift+/", "parameter hints"], ["ctrl+shift+\\", "jump to bracket"]];
 
 test("the key and the status bar button open it; the key is not one the IDE already binds", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-  const key = pkg.contributes.keybindings.find((k: { command: string }) => k.command === "friday.palette");
+  const key = pkg.contributes.keybindings.find((k: { command: string }) => k.command === "acode.palette");
   assert.equal(key.key, "ctrl+shift+'");
   assert.equal(key.mac, "cmd+shift+'");
   assert.deepEqual(palette.KEYS.palette, ["⌘⇧'", "Ctrl+Shift+'"]);
   for (const [chord, what] of IDE_TAKES) assert.notEqual(key.key, chord, `${chord} is the IDE's ${what}`);
-  const others = pkg.contributes.keybindings.filter((k: { command: string; key: string }) => k.command !== "friday.palette" && k.key === key.key);
+  const others = pkg.contributes.keybindings.filter((k: { command: string; key: string }) => k.command !== "acode.palette" && k.key === key.key);
   assert.equal(others.length, 0);
-  // Against the IDE's own list, when a bundled IDE is at hand (FRIDAY_VSCODE_BUNDLED, or the one the session set up): no default
+  // Against the IDE's own list, when a bundled IDE is at hand (ACODE_VSCODE_BUNDLED, or the one the session set up): no default
   // keybinding is Ctrl/Cmd+Shift+' (primary, mac, win, linux or secondary).
-  const bundled = [process.env.FRIDAY_VSCODE_BUNDLED, process.env.FRIDAY_IDE_DEFAULTS_FROM].filter(Boolean) as string[];
+  const bundled = [process.env.ACODE_VSCODE_BUNDLED, process.env.ACODE_IDE_DEFAULTS_FROM].filter(Boolean) as string[];
   for (const b of bundled) {
     const file = path.join(b, "lib", "vscode", "out", "vs", "code", "browser", "workbench", "workbench.js");
     if (!fs.existsSync(file)) continue;
@@ -178,16 +178,16 @@ test("registering: the command opens the pick, choosing a row sends its key; the
   };
   const subs: unknown[] = [];
   const api = palette.register(vscode, { subscriptions: subs }, { roots: () => ["/work/app"], sendKey: (k: string, e?: object) => sent.push([k, e]) });
-  assert.ok(api && handlers["friday.palette"]);
+  assert.ok(api && handlers["acode.palette"]);
   assert.equal(items[0]!.text, "$(sparkle)");
-  assert.equal(items[0]!.command, "friday.palette");
+  assert.equal(items[0]!.command, "acode.palette");
   assert.ok(items[0]!.shown);
   await api.open();
   assert.ok(shown.some((r) => r.label.includes("New chat")));
   assert.deepEqual(sent, [["action", { action: "race" }]]);
 });
 
-test("the pick shows at once, busy, and fills in when Friday answers; a second press while it is open does nothing", async () => {
+test("the pick shows at once, busy, and fills in when ACode answers; a second press while it is open does nothing", async () => {
   const log: string[] = [];
   const hide: (() => void)[] = [];
   let accept: () => void = () => {};
@@ -217,7 +217,7 @@ test("the pick shows at once, busy, and fills in when Friday answers; a second p
   const first = api.open();
   void api.open();
   assert.equal(picks.length, 1, "one pick, not two");
-  assert.deepEqual(log, ["show busy=true items=0"], "shown before Friday has answered");
+  assert.deepEqual(log, ["show busy=true items=0"], "shown before ACode has answered");
   await new Promise((r) => setTimeout(r, 30));
   const qp = picks[0] as { busy: boolean; items: { label: string; action: object }[]; selectedItems: unknown[] };
   assert.equal(qp.busy, false);

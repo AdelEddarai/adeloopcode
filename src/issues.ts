@@ -1,6 +1,6 @@
 /**
  * The issue inbox: what is on your plate in GitHub and Linear, read into one list, each one a session away (Arun, 2026-10-25:
- * every open-source tool of this kind lists your issues with a Start button; ours starts a Friday session, plan first).
+ * every open-source tool of this kind lists your issues with a Start button; ours starts a ACode session, plan first).
  *
  * GitHub issues are read by the person's own computer with its GitHub login (runner/workspace.ts), the way Code Review reads
  * pull requests. Linear issues come through the workspace's Linear key (Settings · Integrations), as the key's own assigned

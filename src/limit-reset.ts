@@ -30,7 +30,7 @@ export function signedOut(error: string | undefined): boolean {
 }
 
 /**
- * A turn cut short under its tool, which carries on by itself once the tool is back (engine/hub.ts puts its turn back): Friday
+ * A turn cut short under its tool, which carries on by itself once the tool is back (engine/hub.ts puts its turn back): ACode
  * restarting mid-turn, the server finding it gone after a restart, or its connection dropping. Nothing failed, so it is never said
  * in red nor listed as needing you. Only the first was treated so in the chat, the status and the list: the other two read
  * "Failed · hit an error" while the turn waited to carry on, seven times in Arun's coding sessions from 2026-12-03 to 12-09

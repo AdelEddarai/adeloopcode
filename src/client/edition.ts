@@ -3,9 +3,9 @@ import type { WorkspaceUsage } from "./workspace-types.js";
 import { openOutside } from "./openOutside.js";
 
 /**
- * Which Friday this page is.
+ * Which ACode this page is.
  *
- * "hosted": tryfridaywork.com and its desktop app, with accounts, teams, billing and Friday's own agent.
+ * "hosted": tryfridaywork.com and its desktop app, with accounts, teams, billing and ACode's own agent.
  * "local": the open-source edition, on your own computer with your own coding tools, no account and nothing hosted.
  *
  * The pages are the same; what only the hosted one has is plugged in by its entry (paid/register.ts) and asked for here, and
@@ -42,17 +42,17 @@ export const planNow = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | und
 /** What a plan allows, as far as the pages ask: Solo's, with nothing plugged in. */
 const SOLO = { team: false, fridayAgent: "none" } as const;
 export const planLimits = (plan: Plan): Pick<PlanLimits, "team" | "fridayAgent"> => hooks.limitsFor?.(plan) ?? SOLO;
-/** No Friday agent of its own: your own coding tools only (Solo, and everything in the local edition). */
+/** No ACode agent of its own: your own coding tools only (Solo, and everything in the local edition). */
 export const soloPlan = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | undefined): boolean => planLimits(planNow(w)).fridayAgent === "none";
 /** People other than a session's owner may work in it. */
 export const teamPlan = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | undefined): boolean => planLimits(planNow(w)).team;
 
-/** One of the person's own models (their key, or one on their computer) running Friday's agent: never, in the local edition. */
+/** One of the person's own models (their key, or one on their computer) running ACode's agent: never, in the local edition. */
 export const ownModel = (id: string | undefined | null): id is string => hooks.isOwnModel?.(id) ?? false;
 
 /**
- * "Start a team", from anywhere: the hosted page's dialog; in the local edition, Friday Team's own page, since a team needs
- * the hosted Friday.
+ * "Start a team", from anywhere: the hosted page's dialog; in the local edition, ACode Team's own page, since a team needs
+ * the hosted ACode.
  */
 export function startTeam(from?: { sid: string; invite: string } | null, another = false): void {
   if (hooks.startTeam) return hooks.startTeam(from, another);

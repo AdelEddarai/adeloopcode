@@ -114,7 +114,7 @@ export const TAB_LABEL: Record<Tab, string> = {
   ...(isLocal() ? { preview: "Browser" } : {}), // the agents browse in it too (local/desktop-browser.ts)
 };
 /** The panels in the side panel's card, in the order people reach for them. */
-// Usage is the workspace's allowance and what each run cost on it: the hosted Friday's, so not offered in the local edition.
+// Usage is the workspace's allowance and what each run cost on it: the hosted ACode's, so not offered in the local edition.
 // No Agents or Rules panel (Arun, 2026-11-03: "get rid of the agents side panel too and rules and all panels button too"): the
 // header's tabs say who is there and how each stands, and a tab or panel kept from before opens as Tasks.
 // Nor Usage in the open-source edition (Arun, 2026-11-16: "get rid of the usage panel too"): the Spend pages and the status bar's
@@ -133,7 +133,7 @@ const PANEL_SAYS: Record<Tab, string> = {
   overview: "What's running and what finished",
   files: "What the agents changed, the folder's git, and the commit",
   git: "Stage, commit, pull and the branch's history",
-  pr: "Its checks, reviews and merge, and Friday seeing it through",
+  pr: "Its checks, reviews and merge, and ACode seeing it through",
   terminal: "A shell in the agents' folder",
   preview: "The app as it runs",
   tree: "The project's files, to open and read",
@@ -410,7 +410,7 @@ export function Workbench({
       // Still running is what the list will go on saying.
     }
     // The list asks again now, not at its next quiet look.
-    window.dispatchEvent(new Event("friday:preview"));
+    window.dispatchEvent(new Event("acode:preview"));
   };
   const canDrive = me.role === "owner" || driverOf(state, MAIN_LANE)?.id === me.id || !driverOf(state, MAIN_LANE);
   // A second panel under the first. Stacked rather than side by side: this is
@@ -421,7 +421,7 @@ export function Workbench({
   // diff a tab will appear next to the tasks tab in the panel header"): + adds one beside the one showing, the name of the one
   // showing swaps it for another, and each closes on its own. Kept per session; the panel showing is always among them,
   // however it was opened (the status bar, a shortcut, a card in the chat), added at the end when it wasn't.
-  const tabsKey = `friday.panel.tabs.${sid}`;
+  const tabsKey = `acode.panel.tabs.${sid}`;
   const [openTabs, setOpenTabs] = useState<Tab[]>(() => {
     try {
       const v = JSON.parse(localStorage.getItem(tabsKey) ?? "[]") as unknown;
@@ -487,7 +487,7 @@ export function Workbench({
   // A file it names, pressed in its chat, opens beside it as Files, with Profile one press back (Arun, 2026-11-15: "also be able to
   // click and view the files and stuff too").
   const [filesOpen, setFilesOpen] = useState(false);
-  // And its Browser, once a page is opened there: a crew mate using Friday's browser opens it beside its chat, where the person
+  // And its Browser, once a page is opened there: a crew mate using ACode's browser opens it beside its chat, where the person
   // watches (Arun, 2026-11-15: "make sure the agents also have access to the browser too"). The crew's panels had no room for it,
   // so the page the mate opened was put back behind its Profile and it worked on a page nobody saw.
   const [browserOpen, setBrowserOpen] = useState(false);
@@ -1149,8 +1149,8 @@ export function Workbench({
           // One command an agent runs, stopped on this computer while the agent carries on (runner command.stop).
           onStopCommand={(lane, command) =>
             void hostApi<{ stopped: number }>(identity, "/api/runner/command.stop", { method: "POST", body: JSON.stringify({ sid: state.id, lane, command }) }).then(
-              (r) => !r.stopped && dispatchEvent(new CustomEvent("friday:notice", { detail: "That command had already finished." })),
-              (e: Error) => dispatchEvent(new CustomEvent("friday:notice", { detail: e.message || "Couldn't stop that command." })),
+              (r) => !r.stopped && dispatchEvent(new CustomEvent("acode:notice", { detail: "That command had already finished." })),
+              (e: Error) => dispatchEvent(new CustomEvent("acode:notice", { detail: e.message || "Couldn't stop that command." })),
             )
           }
           // A command is shown where it can be read: the Terminal, on that one.
@@ -1200,7 +1200,7 @@ export function Workbench({
     if (which === "room")
       return (
         <div className="msd-pane">
-          <RoomProfile identity={identity} state={state} events={events} send={send} notify={(m) => dispatchEvent(new CustomEvent("friday:notice", { detail: m }))} />
+          <RoomProfile identity={identity} state={state} events={events} send={send} notify={(m) => dispatchEvent(new CustomEvent("acode:notice", { detail: m }))} />
         </div>
       );
     if (which === "usage") return <UsagePanel state={state} events={events} identity={identity} solo={headless || isLocal()} />;
@@ -1309,7 +1309,7 @@ function useFacts(state: SessionState, events: SessionEvent[], lane?: string): F
       repo: e
         ? { name: e.cwd.split("/").filter(Boolean).pop() ?? e.cwd, branch: e.branch, path: e.cwd, host: e.hostName, mode: e.mode }
         : state.upload
-          ? { name: state.upload.name, path: `${state.upload.files} files uploaded to this session`, host: "Friday", mode: "edits" }
+          ? { name: state.upload.name, path: `${state.upload.files} files uploaded to this session`, host: "ACode", mode: "edits" }
           : null,
       uploaded: !e && !!state.upload,
       online: !!e?.online,
@@ -1465,7 +1465,7 @@ function Overview({ facts, onTab }: { facts: Facts; onTab: (t: Tab) => void }) {
   );
 }
 
-const VIEW_KEY = (sid: string) => `friday.changes.view.${sid}`;
+const VIEW_KEY = (sid: string) => `acode.changes.view.${sid}`;
 /** Which of Changes' two views a session shows: what the agents changed, or the folder's git. */
 function setChangesView(sid: string, v: "agents" | "git"): void {
   try {
@@ -1473,7 +1473,7 @@ function setChangesView(sid: string, v: "agents" | "git"): void {
   } catch {
     /* a preference */
   }
-  dispatchEvent(new CustomEvent("friday:changes-view", { detail: { sid, v } }));
+  dispatchEvent(new CustomEvent("acode:changes-view", { detail: { sid, v } }));
 }
 
 /**
@@ -1494,11 +1494,11 @@ export function ChangesPanel({ sid, count, agents, git, top, foot }: { sid: stri
       const d = (e as CustomEvent<{ sid: string; v: "agents" | "git" }>).detail;
       if (d.sid === sid) setView(d.v);
     };
-    addEventListener("friday:changes-view", on);
+    addEventListener("acode:changes-view", on);
     // A repository's Commit in a session that works in several (Activity.tsx DiffCard): the Git view, which picks that one.
     const commitIn = () => setChangesView(sid, "git");
-    addEventListener("friday:commit-in", commitIn);
-    return () => (removeEventListener("friday:changes-view", on), removeEventListener("friday:commit-in", commitIn));
+    addEventListener("acode:commit-in", commitIn);
+    return () => (removeEventListener("acode:changes-view", on), removeEventListener("acode:commit-in", commitIn));
   }, [sid]);
   // Drawn once each, then kept: switching back finds the git panel as it was, its open files and scroll.
   const seen = useRef(new Set<string>()).current;

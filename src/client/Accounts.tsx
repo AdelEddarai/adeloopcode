@@ -20,7 +20,7 @@ import { accountMeters, Meters } from "./tool-meters.js";
  * sign-in. Its own actions sit on its own row, so nothing opens over the tool's name. Adding one is the list's last row: a name
  * picked from a few (or typed), one line on what happens next, and the tool's own sign-in in the browser.
  *
- * Friday never moves work to another account by itself (Arun, 2026-10-27: own-plan.ts, runner/runner.ts otherAccount): the
+ * ACode never moves work to another account by itself (Arun, 2026-10-27: own-plan.ts, runner/runner.ts otherAccount): the
  * person picks which one new sessions use, here, and can pick another for any one session in the message box (Arun,
  * 2026-11-02: "we need to design the multiple account support better"). The list said a run "carries on as another by itself"
  * and offered "Most room", which opened the tool's own sign-in whatever was left on it.
@@ -66,7 +66,7 @@ export function preferredAccount(tool: EngineTool, rows: Row[] | undefined): str
   const kept = rows?.some((x) => x.preferred) ? rows.find((x) => x.preferred)!.id : legacyPick(tool);
   return signedIn(kept) ?? "default";
 }
-/** Friday's other windows in this browser told of a pick at once, as the storage event used to tell them. */
+/** ACode's other windows in this browser told of a pick at once, as the storage event used to tell them. */
 // Only in a page: in Node (the unit tests import this file) an open channel kept the process from ever exiting, and the whole suite
 // hung on every file that reached it (2026-11-26).
 const told: BroadcastChannel | null = typeof window !== "undefined" && typeof document !== "undefined" && typeof BroadcastChannel === "function" ? new BroadcastChannel("friday-account-default") : null;
@@ -447,7 +447,7 @@ export function useAccountActions(identity: Identity, tool: LocalTool, onChanged
 function ConfirmLine({ a, name, busy, onKeep, onGo }: { a: Row; name: string; busy: boolean; onKeep: () => void; onGo: () => void }) {
   return (
     <p className="acct-confirm" role="alert">
-      <span className="acct-confirm-text">{a.id === "default" ? `Signs ${name} out on this computer, for everything that uses it, not just Friday.` : `Signs ${a.label} out and takes it off this computer. Its conversations stay.`}</span>
+      <span className="acct-confirm-text">{a.id === "default" ? `Signs ${name} out on this computer, for everything that uses it, not just ACode.` : `Signs ${a.label} out and takes it off this computer. Its conversations stay.`}</span>
       <span className="acct-confirm-acts">
         <button type="button" className="btn ghost small" onClick={onKeep}>
           Keep
@@ -746,7 +746,7 @@ export function AccountPicker({ identity, tool, value, onChange, onChanged }: { 
           Add {accounts.length > 1 ? "another" : "a second"} {ENGINE_NAMES[tool.tool]} account
         </button>
       )}
-      {accounts.length > 1 && <p className="acct-foot">It stays on this one: Friday never switches accounts by itself.</p>}
+      {accounts.length > 1 && <p className="acct-foot">It stays on this one: ACode never switches accounts by itself.</p>}
     </div>
   );
 }

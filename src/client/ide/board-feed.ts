@@ -5,7 +5,7 @@ import { isCodeChat, linkCodeChat, loadCodeChats } from "./code-chats.js";
 import { folderOf, setIdeRoot } from "./mode.js";
 
 /**
- * The Agents sessions working in the IDE's folder, for its Tasks view (Arun, 2026-11-20: "the IDE's Tasks view and Friday's board
+ * The Agents sessions working in the IDE's folder, for its Tasks view (Arun, 2026-11-20: "the IDE's Tasks view and ACode's board
  * list Code chats AND the Agents sessions working in this folder, each saying where it lives"). Read from Agents' list, which
  * changes in App's own state and says nothing to here: so a slow look, and one whenever the window is shown again (as the palette's
  * feed does, palette-run.ts).
@@ -50,6 +50,6 @@ export function openAgentsTask(sid: string, inCode: boolean, root: string | null
   if (inCode && folder) {
     setIdeRoot(folder);
     linkCodeChat({ sid: r.sid, invite: r.invite, folder, title: r.alias || r.title || "Untitled" });
-  } else window.dispatchEvent(new CustomEvent("friday:code-to-agents", { detail: { sid: r.sid, invite: r.invite, title: "", open: true } }));
+  } else window.dispatchEvent(new CustomEvent("acode:code-to-agents", { detail: { sid: r.sid, invite: r.invite, title: "", open: true } }));
   return true;
 }

@@ -26,7 +26,7 @@ function woke(): void {
 }
 
 function start(): () => void {
-  const desk = (window as { fridayDesktop?: { onResume?: (fn: () => void) => () => void } }).fridayDesktop?.onResume?.(woke);
+  const desk = (window as { acodeDesktop?: { onResume?: (fn: () => void) => () => void } }).acodeDesktop?.onResume?.(woke);
   let last = Date.now();
   const tick = window.setInterval(() => {
     const now = Date.now();

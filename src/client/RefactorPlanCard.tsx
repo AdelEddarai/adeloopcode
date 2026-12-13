@@ -23,7 +23,7 @@ const after = (el: Element, other: Element) => !!(el.compareDocumentPosition(oth
 
 /**
  * What a plan's own "Go ahead" says in the chat: the short line the person pressed, the instruction itself a press away, as the
- * lines Friday says for the agent are (Activity's SystemAsk). data-go-ahead is how a plan card knows it was pressed, after a reload.
+ * lines ACode says for the agent are (Activity's SystemAsk). data-go-ahead is how a plan card knows it was pressed, after a reload.
  */
 export function GoAheadText({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
@@ -89,7 +89,7 @@ export function RefactorPlanCard({ plan }: { plan: RefactorPlan }) {
       if (said && w.sid) going.delete(w.sid);
     };
     const ask: AskLane = { lane: w.lane, text, whenIdle: true, reply: (r) => (r.ok ? void 0 : back(r.error || "That didn't send")), ...(w.sid ? { sid: w.sid } : {}) };
-    window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (ask.handled) {
       if (w.sid) going.set(w.sid, { seq: at, at: Date.now() });
     } else back("Open the chat to send that");
@@ -99,7 +99,7 @@ export function RefactorPlanCard({ plan }: { plan: RefactorPlan }) {
   const changeIt = () => {
     prefillComposer(REVISE_LEAD);
   };
-  const open = (path: string) => window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path }, cancelable: true }));
+  const open = (path: string) => window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path }, cancelable: true }));
   const shown = all ? plan.files : plan.files.slice(0, SHOWN);
   const root = getIdeRoot() ?? "";
   return (
@@ -189,7 +189,7 @@ export function RefactorDoneLine({ done }: { done: RefactorDone }) {
     if (Date.now() - g.at > GOING_FOR_MS) return void going.delete(sid);
     if (seqOf(el.current) <= g.seq || mode !== "code") return;
     going.delete(sid);
-    window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "reviewChanges" }));
+    window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "reviewChanges" }));
   }, [mode]);
   const { title, claim } = doneSummary(done, seen);
   const bad = /failed$/.test(title) || (!claim && done.checks === "failed" && !seen);
@@ -200,7 +200,7 @@ export function RefactorDoneLine({ done }: { done: RefactorDone }) {
         <div className="rfp-done-top">
           <b>{title}</b>
           {mode === "code" && (
-            <button type="button" className="rfp-link" onClick={() => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "reviewChanges" }))}>
+            <button type="button" className="rfp-link" onClick={() => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "reviewChanges" }))}>
               Review changes
             </button>
           )}

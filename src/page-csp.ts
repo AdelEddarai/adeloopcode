@@ -1,10 +1,10 @@
 /**
- * The Content-Security-Policy of Friday's own pages (the app's shell and the launch console), and the frame an agent's page is
+ * The Content-Security-Policy of ACode's own pages (the app's shell and the launch console), and the frame an agent's page is
  * drawn in.
  *
  * Why the app needs one more than most: script running on this origin is not "just XSS". The page can start agents and
  * terminals on a linked computer, and in the desktop apps it holds the bridge that opens a shell (security audit, 2026-11-27,
- * desktop H1 and client M3). So only Friday's own script files run, plus the page's few inline scripts by their hash; no
+ * desktop H1 and client M3). So only ACode's own script files run, plus the page's few inline scripts by their hash; no
  * inline handlers, no eval, no plugins, no `<base>` pointed elsewhere, no form sent to another site.
  *
  * What is looser than it could be, and why (each is something the app really loads):
@@ -34,7 +34,7 @@ export function inlineScriptHashes(html: string): string[] {
 const hostSource = (host: string | undefined): string => (host && /^(\[[0-9a-f:]+\]|[a-z0-9.-]+)(:\d{1,5})?$/i.test(host) ? host : "");
 
 /**
- * The policy for one of Friday's own pages, from the page itself (its inline scripts are allowed by hash, so a script
+ * The policy for one of ACode's own pages, from the page itself (its inline scripts are allowed by hash, so a script
  * somebody managed to add to it is not), the host it was asked on (its WebSocket, said outright for browsers that don't read
  * `'self'` as covering it) and the preview origin when previews have one of their own.
  */
@@ -71,9 +71,9 @@ export const FRAME_PATH = "/api/frame";
  * could a `<meta>`): no origin (`sandbox`), scripts and libraries from the public CDNs, pictures and sound only from itself
  * or this address's folder passes, and nothing sent anywhere. Each use narrows it further with a `<meta>` first in what it
  * writes. The page is one script: it writes the document it was handed in its name (the frame's `name`, set by the page that
- * made the frame). Only inside a frame, and only Friday may frame it (frame-ancestors): opened in a window of its own by
+ * made the frame). Only inside a frame, and only ACode may frame it (frame-ancestors): opened in a window of its own by
  * some other site, with a name of that site's choosing, it writes nothing, so it can't be made to show a made-up page at
- * Friday's address.
+ * ACode's address.
  */
 export const FRAME_CSP = [
   "sandbox allow-scripts",

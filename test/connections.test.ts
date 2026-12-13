@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-// Arun, 2026-11-17: MCP servers set up once in Friday and handed to every coding tool (connections.ts).
-process.env.FRIDAY_STATE_DIR = await mkdtemp(path.join(tmpdir(), "friday-conns-"));
+// Arun, 2026-11-17: MCP servers set up once in ACode and handed to every coding tool (connections.ts).
+process.env.ACODE_STATE_DIR = await mkdtemp(path.join(tmpdir(), "friday-conns-"));
 const C = await import("../src/runner/connections.js");
 
 test("a URL is a remote server, named after its host; /sse is the older transport", () => {
@@ -59,7 +59,7 @@ test("filling in what was asked for keeps Bearer, and leaves nothing to ask", ()
 
 /** A stand-in MCP server over stdio: answers initialize and tools/list, and nothing else. */
 async function stdioStub(tools: string[]): Promise<string> {
-  const f = path.join(process.env.FRIDAY_STATE_DIR!, `stub-${tools.length}.mjs`);
+  const f = path.join(process.env.ACODE_STATE_DIR!, `stub-${tools.length}.mjs`);
   await writeFile(
     f,
     `import { createInterface } from "node:readline";
@@ -132,12 +132,12 @@ test("testing a remote server: JSON and event-stream answers, a refused key, a s
 test("added: on when it answers, off with its reason when it doesn't; kept in a file only this person can read, keys never in the view", async () => {
   const f = await stdioStub(["one"]);
   const good = await C.addConnection({ name: "friday", transport: "stdio", command: process.execPath, args: [f], env: { TOKEN: "secret-value" }, needs: [] });
-  assert.equal(good.name, "friday-mcp", "Friday's own name is never taken");
+  assert.equal(good.name, "friday-mcp", "ACode's own name is never taken");
   assert.equal(good.enabled, true);
   const bad = await C.addConnection({ name: "broken", transport: "stdio", command: "no-such-mcp-command-xyz", args: [], needs: [] });
   assert.equal(bad.enabled, false);
   assert.equal(bad.status!.ok, false);
-  const file = path.join(process.env.FRIDAY_STATE_DIR!, "connections.json");
+  const file = path.join(process.env.ACODE_STATE_DIR!, "connections.json");
   if (process.platform !== "win32") assert.equal((await stat(file)).mode & 0o777, 0o600);
   const view = C.viewOf(good);
   assert.deepEqual(view.envKeys, ["TOKEN"]);
@@ -153,7 +153,7 @@ test("handed to each tool: only those on; Claude Code a private file, Codex its 
   assert.ok(codex.args.includes('mcp_servers.friday-mcp.env_vars=["TOKEN"]'));
   assert.equal(codex.env.TOKEN, "secret-value");
   assert.ok(codex.args.some((a) => a.startsWith("mcp_servers.remote.env_http_headers=")));
-  assert.equal(codex.env.FRIDAY_MCP_REMOTE_AUTHORIZATION, "Bearer tok-123");
+  assert.equal(codex.env.ACODE_MCP_REMOTE_AUTHORIZATION, "Bearer tok-123");
   const file = await C.claudeMountFile(mounted, "t1");
   const j = JSON.parse(await readFile(file!, "utf8"));
   assert.equal(j.mcpServers["friday-mcp"].env.TOKEN, "secret-value");
@@ -269,8 +269,8 @@ test("no resource named when the server's metadata doesn't name its own address 
   }
 });
 
-test("Friday's own agent gets them too: each connected server's tools, called over MCP, its key reaching it", async (t0) => {
-  const f = path.join(process.env.FRIDAY_STATE_DIR!, "callable.mjs");
+test("ACode's own agent gets them too: each connected server's tools, called over MCP, its key reaching it", async (t0) => {
+  const f = path.join(process.env.ACODE_STATE_DIR!, "callable.mjs");
   await writeFile(
     f,
     `import { createInterface } from "node:readline";

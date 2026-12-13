@@ -82,7 +82,7 @@ test("a made-up id is refused", async () => {
   await assert.rejects(restore(repo, "0".repeat(40)), /isn't in this repository/);
 });
 
-test("commit stages what the Files tab shows, minus Friday's own files, on a new branch if asked", async () => {
+test("commit stages what the Files tab shows, minus ACode's own files, on a new branch if asked", async () => {
   const { commitAll, githubSlug } = await import("../src/runner/git.js");
   await writeFile(path.join(repo, "feature.ts"), "export const f = 1;\n");
   await writeFile(path.join(repo, "friday-runner.mjs"), "// ours\n");
@@ -267,9 +267,9 @@ test("the kept snapshot index is in the person's own home, not the shared temp f
   const r = await mkdtemp(path.join(tmpdir(), "friday-ckpt-wt-"));
   // os.homedir() reads USERPROFILE on Windows, HOME everywhere else.
   const homeVar = process.platform === "win32" ? "USERPROFILE" : "HOME";
-  const saved = { home: process.env[homeVar], worktrees: process.env.FRIDAY_WORKTREES };
+  const saved = { home: process.env[homeVar], worktrees: process.env.ACODE_WORKTREES };
   process.env[homeVar] = home;
-  process.env.FRIDAY_WORKTREES = path.join(home, "worktrees");
+  process.env.ACODE_WORKTREES = path.join(home, "worktrees");
   const kept = () => readdir(path.join(home, ".friday", "snapshot-index")).catch(() => [] as string[]);
   try {
     const run = (...args: string[]) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: r, stdio: "ignore" });
@@ -286,8 +286,8 @@ test("the kept snapshot index is in the person's own home, not the shared temp f
   } finally {
     if (saved.home === undefined) delete process.env[homeVar];
     else process.env[homeVar] = saved.home;
-    if (saved.worktrees === undefined) delete process.env.FRIDAY_WORKTREES;
-    else process.env.FRIDAY_WORKTREES = saved.worktrees;
+    if (saved.worktrees === undefined) delete process.env.ACODE_WORKTREES;
+    else process.env.ACODE_WORKTREES = saved.worktrees;
     await rm(r, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     await rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }

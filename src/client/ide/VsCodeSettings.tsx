@@ -7,7 +7,7 @@ import { openInCode } from "./mode.js";
 import { formatBytes, progressOf, type VsStatus } from "./vscode-util.js";
 
 /**
- * Settings › Coding tools › Editor: VS Code, which Code always shows (Friday's own editor is gone, Arun 2026-11-19), how much room
+ * Settings › Coding tools › Editor: VS Code, which Code always shows (ACode's own editor is gone, Arun 2026-11-19), how much room
  * it takes on disk (the build, and apart from it the extensions and settings a person adds), and Remove: VS Code alone
  * (their extensions and settings stay, and are said to), or everything. Local edition only.
  */
@@ -49,7 +49,7 @@ export function EditorSettings({ identity }: { identity: Identity }) {
       setConfirm(false);
       setRemoved(true);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Couldn't remove Friday IDE.");
+      setErr(e instanceof Error ? e.message : "Couldn't remove ACode IDE.");
     } finally {
       setBusy(false);
     }
@@ -60,12 +60,12 @@ export function EditorSettings({ identity }: { identity: Identity }) {
   const have = status?.installed ?? null;
   const kept = status?.dataBytes ? formatBytes(status.dataBytes) : "";
   const build = have && have.bytes > 0 ? formatBytes(have.bytes) : "";
-  // Shipped inside Friday's app (Arun, 2026-11-19: "just package it up within friday"): said so, with nothing to remove.
+  // Shipped inside ACode's app (Arun, 2026-11-19: "just package it up within friday"): said so, with nothing to remove.
   const hint = have?.bundled
-    ? `Included with Friday · version ${have.version}${build ? ` · ${build}` : ""}.${kept ? ` Your extensions and settings take ${kept}.` : ""}`
+    ? `Included with ACode · version ${have.version}${build ? ` · ${build}` : ""}.${kept ? ` Your extensions and settings take ${kept}.` : ""}`
     : have
     ? confirm
-      ? `Frees ${build || "its room"}.${kept ? ` Your Friday IDE settings and extensions (${kept}) are kept, unless you remove everything.` : " Your Friday IDE settings and extensions are kept."}`
+      ? `Frees ${build || "its room"}.${kept ? ` Your ACode IDE settings and extensions (${kept}) are kept, unless you remove everything.` : " Your ACode IDE settings and extensions are kept."}`
       : `Version ${have.version}${build ? ` · ${build}` : ""} in ${have.dir}.${kept ? ` Your extensions and settings take another ${kept}.` : ""}`
     : installing
       ? progressOf(status!.installing!).line
@@ -77,12 +77,12 @@ export function EditorSettings({ identity }: { identity: Identity }) {
   return (
     <SettingsGroup title="Editor">
       {supported && (
-        <SettingsRow label="Friday IDE" hint={hint}>
+        <SettingsRow label="ACode IDE" hint={hint}>
           {have ? (
             confirm ? (
               <>
                 <Button variant="outline" size="sm" className={dangerOutline} disabled={busy} onClick={() => void remove(false)}>
-                  {busy ? "Removing…" : "Remove Friday IDE"}
+                  {busy ? "Removing…" : "Remove ACode IDE"}
                 </Button>
                 <Button variant="outline" size="sm" className={dangerOutline} disabled={busy} onClick={() => void remove(true)}>
                   Remove everything

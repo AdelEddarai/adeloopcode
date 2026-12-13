@@ -1,6 +1,6 @@
-/* The ADE session's cards (ade/AdeCards.tsx; Friday Work HQ/product/designs/ade-session, frames 1-10; Arun, 2026-12-06).
+/* The ADE session's cards (ade/AdeCards.tsx; ACode Work HQ/product/designs/ade-session, frames 1-10; Arun, 2026-12-06).
    One shape for everything shown in a turn: icon, title, one facts line, small actions. Grey everywhere, amber only for what needs
-   the person (a gate step, a permission, a question), red only for failures. Friday's own tokens, both themes. */
+   the person (a gate step, a permission, a question), red only for failures. ACode's own tokens, both themes. */
 .ade { --ade-r: 12px; font-variant-numeric: tabular-nums; min-width: 0; }
 .ade-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 8px 0 2px; }
 .ade svg.ai { width: 14px; height: 14px; flex: none; }

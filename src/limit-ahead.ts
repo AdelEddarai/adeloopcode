@@ -89,7 +89,7 @@ export async function moveAhead(d: AheadDeps, sid: string, lane: string, now = D
     const toName = laneName(state, t.id);
     // As the person who queued it, by the lane's id: with the turn under way started by an agent, nobody was behind the move and
     // every coding tool refused it (2026-11-02 review).
-    const r = await d.handOff(sid, lane, { to: t.id, reason: `${plan.reason}, so Friday gave it to ${toName} ahead of time: ${t.why}.`, carried: [], task: plan.task, as: queued.actor });
+    const r = await d.handOff(sid, lane, { to: t.id, reason: `${plan.reason}, so ACode gave it to ${toName} ahead of time: ${t.why}.`, carried: [], task: plan.task, as: queued.actor });
     if (r.ok) return true;
   }
   // Nobody took it after all: back in the queue, as the person sent it, and not moved again. As a new message it had a new seq,

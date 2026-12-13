@@ -15,7 +15,7 @@ import { HostAdd, HostRow, useHostSetup } from "./HostsSettings.js";
 // useComputers with the first screen, and this page (about 15 KB) only loads with Settings, or when Runs on › Add a computer… opens.
 
 /** Settings › Computer › Your computers. */
-/** How a computer is added (add-computer.ts): over SSH, with one command pasted there, or in its own Friday app. */
+/** How a computer is added (add-computer.ts): over SSH, with one command pasted there, or in its own ACode app. */
 type AddHow = "nearby" | "ssh" | "command" | "app";
 const ADD_HOW: [AddHow, string][] = [
   ["nearby", "Nearby"],
@@ -30,7 +30,7 @@ const thisOne = (): string => (/Mac/i.test(navigator.platform) ? "this Mac" : /W
 /**
  * The first thing Add a computer asks (Arun, 2026-11-26: "what is the difference between like the host and other computers??? can
  * we somehow combine them"): what the machine is for, said by what happens when this one sleeps. Help it lends its coding tools
- * to sessions started here (a linked computer); Run on its own is a Friday of its own there (a host, local/hosts.ts).
+ * to sessions started here (a linked computer); Run on its own is a ACode of its own there (a host, local/hosts.ts).
  */
 function AddChoice({ value, onPick }: { value: "help" | "own" | null; onPick: (v: "help" | "own") => void }) {
   const me = thisOne();
@@ -47,7 +47,7 @@ function AddChoice({ value, onPick }: { value: "help" | "own" | null; onPick: (v
   return (
     <div className="computers-choices" role="radiogroup" aria-label="What it's for">
       {card("help", `Help ${me}`, `Agents you start here run on its coding tools. Your sessions stay on ${me}.`, `Pauses when ${me} sleeps`)}
-      {card("own", "Run on its own", "A Friday of its own runs there as a service. You open it here over SSH.", `Keeps going when ${me} sleeps`)}
+      {card("own", "Run on its own", "A ACode of its own runs there as a service. You open it here over SSH.", `Keeps going when ${me} sleeps`)}
     </div>
   );
 }
@@ -109,7 +109,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
   }, [adding, state]);
   if (!state) return null;
 
-  // A code for the way picked: one command to paste there, or the link its Friday app takes. Over SSH makes its own when it runs.
+  // A code for the way picked: one command to paste there, or the link its ACode app takes. Over SSH makes its own when it runs.
   const add = async (way: AddHow) => {
     setHow(way);
     setError("");
@@ -131,7 +131,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
   };
   addNow.current = (way) => void add(way);
   const overSsh = async () => {
-    setSetting({ busy: true, said: `Setting up ${host}: installing Friday there and starting it. This can take a few minutes.` });
+    setSetting({ busy: true, said: `Setting up ${host}: installing ACode there and starting it. This can take a few minutes.` });
     try {
       const r = await call<{ ok: boolean; how?: string; warn?: string; error?: string; linked?: string }>("/api/computers/add", { method: "POST", body: JSON.stringify({ how: "ssh", host }) });
       // Set up and linked (add-computer.ts waits for it), or why it wasn't: set up but can't reach this one is a failure too.
@@ -209,7 +209,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
   // holds something else, opens a field to paste it into (`typing`, with the hooks above).
   const fromClipboard = async () => {
     const text = await navigator.clipboard?.readText().catch(() => "");
-    if (text?.trim().startsWith("friday://computer")) return void join(text.trim());
+    if (text?.trim().startsWith("acode://computer") || text?.trim().startsWith("friday://computer")) return void join(text.trim());
     setTyping(true);
   };
   const leave = async () => {
@@ -248,7 +248,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
           {how === "nearby" && <NearbyLink />}
           {how === "ssh" && (
             <div className="computers-add-body">
-              <p className="muted small">For an always-on Mac or Linux machine. Friday signs in with your own SSH, installs itself there and keeps running as a service. It needs Node.js 22 and git.</p>
+              <p className="muted small">For an always-on Mac or Linux machine. ACode signs in with your own SSH, installs itself there and keeps running as a service. It needs Node.js 22 and git.</p>
               <div className="computers-add-row">
                 {hosts.length > 0 && <Picker className="computers-host-pick" value={hosts.includes(host) ? host : ""} label="A host from your SSH config" placeholder="Your SSH hosts" onChange={(h) => setHost(h)} options={hosts.map((h) => ({ value: h, label: h }))} />}
                 <input className="input computers-host" value={host} placeholder="user@machine or an alias" spellCheck={false} aria-label="The machine, as ssh takes it" onChange={(e) => setHost(e.target.value)} onKeyDown={(e) => e.key === "Enter" && host.trim() && !setting.busy && void overSsh()} />
@@ -261,7 +261,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
           )}
           {how === "command" && link?.unix && (
             <div className="computers-add-body">
-              <p className="muted small">Paste this in a terminal on the other machine. It runs Friday there with nothing to open, and stays linked while it runs. It needs Node.js 22.</p>
+              <p className="muted small">Paste this in a terminal on the other machine. It runs ACode there with nothing to open, and stays linked while it runs. It needs Node.js 22.</p>
               <div className="computers-link-row">
                 <Choice label="The other machine's system" value={shell} options={[["unix", "Mac or Linux"], ["windows", "Windows"]]} onChange={setShell} className="computers-shell" />
               </div>
@@ -276,7 +276,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
           )}
           {how === "app" && link && (
             <div className="computers-add-body">
-              <p className="muted small">On the other computer, open Friday › Settings › Other computers, and paste this under “Use this computer from another Friday”.</p>
+              <p className="muted small">On the other computer, open ACode › Settings › Other computers, and paste this under “Use this computer from another ACode”.</p>
               <div className="computers-link-row">
                 <code className="computers-link-text" title={link.link}>
                   {link.link}
@@ -303,7 +303,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
 
   // Settings › Devices › Other computers (the Settings redesign, Arun 2026-12-04): a card of rows, one per computer with its state
   // and a menu (Rename, Remove), the map folded under it, Add a computer opening the adding in a dialog, and this computer used
-  // from another Friday.
+  // from another ACode.
   const total = state.computers.length + (hostsNow.canAdd ? hostsNow.hosts.length : 0);
   return (
     <div className="set-card2 computers-set computers-set2">
@@ -362,7 +362,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
           </div>
         </div>
       )}
-      <SetRow label={total ? (total === 1 ? "1 other computer" : `${total} other computers`) : "Just this one so far"} setting="other-computers" help={hostsNow.canAdd ? `Lend ${thisOne()} their coding tools, or keep a Friday running on one that stays on while ${thisOne()} sleeps.` : "Run agents on your other computers over Wi-Fi or Tailscale."} sub={hostSaid ? <span className={hostSaid.bad ? "set-row-sub-bad" : undefined}>{hostSaid.text}</span> : undefined}>
+      <SetRow label={total ? (total === 1 ? "1 other computer" : `${total} other computers`) : "Just this one so far"} setting="other-computers" help={hostsNow.canAdd ? `Lend ${thisOne()} their coding tools, or keep a ACode running on one that stays on while ${thisOne()} sleeps.` : "Run agents on your other computers over Wi-Fi or Tailscale."} sub={hostSaid ? <span className={hostSaid.bad ? "set-row-sub-bad" : undefined}>{hostSaid.text}</span> : undefined}>
         <Button type="button" variant="outline" size="sm" onClick={startAdding}>
           <Icon name="plus" size={14} /> Add a computer
         </Button>
@@ -377,7 +377,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
       )}
       <div className="computers-join">
         <SettingsRow
-          label={hub ? `Used from ${hub.name}` : "Use this computer from another Friday"}
+          label={hub ? `Used from ${hub.name}` : "Use this computer from another ACode"}
           hint={
               hub ? (
                 <span className="computers-status">
@@ -407,7 +407,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
         </SettingsRow>
         {!hub && typing && (
           <div className="computers-paste">
-            <input className="input" autoFocus placeholder="friday://computer?…" value={paste} onChange={(e) => setPaste(e.target.value)} onKeyDown={(e) => (e.key === "Enter" && paste.trim() ? void join() : e.key === "Escape" ? setTyping(false) : undefined)} aria-label="Link from the other computer" spellCheck={false} />
+            <input className="input" autoFocus placeholder="acode://computer?…" value={paste} onChange={(e) => setPaste(e.target.value)} onKeyDown={(e) => (e.key === "Enter" && paste.trim() ? void join() : e.key === "Escape" ? setTyping(false) : undefined)} aria-label="Link from the other computer" spellCheck={false} />
             <button type="button" className="btn small primary" disabled={!paste.trim() || busy} onClick={() => void join()}>
               {busy ? "Connecting…" : "Connect"}
             </button>

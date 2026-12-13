@@ -166,12 +166,12 @@ test("the extension asks in a box, with the selection as context when there is o
   const f = fakeVscode({ file, sel: { empty: false, start: { line: 2, character: 3 }, end: { line: 4, character: 0 } }, lines: ["a", "b", "const x = 1;", "save(x);", "tail"], typed: "Why is x saved here?", roots: [root] });
   const subs: unknown[] = [];
   register(f.vscode, { subscriptions: subs }, async (b: Record<string, unknown>) => (posted.push(b), true), () => root, () => [root]);
-  await f.handlers["friday.askCodebase"]!();
+  await f.handlers["acode.askCodebase"]!();
   assert.equal(subs.length, 2, "the command, and its menu twin");
   assert.deepEqual(f.boxes, ["\u2733 Ask the codebase about lines 3\u20134 of db.ts"], "a selection ending at a line's start doesn't take that line");
   assert.deepEqual(posted, [{ kind: "question", instruction: "Why is x saved here?", path: file, from: 3, to: 4, text: "const x = 1;\nsave(x);", root }]);
   // The menu's entry is the same box.
-  await f.handlers["friday.askCodebaseSelection"]!();
+  await f.handlers["acode.askCodebaseSelection"]!();
   assert.equal(posted.length, 2);
 });
 
@@ -183,29 +183,29 @@ test("with nothing selected the box asks about the codebase, and a dismissed box
   const none: Sel = { empty: true, start: { line: 0, character: 0 }, end: { line: 0, character: 0 } };
   const a = fakeVscode({ file: path.join(root, "a.ts"), sel: none, lines: ["x"], typed: "How does login work?", roots: [root] });
   register(a.vscode, { subscriptions: [] }, post, () => root, () => [root]);
-  await a.handlers["friday.askCodebase"]!();
+  await a.handlers["acode.askCodebase"]!();
   assert.deepEqual(a.boxes, ["\u2733 Ask the codebase"]);
   assert.deepEqual(posted[0], { kind: "question", instruction: "How does login work?", path: "", from: 1, to: 1, text: "", root });
   const b = fakeVscode({ file: path.join(root, "a.ts"), sel: none, lines: ["x"], typed: undefined, roots: [root] });
   register(b.vscode, { subscriptions: [] }, post, () => root, () => [root]);
-  await b.handlers["friday.askCodebase"]!();
+  await b.handlers["acode.askCodebase"]!();
   assert.equal(posted.length, 1, "dismissed");
   const c = fakeVscode({ file: "", sel: none, lines: [], typed: "x", roots: [] });
   register(c.vscode, { subscriptions: [] }, post, () => "", () => []);
-  await c.handlers["friday.askCodebase"]!();
+  await c.handlers["acode.askCodebase"]!();
   assert.equal(posted.length, 1, "no folder open");
   assert.match(c.said[0]!, /Open a folder/);
 });
 
 test("package.json contributes the command, the menu entry, and its shortcut outside the terminal", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ext, "package.json"), "utf8"));
-  assert.equal(pkg.contributes.commands.find((c: { command: string }) => c.command === "friday.askCodebase").title, "Friday: Ask the codebase");
-  const key = pkg.contributes.keybindings.find((k: { command: string }) => k.command === "friday.askCodebase");
+  assert.equal(pkg.contributes.commands.find((c: { command: string }) => c.command === "acode.askCodebase").title, "ACode: Ask the codebase");
+  const key = pkg.contributes.keybindings.find((k: { command: string }) => k.command === "acode.askCodebase");
   // Not Ctrl+Alt+A on Windows and Linux: Ctrl+Alt is AltGr there, and AltGr+A types a letter on some layouts (Polish ą). Cmd+Alt+A is free on the Mac.
   assert.deepEqual([key.key, key.mac, key.when], ["ctrl+k ctrl+a", "cmd+alt+a", "!terminalFocus"]);
   assert.ok(!/alt/.test(key.key), "no AltGr chord on Windows and Linux");
-  assert.ok(pkg.contributes.menus["editor/context"].some((m: { command: string; when: string }) => m.command === "friday.askCodebaseSelection" && /editorHasSelection/.test(m.when)));
-  const palette = pkg.contributes.menus.commandPalette.find((m: { command: string }) => m.command === "friday.askCodebaseSelection");
+  assert.ok(pkg.contributes.menus["editor/context"].some((m: { command: string; when: string }) => m.command === "acode.askCodebaseSelection" && /editorHasSelection/.test(m.when)));
+  const palette = pkg.contributes.menus.commandPalette.find((m: { command: string }) => m.command === "acode.askCodebaseSelection");
   assert.equal(palette.when, "false", "one entry in the palette, not two");
 });
 

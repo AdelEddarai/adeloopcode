@@ -295,7 +295,7 @@ export class CloudLinks {
       reject = done(reject);
       const timer = setTimeout(() => (c.waits.delete(callId), reject(new Error(`${c.name} didn't answer in time.`))), ms);
       const refused = (e: Error) =>
-        reject(/^Unknown request/.test(e.message) ? new Error(`${c.name} runs an older Friday, which can't do that yet. Update Friday there, then try again.`) : e);
+        reject(/^Unknown request/.test(e.message) ? new Error(`${c.name} runs an older ACode, which can't do that yet. Update ACode there, then try again.`) : e);
       c.waits.set(callId, { resolve: resolve as (v: unknown) => void, reject: refused, ...(onProgress ? { progress: onProgress } : {}), timer });
       c.ws.send(JSON.stringify({ kind: "call", id: callId, method, params }));
     });

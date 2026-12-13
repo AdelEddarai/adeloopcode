@@ -8,14 +8,14 @@ import { OWN_FOLDER } from "./gs-marks.js";
 
 /**
  * Getting started, on the open-source home (Arun, 2026-11-01: "enhance the UX for first users loading up and running the app…
- * so they can retain and be continuously using this product"): the four things that show what Friday is for, each ticked when it
- * has happened, each one press from doing. A first task; one in their own project, not a folder Friday made; their agents working
+ * so they can retain and be continuously using this product"): the four things that show what ACode is for, each ticked when it
+ * has happened, each one press from doing. A first task; one in their own project, not a folder ACode made; their agents working
  * as a team; a teammate who stays. Gone once all four are done, or when hidden.
  */
 
-const HIDDEN = "friday.gs.hidden";
+const HIDDEN = "acode.gs.hidden";
 /** Folded to its head and bar, as the setup guide folds away (kept on this computer). */
-const FOLDED = "friday.gs.folded";
+const FOLDED = "acode.gs.folded";
 
 const read = (k: string) => {
   try {
@@ -54,7 +54,7 @@ export function GettingStarted({ recents, onPickFolder }: { recents: RecentSessi
     { id: "folder", title: "Point it at your own project", body: "Pick a folder or repo, and the agent works on your real code, on a branch of its own.", done: read(OWN_FOLDER), act: "Pick a folder", run: onPickFolder },
     // The Crew, which opens on its three-click setup (CrewSetup.tsx) while nobody is on it, not the full New agent form (the "Why
     // Crew" plan, 2026-11-13).
-    { id: "mate", title: "Add an agent who stays", body: "Say what you want help with and Friday suggests the crew. They keep their memory and work through their queue while you're away.", done: !!t?.teammates.length, act: "Add", run: () => choosePlace("team") },
+    { id: "mate", title: "Add an agent who stays", body: "Say what you want help with and ACode suggests the crew. They keep their memory and work through their queue while you're away.", done: !!t?.teammates.length, act: "Add", run: () => choosePlace("team") },
   ];
   const done = steps.filter((s) => s.done).length;
   if (hidden || done === steps.length) return null;

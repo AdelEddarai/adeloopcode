@@ -13,7 +13,7 @@ const captain = (over: Partial<CaptainLike> = {}): CaptainLike => ({
   id: "c",
   look: "edge",
   on: true,
-  project: { name: "Friday web" },
+  project: { name: "ACode web" },
   tool: "claude",
   model: "sonnet",
   goals: [

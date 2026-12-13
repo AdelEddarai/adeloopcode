@@ -8,7 +8,7 @@ import "./own-context.css";
  * A local model's Context, in Settings › Your models (HANDOFF-local-models-2026-11-28, phase 3; the mock's section 2A): the window
  * it runs at, what each size would take in memory here against what the GPU may use, what happens when it fills, which model
  * writes its summaries, and the room kept for its reply. A new window is shown before it's applied (the change, in the file it's
- * made in), and applied only where Friday can do it cleanly (runner/own-context.ts).
+ * made in), and applied only where ACode can do it cleanly (runner/own-context.ts).
  */
 
 const k = (n: number) => (n >= 1024 ? `${Math.round(n / 1024)}k` : String(n));
@@ -87,8 +87,8 @@ export function OwnContext({ identity, id, name, others }: { identity: Identity;
             </div>
           ) : (
             <>
-              <span className="oc-note">{info.note ?? "Friday reads its window from its server."}</span>
-              {/* A server that doesn't say (a hosted key, one Friday can't read): the window Friday fits it to, set here. */}
+              <span className="oc-note">{info.note ?? "ACode reads its window from its server."}</span>
+              {/* A server that doesn't say (a hosted key, one ACode can't read): the window ACode fits it to, set here. */}
               <label className="oc-fit">
                 Fit to
                 <input
@@ -198,7 +198,7 @@ export function OwnContext({ identity, id, name, others }: { identity: Identity;
               {k(pick!)} needs {info.server ? SERVER[info.server] : "its server"} to load this model again.
               {info.server === "llamacpp" && info.preset && !shown ? (
                 <>
-                  {" "}Friday changes <code>c = {pick}</code> under <code>[{name}]</code> in {info.preset.path.split(/[\\/]/).pop()}.
+                  {" "}ACode changes <code>c = {pick}</code> under <code>[{name}]</code> in {info.preset.path.split(/[\\/]/).pop()}.
                 </>
               ) : null}
             </p>

@@ -30,7 +30,7 @@ function rig() {
     writeFileSync(path.join(mod, "prebuilds", dir, "node.abi137.musl.node"), "musl");
   }
   const out = path.join(root, "out");
-  const context = (arch: number, platform = "linux") => ({ electronPlatformName: platform, arch, appOutDir: out, packager: { projectDir: path.join(root, "project"), appInfo: { productFilename: "Friday" } } });
+  const context = (arch: number, platform = "linux") => ({ electronPlatformName: platform, arch, appOutDir: out, packager: { projectDir: path.join(root, "project"), appInfo: { productFilename: "ACode" } } });
   /** Copies what the app would ship from the module into the packed app, as electron-builder's "files" does. */
   const pack = () => {
     const from = path.join(mod, "build", "Release", "pty.node");

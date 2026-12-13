@@ -79,11 +79,11 @@ test("findBin picks up an executable with the platform's extension", async () =>
   const bin = path.join(home, WINDOWS ? "claude.exe" : "claude");
   await writeFile(bin, "");
   await chmod(bin, 0o755);
-  process.env.FRIDAY_CLAUDE_BIN = bin;
+  process.env.ACODE_CLAUDE_BIN = bin;
   try {
     assert.equal(await findBin("claude"), bin);
   } finally {
-    delete process.env.FRIDAY_CLAUDE_BIN;
+    delete process.env.ACODE_CLAUDE_BIN;
     await rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 });

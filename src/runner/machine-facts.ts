@@ -4,7 +4,7 @@
  * link the way it says its tools. Kept for 20 seconds: the page asks every few seconds and the readings are not free.
  *
  * Everything is read the system's own way, nothing installed: os for the system, memory and load; statfs for the disk; pmset
- * (macOS), /sys/class/power_supply (Linux) or Win32_Battery (Windows) for power; the limits Friday already reads (limits.ts,
+ * (macOS), /sys/class/power_supply (Linux) or Win32_Battery (Windows) for power; the limits ACode already reads (limits.ts,
  * without asking Claude Code anew); the recent repos the folder picker offers; xcode-select, docker on the PATH, and a local
  * model server's own port.
  */

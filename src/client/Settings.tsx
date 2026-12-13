@@ -9,7 +9,7 @@ import { Button, Input, Choice, StateBadge } from "./settings-kit.js";
 import { useIntent } from "./intent.js";
 import { ENGINE_MODELS, ENGINE_NAMES, ENGINE_TOOLS } from "../types.js";
 import { FIRST_TOOLS } from "./engines.js";
-import { Avatar, FridayMark, Icon } from "./icons.js";
+import { Avatar, ACodeMark, Icon } from "./icons.js";
 import type { Identity } from "./storage.js";
 import { Hint, Skeleton, SkeletonLines, barHeight } from "./ui.js";
 import { EngineMark } from "./BrandMarks.js";
@@ -108,7 +108,7 @@ export function SettingsPage({
     return () => removeEventListener("keydown", on);
   }, []);
 
-  // On Solo, what is about Friday's own agent (its defaults, and the allowance it spends) isn't there, and a personal workspace has
+  // On Solo, what is about ACode's own agent (its defaults, and the allowance it spends) isn't there, and a personal workspace has
   // nobody to manage. A team whose plan lapsed keeps Members: it still has people in it. Checks & review is this computer's.
   const solo = planLimits(planNow(workspace)).fridayAgent === "none";
   const hidden = new Set([...(solo ? ["defaults", "integrations", "usage", ...(workspace?.personal !== false ? ["members"] : [])] : []), ...(isLocal() ? [] : ["checks"])]);
@@ -132,8 +132,8 @@ export function SettingsPage({
       const tab = (e as CustomEvent<{ tab?: string }>).detail?.tab;
       if (tab && ANCHORS[tab]) setTarget({ page: settingsSection(tab), anchor: ANCHORS[tab] });
     };
-    addEventListener("friday:settings", on);
-    return () => removeEventListener("friday:settings", on);
+    addEventListener("acode:settings", on);
+    return () => removeEventListener("acode:settings", on);
   }, []);
   // A new page starts at its top, unless it was opened at a setting. In braces: a newer scrollTo returns a promise.
   useEffect(() => {
@@ -259,7 +259,7 @@ export function SettingsPage({
                 {current.id === "connections" && <ConnectionsPage identity={identity} />}
                 {current.id === "devices" && <DevicesPage identity={identity} />}
                 {current.id === "data" && <DataPage identity={identity} />}
-                {current.id === "about" && <AboutPage {...(!isLocal() ? { onReplayTour: () => window.dispatchEvent(new Event("friday:tour")) } : {})} />}
+                {current.id === "about" && <AboutPage {...(!isLocal() ? { onReplayTour: () => window.dispatchEvent(new Event("acode:tour")) } : {})} />}
               </div>
             </>
           )}
@@ -337,7 +337,7 @@ function AccountTab({
         <SettingsRow
           label="Display name"
           htmlFor="settings-display-name"
-          hint={solo ? "How Friday greets you, and the name on your sessions." : "Teammates see this the next time you join a session."}
+          hint={solo ? "How ACode greets you, and the name on your sessions." : "Teammates see this the next time you join a session."}
           onSubmit={async () => {
             if (!dirty || saving) return;
             // "Saved" once the save has said so: it used to be said straight away, and a name the server refused stayed "Saved".

@@ -6,12 +6,12 @@ import type { VoiceAsk, VoicePaths, VoiceSays } from "./voice-worker.js";
  * any box where you tell an agent what to do. The mic in the box, or ⌥ Space held (Ctrl+Shift+Space on Windows and Linux).
  *
  * Two ways to make speech into words, chosen in Settings › General › Voice:
- *  - On this computer (the default): Whisper in a worker (voice-worker.ts), its model downloaded once by Friday's server after the
+ *  - On this computer (the default): Whisper in a worker (voice-worker.ts), its model downloaded once by ACode's server after the
  *    person says yes, and served from there (voice-models.ts). The audio never leaves the page.
- *  - With your own key: the recording goes to Friday's server, which sends it to the speech model of a server saved in Your models
+ *  - With your own key: the recording goes to ACode's server, which sends it to the speech model of a server saved in Your models
  *    (runner/own-models.ts ownTranscribe), with that server's key, which never reaches the page.
  *
- * Claude Code's own voice mode runs on Anthropic's servers behind a claude.ai sign-in, so Friday can't use it, and never reads its
+ * Claude Code's own voice mode runs on Anthropic's servers behind a claude.ai sign-in, so ACode can't use it, and never reads its
  * token. This file holds the settings, the model's download, the worker and the microphone; VoiceMic.tsx the box's part.
  */
 
@@ -20,7 +20,7 @@ import type { VoiceAsk, VoicePaths, VoiceSays } from "./voice-worker.js";
 export interface ModelStatus {
   model: string;
   dtype: string;
-  /** Where Friday serves the model, the engine and its runtime, once they are downloaded (voice-models.ts). */
+  /** Where ACode serves the model, the engine and its runtime, once they are downloaded (voice-models.ts). */
   paths: VoicePaths;
   /** The model and the engine together. */
   bytes: number;
@@ -32,11 +32,11 @@ export interface ModelStatus {
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { credentials: "same-origin", ...init });
   const j = (await r.json().catch(() => ({}))) as T & { error?: string };
-  if (!r.ok) throw new Error(j.error || `Friday answered ${r.status}.`);
+  if (!r.ok) throw new Error(j.error || `ACode answered ${r.status}.`);
   return j;
 }
 export const modelStatus = (): Promise<ModelStatus> => call<ModelStatus>("/api/voice/model");
-/** The download, started (it runs on Friday's server, whatever the page does meanwhile). */
+/** The download, started (it runs on ACode's server, whatever the page does meanwhile). */
 export const startDownload = (): Promise<ModelStatus> => call<ModelStatus>("/api/voice/model", { method: "POST" });
 
 // ── Whisper, in its worker ───────────────────────────────────────────

@@ -13,7 +13,7 @@ import { NO_MODELS } from "../src/local/no-models.js";
 test("with its coding tool offline, a session's folder on this computer is still listed and read, live; another computer's isn't", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-offline-files-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const headers = { "Content-Type": "application/json", "x-friday-local": "1" };
   const me = { id: "local", name: "Me", kind: "human" } as const;

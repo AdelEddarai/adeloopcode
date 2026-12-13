@@ -18,7 +18,7 @@ export interface ThreadsData {
 export const ThreadsCtx = createContext<ThreadsData | null>(null);
 
 /** ⌘N in a coding session: its New thread popover. App sends it, the header's tabs answer by setting `handled`. */
-export const NEW_THREAD = "friday:new-thread";
+export const NEW_THREAD = "acode:new-thread";
 
 /** A folder's + in the sidebar: its newest thread opens with New thread up (threads.tsx reads the mark as it mounts). */
 export const NEW_THREAD_ON_OPEN = "mpa.newThreadOnOpen";

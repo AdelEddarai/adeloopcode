@@ -38,7 +38,7 @@ export function clearDiffRequest(): void {
 export const sameFile = (a: string, b: string): boolean => a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`);
 
 /** Asks the Diff panel to bring a file into view. False once a panel has taken it, so nobody asks again. */
-export const showDiff = (path: string): boolean => window.dispatchEvent(new CustomEvent("friday:show-diff", { detail: { path }, cancelable: true }));
+export const showDiff = (path: string): boolean => window.dispatchEvent(new CustomEvent("acode:show-diff", { detail: { path }, cancelable: true }));
 
 /** Asks again while the panel is still drawing, and stops at the first panel that takes it. Returns a way to stop early. */
 export function showDiffSoon(path: string, delays = [350, 900, 1700]): () => void {

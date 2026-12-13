@@ -45,7 +45,7 @@ test("spend split by model, day, lane and run, who started each, unpriced tokens
   assert.equal(r.ask, "Research seat pricing");
   assert.deepEqual(r.by, { kind: "asked", label: "Ada asked" });
   assert.ok(r.usd! > 0 && r.endedAt === now - 500);
-  assert.deepEqual(s.runs.find((x) => x.lane === "L2")!.by, { kind: "friday", label: "Friday started it" }, "nobody asked: Friday started it");
+  assert.deepEqual(s.runs.find((x) => x.lane === "L2")!.by, { kind: "friday", label: "ACode started it" }, "nobody asked: ACode started it");
 });
 
 test("a lane on Auto is priced at the model Auto picked for each turn, never at a model called auto", () => {

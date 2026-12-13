@@ -40,7 +40,7 @@ export function useShip(identity: Identity, every = 5000) {
   return { data, err, load, setData };
 }
 
-const openSession = (sid: string, invite?: string) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
+const openSession = (sid: string, invite?: string) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
 const watchOf = (t: TicketJob, watches: readonly CiWatch[]) => (t.prNumber ? watches.find((w) => w.ticket === t.id || w.id === `${t.repo}#${t.prNumber}`) : undefined);
 const live = (s: TicketStage) => s === "building" || s === "checking" || s === "reviewing";
 
@@ -188,7 +188,7 @@ export function TicketsSection({ identity, narrow }: { identity: Identity; narro
         <b>Tickets</b>
         {shown.length}
         <span className="cps-sp" />
-        <Button size="sm" variant="ghost" icon={<Icon name="plus" size={13} />} onClick={() => dispatchEvent(new Event("friday:from-ticket"))}>
+        <Button size="sm" variant="ghost" icon={<Icon name="plus" size={13} />} onClick={() => dispatchEvent(new Event("acode:from-ticket"))}>
           From a ticket
         </Button>
       </div>
@@ -270,8 +270,8 @@ export function FromTicketDialog({ identity, first }: { identity: Identity; /** 
       setErr("");
       setOpen(true);
     };
-    addEventListener("friday:from-ticket", on);
-    return () => removeEventListener("friday:from-ticket", on);
+    addEventListener("acode:from-ticket", on);
+    return () => removeEventListener("acode:from-ticket", on);
   }, []);
   const parsed = parseTicketRef(ref.trim(), { linear: true });
   const folders = [...new Set(loadRecents().flatMap((r) => (r.repos ?? []).flatMap((x) => (!x.worktree && x.path ? [x.path] : []))))].slice(0, 12);
@@ -290,7 +290,7 @@ export function FromTicketDialog({ identity, first }: { identity: Identity; /** 
     }
   };
   return (
-    <Dialog open={open} onOpenChange={setOpen} title="From a ticket" description="Friday builds it, checks it and opens the pull request. You merge." width={520} initialFocus={field} className="tk-dialog">
+    <Dialog open={open} onOpenChange={setOpen} title="From a ticket" description="ACode builds it, checks it and opens the pull request. You merge." width={520} initialFocus={field} className="tk-dialog">
       {!t ? (
         <form
           className="tk-form"
@@ -321,7 +321,7 @@ export function FromTicketDialog({ identity, first }: { identity: Identity; /** 
             </span>
           </label>
           <div className="tk-pair">
-            <Select size="sm" label="Folder" value={folder} onChange={setFolder} options={[{ value: "auto", label: "Its clone, found by Friday" }, ...folders.map((f) => ({ value: f, label: f.split(/[\\/]/).filter(Boolean).at(-1) ?? f, description: f }))]} />
+            <Select size="sm" label="Folder" value={folder} onChange={setFolder} options={[{ value: "auto", label: "Its clone, found by ACode" }, ...folders.map((f) => ({ value: f, label: f.split(/[\\/]/).filter(Boolean).at(-1) ?? f, description: f }))]} />
             <Select size="sm" label="Agent" value={tool} onChange={setTool} options={[{ value: "auto", label: "Auto" }, ...ENGINE_TOOLS.filter((x) => x !== "acp").map((x) => ({ value: x, label: ENGINE_NAMES[x], icon: <EngineMark tool={x} size={14} /> }))]} />
           </div>
           {err && (
@@ -413,7 +413,7 @@ export function ShipSettings({ identity }: { identity: Identity }) {
         <SetRow
           label="Start as soon as it's read"
           setting="tickets-auto"
-          help={`A ticket from the box, ⌘K, the Tickets list or /friday on an issue is planned first and waits for your Start. On, it starts at once. From a GitHub issue${data.linear ? " or a Linear issue" : ""}: plan, its own branch, Friday's check, another agent's review, then the pull request. You merge.`}
+          help={`A ticket from the box, ⌘K, the Tickets list or /friday on an issue is planned first and waits for your Start. On, it starts at once. From a GitHub issue${data.linear ? " or a Linear issue" : ""}: plan, its own branch, ACode's check, another agent's review, then the pull request. You merge.`}
         >
           <Switch aria-label="Start tickets as soon as they're read" checked={data.settings.autoStart} onCheckedChange={(autoStart) => void save("", { autoStart })} />
         </SetRow>
@@ -424,8 +424,8 @@ export function ShipSettings({ identity }: { identity: Identity }) {
         <SetRow
           label="Fix red CI"
           setting="ci-fixer"
-          help="A red run is re-run once first: if it passes it was flaky and no code changes. Red again, an agent reproduces it in the pull request's copy, fixes it and pushes to its branch, and Friday comments what failed, why, what changed and the local re-run. Never main or the default branch."
-          sub={c.on ? "Looks every 30 s while Friday runs on this computer" : "Off"}
+          help="A red run is re-run once first: if it passes it was flaky and no code changes. Red again, an agent reproduces it in the pull request's copy, fixes it and pushes to its branch, and ACode comments what failed, why, what changed and the local re-run. Never main or the default branch."
+          sub={c.on ? "Looks every 30 s while ACode runs on this computer" : "Off"}
         >
           <Switch aria-label="Fix red CI" checked={c.on} onCheckedChange={(on) => void save("/ci", { on })} />
         </SetRow>
@@ -433,8 +433,8 @@ export function ShipSettings({ identity }: { identity: Identity }) {
           <div className="prc-who" role="radiogroup" aria-label="Which pull requests">
             {(
               [
-                ["friday", "Friday's own", "The pull requests Friday opened"],
-                ["mine", "Friday's and mine", "Your open pull requests in the repositories /friday answers in, too"],
+                ["friday", "ACode's own", "The pull requests ACode opened"],
+                ["mine", "ACode's and mine", "Your open pull requests in the repositories /friday answers in, too"],
               ] as const
             ).map(([v, label, sub]) => (
               <button key={v} type="button" role="radio" aria-checked={c.scope === v} className="prc-opt" onClick={() => void save("/ci", { scope: v })}>

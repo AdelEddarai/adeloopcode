@@ -1,5 +1,5 @@
 /**
- * One task board across Code and Agents (Arun, 2026-11-20, the Code<->Agents list: "the IDE's Tasks view and Friday's board list
+ * One task board across Code and Agents (Arun, 2026-11-20, the Code<->Agents list: "the IDE's Tasks view and ACode's board list
  * Code chats AND the Agents sessions working in this folder, each saying where it lives").
  *
  * Pure on purpose, shared by the server (which merges the two lists for the IDE's Tasks view, /api/vscode/tasks) and the page

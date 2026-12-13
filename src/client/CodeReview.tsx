@@ -61,7 +61,7 @@ const POLL_MS = 60_000;
  * narrowed by a filter. It replaced five tabs (Needs you, Yours, Team, Merged, Issues).
  */
 type Filter = "all" | "mine" | "review" | "team" | "merged";
-const FILTER_KEY = "friday.review.filter";
+const FILTER_KEY = "acode.review.filter";
 const FILTERS: { value: Filter; label: string; tip: string }[] = [
   { value: "all", label: "All", tip: "Every pull request here, newest first" },
   { value: "mine", label: "Yours", tip: "Your open pull requests" },
@@ -134,7 +134,7 @@ export function CodeReview({
     };
   }, [identity.id, linked, n]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The sessions this browser knows, for "made in a session" and "Friday is seeing it through".
+  // The sessions this browser knows, for "made in a session" and "ACode is seeing it through".
   const sids = recents.map((r) => r.sid).join(",");
   useEffect(() => {
     if (!sids) return;
@@ -313,9 +313,9 @@ export function CodeReview({
         ) : !linked ? (
           <EmptyState
             title="Connect this computer"
-            body={window.fridayDesktop?.link ? "Connecting…" : "Read from GitHub as you."}
+            body={window.acodeDesktop?.link ? "Connecting…" : "Read from GitHub as you."}
             actions={
-              !window.fridayDesktop?.link && (
+              !window.acodeDesktop?.link && (
                 <>
                   <KitButton variant="ghost" onClick={() => openOutside(RELEASES)}>
                     Get the desktop app
@@ -545,7 +545,7 @@ function NoGitHub({ identity, recents, gh, onOpen, onConnected }: { identity: Id
       setCards(r.cards);
       setFailed("");
     } catch (e) {
-      setFailed((e as Error).message || "Friday didn't answer.");
+      setFailed((e as Error).message || "ACode didn't answer.");
     }
   }, [identity.id, sids]); // eslint-disable-line react-hooks/exhaustive-deps
   // Live as the board is: every 15 seconds in sight, when the window comes back, and when work finishes or is answered.
@@ -554,11 +554,11 @@ function NoGitHub({ identity, recents, gh, onOpen, onConnected }: { identity: Id
     const t = setInterval(() => !document.hidden && void read(), 15_000);
     const again = () => !document.hidden && void read();
     document.addEventListener("visibilitychange", again);
-    addEventListener("friday:attention", again);
+    addEventListener("acode:attention", again);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", again);
-      removeEventListener("friday:attention", again);
+      removeEventListener("acode:attention", again);
     };
   }, [read]);
   const ready = (cards ?? []).filter((c) => c.column === "ready" && !c.pr).sort((a, b) => b.at - a.at);
@@ -603,7 +603,7 @@ function NoGitHub({ identity, recents, gh, onOpen, onConnected }: { identity: Id
     return () => clearInterval(t);
   }, [pushing, look]);
 
-  const why = "See your pull requests here, have your own agents read each one first, and merge without leaving Friday.";
+  const why = "See your pull requests here, have your own agents read each one first, and merge without leaving ACode.";
   if (cards !== null && !ready.length && !failed) return <GitHubConnect empty identity={identity} onChange={onConnected} why={why} />;
   return (
     <div className="rv-nogh mx-auto flex w-full max-w-[880px] flex-col gap-5 pt-4">
@@ -696,7 +696,7 @@ function NoGitHub({ identity, recents, gh, onOpen, onConnected }: { identity: Id
           <DialogHeader>
             <DialogTitle>Connect GitHub to open the pull request</DialogTitle>
             <DialogDescription>
-              Friday pushes {pushing?.branch ? <code className="font-mono text-[13px]">{pushing.branch}</code> : "this branch"} and opens its pull request from this computer, signed in as you. Connect once and it carries on by itself.
+              ACode pushes {pushing?.branch ? <code className="font-mono text-[13px]">{pushing.branch}</code> : "this branch"} and opens its pull request from this computer, signed in as you. Connect once and it carries on by itself.
             </DialogDescription>
           </DialogHeader>
           <GitHubConnect identity={identity} bare onChange={() => void look()} />
@@ -746,7 +746,7 @@ function standing(pr: PullRequest, kind: Kind): { text: string; tone: Tone } {
   return { text: s.checks === "wait" ? "Checks running" : s.review === "wait" ? "Waiting for a review" : "Waiting on GitHub's merge check", tone: "wait" };
 }
 
-/** A tone as a state dot: amber only when it waits on you, teal only while Friday works on it. */
+/** A tone as a state dot: amber only when it waits on you, teal only while ACode works on it. */
 function dotOf(tone: Tone, kind: Kind, working?: BoardCard): DotState {
   if (working?.shepherd) return "working";
   if (kind === "review") return "needs";
@@ -785,7 +785,7 @@ function QueueItem({ pr, kind, on, working, pilot, risk, when, showKind, onPick 
   // Autopilot's word for it while it has the pull request (autopilot-ui.tsx), in place of where it stands on GitHub.
   const ap = pilotWords(pilot);
   const dot: DotState = ap ? (ap.tone === "working" ? "working" : ap.tone === "stopped" ? "needs" : "idle") : dotOf(st.tone, kind, working);
-  const word = ap?.text ?? (working?.shepherd ? "Friday is on it" : st.text);
+  const word = ap?.text ?? (working?.shepherd ? "ACode is on it" : st.text);
   // Two lines (Arun, 2026-11-07, code review design A): the title, then where it lives, its size and where it stands, once.
   // What makes it worth a careful look is in its tooltip and the open pull request, no longer a second pill on the row.
   return (
@@ -1034,7 +1034,7 @@ function Pane({ pr, kind, ctx, cmd, risk }: { pr: PullRequest; kind: Kind; ctx: 
     // Autopilot on it already: its own session sees it through (autopilot-ui.tsx), and a second one would race it.
     if (!session?.shepherd && !pilotLive)
       buttons.push(
-        <Tip key="t" label="A session fixes what's blocking it, then Friday keeps handing new red checks and review comments to the agent until it merges">
+        <Tip key="t" label="A session fixes what's blocking it, then ACode keeps handing new red checks and review comments to the agent until it merges">
           <KitButton onClick={() => ctx.onWork(briefs.through(pr), { shepherd: true })}>
             See it through
           </KitButton>
@@ -1129,7 +1129,7 @@ function Pane({ pr, kind, ctx, cmd, risk }: { pr: PullRequest; kind: Kind; ctx: 
               title={`Open “${session.title}”`}
             >
               {session.shepherd ? <Dot state="working" /> : session.tool ? <EngineMark tool={session.tool} size={12} /> : <Icon name="agent" size={12} />}
-              {session.shepherd ? `Friday is seeing it through · ${session.shepherd}` : session.pr?.url === pr.url ? `Made in a session by ${session.agent}` : `Being worked on by ${session.agent}`}
+              {session.shepherd ? `ACode is seeing it through · ${session.shepherd}` : session.pr?.url === pr.url ? `Made in a session by ${session.agent}` : `Being worked on by ${session.agent}`}
             </Button>
           </div>
         )}
@@ -1409,7 +1409,7 @@ function nextStep(pr: PullRequest, kind: Kind): { title: string; body: string; t
   if (kind === "fix") {
     const f = fixesOf(pr);
     const n = ["One thing", "Two things", "Three things", "Four things"][f.length - 1] ?? `${f.length} things`;
-    return { title: `${n} before it can merge`, body: `Fix ${f.length > 1 ? "each" : "it"} below, or let Friday see it through: it keeps fixing new red checks and comments until it merges.`, tone: "bad" };
+    return { title: `${n} before it can merge`, body: `Fix ${f.length > 1 ? "each" : "it"} below, or let ACode see it through: it keeps fixing new red checks and comments until it merges.`, tone: "bad" };
   }
   if (kind === "draft") return { title: "Still a draft", body: "Nobody is asked to review it yet. Mark it ready when it is.", tone: "muted" };
   if (kind === "merged") return { title: "Merged", body: `Went into ${pr.base || "its base branch"} ${relTime(Date.parse(pr.mergedAt ?? pr.updatedAt))}.`, tone: "muted" };
@@ -1572,7 +1572,7 @@ function AgentReview({ pr, ctx, mine, act }: { pr: PullRequest; ctx: Ctx; mine: 
   const post = () =>
     quiet(
       act("draft_review", {
-        body: `Review by ${names(run!.results.map((r) => r.tool))}, from Friday.`,
+        body: `Review by ${names(run!.results.map((r) => r.tool))}, from ACode.`,
         comments: merged.map((f) => ({ path: f.path ?? "", line: f.line, body: commentFor(f, ENGINE_NAMES) })).filter((c) => c.path),
       }),
     );

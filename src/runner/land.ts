@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { access, lstat, readFile, realpath, stat, symlink, writeFile } from "node:fs/promises";
@@ -77,9 +78,9 @@ async function mapLimit<T, R>(items: readonly T[], n: number, fn: (t: T) => Prom
 const str = (v: unknown, max = 600) => (typeof v === "string" ? v.slice(0, max) : "");
 const exists = (p: string) => access(p).then(() => true, () => false);
 
-/** Friday's session copies live in these folders: a branch checked out in one is a session's. */
+/** ACode's session copies live in these folders: a branch checked out in one is a session's. */
 function sessionRoots(): string[] {
-  return [worktreeRoot(), path.join(homedir(), ".friday", "worktrees"), path.join(homedir(), ".friday-worktrees")].map((p) => path.resolve(p));
+  return [worktreeRoot(), path.join(acodeHome(), "worktrees"), path.join(homedir(), ".friday-worktrees")].map((p) => path.resolve(p));
 }
 const under = (dir: string, roots: string[]) => roots.some((r) => path.resolve(dir).toLowerCase().startsWith(r.toLowerCase() + path.sep));
 
@@ -209,16 +210,16 @@ function finish(j: Job, ok: boolean, said: string): void {
   delete j.current;
 }
 
-/** Who the merges are by, when the repository says nobody: Friday, so a merge never fails on a missing name. */
+/** Who the merges are by, when the repository says nobody: ACode, so a merge never fails on a missing name. */
 async function who(dir: string): Promise<string[]> {
   const email = (await git(dir, ["config", "user.email"], { ok: [1] }).catch(() => "")).trim();
-  return email ? [] : ["-c", "user.name=Friday", "-c", "user.email=friday@localhost"];
+  return email ? [] : ["-c", "user.name=ACode", "-c", "user.email=friday@localhost"];
 }
 
 /** A step's command, run in the landing's folder and followed live. */
 async function command(j: Job, key: StepKey, cmd: string, cwd = j.dir): Promise<{ code: number; out: string; ms: number; stopped: boolean }> {
   begin(j, key, cmd);
-  const r = runStep(cwd, cmd, { FRIDAY_NO_TELEMETRY: "1" });
+  const r = runStep(cwd, cmd, { ACODE_NO_TELEMETRY: "1" });
   j.current = r;
   const res = await r.done;
   delete j.current;
@@ -239,7 +240,7 @@ async function remakeLock(j: Job, file: string): Promise<boolean> {
   return true;
 }
 
-/** Merge the next branches; stops on a conflict Friday can't settle, which then waits on the person. */
+/** Merge the next branches; stops on a conflict ACode can't settle, which then waits on the person. */
 async function mergeAll(j: Job): Promise<boolean> {
   const s = step(j, "merge");
   if (s.state !== "run") begin(j, "merge");
@@ -247,7 +248,7 @@ async function mergeAll(j: Job): Promise<boolean> {
   for (const b of j.order.slice(j.merged.length)) {
     s.detail = `Merging ${shortBranch(b)}`;
     const title = j.titles[b] ? `: ${j.titles[b]}` : "";
-    const msg = `Land ${b}${title}\n\nLanded by Friday onto ${j.target} (${j.order.length} branch${j.order.length === 1 ? "" : "es"}, none pushed).`;
+    const msg = `Land ${b}${title}\n\nLanded by ACode onto ${j.target} (${j.order.length} branch${j.order.length === 1 ? "" : "es"}, none pushed).`;
     try {
       await git(j.dir, [...id, "-c", "merge.conflictStyle=diff3", "merge", "--no-ff", "--no-edit", "-m", msg, b], { timeout: SLOW });
       j.merged.push(b);
@@ -269,7 +270,7 @@ async function mergeAll(j: Job): Promise<boolean> {
   return true;
 }
 
-/** Settle what Friday can; what it can't is put to the person (the job waits). True when nothing is left. */
+/** Settle what ACode can; what it can't is put to the person (the job waits). True when nothing is left. */
 async function settle(j: Job, branch: string, files: string[]): Promise<boolean> {
   const s = step(j, "merge");
   const left: string[] = [];

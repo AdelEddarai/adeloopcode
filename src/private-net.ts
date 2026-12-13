@@ -7,5 +7,5 @@
 export function mcpPrivateAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
   if (env.MCP_PRIVATE === "allow") return true;
   if (env.MCP_PRIVATE === "block") return false;
-  return env.NODE_ENV !== "production" || env.FRIDAY_LOCAL_RUNNER === "1";
+  return env.NODE_ENV !== "production" || env.ACODE_LOCAL_RUNNER === "1";
 }

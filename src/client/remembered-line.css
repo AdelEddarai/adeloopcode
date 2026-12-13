@@ -1,4 +1,4 @@
-/* "Remembered: ... Undo" in the chat (remembered-line.tsx): quiet, one line, Friday's variables. */
+/* "Remembered: ... Undo" in the chat (remembered-line.tsx): quiet, one line, ACode's variables. */
 .rem-line { color: var(--text-muted); overflow-wrap: anywhere; }
 .rem-undone { text-decoration: none; opacity: 0.8; }
 .rem-undo { appearance: none; border: 0; background: transparent; padding: 0; font: inherit; color: var(--ink-2, var(--ink)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

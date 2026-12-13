@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -10,7 +11,7 @@ import path from "node:path";
  * is a file on the computer the tool runs on, named by the session's log and served to its chat (app.ts, /output), cleared after two
  * weeks or once the folder passes 200 MB.
  *
- * This is only what Friday keeps: the coding tool itself got its own command's output in full, as it always does. Secrets are
+ * This is only what ACode keeps: the coding tool itself got its own command's output in full, as it always does. Secrets are
  * masked in both before anything is kept (redact below).
  */
 
@@ -23,7 +24,7 @@ export const FULL_MAX = 5 * 1024 * 1024;
 const KEEP_DAYS = 14;
 const KEEP_TOTAL = 200 * 1024 * 1024;
 
-export const outputsDir = (): string => path.join(process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday"), "outputs");
+export const outputsDir = (): string => path.join(process.env.ACODE_HOME || path.join(acodeHome()), "outputs");
 
 /** The head and the tail of `s`, at most `max` characters, with how much of the middle was left out, in lines and characters. */
 export function headTail(s: string, max = LOG_MAX, head = HEAD): string {

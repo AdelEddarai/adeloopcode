@@ -1,7 +1,7 @@
 /**
  * A session's Sandbox pill, as a menu when the sandbox is on this computer (Arun, 2026-12-01: "we need more QoL features and stuff
  * for managing running dockers, deleting them, etc along with what coding sessions are running on a docker sandbox"): whether its
- * container runs now, for how long and what it takes, a shell inside it, and stopping it. Someone else's, or Friday in a browser,
+ * container runs now, for how long and what it takes, a shell inside it, and stopping it. Someone else's, or ACode in a browser,
  * keeps the plain pill. The runner's side is runner/sandbox-manage.ts (sandbox.of, sandbox.shell, sandbox.stop).
  */
 import { useEffect, useState } from "react";

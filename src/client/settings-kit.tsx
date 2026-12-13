@@ -10,7 +10,7 @@ import { dangerOutline } from "@/components/dass";
  * the first screen or a session.
  */
 
-/** An icon, as a button's children start or end with one: lucide's components, Friday's Icon, a bare <svg>. */
+/** An icon, as a button's children start or end with one: lucide's components, ACode's Icon, a bare <svg>. */
 // A Fragment isn't an icon: taken for one, its words were drawn in the icon's square and cut to "Ch" (Settings › Slack's "Checked").
 const isIcon = (n: ReactNode) => isValidElement(n) && n.type !== Fragment && (typeof n.type !== "string" || n.type === "svg");
 

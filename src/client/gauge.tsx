@@ -14,7 +14,7 @@ import { ContextMenu, Skeleton } from "./ui.js";
 import type { WorkspaceUsage } from "./workspace-types.js";
 
 /**
- * How full the conversation is, as a ring beside the composer; press it for the context bar, the usage behind Friday's
+ * How full the conversation is, as a ring beside the composer; press it for the context bar, the usage behind ACode's
  * own models, and what each coding tool says about its own limits.
  *
  * The last step's token count is how much the model was handed on that step, so it stands in for the size of the
@@ -36,9 +36,9 @@ function windowFor(tool: EngineTool | undefined, model: string): number {
   return windowOf(model);
 }
 
-/** One of Friday's own models by name: the hosted Friday's catalogue; the local edition has none. */
+/** One of ACode's own models by name: the hosted ACode's catalogue; the local edition has none. */
 let fridayModelName = (_model: string): string | undefined => undefined;
-const nameOf = (model: string) => fridayModelName(model) ?? (model ? model.split("/").pop()! : "Friday");
+const nameOf = (model: string) => fridayModelName(model) ?? (model ? model.split("/").pop()! : "ACode");
 
 const compact = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(n % 1_000_000 ? 1 : 0)}M` : n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n);
@@ -50,9 +50,9 @@ const POP_W = 380;
 
 type Tab = "friday" | EngineTool;
 
-/** The tools whose limits Friday reads on the machine: these always have a glance. Another tool has one only on its own lane. */
+/** The tools whose limits ACode reads on the machine: these always have a glance. Another tool has one only on its own lane. */
 const LIMITED: EngineTool[] = ["claude", "codex", "cursor", "copilot"];
-const tabsFor = (tool?: EngineTool): [Tab, string][] => [["friday", "Friday"], ...[...LIMITED, ...(tool && !LIMITED.includes(tool) ? [tool] : [])].map((t): [Tab, string] => [t, ENGINE_NAMES[t]])];
+const tabsFor = (tool?: EngineTool): [Tab, string][] => [["friday", "ACode"], ...[...LIMITED, ...(tool && !LIMITED.includes(tool) ? [tool] : [])].map((t): [Tab, string] => [t, ENGINE_NAMES[t]])];
 
 const until = (sec: number) => {
   const m = Math.max(0, Math.round((sec * 1000 - Date.now()) / 60_000));
@@ -147,7 +147,7 @@ export function glanceOf(limits: Read): Record<EngineTool, Glance> {
   const none = limits === "none" ? "Connect your computer" : limits === null ? "…" : "";
   const got = limits && limits !== "none" ? limits : null;
   const codex = got?.codex ?? null;
-  // Every Codex window when the computer says them (Friday 0.1.33 on), else the one it always did.
+  // Every Codex window when the computer says them (ACode 0.1.33 on), else the one it always did.
   const codexRows = got?.codexWindows?.length
     ? got.codexWindows.map((w) => ({ ...row(w.windowMinutes ? shortWindow(w.windowMinutes) : "Limit", w.usedPercent, w.resetsAt), win: winOf(w.kind, w.windowMinutes) }))
     : codex
@@ -201,9 +201,9 @@ export function glanceOf(limits: Read): Record<EngineTool, Glance> {
       // A slow answer is not a fault to report: "didn't answer in time" beside the context's own "Asking…" read as the card
       // contradicting itself (2026-10-29 verify). Said as what happens next, here, so an older computer's words are covered too.
       empty: none || (got?.claudeWhy && /didn't answer in time/.test(got.claudeWhy) ? "Its limits show here after its next turn." : got?.claudeWhy) || "No reading yet",
-      // What Claude Code itself said of its limits, asked (`get_usage`) or as it last ran in Friday, and how long ago. Its sign-in
+      // What Claude Code itself said of its limits, asked (`get_usage`) or as it last ran in ACode, and how long ago. Its sign-in
       // is never read: runner/limits.ts.
-      ...(got?.claudeWindows?.length ? { note: got.claudeFrom === "account" ? `From Claude Code, ${keptAgo(got.claudeWindows)}` : `From Claude Code's last run in Friday, ${keptAgo(got.claudeWindows)}` } : {}),
+      ...(got?.claudeWindows?.length ? { note: got.claudeFrom === "account" ? `From Claude Code, ${keptAgo(got.claudeWindows)}` : `From Claude Code's last run in ACode, ${keptAgo(got.claudeWindows)}` } : {}),
     },
     codex: {
       ...(codex?.plan ? { plan: codex.plan } : {}),
@@ -313,7 +313,7 @@ export function AccountCardsView({ limits, tool, className = "" }: { limits: Rea
   );
 }
 
-/** The limits Friday can read, one tool under another: the rail's Usage card, and a Solo session's. */
+/** The limits ACode can read, one tool under another: the rail's Usage card, and a Solo session's. */
 export function CodingToolLimits({ identity, only }: { identity: Identity; /** Just this tool's: the card over its own ring on the rail. */ only?: EngineTool }) {
   const limits = useToolLimits(identity);
   const g = glanceOf(limits);
@@ -330,7 +330,7 @@ export function CodingToolLimits({ identity, only }: { identity: Identity; /** J
 }
 
 /**
- * What a session's ring opens: a tab for each coding tool, each a glance at its limits, and on Team one for Friday's own agent
+ * What a session's ring opens: a tab for each coding tool, each a glance at its limits, and on Team one for ACode's own agent
  * (its context and allowance) too. One size for every tab, so the card doesn't jump as they are switched.
  */
 function PopBody({ identity, first, ws, ctx, solo, lane, live }: { identity: Identity; first: Tab; ws: WorkspaceUsage | null | undefined; ctx: { model: string; tokens: number; window: number }; solo: boolean; /** The agent the box is aimed at, whose tool is `first`. */ lane?: string; /** Its context at the end of its last turn, as its tool said. */ live?: { used: number; window: number } | null }) {
@@ -517,7 +517,7 @@ export function RailRing({ tool, outer, inner }: { tool: EngineTool; outer: numb
   );
 }
 
-export function ContextGauge({ events, model = "", identity, tool, lane, solo = false, account, sid, invite }: { events: SessionEvent[]; friday: boolean; model?: string; identity: Identity; tool?: EngineTool; /** The session and its invite, for Compact now on an own model. */ sid?: string; invite?: string; /** The agent the message box is aimed at: the ring is its context, not the whole session's. */ lane?: string; /** Solo: the coding tools' glance, and no Friday tab. */ solo?: boolean; /** Which of the tool's accounts on the computer the lane runs on, when it has more than one. */ account?: string }) {
+export function ContextGauge({ events, model = "", identity, tool, lane, solo = false, account, sid, invite }: { events: SessionEvent[]; friday: boolean; model?: string; identity: Identity; tool?: EngineTool; /** The session and its invite, for Compact now on an own model. */ sid?: string; invite?: string; /** The agent the message box is aimed at: the ring is its context, not the whole session's. */ lane?: string; /** Solo: the coding tools' glance, and no ACode tab. */ solo?: boolean; /** Which of the tool's accounts on the computer the lane runs on, when it has more than one. */ account?: string }) {
   const WINDOW = windowFor(tool, model);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   // undefined while it is being read, null when it couldn't be.
@@ -535,9 +535,9 @@ export function ContextGauge({ events, model = "", identity, tool, lane, solo = 
   const five = fiveHourOf(tool, limits, account);
   // The week beside the five hours, as Orca's bar says both ("17% 5h · 43% wk"): the week is what a long day runs into next.
   const week = weekOf(tool, limits, account);
-  // A coding tool's context is what it said of it (agent.usage), not Friday's own count; until it has said, there is no figure
+  // A coding tool's context is what it said of it (agent.usage), not ACode's own count; until it has said, there is no figure
   // to show, and "0%" with "context 0 of 200k" beside a card saying "Not reported yet" disagreed with itself (2026-10-27 audit).
-  // Friday's agent on an own model: the step's request as its server counted it, against the window its server said (agent/window.ts).
+  // ACode's agent on an own model: the step's request as its server counted it, against the window its server said (agent/window.ts).
   const ownCtx = !tool && used && used.type === "agent.message" && used.context && used.window ? { used: used.context, window: used.window, instr: used.instr ?? 0, reply: used.reply ?? 4096 } : null;
   const ctxUsed = tool ? (live?.used ?? 0) : (ownCtx?.used ?? tokens);
   const ctxWindow = tool ? (live?.window ?? WINDOW) : (ownCtx?.window ?? WINDOW);

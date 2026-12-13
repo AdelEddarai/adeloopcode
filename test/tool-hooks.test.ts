@@ -1,4 +1,4 @@
-// A coding tool's own hooks tell Friday what it is doing in its own screen (runner/tool-hooks.ts; Arun, 2026-11-30: "build the
+// A coding tool's own hooks tell ACode what it is doing in its own screen (runner/tool-hooks.ts; Arun, 2026-11-30: "build the
 // hooks"): the settings Claude Code is given, Codex's notify, the script each runs posting to this runner's loopback server, and
 // what each event says about the lane. The script never blocks: it exits at once whether or not anyone answers.
 import assert from "node:assert/strict";
@@ -11,7 +11,7 @@ import { after, before, test } from "node:test";
 let dir = "";
 before(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "friday-hooks-"));
-  process.env.FRIDAY_STATE_DIR = dir;
+  process.env.ACODE_STATE_DIR = dir;
 });
 after(() => rm(dir, { recursive: true, force: true }));
 
@@ -24,9 +24,9 @@ const run = (args: string[], stdin?: string) =>
   });
 
 test("the hook script posts Claude Code's and Codex's events to the runner, says nothing and exits at once", async () => {
-  const { openFridayMcp, ensureHookShim } = await import("../src/runner/friday-mcp.js");
+  const { openACodeMcp, ensureHookShim } = await import("../src/runner/friday-mcp.js");
   const got: Record<string, unknown>[] = [];
-  const mcp = await openFridayMcp({ tools: async () => ({ tools: [] }), call: async () => ({ output: "" }), hook: (e) => void got.push(e) }, process.execPath);
+  const mcp = await openACodeMcp({ tools: async () => ({ tools: [] }), call: async () => ({ output: "" }), hook: (e) => void got.push(e) }, process.execPath);
   try {
     const script = await ensureHookShim();
     const a = await run([script, mcp.urlFile, "tool"], JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "npm test" }, session_id: "s1" }));
@@ -61,8 +61,8 @@ test("Claude Code gets its hooks as settings, Codex as notify; what each event s
   assert.deepEqual(hookArgs("cursor", t), []);
   assert.deepEqual(hookArgs("claude", null), []);
   // The desktop app's own binary isn't a Node a hook's command line can run.
-  assert.equal(hookNode("/Applications/Friday.app/Contents/MacOS/Friday", "/Applications/Friday.app/Contents/MacOS/Friday", true), null);
-  assert.equal(hookNode("/usr/local/bin/node", "/Applications/Friday.app/Contents/MacOS/Friday", true), "/usr/local/bin/node");
+  assert.equal(hookNode("/Applications/ACode.app/Contents/MacOS/ACode", "/Applications/ACode.app/Contents/MacOS/ACode", true), null);
+  assert.equal(hookNode("/usr/local/bin/node", "/Applications/ACode.app/Contents/MacOS/ACode", true), "/usr/local/bin/node");
 
   assert.deepEqual(liveFrom({ event: "prompt" }), { state: "working" });
   assert.deepEqual(liveFrom({ event: "tool", tool_name: "Bash" }), { state: "working", step: "Bash" });

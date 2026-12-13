@@ -1,5 +1,5 @@
 /**
- * Who someone is, as the rest of Friday sees them: the shape an account has, wherever it is kept (accounts.ts on the hosted
+ * Who someone is, as the rest of ACode sees them: the shape an account has, wherever it is kept (accounts.ts on the hosted
  * service; on someone's own computer, the one person using it, src/local/identity.ts).
  */
 export type Provider = "google" | "github" | "dev" | "email";

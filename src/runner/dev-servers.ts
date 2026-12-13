@@ -12,13 +12,13 @@ import { listServers, NETSTAT_ARGS, onStopServer, parseLsof, parseNetstat, stopS
 import { reachableAt, stripAnsi } from "./preview.js";
 
 /**
- * Dev servers Friday keeps for a folder (Arun, 2026-11-19, wave 4: "Dev servers managed: Friday starts your app's server, keeps it
- * running across agent runs, shows its port and logs, and restarts it when it crashes."; "servers Friday starts are owned by the
+ * Dev servers ACode keeps for a folder (Arun, 2026-11-19, wave 4: "Dev servers managed: ACode starts your app's server, keeps it
+ * running across agent runs, shows its port and logs, and restarts it when it crashes."; "servers ACode starts are owned by the
  * runner, not the IDE terminal, so a run or an IDE reload doesn't kill them").
  *
  * What may be started is only what the folder already declares (dev-servers.ts: package.json scripts, a Procfile, docker compose
  * services), the rule the Preview keeps too. Each is run by the runner in its own process group, so an agent's run ending or the IDE
- * reloading leaves it going, and it ends only when Friday quits (owned.ts) or the person stops it. When it falls over it is started
+ * reloading leaves it going, and it ends only when ACode quits (owned.ts) or the person stops it. When it falls over it is started
  * again after a wait, three times (dev-servers.ts afterExit), and each of those is written into its own log in plain words.
  * An agent's run that wants a page to look at asks reusableServer first, so the one that is up is the one it uses.
  */
@@ -35,7 +35,7 @@ export interface ManagedInfo {
   /** Restarts tried in a row right now. */
   tries: number;
   startedAt: number | null;
-  /** The latest thing worth telling the person: a crash and what Friday did about it. */
+  /** The latest thing worth telling the person: a crash and what ACode did about it. */
   note: string;
   /** Lines logged so far; a reader asks for those after the last one it has. */
   lines: number;
@@ -119,7 +119,7 @@ async function treeOf(pid: number): Promise<{ pids: Set<number>; ports: number[]
 
 /**
  * Windows has no process groups: the server (npm's node under cmd under the shell) is found by walking parent ids down from the
- * process Friday started, and its ports from netstat. The process table comes from PowerShell, which is slow to start, so it is
+ * process ACode started, and its ports from netstat. The process table comes from PowerShell, which is slow to start, so it is
  * asked again only when something listens that this server's last look didn't place (a worker listening on nothing asks once).
  */
 const winSeen = new Map<number, { mine: Set<number>; others: Set<number> }>();
@@ -140,7 +140,7 @@ async function winTreeOf(pid: number): Promise<{ pids: Set<number>; ports: numbe
 }
 
 /**
- * Windows, before a stop: what taskkill's walk from the process Friday started could miss. Its own walk, as above, and whatever
+ * Windows, before a stop: what taskkill's walk from the process ACode started could miss. Its own walk, as above, and whatever
  * still listens on the server's port that began after the server did: a Git Bash (a Procfile line) hands a command on to a new
  * process and ends the old one, which leaves what runs under it with a parent nobody can follow.
  */
@@ -408,7 +408,7 @@ async function stopNow(root: string, id: string): Promise<ManagedInfo | null> {
   if (child && live(e)) {
     e.stoppedByUser = true;
     const gone = new Promise<void>((r) => child.once("close", () => r()));
-    // Windows: taskkill /T from the process Friday started, and, outright, what that walk would not reach (winStragglers).
+    // Windows: taskkill /T from the process ACode started, and, outright, what that walk would not reach (winStragglers).
     const stragglers = process.platform === "win32" && child.pid ? await winStragglers(e, child.pid) : [];
     // Once it has exited, its id on Windows may already be another process's.
     if (process.platform !== "win32" || child.exitCode === null) killTree(child, "SIGTERM");
@@ -441,7 +441,7 @@ export function restartManaged(rootIn: string, id: string): Promise<ManagedInfo>
   });
 }
 
-// The Preview's Stop on a server Friday keeps (ports.ts stopServer) is a stop here too, so it isn't started again behind the person's back.
+// The Preview's Stop on a server ACode keeps (ports.ts stopServer) is a stop here too, so it isn't started again behind the person's back.
 onStopServer(async (pid, port) => {
   for (const e of entries.values()) {
     if (!live(e)) continue;
@@ -454,7 +454,7 @@ onStopServer(async (pid, port) => {
 
 /**
  * A server of this folder that is up, for whoever wants a page to look at (the preview check, runner/preview-check.ts): the one
- * Friday keeps, so it is used again and no second one is started. Only one that is on its way back up, or just started with a port
+ * ACode keeps, so it is used again and no second one is started. Only one that is on its way back up, or just started with a port
  * it is expected on, is given up to `waitMs` to answer: a worker, or a server that never answers there, never holds anyone up.
  */
 export async function reusableServer(rootIn: string, waitMs = 0): Promise<{ id: string; name: string; port: number; url: string } | null> {
@@ -471,9 +471,9 @@ export async function reusableServer(rootIn: string, waitMs = 0): Promise<{ id: 
 }
 
 export interface ServersList {
-  /** What the folder declares, each with what Friday knows of it running. */
+  /** What the folder declares, each with what ACode knows of it running. */
   servers: (ManagedInfo & { managed: boolean })[];
-  /** Web servers on this computer that serve this folder but are not Friday's (started in a terminal, by an agent's own tool). */
+  /** Web servers on this computer that serve this folder but are not ACode's (started in a terminal, by an agent's own tool). */
   external: LocalServer[];
 }
 
@@ -486,7 +486,7 @@ export async function listManaged(rootIn: string, withExternal = true): Promise<
     const e = current(root, d.id);
     return e ? { ...info(e), managed: true } : { ...idle(d), managed: false };
   });
-  // One Friday started that the folder no longer declares is still listed while it runs, so it can be stopped.
+  // One ACode started that the folder no longer declares is still listed while it runs, so it can be stopped.
   for (const e of entries.values()) if (sameRoot(e.root, root) && live(e) && !defs.some((d) => d.id === e.def.id)) servers.push({ ...info(e), managed: true });
   let external: LocalServer[] = [];
   if (withExternal) {
@@ -528,7 +528,7 @@ export async function serversOp(op: string, p: { root: string; id?: string; port
   }
 }
 
-/** Nothing Friday started outlives it: the processes are owned (owned.ts), and the waits to restart are let go. */
+/** Nothing ACode started outlives it: the processes are owned (owned.ts), and the waits to restart are let go. */
 export function stopAllManaged(): void {
   for (const e of entries.values()) {
     e.gen++;

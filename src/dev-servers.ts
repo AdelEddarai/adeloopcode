@@ -1,5 +1,5 @@
 /**
- * Dev servers Friday manages for a folder (Arun, 2026-11-19, wave 4: "Dev servers managed: Friday starts your app's server, keeps it
+ * Dev servers ACode manages for a folder (Arun, 2026-11-19, wave 4: "Dev servers managed: ACode starts your app's server, keeps it
  * running across agent runs, shows its port and logs, and restarts it when it crashes."). The pure parts, tested on their own: what a
  * folder declares as a server (package.json scripts, a Procfile, docker compose services) and what to do when one exits (restart with a
  * backoff, three tries, then stop and say so). The runner's side, which starts and keeps the processes, is runner/dev-servers.ts.

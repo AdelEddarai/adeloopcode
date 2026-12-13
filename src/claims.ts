@@ -4,7 +4,7 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
 /**
  * "Done", checked rather than claimed (Arun, 2026-11-15, after reports of agents saying "tests pass" when none ran): what a crew
  * mate's answer says passes (the tests, the build, the linter, the types), and whether a command in its turn backs it. When none
- * does, Friday runs the project's own (app.ts checkClaim) and says how it went; when one failed, the answer is contradicted.
+ * does, ACode runs the project's own (app.ts checkClaim) and says how it went; when one failed, the answer is contradicted.
  */
 
 export type ClaimKind = "tests" | "build" | "lint" | "types";

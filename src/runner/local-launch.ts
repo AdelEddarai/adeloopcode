@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { access, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
@@ -13,16 +14,16 @@ import { own } from "./owned.js";
 import { launchedModel, listOwnModels, onLaunchNeeded, saveOwnModel, upsertLaunched } from "./own-models.js";
 
 /**
- * Local models Friday starts itself (Arun, 2026-12-04: "I want to basically be able to spin up local models within Friday instead
- * doing it manually in terminal"): a model file run by llama-server (or a model Ollama has) as a child of Friday, its log kept,
- * its readiness watched, made one of your own models once it answers, and stopped when you stop it or Friday quits.
+ * Local models ACode starts itself (Arun, 2026-12-04: "I want to basically be able to spin up local models within ACode instead
+ * doing it manually in terminal"): a model file run by llama-server (or a model Ollama has) as a child of ACode, its log kept,
+ * its readiness watched, made one of your own models once it answers, and stopped when you stop it or ACode quits.
  *
  *  - One copy of a file at a time, each on its own port, listening on this computer only.
- *  - A server Friday didn't start (Arun's own llama-server on :8080) is shown as running, "started outside Friday", with Use it;
- *    Friday never stops it.
+ *  - A server ACode didn't start (Arun's own llama-server on :8080) is shown as running, "started outside ACode", with Use it;
+ *    ACode never stops it.
  *  - One that falls over after it was running is started again, twice, each time said in its log and on its row; one that never
  *    got going says why in plain words (local-plan.ts failureReason).
- *  - Quitting Friday ends them (owned.ts), as it ends the coding tools.
+ *  - Quitting ACode ends them (owned.ts), as it ends the coding tools.
  */
 
 export type Phase = "stopped" | "starting" | "running" | "failed";
@@ -65,7 +66,7 @@ interface Prefs {
   opts: Record<string, StartOptions>;
   default?: string;
 }
-const PREFS = () => path.join(os.homedir(), ".friday", "local-models.json");
+const PREFS = () => path.join(acodeHome(), "local-models.json");
 async function loadPrefs(): Promise<Prefs> {
   try {
     const j = JSON.parse(await readFile(PREFS(), "utf8")) as Partial<Prefs>;
@@ -104,7 +105,7 @@ export function cleanOptions(raw: unknown): StartOptions {
 const exe = (name: string) => (process.platform === "win32" ? `${name}.exe` : name);
 const runnable = (p: string) => access(p, process.platform === "win32" ? constants.F_OK : constants.X_OK).then(() => true, () => false);
 
-/** A program on PATH (Friday's fuller one, with Homebrew's folders) or in the usual places, or null. */
+/** A program on PATH (ACode's fuller one, with Homebrew's folders) or in the usual places, or null. */
 async function findProgram(name: string, env: string | undefined, extra: string[] = []): Promise<string | null> {
   if (env) return (await runnable(env)) ? env : null;
   const dirs = [...(childEnv().PATH ?? "").split(path.delimiter), ...extra].filter(Boolean);
@@ -115,11 +116,11 @@ async function findProgram(name: string, env: string | undefined, extra: string[
   return null;
 }
 const home = () => os.homedir();
-/** llama.cpp's server: FRIDAY_LLAMA_SERVER_BIN (the tests' stand-in), PATH, Homebrew, a build in ~/llama.cpp, or Friday's own copy. */
-export const findLlamaServer = () => findProgram("llama-server", process.env.FRIDAY_LLAMA_SERVER_BIN, ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin", path.join(home(), ".local", "bin"), path.join(home(), "llama.cpp", "build", "bin"), path.join(home(), ".friday", "engines", "llama.cpp")]);
-export const findOllama = () => findProgram("ollama", process.env.FRIDAY_OLLAMA_BIN, ["/opt/homebrew/bin", "/usr/local/bin", "/Applications/Ollama.app/Contents/Resources", path.join(process.env.LOCALAPPDATA ?? "", "Programs", "Ollama")]);
-export const findLms = () => findProgram("lms", process.env.FRIDAY_LMS_BIN, [path.join(home(), ".lmstudio", "bin"), path.join(home(), ".cache", "lm-studio", "bin")]);
-export const findBrew = () => findProgram("brew", process.env.FRIDAY_BREW_BIN, ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"]);
+/** llama.cpp's server: ACODE_LLAMA_SERVER_BIN (the tests' stand-in), PATH, Homebrew, a build in ~/llama.cpp, or ACode's own copy. */
+export const findLlamaServer = () => findProgram("llama-server", process.env.ACODE_LLAMA_SERVER_BIN, ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin", path.join(home(), ".local", "bin"), path.join(home(), "llama.cpp", "build", "bin"), path.join(home(), ".acode", "engines", "llama.cpp")]);
+export const findOllama = () => findProgram("ollama", process.env.ACODE_OLLAMA_BIN, ["/opt/homebrew/bin", "/usr/local/bin", "/Applications/Ollama.app/Contents/Resources", path.join(process.env.LOCALAPPDATA ?? "", "Programs", "Ollama")]);
+export const findLms = () => findProgram("lms", process.env.ACODE_LMS_BIN, [path.join(home(), ".lmstudio", "bin"), path.join(home(), ".cache", "lm-studio", "bin")]);
+export const findBrew = () => findProgram("brew", process.env.ACODE_BREW_BIN, ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"]);
 
 const run = (cmd: string, args: string[], timeout = 5000) => new Promise<{ ok: boolean; out: string }>((resolve) => execFile(cmd, args, { timeout, windowsHide: true, env: childEnv() }, (e, out, err) => resolve({ ok: !e, out: String(out || err || "") })));
 
@@ -169,7 +170,7 @@ export async function installLlama(): Promise<{ started: boolean }> {
   return { started: true };
 }
 
-// ── Servers Friday didn't start ───────────────────────────────────────────────
+// ── Servers ACode didn't start ───────────────────────────────────────────────
 
 export interface Outside {
   port: number;
@@ -197,12 +198,12 @@ const getJson = async (url: string, ms = 900) => {
   return r?.ok ? ((await r.json().catch(() => null)) as Record<string, unknown> | null) : null;
 };
 /**
- * Model servers running here that Friday didn't start: the usual ports, and any llama-server's own. FRIDAY_LOCAL_PORTS (a comma
+ * Model servers running here that ACode didn't start: the usual ports, and any llama-server's own. ACODE_LOCAL_PORTS (a comma
  * list) replaces both, which is what the tests use so a real server on this computer is never what they see.
  */
 export async function outsideServers(): Promise<Outside[]> {
   const ours = new Set([...entries.values()].filter((e) => e.kind === "llamacpp" && e.port && e.phase !== "stopped" && e.phase !== "failed").map((e) => e.port!));
-  const env = process.env.FRIDAY_LOCAL_PORTS;
+  const env = process.env.ACODE_LOCAL_PORTS;
   const ports = env !== undefined ? env.split(",").map(Number).filter((n) => n > 0) : [...new Set([...KNOWN_PORTS, ...(await llamaPorts())])];
   const found = await Promise.all(
     ports.filter((p) => !ours.has(p)).map(async (port): Promise<Outside | null> => {
@@ -223,7 +224,7 @@ export async function outsideServers(): Promise<Outside[]> {
 
 // ── Ollama's models ───────────────────────────────────────────────────────────
 
-const OLLAMA = () => process.env.FRIDAY_OLLAMA_URL || "http://127.0.0.1:11434";
+const OLLAMA = () => process.env.ACODE_OLLAMA_URL || "http://127.0.0.1:11434";
 interface OllamaModel {
   name: string;
   bytes: number;
@@ -277,13 +278,13 @@ export interface LocalRow {
   /** About what it takes in memory, running or as it would start. */
   memory?: number;
   note?: string;
-  /** Running, but not started by Friday: never stopped by it. */
+  /** Running, but not started by ACode: never stopped by it. */
   outside?: boolean;
   /** The own model it is, for the pickers. */
   ownId?: string;
   isDefault?: boolean;
   logLines: number;
-  /** For a server Friday didn't start that runs no file found here: what it serves. */
+  /** For a server ACode didn't start that runs no file found here: what it serves. */
   models?: string[];
 }
 
@@ -295,10 +296,10 @@ async function files(fresh = false): Promise<ModelFile[]> {
 }
 
 const memOf = (f: ModelFile, ctx: number) => memoryNeed(f.bytes, ctx, f.kvPerToken);
-/** What the models Friday is running take now, besides `except`. */
+/** What the models ACode is running take now, besides `except`. */
 const taken = (except?: string) => [...entries.values()].filter((e) => e.id !== except && e.file && (e.phase === "running" || e.phase === "starting")).reduce((n, e) => n + memOf(e.file!, e.ctx ?? 8192), 0);
 
-/** Half-done downloads from before Friday last quit, looked for once. */
+/** Half-done downloads from before ACode last quit, looked for once. */
 let scanned = false;
 export async function listLocal(p: { fresh?: boolean } = {}): Promise<{ rows: LocalRow[]; engines: Engines; memory: { total: number; budget: number; free: number; taken: number }; dirs: string[]; downloads: ReturnType<typeof downloads.list> }> {
   if (!scanned) {
@@ -448,7 +449,7 @@ export async function startLocal(p: { id: string; opts?: unknown; force?: boolea
   if (!p.force) {
     const real = await realpath(f.path).catch(() => f.path);
     const out = (await outsideServers()).find((o) => o.modelPath === f.path || o.modelPath === real);
-    if (out) throw Object.assign(new Error(`It's already running on :${out.port}, started outside Friday. Use that one, or start a second copy.`), { code: "running-outside", port: out.port });
+    if (out) throw Object.assign(new Error(`It's already running on :${out.port}, started outside ACode. Use that one, or start a second copy.`), { code: "running-outside", port: out.port });
   }
   const bin = await findLlamaServer();
   if (!bin) throw Object.assign(new Error("llama.cpp isn't installed on this computer. Install it, then start the model."), { code: "no-engine" });
@@ -543,13 +544,13 @@ async function watchReady(e: Entry, gen: number): Promise<void> {
   try {
     await upsertLaunched({ launch: e.id, name: e.file!.name, baseUrl: `${base}/v1`, model, provider: "llamacpp" });
   } catch (err) {
-    say(e, `Friday couldn't add it to your models: ${(err as Error).message}`);
+    say(e, `ACode couldn't add it to your models: ${(err as Error).message}`);
   }
   if (e.gen !== gen) return;
   e.phase = "running";
   e.progress = 100;
   e.readyAt = Date.now();
-  say(e, `Friday: ready on :${e.port}, ${e.ctx?.toLocaleString("en-US")} tokens of context.`);
+  say(e, `ACode: ready on :${e.port}, ${e.ctx?.toLocaleString("en-US")} tokens of context.`);
   e.settle?.();
 }
 
@@ -569,7 +570,7 @@ function exited(e: Entry, gen: number, code: number | null, why?: string): void 
   if (e.readyAt && e.restarts < RESTARTS) {
     e.restarts++;
     // The row says it briefly; the log keeps why.
-    say(e, `Friday: llama-server stopped unexpectedly: ${reason} Starting it again (${e.restarts} of ${RESTARTS}).`);
+    say(e, `ACode: llama-server stopped unexpectedly: ${reason} Starting it again (${e.restarts} of ${RESTARTS}).`);
     e.note = `Restarted after it stopped unexpectedly (${e.restarts} of ${RESTARTS}). Its log says why.`;
     e.phase = "starting";
     e.progress = 0;
@@ -582,7 +583,7 @@ function exited(e: Entry, gen: number, code: number | null, why?: string): void 
   e.phase = "failed";
   e.progress = 0;
   e.note = e.readyAt ? `llama-server kept stopping: ${reason}` : reason;
-  say(e, `Friday: ${e.note}`);
+  say(e, `ACode: ${e.note}`);
   e.settle?.(new Error(e.note));
 }
 
@@ -593,7 +594,7 @@ async function waitFor(e: Entry, signal?: AbortSignal): Promise<void> {
   await Promise.race([e.ready, new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(new Error("Stopped waiting for it.")), { once: true }))]);
 }
 
-/** Stop a model Friday started: asked to end, then ended. Never one Friday didn't start. */
+/** Stop a model ACode started: asked to end, then ended. Never one ACode didn't start. */
 export async function stopLocal(p: { id: string }): Promise<{ id: string; phase: Phase }> {
   if (p.id.startsWith("ollama:")) return stopOllama(p.id.slice(7));
   const e = entries.get(p.id);
@@ -608,7 +609,7 @@ export async function stopLocal(p: { id: string }): Promise<{ id: string; phase:
   e.progress = 0;
   e.note = "";
   e.settle?.(new Error("It was stopped."));
-  say(e, "Friday: stopped.");
+  say(e, "ACode: stopped.");
   if (child && child.exitCode === null) {
     const gone = new Promise<void>((r) => child.once("close", () => r()));
     killTree(child, "SIGTERM");
@@ -621,7 +622,7 @@ export async function stopLocal(p: { id: string }): Promise<{ id: string; phase:
   return { id: e.id, phase: "stopped" };
 }
 
-/** Just what Friday is running or starting now, for a picker: cheap, nothing on disk or the network is looked at. */
+/** Just what ACode is running or starting now, for a picker: cheap, nothing on disk or the network is looked at. */
 export function runningLocal(): { models: { id: string; phase: Phase; progress: number; port: number | null; note?: string }[] } {
   return { models: [...entries.values()].filter((e) => e.phase !== "stopped").map((e) => ({ id: e.id, phase: e.phase, progress: e.progress, port: e.port, ...(e.note ? { note: e.note } : {}) })) };
 }
@@ -685,14 +686,14 @@ async function startOllama(name: string, wait?: boolean, signal?: AbortSignal): 
       if (e.gen !== gen) return;
       e.phase = "running";
       e.progress = 100;
-      say(e, "Friday: ready in Ollama.");
+      say(e, "ACode: ready in Ollama.");
       e.settle?.();
     },
     (err: Error) => {
       if (e.gen !== gen) return;
       e.phase = "failed";
       e.note = err.message;
-      say(e, `Friday: ${err.message}`);
+      say(e, `ACode: ${err.message}`);
       e.settle?.(err);
     },
   );
@@ -708,7 +709,7 @@ async function stopOllama(name: string): Promise<{ id: string; phase: Phase }> {
     e.gen++;
     e.phase = "stopped";
     e.settle?.(new Error("It was stopped."));
-    say(e, "Friday: unloaded from Ollama.");
+    say(e, "ACode: unloaded from Ollama.");
   }
   return { id, phase: "stopped" };
 }
@@ -716,8 +717,8 @@ async function stopOllama(name: string): Promise<{ id: string; phase: Phase }> {
 // ── Use it, show it, remove it ────────────────────────────────────────────────
 
 /**
- * The own model to pick in a session for a row: one Friday runs (started first, and waited for, when `start`), or a server
- * Friday didn't start (added to your models as it is, once).
+ * The own model to pick in a session for a row: one ACode runs (started first, and waited for, when `start`), or a server
+ * ACode didn't start (added to your models as it is, once).
  */
 export async function useLocal(p: { id: string; start?: boolean; signal?: AbortSignal }): Promise<{ ownId: string }> {
   if (p.id.startsWith("outside:")) {
@@ -763,7 +764,7 @@ export async function revealLocal(p: { id: string }): Promise<{ ok: true }> {
 
 /**
  * The file deleted, after the person said yes on the page (it asks first, always): every part of a split model, and what a
- * Hugging Face snapshot link points at. Only a file in one of the places Friday looks, and never one that is running.
+ * Hugging Face snapshot link points at. Only a file in one of the places ACode looks, and never one that is running.
  */
 export async function removeLocal(p: { id: string }): Promise<{ ok: true; freed: number }> {
   const f = (await files(true)).find((x) => x.id === p.id);
@@ -773,7 +774,7 @@ export async function removeLocal(p: { id: string }): Promise<{ ok: true; freed:
   const real = await realpath(f.path).catch(() => f.path);
   if ((await outsideServers()).some((o) => o.modelPath === f.path || o.modelPath === real)) throw new Error("Another server is running it. Stop that server first.");
   const inside = modelDirs().some((d) => !path.relative(path.resolve(d.dir), path.resolve(f.path)).startsWith(".."));
-  if (!inside) throw new Error("Friday only removes model files in the folders it looks in.");
+  if (!inside) throw new Error("ACode only removes model files in the folders it looks in.");
   for (const part of await partsOf(f.path)) {
     const target = await linkTarget(part);
     await rm(part, { force: true });
@@ -787,12 +788,12 @@ export async function removeLocal(p: { id: string }): Promise<{ ok: true; freed:
 /** Files found again now: after a download, or the person's Refresh. */
 export const refreshFiles = () => void (filesCache = null);
 
-/** For the tests: everything Friday started here, stopped. */
+/** For the tests: everything ACode started here, stopped. */
 export async function stopAllLocal(): Promise<void> {
   await Promise.all([...entries.values()].filter((e) => e.phase === "running" || e.phase === "starting").map((e) => stopLocal({ id: e.id })));
 }
 
-// A step sent to a model Friday runs while it's stopped starts it and waits (own-models.ts ownComplete).
+// A step sent to a model ACode runs while it's stopped starts it and waits (own-models.ts ownComplete).
 onLaunchNeeded(async (launch, signal) => {
   const e = entries.get(launch);
   if (e?.phase === "running" && e.port) return launch.startsWith("ollama:") ? null : `http://127.0.0.1:${e.port}/v1`;

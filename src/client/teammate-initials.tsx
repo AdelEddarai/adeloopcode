@@ -1,12 +1,12 @@
 /**
  * A teammate's face as plain initials: its round blob in its colour with one or two letters, the size of its face (Arun,
- * 2026-10-28, for the website's pictures of Crew). Chosen on this computer with `localStorage["friday.faces"] = "initials"`,
+ * 2026-10-28, for the website's pictures of Crew). Chosen on this computer with `localStorage["acode.faces"] = "initials"`,
  * read once a load.
  *
  */
 import { BlobFace } from "./teammate-face.js";
 
-const KEY = "friday.faces";
+const KEY = "acode.faces";
 let read: boolean | null = null;
 
 /** Whether faces are drawn as initials on this computer (eyes otherwise). */
@@ -21,7 +21,7 @@ export function initialsFaces(): boolean {
 }
 
 /** A look is its teammate's name, or that name with a shuffle's "-2" or "-k3x9q" after it (Teammates.tsx distinctLook). */
-const nameOf = (seed: string) => seed.replace(/^v2:/, "").replace(/(-[a-z0-9]{1,5})+$/, "").trim() || "Friday";
+const nameOf = (seed: string) => seed.replace(/^v2:/, "").replace(/(-[a-z0-9]{1,5})+$/, "").trim() || "ACode";
 
 /** "Nova" N, "Ada Park" AP. */
 export function initialsOf(seed: string): string {

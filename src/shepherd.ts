@@ -6,16 +6,16 @@ import { MAIN_LANE, type DiffFile, type SessionEvent } from "./types.js";
 /**
  * Seeing a pull request through to merge.
  *
- * After a person hands Friday the pull request, the slow part of shipping is the loop around it: a check goes red, a
+ * After a person hands ACode the pull request, the slow part of shipping is the loop around it: a check goes red, a
  * reviewer leaves comments, somebody has to read the log or the comment, get the agent to fix it, commit, push, and wait
- * again. Friday runs that loop. This is the decision at each look: given the session and where the pull request stands,
+ * again. ACode runs that loop. This is the decision at each look: given the session and where the pull request stands,
  * what to do next. The app carries it out; nothing here touches GitHub or the folder.
  */
 
 /** Who the loop acts as, in the log. */
-export const FRIDAY = { id: "friday", name: "Friday", kind: "system" as const };
+export const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
 
-/** Rounds of failing checks Friday will hand to the agent before saying a person is needed. */
+/** Rounds of failing checks ACode will hand to the agent before saying a person is needed. */
 export const MAX_CHECK_ROUNDS = 3;
 /** Tries at a conflict with the base branch before saying a person is needed. */
 export const MAX_CONFLICT_ROUNDS = 2;
@@ -23,7 +23,7 @@ export const MAX_CONFLICT_ROUNDS = 2;
 export const REVIEW_GRACE_MS = 30_000;
 /** How long after a push GitHub is given to start checking the new commit, so the old commit's red is not read as new. */
 export const PUSH_SETTLE_MS = 90_000;
-/** How long a pull request is watched before Friday stops on its own: a week is a review nobody is coming back to. */
+/** How long a pull request is watched before ACode stops on its own: a week is a review nobody is coming back to. */
 export const MAX_WATCH_MS = 7 * 24 * 3_600_000;
 
 export type ShepherdAction =
@@ -45,10 +45,10 @@ export function shepherdNext(state: SessionState, events: SessionEvent[], status
   if (!watch) return { kind: "wait", why: "nothing to watch" };
   // A watch has an end: without one, a pull request nobody came back to was asked about every minute for ever.
   const started = events.find((e) => e.seq === watch.since)?.ts ?? now;
-  if (now - started > MAX_WATCH_MS) return { kind: "end", outcome: "stopped", text: "Friday watched this pull request for a week and stopped. Press “See it through to merge” again to carry on." };
+  if (now - started > MAX_WATCH_MS) return { kind: "end", outcome: "stopped", text: "ACode watched this pull request for a week and stopped. Press “See it through to merge” again to carry on." };
   if (!status) return { kind: "wait", why: "the pull request couldn't be read" };
-  if (status.state === "merged") return { kind: "end", outcome: "merged", text: "Merged. Friday saw the pull request through." };
-  if (status.state === "closed") return { kind: "end", outcome: "closed", text: "The pull request was closed, so Friday stopped watching it." };
+  if (status.state === "merged") return { kind: "end", outcome: "merged", text: "Merged. ACode saw the pull request through." };
+  if (status.state === "closed") return { kind: "end", outcome: "closed", text: "The pull request was closed, so ACode stopped watching it." };
 
   const lane = watch.lane;
   const run = runOf(state, lane).status;
@@ -63,7 +63,7 @@ export function shepherdNext(state: SessionState, events: SessionEvent[], status
   const handOffs = mine.filter((e) => e.body.type === "pr.shepherd.step" && (e.body.step === "checks" || e.body.step === "comments" || e.body.step === "conflicts"));
   const lastHand = handOffs.at(-1);
   const lastCommit = events.findLast((e) => e.body.type === "folder.committed" && !e.body.error);
-  // A push with no commit of Friday's: the agent's own merge of the base, pushed (app.ts, a resolved conflict).
+  // A push with no commit of ACode's: the agent's own merge of the base, pushed (app.ts, a resolved conflict).
   const lastPushed = mine.findLast((e) => e.body.type === "pr.shepherd.step" && e.body.step === "pushed");
   const doneAt = Math.max(lastCommit?.seq ?? 0, lastPushed?.seq ?? 0);
 
@@ -86,7 +86,7 @@ export function shepherdNext(state: SessionState, events: SessionEvent[], status
   if (lastCommit && lastCommit.actor.id === FRIDAY.id && now - lastCommit.ts < PUSH_SETTLE_MS) return { kind: "wait", why: "GitHub is picking up the push" };
   if (lastPushed && now - lastPushed.ts < PUSH_SETTLE_MS) return { kind: "wait", why: "GitHub is picking up the push" };
   // A conflict with the base: the agent merges the base in, resolves it, runs the tests and pushes the merge itself (a merge commit
-  // isn't a diff Friday can commit for it). Twice at most; a conflict it couldn't settle is a person's.
+  // isn't a diff ACode can commit for it). Twice at most; a conflict it couldn't settle is a person's.
   if (status.mergeable === false) {
     const rounds = handOffs.filter((e) => e.body.type === "pr.shepherd.step" && e.body.step === "conflicts").length;
     if (rounds >= MAX_CONFLICT_ROUNDS) return { kind: "end", outcome: "stopped", text: `The pull request still conflicts with its base branch after ${MAX_CONFLICT_ROUNDS} tries. A person needs to resolve it.` };
@@ -106,11 +106,11 @@ function pushOrStop(events: SessionEvent[], after: SessionEvent[], ended: Sessio
     const review = events.findLast((e) => e.body.type === "review.done" && e.body.runSeq === ended.seq);
     if (!review && now - ended.ts < REVIEW_GRACE_MS) return { kind: "wait", why: "the fix is about to be reviewed" };
     // No review, or one that couldn't be read, is never a yes (Arun, 2026-11-13: "air tight"): a fix it never read isn't pushed.
-    if (!review) return { kind: "end", outcome: "stopped", text: "The second review of the fix never came back, so Friday didn't push it. Have a look at the change." };
-    if (review.body.type === "review.done" && review.body.error) return { kind: "end", outcome: "stopped", text: `Friday didn't push the fix: ${review.body.error.replace(/\.$/, "")}. Have a look at the change.` };
+    if (!review) return { kind: "end", outcome: "stopped", text: "The second review of the fix never came back, so ACode didn't push it. Have a look at the change." };
+    if (review.body.type === "review.done" && review.body.error) return { kind: "end", outcome: "stopped", text: `ACode didn't push the fix: ${review.body.error.replace(/\.$/, "")}. Have a look at the change.` };
     if (review?.body.type === "review.done" && review.body.sent) return { kind: "wait", why: "the agent is fixing what the review found" };
     if (review?.body.type === "review.done" && review.body.findings.some((f) => f.severity !== "low")) {
-      return { kind: "end", outcome: "stopped", text: "The second review still found problems in the fix, so Friday didn't push it. Have a look at the review on the change." };
+      return { kind: "end", outcome: "stopped", text: "The second review still found problems in the fix, so ACode didn't push it. Have a look at the review on the change." };
     }
   }
   const results = new Map<string, boolean | null>();
@@ -121,9 +121,9 @@ function pushOrStop(events: SessionEvent[], after: SessionEvent[], ended: Sessio
     files: diff?.body.type === "agent.diff" ? diff.body.files : [],
   });
   // Its own tests failing after the fix: not pushed, whatever else the receipt says.
-  if (receipt.tests === "fail") return { kind: "end", outcome: "stopped", text: "The fix's own tests failed, so Friday didn't push it. A person needs to look." };
+  if (receipt.tests === "fail") return { kind: "end", outcome: "stopped", text: "The fix's own tests failed, so ACode didn't push it. A person needs to look." };
   const bad = receipt.flags.find((f) => f.level === "bad");
-  if (bad) return { kind: "end", outcome: "stopped", text: `Friday didn't push the fix: ${bad.text.replace(/\.$/, "")}. A person needs to look.` };
+  if (bad) return { kind: "end", outcome: "stopped", text: `ACode didn't push the fix: ${bad.text.replace(/\.$/, "")}. A person needs to look.` };
   return { kind: "push", reason, since };
 }
 

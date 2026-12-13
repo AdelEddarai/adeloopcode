@@ -49,14 +49,14 @@ export interface CatalogEntry {
   clientHint?: string;
   /**
    * This provider only signs in clients whose redirect URI it has approved —
-   * in practice its own partner list plus localhost. It connects when Friday
+   * in practice its own partner list plus localhost. It connects when ACode
    * runs on your machine and is refused from a hosted URL, which is worth
    * saying on the card rather than at the end of a sign-in.
    */
   localhostOnly?: boolean;
   /**
    * Runs on a machine, not as a hosted service. The default URL is a localhost
-   * one, which resolves on the *server* — so it only works when Friday runs on
+   * one, which resolves on the *server* — so it only works when ACode runs on
    * the same machine, and the URL has to be editable for anything else.
    */
   local?: boolean;
@@ -206,7 +206,7 @@ export const MCP_CATALOG: CatalogEntry[] = [
     name: "Atlassian Rovo",
     domain: "atlassian.com",
     mark: "grid",
-    blurb: "Access Jira & Confluence from Friday.",
+    blurb: "Access Jira & Confluence from ACode.",
     url: "https://mcp.atlassian.com/v1/mcp",
     auth: "oauth",
     category: "Issues and projects",

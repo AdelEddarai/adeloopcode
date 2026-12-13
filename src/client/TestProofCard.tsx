@@ -2,7 +2,7 @@
  * Test proof in the chat (types.ts proof.tests, test-proof.ts; Arun, 2026-11-22: "how do we show proofs for tests ran and stuff?", then
  * "make this slimmer and better designed as well"): for a change that draws nothing, the tests that ran on it, in one line: passed or
  * failing, the test command (only its test part: "cd app && npm test" reads "npm test"), its counts and how long it took, the output on
- * request. Several commands are a line each under it; the tests that failed are named under theirs. Who ran it is on the mark; Friday
+ * request. Several commands are a line each under it; the tests that failed are named under theirs. Who ran it is on the mark; ACode
  * checking a reply that only said so says it in the line. Can be put away, as a clip can.
  *
  * It is the one card for a check (the redesign of 2026-11-27): a pass stays this one quiet line; a failure opens to the failing
@@ -15,7 +15,7 @@ import { countsLine, expectedGot, testPart } from "../test-proof.js";
 import { Icon } from "./icons.js";
 import "./proof-clip-card.css";
 
-const KEY = (sid: string) => `friday.testProofHidden.${sid}`;
+const KEY = (sid: string) => `acode.testProofHidden.${sid}`;
 const hiddenOf = (sid: string): Set<number> => {
   try {
     return new Set(JSON.parse(localStorage.getItem(KEY(sid)) ?? "[]") as number[]);
@@ -44,7 +44,7 @@ export function TestProofCard({ ev, sid, by, onFix }: { ev: SessionEvent; sid: s
   // Counted only from what the runner printed: a failed run whose failures weren't printed is "Tests failed", never "1 test failing".
   const failed = runs.reduce((n, r) => n + (r.failed || (r.ok ? 0 : r.failing?.length || 0)), 0);
   const title = ok ? "Tests passed" : !failed ? "Tests failed" : failed === 1 ? "1 test failing" : `${failed} tests failing`;
-  const who = b.by === "friday" ? "Friday ran them: the reply said the tests pass, and nothing in its turn ran them" : `Run by ${by || "the agent"} in this turn`;
+  const who = b.by === "friday" ? "ACode ran them: the reply said the tests pass, and nothing in its turn ran them" : `Run by ${by || "the agent"} in this turn`;
   const hide = (on: boolean) => (setHidden(on), keep(sid, ev.seq, on));
   const one = runs.length === 1 ? runs[0]! : null;
   const tails = runs.filter((r) => r.tail);
@@ -81,7 +81,7 @@ export function TestProofCard({ ev, sid, by, onFix }: { ev: SessionEvent; sid: s
         )}
         {b.by === "friday" && (
           <span className="tpc-tag" title={who}>
-            by Friday
+            by ACode
           </span>
         )}
         {/* When it passed, at the end of its quiet line (the polish mock's pass line). */}

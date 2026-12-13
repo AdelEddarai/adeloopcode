@@ -2,14 +2,14 @@ import type { Redis } from "ioredis";
 import { ENGINE_TOOLS, MAIN_LANE, type EngineTool, type SessionEvent } from "./types.js";
 
 /**
- * Tokens, for every agent a workspace runs: Friday's own and the coding tools people bring (Claude Code, Codex, Cursor, Copilot).
+ * Tokens, for every agent a workspace runs: ACode's own and the coding tools people bring (Claude Code, Codex, Cursor, Copilot).
  *
- * The meter (metering.ts) is Friday's allowance and counts only Friday's agent, weighted by model. This counts what each tool
+ * The meter (metering.ts) is ACode's allowance and counts only ACode's agent, weighted by model. This counts what each tool
  * said it used, as it said it, so one page can show all of them side by side. Tokens, not money: most people run those tools on
  * a subscription, where what they notice is a limit, not a bill.
  *
- * It also keeps "tokens saved": when an agent joins or takes over, Friday hands it what the others already did. What those
- * agents spent getting there is measured; so is what Friday passed on. Saved is the difference, an estimate that redoing the
+ * It also keeps "tokens saved": when an agent joins or takes over, ACode hands it what the others already did. What those
+ * agents spent getting there is measured; so is what ACode passed on. Saved is the difference, an estimate that redoing the
  * work would have cost about what it cost the first time.
  */
 
@@ -83,8 +83,8 @@ export function shortTokens(t: number): string {
 export const tokensIn = (text: string) => Math.ceil(text.length / 4);
 
 /**
- * What agents spent before `before` (a seq), as the log has it: Friday's own steps carry `tokens`, a coding tool's turns an
- * `agent.usage`. Only what was counted: a tool from before Friday recorded usage adds nothing. A tool's cache reads are left
+ * What agents spent before `before` (a seq), as the log has it: ACode's own steps carry `tokens`, a coding tool's turns an
+ * `agent.usage`. Only what was counted: a tool from before ACode recorded usage adds nothing. A tool's cache reads are left
  * out: they are its own instructions and tools re-read every turn, cheap, and paid again by any agent whatever it was handed,
  * so counting them made one short session's "saved" three times what the work was.
  */

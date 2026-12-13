@@ -206,7 +206,7 @@ const css = /* css */ `
   height: 100%;
 }
 
-/* Count: at least as wide as it is high, the number centred; a rounded square, not round (Friday: no pills on badges) */
+/* Count: at least as wide as it is high, the number centred; a rounded square, not round (ACode: no pills on badges) */
 .ui-bdgc[data-count] {
   justify-content: center;
   min-width: var(--h);

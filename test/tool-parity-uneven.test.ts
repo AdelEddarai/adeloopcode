@@ -1,4 +1,4 @@
-// Every coding tool held to the same promises (Arun, 2026-11-27: "fix uneven across tools"; docs/coding-tools-parity.md): Friday's
+// Every coding tool held to the same promises (Arun, 2026-11-27: "fix uneven across tools"; docs/coding-tools-parity.md): ACode's
 // MCP server reaches Crush and Muse as it does the others, Crush runs in Plan with its editing and shell tools hidden, a mode a tool
 // can't honour is said plainly in one place, tools without the agent tools aren't told to use them, a limit in a key-based tool's
 // words reaches the hand-off, and every tool's usage card says something true.
@@ -14,7 +14,7 @@ import { meshHead } from "../src/mesh-note.js";
 import { promptFor } from "../src/engine/hub.js";
 import { ENGINE_TOOLS, modeRefusal, NO_AGENT_TOOLS, TOOL_MODES, type MeshNote, type SessionEvent } from "../src/types.js";
 
-const friday = { command: "/usr/local/bin/node", args: ["/home/me/.friday/friday-mcp.mjs"], env: { FRIDAY_MESH_FILE: "/home/me/.friday/mesh/abc.url" } };
+const friday = { command: "/usr/local/bin/node", args: ["/home/me/.friday/friday-mcp.mjs"], env: { ACODE_MESH_FILE: "/home/me/.friday/mesh/abc.url" } };
 const spec = (s: Partial<TurnSpec> = {}): TurnSpec => ({ prompt: "Look", system: "", resumeId: null, mode: "full", ...s });
 const run = (parse: ReturnType<typeof plainText>, lines: string[], code: number | null = 0): AdapterOut[] => [...lines.flatMap((l) => parse(l)), ...(parse.end?.(code) ?? [])];
 
@@ -44,13 +44,13 @@ function crushHome() {
   return { home, real, env: {} as NodeJS.ProcessEnv };
 }
 
-test("Crush: nothing changes for a turn that needs neither Friday's server nor Plan", () => {
+test("Crush: nothing changes for a turn that needs neither ACode's server nor Plan", () => {
   const { home, env } = crushHome();
   assert.equal(crushConfig(spec(), env, home), null);
   assert.deepEqual(ADAPTERS.crush.env!(spec()), {});
 });
 
-test("Crush: Friday's MCP server goes in a config of Friday's that is the person's own plus it, their context files still named", () => {
+test("Crush: ACode's MCP server goes in a config of ACode's that is the person's own plus it, their context files still named", () => {
   const { home, real, env } = crushHome();
   // Their own config, written as Crush's docs write it: a comment and trailing commas.
   writeFileSync(path.join(real, "crush.json"), `{\n  // mine\n  "providers": { "anthropic": { "api_key": "$ANTHROPIC_API_KEY", }, },\n  "mcp": { "db": { "type": "stdio", "command": "db-mcp" } },\n  "options": { "debug": true },\n}\n`);
@@ -63,7 +63,7 @@ test("Crush: Friday's MCP server goes in a config of Friday's that is the person
   assert.equal(j.options.debug, true);
   assert.deepEqual(j.options.global_context_paths, [path.join(real, "CRUSH.md"), path.join(home, ".config", "AGENTS.md")]);
   assert.equal(j.options.disabled_tools, undefined, "Auto hides nothing");
-  assert.ok(!existsSync(path.join(dir, "crushrc")), "no crushrc of theirs, none of Friday's");
+  assert.ok(!existsSync(path.join(dir, "crushrc")), "no crushrc of theirs, none of ACode's");
   // The same turn again uses the same folder.
   assert.equal(crushConfig(spec({ friday }), env, home), dir);
 });
@@ -74,7 +74,7 @@ test("Crush: their own crush.json that isn't JSON is left to run alone outside P
   assert.equal(crushConfig(spec({ friday }), env, home), null);
 });
 
-test("Crush in Plan: its editing and shell tools are hidden in the JSON and, after their own crushrc, in a crushrc of Friday's", () => {
+test("Crush in Plan: its editing and shell tools are hidden in the JSON and, after their own crushrc, in a crushrc of ACode's", () => {
   const { home, real, env } = crushHome();
   writeFileSync(path.join(real, "crush.json"), JSON.stringify({ options: { disabled_tools: ["sourcegraph"] } }));
   writeFileSync(path.join(real, "crushrc"), "provider add ollama --type ollama\n");
@@ -82,11 +82,11 @@ test("Crush in Plan: its editing and shell tools are hidden in the JSON and, aft
   const j = JSON.parse(readFileSync(path.join(dir, "crush.json"), "utf8"));
   assert.deepEqual(j.options.disabled_tools, ["sourcegraph", ...CRUSH_PLAN_DENY]);
   for (const t of ["bash", "edit", "multiedit", "write"]) assert.ok(CRUSH_PLAN_DENY.includes(t));
-  assert.equal(j.mcp, undefined, "no Friday server was given");
+  assert.equal(j.mcp, undefined, "no ACode server was given");
   const rc = readFileSync(path.join(dir, "crushrc"), "utf8").split("\n");
   assert.equal(rc[1], `source '${path.join(real, "crushrc").replace(/\\/g, "/")}'`);
   assert.equal(rc[2], `permissions deny ${CRUSH_PLAN_DENY.join(" ")}`);
-  // Plan with a config that can't be read still runs with Friday's folder: never a Plan turn that can edit.
+  // Plan with a config that can't be read still runs with ACode's folder: never a Plan turn that can edit.
   writeFileSync(path.join(real, "crush.json"), "{ broken");
   const blind = crushConfig(spec({ mode: "plan" }), env, home)!;
   assert.deepEqual(JSON.parse(readFileSync(path.join(blind, "crush.json"), "utf8")).options.disabled_tools, CRUSH_PLAN_DENY);
@@ -112,7 +112,7 @@ test("Crush's CRLF output reads as its answer, and its Plan turns are offered", 
 
 // ── Muse ─────────────────────────────────────────────────────────────
 
-test("Muse: Friday's server is asked for with sessionMcp and goes with session/start only once Muse grants it", () => {
+test("Muse: ACode's server is asked for with sessionMcp and goes with session/start only once Muse grants it", () => {
   assert.deepEqual(JSON.parse(muse.stdin(spec({ friday }))).params.capabilities.requestedCapabilities, ["sessionMcp"]);
   assert.deepEqual(JSON.parse(muse.stdin(spec())).params.capabilities.requestedCapabilities, []);
   assert.deepEqual(museMcp(friday, ["sessionMcp"]), { config: { mcpServers: { friday: { transport: "stdio", command: friday.command, args: friday.args, env: friday.env, mode: "optional" } } } });

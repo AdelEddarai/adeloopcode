@@ -188,7 +188,7 @@ test("a yes given while the run waits on it doesn't split the run in two", () =>
 });
 
 test("a turn carried on without a start of its own is about the last ask, and a later run that changed nothing is not credited", () => {
-  // From a live session: SLOW asked, paused, resumed with Friday's own carry-on, which changed README; then a run that failed at
+  // From a live session: SLOW asked, paused, resumed with ACode's own carry-on, which changed README; then a run that failed at
   // sign-in reported the same change set and read "Because Arun asked: SIGNOUT…", for edits it never made.
   const you = (seq: number, text: string): SessionEvent => ({ seq, ts: seq, actor: { id: "a", name: "Arun", kind: "human" }, body: { type: "instruction", text, interrupt: false } }) as SessionEvent;
   const readme: EventBody = { type: "agent.diff", base: "abc123", files: [{ path: "README.md", status: "modified", additions: 2, deletions: 0, patch: "+x" }] };
@@ -212,7 +212,7 @@ test("a turn carried on without a start of its own is about the last ask, and a 
     false,
   );
   const runs = items.filter((i) => i.kind === "run") as Extract<(typeof items)[number], { kind: "run" }>[];
-  assert.equal(runs[1]!.ask?.text, "SLOW work through the long refactor", "the resumed turn is still about what was asked, not Friday's carry-on");
+  assert.equal(runs[1]!.ask?.text, "SLOW work through the long refactor", "the resumed turn is still about what was asked, not ACode's carry-on");
   assert.equal(runs[2]!.unchanged, true);
   assert.equal(runs[2]!.ask?.text, "SLOW work through the long refactor", "credited to the ask that made the changes");
 });

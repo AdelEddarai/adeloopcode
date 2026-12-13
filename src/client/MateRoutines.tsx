@@ -13,7 +13,7 @@ import { TimeField } from "./time-field.js";
 /**
  * A crew mate's routines (Arun, 2026-11-15: "add routines too, make it very advanced also not native controls or anything too and
  * make it nicely designed... combine the check ins with the routines"): what it does on its own, on a schedule. Each is a card that
- * turns on and off where it stands and says when it runs next; opened, it is edited with Friday's own controls (a schedule's kinds
+ * turns on and off where it stands and says when it runs next; opened, it is edited with ACode's own controls (a schedule's kinds
  * as one segmented row, the time on steppers, the days as chips), where it runs (its main chat, or a new thread each time), and
  * whether a run with nothing new stays quiet. Run now runs one at once. Kept as the crew mate's check-ins, which they always were.
  */
@@ -44,7 +44,7 @@ const clock = (hhmm: string) => {
   d.setHours(h!, m!, 0, 0);
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 };
-/** A routine's schedule in words: "Weekdays at 9:00 AM", "Every 4 hours", "Mondays and Fridays at 4:00 PM". */
+/** A routine's schedule in words: "Weekdays at 9:00 AM", "Every 4 hours", "Mondays and ACodes at 4:00 PM". */
 export function scheduleWords(c: Pick<CheckIn, "every" | "at" | "days" | "hours">): string {
   if (c.every === "hourly") return "Every hour, on the hour";
   if (c.every === "every") return `Every ${c.hours ?? 4} hours`;

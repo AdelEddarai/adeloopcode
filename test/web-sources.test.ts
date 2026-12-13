@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { webSourcesIn } from "../src/web-sources.js";
 
-test("Friday's own search: the findings, then its titled sources", () => {
+test("ACode's own search: the findings, then its titled sources", () => {
   const out = "Electron 44 added X (October 2026) https://www.electronjs.org/blog/electron-44-0.\n\nSources:\n- Electron 44.0.0 | Electron https://www.electronjs.org/blog/electron-44-0\n- Releases https://github.com/electron/electron/releases";
   assert.deepEqual(webSourcesIn(out), [
     { url: "https://www.electronjs.org/blog/electron-44-0", title: "Electron 44.0.0 | Electron" },

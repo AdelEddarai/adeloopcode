@@ -1,6 +1,6 @@
 "use strict";
 // The pure parts of the Servers view (servers.js; Arun, 2026-11-19, wave 4: "Dev servers managed… shows its port and logs, and restarts
-// it when it crashes."): the words, icons and notices, from what Friday says about a folder's servers (/api/vscode/servers). Tested on their own.
+// it when it crashes."): the words, icons and notices, from what ACode says about a folder's servers (/api/vscode/servers). Tested on their own.
 
 const MAX_TRIES = 3;
 
@@ -74,11 +74,11 @@ function notices(prev, next, armed) {
   const out = [];
   for (const s of next || []) {
     const p = was.get(k(s));
-    if (s.phase === "restarting" && (!p || p.phase !== "restarting" || p.tries !== s.tries)) out.push({ kind: "restarting", id: s.id, root: s.root, text: `${s.name} crashed. Friday is starting it again (try ${s.tries} of ${MAX_TRIES}).` });
-    // A restart that came and went between two looks is still said, from the note Friday leaves.
+    if (s.phase === "restarting" && (!p || p.phase !== "restarting" || p.tries !== s.tries)) out.push({ kind: "restarting", id: s.id, root: s.root, text: `${s.name} crashed. ACode is starting it again (try ${s.tries} of ${MAX_TRIES}).` });
+    // A restart that came and went between two looks is still said, from the note ACode leaves.
     else if (s.phase === "running" && p && p.phase !== "running" && /^Back up after/.test(s.note || "")) out.push({ kind: "back", id: s.id, root: s.root, text: `${s.name} is ${String(s.note).replace(/^Back up/, "back up").replace(/\.$/, "")}.` });
     else if (s.phase === "running" && p && p.phase === "running" && s.note !== p.note && /^Back up after/.test(s.note || "")) out.push({ kind: "back", id: s.id, root: s.root, text: `${s.name} is ${String(s.note).replace(/^Back up/, "back up").replace(/\.$/, "")}.` });
-    else if (s.phase === "crashed" && p && p.phase !== "crashed") out.push({ kind: "crashed", id: s.id, root: s.root, text: `${s.name} crashed ${MAX_TRIES} times in a row, so Friday stopped starting it again.` });
+    else if (s.phase === "crashed" && p && p.phase !== "crashed") out.push({ kind: "crashed", id: s.id, root: s.root, text: `${s.name} crashed ${MAX_TRIES} times in a row, so ACode stopped starting it again.` });
   }
   return out;
 }
@@ -88,7 +88,7 @@ function nextDelay(servers) {
   return (servers || []).some((s) => s.phase === "starting" || s.phase === "restarting") ? 1000 : (servers || []).some(isUp) ? 3000 : 6000;
 }
 
-/** Log lines for the Output channel: a line each, as Friday kept them. */
+/** Log lines for the Output channel: a line each, as ACode kept them. */
 const logText = (lines) => (lines || []).map((l) => l.text).join("\n");
 
 module.exports = { MAX_TRIES, isUp, describe, iconFor, statusWords, signature, notices, nextDelay, logText };

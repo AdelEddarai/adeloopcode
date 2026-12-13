@@ -1,6 +1,6 @@
 /**
- * A Friday the desktop app opened but didn't start: the terminal edition's, running on the same folder (start.ts `already`).
- * Asked every `everyMs` whether it still answers as Friday; two misses running and `onGone` is called, once, so the app can
+ * A ACode the desktop app opened but didn't start: the terminal edition's, running on the same folder (start.ts `already`).
+ * Asked every `everyMs` whether it still answers as ACode; two misses running and `onGone` is called, once, so the app can
  * start its own instead of leaving its window on an address nothing answers. Returns what stops the watch.
  */
 export function watchBorrowed(url: string, onGone: () => void, o: { everyMs?: number; misses?: number } = {}): () => void {

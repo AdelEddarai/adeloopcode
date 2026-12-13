@@ -68,7 +68,7 @@ export function ColumnCode({ code, fence, lang, incomplete }: { code: string; fe
     if (!file) return;
     // Whose message it is in: a path is in that agent's folder, not the session's (as a file chip in the words does).
     const said = (e.currentTarget as HTMLElement).closest?.<HTMLElement>("[data-lane]")?.dataset.lane;
-    window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: file.path, line: file.line ?? 1, ...(said && said !== "main" ? { lane: said } : {}) }, cancelable: true }));
+    window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: file.path, line: file.line ?? 1, ...(said && said !== "main" ? { lane: said } : {}) }, cancelable: true }));
   };
   const name = named.lang || "code";
   return (

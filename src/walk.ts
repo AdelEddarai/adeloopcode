@@ -412,7 +412,7 @@ export const frameName = (w: WalkResult): string => `frame-${clock(failedStep(w)
 export function walkSendBack(o: { walk: WalkResult; spec: WalkSpec; tryNext: number; maxTries: number }): string {
   const w = o.walk;
   const f = failedStep(w);
-  const head = `[Friday] Friday walked “${w.name}” after your turn, at ${w.width === "phone" ? "a phone's" : "a laptop's"} width (try ${o.tryNext} of ${o.maxTries}).`;
+  const head = `[ACode] ACode walked “${w.name}” after your turn, at ${w.width === "phone" ? "a phone's" : "a laptop's"} width (try ${o.tryNext} of ${o.maxTries}).`;
   const total = Math.max(o.spec.steps.length, w.steps.length);
   let what = "";
   if (f) {
@@ -428,6 +428,6 @@ export function walkSendBack(o: { walk: WalkResult; spec: WalkSpec; tryNext: num
   if (near.console) lines.push(`Console: ${consoleText(near.console)}`);
   if (near.network) lines.push(`Network: ${networkText(near.network)}`);
   if (w.frame) lines.push(`The frame at ${clock(f?.atMs ?? w.durationMs)} is attached (${frameName(w)}).`);
-  lines.push("", "The walk, in Friday's step language:", "```yaml", walkYaml(o.spec).trimEnd(), "```", "", "Fix the first failure, open the page and follow the walk yourself until it passes, and say where it stands. Don't change what the page is expected to show to get there.");
+  lines.push("", "The walk, in ACode's step language:", "```yaml", walkYaml(o.spec).trimEnd(), "```", "", "Fix the first failure, open the page and follow the walk yourself until it passes, and say where it stands. Don't change what the page is expected to show to get there.");
   return lines.join("\n");
 }

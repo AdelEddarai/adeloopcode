@@ -8,7 +8,7 @@ import test from "node:test";
 import { localServers } from "../src/client/Preview.js";
 import { listServers, NETSTAT_ARGS, parseLsof, parseNetstat, parseWinProcesses, shortCommand, stopServer, winDescendants } from "../src/runner/ports.js";
 
-/** Dev servers found from the computer's open ports (runner/ports.ts), not only the ones Friday started. */
+/** Dev servers found from the computer's open ports (runner/ports.ts), not only the ones ACode started. */
 
 test("lsof and netstat rows: local listeners only, with their ports and processes", () => {
   const lsof = ["p101", "cnode", "f20", "n*:5173", "f21", "n127.0.0.1:5174", "p202", "cpostgres", "f5", "n[::1]:5432", "p303", "csshd", "n192.168.1.4:2222"].join("\n");
@@ -34,7 +34,7 @@ test("Windows: netstat is asked for IPv6 too, and a process tree is walked by pa
   assert.deepEqual([...winDescendants(table, 77)], [77]);
 });
 
-test("a server Friday's list never had: found once it answers HTTP, as this project's when it runs in a folder inside it", { skip: process.platform === "win32" && "Windows has no working folder to read" }, async () => {
+test("a server ACode's list never had: found once it answers HTTP, as this project's when it runs in a folder inside it", { skip: process.platform === "win32" && "Windows has no working folder to read" }, async () => {
   const project = mkdtempSync(path.join(os.tmpdir(), "friday-ports-"));
   mkdirSync(path.join(project, "web"));
   const elsewhere = mkdtempSync(path.join(os.tmpdir(), "friday-ports-other-"));
@@ -44,7 +44,7 @@ test("a server Friday's list never had: found once it answers HTTP, as this proj
       s.close(() => r(p));
     });
   });
-  // As an agent's own shell would start it: not through Friday, in a folder below the session's.
+  // As an agent's own shell would start it: not through ACode, in a folder below the session's.
   const child = spawn(process.execPath, ["-e", `require("http").createServer((q,s)=>s.end("ok")).listen(${port},"127.0.0.1")`], { cwd: path.join(project, "web"), stdio: "ignore" });
   // And something on a port that doesn't speak HTTP, which isn't a web server at all.
   const raw = spawn(process.execPath, ["-e", `require("net").createServer(()=>{}).listen(0,"127.0.0.1")`], { cwd: project, stdio: "ignore" });
@@ -108,7 +108,7 @@ test("a server stopped from its row in the menu: what listens on that port ends,
   }
 });
 
-test("each server in the menu says how it stops: the preview's own, Friday's task, or what listens on the port", () => {
+test("each server in the menu says how it stops: the preview's own, ACode's task, or what listens on the port", () => {
   const info = { url: "http://localhost:5173", command: "npm run dev", ready: true, port: 5173 } as never;
   const tasks = [{ id: "t1", command: "npm run api", running: true, log: ["listening on http://localhost:3001"] }];
   const found = [{ port: 8080, url: "http://localhost:8080", pid: 3, command: "python -m http.server", cwd: "/p", here: true }];

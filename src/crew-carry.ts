@@ -9,7 +9,7 @@ import type { Room, Teammate } from "./teammates.js";
 import { MAIN_LANE, type SessionEvent } from "./types.js";
 
 /**
- * "Keep this going" on this computer (Code and Crew, connected, ported to the open-source edition from Friday Teams 70643270,
+ * "Keep this going" on this computer (Code and Crew, connected, ported to the open-source edition from ACode Teams 70643270,
  * e4d637ea, 1584f368, 773e15e7, 75d5712d, 7afa7b97, f0721afd, b3c206f2 and cd68a6b5): the rest of a coding session handed on in one
  * step, from where the person already is (the session's menu, a row's menu, the end of a run, "@Kit finish this" in the box),
  * carrying where it stands.
@@ -88,7 +88,7 @@ interface Link {
   said?: string;
 }
 
-const FRIDAY = { id: "friday", name: "Friday", kind: "system" as const };
+const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
 const ENDS: readonly string[] = ["done", "declined", "expired", "ended"];
 const first = (n: string) => n.split(/\s+/)[0] || n;
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -497,7 +497,7 @@ export function crewCarry(d: CarryDeps) {
         if (m) places.push({ sid: e.body.jobSid ?? sid, lane: e.body.jobLane, from: `${m.name}, handed from here`, handedAt: e.ts, job: e.body.job, ...whoOf(m) });
       }
     };
-    // Everything there is to bring in, from every crew mate and every room, and what was handed from here (Friday Teams ffdd8820;
+    // Everything there is to bring in, from every crew mate and every room, and what was handed from here (ACode Teams ffdd8820;
     // Arun, 2026-11-13: "make it easy to bring in new work from the crew rooms and crewmates"): one look instead of one per source.
     if (src === "all") {
       const home = await d.crew.team();
@@ -582,7 +582,7 @@ export function crewCarry(d: CarryDeps) {
       parts.push(bringBrief({ who: p.from.replace(/, handed from here$/, ""), said: said?.body.type === "agent.message" ? said.body.text : "", ...(p.branch ? { branch: p.branch } : {}), ...(p.folder ? { folder: p.folder } : {}), files: take.length, by: me.name, ...(take.length ? { take } : {}), conflicts: p.conflicts.filter((f) => take.includes(f)), about: here.title }));
     }
     const note = str(b.note, 2000);
-    const text = parts.length > 1 ? `[Friday] ${me.name} brought in ${parts.length} pieces of finished work. Take each in turn, then build and test once at the end.\n\n${parts.map((t, i) => `--- ${i + 1} of ${parts.length} ---\n${t}`).join("\n\n")}` : parts[0]!;
+    const text = parts.length > 1 ? `[ACode] ${me.name} brought in ${parts.length} pieces of finished work. Take each in turn, then build and test once at the end.\n\n${parts.map((t, i) => `--- ${i + 1} of ${parts.length} ---\n${t}`).join("\n\n")}` : parts[0]!;
     await d.post(sid, me, note ? `${note}\n\n${text}` : text, lane);
     await d.store.append(sid, { ...me, kind: "human" }, { type: "crew.brought", pieces: picked.map((p) => ({ key: p.key, at: p.at })) }, { lane });
     for (const p of picked) {

@@ -1,7 +1,7 @@
 import { MAIN_LANE, type SessionEvent } from "./types.js";
 
 /**
- * A turn cut short by Friday or its runner restarting (a crash, an update, a quit mid-turn): its instructions go back in the
+ * A turn cut short by ACode or its runner restarting (a crash, an update, a quit mid-turn): its instructions go back in the
  * queue (engine/hub.ts reap and leave), and the tool, back, used to be sent the whole task again with a note about a dropped
  * connection. Where its conversation already holds that turn, it is now resumed with one line, as T3 Code and Orca do it, and
  * carries on where it was (Arun, 2026-12-07, after the T3 Code and Orca research). A restart loop doesn't keep it going: at most
@@ -11,7 +11,7 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
  */
 
 /** What the resumed conversation is told, in place of the task sent again. */
-export const CONTINUE_RESTART = "Continue where you left off. Your last turn was cut short when Friday restarted.";
+export const CONTINUE_RESTART = "Continue where you left off. Your last turn was cut short when ACode restarted.";
 
 /** At most this many turns carried on after a restart in RESTART_WINDOW_MS on one lane. */
 export const RESTART_LIMIT = 3;
@@ -42,4 +42,4 @@ export function restartsLately(events: readonly SessionEvent[], lane: string, no
 }
 
 /** Said when a lane has been cut off too often to carry on by itself. */
-export const RESTART_LOOP = "Friday restarted several times in a few minutes while this was running, so it stopped carrying the turn on by itself. Send a message to carry on.";
+export const RESTART_LOOP = "ACode restarted several times in a few minutes while this was running, so it stopped carrying the turn on by itself. Send a message to carry on.";

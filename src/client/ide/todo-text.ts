@@ -1,4 +1,4 @@
-// What a "todo" ask says to the agent (Arun, 2026-11-19, wave 4: "TODOs become tasks: Friday finds the TODO and FIXME comments in
+// What a "todo" ask says to the agent (Arun, 2026-11-19, wave 4: "TODOs become tasks: ACode finds the TODO and FIXME comments in
 // your repo, lists them, and hands any of them to an agent in one click."). The extension (todos.js) sends the marker's words in
 // `problem`, its tag in `source`, its line in `line`, and about twenty lines around it in `text`. The first line is the chat's name
 // in its tab: "TODO file:line".

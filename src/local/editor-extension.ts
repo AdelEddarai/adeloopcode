@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -7,16 +8,16 @@ import JSZip from "jszip";
 import type { SeenRaw } from "../beside.js";
 
 /**
- * Friday beside you in VS Code and Cursor (spec 23, phase 4): what is selected in the editor, which their window title doesn't say.
+ * ACode beside you in VS Code and Cursor (spec 23, phase 4): what is selected in the editor, which their window title doesn't say.
  * A tiny extension, kept here as source and packed into a .vsix when the person adds it (Settings › Beside you), installed with the
  * editor's own command line. While its window has the focus it writes the file, the selection and the file's errors to
- * ~/.friday/beside/editor-<app>.json; Friday reads that file only when ⌘⇧Space is pressed over that editor. Nothing leaves the
+ * ~/.acode/beside/editor-<app>.json; ACode reads that file only when ⌘⇧Space is pressed over that editor. Nothing leaves the
  * computer, and it writes nothing while the window is in the background.
  */
 
 export const EXT_ID = "friday.friday-beside";
 export const EXT_VERSION = "0.1.0";
-export const besideDir = () => path.join(os.homedir(), ".friday", "beside");
+export const besideDir = () => path.join(acodeHome(), "beside");
 
 /** The extension itself: plain CommonJS, no dependencies. Exported so the test can run it against a stand-in vscode. */
 export const EXTENSION_JS = `"use strict";
@@ -26,7 +27,7 @@ const os = require("os");
 const path = require("path");
 
 function activate(context) {
-  const dir = path.join(os.homedir(), ".friday", "beside");
+  const dir = path.join(acodeHome(), "beside");
   const app = (vscode.env.appName || "Code").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "code";
   const file = path.join(dir, "editor-" + app + ".json");
   let timer;
@@ -77,8 +78,8 @@ module.exports = { activate, deactivate };
 
 const PACKAGE_JSON = {
   name: "friday-beside",
-  displayName: "Friday beside you",
-  description: "Lets Friday's ⌘⇧Space box see the file and selection you're on. Stays on your computer.",
+  displayName: "ACode beside you",
+  description: "Lets ACode's ⌘⇧Space box see the file and selection you're on. Stays on your computer.",
   version: EXT_VERSION,
   publisher: "friday",
   engines: { vscode: "^1.70.0" },
@@ -102,7 +103,7 @@ export async function packVsix(): Promise<Buffer> {
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
     <Identity Language="en-US" Id="friday-beside" Version="${EXT_VERSION}" Publisher="friday"/>
-    <DisplayName>Friday beside you</DisplayName>
+    <DisplayName>ACode beside you</DisplayName>
     <Description xml:space="preserve">${PACKAGE_JSON.description}</Description>
     <Categories>Other</Categories>
     <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="${PACKAGE_JSON.engines.vscode}"/></Properties>
@@ -139,7 +140,7 @@ const EDITORS: { name: EditorName; app: string; cli: string[]; ext: string }[] =
   },
 ];
 
-/** The editors on this computer, and whether Friday's extension is in each. */
+/** The editors on this computer, and whether ACode's extension is in each. */
 export async function editorsHere(): Promise<{ name: EditorName; added: boolean }[]> {
   const out: { name: EditorName; added: boolean }[] = [];
   for (const e of EDITORS) {

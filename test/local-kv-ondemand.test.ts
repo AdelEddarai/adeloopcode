@@ -19,7 +19,7 @@ async function home(t: { after(fn: () => Promise<void>): void }) {
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }
-const key = (i: number) => `friday:{s${i}}:events`;
+const key = (i: number) => `acode:{s${i}}:events`;
 /** A plain mock of its own (its own port, so not sharing the store's data). */
 let port = 17000;
 const plain = () => new (RedisMock as unknown as new (o: object) => Redis)({ port: port++ });
@@ -60,8 +60,8 @@ function randomOp(step: number): [string, (r: Redis) => Promise<unknown>] {
     [`eval append ${k}`, (r) => r.eval(APPEND, 1, k, "n")],
     [`eval set ${k}`, (r) => ((vi = 0), r.eval(SET_IN_PLACE, 1, k, "0", v()).catch(() => "error"))],
     [`multi ${k}`, async (r) => ((vi = 0), await r.multi().lset(k, 0, v()).rpush(k, v()).llen(k).exec())?.map(([e, x]) => (e ? "error" : x))],
-    [`keys`, async (r) => (await r.keys("friday:{*}:events")).sort()],
-    [`scan`, async (r) => (await r.scan("0", "MATCH", "friday:{*}:events", "COUNT", 1000))[1].sort()],
+    [`keys`, async (r) => (await r.keys("acode:{*}:events")).sort()],
+    [`scan`, async (r) => (await r.scan("0", "MATCH", "acode:{*}:events", "COUNT", 1000))[1].sort()],
     [`rename ${k} ${k2}`, async (r) => (k !== k2 && maybe < 0.2 && (await r.exists(k)) ? r.rename(k, k2) : r.llen(k2))],
     [`lpop ${k}`, (r) => r.lpop(k)],
     [`rpop ${k}`, (r) => r.rpop(k)],
@@ -111,7 +111,7 @@ test("starting reads no log, only the index; a log's length is known without rea
   assert.equal(await again.redis.llen(key(3)), 200);
   assert.equal(await again.redis.exists(key(3)), 1);
   assert.equal(await again.redis.type(key(3)), "list");
-  assert.equal((await again.redis.keys("friday:{*}:events")).length, 20);
+  assert.equal((await again.redis.keys("acode:{*}:events")).length, 20);
   assert.deepEqual(again.logs.memory(), { cached: 0, held: 0 }, "nor after its length, type and name were asked");
   assert.deepEqual(await again.redis.lrange(key(3), -2, -1), ['{"seq":199,"i":3}', '{"seq":200,"i":3}'], "its newest entries, from the end of its file");
   assert.ok(again.logs.memory().cached < 2000, "only those read");
@@ -195,7 +195,7 @@ test("a log changed in place while only its tail was in memory is read whole for
   await kv.close();
   const again = await localKV(dir, 60_000);
   assert.deepEqual(await again.redis.lrange(key(1), -1, -1), ["e4999"]);
-  await again.redis.multi().lset(key(1), 2, "E2").set("friday:{s1}:shielded", "5000").exec();
+  await again.redis.multi().lset(key(1), 2, "E2").set("acode:{s1}:shielded", "5000").exec();
   await again.redis.rpush(key(1), "e5000");
   await again.close();
   const files = await readdir(path.join(dir, "logs"));

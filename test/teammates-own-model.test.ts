@@ -1,4 +1,4 @@
-// Crew: a teammate on one of the person's own models, run by Friday Code (Arun, 2026-10-27: "be able to run your own models and
+// Crew: a teammate on one of the person's own models, run by ACode Code (Arun, 2026-10-27: "be able to run your own models and
 // stuff for teammates as well").
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -12,8 +12,8 @@ import { NO_MODELS } from "../src/local/no-models.js";
 import { MEMORY_FILE, cleanTeammate, teammateNote, type Teammate, type TeammateView } from "../src/teammates.js";
 import type { SessionEvent } from "../src/types.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 type Asked = { model: string; system: string; last: string; tools: string[] };
 /**
@@ -57,15 +57,15 @@ test("a teammate may run on its owner's own model only: never another person's, 
   assert.throws(() => cleanTeammate({ name: "Ollie", tool: "friday", model: "own:local:abc123" }), /one of your own models/, "nobody said whose team it is");
   assert.throws(() => cleanTeammate({ name: "Ollie", tool: "friday", model: "gpt-5" }, undefined, "local"), /one of your own models/, "not an own model");
   assert.equal(cleanTeammate({ name: "Kit", tool: "claude", model: "own:local:abc123" }, undefined, "local").model, undefined, "a coding tool never gets an own model's id");
-  const ollie: Teammate = { id: "t1", name: "Ollie", role: "Reads the issues", tool: "friday", model: "own:local:abc123", folder: "/u/Friday/teammates/Ollie", lane: "l1", created: 1 };
-  const kit: Teammate = { id: "t2", name: "Kit", role: "Builds the site", tool: "codex", folder: "/u/Friday/teammates/Kit", lane: "l2", created: 2 };
+  const ollie: Teammate = { id: "t1", name: "Ollie", role: "Reads the issues", tool: "friday", model: "own:local:abc123", folder: "/u/ACode/teammates/Ollie", lane: "l1", created: 1 };
+  const kit: Teammate = { id: "t2", name: "Kit", role: "Builds the site", tool: "codex", folder: "/u/ACode/teammates/Kit", lane: "l2", created: 2 };
   const note = teammateNote(ollie, [ollie, kit]);
-  assert.match(note, /running on their own model, through Friday Code/);
+  assert.match(note, /running on their own model, through ACode Code/);
   assert.match(note, /Add to it with update_memory/, "it keeps its memory with its own tool");
   assert.match(teammateNote(kit, [ollie, kit]), /Ollie \(own model: Reads the issues\)/, "the others see what it runs on");
 });
 
-test("on this computer: a teammate on your own model is made, run by Friday Code in its folder, reached by the team, and never switched for usage", async (t) => {
+test("on this computer: a teammate on your own model is made, run by ACode Code in its folder, reached by the team, and never switched for usage", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-team-own-"));
   // runner/own-models.ts keeps the models in ~/.friday/models.json: this test's, never the real one.
   // USERPROFILE too: Windows finds the home folder there, and another test's models were read from the CI machine's own.
@@ -73,7 +73,7 @@ test("on this computer: a teammate on your own model is made, run by Friday Code
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
   const fake = await fakeModel();
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => {
     await app.close();
     await kv.close();
@@ -122,7 +122,7 @@ test("on this computer: a teammate on your own model is made, run by Friday Code
   const start = app.teammates.starts.at(-1)!;
   assert.equal(start.lane, ollie.lane);
   assert.equal(start.tool, undefined, "no coding tool is started for it");
-  assert.equal(start.model, undefined, "its model is Friday Code's to run, not a runner's");
+  assert.equal(start.model, undefined, "its model is ACode Code's to run, not a runner's");
   assert.equal(start.cwd, ollie.folder, "its folder, lent to its lane");
 
   // Its folder attaches with no tool behind it, and it is online.
@@ -133,7 +133,7 @@ test("on this computer: a teammate on your own model is made, run by Friday Code
   const view = await until("it is online", async () => (await call("/api/teammates")).body.teammates.find((x) => x.id === ollie.id && x.status === "idle"));
   assert.equal(view.problem, undefined);
 
-  // What the person says in its chat is run by Friday Code, on that model, with who it is and its tools.
+  // What the person says in its chat is run by ACode Code, on that model, with who it is and its tools.
   const ran = async (lane: string, s = sid) => (await app.store.events(s)).filter((e) => e.body.type === "run.ended" && e.lane === lane);
   const before = fake.asked.length;
   await app.core.handle(sid, me, { type: "instruct", text: "Hello Ollie.", lane: ollie.lane });

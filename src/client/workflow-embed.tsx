@@ -41,7 +41,7 @@ export function WorkflowCards({ identity, names, live }: { identity: Identity; n
               </span>
             </span>
             {live && <span className="wfe-live">Building</span>}
-            <button type="button" className="wfe-open" onClick={() => dispatchEvent(new CustomEvent("friday:open-workflow", { detail: w.id }))}>
+            <button type="button" className="wfe-open" onClick={() => dispatchEvent(new CustomEvent("acode:open-workflow", { detail: w.id }))}>
               Open
             </button>
           </div>

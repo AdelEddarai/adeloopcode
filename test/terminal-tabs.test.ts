@@ -19,11 +19,11 @@ test("a session's tabs come back as they were left, which one showing included",
 });
 
 test("what was kept is read back carefully: bad ids dropped, the showing one kept in range, junk ignored", () => {
-  store.set("friday.terms.s3", JSON.stringify({ ids: ["ok-1", 7, "bad id!", "ok-2"], at: 9 }));
+  store.set("acode.terms.s3", JSON.stringify({ ids: ["ok-1", 7, "bad id!", "ok-2"], at: 9 }));
   assert.deepEqual(savedTabs("s3"), { ids: ["ok-1", "ok-2"], at: 1 });
-  store.set("friday.terms.s4", "{not json");
+  store.set("acode.terms.s4", "{not json");
   assert.equal(savedTabs("s4"), null);
-  store.set("friday.terms.s5", JSON.stringify({ ids: [] }));
+  store.set("acode.terms.s5", JSON.stringify({ ids: [] }));
   assert.equal(savedTabs("s5"), null, "no tabs is no record: the panel starts one");
 });
 

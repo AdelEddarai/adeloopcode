@@ -5,7 +5,7 @@ import { hostApi } from "./local.js";
 import type { Identity } from "./storage.js";
 
 /**
- * The coding tools kept up to date (runner/tool-updates.ts; Arun, 2026-11-17: "make sure Friday is able to detect outdated CLI
+ * The coding tools kept up to date (runner/tool-updates.ts; Arun, 2026-11-17: "make sure ACode is able to detect outdated CLI
  * things we are driving these agents from and auto update them"): which are behind, read once where the tools are listed, an
  * Update on the row of one that is, and the switch for updating by itself.
  */

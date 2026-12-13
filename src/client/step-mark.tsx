@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Spinner } from "./components/affect/spinner.js";
 
 /**
- * A step's or a gate's mark and row, for Land it and Release (LandPage.tsx, ReleasePage.tsx): Friday's own, drawn in the affectUI
+ * A step's or a gate's mark and row, for Land it and Release (LandPage.tsx, ReleasePage.tsx): ACode's own, drawn in the affectUI
  * kit's style (its Spinner, its 16px marks, hairline rows) rather than the kit's paid Agent Loop or Approval Gates. One mark per
  * state: a green check in a soft disc, the kit's spinner while it runs, a dashed ring waiting, an amber "!" on you, a red × failed,
  * a lock for the gate that waits on your word.

@@ -9,7 +9,7 @@ import { Face } from "./Teammates.js";
 import { MenuButton, type MenuItem } from "./ui.js";
 
 /**
- * The workflow canvas's own pieces, in affectUI's Workflow Builder style rebuilt in Friday's tokens (Arun, 2026-11-30: "can we use
+ * The workflow canvas's own pieces, in affectUI's Workflow Builder style rebuilt in ACode's tokens (Arun, 2026-11-30: "can we use
  * like actual UI components like affectUI for the canvas stuff like for the workflow", then "Rebuild in their style"): a node's
  * caps tag and status pill, a run's bar and time under it, the palette of what can be added (dragged onto the canvas or clicked),
  * the "+" menu on every line, and the floating toolbar. Our own code from their pictures and words, never theirs.

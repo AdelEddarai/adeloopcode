@@ -16,7 +16,7 @@ import { WorkspaceCard } from "./Workspace.js";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { holdLeave } from "./leave-guard.js";
 import { isLocal } from "./edition.js";
-import { EngineMark, FridayMark, GitHubMark } from "./BrandMarks.js";
+import { EngineMark, ACodeMark, GitHubMark } from "./BrandMarks.js";
 import { useMachine } from "./local.js";
 import type { Identity, RecentSession } from "./storage.js";
 import { TaskMark, type TaskMarkState } from "./TaskMark.js";
@@ -39,7 +39,7 @@ import { Button as KitButton, NumberInput, TagInput } from "@/components/affect"
  * Automations (Arun, 2026-10-23: "get rid of the agents tab page and replace it with automations, this will for the coding
  * tools and stuff in sessions we need to make this very advanced but very easy to understand and use").
  *
- * Each one reads as a sentence: when something happens, who does it (a coding tool, a team led by one, or Friday with a
+ * Each one reads as a sentence: when something happens, who does it (a coding tool, a team led by one, or ACode with a
  * saved agent), where, what it is told, and what then. Templates start the common ones in a press; every run is a session of
  * its own, listed under the automation with the way into it. The server keeps and runs them (automations.ts).
  */
@@ -221,8 +221,8 @@ export function AutomationsPage({
   // The sidebar's Automations, pressed while an automation is open, is the way back to the list.
   useEffect(() => {
     const again = (e: Event) => (e as CustomEvent).detail === "automations" && (setEditing(null), setGallery(false));
-    addEventListener("friday:same-page", again);
-    return () => removeEventListener("friday:same-page", again);
+    addEventListener("acode:same-page", again);
+    return () => removeEventListener("acode:same-page", again);
   }, []);
 
   if (editing)
@@ -258,7 +258,7 @@ export function AutomationsPage({
   const asSched = (s: { every: string; at: string; days: number[]; tz?: string; hours?: number }): WeekSched => ({ every: s.every as WeekSched["every"], at: s.at || "09:00", days: s.days ?? [], ...(s.hours ? { hours: s.hours } : {}), ...(s.tz ? { tz: s.tz } : {}) });
   const weekItems: WeekItem[] = [
     ...(list ?? []).flatMap((a): WeekItem[] =>
-      a.on && a.when.kind === "schedule" ? [{ key: `a:${a.id}`, name: a.name, kind: "Automation", who: a.who.tool === "friday" ? { kind: "mate", seed: "Friday", name: "Friday" } : { kind: "tool", tool: a.who.tool }, sched: asSched(a.when.schedule), open: () => setEditing({ id: a.id, draft: toDraft(a) }) }] : [],
+      a.on && a.when.kind === "schedule" ? [{ key: `a:${a.id}`, name: a.name, kind: "Automation", who: a.who.tool === "friday" ? { kind: "mate", seed: "ACode", name: "ACode" } : { kind: "tool", tool: a.who.tool }, sched: asSched(a.when.schedule), open: () => setEditing({ id: a.id, draft: toDraft(a) }) }] : [],
     ),
     ...(onWorkflow ? (wf.list ?? []) : []).flatMap((w): WeekItem[] => {
       if (!w.on || w.trigger.kind !== "schedule") return [];
@@ -525,7 +525,7 @@ function Intro({ onStart }: { onStart: () => void }) {
 }
 
 function WhoMark({ tool, size = 15 }: { tool: EngineTool | "friday"; size?: number }) {
-  return tool === "friday" ? <FridayMark size={size} /> : <EngineMark tool={tool} size={size} />;
+  return tool === "friday" ? <ACodeMark size={size} /> : <EngineMark tool={tool} size={size} />;
 }
 
 /** What starts a run, as an icon: the trigger choice's and the When step's node (the polish mock's calendar, mark, hook and bot). */
@@ -733,7 +733,7 @@ type Code = { when: Draft["when"]; preflight: DraftPreflight; copy: boolean; off
 const codeOf = (d: FlowDraft): Code => d.code as Code;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const MODE_SHORT: Record<EngineMode, string> = { full: "Full access", edits: "Asks first", plan: "Plan only" };
-const toolWord = (t: string) => (t === "friday" ? "Friday" : (ENGINE_NAMES[t as EngineTool] ?? t));
+const toolWord = (t: string) => (t === "friday" ? "ACode" : (ENGINE_NAMES[t as EngineTool] ?? t));
 const baseName = (f: string) => f.split(/[\\/]/).filter(Boolean).at(-1) ?? f;
 
 /** An automation as the builder draws it: its steps (an old one's who, folder and instructions as its one step), its trigger and the rest kept beside. */
@@ -916,7 +916,7 @@ function CodeBuilder({
     const stepsOfView = () => (view ? flowDraftOf(toDraft(view)).steps : []);
     const doers: Doer[] = [
       ...offered.map((t) => ({ id: t, name: ENGINE_NAMES[t], mark: <EngineMark tool={t} size={16} />, ...(installed.length && !installed.includes(t) ? { sub: "Not on this computer" } : {}) })),
-      ...(!isLocal() ? [{ id: "friday", name: "Friday", mark: <FridayMark size={16} />, sub: "In the cloud, alone" }] : []),
+      ...(!isLocal() ? [{ id: "friday", name: "ACode", mark: <ACodeMark size={16} />, sub: "In the cloud, alone" }] : []),
     ];
     return {
       noun: "automation",
@@ -981,7 +981,7 @@ function CodeBuilder({
         const out = autoChecks({ name: d.name, when, steps: d.steps as AutoStep[] }, { installed, local: isLocal() });
         if (c.when.kind === "session" && !c.when.sessionId) out.unshift({ level: "fix", text: "Pick the session whose agent starts it", on: "trigger" });
         if (c.preflight && !(c.preflight.kind === "words" ? c.preflight.text : c.preflight.script).trim()) out.unshift({ level: "fix", text: c.preflight.kind === "words" ? "Say when the preflight lets a run start, or turn it off" : "Write the preflight script, or turn it off", on: "trigger" });
-        if (d.steps.some((s) => s.mate === "friday" && s.kind !== "approve") && !d.steps.some((s) => (s as AutoStep).does.trim()) && !c.agentId) out.push({ level: "fix", text: "Say what Friday does", on: d.steps[0]!.id });
+        if (d.steps.some((s) => s.mate === "friday" && s.kind !== "approve") && !d.steps.some((s) => (s as AutoStep).does.trim()) && !c.agentId) out.push({ level: "fix", text: "Say what ACode does", on: d.steps[0]!.id });
         return out.sort((a, b) => (a.level === b.level ? 0 : a.level === "fix" ? -1 : 1));
       },
       templates: [
@@ -1057,7 +1057,7 @@ function ToolFields({ identity, s, check, d, set, setStep, tools, installed, age
   const alone = d.steps.length === 1;
   return (
     <>
-      <Field label={check ? "Who checks" : "Who does it"} hint={check ? "Often another tool, in Plan so it changes nothing. It only says PASS or FAIL." : friday ? "Friday's own agent runs an automation on its own, as its one step." : undefined}>
+      <Field label={check ? "Who checks" : "Who does it"} hint={check ? "Often another tool, in Plan so it changes nothing. It only says PASS or FAIL." : friday ? "ACode's own agent runs an automation on its own, as its one step." : undefined}>
         <Select value={s.mate || undefined} onValueChange={(v) => setStep(s.id, { mate: v, ...(v === "friday" ? { mode: undefined, model: undefined, folder: undefined } : {}) })}>
           <SelectTrigger size="sm" aria-label="Coding tool" className="h-9 w-full text-[13px]">
             <SelectValue placeholder="Pick a coding tool" />
@@ -1072,7 +1072,7 @@ function ToolFields({ identity, s, check, d, set, setStep, tools, installed, age
             ))}
             {!isLocal() && !check && (
               <SelectItem value="friday" disabled={!alone && !friday}>
-                <FridayMark size={14} /> Friday, in the cloud{!alone ? <span className="wf-pick-role">· only as the one step</span> : null}
+                <ACodeMark size={14} /> ACode, in the cloud{!alone ? <span className="wf-pick-role">· only as the one step</span> : null}
               </SelectItem>
             )}
           </SelectContent>
@@ -1223,7 +1223,7 @@ function CodeTriggerForm({ identity, id, d, set, recents, runs, look, onLook, ho
               </SelectContent>
             </Select>
           </Field>
-          <Field label="In" hint={`${look && !look.note ? `Looked ${relTime(look.at)}. ` : ""}Checks every 2 minutes while Friday runs. Only new ${GITHUB_NEW[w.event]} start a run.`}>
+          <Field label="In" hint={`${look && !look.note ? `Looked ${relTime(look.at)}. ` : ""}Checks every 2 minutes while ACode runs. Only new ${GITHUB_NEW[w.event]} start a run.`}>
             <span className="af-repo">
               <GitHubMark size={13} />
               <Input value={w.repo} onChange={(e) => setWhen({ ...w, repo: e.target.value.trim() })} placeholder="owner/repository" aria-label="Which GitHub repository" spellCheck={false} className="h-9 w-full pl-7 text-[13px] md:text-[13px]" />

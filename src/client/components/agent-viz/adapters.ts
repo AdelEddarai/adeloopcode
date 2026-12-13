@@ -1,4 +1,4 @@
-// What the four agent pictures are drawn from: Friday's own records, read as they already come to the page (a Captain and its
+// What the four agent pictures are drawn from: ACode's own records, read as they already come to the page (a Captain and its
 // threads, a session's agents and their subagents, a crew workflow's runs), never anything new asked of the server. Pure: the marks
 // (a coding tool's logo, a step's icon, a mascot) are handed in, so the same rules are tested without a page.
 import type { ReactNode } from "react";

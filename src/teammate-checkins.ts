@@ -84,7 +84,7 @@ export type WakeKind = WakeOn["kind"];
 /** How many hours apart a page is looked at. */
 export const PAGE_HOURS = [1, 6, 24] as const;
 /** The folder a folder wake watches when it names none, made on first use: the crew mate's inbox. */
-export const inboxOf = (name: string) => `~/Friday/teammates/${name}/Inbox`;
+export const inboxOf = (name: string) => `~/ACode/teammates/${name}/Inbox`;
 
 /** A wake's trigger as the page or an agent sent it, checked; null when it isn't one. */
 export function cleanWake(v: unknown): WakeOn | null {
@@ -129,7 +129,7 @@ export function cleanWake(v: unknown): WakeOn | null {
   }
   if (w.kind === "folder") {
     const path = str("path", 500);
-    // A folder on this computer, said in full or from home: never a relative one, which would mean wherever Friday runs.
+    // A folder on this computer, said in full or from home: never a relative one, which would mean wherever ACode runs.
     if (path && !/^(~|\/|[A-Za-z]:[\\/])/.test(path)) return null;
     return withFilter({ kind: "folder" as const, ...(path ? { path } : {}) });
   }

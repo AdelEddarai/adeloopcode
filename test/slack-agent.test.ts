@@ -1,7 +1,7 @@
-// Friday in Slack, from this computer (spec 08, Arun 2026-11-18): over Socket Mode, an @mention, a DM or `/friday` becomes a
+// ACode in Slack, from this computer (spec 08, Arun 2026-11-18): over Socket Mode, an @mention, a DM or `/friday` becomes a
 // thread here; plain replies in the Slack thread steer it; one status message shows the tool, its step and plan, with Stop; the
 // answer goes to the thread; a teammate's ask waits for the person's Start in their DMs. Slack is a stand-in: its Web API, which
-// keeps what Friday posted, and a Socket Mode WebSocket that sends events and checks each is acknowledged.
+// keeps what ACode posted, and a Socket Mode WebSocket that sends events and checks each is acknowledged.
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import http from "node:http";
@@ -15,17 +15,17 @@ import { writeFakeClaude } from "./fake-claude.js";
 const root = await mkdtemp(path.join(tmpdir(), "friday-slack-"));
 process.env.HOME = path.join(root, "home");
 process.env.USERPROFILE = process.env.HOME;
-process.env.FRIDAY_STATE_DIR = path.join(root, "state");
-process.env.FRIDAY_RUNNER_STATE = path.join(root, "runner-state.json");
-process.env.FRIDAY_NO_TELEMETRY = "1";
+process.env.ACODE_STATE_DIR = path.join(root, "state");
+process.env.ACODE_RUNNER_STATE = path.join(root, "runner-state.json");
+process.env.ACODE_NO_TELEMETRY = "1";
 await mkdir(process.env.HOME, { recursive: true });
-// Nothing of this computer's own: FRIDAY_HOME (set wherever this runs from inside Friday) would point Friday's trash, skills
+// Nothing of this computer's own: ACODE_HOME (set wherever this runs from inside ACode) would point ACode's trash, skills
 // and worktrees at the person's real ones, and a GitHub login would make the Merge button below merge for real.
-process.env.FRIDAY_HOME = path.join(process.env.HOME, ".friday");
+process.env.ACODE_HOME = path.join(process.env.HOME, ".friday");
 process.env.XDG_CONFIG_HOME = path.join(process.env.HOME, ".config");
 process.env.GH_CONFIG_DIR = path.join(process.env.HOME, ".config", "gh");
 for (const k of ["GITHUB_TOKEN", "GH_TOKEN", "GIT_CONFIG_COUNT"]) delete process.env[k];
-// The person's git email, which Friday finds them in Slack by (spec 11): no pick needed. Only this file: no system config,
+// The person's git email, which ACode finds them in Slack by (spec 11): no pick needed. Only this file: no system config,
 // whose credential helper (Xcode's git has osxkeychain) would hand `git credential fill` the person's real GitHub token.
 process.env.GIT_CONFIG_GLOBAL = path.join(process.env.HOME, ".gitconfig");
 process.env.GIT_CONFIG_NOSYSTEM = "1";
@@ -40,7 +40,7 @@ await (await import("node:fs/promises")).writeFile(process.env.GIT_CONFIG_GLOBAL
   await writeFile(path.join(bin, "gh.cmd"), "@echo not logged in 1>&2\r\n@exit /b 1\r\n");
   process.env.PATH = [bin, process.env.PATH].join(path.delimiter);
 }
-process.env.FRIDAY_CLAUDE_BIN = await writeFakeClaude(root);
+process.env.ACODE_CLAUDE_BIN = await writeFakeClaude(root);
 
 // ── Slack's stand-in ───────────────────────────────────────────────────────────────────────────────────────────────────
 type Msg = { channel: string; ts: string; text: string; thread_ts?: string; blocks?: { type: string; text?: { text: string }; elements?: { value?: string; text?: { text: string } }[] }[]; updated?: number };
@@ -56,7 +56,7 @@ const slack = {
   ephemerals: [] as { channel: string; user: string; text: string }[],
   convs: [] as { id: string; is_im?: boolean; name?: string }[],
   history: {} as Record<string, { user: string; text: string; ts: string; thread_ts?: string; latest_reply?: string; bot_id?: string }[]>,
-  /** Friday's side pane: its status lines, suggested prompts and titles, as set. */
+  /** ACode's side pane: its status lines, suggested prompts and titles, as set. */
   pane: [] as { method: string; channel_id: string; thread_ts: string; status?: string; title?: string; prompts?: unknown[] }[],
   /** Methods that answer 429 (with Retry-After) this many times before they work. */
   limit: {} as Record<string, number>,
@@ -143,14 +143,14 @@ const stand = http.createServer((req, res) => {
 stand.on("upgrade", (req, sock, head) => wss.handleUpgrade(req, sock, head, (ws) => wss.emit("connection", ws, req)));
 await new Promise<void>((r) => stand.listen(0, "127.0.0.1", r));
 const port = (stand.address() as { port: number }).port;
-process.env.FRIDAY_SLACK_URL = `http://127.0.0.1:${port}/api`;
+process.env.ACODE_SLACK_URL = `http://127.0.0.1:${port}/api`;
 test.after(() => (wss.close(), stand.close()));
 
-/** Each whole-Friday test takes seconds (the longest about 20): a minute and a half is a hang, not a slow machine. */
+/** Each whole-ACode test takes seconds (the longest about 20): a minute and a half is a hang, not a slow machine. */
 const LIMIT = { timeout: 90_000 };
 
 let env = 0;
-/** An envelope down the socket, and Friday's acknowledgement of it. */
+/** An envelope down the socket, and ACode's acknowledgement of it. */
 async function deliver(type: string, payload: Record<string, unknown>) {
   const id = `env-${env++}`;
   socket!.send(JSON.stringify({ envelope_id: id, type, payload }));
@@ -177,7 +177,7 @@ async function until<T>(f: () => T | Promise<T>, what: string, ms = 30_000): Pro
   }
 }
 
-test("Slack's words in and Friday's out", () => {
+test("Slack's words in and ACode's out", () => {
   assert.equal(withoutMention("<@UBOT> fix the test", "UBOT"), "fix the test");
   assert.equal(plainSlack("see <https://x.dev|the docs> in <#C1|web>"), "see the docs (https://x.dev) in #web");
   assert.equal(toMrkdwn("## Done\n**Fixed** the [cart](https://x.dev/pr/1) & tests\n- one\n`a<b`"), "*Done*\n*Fixed* the <https://x.dev/pr/1|cart> &amp; tests\n• one\n`a<b`");
@@ -239,19 +239,19 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   await post("/api/channels/slack", { me: { id: "UADA", name: "Ada" }, channel: { id: "C1", folder: web } });
   // Try it: a hello in Ada's DMs.
   assert.equal((await post("/api/channels/slack/hello", {})).status, 200);
-  await until(() => slack.msgs.find((m) => m.channel === "D-UADA" && /Hi, it's Friday/.test(m.text)), "the hello");
+  await until(() => slack.msgs.find((m) => m.channel === "D-UADA" && /Hi, it's ACode/.test(m.text)), "the hello");
   const st = (await (await fetch(`${friday.url}/api/channels`, { headers: h })).json()) as { slack: { state: string; me: { name: string }; dms: boolean }; slackNewApp: string };
   assert.deepEqual([st.slack.state, st.slack.me.name, st.slack.dms], ["on", "Ada", false], "needs-you DMs off until turned on");
   assert.match(st.slackNewApp, /^https:\/\/api\.slack\.com\/apps\?new_app=1&manifest_json=/);
 
-  // Ada mentions Friday in #web: a status message in the thread, then the answer; the status says Done, without Stop.
+  // Ada mentions ACode in #web: a status message in the thread, then the answer; the status says Done, without Stop.
   await event({ type: "app_mention", user: "UADA", channel: "C1", ts: "100.1", text: "<@UBOT> fix MARKER-one" });
   await until(() => inThread("100.1").some((m) => m.text === "Got MARKER-one"), "the answer in the thread");
   const status = inThread("100.1")[0]!;
   assert.match(words(status), /\*Claude Code\* · Done in `/);
   assert.doesNotMatch(words(status), /✓ \*Claude Code\* · Done/, "one agent, finished: the head says it");
   assert.match(words(status), /✓ Fix it/, "the plan on the card");
-  assert.deepEqual(buttons(status), ["Open in Friday"], "no Stop once done");
+  assert.deepEqual(buttons(status), ["Open in ACode"], "no Stop once done");
   assert.ok(slack.reactions.some((r) => r.ts === "100.1" && r.name === "eyes" && r.on), "👀 when it was picked up");
   await until(() => reacted("100.1", "white_check_mark"), "✅ when done");
   // A plain answer (nothing changed, no PR): the answer and what it took, no buttons.
@@ -270,7 +270,7 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   assert.ok(!inThread("100.1").some((m) => m.text === "Got MARKER-muted"), "not heard while quiet");
   await event({ type: "app_mention", user: "UADA", channel: "C1", ts: "100.53", thread_ts: "100.1", text: "<@UBOT> MARKER-back" });
   await until(() => inThread("100.1").some((m) => m.text === "Got MARKER-back"), "heard again once mentioned");
-  // Someone else's reply in a thread that isn't Friday's: nothing.
+  // Someone else's reply in a thread that isn't ACode's: nothing.
   await event({ type: "message", channel_type: "channel", user: "USAM", channel: "C1", ts: "150.2", thread_ts: "150.1", text: "MARKER-ignored" });
 
   // Stop, from the status message, while it works.
@@ -284,23 +284,23 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   await until(() => buttons(inThread("100.1")[0]!).includes("Stop"), "working again");
   await event({ type: "message", channel_type: "channel", user: "UADA", channel: "C1", ts: "100.9", thread_ts: "100.1", text: "stop" });
   await until(() => /· Stopped in/.test(words(inThread("100.1")[0]!)), "stopped by saying stop");
-  // Open in Friday: the window comes forward on the thread (the desktop app's opener, a stand-in here).
+  // Open in ACode: the window comes forward on the thread (the desktop app's opener, a stand-in here).
   const { setWindowOpener } = await import("../src/local/window-opener.js");
   const opened: string[] = [];
   const invites: (string | undefined)[] = [];
   setWindowOpener((s, inv) => (opened.push(s), invites.push(inv), true));
-  await click("UADA", "C1", inThread("100.1")[0]!, "Open in Friday");
-  await until(() => opened.length && slack.ephemerals.some((e) => /Opened in Friday/.test(e.text)), "opened in Friday");
+  await click("UADA", "C1", inThread("100.1")[0]!, "Open in ACode");
+  await until(() => opened.length && slack.ephemerals.some((e) => /Opened in ACode/.test(e.text)), "opened in ACode");
   // With the way in: a thread Slack started is in none of the page's lists, and without an invite the page opened nothing.
   assert.ok(invites[0] && invites[0].length > 20, "an invite goes with it");
-  await click("USAM", "C1", inThread("100.1")[0]!, "Open in Friday");
+  await click("USAM", "C1", inThread("100.1")[0]!, "Open in ACode");
   await until(() => slack.ephemerals.some((e) => e.user === "USAM" && /Only Ada can/.test(e.text)), "only Ada opens her computer");
   assert.equal(opened.length, 1);
   setWindowOpener(null);
 
   // Sam asks: it waits; Ada gets a DM to Start it; Sam can't press Start for her.
   await event({ type: "app_mention", user: "USAM", channel: "C1", ts: "200.1", text: "<@UBOT> please MARKER-sam" });
-  const dm = await until(() => slack.msgs.find((m) => m.channel === "D-UADA" && /Sam asked Friday/.test(m.text)), "Ada's DM");
+  const dm = await until(() => slack.msgs.find((m) => m.channel === "D-UADA" && /Sam asked ACode/.test(m.text)), "Ada's DM");
   assert.match(JSON.stringify(inThread("200.1")[0]!.blocks), /… \*Claude Code\* · Waiting for Ada to start it/, "on the card, not only its text");
   assert.match(words(inThread("200.1")[0]!), /Asked by Sam/);
   await new Promise((r) => setTimeout(r, 800));
@@ -309,7 +309,7 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   await until(() => inThread("200.1").some((m) => m.text === "Got MARKER-sam"), "Sam's ask run once Ada started it");
   assert.equal(slack.msgs.find((m) => m.ts === dm.ts)!.text, "Started by Ada.");
 
-  // A DM to Friday is work too, in a thread on it.
+  // A DM to ACode is work too, in a thread on it.
   await event({ type: "message", channel_type: "im", user: "UADA", channel: "D-UADA", ts: "300.1", text: "MARKER-dm in web" });
   await until(() => inThread("300.1").some((m) => m.text === "Got MARKER-dm"), "the DM answered in its thread");
 
@@ -317,7 +317,7 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   await event({ type: "message", channel_type: "im", user: "UADA", channel: "D-UADA", ts: "310.1", text: "what's running?" });
   await until(() => slack.msgs.some((m) => m.channel === "D-UADA" && /running from Slack|Nothing from Slack is running/.test(m.text)), "what's running");
 
-  // "this channel is web", in a channel Friday has no project for: its asks go there from now on, with no question.
+  // "this channel is web", in a channel ACode has no project for: its asks go there from now on, with no question.
   await event({ type: "app_mention", user: "UADA", channel: "C2", ts: "400.1", text: "<@UBOT> this channel is web" });
   await until(() => inThread("400.1").some((m) => /asks here are worked in .*web/.test(m.text)), "the channel's project set");
   await event({ type: "app_mention", user: "UADA", channel: "C2", ts: "401.1", text: "<@UBOT> MARKER-c2" });
@@ -326,7 +326,7 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   // /friday on its own lists what came from Slack.
   await deliver("slash_commands", { command: "/friday", text: "", user_id: "UADA", channel_id: "C1", response_url: `http://127.0.0.1:${port}/respond` });
   const listed = await until(() => slack.responses.at(-1), "the list");
-  assert.match(listed.text, /What Friday has from Slack/);
+  assert.match(listed.text, /What ACode has from Slack/);
 });
 
 test("an agent's approval comes to its Slack thread as buttons, and, with needs-you DMs on, any thread's to the person's DMs", LIMIT, async (t) => {
@@ -338,7 +338,7 @@ test("an agent's approval comes to its Slack thread as buttons, and, with needs-
   await mkdir(home, { recursive: true });
   await writeFile(path.join(home, "channels.json"), JSON.stringify({ slack: { bot: "xoxb-good", app: "xapp-good", team: { id: "T1", name: "Acme" }, botUser: "UBOT", me: { id: "UADA", name: "Ada" }, dms: true } }), { mode: 0o600 });
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
   await until(() => app.channels?.slack.status().state === "on", "connected");
   const made = async (title: string) => {
@@ -378,7 +378,7 @@ test("the live card follows a hand-off; proof and tests land in the thread; the 
   await mkdir(home, { recursive: true });
   await writeFile(path.join(home, "channels.json"), JSON.stringify({ slack: { bot: "xoxb-good", app: "xapp-good", team: { id: "T1", name: "Acme" }, botUser: "UBOT", me: { id: "UADA", name: "Ada" } } }), { mode: 0o600 });
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
   await until(() => app.channels?.slack.status().state === "on", "connected");
   const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title: "Fix checkout" }) });
@@ -391,7 +391,7 @@ test("the live card follows a hand-off; proof and tests land in the thread; the 
   const say = (lane: string, name: string, body: Record<string, unknown>) => app.store.append(sid, agent(name), body as never, lane === "main" ? {} : { lane });
   const human = { id: "local", name: "Ada", kind: "human" as const };
 
-  // Claude Code works, runs out of usage, and Friday hands the task to Codex: the card says so and follows Codex.
+  // Claude Code works, runs out of usage, and ACode hands the task to Codex: the card says so and follows Codex.
   await say("main", "Claude Code", { type: "run.started", causedBy: 1 });
   await say("main", "Claude Code", { type: "agent.message", text: "", toolCalls: [{ id: "c1", name: "Bash", arguments: { command: "npm test" } }] });
   await until(() => /Claude Code\* · /.test(words(card)) && buttons(card).includes("Stop"), "Claude Code's step on the card");
@@ -425,7 +425,7 @@ test("the live card follows a hand-off; proof and tests land in the thread; the 
   await say("lc", "Codex", { type: "agent.message", text: "Fixed the double discount in the cart total, with a test for it.", toolCalls: [] });
   await say("lc", "Codex", { type: "run.ended", outcome: "done" });
   const result = await until(() => inThread("500.1").find((m) => /Fixed the double discount/.test(m.text)), "the result card");
-  assert.deepEqual(buttons(result), ["Open PR", "Merge", "Follow up", "Open in Friday"], "no Test it: the proof is in");
+  assert.deepEqual(buttons(result), ["Open PR", "Merge", "Follow up", "Open in ACode"], "no Test it: the proof is in");
   assert.match(words(result), /Claude Code → Codex · 6 min · 2 files \+42 −3 · tests 38 passed · <https:\/\/github\.com\/acme\/web\/pull\/412\|acme\/web#412>/);
   await until(() => /\*Codex\* · Done in/.test(words(card)) && !buttons(card).includes("Stop"), "the card says Done");
   assert.match(words(card), /↪ \*Claude Code\* · Handed to Codex\n✓ \*Codex\* · Done/, "both agents' lines, since two worked on it");
@@ -445,12 +445,12 @@ test("the live card follows a hand-off; proof and tests land in the thread; the 
   await deliver("interactive", { type: "view_submission", user: { id: "UADA" }, view: { callback_id: "follow_up", private_metadata: sid, state: { values: { ask: { text: { value: "Also handle an empty cart" } } } } } });
   await until(async () => (await app.store.events(sid)).some((e) => e.body.type === "instruction" && e.body.text === "Also handle an empty cart" && e.lane === "lc" && e.actor.via === "Slack"), "the follow-up to Codex");
 
-  // A 👎 from Ada on Friday's reply: the agent hears it wasn't right.
+  // A 👎 from Ada on ACode's reply: the agent hears it wasn't right.
   await event({ type: "reaction_added", user: "UADA", reaction: "-1", item_user: "UBOT", item: { type: "message", channel: "C5", ts: result.ts } });
   await until(async () => (await app.store.events(sid)).some((e) => e.body.type === "instruction" && /👎 on your last reply in Slack/.test(e.body.text)), "the 👎 heard");
 });
 
-test("asks sent while Friday was closed are found when it's back, and answered", LIMIT, async (t) => {
+test("asks sent while ACode was closed are found when it's back, and answered", LIMIT, async (t) => {
   const { startLocal } = await import("../src/local/start.js");
   const { writeFile } = await import("node:fs/promises");
   const home = path.join(root, "missed");
@@ -468,9 +468,9 @@ test("asks sent while Friday was closed are found when it's back, and answered",
   const friday = await startLocal({ home, port: 0 });
   t.after(() => friday.close());
   const ts = slack.history.C7[1]!.ts;
-  await until(() => inThread(ts).some((m) => /Friday was closed when you asked/.test(m.text)), "the sorry");
+  await until(() => inThread(ts).some((m) => /ACode was closed when you asked/.test(m.text)), "the sorry");
   await until(() => inThread(ts).some((m) => m.text === "Got MARKER-missed"), "the missed ask answered");
-  assert.ok(!inThread(slack.history.C7[2]!.ts).length, "asked before Friday last heard from Slack: not missed");
+  assert.ok(!inThread(slack.history.C7[2]!.ts).length, "asked before ACode last heard from Slack: not missed");
   assert.ok(!inThread(slack.history.C7[0]!.ts).length, "not a mention");
   slack.convs = [];
 });
@@ -480,20 +480,20 @@ test("an ask that names a crew mate goes to that crew mate, in a thread of its o
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const { writeFile } = await import("node:fs/promises");
-  const was = { dry: process.env.FRIDAY_TEAMMATES_DRY, edition: process.env.FRIDAY_EDITION };
-  process.env.FRIDAY_TEAMMATES_DRY = "1";
-  process.env.FRIDAY_EDITION = "local";
+  const was = { dry: process.env.ACODE_TEAMMATES_DRY, edition: process.env.ACODE_EDITION };
+  process.env.ACODE_TEAMMATES_DRY = "1";
+  process.env.ACODE_EDITION = "local";
   const home = path.join(root, "mate");
   const web = path.join(root, "web-mate");
   await mkdir(web, { recursive: true });
   await mkdir(home, { recursive: true });
   await writeFile(path.join(home, "channels.json"), JSON.stringify({ slack: { bot: "xoxb-good", app: "xapp-good", team: { id: "T1", name: "Acme" }, botUser: "UBOT", me: { id: "UADA", name: "Ada" }, channels: { C8: web } } }), { mode: 0o600 });
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
   t.after(async () => {
     await app.close();
     await kv.close();
-    for (const [k, v] of [["FRIDAY_TEAMMATES_DRY", was.dry], ["FRIDAY_EDITION", was.edition]] as const) if (v === undefined) delete process.env[k];
+    for (const [k, v] of [["ACODE_TEAMMATES_DRY", was.dry], ["ACODE_EDITION", was.edition]] as const) if (v === undefined) delete process.env[k];
     else process.env[k] = v;
   });
   await until(() => app.channels?.slack.status().state === "on", "connected");
@@ -539,7 +539,7 @@ test("controls from Slack: help, a channel's own tool, model and care, an ask's 
   await mkdir(home, { recursive: true });
   await writeFile(path.join(home, "channels.json"), JSON.stringify({ slack: { bot: "xoxb-good", app: "xapp-good", team: { id: "T1", name: "Acme" }, botUser: "UBOT", me: { id: "UADA", name: "Ada" }, channels: { C11: web } } }), { mode: 0o600 });
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") } });
   t.after(async () => (await app.close(), await kv.close()));
   await until(() => app.channels?.slack.status().state === "on", "connected");
   const engineOf = async (ref: string) => {
@@ -551,7 +551,7 @@ test("controls from Slack: help, a channel's own tool, model and care, an ask's 
 
   // "help": every control, in one reply.
   await event({ type: "app_mention", user: "UADA", channel: "C11", ts: "1100.1", text: "<@UBOT> help" });
-  const help = await until(() => inThread("1100.1").find((m) => /How to use Friday/.test(m.text)), "the help");
+  const help = await until(() => inThread("1100.1").find((m) => /How to use ACode/.test(m.text)), "the help");
   assert.match(words(help), /_on Opus_/);
   assert.match(words(help), /`\/friday` on its own/);
 
@@ -608,10 +608,10 @@ test("controls from Slack: help, a channel's own tool, model and care, an ask's 
   assert.equal(ntBlocks.find((x) => String(x.block_id).startsWith("model"))!.element.initial_option.value, "opus");
   await deliver("interactive", { type: "block_actions", user: { id: "UADA" }, view: { id: "V1", hash: "h1", callback_id: "new_task", private_metadata: nt.view.private_metadata, state: { values: { who: { v: { selected_option: { value: "auto" } } }, mode: { v: { selected_option: { value: "plan" } } } } } }, actions: [{ action_id: "v", block_id: "who", selected_option: { value: "auto" } }] });
   const redrawn = await until(() => slack.redrawn.find((r) => r.view_id === "V1"), "the form redrawn");
-  assert.deepEqual(redrawn.view.blocks!.find((x) => String(x.block_id).startsWith("model"))!.element.options.map((o: { text: { text: string } }) => o.text.text), ["Friday picks"]);
+  assert.deepEqual(redrawn.view.blocks!.find((x) => String(x.block_id).startsWith("model"))!.element.options.map((o: { text: { text: string } }) => o.text.text), ["ACode picks"]);
   // Sent: a message saying who asked, and the work in a thread on it, as chosen; "keep" makes it the channel's way.
   await deliver("interactive", { type: "view_submission", user: { id: "UADA" }, view: { callback_id: "new_task", private_metadata: nt.view.private_metadata, state: { values: { task: { v: { value: "MARKER-c3" } }, who: { v: { selected_option: { value: "tool:claude" } } }, "model:claude": { v: { selected_option: { value: "haiku" } } }, mode: { v: { selected_option: { value: "edits" } } }, project: { v: { selected_option: { value: web } } }, keep: { v: { selected_options: [{ value: "keep" }] } } } } } });
-  const root3 = await until(() => slack.msgs.find((m) => m.channel === "C11" && m.text === "Ada asked Friday: MARKER-c3"), "the ask posted");
+  const root3 = await until(() => slack.msgs.find((m) => m.channel === "C11" && m.text === "Ada asked ACode: MARKER-c3"), "the ask posted");
   const c = await until(async () => {
     const e = await engineOf(`C11:${root3.ts}`);
     return e?.engine?.online ? e : null;
@@ -619,16 +619,16 @@ test("controls from Slack: help, a channel's own tool, model and care, an ask's 
   assert.deepEqual([c.engine!.model, c.engine!.mode], ["haiku", "edits"]);
   assert.deepEqual(app.channels!.config.read().slack?.runs?.C11, { tool: "claude", model: "haiku", mode: "edits" }, "kept for the channel");
 
-  // reset this channel: Friday's pick again.
+  // reset this channel: ACode's pick again.
   await event({ type: "app_mention", user: "UADA", channel: "C11", ts: "1103.1", text: "<@UBOT> reset this channel" });
-  await until(() => inThread("1103.1").some((m) => /go back to Friday's pick/.test(m.text)), "reset");
+  await until(() => inThread("1103.1").some((m) => /go back to ACode's pick/.test(m.text)), "reset");
   assert.equal(app.channels!.config.read().slack?.runs?.C11, undefined);
 });
 
 // ── The full pass of 2026-12-09 (Arun: "is the slack bot and linear bot ironed out?", "Yeah run full test I want everything
 // perfect", "Close gaps too") ──────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Friday, with Slack connected as `cfg` says, on its own data: the app, to reach its bridge and sessions. */
+/** ACode, with Slack connected as `cfg` says, on its own data: the app, to reach its bridge and sessions. */
 async function boot(t: { after(f: () => unknown): void }, name: string, cfg: Record<string, unknown>) {
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
@@ -638,7 +638,7 @@ async function boot(t: { after(f: () => unknown): void }, name: string, cfg: Rec
   await mkdir(home, { recursive: true });
   await writeFile(path.join(home, "channels.json"), JSON.stringify({ slack: { bot: "xoxb-good", app: "xapp-good", team: { id: "T1", name: "Acme" }, botUser: "UBOT", me: { id: "UADA", name: "Ada" }, ...cfg } }), { mode: 0o600 });
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
   await until(() => app.channels?.slack.status().state === "on", "connected");
   return app;
@@ -654,7 +654,7 @@ test("Slack's rate limit is waited out when it's short and said when it isn't; a
   assert.ok(Date.now() - t0 >= 900, "Retry-After waited out");
   assert.equal(slack.calls["users.info"]! - before, 2, "asked twice");
   slack.limit["users.info"] = 5;
-  await assert.rejects(api.user("UADA"), /Slack asked Friday to slow down/);
+  await assert.rejects(api.user("UADA"), /Slack asked ACode to slow down/);
   slack.limit["users.info"] = 0;
   let told = "";
   const revoked = new SlackApi(() => "xoxb-revoked");
@@ -663,11 +663,11 @@ test("Slack's rate limit is waited out when it's short and said when it isn't; a
   assert.match(told, /revoked/);
 });
 
-test("missed while closed: a mention inside a thread, and a plain reply in a thread Friday works in", LIMIT, async (t) => {
+test("missed while closed: a mention inside a thread, and a plain reply in a thread ACode works in", LIMIT, async (t) => {
   const web = path.join(root, "web-threads");
   await mkdir(web, { recursive: true });
   const now = Math.floor(Date.now() / 1000);
-  // Sam's bug report two hours ago; Ada's mention under it five minutes ago, while Friday was closed (it last heard ten minutes ago).
+  // Sam's bug report two hours ago; Ada's mention under it five minutes ago, while ACode was closed (it last heard ten minutes ago).
   slack.convs = [{ id: "C9" }];
   slack.history.C9 = [
     { user: "USAM", text: "checkout is broken", ts: `${now - 7200}.000100`, thread_ts: `${now - 7200}.000100`, latest_reply: `${now - 300}.000100` },
@@ -675,11 +675,11 @@ test("missed while closed: a mention inside a thread, and a plain reply in a thr
   ];
   const app = await boot(t, "missed-threads", { channels: { C9: web }, lastSeen: Date.now() - 10 * 60_000 });
   const parent = `${now - 7200}.000100`;
-  await until(() => inThread(parent).some((m) => /Friday was closed when you asked/.test(m.text)), "the sorry, in the thread");
+  await until(() => inThread(parent).some((m) => /ACode was closed when you asked/.test(m.text)), "the sorry, in the thread");
   const sid = await until(() => app.channels!.bridge.sidOf("slack", `C9:${parent}`), "the thread's work");
   await until(() => instructed(app, sid, /MARKER-threadmiss/), "the ask sent to the agent");
   assert.ok(await instructed(app, sid, /checkout is broken/), "the thread so far goes with it");
-  // Friday goes away again; Ada replies in its thread with no mention; it's passed on when Friday is back.
+  // ACode goes away again; Ada replies in its thread with no mention; it's passed on when ACode is back.
   const reply = `${Math.floor(Date.now() / 1000) + 1}.000200`;
   await new Promise((r) => setTimeout(r, 1200));
   slack.history.C9[0]!.latest_reply = reply;
@@ -690,7 +690,7 @@ test("missed while closed: a mention inside a thread, and a plain reply in a thr
   delete slack.history.C9;
 });
 
-test("Friday's side pane: its suggested asks, an ask in a pane thread worked in that thread, its status and title", LIMIT, async (t) => {
+test("ACode's side pane: its suggested asks, an ask in a pane thread worked in that thread, its status and title", LIMIT, async (t) => {
   const web = path.join(root, "web-pane");
   await mkdir(web, { recursive: true });
   const m = slackManifest();
@@ -706,7 +706,7 @@ test("Friday's side pane: its suggested asks, an ask in a pane thread worked in 
   await until(() => slack.pane.some((p) => p.method === "assistant.threads.setTitle" && p.thread_ts === "900.1" && /footer/i.test(p.title ?? "")), "the pane thread's title");
   assert.ok(slack.pane.some((p) => p.method === "assistant.threads.setStatus" && p.thread_ts === "900.1" && /^is /.test(p.status ?? "")), "the status line under the box");
   await until(() => inThread("900.1").some((m) => /Claude Code/.test(words(m))), "the card in the pane thread");
-  // A plain DM thread that isn't Friday's work is an ask too; a channel thread without a mention isn't.
+  // A plain DM thread that isn't ACode's work is an ask too; a channel thread without a mention isn't.
   await event({ type: "message", channel_type: "channel", user: "UADA", channel: "C1", ts: "901.2", thread_ts: "901.1", text: "MARKER-nope" });
   await new Promise((r) => setTimeout(r, 500));
   assert.equal(await app.channels!.bridge.sidOf("slack", "C1:901.1"), null);
@@ -749,7 +749,7 @@ test("race from Slack: the same ask to two tools in copies of their own, a row e
   await until(() => slack.ephemerals.some((e) => e.user === "USAM" && /Only Ada can/.test(e.text)), "Sam can't keep");
   await deliver("interactive", { type: "block_actions", trigger_id: "t", user: { id: "UADA" }, channel: { id: "C11" }, message: { ts: card.ts, thread_ts: "960.1" }, actions: [{ action_id: "x", value: keepB }] });
   const kept = await until(() => inThread("960.1").find((m) => /^Kept /.test(m.text)), "kept");
-  assert.deepEqual(buttons(kept), ["Open a PR", "Follow up", "Open in Friday"]);
+  assert.deepEqual(buttons(kept), ["Open a PR", "Follow up", "Open in ACode"]);
   const after = await app.channels!.bridge.link(sid);
   assert.equal(after!.race, undefined);
   assert.equal(after!.lane, link.race![1]);
@@ -757,7 +757,7 @@ test("race from Slack: the same ask to two tools in copies of their own, a row e
   await until(() => /kept B · Claude Code/.test(words(card)), "the card says which was kept");
 });
 
-test("a run cut off mid-turn (Friday restarting) is a note on the card, not the end", LIMIT, async (t) => {
+test("a run cut off mid-turn (ACode restarting) is a note on the card, not the end", LIMIT, async (t) => {
   const app = await boot(t, "cut", {});
   const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title: "Cut" }) });
   const sid = ((await r.json()) as { sessionId: string }).sessionId;
@@ -779,10 +779,10 @@ test("a crew mate's Slack wake reads a channel by its name, and the morning brie
   slack.convs = [{ id: "C20", name: "updates" }];
   slack.history.C20 = [
     { user: "USAM", text: "release is out", ts: `${now - 60}.000100` },
-    { user: "UBOT", text: "Friday's own", ts: `${now - 50}.000100` },
+    { user: "UBOT", text: "ACode's own", ts: `${now - 50}.000100` },
   ];
   const got = await app.channels!.slack.channelSince("updates", String(now - 3600));
-  assert.deepEqual(got.messages.map((m) => [m.text, got.name(m.user!)]), [["release is out", "Sam"]], "Friday's own messages left out, people named");
+  assert.deepEqual(got.messages.map((m) => [m.text, got.name(m.user!)]), [["release is out", "Sam"]], "ACode's own messages left out, people named");
   await assert.rejects(app.channels!.slack.channelSince("nowhere", "0"), /isn't in #nowhere/);
   assert.equal(await app.channels!.slack.dmPerson("*Morning brief*\n• 3 done"), true);
   assert.ok(slack.msgs.some((m) => m.channel === "D-UADA" && /Morning brief/.test(m.text)));
@@ -817,7 +817,7 @@ test("Merge from Slack only when GitHub says it can: checks passed or none, not 
   assert.equal(merged.length, 2);
 });
 
-test("\"Yes, that's me\" is only for the person this computer is: Sam DMing first can't make Ada's Friday his", LIMIT, async (t) => {
+test("\"Yes, that's me\" is only for the person this computer is: Sam DMing first can't make Ada's ACode his", LIMIT, async (t) => {
   const app = await boot(t, "claim", { me: undefined });
   assert.equal(app.channels!.slack.status().me, null);
   await event({ type: "message", channel_type: "im", user: "USAM", channel: "D-USAM", ts: "980.1", text: "MARKER-claim do my thing" });

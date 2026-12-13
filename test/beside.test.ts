@@ -3,7 +3,7 @@ import test from "node:test";
 import { appKind, failCount, helperFor, lastRun, neverRead, projectFor, readCard, seenFrom, splitSeen, withSeen } from "../src/beside.js";
 import type { SessionEvent } from "../src/types.js";
 
-/** Friday beside you (spec 23): what the box reads of the app in front, and who takes the task. */
+/** ACode beside you (spec 23): what the box reads of the app in front, and who takes the task. */
 
 const TERM = `~/code/edge main ❯ npm test
 
@@ -26,7 +26,7 @@ test("app kinds come from the bundle id first, then the name", () => {
   assert.equal(appKind("Mail", "com.apple.mail"), "mail");
   assert.equal(appKind("WindowsTerminal"), "terminal");
   assert.equal(appKind("Windows Terminal"), "terminal");
-  assert.equal(appKind("Friday 2"), "friday");
+  assert.equal(appKind("ACode 2"), "friday");
 });
 
 test("the never list: password managers and Messages always, plus the person's own", () => {
@@ -66,11 +66,11 @@ test("what the box shows of a terminal, and the note sent with the task", () => 
   assert.equal(splitSeen("just words"), null);
 });
 
-test("a bank's page says nothing; Friday's own window isn't something you were on", () => {
+test("a bank's page says nothing; ACode's own window isn't something you were on", () => {
   const bank = seenFrom({ app: "Google Chrome", url: "https://www.chase.com/account", title: "Accounts" })!;
   assert.deepEqual(bank.parts, []);
   assert.equal(bank.note, "");
-  assert.equal(seenFrom({ app: "Friday" }), null);
+  assert.equal(seenFrom({ app: "ACode" }), null);
 });
 
 test("an email: subject, attachments, and the body in the note", () => {

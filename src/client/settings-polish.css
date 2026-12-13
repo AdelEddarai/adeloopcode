@@ -3,7 +3,7 @@
    under .settings-page or .usage-page: the same shadcn pieces look as they did everywhere else.
    Type: titles 15/500/24, labels and buttons 13/500/20, body 13/400/20, help 12/400/16, section labels 10/500/16 uppercase
    with 0.5px tracking, chips 11/500/16. Geometry: cards 10 with a ring for their edge instead of a border, inputs 8, buttons
-   and rows 6, chips 5, kbd 5; buttons 28 tall, inputs 32, menu rows 32. Colours stay Friday's tokens, so dark, light and glass
+   and rows 6, chips 5, kbd 5; buttons 28 tall, inputs 32, menu rows 32. Colours stay ACode's tokens, so dark, light and glass
    all follow; the font stays Geist. Switches stay green when on (Arun, 2026-10-20: "make all of the toggle buttons green"). */
 :root :is(.settings-page, .usage-page) {
   --sp-expo: cubic-bezier(.22, 1, .36, 1);

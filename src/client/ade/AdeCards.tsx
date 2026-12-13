@@ -78,7 +78,7 @@ import { madeIn } from "./made.js";
 import "./ade.css";
 
 /**
- * The ADE session's cards in a turn (Friday Work HQ/product/designs/ade-session; Arun, 2026-12-06: "I want the coding sessions to feel
+ * The ADE session's cards in a turn (ACode Work HQ/product/designs/ade-session; Arun, 2026-12-06: "I want the coding sessions to feel
  * so agentic and basically an ADE, agents can build and display or whatever in the chats like this needs to be beautifully designed and
  * close any gaps"). Each is drawn from what the agent already did (ade.ts), never asked of it: the plan (frame 1), story diffs (frame 1),
  * the test card (frame 5), the log card (frame 9), the live preview (frame 2), the data card (frame 3), the crew (frame 6). Open puts a
@@ -115,7 +115,7 @@ const base = (p: string) => p.replace(/\\/g, "/").split("/").filter(Boolean).at(
 const took = (ms: number | undefined) => (ms === undefined ? "" : ms < 1000 ? "" : ms < 60_000 ? `${Math.round(ms / 1000)}s` : `${Math.floor(ms / 60_000)}m ${String(Math.round((ms % 60_000) / 1000)).padStart(2, "0")}s`);
 const n = (x: number) => x.toLocaleString("en-US");
 const laneArg = (lane: string) => (lane !== MAIN_LANE ? { lane } : {});
-const openFile = (path: string, line?: number, lane?: string) => void dispatchEvent(new CustomEvent("friday:open-file", { detail: { path, ...(line ? { line } : {}), ...(lane && lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
+const openFile = (path: string, line?: number, lane?: string) => void dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, ...(line ? { line } : {}), ...(lane && lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
 
 /** A step as the cards read it. */
 export function callOf(s: Step, results: ReadonlyMap<string, Result>): AdeCall | null {
@@ -334,7 +334,7 @@ function StoryCards(p: AdeTurnProps & { batches: StoryBatch[] }) {
   const revert = async () => {
     const e = b.edits.at(-1)!;
     const call = e.id.split(":")[0]!;
-    const r = await fetch(`/api/sessions/${encodeURIComponent(p.sid)}/ade?invite=${encodeURIComponent(p.invite)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "revert", lane: p.lane, call }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Couldn't reach Friday." })) as { ok?: boolean; error?: string; output?: string };
+    const r = await fetch(`/api/sessions/${encodeURIComponent(p.sid)}/ade?invite=${encodeURIComponent(p.invite)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "revert", lane: p.lane, call }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Couldn't reach ACode." })) as { ok?: boolean; error?: string; output?: string };
     if (r.ok) {
       setUndone((s) => new Set(s).add(e.id));
       p.notify(`Put ${base(e.path)} back as it was before this edit.`);
@@ -642,7 +642,7 @@ function PreviewCardAt(p: AdeTurnProps & { url: string }) {
   // Open side by side (the browser side panel, 2026-12-06): one live page, not two. While the panel shows it the card says so.
   const inPanel = useInSidePanel(p.sid, p.url);
   const pic = versions[cur]?.picture;
-  const desktop = typeof window !== "undefined" && !!window.fridayDesktop;
+  const desktop = typeof window !== "undefined" && !!window.acodeDesktop;
   const short = p.url.replace(/^https?:\/\//, "");
   return (
     <section className="ade cd" aria-label="Live preview" data-ade="preview">
@@ -660,7 +660,7 @@ function PreviewCardAt(p: AdeTurnProps & { url: string }) {
       {!(inPanel && live) && <div className={`pv-frame${phone ? " phone" : ""}`}>
         {live || !pic ? (
           desktop ? (
-            // Its own cookie jar, never Friday's (desktop/main.ts holds every webview to it), as the Preview panel's.
+            // Its own cookie jar, never ACode's (desktop/main.ts holds every webview to it), as the Preview panel's.
             <webview key={n0} src={p.url} partition="persist:preview" style={{ width: phone ? 375 : "100%", height: "100%" }} />
           ) : (
             <iframe key={n0} src={p.url} title={`Preview of ${short}`} sandbox="allow-scripts allow-forms allow-same-origin" />

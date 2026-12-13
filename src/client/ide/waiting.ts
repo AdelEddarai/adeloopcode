@@ -50,11 +50,11 @@ export function shownInCode(sid: string): boolean {
  * the list on Agents), so the routing is kept in that one place.
  */
 export function openWaiting(sid: string, invite?: string): void {
-  window.dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
+  window.dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
 }
 
 /** Agents' Needs you page, from wherever (the IDE's footer). */
 export function openAgentsNeeds(): void {
   setMode("agents");
-  window.dispatchEvent(new Event("friday:open-needs"));
+  window.dispatchEvent(new Event("acode:open-needs"));
 }

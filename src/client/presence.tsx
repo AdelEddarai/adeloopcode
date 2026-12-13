@@ -240,7 +240,7 @@ export function useBlink(on: boolean): boolean {
   return shut;
 }
 
-/** Whether this window asks for less motion (the system's setting, or Friday's own: html.reduce-motion). */
+/** Whether this window asks for less motion (the system's setting, or ACode's own: html.reduce-motion). */
 export const reducedMotion = () => (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) || (typeof document !== "undefined" && document.documentElement.classList.contains("reduce-motion"));
 
 /**

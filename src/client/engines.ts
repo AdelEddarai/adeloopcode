@@ -31,7 +31,7 @@ export function splitTools(installed: ((t: EngineTool) => boolean) | null, keep?
  * What a person needs to know about each coding agent before it is on their
  * machine: what it is, and the one line that puts it there.
  *
- * These are the vendors' own install commands. Friday never installs anything
+ * These are the vendors' own install commands. ACode never installs anything
  * on somebody's computer itself — it shows the line, and the person runs it.
  */
 export type Os = "windows" | "mac" | "linux";

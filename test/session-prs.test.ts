@@ -29,6 +29,6 @@ test("a session keeps every one it opened, oldest first, once each; the sidebar 
   assert.deepEqual(state.prs, [A, B]);
   const pr = prOf(state)!;
   assert.deepEqual(pr.urls, [A, B]);
-  assert.equal(pr.url, A, "the one Friday opened stays the session's own");
+  assert.equal(pr.url, A, "the one ACode opened stays the session's own");
   assert.equal(prOf(project("t", [])), null);
 });

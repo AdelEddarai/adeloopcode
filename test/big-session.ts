@@ -1,5 +1,5 @@
 // A long session made up for a spec (spec 13: "a 20,000-event session opens with its last rows visible"), written straight into a
-// fresh data folder before Friday starts on it, the way the open-source edition keeps one (src/local/kv.ts): data.json names the
+// fresh data folder before ACode starts on it, the way the open-source edition keeps one (src/local/kv.ts): data.json names the
 // session's keys, and its log is a file of its own under logs/, an event a line. Several agents each with a change set of a few
 // dozen files that grows a file a turn, kept as the store keeps them (session/patches.ts refPatches): a patch the lane's last
 // change set already held is a reference to where it is kept. Nothing in it is anyone's real work. Here, not in e2e/, so the speed
@@ -15,7 +15,7 @@ export interface BigSession {
   lanes: string[];
 }
 
-const PREFIX = "friday:";
+const PREFIX = "acode:";
 const logFile = (k: string) => path.join("logs", `${createHash("sha256").update(k).digest("hex").slice(0, 32)}.jsonl`);
 const WORDS = "the a to of and in is it that for on with as this file test run src const function return error build agent page row".split(" ");
 

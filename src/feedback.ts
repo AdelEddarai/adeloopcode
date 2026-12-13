@@ -3,7 +3,7 @@
  * feedback" link in the app that opens a GitHub issue'). The app's sidebar, Settings › About and the Mac app's Help menu all
  * open this.
  *
- * It says which Friday and which system, so a report can be acted on, and nothing else: no name, no folder, no session. The
+ * It says which ACode and which system, so a report can be acted on, and nothing else: no name, no folder, no session. The
  * person reads all of it on GitHub before anything is sent, and sends it from their own account.
  */
 export const ISSUES = "https://github.com/splashxmoon/friday-code/issues/new";
@@ -28,10 +28,10 @@ export function feedbackUrl({ version, os, app }: { version: string; os: string;
     "1. ",
     "",
     // Nothing is attached for them: they choose to paste it, and see all of it first (diagnostics.ts, Settings › Updates).
-    "_Optional: in Friday on your computer, Settings › Updates › Copy diagnostics, then paste it here. It leaves out keys, tokens and file contents._",
+    "_Optional: in ACode on your computer, Settings › Updates › Copy diagnostics, then paste it here. It leaves out keys, tokens and file contents._",
     "",
     "---",
-    `Friday ${version || "(version unknown)"} · ${os} · ${app ? "desktop app" : "browser"}`,
+    `ACode ${version || "(version unknown)"} · ${os} · ${app ? "desktop app" : "browser"}`,
   ].join("\n");
   return `${ISSUES}?${new URLSearchParams({ body })}`;
 }

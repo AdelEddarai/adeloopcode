@@ -96,7 +96,7 @@ export function FolderPill({ identity, folder, dirs, onDirs, branch, onChangeFol
 function FolderMenuCard({ identity, part, folder, extra, branch, trigger, onChangeFolder, onClose }: { identity?: Identity; part: "folder" | "branch"; folder: FolderInfo; extra: ReturnType<typeof useExtraDirs>; branch: BranchChoice | null; trigger: HTMLElement | null; onChangeFolder: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useDismiss(ref, onClose, trigger);
-  const desktop = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   const [typing, setTyping] = useState(false);
   const [path, setPath] = useState("");
   const [q, setQ] = useState("");
@@ -115,7 +115,7 @@ function FolderMenuCard({ identity, part, folder, extra, branch, trigger, onChan
   const leaf = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() || p;
 
   // The branches: its own, the folder's first; origin's only when typed for; all of them found by typing past SHOWN.
-  // Never Friday's spare branches, kept ready for new sessions (audit CODE-16 A); the folder's own, whatever it is.
+  // Never ACode's spare branches, kept ready for new sessions (audit CODE-16 A); the folder's own, whatever it is.
   const all = branch?.branches ? branch.branches.filter((b) => !spareBranch(b.name) || b.name === branch.current) : null;
   const typed = q.trim().toLowerCase();
   const local = (all ?? []).filter((b) => !b.remote);

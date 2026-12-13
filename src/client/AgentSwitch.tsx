@@ -19,7 +19,7 @@ import { ownName } from "./ownModelStore.js";
 /**
  * Who works in this folder, changed in one press.
  *
- * Friday Code, and the Claude Code, Codex or Cursor already on the host's
+ * ACode Code, and the Claude Code, Codex or Cursor already on the host's
  * machine, are four answers to the same question — so they are one list, not a
  * dialog behind a menu behind a settings page. Choosing one that is ready
  * restarts the host's runner on the same folder, the same lane and the same
@@ -44,11 +44,11 @@ type SwitchProps = {
   /** The session's log: bringing a tool in on a lane of its own reads what it can carry on from. */
   events?: SessionEvent[];
   notify: (m: string) => void;
-  /** Opens the connect dialog, on this tool if one was chosen ("" is just a folder for Friday Code). */
+  /** Opens the connect dialog, on this tool if one was chosen ("" is just a folder for ACode Code). */
   onSetup?: (lane: string, tool?: EngineTool | "") => void;
-  /** What the picker needs to be the model's picker as well: the plan, and what to do when Friday's model or reasoning is chosen. */
+  /** What the picker needs to be the model's picker as well: the plan, and what to do when ACode's model or reasoning is chosen. */
   plan: Plan;
-  onFridayModel: (id: string) => void;
+  onACodeModel: (id: string) => void;
   onThinking: (t: Thinking) => void;
   /** This lane's effort, as a column of the picker (effortChoice in Activity.tsx); null when its tool takes none. */
   effort?: EffortChoice | null;
@@ -62,7 +62,7 @@ export function switchesAgent(p: Pick<SwitchProps, "state" | "me" | "lane" | "on
   // Only the person whose machine it is can rewire it, and with no folder yet
   // the pill is the way to start one — for the session's owner, on its main lane.
   const hosts = !!engine && engine.hostId === p.me.id && engine.online;
-  // A lane that carries an agent built in Friday can be moved onto the person's own coding tool too, which then runs that agent's instructions.
+  // A lane that carries an agent built in ACode can be moved onto the person's own coding tool too, which then runs that agent's instructions.
   const savedAgentLane = p.lane !== MAIN_LANE && !!p.state.lanes.find((l) => l.id === p.lane)?.agent;
   const starting = !engine && (p.lane === MAIN_LANE || savedAgentLane) && p.me.role === "owner" && !!p.onSetup;
   return hosts || starting;
@@ -164,7 +164,7 @@ function Bring({ identity, onSetup }: { identity: Identity; onSetup: (lane: stri
   );
 }
 
-function Switch({ state, me, identity, sid, invite, lane, events = [], notify, onSetup, plan, onFridayModel, onThinking, effort, modelOnly = false, accounts = null }: SwitchProps) {
+function Switch({ state, me, identity, sid, invite, lane, events = [], notify, onSetup, plan, onACodeModel, onThinking, effort, modelOnly = false, accounts = null }: SwitchProps) {
   const engine = state.engines[lane];
   const current: EngineTool | "" = engine?.tool ?? "";
   const { state: machine } = useMachine(identity);
@@ -190,7 +190,7 @@ function Switch({ state, me, identity, sid, invite, lane, events = [], notify, o
         method: "POST",
         body: JSON.stringify({ sid, invite, ...(tool ? { tool } : {}), cwd: engine.cwd, mode: engine.mode, lane, ...(model ? { model } : {}), ...(engine.shared ? { share: true } : {}) }),
       });
-      notify(!tool && isOwnModel(model) ? `Now on ${ownName(model)}` : `Now working with ${tool ? ENGINE_NAMES[tool] : "Friday Code"}${model ? ` · ${model}` : ""}`);
+      notify(!tool && isOwnModel(model) ? `Now on ${ownName(model)}` : `Now working with ${tool ? ENGINE_NAMES[tool] : "ACode Code"}${model ? ` · ${model}` : ""}`);
     } catch (e) {
       notify(`Couldn't switch: ${(e as Error).message}`);
     } finally {
@@ -221,9 +221,9 @@ function Switch({ state, me, identity, sid, invite, lane, events = [], notify, o
     const fresh = state.lanes.find((l) => !joining.before.has(l.id) && state.engines[l.id]?.tool === joining.tool);
     if (!fresh) return;
     setJoining(null);
-    const fromName = current ? ENGINE_NAMES[current] : "Friday Code";
+    const fromName = current ? ENGINE_NAMES[current] : "ACode Code";
     carryInto(sid, fresh.id, lane, fromName);
-    window.dispatchEvent(new CustomEvent("friday:focus-lane", { detail: { lane: fresh.id } }));
+    window.dispatchEvent(new CustomEvent("acode:focus-lane", { detail: { lane: fresh.id } }));
   });
 
   const wait = () => notify("Let the current run finish, or pause it, before changing this.");
@@ -236,8 +236,8 @@ function Switch({ state, me, identity, sid, invite, lane, events = [], notify, o
     void swap(tool);
   };
 
-  // The agent a lane carries keeps its name; a bare Friday lane is Friday Code.
-  const fridayName = (lane === MAIN_LANE ? state.options.agent?.name : state.lanes.find((l) => l.id === lane)?.agent?.name) ?? "Friday Code";
+  // The agent a lane carries keeps its name; a bare ACode lane is ACode Code.
+  const fridayName = (lane === MAIN_LANE ? state.options.agent?.name : state.lanes.find((l) => l.id === lane)?.agent?.name) ?? "ACode Code";
   // An agent added on one of your own models (model-lane.ts): its model is its lane's, and another of yours is swapped in on the same
   // folder and lane, never the session's model changed under the other agents.
   const laneModel = laneOwnModel(state, lane);
@@ -250,7 +250,7 @@ function Switch({ state, me, identity, sid, invite, lane, events = [], notify, o
       model={engine?.model ?? ""}
       onModel={(m) => (running ? wait() : m !== (engine?.model ?? "") && void swap(current, m))}
       fridayModelId={laneModel ?? state.options.model ?? ""}
-      onFridayModel={laneModel ? onLaneModel : onFridayModel}
+      onACodeModel={laneModel ? onLaneModel : onACodeModel}
       fridayName={fridayName}
       plan={plan}
       identity={identity}

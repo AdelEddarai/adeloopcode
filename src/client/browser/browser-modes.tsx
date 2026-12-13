@@ -365,7 +365,7 @@ export function RecordBar({ rec, onStop, onConsole }: { rec: RecordState; onStop
     <div className={`bp-recbar ${rec.phase}`} role="status">
       <span className={`bp-rdot ${rec.phase === "failed" || rec.errors ? "bad" : ""}`} />
       {rec.phase === "asking" || rec.phase === "recording" ? <b className="bp-mono">{time}</b> : null}
-      <span>{rec.note ?? (rec.phase === "recording" ? "Friday is walking the planned flow, on video" : rec.phase === "done" ? "Recorded: the clip is in the chat" : "Starting…")}</span>
+      <span>{rec.note ?? (rec.phase === "recording" ? "ACode is walking the planned flow, on video" : rec.phase === "done" ? "Recorded: the clip is in the chat" : "Starting…")}</span>
       {rec.errors > 0 && (
         <button type="button" className="bp-link err" onClick={onConsole}>
           {rec.errors} console error{rec.errors === 1 ? "" : "s"} during the walk

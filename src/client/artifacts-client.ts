@@ -75,7 +75,7 @@ export type ArtifactAct = "keep" | "undo" | "resolve" | "restore" | "delete" | "
 /** The person's own hand on an artifact: keep changes, undo one, a note done, an earlier version back, or delete it. */
 export async function actOnArtifact(sid: string, invite: string, id: string, act: ArtifactAct, body: { change?: string; note?: string; version?: number; body?: string; base?: number; force?: boolean; lane?: string; quote?: string; text?: string; meta?: Record<string, unknown>; kind?: string; row?: Record<string, string>; keep?: boolean; title?: string } = {}): Promise<{ ok: true; artifact: Artifact | null } | { ok: false; error: string; conflict?: boolean }> {
   const r = await fetch(`${base(sid)}/${encodeURIComponent(id)}/${act}?invite=${encodeURIComponent(invite)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-  if (!r) return { ok: false, error: "Couldn't reach Friday." };
+  if (!r) return { ok: false, error: "Couldn't reach ACode." };
   const j = (await r.json().catch(() => ({}))) as { artifact?: Artifact | null; error?: string; conflict?: boolean };
   if (!r.ok) return { ok: false, error: j.error ?? "That didn't work.", ...(j.conflict ? { conflict: true } : {}) };
   void refreshArtifacts(sid, invite);
@@ -96,7 +96,7 @@ export function kindLabel(a: Pick<Artifact, "kind" | "meta">): string {
 /** A new artifact of the person's own (New in Work: a kind, a template, a file brought in). */
 export async function makeArtifact(sid: string, invite: string, a: { kind: string; title: string; body: string; meta?: Record<string, unknown> }): Promise<{ ok: true; artifact: Artifact } | { ok: false; error: string }> {
   const r = await fetch(`${base(sid)}?invite=${encodeURIComponent(invite)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }).catch(() => null);
-  if (!r) return { ok: false, error: "Couldn't reach Friday." };
+  if (!r) return { ok: false, error: "Couldn't reach ACode." };
   const j = (await r.json().catch(() => ({}))) as { artifact?: Artifact; error?: string };
   if (!r.ok || !j.artifact) return { ok: false, error: j.error ?? "That didn't work." };
   void refreshArtifacts(sid, invite);

@@ -1,7 +1,7 @@
-/* Work, v3 (2026-11-30, artifacts-v3 mocks): four kinds, edited where they are, in affectUI's clean style on Friday's own tokens:
+/* Work, v3 (2026-11-30, artifacts-v3 mocks): four kinds, edited where they are, in affectUI's clean style on ACode's own tokens:
    white cards on a hairline, black primary buttons, grey chips, tinted badges, dark cursor flags. Both themes. */
 
-/* 13px base: whatever isn't sized on its own lands on Friday's scale (12 / 13 / 14 / 15), not the panel's 12.5 (design audit). */
+/* 13px base: whatever isn't sized on its own lands on ACode's scale (12 / 13 / 14 / 15), not the panel's 12.5 (design audit). */
 .art-view, .art-embeds { font-size: 13px; }
 .art-view { --art-paper: var(--card); --art-sunk: color-mix(in srgb, var(--hover) 70%, var(--bg)); background: var(--bg); }
 

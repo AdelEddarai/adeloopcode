@@ -40,7 +40,7 @@ export function TextMenu() {
   const [open, setOpen] = useState<Open | null>(null);
   useEffect(() => {
     // Only where nothing else draws one: the desktop app.
-    if (!window.fridayDesktop) return;
+    if (!window.acodeDesktop) return;
     const on = (e: MouseEvent) => {
       if (e.defaultPrevented) return;
       const t = e.target as Element | null;

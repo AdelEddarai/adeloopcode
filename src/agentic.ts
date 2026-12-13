@@ -16,7 +16,7 @@ import { MAIN_LANE, type DiffFile, type HubTask, type SessionEvent } from "./typ
 
 /** Said to every coding tool (engine/hub.ts SYSTEM_NOTE): run the project's check before the summary, and look at a page it changed. */
 export const CHECK_BEFORE_DONE =
-  "Before your summary, run the project's own check (its test command, or what its scripts call the check: the one named for this project at the start, when Friday names one) and say what it printed; fix what it shows is yours. If you changed a page, open it in the Preview and take a screenshot (the friday preview_screenshot tool) to see it as the person will. Friday checks your work after you too, but that is the backstop, not the check.";
+  "Before your summary, run the project's own check (its test command, or what its scripts call the check: the one named for this project at the start, when ACode names one) and say what it printed; fix what it shows is yours. If you changed a page, open it in the Preview and take a screenshot (the friday preview_screenshot tool) to see it as the person will. ACode checks your work after you too, but that is the backstop, not the check.";
 
 /** The project's check, named on a lane's first turn (app.ts briefFor), from the brain or the project's own scripts. */
 export const checkLine = (command: string): string => (command.trim() ? `This project's check: \`${command.trim().slice(0, 200)}\`. Run it before your summary and say what it printed.` : "");
@@ -28,7 +28,7 @@ export const ASK_LESS =
   "Don't stop to ask what you can reasonably decide yourself (a name, a file's place, which of two sound approaches, a default): make the reasonable choice, state it in one line, and carry on. Ask only what only a person can know (what they want when it is truly unclear, an account or key, a go-ahead for something that leaves this computer or can't be undone).";
 
 /** What a question is answered with while the person is away. "nobody will answer that" is what settles its card (projection.ts). */
-export const AWAY_ANSWER = "[Friday] The person is away, so nobody will answer that now. Use your recommended option: say in one line which you chose and why, then carry on with the task.";
+export const AWAY_ANSWER = "[ACode] The person is away, so nobody will answer that now. Use your recommended option: say in one line which you chose and why, then carry on with the task.";
 
 /** A question about something on the fixed go-ahead list (merge, push, deploy, money, keys, delete) is never answered for the person. */
 const GO_AHEAD = /\b(merge|push|deploy|ship it|release|publish|pay|payment|purchase|buy|charge|refund|invoice|money|api key|secret|token|password|credential|delete|remove|drop|wipe|destroy|force)\b/i;
@@ -49,7 +49,7 @@ export function answerable(text: string, options: readonly string[] = []): boole
 // ── 2. Done is defined, not guessed ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Done conditions made, and checks run, across all sessions in a day: each is one model call on the cheapest model. */
-export const DONE_DAILY_CAP = Number(process.env.FRIDAY_DONE_DAILY_CAP ?? 120);
+export const DONE_DAILY_CAP = Number(process.env.ACODE_DONE_DAILY_CAP ?? 120);
 
 /** The system note for making a task's done condition: one cheap call, a few checkable lines. */
 export const DONE_SYSTEM = `You turn a person's request to a coding agent into its done condition: one to three short lines, each something that can be seen in the agent's turn (a command that passes, a file or behaviour that exists, a thing the agent shows). Keep to what was asked; add "the project's tests pass" when code changes. If the request is only a question, a look around or a chat, answer NONE.
@@ -155,7 +155,7 @@ export interface RepoFacts {
   ci: { name: string; status: string; conclusion: string }[];
   /** The default branch's name. */
   branch?: string;
-  /** Tests already failing at the start, when Friday knows them for this commit (baseline.ts). */
+  /** Tests already failing at the start, when ACode knows them for this commit (baseline.ts). */
   failing: string[];
   /** The project's check command. */
   check?: string;
@@ -185,7 +185,7 @@ export function repoBriefText(f: RepoFacts, task: string): string {
   if (f.commits.length) rows.push(`- The last ${f.commits.length} commits:\n${f.commits.slice(0, 5).map((c) => `  - ${c.slice(0, 140)}`).join("\n")}`);
   if (f.failing.length) rows.push(`- Already failing before you start (not yours to fix unless asked): ${f.failing.slice(0, 8).join("; ")}${f.failing.length > 8 ? ` and ${f.failing.length - 8} more` : ""}.`);
   if (f.check) rows.push(`- ${checkLine(f.check)}`);
-  return rows.length ? `[Friday] Where the repository stands as you start:\n${rows.join("\n")}\n\n` : "";
+  return rows.length ? `[ACode] Where the repository stands as you start:\n${rows.join("\n")}\n\n` : "";
 }
 
 /**
@@ -260,12 +260,12 @@ export function failedVerdicts(events: readonly SessionEvent[], lane: string): n
 
 /** The one line the room reads when the task moves on. */
 export const switchNote = (from: string, to: string, why: "verdicts" | "loop"): string =>
-  `${from} ${why === "loop" ? "went round in a loop" : "missed the check twice"}, so Friday handed the task to ${to} to carry on.`;
+  `${from} ${why === "loop" ? "went round in a loop" : "missed the check twice"}, so ACode handed the task to ${to} to carry on.`;
 
 /** What the next tool is told: carry on, not start over, with what went wrong. */
 export function switchTask(from: string, task: string, why: "verdicts" | "loop", last: string): string {
   return [
-    `Carry on with this task, which ${from} couldn't get through: ${why === "loop" ? "it went round in a loop on the same step" : "Friday's check failed twice on its work"}. Its edits are in this folder: read them (git status and git diff) and build on what is right, fix what isn't, then finish the task and run the project's check.`,
+    `Carry on with this task, which ${from} couldn't get through: ${why === "loop" ? "it went round in a loop on the same step" : "ACode's check failed twice on its work"}. Its edits are in this folder: read them (git status and git diff) and build on what is right, fix what isn't, then finish the task and run the project's check.`,
     last ? `What went wrong last:\n${last.slice(0, 2500)}` : "",
     `The task:\n${task.slice(0, 6000)}`,
   ]
@@ -302,11 +302,11 @@ export function strayFiles(task: Pick<HubTask, "id">, tasks: readonly Pick<HubTa
 }
 
 /** How the steer for another part's files begins: found again by it (hubs.ts). */
-export const STRAY_HEAD = "[Friday] You changed ";
+export const STRAY_HEAD = "[ACode] You changed ";
 /** The steer a part gets for editing another part's files. */
 export const strayNote = (stray: readonly { path: string; owner: string }[]): string =>
   `${STRAY_HEAD}${stray.slice(0, 6).map((s) => `${s.path} (owned by “${s.owner}”)`).join(", ")}${stray.length > 6 ? ` and ${stray.length - 6} more` : ""}. Another part owns ${stray.length === 1 ? "that file" : "those files"} and is changing ${stray.length === 1 ? "it" : "them"} in its own copy: put your change to ${stray.length === 1 ? "it" : "them"} back (git checkout -- <file>), keep to the files your part owns, and say in one line what you needed there, so it can be done where it belongs.`;
 
 /** What a running part is told when another part's work has been brought into its copy. */
 export const landedNote = (title: string, files: readonly string[]): string =>
-  `[Friday] The part “${title}” is done and landed; its change to ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` and ${files.length - 6} more` : ""} is now in your copy too. Build on it where your part uses it, and keep to your own files.`;
+  `[ACode] The part “${title}” is done and landed; its change to ${files.slice(0, 6).join(", ")}${files.length > 6 ? ` and ${files.length - 6} more` : ""} is now in your copy too. Build on it where your part uses it, and keep to your own files.`;

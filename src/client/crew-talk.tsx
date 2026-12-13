@@ -9,7 +9,7 @@ import { taskStatus } from "./AgentTalk.js";
 import { Face, mateOn } from "./Teammates.js";
 import { LazyAnswer } from "./lazy-answer.js";
 import { boardTitle } from "./team-api.js";
-import { boardReportText, plainLine, withoutFridayNotes } from "./team-room.js";
+import { boardReportText, plainLine, withoutACodeNotes } from "./team-room.js";
 import "./crew-talk.css";
 
 /**
@@ -76,9 +76,9 @@ function factsOf(ev: SessionEvent, state: SessionState, delivered: Set<number>, 
   const queued = pendingFor(state, lane).includes(ev.seq);
   const who = m.team ? "the crew" : toName;
   const brief = m.carriedFrom ? `took over for ${who}` : m.kind === "task" ? `gave ${who} a task` : m.kind === "ask" ? `asked ${who}` : m.kind === "reply" ? `${m.ofTask ? "reported back to" : "replied to"} ${who}` : `to ${who}`;
-  const base: Facts = { from: m.fromLane, fromName: nameOf(state, m.fromLane, m.fromName), to: m.team ? null : lane, toName: who, verb, brief, text: boardTitle(withoutFridayNotes(text)), ts: ev.ts };
+  const base: Facts = { from: m.fromLane, fromName: nameOf(state, m.fromLane, m.fromName), to: m.team ? null : lane, toName: who, verb, brief, text: boardTitle(withoutACodeNotes(text)), ts: ev.ts };
   if (m.kind === "task") {
-    const title = plainLine(m.title ?? boardTitle(withoutFridayNotes(b.text)).split("\n").find((l) => l.trim()) ?? "");
+    const title = plainLine(m.title ?? boardTitle(withoutACodeNotes(b.text)).split("\n").find((l) => l.trim()) ?? "");
     return { ...base, task: { title, status: queued ? { word: `Queued for ${toName}`, how: "wait" } : taskStatus(state, m, lane) } };
   }
   if (ask?.reply) {

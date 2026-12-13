@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { EngineMark, LinearMark, SlackMark } from "./BrandMarks.js";
-import { FridayMark, Icon } from "./icons.js";
+import { ACodeMark, Icon } from "./icons.js";
 import { openOutside } from "./openOutside.js";
 import { BlobFace } from "./teammate-face.js";
 import { REPO_URL, WHATS_NEW, notesUrl, type BentoArt } from "./whats-new.js";
@@ -25,12 +25,12 @@ export function BentoSheet({ onClose }: { onClose: () => void }) {
   if (!bento) return null;
   return createPortal(
     <div className="overlay wn-overlay wnb-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="wn wnb" role="dialog" aria-modal="true" aria-label={`What's new in Friday ${version}`}>
+      <section className="wn wnb" role="dialog" aria-modal="true" aria-label={`What's new in ACode ${version}`}>
         <div className="wnb-grid">
           <div className="wnb-hero">
             <div className="wnb-brand">
-              <FridayMark size={22} />
-              Friday
+              <ACodeMark size={22} />
+              ACode
             </div>
             <span className="wnb-ver">
               <i aria-hidden="true" />
@@ -116,7 +116,7 @@ function Art({ art }: { art: BentoArt }) {
     return (
       <div className="wnb-ph">
         <div className="wnb-card wnb-note">
-          <div className="wnb-who"><FridayMark size={12} />Friday<span>now</span></div>
+          <div className="wnb-who"><ACodeMark size={12} />ACode<span>now</span></div>
           <b>Claude Code needs you</b>
           <span>Run the migration?</span>
           <div className="wnb-btns"><i className="p">Allow</i><i>Deny</i></div>
@@ -126,9 +126,9 @@ function Art({ art }: { art: BentoArt }) {
   if (art === "chat")
     return (
       <div className="wnb-card wnb-rows wnb-agents">
-        <div className="wnb-row"><SlackMark size={12} /><b>Maya</b><span>@Friday fix login</span></div>
-        <div className="wnb-row"><LinearMark size={12} /><b>ENG-212</b><span>To Friday</span></div>
-        <div className="wnb-row"><FridayMark size={12} /><b>Friday</b><span className="wnb-chip">On it</span></div>
+        <div className="wnb-row"><SlackMark size={12} /><b>Maya</b><span>@ACode fix login</span></div>
+        <div className="wnb-row"><LinearMark size={12} /><b>ENG-212</b><span>To ACode</span></div>
+        <div className="wnb-row"><ACodeMark size={12} /><b>ACode</b><span className="wnb-chip">On it</span></div>
       </div>
     );
   if (art === "ways")

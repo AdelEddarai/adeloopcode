@@ -403,7 +403,7 @@ export function ArtifactView({ sid, invite, id, state, events, presence, onBack 
       if (!r.ok) return (setSaid(r.error), false);
       setSaid("");
       if (keep) reload();
-      dispatchEvent(new CustomEvent("friday:notice", { detail: `Asked ${nameOf(lane)}` }));
+      dispatchEvent(new CustomEvent("acode:notice", { detail: `Asked ${nameOf(lane)}` }));
       return true;
     },
     [a, sid, invite, reload],

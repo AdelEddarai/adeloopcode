@@ -11,7 +11,7 @@ import { ISSUE_QUERY, issueSearches, issuesFromGraphql, type GithubIssues } from
 /**
  * Finding the folder a coding agent should work in, on the host's machine:
  * their recent repos, a folder browser, a dropped folder found by name, and
- * cloning from GitHub with their own git/gh login. Friday never holds a token;
+ * cloning from GitHub with their own git/gh login. ACode never holds a token;
  * `gh` and `git` use whatever the person is already signed in with.
  */
 
@@ -47,7 +47,7 @@ export interface GithubRepo {
 
 const MAX_SCAN = 2500;
 /** Folders people keep code in, relative to home. "" is home itself. */
-const ROOTS = ["", "code", "Code", "dev", "Developer", "projects", "Projects", "src", "repos", "GitHub", "git", "work", "Desktop", "Documents", "Friday"];
+const ROOTS = ["", "code", "Code", "dev", "Developer", "projects", "Projects", "src", "repos", "GitHub", "git", "work", "Desktop", "Documents", "ACode"];
 const SKIP = new Set(["node_modules", "Library", "Applications", "Pictures", "Music", "Movies", "Public", "vendor", "dist", "build"]);
 
 function run(cmd: string, args: string[], opts: { cwd?: string; timeout?: number; env?: Record<string, string> } = {}): Promise<string> {
@@ -313,7 +313,7 @@ async function githubToken(): Promise<string | null> {
 
 /** Who that token belongs to, so the list can say whose repos these are. */
 async function githubApi<T>(token: string, path_: string): Promise<T> {
-  const res = await fetch(`${process.env.FRIDAY_GITHUB_API || "https://api.github.com"}${path_}`, {
+  const res = await fetch(`${process.env.ACODE_GITHUB_API || "https://api.github.com"}${path_}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "friday" },
     signal: AbortSignal.timeout(15_000),
   });
@@ -402,7 +402,7 @@ export async function githubRepos(): Promise<GithubState> {
   return {
     installed: !!gh,
     available: false,
-    reason: "No GitHub login found on this computer yet. Sign in to GitHub once in your git client — or just paste any repo URL here and Friday will clone it.",
+    reason: "No GitHub login found on this computer yet. Sign in to GitHub once in your git client — or just paste any repo URL here and ACode will clone it.",
     repos: [],
   };
 }
@@ -649,7 +649,7 @@ export function teamSearchOwner(owner: string): string {
 }
 
 /** Where cloned repos go unless the person picks somewhere else. */
-export const defaultCloneRoot = () => path.join(homedir(), "Friday");
+export const defaultCloneRoot = () => path.join(homedir(), "ACode");
 
 /**
  * Clone a repo onto this machine, or reuse the copy already there. With `gh`
@@ -680,7 +680,7 @@ export async function cloneRepo(input: string, parent = defaultCloneRoot()): Pro
   tries.push(["git", ["clone", "--", repo.url, dest]]);
   let why = "";
   let cloned = false;
-  // The login Friday keeps, for a machine where neither gh nor git holds one of their own.
+  // The login ACode keeps, for a machine where neither gh nor git holds one of their own.
   const auth = await authEnv();
   for (const [cmd, args] of tries) {
     try {

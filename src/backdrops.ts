@@ -1,12 +1,12 @@
 /**
- * Backdrops: what fills Friday's window behind the app (Arun, 2026-11-20: "app backdrop customization, like claude has it... users
+ * Backdrops: what fills ACode's window behind the app (Arun, 2026-11-20: "app backdrop customization, like claude has it... users
  * can ask their agent or whatever to create a custom UI backdrop for the app"). In Arun's own build first, then
  * the open-source edition in v0.4.1 (Arun, 2026-11-23: "include backdrops and everything involved with it"); app.ts serves these under
  * `o.local`.
  *
- * Each backdrop is a folder under `<FRIDAY_HOME>/backdrops/`: a picture, a video, or a page (index.html, for a canvas or a shader),
- * and optionally backdrop.json naming it. This lists them, serves their files (a page walled off from Friday by its own headers:
- * no network, no Friday, only its own folder), takes a picture or video you add, puts one in the trash, and watches the folder so
+ * Each backdrop is a folder under `<ACODE_HOME>/backdrops/`: a picture, a video, or a page (index.html, for a canvas or a shader),
+ * and optionally backdrop.json naming it. This lists them, serves their files (a page walled off from ACode by its own headers:
+ * no network, no ACode, only its own folder), takes a picture or video you add, puts one in the trash, and watches the folder so
  * a saved change shows a moment later. It keeps an AGENTS.md in the folder and a skill in the shared skills library saying how to
  * make one, so any agent asked for a backdrop knows where it goes and what it may do.
  */
@@ -130,17 +130,17 @@ export async function readBackdrop(root: string, id: string): Promise<Backdrop |
 /** How to make one, for an agent: kept as AGENTS.md in the folder and as a skill every coding tool reads. */
 export function backdropGuide(dir: string): string {
   return `${GUIDE_MARK}
-# Friday backdrops
+# ACode backdrops
 
-This folder holds the backdrops Friday can show behind its whole window: ${dir}
+This folder holds the backdrops ACode can show behind its whole window: ${dir}
 
-Each backdrop is one folder here, named in lowercase with dashes (\`slow-ocean\`). Friday shows a new one as soon as it is saved,
+Each backdrop is one folder here, named in lowercase with dashes (\`slow-ocean\`). ACode shows a new one as soon as it is saved,
 and picks it, and shows a change to it a moment after it is saved.
 
 ## What goes in a folder
 
 - \`backdrop.json\`: \`{ "name": "Slow ocean", "tone": "dark" }\`. \`name\` is what Settings shows. \`tone\` is "dark" or "light":
-  what the backdrop mostly is: Friday turns light or dark to match it. Optional: \`"file"\`, which file to show.
+  what the backdrop mostly is: ACode turns light or dark to match it. Optional: \`"file"\`, which file to show.
 - And one of:
   - \`index.html\`: a page that draws the backdrop (a canvas, WebGL or CSS). Best for anything that moves.
   - a picture: \`backdrop.jpg\`, \`.png\`, \`.webp\`, \`.avif\` or \`.svg\`.
@@ -148,17 +148,17 @@ and picks it, and shows a change to it a moment after it is saved.
 
 ## A page (index.html)
 
-- It fills its frame: draw to the full \`innerWidth\` x \`innerHeight\`. Friday makes the frame the size of the whole screen and shows
+- It fills its frame: draw to the full \`innerWidth\` x \`innerHeight\`. ACode makes the frame the size of the whole screen and shows
   the middle of it, so a window being resized never touches it; the person may see only the middle of a small window, so keep what
   matters there or spread across. On \`resize\` (a move to another screen) redraw at once, in the same task as the size change:
   never leave a cleared canvas for a frame. Use \`devicePixelRatio\`, capped at 2.
 - It runs walled off: no network at all (no CDNs, no fonts or libraries from the web: put everything inline or in this folder),
-  no access to Friday, no storage, no pointer or keyboard input. It may load files from its own folder by relative path with
+  no access to ACode, no storage, no pointer or keyboard input. It may load files from its own folder by relative path with
   \`<script src>\` (a classic script, not \`type="module"\`), \`<link rel="stylesheet">\`, \`<img>\` and \`<video>\`; \`fetch()\`,
   module imports and WebGL textures read from files are refused, so write shaders inline and draw textures in code (or inline
   them as \`data:\` URIs).
 - Make it beautiful. A real scene (a landscape, a city at night, weather, the sea), an illustration or a piece of generative art
-  is welcome, drawn with care: depth, light, atmosphere, a considered palette. Friday dims and blurs it as the person likes, so
+  is welcome, drawn with care: depth, light, atmosphere, a considered palette. ACode dims and blurs it as the person likes, so
   it needn't be faint. Only: keep the middle of the window, where people read, calmer than the edges; keep motion slow (drifting,
   breathing, a cycle of 20 seconds or more); no text, no logos, nothing that flashes.
 - Cheap: one \`requestAnimationFrame\` loop, about 30 frames a second is plenty; never busy-wait.
@@ -173,10 +173,10 @@ and picks it, and shows a change to it a moment after it is saved.
 - Check it before you are done: the page opens on its own with no errors in the console, and nothing in it reaches the network.
 `;
 }
-export const GUIDE_MARK = "<!-- Friday writes this file. Take this line out to keep your own changes. -->";
+export const GUIDE_MARK = "<!-- ACode writes this file. Take this line out to keep your own changes. -->";
 const SKILL = (dir: string) => `---
 name: friday-backdrop
-description: Make or change a backdrop for the Friday app's window (a picture, a video, or an animated canvas/shader page shown behind the whole app). Use when someone asks for a Friday backdrop, background or wallpaper.
+description: Make or change a backdrop for the ACode app's window (a picture, a video, or an animated canvas/shader page shown behind the whole app). Use when someone asks for a ACode backdrop, background or wallpaper.
 ---
 
 ${backdropGuide(dir)}`;
@@ -187,7 +187,7 @@ export class BackdropStore {
   private trash: string;
   private skills: string | null;
   private watcher: FSWatcher | null = null;
-  /** Closed: a start still on its way makes no watcher (a Friday closed at once left one open, and Windows kept the process alive). */
+  /** Closed: a start still on its way makes no watcher (a ACode closed at once left one open, and Windows kept the process alive). */
   private closed = false;
   private soon: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<(version: number) => void>();
@@ -277,7 +277,7 @@ export class BackdropStore {
     return b;
   }
 
-  /** Into Friday's trash, not deleted: a folder taken out by mistake can be put back by hand. */
+  /** Into ACode's trash, not deleted: a folder taken out by mistake can be put back by hand. */
   async remove(id: string): Promise<void> {
     if (!BACKDROP_ID.test(id)) throw new Error("No such backdrop.");
     const from = path.join(this.root, id);
@@ -306,8 +306,8 @@ export class BackdropStore {
 }
 
 /**
- * The headers a backdrop's file is served with: walled off from Friday whatever it is, even opened on its own. A page may run its
- * own scripts and read its own folder, and nothing else: no network, no Friday, no forms, no frames, no storage (sandboxed, so its
+ * The headers a backdrop's file is served with: walled off from ACode whatever it is, even opened on its own. A page may run its
+ * own scripts and read its own folder, and nothing else: no network, no ACode, no forms, no frames, no storage (sandboxed, so its
  * origin is no one's).
  */
 export function backdropHeaders(id: string, file: string, origin: string): Record<string, string> {
@@ -326,7 +326,7 @@ export function backdropHeaders(id: string, file: string, origin: string): Recor
  *   GET    /api/local/backdrops/events        told each time the folder changes (server-sent events)
  *   GET    /api/local/backdrops/f/<id>/<file> one of a backdrop's files, walled off (backdropHeaders), with ranges for a video
  *   POST   /api/local/backdrops?name=<name>   a picture or video in the body (Content-Type its kind): a backdrop of its own
- *   DELETE /api/local/backdrops/<id>          into Friday's trash
+ *   DELETE /api/local/backdrops/<id>          into ACode's trash
  * Answers false for a path it doesn't have.
  */
 /**

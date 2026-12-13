@@ -2,7 +2,7 @@
 // conflicts settled or asked, tested, installed, and what landed said back"; "if you are going to build these use the affectUi
 // components"). The project's branches ready to land on the left, picked and ordered; the landing's live steps on the right. The
 // work is the runner's (runner/land.ts); what is pure is land-plan.ts. On the kit's Button, Badge, Checkbox, Select, Dialog,
-// CodeBlock and EmptyState; the step rows are Friday's own in the kit's style (step-mark.tsx).
+// CodeBlock and EmptyState; the step rows are ACode's own in the kit's style (step-mark.tsx).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clock, conflictBrief, landWords, mergeOrder, overlapLine, overlaps, shortBranch, type LandBranch, type LandJob, type LandSettings, type LandStep, type Verdict } from "../land-plan.js";
 import type { EngineTool } from "../types.js";
@@ -112,7 +112,7 @@ export default function LandPage({ identity, root: asked, recents, onPick }: { i
 
   const rows = useMemo(() => (data?.branches ?? []).map((b) => ({ b, k: known.get(b.name) })), [data, known]);
   const busyRow = (r: (typeof rows)[number]) => !!r.k?.working || !!r.b.dirty;
-  // Picked at first: every session's branch that's finished (its thread's or one of Friday's copies), never one still at work.
+  // Picked at first: every session's branch that's finished (its thread's or one of ACode's copies), never one still at work.
   useEffect(() => {
     if (picked || !data) return;
     setPicked(new Set(rows.filter((r) => (r.k || r.b.session) && !busyRow(r)).map((r) => r.b.name)));
@@ -165,7 +165,7 @@ export default function LandPage({ identity, root: asked, recents, onPick }: { i
     setBusy("agent");
     try {
       const s = await startSession(identity, { path: job.dir, tool: "claude", text: conflictBrief(job.conflict, job.target), title: `Settle ${shortBranch(job.conflict.branch)}'s conflict` });
-      dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: s.sid, invite: s.invite } }));
+      dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: s.sid, invite: s.invite } }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -184,7 +184,7 @@ export default function LandPage({ identity, root: asked, recents, onPick }: { i
     );
 
   const installCmd = data?.settings.install || data?.offers.install;
-  const installName = installCmd === "npm run mine" ? "Friday 2" : installCmd;
+  const installName = installCmd === "npm run mine" ? "ACode 2" : installCmd;
   const firstShared = shared.length ? order.find((n) => n === shared[0]!.a || n === shared[0]!.b) : undefined;
   const total = job ? (job.endedAt ?? now) - job.startedAt : 0;
   // A landing's steps, less the ones this project doesn't have or that weren't asked for (no tsconfig, no install ticked).
@@ -281,7 +281,7 @@ export default function LandPage({ identity, root: asked, recents, onPick }: { i
                 <b>
                   {shared.length} overlap{shared.length === 1 ? "" : "s"}:
                 </b>{" "}
-                {overlapLine(shared)} {firstShared && `Friday merges ${shortBranch(firstShared)} first.`}
+                {overlapLine(shared)} {firstShared && `ACode merges ${shortBranch(firstShared)} first.`}
               </p>
             )}
             <footer className="lr-foot">

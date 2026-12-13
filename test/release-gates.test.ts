@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { bump, checkable, DEFAULT_CHECKLIST, exactVersion, fill, FRIDAY_CHECKLIST, globTest, holds, isFridayRepo, notesTitle, parseChecklist, pinnedCheck, readyToPublish, releaseState, words, type GateResult } from "../src/release-gates.js";
+import { bump, checkable, DEFAULT_CHECKLIST, exactVersion, fill, ACODE_CHECKLIST, globTest, holds, isACodeRepo, notesTitle, parseChecklist, pinnedCheck, readyToPublish, releaseState, words, type GateResult } from "../src/release-gates.js";
 import { expandGlobs, runStep } from "../src/runner/step-run.js";
 
 test("a checklist is read, its gates checked, and what's wrong said", () => {
@@ -38,11 +38,11 @@ test("a checklist is read, its gates checked, and what's wrong said", () => {
   assert.notEqual(twice.gates[0]!.id, twice.gates[1]!.id);
 });
 
-test("the shipped checklists parse: Friday's default and Arun's own", () => {
+test("the shipped checklists parse: ACode's default and Arun's own", () => {
   assert.equal(DEFAULT_CHECKLIST.gates.at(-1)!.kind, "locked");
-  assert.ok(isFridayRepo(JSON.stringify({ scripts: { "oss:publish": "tsx scripts/oss-publish.mts" } }), true));
-  assert.ok(!isFridayRepo(JSON.stringify({ scripts: { test: "x" } }), true));
-  assert.ok(!isFridayRepo(JSON.stringify({ scripts: { "oss:publish": "x" } }), false));
+  assert.ok(isACodeRepo(JSON.stringify({ scripts: { "oss:publish": "tsx scripts/oss-publish.mts" } }), true));
+  assert.ok(!isACodeRepo(JSON.stringify({ scripts: { test: "x" } }), true));
+  assert.ok(!isACodeRepo(JSON.stringify({ scripts: { "oss:publish": "x" } }), false));
 });
 
 test("versions, words filled in, and what a file must hold", () => {

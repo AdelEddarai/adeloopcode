@@ -22,7 +22,7 @@ import {
  * line, "2 decisions waiting · Show". An answer leaves at once, the next decision fades in; after the last one the card folds
  * away (height to zero, then gone). `reveal` brings it up with one gray pulse. Keyboard: 1–9, arrows, Home / End, Enter, Esc.
  *
- * Friday fits the same API: the Captain's needs card is a Decision with string options mapped to { id, title } (no options
+ * ACode fits the same API: the Captain's needs card is a Decision with string options mapped to { id, title } (no options
  * means only the field), "put away" is onLater, and a thread agent's question is one more Decision in the same array.
  *
  * `blocks` (not spelled out by the docs) is a list of rectangles on a 120×80 page: { x, y, w, h, r?, tone? } where tone is
@@ -256,9 +256,9 @@ export function DecisionCard({ decisions, onDecide, onLater, defaultFolded = fal
   useEffect(() => {
     if (reveal === seenReveal.current) return;
     seenReveal.current = reveal;
-    // Friday: let go of (undefined) is no new ask to reveal.
+    // ACode: let go of (undefined) is no new ask to reveal.
     if (!n || reveal === undefined) return;
-    // Friday: focused now, on the frame after it unfolds, not on whatever render comes next (a poll seconds later pulled the focus
+    // ACode: focused now, on the frame after it unfolds, not on whatever render comes next (a poll seconds later pulled the focus
     // out of what the person was doing into this card).
     setMode("full");
     requestAnimationFrame(() => (rootRef.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]') ?? inputRef.current)?.focus({ preventScroll: true }));
@@ -613,7 +613,7 @@ const CSS = `
 .ui-dcc__q { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 4px 6px 2px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--dcc-ink); overflow-wrap: anywhere; }
 .ui-dcc__q > span:first-child { flex: 1; min-width: 0; white-space: pre-wrap; }
 .ui-dcc__risk { flex: none; margin-top: 1px; padding: 0 6px; border-radius: 5px; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--dcc-faint); background: var(--dcc-tint); }
-/* Friday: a risk is a heads-up, amber whether "bad" or "warn" (Cobalt: red only for failed). */
+/* ACode: a risk is a heads-up, amber whether "bad" or "warn" (Cobalt: red only for failed). */
 .ui-dcc__risk:is([data-tone="bad"], [data-tone="warn"]) { color: var(--amber); background: var(--amber-soft); }
 .ui-dcc__detail { margin: 2px 6px 4px; max-height: 232px; overflow: auto; min-width: 0; }
 .ui-dcc__always { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 6px; font-size: 13px; color: var(--dcc-ink); cursor: pointer; }

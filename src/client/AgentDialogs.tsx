@@ -62,7 +62,7 @@ export function AgentForm({
   connections: McpPublic[];
   onClose: () => void;
   onSaved: (a: AgentView) => void;
-  /** Solo: the agent runs on a coding tool, which takes its instructions; what Friday's own agent can use isn't asked. */
+  /** Solo: the agent runs on a coding tool, which takes its instructions; what ACode's own agent can use isn't asked. */
   solo?: boolean;
 }) {
   const [name, setName] = useState(agent?.name ?? "");

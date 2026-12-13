@@ -5,9 +5,9 @@ import { EFFORT_LEVELS, ENGINE_TOOLS, isEngineEffort, type EngineEffort, type En
  * Run later (Arun, 2026-11-20, Code <-> Agents: "Tonight from the IDE: queue a task from Code to run overnight (or at a time), with the
  * results waiting in the morning").
  *
- * Friday's Automations have schedules (every hour, day or week) but nothing that runs once, at a time, from a chat's own box, so this
+ * ACode's Automations have schedules (every hour, day or week) but nothing that runs once, at a time, from a chat's own box, so this
  * is the small honest version: a task (the folder, the words, the coding tool, what it may do) kept with the moment to start it, in
- * UTC. Friday starts it then, as a Code chat on this computer, ONLY if Friday is running at that time: nothing runs while it is
+ * UTC. ACode starts it then, as a Code chat on this computer, ONLY if ACode is running at that time: nothing runs while it is
  * closed, and a task whose moment passed while it was closed is shown as missed, with Run now, rather than started hours late
  * on a surprise. Said plainly in the page, wherever the time is picked.
  *
@@ -52,19 +52,19 @@ export interface LaterTask {
   note?: string;
 }
 
-/** A task is started this long after its moment at the latest: later than that, Friday was closed through it. */
+/** A task is started this long after its moment at the latest: later than that, ACode was closed through it. */
 export const LATE_GRACE_MS = 10 * 60_000;
 /** The furthest ahead a task can be queued, and how many a person keeps at once. */
 export const LATER_AHEAD_MS = 31 * 24 * 3600_000;
 export const LATER_MAX = 20;
 /** The same limit as the page says it. */
 export const LATER_MAX_AHEAD_LABEL = "within the next month";
-/** A start that never finished (Friday closed in the middle of it) is called failed after this. */
+/** A start that never finished (ACode closed in the middle of it) is called failed after this. */
 export const STARTING_STUCK_MS = 10 * 60_000;
 /** A task due within this long holds off the computer's idle sleep (laterWantsAwake), so the clock is still ticking when it comes. */
 export const AWAKE_AHEAD_MS = 3 * 3600_000;
-/** What is said when a task's moment passed unstarted: Friday closed, or the computer asleep, look the same from here. */
-export const MISSED_NOTE = "Friday wasn't running, or this computer was asleep.";
+/** What is said when a task's moment passed unstarted: ACode closed, or the computer asleep, look the same from here. */
+export const MISSED_NOTE = "ACode wasn't running, or this computer was asleep.";
 
 const MODES: EngineMode[] = ["plan", "edits", "full"];
 /** A folder on this computer, written out in full: POSIX, or a Windows drive or network path. */

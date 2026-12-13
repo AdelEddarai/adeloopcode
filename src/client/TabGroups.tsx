@@ -49,7 +49,7 @@ const ThreadTabCard = lazy(() => import("./threads.js").then((m) => ({ default: 
  * also collapsable as well..."): asked of a thread's groups by the band's side panel button (ViewsMenu, below), and told back by them
  * so the button shows it. Here, in the groups' chunk, which the button comes in too.
  */
-const SIDE_PANEL = "friday:side-panel";
+const SIDE_PANEL = "acode:side-panel";
 const setSidePanel = (sid: string, open: boolean): void => void dispatchEvent(new CustomEvent(SIDE_PANEL, { detail: { sid, open } }));
 /** Each thread's: whether its groups have a side group to collapse, and whether it is open. */
 const sides = new Map<string, { has: boolean; open: boolean }>();
@@ -315,8 +315,8 @@ export function TabGroups(p: TabGroupsProps) {
       change((l) => (p.views || L.pages(l).length ? L.openPage(l, ask.url, { stamp: ask.at, shows: (t) => titlesNow.current[t.id]?.url || undefined, quiet: true, behind: true, ...(p.views ? { px: viewPx() } : {}) }) : l));
     };
     show();
-    addEventListener("friday:preview-open", show);
-    return () => removeEventListener("friday:preview-open", show);
+    addEventListener("acode:preview-open", show);
+    return () => removeEventListener("acode:preview-open", show);
   }, [sid, p.views, change]); // eslint-disable-line react-hooks/exhaustive-deps
   // The band's side panel button: the Thread tab's group collapsed, or opened again; and how it stands, told back for the button.
   const side = cardOn ? L.sideGroup(layout) : null;
@@ -334,8 +334,8 @@ export function TabGroups(p: TabGroupsProps) {
   // 2026-12-06: "whenever i click on ... Details for the running tests card in the chat... the checks side panel should be able to open up").
   useEffect(() => {
     const on = (e: Event) => (e as CustomEvent<{ sid?: string }>).detail?.sid === sid && change((l) => L.collapse(l, false));
-    addEventListener("friday:open-verify", on);
-    return () => removeEventListener("friday:open-verify", on);
+    addEventListener("acode:open-verify", on);
+    return () => removeEventListener("acode:open-verify", on);
   }, [sid, change]);
   useEffect(() => () => tellSide(sid, null), [sid]);
   const agents = useAgents();
@@ -354,7 +354,7 @@ export function TabGroups(p: TabGroupsProps) {
   const newThread = useCallback(() => {
     const ask = new CustomEvent(NEW_THREAD, { detail: { handled: false } });
     dispatchEvent(ask);
-    if (!(ask.detail as { handled: boolean }).handled) dispatchEvent(new CustomEvent("friday:notice", { detail: "This session has no project folder to start a thread in." }));
+    if (!(ask.detail as { handled: boolean }).handled) dispatchEvent(new CustomEvent("acode:notice", { detail: "This session has no project folder to start a thread in." }));
   }, []);
   /** The Check tab on the newest check here when none is picked yet. */
   const openCheck = (where: string) => {
@@ -422,8 +422,8 @@ export function TabGroups(p: TabGroupsProps) {
   };
   const copy = (text: string, said: string) =>
     void navigator.clipboard.writeText(text).then(
-      () => dispatchEvent(new CustomEvent("friday:notice", { detail: said })),
-      () => dispatchEvent(new CustomEvent("friday:notice", { detail: "Couldn't copy that." })),
+      () => dispatchEvent(new CustomEvent("acode:notice", { detail: said })),
+      () => dispatchEvent(new CustomEvent("acode:notice", { detail: "Couldn't copy that." })),
     );
 
   // ── menus ──
@@ -474,7 +474,7 @@ export function TabGroups(p: TabGroupsProps) {
       t.kind === "file" || t.kind === "diff"
         ? { label: "Copy path", icon: "copy", onSelect: () => copy(t.key, "Path copied") }
         : t.kind === "chat"
-          ? { label: "Open the thread", onSelect: () => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: t.key, ...(t.invite ? { invite: t.invite } : {}) } })) }
+          ? { label: "Open the thread", onSelect: () => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: t.key, ...(t.invite ? { invite: t.invite } : {}) } })) }
           : { label: "Copy link", icon: "link", onSelect: () => copy(linkOf(t), "Link copied") },
     ];
   };
@@ -876,7 +876,7 @@ export function TabGroups(p: TabGroupsProps) {
               onDrag={(e) => (startDrag(e, g.tabs[0]!.id), (paneDrag.current = true))}
               onDragEnd={endDrag}
               onClose={() => closeTab(g.tabs[0]!.id)}
-              onOpen={() => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: g.tabs[0]!.key, ...(g.tabs[0]!.invite ? { invite: g.tabs[0]!.invite } : {}) } }))}
+              onOpen={() => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: g.tabs[0]!.key, ...(g.tabs[0]!.invite ? { invite: g.tabs[0]!.invite } : {}) } }))}
               items={() => split.paneItems(gid)}
               needsAt={split.needsAt}
               lead={leadGroup === gid}
@@ -1396,7 +1396,7 @@ function FilePicker({ list, sid, invite, onPick, onClose }: { list: TabKit["list
     list(sid, invite)
       .then(
         (ps) => on && setPaths(ps),
-        (e: Error) => on && (dispatchEvent(new CustomEvent("friday:notice", { detail: e.message || "Couldn't list the folder's files." })), onClose()),
+        (e: Error) => on && (dispatchEvent(new CustomEvent("acode:notice", { detail: e.message || "Couldn't list the folder's files." })), onClose()),
       );
     return () => void (on = false);
   }, [sid, invite]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -17,11 +17,11 @@ test("a run the restart ended as cut off is offered, with how many of its messag
   }
 });
 
-test("a drop that is not Friday closing is not said to be", () => {
+test("a drop that is not ACode closing is not said to be", () => {
   for (const error of ["Rio disconnected. It carries on from where it was when it reconnects.", "Rio disconnected in the middle of a turn."]) assert.equal(cutOff(state({ status: "error", sinceSeq: 9, sinceAt: now(), error })), null, error);
 });
 
-test("a cut older than a week is not when Friday closed", () => {
+test("a cut older than a week is not when ACode closed", () => {
   const error = "The server restarted in the middle of Rio's turn. It picks this up again when it reconnects.";
   assert.equal(cutOff(state({ status: "error", sinceSeq: 9, sinceAt: Date.now() - 8 * 86_400_000, error })), null);
 });

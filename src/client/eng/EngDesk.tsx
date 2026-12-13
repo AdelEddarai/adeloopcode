@@ -5,7 +5,7 @@
  * - On-call (item 10): an alert, a stack trace or a Sentry link pasted; the commit that likely caused it and its owner; a revert
  *   drafted in a copy of its own, opened as a draft pull request only on your press, or a fix handed to an agent.
  * - Review a pull request (item 6): "#491" read for you, the comments yours to post (ReviewHelp).
- * - What went out (item 12): everything Friday sent as you, or held for you.
+ * - What went out (item 12): everything ACode sent as you, or held for you.
  * Loaded on its first ask (App's EngDeskHost), then kept.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -33,8 +33,8 @@ export default function EngDesk({ first }: { first: { sheet: SheetKind; ref?: st
   const [open, setOpen] = useState<{ sheet: SheetKind; ref?: string } | null>(first);
   useEffect(() => {
     const on = (e: Event) => setOpen((e as CustomEvent<{ sheet: SheetKind; ref?: string }>).detail);
-    addEventListener("friday:eng", on);
-    return () => removeEventListener("friday:eng", on);
+    addEventListener("acode:eng", on);
+    return () => removeEventListener("acode:eng", on);
   }, []);
   const title = open?.sheet === "standup" ? "Standup" : open?.sheet === "oncall" ? "On-call" : open?.sheet === "review" ? "Review a pull request" : "What went out";
   const blurb =
@@ -44,7 +44,7 @@ export default function EngDesk({ first }: { first: { sheet: SheetKind; ref?: st
         ? "Paste an alert, a stack trace or a Sentry link."
         : open?.sheet === "review"
           ? "Nothing is posted until you press Post."
-          : "Everything Friday sent as you, and what it held for you.";
+          : "Everything ACode sent as you, and what it held for you.";
   return (
     <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
       <SheetContent side="right" className="eng-sheet" aria-describedby="eng-sheet-d">
@@ -349,7 +349,7 @@ function OutLog() {
                   </span>
                 )}
                 <span className="emb-line">
-                  {KIND[r.kind] ?? r.kind} · {r.by === "Friday" ? "by Friday" : "by you"} · {relTime(r.at)}
+                  {KIND[r.kind] ?? r.kind} · {r.by === "ACode" ? "by ACode" : "by you"} · {relTime(r.at)}
                 </span>
               </span>
             </div>

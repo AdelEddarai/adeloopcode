@@ -48,9 +48,9 @@ export function BackLine({ sid, send }: { sid: string; send: (text: string) => P
     read();
     // The row is changed by this window's App a moment after Resume opened the chat.
     const t = setTimeout(read, 150);
-    addEventListener("friday:update-recent", read);
+    addEventListener("acode:update-recent", read);
     addEventListener("storage", read);
-    return () => (clearTimeout(t), removeEventListener("friday:update-recent", read), removeEventListener("storage", read));
+    return () => (clearTimeout(t), removeEventListener("acode:update-recent", read), removeEventListener("storage", read));
   }, [sid]);
   if (!back || !showBack(back)) return null;
   const done = () => (clearBack(sid), setBack(undefined));

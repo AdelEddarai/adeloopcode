@@ -318,7 +318,7 @@ const css = /* css */ `
   color: var(--ui-btnc-ink);
 }
 
-/* destructive: Friday draws it as the secondary button with a red label, never a red fill (Cobalt: red means failed; a
+/* destructive: ACode draws it as the secondary button with a red label, never a red fill (Cobalt: red means failed; a
    destructive confirm is outlined at most) */
 .ui-buttonc[data-variant="destructive"] {
   background: var(--ui-btnc-surface);

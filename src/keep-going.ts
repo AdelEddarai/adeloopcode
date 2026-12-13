@@ -7,7 +7,7 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
  * Agents keep working until their task is done (Arun, 2026-10-20: "make sure the coding tools keep working until their task and
  * the goal they have is completed, like they need to keep going and working and stuff unless they are fully finished"). A turn
  * that ends with its own plan still open, on "Next I'll…" with nothing after it, or with a board task it never finished, is not
- * the end of the work: Friday tells the agent to carry on, a few times a run at most, and the run goes on. Friday Code does the
+ * the end of the work: ACode tells the agent to carry on, a few times a run at most, and the run goes on. ACode Code does the
  * same in its own loop (runtime.ts); this is the coding tools' side (engine/hub.ts).
  */
 
@@ -62,7 +62,7 @@ export function unfinishedPlan(events: SessionEvent[], lane: string, sinceSeq: n
 const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === b.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 /**
- * Whether the agent on `lane` got anywhere after Friday's nudge at `nudgeSeq`: it said something new (not its last answer again),
+ * Whether the agent on `lane` got anywhere after ACode's nudge at `nudgeSeq`: it said something new (not its last answer again),
  * or it closed a step of its plan.
  */
 export function progressSince(events: SessionEvent[], lane: string, sinceSeq: number, nudgeSeq: number): boolean {
@@ -90,7 +90,7 @@ export const asksToGoOn = (text: string): boolean => GO_ON.test(text) && !NOT_MI
 /**
  * A report that says the work is only partly done, with nothing it waits on (Arun, 2026-12-01: "fully autonomous and follow through
  * with their tasks"): "Status: partly done" and a list of what's left, its turn over. One that names what holds it (blocked,
- * waiting on someone, a go-ahead) is left: Friday wakes it when that comes.
+ * waiting on someone, a go-ahead) is left: ACode wakes it when that comes.
  */
 const PARTLY = /\bstatus\W{0,3}\s*(partly|partially|partial|in progress|started|not (yet )?(done|finished))\b/i;
 const WAITS = /\b(blocked|waiting (on|for)|waits? (on|for)|on hold|need(s|ed)? (your|you|the person|a person|an? (answer|yes|go-?ahead|decision))|until (you|the person)|wake_me_when|propose_send|go-?ahead|approval|once (you|the person|they|he|she) (say|answer|reply|give|click|approve))\b/i;
@@ -107,19 +107,19 @@ export const CHECK_IN =
  * it is waiting on a person, it is only planning, or it has been told enough times this run.
  */
 /**
- * Whether Friday may tell the run on `lane` to carry on at all: it is running, not in Plan mode or waiting on its plan's approval, not
+ * Whether ACode may tell the run on `lane` to carry on at all: it is running, not in Plan mode or waiting on its plan's approval, not
  * held by a person, and not told too often with nothing moving. `asking`: it ended on a question, which the caller answers (an away
  * answer, spec 25 item 5), so a question or decision waiting doesn't stop it; a command to approve always does.
  */
 export function mayKeepGoing(state: SessionState, events: SessionEvent[], lane: string, o: { asking?: boolean } = {}): boolean {
   const run = runOf(state, lane);
   if (run.status !== "running") return false;
-  // Waiting on a person: a decision it asked for, a question, a command to approve. Theirs to answer, not Friday's.
+  // Waiting on a person: a decision it asked for, a question, a command to approve. Theirs to answer, not ACode's.
   if (state.approvals[lane] || (!o.asking && (state.asks[lane] || state.openQuestions[lane]))) return false;
   // Plan mode stops after the plan on purpose, and so does a run whose plan the driver is to approve first.
   if (state.engines[lane]?.mode === "plan") return false;
   if (state.options.planFirst && !((state.planApproved[lane] ?? 0) > run.sinceSeq)) return false;
-  // Told to stop, or holding as told: the person's word, not Friday's, sends it on (held.ts).
+  // Told to stop, or holding as told: the person's word, not ACode's, sends it on (held.ts).
   if (heldByPerson(events, lane)) return false;
   const nudges = events.filter((e) => e.seq > run.sinceSeq && (e.lane ?? MAIN_LANE) === lane && e.body.type === "instruction" && e.body.keepGoing);
   return nudges.length < KEEP_GOING_CEILING && stalledNudges(events, lane, run.sinceSeq, nudges) < MAX_KEEP_GOING;

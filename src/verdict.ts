@@ -1,10 +1,10 @@
 /**
- * Done means proven (Arun, 2026-12-02: "build it into my build"; the mock in Friday Work HQ/product/designs/proof-everywhere). Every
- * finished run of a coding session that changed files gets a verdict of its own, worked out by Friday after the run (app.ts verifyRun)
+ * Done means proven (Arun, 2026-12-02: "build it into my build"; the mock in ACode Work HQ/product/designs/proof-everywhere). Every
+ * finished run of a coding session that changed files gets a verdict of its own, worked out by ACode after the run (app.ts verifyRun)
  * and kept as proof.verdict events: one as it starts ("Checking"), one as each stage lands, and the last one the verdict. Each is the
  * whole record so far, so the reply's card (EvidenceCard.tsx) and the side panel (VerifyPane.tsx) read the latest and redraw.
  *
- * - Verified: the checks ran and passed (its own, in its turn, or Friday's when it ran none).
+ * - Verified: the checks ran and passed (its own, in its turn, or ACode's when it ran none).
  * - Not proven: nothing could prove it, or it said something passes that nothing in its turn ran ("it said tests pass, but no test ran").
  * - Failed: a check failed. It goes back to the same agent with the failure, up to MAX_TRIES tries in all.
  * - Needs you: MAX_TRIES tries and still failing, or still claiming what it didn't run.
@@ -58,10 +58,10 @@ export interface VerifyCheck {
   command: string;
   /** The whole command line as it was run, when the check is one piece of it (`rsync … && npm test && docker compose restart`). */
   line?: string;
-  /** Who ran it: the agent in its turn, or Friday after it. */
+  /** Who ran it: the agent in its turn, or ACode after it. */
   by: "agent" | "friday";
   /**
-   * Each step of a chained command with its own exit code and time (check-steps.ts), when Friday ran it stepped: its own check, or
+   * Each step of a chained command with its own exit code and time (check-steps.ts), when ACode ran it stepped: its own check, or
    * Run it here on the agent's (then `stepsBy`, who asked, and `stepsAt`). An agent's own run has none: one exit for the line.
    */
   steps?: import("./check-steps.js").CheckStep[];
@@ -86,7 +86,7 @@ export interface VerifyCheck {
   /** Why it couldn't run, when it didn't; or, with `unsure`, why what it came to can't be told. */
   why?: string;
   /** It ran, but its result can't be told (its exit status was another command's, or it contradicts its own summary): it proves
-   *  nothing either way, as one that never ran, and Friday runs the project's own in its place. */
+   *  nothing either way, as one that never ran, and ACode runs the project's own in its place. */
   unsure?: true;
   /** Beside a pass: what exited non-zero in the same command line, and that it wasn't the check ("`grep …` exited 1 after the tests passed"). */
   note?: string;
@@ -194,7 +194,7 @@ export function agentChecks(events: readonly SessionEvent[], lane: string, start
   return KINDS.flatMap((k) => (last.has(k) ? [last.get(k)!] : []));
 }
 
-/** Friday's own run of a check (the runner's "$ cmd\n(exited N)\n…" output), as a check. */
+/** ACode's own run of a check (the runner's "$ cmd\n(exited N)\n…" output), as a check. */
 export function fridayCheck(kind: ClaimKind, command: string, out: string | null, ms: number): VerifyCheck {
   const text = out ?? "";
   const status = /^\$ [^\n]*\n\((exited (\d+)|timed out[^)]*)\)/.exec(text);
@@ -222,7 +222,7 @@ const failuresOf = (failed: boolean, output: string): { failures?: TestFailure[]
   return f.length ? { failures: f } : {};
 };
 
-/** What the verdict is, from what was claimed and what ran: the checks that count (Friday's run of a kind over the agent's). */
+/** What the verdict is, from what was claimed and what ran: the checks that count (ACode's run of a kind over the agent's). */
 export function decide(o: { claims: { kind: ClaimKind; words: string }[]; agent: VerifyCheck[]; friday: VerifyCheck[]; tries: number; review?: VerifyReview | undefined; walks?: readonly WalkResult[] | undefined }): { phase: Exclude<VerdictPhase, "checking">; why?: string; send: boolean } {
   const counted = new Map<ClaimKind, VerifyCheck>();
   for (const c of o.agent) counted.set(c.kind, c);
@@ -242,7 +242,7 @@ export function decide(o: { claims: { kind: ClaimKind; words: string }[]; agent:
   if (all.some((c) => c.ran && c.ok) || walks.some((w) => w.ok === true)) return { phase: "verified", send: false };
   const couldnt = all.find((c) => !c.ran);
   const unwalked = walks.find((w) => w.ok === null);
-  return { phase: "unproven", why: couldnt ? (couldnt.unsure ? `${couldnt.command}: ${couldnt.why ?? "its result can't be told"}` : `${couldnt.command} couldn't run: ${couldnt.why ?? "it didn't start"}`) : unwalked ? `the page couldn't be walked: ${unwalked.why ?? "it didn't start"}` : "this project has no tests Friday knows", send: false };
+  return { phase: "unproven", why: couldnt ? (couldnt.unsure ? `${couldnt.command}: ${couldnt.why ?? "its result can't be told"}` : `${couldnt.command} couldn't run: ${couldnt.why ?? "it didn't start"}`) : unwalked ? `the page couldn't be walked: ${unwalked.why ?? "it didn't start"}` : "this project has no tests ACode knows", send: false };
 }
 const NOUN: Record<ClaimKind, string> = { tests: "test", build: "build", lint: "linter", types: "type check" };
 
@@ -314,7 +314,7 @@ export function sendBackText(o: { why: string; claim?: { kind: ClaimKind; words:
   return sendBackCore(o) + also;
 }
 function sendBackCore(o: { why: string; claim?: { kind: ClaimKind; words: string }; check?: VerifyCheck; tryNext: number; review?: VerifyReview | undefined }): string {
-  const head = `[Friday] Friday checked your last turn (try ${o.tryNext} of ${MAX_TRIES}).`;
+  const head = `[ACode] ACode checked your last turn (try ${o.tryNext} of ${MAX_TRIES}).`;
   const real = blockingIssues(o.review);
   const findings = real.length ? `\n\n${o.review!.name ?? "Another agent"} reviewed your change and found:\n${real.map((i) => `- ${issueLine(i)}`).join("\n")}` : "";
   if (real.length && !(o.check && o.check.ran && !o.check.ok)) return `${head}${findings}\n\nFix these, run the checks again, and say where it stands. Change only what fixes them.`;
@@ -325,13 +325,13 @@ function sendBackCore(o: { why: string; claim?: { kind: ClaimKind; words: string
     return `${head}${said} \`${c.command}\` failed${c.failing?.[0] ? `, first at "${c.failing[0]}"` : ""}.\n\n\`\`\`\n${tail}\n\`\`\`${findings}\n\nFix the first failure, run the check again until it passes, and say where it stands. Don't skip or disable anything to get there.`;
   }
   const k = o.claim?.kind ?? "tests";
-  const ran = c && c.ran && c.ok ? ` Friday ran \`${c.command}\` after you${c.passed !== undefined ? `: ${c.passed} passed` : ": it passed"}.` : "";
+  const ran = c && c.ran && c.ok ? ` ACode ran \`${c.command}\` after you${c.passed !== undefined ? `: ${c.passed} passed` : ": it passed"}.` : "";
   return `${head} You said ${claimWords(k)}, but no ${NOUN[k]} ran in your turn.${ran} Run it yourself now and say plainly where it stands. Don't say something passes unless you ran it.`;
 }
 
 /**
  * The run a check panel shows, live: the one it was opened on, or the lane's newest run checked since it was opened (`after`, the
- * last event's seq then). A run sent back, by Friday or by a person's Fix it, is followed to the try that came of it as that is
+ * last event's seq then). A run sent back, by ACode or by a person's Fix it, is followed to the try that came of it as that is
  * checked, so the panel never goes on showing the previous try's verdict as the current one; a run opened after the newer one
  * landed stays put.
  */
@@ -357,7 +357,7 @@ export function ladderOf(events: readonly SessionEvent[], lane: string, v: Verdi
 }
 
 /**
- * The line under a run's card about its chain of tries (the chat's one card, 2026-12-05 mock: "Friday sent it back twice with the
+ * The line under a run's card about its chain of tries (the chat's one card, 2026-12-05 mock: "ACode sent it back twice with the
  * failures"). It never names a try by number: the card said "Try 3 of 3" on a run that was itself try 2 (it counted the try it had
  * just been sent back for) while the Check panel said "try 2 of 3" for the same run. The panel's number is the run's own, `v.try`;
  * the times it went back before it are its ladder, `v.try - 1`.
@@ -367,16 +367,16 @@ const sentWhy = (v: TryWhy) => (v.checks.some((c) => c.ran && !c.ok) ? "failure"
 export function triesWords(v: Pick<VerdictBody, "sent"> & TryWhy, ladder: number | readonly TryWhy[], agent: string, by?: string | null): string {
   if (v.sent) {
     const why = sentWhy(v);
-    return `Friday sent it back to ${agent} ${why === "review" ? "with the review" : why === "claim" ? "to run them" : "with the failure"}`;
+    return `ACode sent it back to ${agent} ${why === "review" ? "with the review" : why === "claim" ? "to run them" : "with the failure"}`;
   }
   const n = typeof ladder === "number" ? ladder : ladder.length;
-  // A person's Fix it (EvidenceCard.tsx fixedBy) sent it back: said as Friday's is, by their name, after the times Friday did.
+  // A person's Fix it (EvidenceCard.tsx fixedBy) sent it back: said as ACode's is, by their name, after the times ACode did.
   const mine = by ? ((why) => `${by} sent it back to ${agent} ${why === "review" ? "with the review" : why === "claim" ? "to run them" : "with the failure"}`)(sentWhy(v)) : "";
   if (n < 1) return mine;
   // Said as what went back each time when it was always the same: the review, or the checks it said it ran; else the failures.
   const whys = typeof ladder === "number" ? [] : [...new Set(ladder.map(sentWhy))];
   const why = whys.length === 1 && whys[0] === "review" ? "with the review" : whys.length === 1 && whys[0] === "claim" ? "to run the checks" : "with the failures";
-  const friday = `Friday sent it back ${n === 1 ? "once" : n === 2 ? "twice" : `${n} times`} ${why}`;
+  const friday = `ACode sent it back ${n === 1 ? "once" : n === 2 ? "twice" : `${n} times`} ${why}`;
   return by ? `${friday}, then ${by} sent it back` : friday;
 }
 

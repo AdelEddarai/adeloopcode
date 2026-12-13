@@ -32,17 +32,17 @@ test("a question to you counts from when it was asked to your answer, and nobody
   assert.deepEqual(f.waits, [{ at: NOW - DAY, ms: 7 * MIN }]);
 });
 
-test("a command to allow counts to your yes or no to that command; a stop, or Friday's own nudge, answers nothing", () => {
+test("a command to allow counts to your yes or no to that command; a stop, or ACode's own nudge, answers nothing", () => {
   const approval = (id: string, ago: number) => ev({ type: "engine.approval", id, scope: "commands", items: ["npm test"] }, ago);
   const yes = (id: string, ago: number, actor = me) => ev({ type: "instruction", text: "", interrupt: false, approval: { id, approve: true } }, ago, actor);
   const f = weekFacts(
     [
       approval("a1", 30 * MIN), yes("a1", 27 * MIN),
-      // Answered by Friday (Away, commands allowed in advance): not you.
-      approval("a2", 20 * MIN), yes("a2", 19 * MIN, { id: "friday", name: "Friday", kind: "system" }),
+      // Answered by ACode (Away, commands allowed in advance): not you.
+      approval("a2", 20 * MIN), yes("a2", 19 * MIN, { id: "friday", name: "ACode", kind: "system" }),
       // Asked, then the run was cancelled: what you write next answers nothing.
       ask(15 * MIN), ev({ type: "run.cancel" }, 14 * MIN, me), say("Start over", 13 * MIN),
-      // Friday's carry-on is not your answer; yours after it is.
+      // ACode's carry-on is not your answer; yours after it is.
       ask(10 * MIN), ev({ type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }, 9 * MIN, me), say("The first", 6 * MIN),
     ],
     ME,
@@ -56,7 +56,7 @@ test("a coding tool's numbered questions count to your reply, and only where a c
   const msg = (text: string, ago: number, lane?: string) => ev({ type: "agent.message", text, toolCalls: [] } as unknown as EventBody, ago, agent, lane);
   const attached = ev({ type: "engine.attached", engine: { tool: "claude", hostId: ME, hostName: "Me" } } as unknown as EventBody, 20 * DAY, agent, "l1");
   const f = weekFacts([attached, msg(asks, 12 * MIN, "l1"), say("1=a 2=b", 2 * MIN, me, "l1"), msg(asks, 12 * MIN), say("1=a", 2 * MIN)], ME, NOW);
-  assert.deepEqual(f.waits.map((w) => w.ms), [10 * MIN], "the main lane has no coding tool: Friday's own agent asks with a question");
+  assert.deepEqual(f.waits.map((w) => w.ms), [10 * MIN], "the main lane has no coding tool: ACode's own agent asks with a question");
   // Its next words without questions take the asking back.
   const moved = weekFacts([attached, msg(asks, 12 * MIN, "l1"), msg("Never mind, found it.", 11 * MIN, "l1"), say("ok", 2 * MIN, me, "l1")], ME, NOW);
   assert.deepEqual(moved.waits, []);

@@ -43,7 +43,7 @@ test("iOS goes only to a Mac with Xcode", () => {
   assert.equal(r[1]!.ok, false);
 });
 
-test("an older Friday with no facts can still take work", () => {
+test("an older ACode with no facts can still take work", () => {
   assert.equal(bestComputer([pc("old", null)])?.id, "old");
 });
 

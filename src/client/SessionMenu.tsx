@@ -4,8 +4,8 @@ import { TeamTip } from "./TeamTip.js";
 import { useDismiss } from "./ui.js";
 
 /**
- * The open-source edition's button in the session's header, where the hosted Friday has People: this session's settings, and
- * the line about Friday Team for working on it with others (TeamTip).
+ * The open-source edition's button in the session's header, where the hosted ACode has People: this session's settings, and
+ * the line about ACode Team for working on it with others (TeamTip).
  */
 /**
  * `button: false`: no gear of its own, its place in the header taken by the terminal switch (Arun, 2026-10-30: "replace the
@@ -15,8 +15,8 @@ export function SessionMenu({ settings, button = true, children }: { settings?: 
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const show = () => setOpen(true);
-    addEventListener("friday:session-settings", show);
-    return () => removeEventListener("friday:session-settings", show);
+    addEventListener("acode:session-settings", show);
+    return () => removeEventListener("acode:session-settings", show);
   }, []);
   return (
     <div className="pop-anchor">

@@ -110,8 +110,8 @@ test("three refusals in a row hand the agent back; one that goes through in betw
   const ask = ev({ type: "engine.approval", id: "ap9", scope: "commands", items: ["git push origin main"] });
   const no = { ...ev({ type: "instruction", text: "", approval: { id: "ap9", approve: false } } as EventBody), actor: { id: "u", name: "Ada", kind: "human" as const } };
   assert.equal(runawayIn([started, refused("a"), refused("b"), ask, no], "main")?.command, "git push origin main");
-  // Friday's own no (away, nobody answered) is no verdict on the work (crew review, 2026-12-01).
-  const fridays = { ...no, actor: { id: "friday", name: "Friday", kind: "system" as const } };
+  // ACode's own no (away, nobody answered) is no verdict on the work (crew review, 2026-12-01).
+  const fridays = { ...no, actor: { id: "friday", name: "ACode", kind: "system" as const } };
   assert.equal(runawayIn([started, refused("a"), refused("b"), ask, fridays], "main"), null);
 });
 

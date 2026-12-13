@@ -11,14 +11,14 @@ import { frontmatter, skillHomes, skillSlug } from "./tool-commands.js";
  * github").
  *
  * A skill is a folder holding a SKILL.md, the form every coding tool reads. The person's own are kept in ~/.agents/skills, the
- * folder the tools share: Codex, OpenCode and others read it by themselves, and every other tool Friday runs is told what is in it
- * in its standing note (shared-skills.ts), crew mates included, so one written here works in all of them, in Friday and out of it.
- * Each coding tool's own folder is listed beside them, to copy from; Friday never writes into those.
+ * folder the tools share: Codex, OpenCode and others read it by themselves, and every other tool ACode runs is told what is in it
+ * in its standing note (shared-skills.ts), crew mates included, so one written here works in all of them, in ACode and out of it.
+ * Each coding tool's own folder is listed beside them, to copy from; ACode never writes into those.
  */
 
 export const libraryDir = (home = homedir()) => path.join(home, ".agents", "skills");
-/** Where a removed skill goes: Friday's own folder, never the bin, so it can be put back by hand. */
-const trashDir = (home: string) => path.join(process.env.FRIDAY_HOME || path.join(home, ".friday"), "trash", "skills");
+/** Where a removed skill goes: ACode's own folder, never the bin, so it can be put back by hand. */
+const trashDir = (home: string) => path.join(process.env.ACODE_HOME || path.join(home, ".acode"), "trash", "skills");
 
 export interface SkillRow {
   /** Its folder's name: what the tools call it. */
@@ -32,16 +32,16 @@ export interface SkillRow {
   from?: SkillFrom;
   /** When its SKILL.md last changed, for the page's "Recently changed". */
   updated?: number;
-  /** Friday wrote it and keeps it current (FRIDAY_WRITES): not one of the person's own, though it sits in their folder. */
+  /** ACode wrote it and keeps it current (ACODE_WRITES): not one of the person's own, though it sits in their folder. */
   friday?: true;
 }
 
 /**
- * The first words of a file Friday writes and keeps current (backdrops.ts GUIDE_MARK): a skill carrying it in the shared folder is
- * Friday's, shown on a shelf of its own, not among the person's (2026-11-23: with backdrops in the open-source edition, everyone's
+ * The first words of a file ACode writes and keeps current (backdrops.ts GUIDE_MARK): a skill carrying it in the shared folder is
+ * ACode's, shown on a shelf of its own, not among the person's (2026-11-23: with backdrops in the open-source edition, everyone's
  * Skills page opened on a friday-backdrop skill they never wrote, and never on its first-skill page).
  */
-export const FRIDAY_WRITES = "<!-- Friday writes this file.";
+export const ACODE_WRITES = "<!-- ACode writes this file.";
 
 /** Where a tool's skill comes from, besides its own folder (Skills page, said under its name). */
 export type SkillFrom = "builtin" | "synced" | "vscode" | "plugin" | "managed";
@@ -97,7 +97,7 @@ async function rowsIn(dir: string): Promise<SkillRow[]> {
     if (text === null) continue;
     const d = described(text);
     const updated = await stat(path.join(at, "SKILL.md")).then((s) => s.mtimeMs, () => 0);
-    out.push({ folder: e.name, name: d.name || e.name, description: d.description.replace(/\s+/g, " ").trim(), dir: at, files: await countFiles(at), ...(updated ? { updated: Math.round(updated) } : {}), ...(text.includes(FRIDAY_WRITES) ? { friday: true as const } : {}) });
+    out.push({ folder: e.name, name: d.name || e.name, description: d.description.replace(/\s+/g, " ").trim(), dir: at, files: await countFiles(at), ...(updated ? { updated: Math.round(updated) } : {}), ...(text.includes(ACODE_WRITES) ? { friday: true as const } : {}) });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -201,14 +201,14 @@ export async function projectSkillDirs(root: string): Promise<string[]> {
   return roots.flatMap((r) => PROJECT_DIRS.map((d) => path.join(r, d)));
 }
 
-/** Your projects' own skills: each recent repository's (runner/workspace.ts recentReposCached), one shelf a project, Friday's copies left out. */
+/** Your projects' own skills: each recent repository's (runner/workspace.ts recentReposCached), one shelf a project, ACode's copies left out. */
 async function projectShelves(home: string, taken: Set<string>): Promise<Shelf[]> {
   const { recentReposCached } = await import("./workspace.js");
   const repos = await recentReposCached(home).catch(() => []);
-  const worktrees = path.join(process.env.FRIDAY_HOME || path.join(home, ".friday"), "worktrees") + path.sep;
+  const worktrees = path.join(process.env.ACODE_HOME || path.join(home, ".acode"), "worktrees") + path.sep;
   const out: Shelf[] = [];
   // Two clones of one repository are one shelf (Arun, 2026-11-20: "look into duplicate skills": ~/Desktop/edge/edge and
-  // ~/Friday/edge were two "edge" shelves of the same eight skills), the most recently used first.
+  // ~/ACode/edge were two "edge" shelves of the same eight skills), the most recently used first.
   const byRepo = new Map<string, Shelf>();
   for (const r of repos.slice(0, 24)) {
     if (!r.path || r.path.startsWith(worktrees) || path.resolve(r.path) === path.resolve(home)) continue;
@@ -238,7 +238,7 @@ async function projectShelves(home: string, taken: Set<string>): Promise<Shelf[]
       out.push(shelf);
     }
   }
-  // Different repositories by one name: each said with the folder it's in ("edge · Desktop", "edge · Friday").
+  // Different repositories by one name: each said with the folder it's in ("edge · Desktop", "edge · ACode").
   const names = new Map<string, number>();
   for (const sh of out) names.set(sh.label, (names.get(sh.label) ?? 0) + 1);
   for (const sh of out) if ((names.get(sh.label) ?? 0) > 1) sh.label = `${sh.label} · ${path.basename(path.dirname(sh.dir))}`;
@@ -275,9 +275,9 @@ export async function readLibrary(home = homedir()): Promise<Library> {
     shelves.push({ id: "claude-plugins", label: "Claude Code plugins", kind: "plugins", tool: "claude", dir: path.join(home, ".claude", "plugins"), skills: once.map((s) => ({ ...s, from: "plugin" as const })) });
   }
   shelves.push(...(await projectShelves(home, seen)));
-  // Friday's own, last: what it wrote for its agents (how to make a backdrop), read by every tool.
+  // ACode's own, last: what it wrote for its agents (how to make a backdrop), read by every tool.
   const ours = all.filter((r) => r.friday);
-  if (ours.length) shelves.push({ id: "friday", label: "Friday", kind: "friday", dir, skills: ours });
+  if (ours.length) shelves.push({ id: "friday", label: "ACode", kind: "friday", dir, skills: ours });
   return { dir, mine, shelves };
 }
 
@@ -378,7 +378,7 @@ export async function saveSkill(input: { folder?: unknown; name?: unknown; descr
   return { folder, name: folder, description, dir: target, files: await countFiles(target) };
 }
 
-/** A skill out of the person's skills, into Friday's trash folder, from where it can be moved back. */
+/** A skill out of the person's skills, into ACode's trash folder, from where it can be moved back. */
 export async function removeSkill(folder: unknown, home = homedir()): Promise<{ trashed: string }> {
   if (!folderOk(folder)) throw new Error("That isn't one of your skills.");
   const from = path.join(libraryDir(home), folder);
@@ -395,7 +395,7 @@ export async function removeSkill(folder: unknown, home = homedir()): Promise<{ 
 
 /**
  * A coding tool's own skill, or a project's, deleted (Arun, 2026-11-20: "also allow for deleting of skills too"): its folder moves to
- * Friday's trash, as one of yours does, so it can be put back. Only a skill the page listed in a tool's own folder or a project's:
+ * ACode's trash, as one of yours does, so it can be put back. Only a skill the page listed in a tool's own folder or a project's:
  * one that comes with the tool, a plugin's, a synced set's or one an organisation manages is theirs, and isn't deleted here.
  */
 export async function removeAt(dir: unknown, home = homedir()): Promise<{ trashed: string }> {
@@ -537,7 +537,7 @@ export async function toolSkillDirs(home = homedir()): Promise<{ tool: EngineToo
 }
 
 /**
- * Every skill on this computer as Friday's own agent carries them, for a teammate on one of your own models in the open-source edition
+ * Every skill on this computer as ACode's own agent carries them, for a teammate on one of your own models in the open-source edition
  * (Arun, 2026-11-20: "make sure all of the codings tools and agent crews are able to use the skills"): it had none at all. Yours first,
  * then each tool's, its plugins' and your projects', by name and what each is for; the instructions are read when it uses one
  * (localSkillText), so a hundred and fifty skills cost a menu, not their text. A name already listed isn't listed again.

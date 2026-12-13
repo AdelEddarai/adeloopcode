@@ -1,4 +1,4 @@
-// The session's pull request (session/projection.ts sessionPr and state.pr): the newest it opened, whether Friday's commit opened it
+// The session's pull request (session/projection.ts sessionPr and state.pr): the newest it opened, whether ACode's commit opened it
 // or an agent did with its own `gh pr create` (Arun, 2026-11-20: "i opened a pull request but it is stuck at the merged thing").
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -10,7 +10,7 @@ const B = "https://github.com/acme/app/pull/2";
 let seq = 0;
 const ev = (body: Record<string, unknown>, lane?: string): SessionEvent => ({ seq: ++seq, ts: 1000 + seq, actor: { kind: "human", id: "u1", name: "Ada" }, ...(lane ? { lane } : {}), body }) as unknown as SessionEvent;
 
-test("a pull request an agent opened after one Friday's commit opened is the session's from then on", () => {
+test("a pull request an agent opened after one ACode's commit opened is the session's from then on", () => {
   const events = [
     ev({ type: "folder.committed", sha: "a".repeat(40), branch: "friday/one", base: "main", message: "One", files: 2, pushed: true, prUrl: A, prCreated: true }),
     ev({ type: "pr.shepherd", on: true, prUrl: A }),
@@ -22,7 +22,7 @@ test("a pull request an agent opened after one Friday's commit opened is the ses
   assert.equal(sessionPr(events, "https://github.com/acme/other/pull/9"), null, "never one the session didn't open");
   assert.deepEqual(sessionPrs(events).map((p) => p.url), [B, A], "every one, newest first");
   const s = project("s", events);
-  assert.deepEqual(s.pr, { url: A, merged: true }, "state.pr stays the one Friday opened");
+  assert.deepEqual(s.pr, { url: A, merged: true }, "state.pr stays the one ACode opened");
   assert.deepEqual(s.prs, [A, B]);
 });
 

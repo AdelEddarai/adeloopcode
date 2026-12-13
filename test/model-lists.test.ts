@@ -71,7 +71,7 @@ process.stdin.on("data", (d) => {
   return { bin, dir };
 }
 
-test("another ACP tool is asked by a conversation opened in an empty folder of Friday's own, then ended", async () => {
+test("another ACP tool is asked by a conversation opened in an empty folder of ACode's own, then ended", async () => {
   const { bin, dir } = await standIn("options");
   try {
     const t0 = Date.now();

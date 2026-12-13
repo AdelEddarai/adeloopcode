@@ -8,7 +8,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "../
 
 /**
  * Reviews that say what happened (Arun, 2026-11-11: "if every review comes back approved, it's a second agent agreeing with the
- * first. does the board show rejected work anywhere?"). In his crews, reviewers approved 14 and sent back 2, and Friday passed 30
+ * first. does the board show rejected work anywhere?"). In his crews, reviewers approved 14 and sent back 2, and ACode passed 30
  * tasks as "Nothing changed to check" with no second agent, at least 8 of them real code changes made outside the agent's folder.
  * Now: work changed anywhere gets its review, a review with no verdict is asked again rather than passed, every round is kept, and
  * the plan counts approvals, send-backs and passes without a review apart.
@@ -70,14 +70,14 @@ test("a command that changes files is told from one that only reads", () => {
     assert.ok(!WRITES.test(c), c);
 });
 
-test("Friday's record of a task says no files changed only when nothing shows a change: not edits outside its folder, writing commands or a commit", async () => {
+test("ACode's record of a task says no files changed only when nothing shows a change: not edits outside its folder, writing commands or a commit", async () => {
   const facts = async (bodies: EventBody[]) => {
     const m = await team();
     const got = m.events.findLast((e) => e.body.type === "board.claimed")!;
     for (const b of bodies) await m.add(b, "lb", bot("Builder"));
     return factsOf(await m.store.state(), m.events, "lb", got, m.events.at(-1)!);
   };
-  assert.match(await facts([]), /^\[Friday, from the record\] no files changed/);
+  assert.match(await facts([]), /^\[ACode, from the record\] no files changed/);
   const outside = await facts([{ type: "agent.message", text: "", toolCalls: [call("edit", { path: "/Users/a/edge/server/index.js" })] } as EventBody]);
   assert.match(outside, /nothing changed in its folder, but it edited 1 file outside it: \/Users\/a\/edge\/server\/index\.js/);
   assert.doesNotMatch(outside, /no files changed/);
@@ -94,7 +94,7 @@ test("Friday's record of a task says no files changed only when nothing shows a 
   assert.match(both, /1 file changed: src\/a\.js \+3 −1, and it edited 1 outside its folder: \/elsewhere\/c\.js/);
 });
 
-test("work changed outside its folder gets a second agent's review; Friday passes it alone only when its record says nothing changed", async () => {
+test("work changed outside its folder gets a second agent's review; ACode passes it alone only when its record says nothing changed", async () => {
   const run = async (report: string, bodies: EventBody[]) => {
     const m = await team();
     for (const b of bodies) await m.add(b, "lb", bot("Builder"));
@@ -103,12 +103,12 @@ test("work changed outside its folder gets a second agent's review; Friday passe
   };
   const nothing = await run("Read it through; nothing to change.", []);
   assert.deepEqual([nothing.t.status, nothing.t.review?.auto, nothing.asked], ["done", true, false]);
-  assert.equal(reviewApproved(nothing.t.review), false, "Friday's pass isn't an approval");
+  assert.equal(reviewApproved(nothing.t.review), false, "ACode's pass isn't an approval");
   const elsewhere = await run("Fixed the three issues.", [{ type: "agent.message", text: "", toolCalls: [call("edit", { path: "/Users/a/edge/server/index.js" })] } as EventBody]);
   assert.deepEqual([elsewhere.t.status, elsewhere.asked], ["review", true], "the edit outside its folder is read by Writer");
   const byShell = await run("Done.", [{ type: "agent.message", text: "", toolCalls: [call("shell", { command: "cd /site && sed -i '' 's/a/b/' src/AppUI.jsx" })] } as EventBody]);
   assert.equal(byShell.asked, true);
-  // The agent's own words saying so don't let it through: only Friday's record does.
+  // The agent's own words saying so don't let it through: only ACode's record does.
   const said = await run("Dass's part is right: no files changed there. I rewrote the client.", [{ type: "agent.diff", base: "b0", files: [{ path: "src/a.js", status: "modified", additions: 900, deletions: 4 }] } as EventBody]);
   assert.equal(said.asked, true);
 });
@@ -154,7 +154,7 @@ test("every review round is kept, send-backs counted apart from failed checks, a
     ev({ type: "board.reviewed", id: "a", lane: "lw", name: "Writer", ok: true, note: "Approved." }),
     ev({ type: "board.claimed", id: "b", lane: "lw", name: "Writer" }),
     ev({ type: "board.finished", id: "b", lane: "lw", name: "Writer", status: "done", report: "r" }),
-    ev({ type: "board.reviewed", id: "b", lane: "", name: "Friday", ok: true, note: "Nothing changed to check." }),
+    ev({ type: "board.reviewed", id: "b", lane: "", name: "ACode", ok: true, note: "Nothing changed to check." }),
   ].map((e, i) => ({ ...e, seq: i + 1 }));
   const s = project("s", events);
   const a = s.board!.tasks.find((t) => t.id === "a")!;

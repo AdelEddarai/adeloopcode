@@ -5,7 +5,7 @@ import { Icon } from "./icons.js";
 
 /**
  * Linking a computer in two clicks (local/nearby.ts; Arun, 2026-11-21: "make it way easier to link up machines too"): Add a
- * computer › Nearby lists the Fridays on this network, Link offers one this computer's pairing, and that one asks its person
+ * computer › Nearby lists the ACodes on this network, Link offers one this computer's pairing, and that one asks its person
  * (LinkOffers, below) for the code this one shows: typed there, it is what tells that computer the offer is this one's and
  * not somebody else's on the network under the same name (security audit 2026-11-27).
  */
@@ -61,15 +61,15 @@ export function NearbyLink() {
         </div>
       ) : (
         <>
-          <p className="muted small">Any computer with Friday open on this Wi-Fi shows up here. Link it, then type the code on it.</p>
+          <p className="muted small">Any computer with ACode open on this Wi-Fi shows up here. Link it, then type the code on it.</p>
           <ul className="nearby-list">
             {found === null && <li className="muted small nearby-empty"><span className="nearby-pulse" aria-hidden />Looking…</li>}
-            {found?.length === 0 && <li className="muted small nearby-empty"><span className="nearby-pulse" aria-hidden />Looking… Open Friday on the other computer.</li>}
+            {found?.length === 0 && <li className="muted small nearby-empty"><span className="nearby-pulse" aria-hidden />Looking… Open ACode on the other computer.</li>}
             {found?.map((f) => (
               <li key={f.id}>
                 <Icon name="server" size={14} />
                 <span className="nearby-name">{f.name}</span>
-                <span className="muted small">{[OS[f.platform] ?? f.platform, f.version && `Friday ${f.version}`].filter(Boolean).join(" · ")}</span>
+                <span className="muted small">{[OS[f.platform] ?? f.platform, f.version && `ACode ${f.version}`].filter(Boolean).join(" · ")}</span>
                 {f.linked ? (
                   <span className="nearby-done small">Linked</span>
                 ) : (
@@ -91,7 +91,7 @@ export function NearbyLink() {
 /**
  * On the computer being linked: "Maya's MacBook Pro wants to run agents on this computer", the code from that computer's screen
  * to type, Allow or Don't. A wrong code keeps the offer, to try again.
- * Polled while Friday is open here (local edition only); one offer at a time, newest first.
+ * Polled while ACode is open here (local edition only); one offer at a time, newest first.
  */
 export function LinkOffers() {
   const [offers, setOffers] = useState<{ from: string; name: string; until: number }[]>([]);

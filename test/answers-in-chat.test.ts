@@ -46,14 +46,14 @@ test("the agent is told today's date", () => {
 });
 
 /**
- * Friday's own agent knows the catalog.
+ * ACode's own agent knows the catalog.
  *
  * A session's agent is only as good as the instructions somebody brings it.
  * The catalog is how: it recognises the job and reads the brief for it. The
  * coding briefs come first, so the menu opens on the likely jobs. A custom
  * agent is the opposite: it gets only what its owner picked.
  */
-test("Friday's agent carries the catalog, coding briefs first", () => {
+test("ACode's agent carries the catalog, coding briefs first", () => {
   const briefs = catalogBriefs();
   assert.ok(briefs.length >= 10, "the catalog, not a slice of it");
   assert.equal(new Set(briefs.map((s) => s.id)).size, briefs.length, "no brief listed twice");

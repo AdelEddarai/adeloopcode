@@ -13,7 +13,7 @@ import { Check } from "./ui.js";
  * Bring in agents from your own Claude Code, Cursor and Codex.
  *
  * Your computer reads the agent files it has (yours, and those of the folders
- * you have worked in) and lists them here. Nothing is sent to Friday until you
+ * you have worked in) and lists them here. Nothing is sent to ACode until you
  * press the button, and only the ones you tick. They arrive as private agents
  * with no connections and no web search, and importing the same file again
  * updates the agent it made instead of adding another.
@@ -37,8 +37,8 @@ export function AgentImport({ identity, existing, onClose, onDone }: { identity:
         setError(
           // An older desktop app does not know this request yet: it needs the new version, not a reconnect.
           /Unknown request/i.test(e.message)
-            ? "This version of the Friday desktop app can't read agents yet. Update the app, then try again."
-            : "Friday couldn't reach your computer. Connect it from the new session page, then try again.",
+            ? "This version of the ACode desktop app can't read agents yet. Update the app, then try again."
+            : "ACode couldn't reach your computer. Connect it from the new session page, then try again.",
         )),
     );
     return () => {

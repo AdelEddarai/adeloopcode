@@ -4,7 +4,7 @@
 // the two to the same answers (Arun, 2026-11-19: "correct the agent once ... and it becomes a rule every tool follows").
 const LINE = /^()[-*]\s+\[([ xX])\]\s+(.*?)\s*$/;
 const META = /\s*<!--\s*(.*?)\s*-->\s*$/;
-const HEAD = "# Rules for this repo\n\nFriday tells every coding tool these before it starts. Turn one off with [ ], or edit the text.\n";
+const HEAD = "# Rules for this repo\n\nACode tells every coding tool these before it starts. Turn one off with [ ], or edit the text.\n";
 const clean = (s) => String(s || "").replace(/<!--/g, "<!-").replace(/-->/g, "->").replace(/\s+/g, " ").trim();
 const source = (s) => clean(s).replace(/\s*,\s*/g, "; ");
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

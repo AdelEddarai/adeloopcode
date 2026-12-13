@@ -9,12 +9,12 @@ import "./routing.css";
 
 /**
  * The slim bar over a running Code chat when its tool is heading for its limit (Arun, 2026-11-20, wave 5: "Claude Code may hit its
- * limit in ~20 min · Hand on to Codex now / Later"), and the line once it did run out and Friday handed the work on. What to say is
+ * limit in ~20 min · Hand on to Codex now / Later"), and the line once it did run out and ACode handed the work on. What to say is
  * the server's (/api/vscode/tasks, ide-routing-task.ts, read from the session and the plan's burn rate); a press on Hand on goes to
  * the chat's screen as friday:hand-on (hand-on.ts). Later puts the bar away for twenty minutes, and it comes back if the limit is
  * still near.
  */
-const LATER = "friday.code.later";
+const LATER = "acode.code.later";
 const LATER_MS = 20 * 60_000;
 
 type Row = TaskRouting & { sid: string };
@@ -35,7 +35,7 @@ function putLater(sid: string, until: number) {
   }
 }
 /** The "carried on" lines already read, so each shows once. */
-const SEEN = "friday.code.handedSeen";
+const SEEN = "acode.code.handedSeen";
 function seen(sid: string): number {
   try {
     return (JSON.parse(localStorage.getItem(SEEN) || "{}") as Record<string, number>)[sid] ?? 0;

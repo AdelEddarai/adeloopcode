@@ -24,9 +24,9 @@ function callLine(name: string, args: string): string {
 }
 
 export function sessionMarkdown(title: string, events: SessionEvent[], laneName: (lane: string) => string): string {
-  const out: string[] = [`# ${title || "Friday session"}`, ""];
+  const out: string[] = [`# ${title || "ACode session"}`, ""];
   const first = events[0];
-  if (first) out.push(`_Exported from Friday · started ${when(first.ts)}_`, "");
+  if (first) out.push(`_Exported from ACode · started ${when(first.ts)}_`, "");
   const calls = new Map<string, string>();
   for (const e of events) {
     const b = e.body;

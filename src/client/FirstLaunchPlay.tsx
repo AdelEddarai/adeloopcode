@@ -71,7 +71,7 @@ export function FirstLaunchPlay({ onHandOff, onDone }: { /** The sheet may show 
       if (stop.current) return;
       void anim($(".fl-logo"), [{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
       await sleep(260);
-      await type("Hi, I'm Friday.", 50);
+      await type("Hi, I'm ACode.", 50);
       await sleep(520);
       if (stop.current) return;
 
@@ -202,7 +202,7 @@ export function FirstLaunchPlay({ onHandOff, onDone }: { /** The sheet may show 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return createPortal(
-    <div className="fl" ref={root} aria-label="Friday is starting" role="dialog" aria-modal="true">
+    <div className="fl" ref={root} aria-label="ACode is starting" role="dialog" aria-modal="true">
       <div className="fl-drag" aria-hidden />
       <p className="fl-sr" aria-live="polite">
         {said.length > 3 ? said : ""}

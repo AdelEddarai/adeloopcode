@@ -11,7 +11,7 @@ import "./mcp-app.css";
  * A server's own screen for a tool a coding tool called (MCP Apps; spec 18 phase 2, Arun, 2026-11-30: "letting the coding tools them
  * self display whatever they do on the chat"): asked of this computer's runner (runner/mcp-apps.ts), which reads it through the
  * connection the tool was handed, and drawn in a frame of its own (page-csp.ts appFrameCsp: no origin, only the origins it named).
- * Friday is its host: it hands the screen the call's arguments and result, sizes it as it asks, opens links it asks to open, and
+ * ACode is its host: it hands the screen the call's arguments and result, sizes it as it asks, opens links it asks to open, and
  * when it asks to call one of its server's tools or to say something to the agent, the card asks the person first.
  */
 
@@ -35,7 +35,7 @@ const screenOf = (identity: Identity, server: string, tool: string) => {
   return asked.get(key)!;
 };
 
-/** The calls in a reply that went to a server's tool (never Friday's own), each with its screen if it has one. */
+/** The calls in a reply that went to a server's tool (never ACode's own), each with its screen if it has one. */
 export function McpAppCards({ identity, calls, output, lane, send }: { identity: Identity; calls: readonly ToolCall[]; output: (id: string) => string | undefined; lane: string; send: Send }) {
   const apps = calls.filter((c) => CALL.test(c.name) && !c.name.startsWith("mcp__friday__") && output(c.id) !== undefined).slice(-3);
   return (
@@ -78,7 +78,7 @@ function AppCard({ identity, call, output, lane, send }: { identity: Identity; c
             <p className="gc-sub">{tool.replace(/_/g, " ")}</p>
           </div>
           <div className="gc-aside">
-            <span className="mcp-app-from" title={`Drawn by the ${server} server, apart from Friday: it can reach only what it named`}>
+            <span className="mcp-app-from" title={`Drawn by the ${server} server, apart from ACode: it can reach only what it named`}>
               <Icon name="shield" size={12} /> {server}'s own screen
             </span>
           </div>
@@ -152,7 +152,7 @@ function AppFrame({ screen, call, output, onAsk, onSaid, identity, server, lane,
         case "ui/initialize":
           return reply(m.id, {
             protocolVersion: typeof p.protocolVersion === "string" ? p.protocolVersion : "2025-06-18",
-            hostInfo: { name: "Friday", version: "1" },
+            hostInfo: { name: "ACode", version: "1" },
             hostCapabilities: { openLinks: {}, serverTools: {}, logging: {} },
             hostContext: { theme: isDark() ? "dark" : "light", displayMode: "inline", availableDisplayModes: ["inline"], platform: "desktop", locale: navigator.language, toolInfo: { tool: { name: CALL.exec(call.name)?.[2] ?? call.name } } },
           });
@@ -170,7 +170,7 @@ function AppFrame({ screen, call, output, onAsk, onSaid, identity, server, lane,
         case "ui/open-link": {
           const url = typeof p.url === "string" ? p.url : "";
           if (!/^https:\/\//i.test(url)) return fail(m.id, "Only https links open.");
-          window.fridayDesktop?.openExternal ? void window.fridayDesktop.openExternal(url) : window.open(url, "_blank", "noopener");
+          window.acodeDesktop?.openExternal ? void window.acodeDesktop.openExternal(url) : window.open(url, "_blank", "noopener");
           return reply(m.id, {});
         }
         case "tools/call": {

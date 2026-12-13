@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { randomBytes } from "node:crypto";
@@ -7,17 +8,17 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 /**
- * Friday's own MCP server, handed to every coding tool a runner starts, so the agents in a session can talk to each other
+ * ACode's own MCP server, handed to every coding tool a runner starts, so the agents in a session can talk to each other
  * (docs/agent-to-agent.md, agent-mesh.ts; Arun, 2026-10-19).
  *
  * Every one of those tools speaks MCP as a client, and stdio is the transport they all take, so the server is a small script
  * the tool starts itself (SHIM below). It knows nothing: each call goes over HTTP to this runner, on 127.0.0.1 and behind a
- * token only this runner's tool is told, and the runner passes it to the Friday server on the connection it already has, as
+ * token only this runner's tool is told, and the runner passes it to the ACode server on the connection it already has, as
  * its lane. The tool list, what each tool does and every rule live on the server, so they change with a deploy, not a release.
  */
 
 /** How a tool starts the server: what goes in its MCP config. */
-export interface FridayMcp {
+export interface ACodeMcp {
   command: string;
   args: string[];
   env: Record<string, string>;
@@ -49,23 +50,23 @@ interface Handler {
 /**
  * The server a tool starts: newline-delimited JSON-RPC on stdin and stdout, as MCP's stdio transport is, with no dependencies
  * so any Node the machine has runs it (the desktop app's own, with ELECTRON_RUN_AS_NODE, when there is no other). Outside a
- * Friday turn (Cursor's global config names it for every run) FRIDAY_MESH_URL is unset and it offers no tools.
+ * ACode turn (Cursor's global config names it for every run) ACODE_MESH_URL is unset and it offers no tools.
  *
  * The runner sends its answer's headers at once and a space every 30 seconds while an ask waits, because Node's fetch gives up
  * on a response that says nothing for five minutes, and an ask may wait fifteen.
  */
-export const SHIM = `// Friday's MCP server for a coding tool in a Friday session. Written by Friday's runner; safe to delete.
+export const SHIM = `// ACode's MCP server for a coding tool in a ACode session. Written by ACode's runner; safe to delete.
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-// Where this runner answers: in a file only this person can read (FRIDAY_MESH_FILE), or, for a tool that passes its own
-// environment on (Cursor), FRIDAY_MESH_URL.
-let base = process.env.FRIDAY_MESH_URL || "";
-if (!base && process.env.FRIDAY_MESH_FILE) { try { base = readFileSync(process.env.FRIDAY_MESH_FILE, "utf8").trim(); } catch {} }
+// Where this runner answers: in a file only this person can read (ACODE_MESH_FILE), or, for a tool that passes its own
+// environment on (Cursor), ACODE_MESH_URL.
+let base = process.env.ACODE_MESH_URL || "";
+if (!base && process.env.ACODE_MESH_FILE) { try { base = readFileSync(process.env.ACODE_MESH_FILE, "utf8").trim(); } catch {} }
 const out = (m) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...m }) + "\\n");
 const live = new Map();
 async function post(where, body, signal) {
   const r = await fetch(base + where, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
-  if (!r.ok) throw new Error("Friday answered " + r.status);
+  if (!r.ok) throw new Error("ACode answered " + r.status);
   return JSON.parse((await r.text()).trim() || "{}");
 }
 let listed = null;
@@ -93,7 +94,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     if (method === "ping") return out({ id, result: {} });
     if (method === "tools/list") return out({ id, result: { tools: (await list()).tools || [] } });
     if (method === "tools/call") {
-      if (!base) return out({ id, result: text("Friday's tools only work in a Friday session.", true) });
+      if (!base) return out({ id, result: text("ACode's tools only work in a ACode session.", true) });
       const stop = new AbortController();
       live.set(id, stop);
       try {
@@ -105,14 +106,14 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
         live.delete(id);
       }
     }
-    out({ id, error: { code: -32601, message: "Friday's server doesn't offer " + method } });
+    out({ id, error: { code: -32601, message: "ACode's server doesn't offer " + method } });
   } catch (e) {
-    out({ id, result: text("Friday couldn't be reached: " + (e && e.message), true) });
+    out({ id, result: text("ACode couldn't be reached: " + (e && e.message), true) });
   }
 });
 `;
 
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 export const shimPath = () => path.join(stateDir(), "friday-mcp.mjs");
 export const hookShimPath = () => path.join(stateDir(), "friday-hook.mjs");
 
@@ -121,7 +122,7 @@ export const hookShimPath = () => path.join(stateDir(), "friday-hook.mjs");
  * as Codex's notify does, posted to this runner and nothing else. A second at most, whatever happens, and it always exits 0 with
  * nothing on stdout, so a hook never slows, blocks or steers the tool.
  */
-export const HOOK_SHIM = `// Friday's hook for a coding tool in a Friday session. Written by Friday's runner; safe to delete.
+export const HOOK_SHIM = `// ACode's hook for a coding tool in a ACode session. Written by ACode's runner; safe to delete.
 import { readFileSync } from "node:fs";
 const [file, event] = process.argv.slice(2);
 const done = () => process.exit(0);
@@ -223,7 +224,7 @@ async function answer(req: http.IncomingMessage, res: http.ServerResponse): Prom
     const r = m[2] === "tools" ? await h.tools() : await h.call(typeof body.name === "string" ? body.name : "", args, stop.signal);
     res.end(JSON.stringify(r));
   } catch (e) {
-    res.end(JSON.stringify({ output: `Friday couldn't do that: ${(e as Error).message}`, isError: true }));
+    res.end(JSON.stringify({ output: `ACode couldn't do that: ${(e as Error).message}`, isError: true }));
   } finally {
     clearInterval(beat);
   }
@@ -233,7 +234,7 @@ async function answer(req: http.IncomingMessage, res: http.ServerResponse): Prom
  * Open this runner's way in, and say how its tool starts the server. `node` is the Node to run the script with (see
  * nodeForScripts); the desktop app's own binary runs it as Node only when told to.
  */
-export async function openFridayMcp(handler: Handler, node: string): Promise<{ spec: FridayMcp; url: string; urlFile: string; close(): void }> {
+export async function openACodeMcp(handler: Handler, node: string): Promise<{ spec: ACodeMcp; url: string; urlFile: string; close(): void }> {
   const [port, file] = await Promise.all([serve(), ensureShim()]);
   const token = randomBytes(18).toString("base64url");
   const url = `http://127.0.0.1:${port}/mesh/${token}`;
@@ -247,7 +248,7 @@ export async function openFridayMcp(handler: Handler, node: string): Promise<{ s
   handlers.set(token, handler);
   const asNode: Record<string, string> = process.versions.electron && node === process.execPath ? { ELECTRON_RUN_AS_NODE: "1" } : {};
   return {
-    spec: { command: node, args: [file], env: { FRIDAY_MESH_FILE: urlFile, ...asNode } },
+    spec: { command: node, args: [file], env: { ACODE_MESH_FILE: urlFile, ...asNode } },
     url,
     urlFile,
     close: () => {
@@ -264,7 +265,7 @@ export async function openFridayMcp(handler: Handler, node: string): Promise<{ s
 // ── how each tool is told about it ──────────────────────────────────
 
 /** Claude Code: `--mcp-config` takes the JSON itself, beside the person's own servers (no --strict-mcp-config). */
-export const claudeConfig = (f: FridayMcp) => JSON.stringify({ mcpServers: { friday: { type: "stdio", command: f.command, args: f.args, env: f.env } } });
+export const claudeConfig = (f: ACodeMcp) => JSON.stringify({ mcpServers: { friday: { type: "stdio", command: f.command, args: f.args, env: f.env } } });
 
 /** A TOML value from a string, a list or a table of strings: JSON's string escapes are TOML's too. */
 const toml = (v: string | string[] | Record<string, string>): string =>
@@ -275,7 +276,7 @@ const toml = (v: string | string[] | Record<string, string>): string =>
  * MCP server with only a few of its own variables. A tool call may wait for another agent's answer, so it is given 16 minutes
  * (an ask waits 15 at most) where Codex's own default is one.
  */
-export const codexConfig = (f: FridayMcp): string[] => [
+export const codexConfig = (f: ACodeMcp): string[] => [
   "-c",
   `mcp_servers.friday.command=${toml(f.command)}`,
   "-c",
@@ -287,17 +288,17 @@ export const codexConfig = (f: FridayMcp): string[] => [
 ];
 
 /** An ACP tool: one more server passed with the conversation (`session/new`), as the project's own are (mcp-servers.ts). */
-export const acpEntry = (f: FridayMcp) => ({ name: "friday", command: f.command, args: f.args, env: Object.entries(f.env).map(([name, value]) => ({ name, value })) });
+export const acpEntry = (f: ACodeMcp) => ({ name: "friday", command: f.command, args: f.args, env: Object.entries(f.env).map(([name, value]) => ({ name, value })) });
 
 /** Amp: its `--mcp-config`, a map of servers by name. */
-export const ampConfig = (f: FridayMcp) => JSON.stringify({ friday: { command: f.command, args: f.args, env: f.env } });
+export const ampConfig = (f: ACodeMcp) => JSON.stringify({ friday: { command: f.command, args: f.args, env: f.env } });
 
 /**
  * Cursor's headless agent takes no MCP flag and reads ~/.cursor/mcp.json, so the server is named there, once, without its URL:
- * the script finds that in FRIDAY_MESH_URL, which the runner sets on Cursor's own process and Cursor passes on. Started outside
- * Friday it offers nothing. A file that isn't plain JSON (comments, a typo) is left alone rather than rewritten.
+ * the script finds that in ACODE_MESH_URL, which the runner sets on Cursor's own process and Cursor passes on. Started outside
+ * ACode it offers nothing. A file that isn't plain JSON (comments, a typo) is left alone rather than rewritten.
  */
-export async function ensureCursorEntry(f: FridayMcp): Promise<void> {
+export async function ensureCursorEntry(f: ACodeMcp): Promise<void> {
   const file = path.join(homedir(), ".cursor", "mcp.json");
   const text = await readFile(file, "utf8").catch((e: NodeJS.ErrnoException) => (e.code === "ENOENT" ? "" : null));
   if (text === null) return;

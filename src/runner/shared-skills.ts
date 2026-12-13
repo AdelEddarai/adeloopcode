@@ -5,7 +5,7 @@ import { ENGINE_NAMES, type EngineTool } from "../types.js";
 import { frontmatter, skillHomes } from "./tool-commands.js";
 
 /**
- * The skills already on this computer, for every coding tool Friday runs (Arun, 2026-10-21: "ensure the coding tools are able
+ * The skills already on this computer, for every coding tool ACode runs (Arun, 2026-10-21: "ensure the coding tools are able
  * to use their skills and stuff that is already downloaded too").
  *
  * Each tool loads skills from its own folders only: the ones a person downloaded for Claude Code (~/.claude/skills, a plugin's,

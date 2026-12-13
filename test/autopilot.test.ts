@@ -43,7 +43,7 @@ test("its record: settings kept, a log per pull request with where it stands, fo
   const home = await mkdtemp(path.join(tmpdir(), "friday-autopilot-"));
   const kv = await localKV(home);
   t.after(async () => (await kv.close(), await rm(home, { recursive: true, force: true })));
-  const s = new AutopilotStore(kv.redis, "friday:");
+  const s = new AutopilotStore(kv.redis, "acode:");
   assert.deepEqual(await s.settings(), AUTOPILOT_DEFAULTS);
   assert.deepEqual(await s.setSettings({ on: true, comments: false, nonsense: true, checks: "yes" } as Record<string, unknown>), { ...AUTOPILOT_DEFAULTS, on: true, comments: false });
   // How many at once, which agent, closing when done, and the ones it leaves alone (Arun, 2026-11-20: "more controls").

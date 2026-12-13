@@ -71,7 +71,7 @@ function later(): void {
 const stall = stallGuard(STALL, () => {
   token?.cancel();
   token = null;
-  set({ stage: "idle", percent: undefined, error: "The update stopped downloading. Friday tries again in a few minutes." });
+  set({ stage: "idle", percent: undefined, error: "The update stopped downloading. ACode tries again in a few minutes." });
   later();
 });
 
@@ -80,7 +80,7 @@ const windows = () => BrowserWindow.getAllWindows().filter((w) => !w.webContents
 
 function set(next: Partial<UpdateState>): void {
   state = { ...state, ...next, current: app.getVersion() };
-  for (const w of windows()) w.webContents.send("friday:update-state", state);
+  for (const w of windows()) w.webContents.send("acode:update-state", state);
 }
 
 /**
@@ -101,8 +101,8 @@ async function offer(version: string): Promise<void> {
     defaultId: 0,
     cancelId: 1,
     title: "Update ready",
-    message: `Friday ${version} is ready to install.`,
-    detail: "Restarting takes a moment. If you'd rather finish what you're doing, it installs the next time you quit Friday.",
+    message: `ACode ${version} is ready to install.`,
+    detail: "Restarting takes a moment. If you'd rather finish what you're doing, it installs the next time you quit ACode.",
   };
   const { response } = win ? await dialog.showMessageBox(win, opts) : await dialog.showMessageBox(opts);
   if (response === 0) install();
@@ -120,9 +120,9 @@ export function install(): void {
   autoUpdater.quitAndInstall(false, true);
 }
 
-/** FRIDAY_NO_UPDATE_CHECK=1: the app never asks GitHub for a newer version, nor downloads one. */
-let OFF = process.env.FRIDAY_NO_UPDATE_CHECK === "1";
-let OFF_SAYS = "Update checks are off (FRIDAY_NO_UPDATE_CHECK=1).";
+/** ACODE_NO_UPDATE_CHECK=1: the app never asks GitHub for a newer version, nor downloads one. */
+let OFF = process.env.ACODE_NO_UPDATE_CHECK === "1";
+let OFF_SAYS = "Update checks are off (ACODE_NO_UPDATE_CHECK=1).";
 // Installed by a package manager rather than as an AppImage (update-kind.ts): the package manager updates it.
 const PACKAGED_BY = cannotSelfUpdate(process.platform, process.env);
 if (PACKAGED_BY && !OFF) [OFF, OFF_SAYS] = [true, PACKAGED_BY];
@@ -130,7 +130,7 @@ if (PACKAGED_BY && !OFF) [OFF, OFF_SAYS] = [true, PACKAGED_BY];
 /** Ask the feed now. Safe to call from a button. */
 export function check(): UpdateState {
   if (!app.isPackaged) {
-    set({ stage: "unsupported", error: "Updates only apply to an installed copy of Friday." });
+    set({ stage: "unsupported", error: "Updates only apply to an installed copy of ACode." });
     return state;
   }
   if (OFF) {
@@ -166,18 +166,18 @@ function plainly(message: string): string {
   // Squirrel.Mac cannot replace an app it can't verify, so on an unsigned
   // build this is not a hiccup — it is the end of the road.
   if (/code signature|not signed|Could not get code signature/i.test(message))
-    return "This copy of Friday isn't signed, so it can't update itself. Download the latest version instead.";
+    return "This copy of ACode isn't signed, so it can't update itself. Download the latest version instead.";
   // GitHub answers 404 both for "no releases yet" and for a private repo it
   // won't discuss with an app carrying no token. Neither is worth a header dump.
   if (/\b404\b/.test(message)) return "No published release to update to yet.";
   return message.split("\n")[0]!.slice(0, 200);
 }
 
-/** `fromApp`: whether a request comes from Friday's own page: only it may read the update's state, look for one or restart into it. */
+/** `fromApp`: whether a request comes from ACode's own page: only it may read the update's state, look for one or restart into it. */
 export function registerUpdates(fromApp: (e: Electron.IpcMainInvokeEvent) => boolean = () => true): void {
-  ipcMain.handle("friday:update-state", (e) => (fromApp(e) ? state : null));
-  ipcMain.handle("friday:update-check", (e) => (fromApp(e) ? check() : state));
-  ipcMain.handle("friday:update-install", (e) => {
+  ipcMain.handle("acode:update-state", (e) => (fromApp(e) ? state : null));
+  ipcMain.handle("acode:update-check", (e) => (fromApp(e) ? check() : state));
+  ipcMain.handle("acode:update-install", (e) => {
     if (!fromApp(e)) return false;
     install();
     return true;
@@ -185,7 +185,7 @@ export function registerUpdates(fromApp: (e: Electron.IpcMainInvokeEvent) => boo
 
   // A checkout has nothing to update, and saying so beats a silent no-op.
   if (!app.isPackaged) {
-    state = { stage: "unsupported", error: "Updates only apply to an installed copy of Friday.", current: app.getVersion() };
+    state = { stage: "unsupported", error: "Updates only apply to an installed copy of ACode.", current: app.getVersion() };
     return;
   }
   if (OFF) {

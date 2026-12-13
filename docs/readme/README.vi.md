@@ -237,7 +237,7 @@ npm start
 | Cấu hình | Mặc định | Tác dụng |
 | --- | --- | --- |
 | `PORT` | `4321` | Nơi Friday lắng nghe, chỉ trên máy này. |
-| `FRIDAY_HOME` | `~/.friday` | Nơi lưu session và cấu hình của bạn. |
+| `ACODE_HOME` | `~/.friday` | Nơi lưu session và cấu hình của bạn. |
 | `--no-open` | | Khởi động mà không mở trình duyệt. |
 </details>
 
@@ -254,9 +254,9 @@ Nó không có tài khoản, và code, prompt, file của bạn không bao giờ
 - Mỗi session được bắt đầu, và đó là session Code hay Crew.
 - Mỗi thứ một lần: lần đầu một công cụ lập trình sẵn sàng, và lần đầu một agent hoàn thành một lượt.
 
-Không bao giờ gửi: prompt, code, tên file hay đường dẫn, tên repository, địa chỉ email, tài khoản hay thông tin đăng nhập, hay bất cứ thứ gì một công cụ viết ra. Friday hỏi bạn về các số đếm này trong màn hình chào mừng lần đầu mở (hoặc trong một ghi chú ở thanh bên, nếu bạn bỏ qua màn hình chào mừng), và không gửi gì trước khi bạn trả lời. Để tắt, vào Settings › Data & backup › Share anonymous usage, hoặc đặt `FRIDAY_NO_TELEMETRY=1` hay `DO_NOT_TRACK=1` ở nơi Friday chạy.
+Không bao giờ gửi: prompt, code, tên file hay đường dẫn, tên repository, địa chỉ email, tài khoản hay thông tin đăng nhập, hay bất cứ thứ gì một công cụ viết ra. Friday hỏi bạn về các số đếm này trong màn hình chào mừng lần đầu mở (hoặc trong một ghi chú ở thanh bên, nếu bạn bỏ qua màn hình chào mừng), và không gửi gì trước khi bạn trả lời. Để tắt, vào Settings › Data & backup › Share anonymous usage, hoặc đặt `ACODE_NO_TELEMETRY=1` hay `DO_NOT_TRACK=1` ở nơi Friday chạy.
 
-Nó kết nối với GitHub cho các pull request, issue và skill bạn hỏi đến. Lượt dùng còn lại của mỗi công cụ được lấy từ chính công cụ đó khi có thể: của Claude Code từ những gì nó báo cáo khi chạy (thông tin đăng nhập của nó không bao giờ bị đọc), của Codex từ app server riêng của nó, của Copilot qua GitHub CLI của bạn. Cursor không lưu thông tin này trên máy bạn, nên Friday gửi đúng request mà CLI của Cursor gửi, đến server của Cursor và không đi đâu khác. Với các công cụ khác lưu thông tin đăng nhập trên máy bạn (Kilo, OpenCode, Grok, Factory Droid, Antigravity, Cline, Amp và vài công cụ khác), Friday chỉ đọc nó tại chỗ để hỏi server của chính công cụ đó xem bạn còn bao nhiêu lượt dùng. Nó không đi đâu khác, không bao giờ đến chúng tôi, và không bao giờ nằm trong các số đếm sử dụng. Friday không bao giờ đổi tài khoản mà một công cụ đang đăng nhập. Model bạn thêm trong Settings › Your models được gọi từ máy bạn, và key của nó được giữ ở đó, chỉ gửi đến server của chính model đó. Ứng dụng desktop cũng hỏi GitHub xem có bản phát hành mới không trong lúc đang mở (khi khởi động, khi bạn quay lại nó, và mỗi mười phút), tải bản đó từ GitHub, và cài khi bạn khởi động lại (`FRIDAY_NO_UPDATE_CHECK=1` tắt việc này).
+Nó kết nối với GitHub cho các pull request, issue và skill bạn hỏi đến. Lượt dùng còn lại của mỗi công cụ được lấy từ chính công cụ đó khi có thể: của Claude Code từ những gì nó báo cáo khi chạy (thông tin đăng nhập của nó không bao giờ bị đọc), của Codex từ app server riêng của nó, của Copilot qua GitHub CLI của bạn. Cursor không lưu thông tin này trên máy bạn, nên Friday gửi đúng request mà CLI của Cursor gửi, đến server của Cursor và không đi đâu khác. Với các công cụ khác lưu thông tin đăng nhập trên máy bạn (Kilo, OpenCode, Grok, Factory Droid, Antigravity, Cline, Amp và vài công cụ khác), Friday chỉ đọc nó tại chỗ để hỏi server của chính công cụ đó xem bạn còn bao nhiêu lượt dùng. Nó không đi đâu khác, không bao giờ đến chúng tôi, và không bao giờ nằm trong các số đếm sử dụng. Friday không bao giờ đổi tài khoản mà một công cụ đang đăng nhập. Model bạn thêm trong Settings › Your models được gọi từ máy bạn, và key của nó được giữ ở đó, chỉ gửi đến server của chính model đó. Ứng dụng desktop cũng hỏi GitHub xem có bản phát hành mới không trong lúc đang mở (khi khởi động, khi bạn quay lại nó, và mỗi mười phút), tải bản đó từ GitHub, và cài khi bạn khởi động lại (`ACODE_NO_UPDATE_CHECK=1` tắt việc này).
 
 </details>
 

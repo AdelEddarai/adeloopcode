@@ -13,7 +13,7 @@ import { agentNameFor } from "./agent-name.js";
 import { carriedOn } from "../limit-reset.js";
 import { ENGINE_NAMES, MAIN_LANE, type SessionEvent } from "../types.js";
 import { Icon } from "./icons.js";
-import { EngineMark, FridayMark } from "./BrandMarks.js";
+import { EngineMark, ACodeMark } from "./BrandMarks.js";
 import { PresenceRing, type Presence, tickEvery } from "./presence.js";
 import { sessionLayout, type SessionLayout } from "./prefs.js";
 
@@ -28,8 +28,8 @@ export function useSessionLayout(): SessionLayout {
   const [layout, setLayout] = useState(sessionLayout);
   useEffect(() => {
     const on = () => setLayout(sessionLayout());
-    addEventListener("friday:layout", on);
-    return () => removeEventListener("friday:layout", on);
+    addEventListener("acode:layout", on);
+    return () => removeEventListener("acode:layout", on);
   }, []);
   return layout;
 }
@@ -50,7 +50,7 @@ export type BarLine = { tone: RunTone; text: string; detail?: string };
 /**
  * What the main agent is doing, in the words and colour the bar shows, from the one selector every view uses (agent-state.ts):
  * any agent held up on you is "Needs you", in amber; held up on somebody else, "Waiting on Ada", quiet (audit B-14); a failed run
- * reads "Friday Code hit an error" with what it means beside it, as its tab, the feed and the sidebar say it (audit B-19).
+ * reads "ACode Code hit an error" with what it means beside it, as its tab, the feed and the sidebar say it (audit B-19).
  */
 export function runLine(state: SessionState, events: SessionEvent[], now: number, me = ""): BarLine {
   const lanes = lanesOf(state);
@@ -143,7 +143,7 @@ export function StatusBar({ state, events, me, where, environment, slot, onChang
           <PopoverTrigger asChild>
             <button type="button" className={`stb-run stb-run-btn ${line.tone}`} title={line.detail ? `${line.text} · ${line.detail}` : line.text} aria-label={`Agents: ${said || line.text}. Show every agent and what's with the crew`}>
               <PresenceRing state={BAR_PRESENCE[line.tone]} size={14} square>
-                <span className="stb-mark">{state.engines[MAIN_LANE]?.tool ? <EngineMark tool={state.engines[MAIN_LANE]!.tool!} size={12} /> : <FridayMark size={12} />}</span>
+                <span className="stb-mark">{state.engines[MAIN_LANE]?.tool ? <EngineMark tool={state.engines[MAIN_LANE]!.tool!} size={12} /> : <ACodeMark size={12} />}</span>
               </PresenceRing>
               <span className="stb-run-text" role="status">
                 {said || "Agents"}
@@ -161,7 +161,7 @@ export function StatusBar({ state, events, me, where, environment, slot, onChang
                 return (
                   <li key={lane}>
                     <button type="button" className="stb-pop-row" onClick={() => (focusAgent(state.id, lane), setOpen(false))}>
-                      <span className="stb-pop-mark">{tool ? <EngineMark tool={tool} size={13} /> : <FridayMark size={13} />}</span>
+                      <span className="stb-pop-mark">{tool ? <EngineMark tool={tool} size={13} /> : <ACodeMark size={13} />}</span>
                       <span className="stb-pop-main">
                         <span className="stb-pop-name">{agentNameFor(state, lane)}</span>
                         {a?.line && st.phase === "working" && <span className="stb-pop-sub">{a.line}</span>}

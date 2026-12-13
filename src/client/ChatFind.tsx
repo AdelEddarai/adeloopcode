@@ -73,7 +73,7 @@ export function ChatFind({ primary }: { primary: boolean }) {
       if (open) document.querySelector<HTMLInputElement>(".chat-find input")?.select();
       else {
         // The whole chat, not only its newest items (Activity.tsx FEED_WINDOW): the search covers the day, as before.
-        dispatchEvent(new CustomEvent("friday:feed-from", { detail: 0 }));
+        dispatchEvent(new CustomEvent("acode:feed-from", { detail: 0 }));
         setOpen(true);
       }
     };

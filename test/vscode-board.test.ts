@@ -76,9 +76,9 @@ test("the Tasks view's words and what it passes on", () => {
   assert.equal(label.whereLabel({ where: "agents" }), "Agents");
   assert.equal(label.whereLabel({ where: "agents", linked: true }), "Agents · open in Code");
   assert.equal(label.whereLabel({}), "Code");
-  assert.equal(label.contextOf({ where: "agents" }), "friday.task.agents");
-  assert.equal(label.contextOf({ where: "agents", linked: true }), "friday.task.linked");
-  assert.equal(label.contextOf({ where: "code" }), "friday.task.code");
+  assert.equal(label.contextOf({ where: "agents" }), "acode.task.agents");
+  assert.equal(label.contextOf({ where: "agents", linked: true }), "acode.task.linked");
+  assert.equal(label.contextOf({ where: "code" }), "acode.task.code");
   assert.deepEqual(label.ownTasks([{ sid: "a", where: "agents" }, { sid: "b", where: "code" }, { sid: "c", where: "agents", linked: true }]).map((x) => x.sid), ["b", "c"]);
   assert.equal(label.sidOf("s1"), "s1");
   assert.equal(label.sidOf({ task: { sid: "s2" } }), "s2");

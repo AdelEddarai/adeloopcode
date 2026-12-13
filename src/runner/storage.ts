@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { lstat, mkdir, readFile, readdir, readlink, rename, rm, stat, utimes } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -7,7 +8,7 @@ import { dropWorktree, forgetParked, inSparePool, inWorktreeLine, isSpareCopy, m
 import { releaseStack } from "./stack.js";
 
 /**
- * What Friday keeps on this computer, how much of it, and keeping it from piling up (Arun, 2026-11-19: "there is alot of stuff
+ * What ACode keeps on this computer, how much of it, and keeping it from piling up (Arun, 2026-11-19: "there is alot of stuff
  * saved on disk that was either deleted or removed and stuff by the user and it is still there we need to have proper storage
  * management so it doesnt pile up and take so much disk storage too"). On his Mac: 389 copies of folders (13 GB), most of them
  * spares a quit app left and nothing cleared, since the open-source app never ran the sweep; 213 left by test runs; copies of
@@ -15,14 +16,14 @@ import { releaseStack } from "./stack.js";
  *
  * The rules, so nobody's work is lost:
  * - A branch is never deleted: what an agent committed stays on it, whatever happens to the folder.
- * - A copy with uncommitted changes, or commits on no branch, is never deleted outright: it goes to Friday's trash, where it
+ * - A copy with uncommitted changes, or commits on no branch, is never deleted outright: it goes to ACode's trash, where it
  *   waits a week (TRASH_DAYS) and can be taken back.
  * - Never a copy an agent here is working in, never a spare this app keeps ready.
  */
 
 const TRASH_DAYS = 7;
 const DAY = 24 * 60 * 60_000;
-const home = () => path.resolve(process.env.FRIDAY_HOME || path.join(homedir(), ".friday"));
+const home = () => path.resolve(process.env.ACODE_HOME || path.join(acodeHome()));
 export const trashRoot = (): string => path.join(home(), "trash");
 const copiesTrash = () => path.join(trashRoot(), "copies");
 const shotsDir = () => path.join(home(), "shots");
@@ -72,8 +73,8 @@ async function walkSize(p: string): Promise<number> {
 }
 
 /**
- * A copy's folders, by what it is: Friday's own (`<repo>-<id>`), and any other git checkout in the worktrees folder, which agents
- * make there by name (`git worktree add ~/.friday/worktrees/edge-c2-adapt`; 16 on his Mac, 950 MB, 2026-11-24, that nothing
+ * A copy's folders, by what it is: ACode's own (`<repo>-<id>`), and any other git checkout in the worktrees folder, which agents
+ * make there by name (`git worktree add ~/.acode/worktrees/edge-c2-adapt`; 16 on his Mac, 950 MB, 2026-11-24, that nothing
  * measured or cleared). Those are never marked as made here, so they are only ever "older" or "recent": put away on his say.
  */
 async function copies(): Promise<string[]> {
@@ -134,7 +135,7 @@ async function gitLink(dir: string): Promise<{ to: string; there: boolean; temp:
 const madeAt = (st: { birthtimeMs: number; mtimeMs: number }) => (st.birthtimeMs > 0 ? st.birthtimeMs : st.mtimeMs);
 
 /**
- * A copy put away: deleted when nothing in it is only there (its changes committed on a branch, or none), else moved to Friday's
+ * A copy put away: deleted when nothing in it is only there (its changes committed on a branch, or none), else moved to ACode's
  * trash for a week. Returns what happened.
  */
 export async function retireCopy(dir: string): Promise<"dropped" | "trashed" | "kept"> {
@@ -191,7 +192,7 @@ type Kind = "using" | "named" | "broken-temp" | "broken" | "spare" | "leftover" 
 
 /**
  * What a copy is. `named`: copies a session here names (a lane's folder, or one inside it). "leftover": made by this app, named by
- * no session. "older": named by no session, unmarked (made before copies were marked, or by a linked Friday that shares the
+ * no session. "older": named by no session, unmarked (made before copies were marked, or by a linked ACode that shares the
  * folder), untouched OLDER_DAYS: put away only when someone says so (Settings › Storage). "recent": the same, touched lately.
  */
 async function kindOf(dir: string, using: ReadonlySet<string>, named: ReadonlySet<string> | null): Promise<{ kind: Kind; age: number }> {
@@ -236,7 +237,7 @@ export interface TidyResult {
 /**
  * The folders processes on this computer are running in, so a copy something still runs in (a dev server, a build an agent left)
  * is never parked. `lsof` on a Mac, /proc on Linux; null when they can't be read (then nothing is parked). Windows has neither, and
- * there only Friday's own (runners, background tasks) are known.
+ * there only ACode's own (runners, background tasks) are known.
  */
 async function processDirs(): Promise<string[] | null> {
   if (process.platform === "win32") return [];
@@ -266,12 +267,12 @@ async function laneTouched(dir: string, gitDir?: string): Promise<number> {
 /** Whether `p` is `dir` or inside it. */
 const within = (dir: string, p: string) => p === dir || p.startsWith(dir + path.sep);
 
-/** Where Friday makes a project folder for a session started with no folder (local-api.ts projectFolder). */
-export const projectsRoot = (): string => path.join(homedir(), "Friday", "Projects");
+/** Where ACode makes a project folder for a session started with no folder (local-api.ts projectFolder). */
+export const projectsRoot = (): string => path.join(homedir(), "ACode", "Projects");
 const projectsTrash = () => path.join(trashRoot(), "projects");
 
 /**
- * A project folder Friday made that nothing was ever put in: only its "Starting point" commit on its branches, and no commit
+ * A project folder ACode made that nothing was ever put in: only its "Starting point" commit on its branches, and no commit
  * anywhere in it (its checkpoints too) with a file in it; no copy of it; nothing in the folder but its .git, so no new file, ignored
  * or not. 598 of them on his Mac, one for every
  * automation run with no folder (Arun, 2026-12-05: "we need to really optimize for storage and disk space").
@@ -285,7 +286,7 @@ export async function emptyProject(dir: string): Promise<boolean> {
     return p.then((r) => r.stdout.trim());
   };
   try {
-    // Friday's own checkpoints of a run (refs/friday/…) are commits too: kept, so long as every one of them holds no file either.
+    // ACode's own checkpoints of a run (refs/friday/…) are commits too: kept, so long as every one of them holds no file either.
     // The empty tree is hashed from empty input, not from os.devNull: Git for Windows refuses \\.\nul as a path, so no made
     // folder ever counted as empty there (public CI, v0.4.11).
     const [branches, subject, trees, empty, copies] = await Promise.all([g(["rev-list", "--branches"]), g(["log", "-1", "--format=%s"]), g(["log", "--all", "--format=%T"]), g(["hash-object", "-t", "tree", "--stdin"]), g(["worktree", "list", "--porcelain"])]);
@@ -296,9 +297,9 @@ export async function emptyProject(dir: string): Promise<boolean> {
 }
 
 /**
- * A made project folder put away when it holds nothing (emptyProject) and no session uses it: to Friday's trash for a week, never
+ * A made project folder put away when it holds nothing (emptyProject) and no session uses it: to ACode's trash for a week, never
  * deleted outright. `referenced` null: no session's folders are known, so only what `inUse` says. Only a folder straight under
- * ~/Friday/Projects.
+ * ~/ACode/Projects.
  */
 export async function retireProject(dir: string, inUse: ReadonlySet<string>, referenced: ReadonlySet<string> | null): Promise<boolean> {
   const at = path.resolve(dir);
@@ -362,7 +363,7 @@ export async function tidy(o: {
   }
   // A parked copy no session names any more (its session deleted): its record goes, its ports are freed; its branch stays.
   if (o.referenced && named) for (const p of await parkedLanes()) if (!named.has(path.resolve(p.dir))) await retireCopy(p.dir).then(() => res.files++, () => undefined);
-  // Project folders Friday made that nothing was put in, a day on, when no session uses them: to the trash.
+  // Project folders ACode made that nothing was put in, a day on, when no session uses them: to the trash.
   if (o.referenced)
     for (const name of await readdir(projectsRoot()).catch(() => [] as string[])) {
       const dir = path.join(projectsRoot(), name);
@@ -411,7 +412,7 @@ export async function tidy(o: {
     for (const name of await readdir(dir).catch(() => [] as string[])) {
       if (!re.test(name)) continue;
       const st = await stat(path.join(dir, name)).catch(() => null);
-      // Two days old too: a linked Friday's runner writes here as well, and its lanes may have started before this app.
+      // Two days old too: a linked ACode's runner writes here as well, and its lanes may have started before this app.
       if (st && st.mtimeMs < o.since && Date.now() - st.mtimeMs > 2 * DAY) await rm(path.join(dir, name), { force: true }).then(() => res.files++, () => undefined);
     }
   }
@@ -497,7 +498,7 @@ export async function retireOlder(referenced: ReadonlySet<string> | null, inUse:
   return res;
 }
 
-/** What Friday keeps here, by kind, for Settings › Storage. `referenced` as for tidy. */
+/** What ACode keeps here, by kind, for Settings › Storage. `referenced` as for tidy. */
 export async function measure(referenced: ReadonlySet<string> | null, inUse: ReadonlySet<string> = new Set()): Promise<{ piles: Pile[]; total: number; home: string; /** What Clean up now would clear this moment (see tidy): copies no session uses once a day old, ones whose repository is gone an hour on. */ due: number; /** Copies no session uses that aren't a day old yet: they go by themselves once they are. */ soon: number }> {
   const using = new Set([...inUse].map((d) => path.resolve(d)));
   const named = copiesNamed(referenced);
@@ -517,7 +518,7 @@ export async function measure(referenced: ReadonlySet<string> | null, inUse: Rea
       const when = await trashedAt(at);
       if (when && Date.now() - when > TRASH_DAYS * DAY) expired.push(at);
     }
-  // Claude Code's records of copies that are gone, a day on (tidy): outside Friday's folder, so counted on their own.
+  // Claude Code's records of copies that are gone, a day on (tidy): outside ACode's folder, so counted on their own.
   const gone = await goneTranscripts();
   const transcripts = gone.length ? (await sizeOf(gone)).reduce((a, b) => a + b, 0) : 0;
   const due = sizes.reduce((a, b, i) => a + (isDue(kinds[i]!) ? b : 0), 0) + transcripts + (expired.length ? (await sizeOf(expired)).reduce((a, b) => a + b, 0) || expired.length : 0);
@@ -540,7 +541,7 @@ export async function measure(referenced: ReadonlySet<string> | null, inUse: Rea
     { id: "logs", bytes: logs! },
     { id: "models", bytes: models! },
   ];
-  // The rest of Friday's folder: its settings, uploads, keys. The worktrees folder and the trash are inside it unless moved.
+  // The rest of ACode's folder: its settings, uploads, keys. The worktrees folder and the trash are inside it unless moved.
   const inside = (p: string) => p === h || p.startsWith(h + path.sep);
   const copiesIn = inside(worktreeRoot());
   const counted = piles.filter((p) => p.id !== "cache" && p.id !== "transcripts" && (copiesIn || !["copies", "leftover", "older", "spares"].includes(p.id))).reduce((a, p) => a + p.bytes, 0);

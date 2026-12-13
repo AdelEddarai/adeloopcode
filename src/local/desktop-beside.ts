@@ -9,7 +9,7 @@ import { frontApp } from "./beside-read.js";
 import { failLine, noticedTitle, startNoticing } from "./beside-notice.js";
 
 /**
- * Friday beside you's corner window (spec 23, phase 2; Arun, 2026-12-08: "build phase 2", and of the menu bar's panel, "we should
+ * ACode beside you's corner window (spec 23, phase 2; Arun, 2026-12-08: "build phase 2", and of the menu bar's panel, "we should
  * get rid of this then"). One small window at the screen's corner holds what is worth seeing while you work elsewhere, newest on
  * top: a crew mate's work and answer (a task from the ⌘⇧Space box), a thread that started, finished or needs you, and a command
  * that failed in Terminal or iTerm, with Fix it and Why?. Hidden while it holds nothing. Its page (?view=beside, BesidePill.tsx)
@@ -29,7 +29,7 @@ const MAX_ITEMS = 5;
 /** Where you dragged it, per display (as the box's spot, desktop-quick.ts). */
 type Spot = { display: number; dx: number; dy: number };
 const spotFile = () => path.join(app.getPath("userData"), "beside-pill-spot.json");
-/** Where Friday sits (phase 5), kept here too so the window starts in the right shape before its page has said. */
+/** Where ACode sits (phase 5), kept here too so the window starts in the right shape before its page has said. */
 const placeFile = () => path.join(app.getPath("userData"), "beside-place.json");
 const PLACES: Place[] = ["notch", "dock", "corner"];
 /** The island's height at rest above the Dock or taskbar; at the notch it's the menu bar's. */
@@ -54,7 +54,7 @@ export function registerBeside(deps: {
   openBox: (o: { raw: SeenRaw; text: string; go: boolean; mode?: "plan"; quiet?: boolean }) => void;
   /** The menu bar's mark: how many work, how many need you. */
   trayState: (working: number, needs: number) => void;
-  /** Friday's face pressed at the notch or above the Dock: the ⌘⇧Space box. */
+  /** ACode's face pressed at the notch or above the Dock: the ⌘⇧Space box. */
   toggleBox: () => void;
 }): {
   start: () => void;
@@ -141,7 +141,7 @@ export function registerBeside(deps: {
     return { place: p, open, band, gap: p === "notch" && hasNotch(d), platform: process.platform, stage: stage(), align, pad: PAD };
   };
   const tellMode = () => {
-    if (win && !win.isDestroyed()) win.webContents.send("friday:beside-mode", modeNow());
+    if (win && !win.isDestroyed()) win.webContents.send("acode:beside-mode", modeNow());
   };
   const place = () => {
     if (!win) return;
@@ -183,7 +183,7 @@ export function registerBeside(deps: {
       movable: !isle,
       // Over the menu bar at the notch: macOS keeps a window under the menu bar unless it may go past the screen's work area.
       enableLargerThanScreen: isle,
-      title: "Friday",
+      title: "ACode",
       backgroundColor: "#00000000",
       transparent: true,
       // The corner is frosted glass; the island is its own black (or themed) shape, drawn by the page.
@@ -227,11 +227,11 @@ export function registerBeside(deps: {
     // Paused or in quiet hours: only what you asked for (a crew mate's task) shows; the rest waits.
     wasHushed = hush();
     const shown = wasHushed ? items.filter((x) => x.kind === "mate") : items;
-    win.webContents.send("friday:beside-items", shown);
-    // The corner shows only with something in it. At the notch Friday is always there while on; above the Dock or taskbar, while
+    win.webContents.send("acode:beside-items", shown);
+    // The corner shows only with something in it. At the notch ACode is always there while on; above the Dock or taskbar, while
     // something works or waits.
     const p = where();
-    // Nothing sits on the screen any more, at the notch, above the Dock or in the corner: Friday is the ⌘⇧Space box alone (Arun,
+    // Nothing sits on the screen any more, at the notch, above the Dock or in the corner: ACode is the ⌘⇧Space box alone (Arun,
     // 2026-12-08: "get rid of this stuff... just keep the command shift space bar thing"). The page still runs hidden, for the menu
     // bar's mark.
     const want = false;
@@ -245,7 +245,7 @@ export function registerBeside(deps: {
       hover = false;
       win.hide();
     }
-    // Above the Dock, Friday's own Dock icon says how many need you too.
+    // Above the Dock, ACode's own Dock icon says how many need you too.
     if (process.platform === "darwin" && p === "dock") app.dock?.setBadge(needs ? String(needs) : "");
   };
 
@@ -308,16 +308,16 @@ export function registerBeside(deps: {
 
   const fromPill = (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) => !!win && !win.isDestroyed() && e.sender === win.webContents && deps.trusted(e);
 
-  ipcMain.handle("friday:beside-list", (e) => (fromPill(e) ? items : []));
-  ipcMain.handle("friday:beside-mode-now", (e) => (fromPill(e) ? modeNow() : null));
+  ipcMain.handle("acode:beside-list", (e) => (fromPill(e) ? items : []));
+  ipcMain.handle("acode:beside-mode-now", (e) => (fromPill(e) ? modeNow() : null));
   // Settings › Beside you: where it sits now (the default when none is chosen), and whether this Mac has a notch to sit at.
-  ipcMain.handle("friday:beside-where", (e) => (deps.trusted(e) ? { place: where(), notch: !!notched() } : null));
-  // Settings › Beside you: the editors here that can tell Friday what you've selected, and adding Friday's extension to one.
-  ipcMain.handle("friday:beside-editors", (e) => (deps.trusted(e) ? editorsHere() : []));
-  ipcMain.handle("friday:beside-add-editor", (e, name: unknown) =>
+  ipcMain.handle("acode:beside-where", (e) => (deps.trusted(e) ? { place: where(), notch: !!notched() } : null));
+  // Settings › Beside you: the editors here that can tell ACode what you've selected, and adding ACode's extension to one.
+  ipcMain.handle("acode:beside-editors", (e) => (deps.trusted(e) ? editorsHere() : []));
+  ipcMain.handle("acode:beside-add-editor", (e, name: unknown) =>
     deps.trusted(e) && (name === "VS Code" || name === "Cursor" || name === "Windsurf") ? addToEditor(name) : { ok: false, error: "Not allowed." },
   );
-  ipcMain.on("friday:beside-size", (e, h: unknown) => {
+  ipcMain.on("acode:beside-size", (e, h: unknown) => {
     if (!fromPill(e) || !win) return;
     height = Math.max(island() ? REST_H : 60, Math.min(720, Math.round(Number(h) || 0)));
     // The island keeps its edge (the top at the notch, the bottom above the Dock) and grows from it; at rest its size is its own.
@@ -329,22 +329,22 @@ export function registerBeside(deps: {
     if (b.height !== height) win.setBounds({ ...b, height });
   });
   // The reply line in a crew mate's row: the window takes the keyboard while you type there.
-  ipcMain.on("friday:beside-focus", (e) => {
+  ipcMain.on("acode:beside-focus", (e) => {
     if (fromPill(e) && win && !win.isFocused()) win.focus();
   });
-  ipcMain.on("friday:beside-dismiss", (e, id: unknown) => {
+  ipcMain.on("acode:beside-dismiss", (e, id: unknown) => {
     if (!fromPill(e)) return;
     items = items.filter((x) => x.id !== id);
     sync();
   });
-  ipcMain.on("friday:beside-open", (e, sid: unknown, invite: unknown, lane: unknown) => {
+  ipcMain.on("acode:beside-open", (e, sid: unknown, invite: unknown, lane: unknown) => {
     if (!fromPill(e) || typeof sid !== "string") return;
     items = items.filter((x) => !("sid" in x) || x.sid !== sid);
     sync();
     deps.openSession(sid.slice(0, 80), typeof invite === "string" ? invite.slice(0, 2000) : undefined, typeof lane === "string" ? lane.slice(0, 40) : undefined);
   });
   // Fix it or Why? on a failed command: the box opens on it, with the words, and starts (Why? looks only, in Plan).
-  ipcMain.on("friday:beside-act", (e, id: unknown, how: unknown) => {
+  ipcMain.on("acode:beside-act", (e, id: unknown, how: unknown) => {
     if (!fromPill(e)) return;
     const it = items.find((x) => x.id === id);
     if (it?.kind !== "noticed") return;
@@ -356,27 +356,27 @@ export function registerBeside(deps: {
     deps.openBox({ raw: it.raw, text, go: true, ...(why ? { mode: "plan" as const } : {}) });
   });
   // The page's question after five Fix its in a row (it keeps the counts): a row of its own with Yes and Not now.
-  ipcMain.on("friday:beside-ask", (e, fail: unknown) => {
+  ipcMain.on("acode:beside-ask", (e, fail: unknown) => {
     if (!fromPill(e)) return;
     const k = FAIL_KINDS.find((x) => x.kind === fail);
     if (k) add({ id: `habit:${k.kind}`, kind: "habit", fail: k.kind, title: k.ask, at: Date.now() });
   });
   // The page's own news about threads (it watches them): the main window says it itself while it is in front.
-  ipcMain.on("friday:beside-thread", (e, t: unknown) => {
+  ipcMain.on("acode:beside-thread", (e, t: unknown) => {
     if (!fromPill(e) || !config.on) return;
     const v = (t ?? {}) as Record<string, unknown>;
     const s = (k: string, n: number) => (typeof v[k] === "string" ? (v[k] as string).slice(0, n) : "");
     const state = v.state === "needs" ? "needs" : v.state === "working" ? "working" : "done";
     const sid = s("sid", 80);
     if (!sid) return;
-    // An update to a row already shown always lands; a new one only while you are away from Friday's window.
+    // An update to a row already shown always lands; a new one only while you are away from ACode's window.
     const shown = items.some((x) => "sid" in x && x.sid === sid);
     if (!shown && mainInFront()) return;
     if (!shown && state === "working") return;
     if (!shown && hush()) return;
     add({ id: `thread:${sid}`, kind: "thread", sid, invite: s("invite", 2000), title: s("title", 120) || "A thread", line: s("line", 200), state, ...(s("lane", 40) ? { lane: s("lane", 40) } : {}), at: Date.now() });
   });
-  ipcMain.on("friday:beside-state", (e, working: unknown, needs: unknown) => {
+  ipcMain.on("acode:beside-state", (e, working: unknown, needs: unknown) => {
     if (!fromPill(e)) return;
     const w = Math.max(0, Math.min(99, Number(working) || 0));
     const n = Math.max(0, Math.min(99, Number(needs) || 0));
@@ -387,21 +387,21 @@ export function registerBeside(deps: {
     if (changed) sync();
   });
   // The mouse on the island or off it (and Esc): it opens after a moment and rests a moment after you leave.
-  ipcMain.on("friday:beside-hover", (e, h: unknown, now: unknown) => {
+  ipcMain.on("acode:beside-hover", (e, h: unknown, now: unknown) => {
     if (!fromPill(e) || !island()) return;
     if (h === false) newsUntil = 0;
     setHover(h === true, now === true ? 0 : undefined);
   });
   // The mouse over the island (it takes clicks) or off it (they go through to what's under the stage).
-  ipcMain.on("friday:beside-capture", (e, on: unknown) => {
+  ipcMain.on("acode:beside-capture", (e, on: unknown) => {
     if (fromPill(e)) passThrough(on !== true);
   });
-  // Friday's face at rest pressed: the ⌘⇧Space box.
-  ipcMain.on("friday:beside-box", (e) => {
+  // ACode's face at rest pressed: the ⌘⇧Space box.
+  ipcMain.on("acode:beside-box", (e) => {
     if (fromPill(e)) deps.toggleBox();
   });
   // Settings › Beside you, as the page reads them (they live in its storage).
-  ipcMain.on("friday:beside-config", (e, c: unknown) => {
+  ipcMain.on("acode:beside-config", (e, c: unknown) => {
     if (!fromPill(e)) return;
     const v = (c ?? {}) as { on?: unknown; notice?: unknown; clip?: unknown; never?: unknown; habits?: unknown; quiet?: unknown; pausedUntil?: unknown; place?: unknown };
     const habits: Partial<Record<FailKind, Habit>> = {};
@@ -472,7 +472,7 @@ export function registerBeside(deps: {
   // A copied stack trace is no longer watched for: nothing sits on the screen to offer it in (want, above).
 
   return {
-    /** Once Friday is running: the page loads, hidden, and starts reading. */
+    /** Once ACode is running: the page loads, hidden, and starts reading. */
     start: () => {
       win ??= make();
     },
@@ -488,7 +488,7 @@ export function registerBeside(deps: {
     pausedUntil: () => (config.pausedUntil > Date.now() ? config.pausedUntil : 0),
     pause: (until) => {
       win ??= make();
-      win?.webContents.send("friday:beside-pause", until);
+      win?.webContents.send("acode:beside-pause", until);
     },
   };
 }

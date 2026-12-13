@@ -4,7 +4,7 @@ import { showPreview } from "../src/agent/tools.js";
 import { SYSTEM_NOTE } from "../src/engine/hub.js";
 import { askIosPreview, servedUrlIn, takeIosAsk } from "../src/client/previewBus.js";
 
-/** Agents loading previews (2026-10-18): coding tools say where, Friday Code says so with its tool, and iOS has its own ask. */
+/** Agents loading previews (2026-10-18): coding tools say where, ACode Code says so with its tool, and iOS has its own ask. */
 
 test("a coding tool's \"Preview: <address>\" line opens that address, and the note tells every coding tool to write it", () => {
   assert.equal(servedUrlIn("Started the dev server in the background.\nPreview: http://localhost:5173\nTell me what you think."), "http://localhost:5173/");
@@ -28,7 +28,7 @@ test("an iOS ask waits for its own session's panel, is taken once, and says whet
   assert.equal(a?.run, true);
   assert.equal(takeIosAsk("s1"), null, "taken once");
   askIosPreview("s1", false);
-  assert.equal(takeIosAsk("s1")?.run, false, "Friday Code's own tool has the build going: the panel only shows it");
+  assert.equal(takeIosAsk("s1")?.run, false, "ACode Code's own tool has the build going: the panel only shows it");
 });
 
 test("show_preview with a url shows it and starts nothing; a url that isn't one is refused", async () => {

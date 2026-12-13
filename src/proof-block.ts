@@ -1,8 +1,8 @@
 /**
  * Proof in a pull request's description (Arun, 2026-11-21: "add clips to PRs and the phone too also see where else we can intergrate
  * it"): the walk through what changed, as a GIF GitHub shows inline, the page before it beside it when there is one, and what the walk
- * did step by step. One block between two markers, so Friday can put it in again with a newer clip without touching anything a
- * person wrote around it. Written by both places that say what a pull request is about: Friday opening one (runner/repo-read.ts
+ * did step by step. One block between two markers, so ACode can put it in again with a newer clip without touching anything a
+ * person wrote around it. Written by both places that say what a pull request is about: ACode opening one (runner/repo-read.ts
  * publish) and a clip that lands after it was opened (runner/pr-proof.ts).
  */
 
@@ -37,7 +37,7 @@ export function proofBlock(p: ProofBlockParts): string {
   if (p.before) out.push("", "| Before | After |", "| --- | --- |", `| ![${page} before the change](${p.before}) | ![${page} after the change](${p.after}) |`);
   const steps = (p.marks ?? []).slice(0, 12);
   if (steps.length) out.push("", ...steps.map((m) => `- ${secondsOf(m.atMs)} · ${plain(m.label)}`));
-  out.push("", "<sub>Recorded by Friday when the work finished</sub>", PROOF_END);
+  out.push("", "<sub>Recorded by ACode when the work finished</sub>", PROOF_END);
   return out.join("\n");
 }
 

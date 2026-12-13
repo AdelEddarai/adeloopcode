@@ -1,4 +1,4 @@
-// Friday stays fast after spec 13 (Wave 4, Arun 2026-11-24: "Go all out and fix these problems"): a change that makes it slower
+// ACode stays fast after spec 13 (Wave 4, Arun 2026-11-24: "Go all out and fix these problems"): a change that makes it slower
 // fails here, in `npm test`, which the open-source repository's checks run on Linux, macOS and Windows (oss/.github/workflows/ci.yml).
 //
 // Counts and sizes rather than wall time wherever they say the same thing (elements drawn, bytes sent, memory held after a
@@ -34,17 +34,17 @@ const SOCKET = true;
 
 // ── The server, measured in processes of their own ─────────────────────────────────────────────────────────────────────────
 //
-// Each measured start the first in its process, so the memory it holds is that Friday's alone: not this test runner's or React's,
-// and not what an earlier Friday in the same process left behind (closing one and starting another in one process held ~45 MB more,
-// which a person's app, one Friday a process, never meets). Homes made up for it, never anyone's data:
-//   prime    a long history, started once and closed, as on a computer that has used Friday for a while (the first start on a
+// Each measured start the first in its process, so the memory it holds is that ACode's alone: not this test runner's or React's,
+// and not what an earlier ACode in the same process left behind (closing one and starting another in one process held ~45 MB more,
+// which a person's app, one ACode a process, never meets). Homes made up for it, never anyone's data:
+//   prime    a long history, started once and closed, as on a computer that has used ACode for a while (the first start on a
 //            history from before spec 13 looks over its newest sixty sessions for what was going and keeps the list, app.ts
 //            restored; every start after reads the list instead);
 //   fresh    an empty home: ready, and the heap after a collection;
 //   history  that history: the same, and, where a socket can be opened, a 20,000-event session of four agents and their change
 //            sets, whose opening message is read as the page reads it.
-const step = process.env.FRIDAY_SPEED_STEP;
-if (process.env.FRIDAY_SPEED_CHILD && step) {
+const step = process.env.ACODE_SPEED_STEP;
+if (process.env.ACODE_SPEED_CHILD && step) {
   const { setFlagsFromString } = await import("node:v8");
   const { runInNewContext } = await import("node:vm");
   setFlagsFromString("--expose-gc");
@@ -52,7 +52,7 @@ if (process.env.FRIDAY_SPEED_CHILD && step) {
   const { synthHome } = await import("./synth-home.js");
   const { seedBigSession } = await import("./big-session.js");
   const { startLocal } = await import("../src/local/start.js");
-  const base = process.env.FRIDAY_SPEED_CHILD;
+  const base = process.env.ACODE_SPEED_CHILD;
   const start = async (home: string) => {
     const t0 = performance.now();
     const f = await startLocal({ home, port: 0 });
@@ -191,17 +191,17 @@ test("a new event costs about the same in a 20,000-event session as in a 1,000-e
   else t.diagnostic(`a slow machine (${small.ms.toFixed(1)} ms at 1,000 events): the 60 ms ceiling is left to the 4× budget`);
 });
 
-test("Friday starts on a long history about as fast as on none, holds little more of it in memory, and a 20,000-event session's opening message stays small", { timeout: 120_000 }, (t) => {
+test("ACode starts on a long history about as fast as on none, holds little more of it in memory, and a 20,000-event session's opening message stays small", { timeout: 120_000 }, (t) => {
   const base = mkdtempSync(path.join(tmpdir(), "friday-speed-"));
   t.after(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   // Its own home folder too, so nothing in it reads this computer's settings, coding tools or sign-ins.
   const home = path.join(base, "person");
-  const env: NodeJS.ProcessEnv = { ...process.env, FRIDAY_SPEED_CHILD: base, HOME: home, USERPROFILE: home, FRIDAY_NO_TELEMETRY: "1", FRIDAY_RELAY: "off", FRIDAY_NO_TOOL_UPDATES: "1", FRIDAY_STATE_DIR: path.join(base, "state") };
+  const env: NodeJS.ProcessEnv = { ...process.env, ACODE_SPEED_CHILD: base, HOME: home, USERPROFILE: home, ACODE_NO_TELEMETRY: "1", ACODE_RELAY: "off", ACODE_NO_TOOL_UPDATES: "1", ACODE_STATE_DIR: path.join(base, "state") };
   delete env.NODE_ENV;
-  delete env.FRIDAY_HOME;
+  delete env.ACODE_HOME;
   const tsx = fileURLToPath(import.meta.resolve("tsx/cli"));
   const run = <T,>(which: string): T => {
-    const r = spawnSync(process.execPath, [tsx, fileURLToPath(import.meta.url)], { env: { ...env, FRIDAY_SPEED_STEP: which }, cwd: process.cwd(), encoding: "utf8", timeout: 60_000, maxBuffer: 64 << 20 });
+    const r = spawnSync(process.execPath, [tsx, fileURLToPath(import.meta.url)], { env: { ...env, ACODE_SPEED_STEP: which }, cwd: process.cwd(), encoding: "utf8", timeout: 60_000, maxBuffer: 64 << 20 });
     const line = /^SPEED (.+)$/m.exec(r.stdout ?? "")?.[1];
     assert.ok(line, `The ${which} measurement said nothing (exit ${r.status}${r.signal ? `, ${r.signal}` : ""}):\n${(r.stderr ?? "").slice(-3000)}`);
     return JSON.parse(line!) as T;
@@ -211,11 +211,11 @@ test("Friday starts on a long history about as fast as on none, holds little mor
   t.diagnostic(`server: ready in ${m.fresh.readyMs} ms fresh, ${m.history.readyMs} ms with ${m.history.sessions} sessions and ${m.history.mb} MB of history; heap ${m.fresh.heapMb} MB fresh, ${m.history.heapMb} MB with the history`);
 
   // Memory: what starting on the history holds beyond starting on nothing, after a collection. Reading every log at the start, as
-  // Friday did before spec 13, held about twice the history's size (60 MB for this one); now it is the index alone.
+  // ACode did before spec 13, held about twice the history's size (60 MB for this one); now it is the index alone.
   const held = m.history.heapMb - m.fresh.heapMb;
   assert.ok(
     held < 12,
-    `Started on ${m.history.mb} MB of history, Friday holds ${held.toFixed(1)} MB more than started on none (${m.history.heapMb} against ${m.fresh.heapMb} MB; budget 12 MB): something reads the sessions' logs as it starts instead of when they are opened. Look at local/kv.ts load() and local/logs.ts (test/local-kv-ondemand.test.ts "starting reads no log"), and at what store.ts and app.ts do before listening.`,
+    `Started on ${m.history.mb} MB of history, ACode holds ${held.toFixed(1)} MB more than started on none (${m.history.heapMb} against ${m.fresh.heapMb} MB; budget 12 MB): something reads the sessions' logs as it starts instead of when they are opened. Look at local/kv.ts load() and local/logs.ts (test/local-kv-ondemand.test.ts "starting reads no log"), and at what store.ts and app.ts do before listening.`,
   );
   // Time: against the empty start, measured the same way just before. Reading the logs took ~400 ms for 85 MB; this allows a slow
   // disk a second.

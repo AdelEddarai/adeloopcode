@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -15,7 +16,7 @@ import { BLOCK, databaseIn, localPostgres, stackFor, stackVars } from "./stack.j
  *
  * As the coding tools do it (Codex's setup script and variables, Cursor's environment.json install step, Claude Code's
  * environment variables and setup script), but for a folder on somebody's own computer: nothing is a VM, nothing is snapshot,
- * and what is kept never leaves the machine. Its values aren't in the repository and are never sent to Friday: only their
+ * and what is kept never leaves the machine. Its values aren't in the repository and are never sent to ACode: only their
  * names are said.
  */
 
@@ -55,9 +56,9 @@ interface Saved {
   updatedAt?: number;
 }
 
-const DIR = () => path.join(homedir(), ".friday", "environments");
+const DIR = () => path.join(acodeHome(), "environments");
 const VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-/** Variables a folder's settings may not replace: what makes a shell find its tools, and Friday's own. */
+/** Variables a folder's settings may not replace: what makes a shell find its tools, and ACode's own. */
 const KEEP = new Set(["PATH", "HOME", "USER", "SHELL", "TMPDIR", "PWD"]);
 
 /**
@@ -261,7 +262,7 @@ export async function describeEnvironment(cwd: string): Promise<EnvironmentInfo>
   const db = databaseIn(await Promise.all(files.filter((f) => /^\.env(\.[\w.-]+)?$/.test(f)).sort().slice(0, 12).map(async (file) => ({ file, text: await text(base, file) }))));
   const dbName = db ? (db.kind === "postgres" ? (localPostgres(db.value)?.db ?? "a Postgres database") : db.kind === "sqlite" ? path.basename(db.value.replace(/^(?:file:|sqlite:(?:\/\/)?)/i, "")) : db.key) : "";
   return {
-    machine: { name: process.env.FRIDAY_MACHINE_NAME || hostname().replace(/\.local$/i, ""), os, arch: arch() === "arm64" && platform() === "darwin" ? "Apple silicon" : arch(), cpus: cpus().length, memoryGb: Math.round(totalmem() / 2 ** 30), shell: shellName() },
+    machine: { name: process.env.ACODE_MACHINE_NAME || hostname().replace(/\.local$/i, ""), os, arch: arch() === "arm64" && platform() === "darwin" ? "Apple silicon" : arch(), cpus: cpus().length, memoryGb: Math.round(totalmem() / 2 ** 30), shell: shellName() },
     folder: base,
     tools,
     envFiles,

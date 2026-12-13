@@ -321,7 +321,7 @@ export function SearchModal({ recents, onOpen, onClose }: { recents: RecentSessi
                       const hk = `h:${r.sid}:${h.seq}`;
                       return (
                         <button key={hk} data-key={hk} type="button" className={`srch-row srch-hit${on(hk)}`} onMouseEnter={hover(hk)} onClick={() => open(r, h.seq)}>
-                          {/* An agent's own mark (Claude Code's, Codex's), not Friday's for every agent (Arun, 2026-10-28: "TEST EVERYTHING…
+                          {/* An agent's own mark (Claude Code's, Codex's), not ACode's for every agent (Arun, 2026-10-28: "TEST EVERYTHING…
                               EVERY INTERACTION, EVERY VISUAL"). */}
                           {h.tool ? <EngineMark tool={h.tool} size={14} /> : <Icon name={KIND_ICON[h.kind]} size={14} />}
                           <span className="srch-snip">

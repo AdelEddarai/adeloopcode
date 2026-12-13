@@ -1,5 +1,5 @@
 /**
- * Who writes the walk (spec 19 "Proof plan"): Friday, with one cheap model call on the fast model of the session's own coding tool
+ * Who writes the walk (spec 19 "Proof plan"): ACode, with one cheap model call on the fast model of the session's own coding tool
  * (app.ts learnerFor, the same path lessons take; memory: cost-optimization), never the author grading its own work. What it is
  * given, best first: the project's own e2e tests that touch the changed pages, the agent's final words, the person's ask and the
  * diff. When the model can't be asked or answers nothing usable, the walk is built without one: from those e2e tests, else from the

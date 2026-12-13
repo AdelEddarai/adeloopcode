@@ -1,18 +1,18 @@
 "use strict";
-// The Stack view in Friday's activity bar (Arun, 2026-11-19, wave 3: "Stacked PRs: split a big change into a stack of small PRs, each
+// The Stack view in ACode's activity bar (Arun, 2026-11-19, wave 3: "Stacked PRs: split a big change into a stack of small PRs, each
 // based on the last, kept rebased for you."): each stack of pull requests the folder has, its parts bottom first with the pull
 // request's number, its checks, and how far it is from the part below, and Restack, which rebases each part onto the one below
-// after the bottom one changed or merged. A conflict stops it and is handed to the agent. Everything is read and done by Friday
+// after the bottom one changed or merged. A conflict stops it and is handed to the agent. Everything is read and done by ACode
 // (/api/vscode/stack, src/runner/stack-pr.ts): the view only draws it. Plain CommonJS; the vscode API is passed in.
 
-/** The stacks of a folder and where each part stands, as Friday says; {stacks: [], error} when it can't say. */
+/** The stacks of a folder and where each part stands, as ACode says; {stacks: [], error} when it can't say. */
 async function fetchStatus(root) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   if (!base || !token || !root) return { stacks: [] };
   try {
     const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/stack?root=${encodeURIComponent(root)}`, { headers: { "x-friday-vscode": token } });
-    if (!res.ok) return { stacks: [], error: `Friday answered ${res.status}` };
+    if (!res.ok) return { stacks: [], error: `ACode answered ${res.status}` };
     const body = await res.json();
     return { stacks: Array.isArray(body.stacks) ? body.stacks : [], ...(body.error ? { error: String(body.error) } : {}) };
   } catch (e) {
@@ -22,19 +22,19 @@ async function fetchStatus(root) {
 
 /** Restack one stack (by its id) or every stack of the folder. */
 async function postRestack(root, id) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
-  if (!base || !token) return { ok: false, error: "Friday is not connected to this editor. Reopen Code in Friday." };
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
+  if (!base || !token) return { ok: false, error: "ACode is not connected to this editor. Reopen Code in ACode." };
   try {
     const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/stack`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-friday-vscode": token },
       body: JSON.stringify({ root, ...(id ? { id } : {}) }),
     });
-    if (!res.ok) return { ok: false, error: `Friday answered ${res.status}` };
+    if (!res.ok) return { ok: false, error: `ACode answered ${res.status}` };
     return await res.json();
   } catch (e) {
-    return { ok: false, error: `Could not reach Friday: ${e && e.message ? e.message : e}` };
+    return { ok: false, error: `Could not reach ACode: ${e && e.message ? e.message : e}` };
   }
 }
 
@@ -69,7 +69,7 @@ function partIcon(p) {
 function register(context, vscode, { postAsk, roots }) {
   const reg = (id, fn) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
   if (!vscode.window.createTreeView || !vscode.EventEmitter) {
-    for (const id of ["friday.showStack", "friday.refreshStack", "friday.restack", "friday.openStackPr"]) reg(id, () => vscode.window.showInformationMessage("The Stack view isn't available in this window."));
+    for (const id of ["acode.showStack", "acode.refreshStack", "acode.restack", "acode.openStackPr"]) reg(id, () => vscode.window.showInformationMessage("The Stack view isn't available in this window."));
     return;
   }
   const changed = new vscode.EventEmitter();
@@ -78,12 +78,12 @@ function register(context, vscode, { postAsk, roots }) {
   let view;
   /** What went wrong reading each folder: with several folders, the first one's trouble isn't hidden by the last one's answer. */
   let errors = [];
-  // Said only when it changes: the IDE redraws Friday's side bar on each, and a redraw mid-fold of another view throws in it.
+  // Said only when it changes: the IDE redraws ACode's side bar on each, and a redraw mid-fold of another view throws in it.
   let hasShown = null;
   const setContext = (v) => {
     if (v === hasShown) return;
     hasShown = v;
-    void vscode.commands.executeCommand("setContext", "friday.hasStack", v);
+    void vscode.commands.executeCommand("setContext", "acode.hasStack", v);
   };
 
   const read = async () => {
@@ -125,7 +125,7 @@ function register(context, vscode, { postAsk, roots }) {
         item.id = `stack-${el.root}-${el.s.id}`;
         const open = el.s.parts.filter((p) => p.state !== "merged").length;
         item.description = `${el.s.parts.length} part${el.s.parts.length === 1 ? "" : "s"} · onto ${el.s.base}${open < el.s.parts.length ? ` · ${el.s.parts.length - open} merged` : ""}`;
-        item.contextValue = "friday.stack";
+        item.contextValue = "acode.stack";
         if (vscode.ThemeIcon) item.iconPath = new vscode.ThemeIcon("repo");
         item.tooltip = `${el.s.parts.length} pull requests, each based on the one before. The first merges into ${el.s.base}.`;
         return item;
@@ -136,16 +136,16 @@ function register(context, vscode, { postAsk, roots }) {
       const item = new vscode.TreeItem(`${i + 1}  ${p.branch}`, vscode.TreeItemCollapsibleState.None);
       item.id = `part-${el.root}-${s.id}-${p.branch}`;
       item.description = [p.detail, p.title].filter(Boolean).join(" · ");
-      item.contextValue = p.url ? "friday.stackPart.pr" : "friday.stackPart";
+      item.contextValue = p.url ? "acode.stackPart.pr" : "acode.stackPart";
       const icon = partIcon(p);
       if (vscode.ThemeIcon) item.iconPath = icon.color && vscode.ThemeColor ? new vscode.ThemeIcon(icon.id, new vscode.ThemeColor(icon.color)) : new vscode.ThemeIcon(icon.id);
       const checks = { pass: "Checks passing", fail: "Checks failing", pending: "Checks running", none: "No checks" }[p.checks];
       item.tooltip = [`Part ${i + 1} of ${s.parts.length}: ${p.title}`, `Branch ${p.branch}${p.current ? " (checked out here)" : ""}`, p.pr && p.state !== "merged" ? checks : "", p.state !== "merged" ? `${p.ahead} ahead, ${p.behind} behind ${i === 0 || s.parts.slice(0, i).every((x) => x.state === "merged") ? s.base : "the part below"}${p.behind > 0 ? ": Restack brings it up to date." : "."}` : "", p.url].filter(Boolean).join("\n");
-      if (p.url) item.command = { command: "friday.openStackPr", title: "Open the pull request", arguments: [el] };
+      if (p.url) item.command = { command: "acode.openStackPr", title: "Open the pull request", arguments: [el] };
       return item;
     },
   };
-  view = vscode.window.createTreeView("friday.stack", { treeDataProvider: provider, showCollapseAll: false });
+  view = vscode.window.createTreeView("acode.stack", { treeDataProvider: provider, showCollapseAll: false });
   view.title = "Stack";
   context.subscriptions.push(view, changed);
 
@@ -161,7 +161,7 @@ function register(context, vscode, { postAsk, roots }) {
   if (vscode.window.onDidChangeWindowState) context.subscriptions.push(vscode.window.onDidChangeWindowState((s) => s.focused && view.visible && void tick()));
 
   let restacking = false;
-  reg("friday.restack", async (node) => {
+  reg("acode.restack", async (node) => {
     if (restacking) return;
     const targets = node && node.kind === "stack" ? [{ root: node.root, id: node.s.id }] : node && node.root ? [{ root: node.root, id: node.s.id }] : state.filter((x) => x.stacks.length).map((x) => ({ root: x.root, id: "" }));
     if (!targets.length) return void vscode.window.showInformationMessage("There is no stack here to restack.");
@@ -188,14 +188,14 @@ function register(context, vscode, { postAsk, roots }) {
       restacking = false;
     }
   });
-  reg("friday.refreshStack", () => void tick());
-  reg("friday.openStackPr", (el) => {
+  reg("acode.refreshStack", () => void tick());
+  reg("acode.openStackPr", (el) => {
     const url = el && el.p && el.p.url;
     if (typeof url === "string" && /^https:\/\//.test(url) && vscode.env && vscode.env.openExternal && vscode.Uri) void vscode.env.openExternal(vscode.Uri.parse(url));
   });
-  reg("friday.showStack", async () => {
+  reg("acode.showStack", async () => {
     await vscode.commands.executeCommand("workbench.view.extension.friday");
-    await vscode.commands.executeCommand("friday.stack.focus");
+    await vscode.commands.executeCommand("acode.stack.focus");
     void tick();
   });
   return { refresh, restackSummary };

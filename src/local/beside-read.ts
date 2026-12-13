@@ -8,7 +8,7 @@ import { readEditorFile } from "./editor-extension.js";
 import { newestXcodeBuild } from "./beside-notice.js";
 
 /**
- * Friday beside you, the desktop side (spec 23): what the app in front shows, read the moment ⌘⇧Space is pressed. The app's
+ * ACode beside you, the desktop side (spec 23): what the app in front shows, read the moment ⌘⇧Space is pressed. The app's
  * name is taken at once, before the box takes the focus (frontApp); its details after, while the box is already open
  * (readFront), so the box is never slower for it. macOS reads each app through its own scripting (each asks once for the
  * person's OK, Automation in System Settings); Windows and Linux know the app's name and window title only.

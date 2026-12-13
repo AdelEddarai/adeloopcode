@@ -33,7 +33,7 @@ const RANGES: { value: TimelineRange; label: string }[] = [
   { value: "2h", label: "2h" },
   { value: "today", label: "Today" },
 ];
-const RANGE_KEY = "friday.board.timeline.range";
+const RANGE_KEY = "acode.board.timeline.range";
 const POLL_MS = 5000;
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -109,8 +109,8 @@ function blockTitle(b: LaneBlock, now: number, from?: string): string {
 
 /** Who a card is, as the board's cards say it: with everything here yours, names lose their "Arun's". */
 const whoOf = (card: BoardCard, solo: boolean) => (solo ? card.agent.replace(/^[^']+'s /, "") : card.agent);
-/** The tool names a card falls back to when its agent has no name of its own ("Arun's Claude Code", "Friday Code"). */
-const TOOL_WORDS = [...Object.values(ENGINE_NAMES), "Friday Code"];
+/** The tool names a card falls back to when its agent has no name of its own ("Arun's Claude Code", "ACode Code"). */
+const TOOL_WORDS = [...Object.values(ENGINE_NAMES), "ACode Code"];
 const toolNamed = (card: BoardCard) => TOOL_WORDS.some((w) => card.agent === w || card.agent.endsWith(`'s ${w}`));
 const PLAIN_TITLE = /^(new thread|untitled session|crew)$/i;
 /**
@@ -201,13 +201,13 @@ export default function BoardTimeline({
     const t = setInterval(ask, POLL_MS);
     const wake = () => void ask();
     document.addEventListener("visibilitychange", wake);
-    addEventListener("friday:attention", wake);
+    addEventListener("acode:attention", wake);
     addEventListener(NEEDS_CHANGED, wake);
     return () => {
       live = false;
       clearInterval(t);
       document.removeEventListener("visibilitychange", wake);
-      removeEventListener("friday:attention", wake);
+      removeEventListener("acode:attention", wake);
       removeEventListener(NEEDS_CHANGED, wake);
     };
   }, [identity.id, sidKey, range]);

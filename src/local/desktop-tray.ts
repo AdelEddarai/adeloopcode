@@ -3,14 +3,14 @@ import { crewLine, type CrewNow } from "../crew-always-on.js";
 import { TRAY_ICONS } from "./tray-icons.js";
 
 /**
- * Friday in the menu bar (Arun, 2026-11-16: the menu bar mock): the Friday mark, how many agents are working beside it, an amber
+ * ACode in the menu bar (Arun, 2026-11-16: the menu bar mock): the ACode mark, how many agents are working beside it, an amber
  * dot on it when one needs you. Pressed, it opens the ⌘⇧Space box (desktop-quick.ts); its panel is gone (Arun, 2026-12-08: "we
  * should get rid of this then"), since the box starts work and Beside you's corner window (desktop-beside.ts) shows what finished
- * or waits. That window's page says how things stand (setState), so the mark is right with Friday's window closed.
+ * or waits. That window's page says how things stand (setState), so the mark is right with ACode's window closed.
  *
- * And where Friday is with no window at all (spec 24; Arun, 2026-12-08: "I WANT TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY
- * AGENTS"): its menu says what the crew has in hand and has Open Friday and Quit everything. On Windows and Linux it is the tray,
- * where closing the window leaves Friday while the person has a crew: pressed, it opens the window.
+ * And where ACode is with no window at all (spec 24; Arun, 2026-12-08: "I WANT TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY
+ * AGENTS"): its menu says what the crew has in hand and has Open ACode and Quit everything. On Windows and Linux it is the tray,
+ * where closing the window leaves ACode while the person has a crew: pressed, it opens the window.
  */
 
 const image = (one: string, two: string, template: boolean) => {
@@ -63,8 +63,8 @@ export function registerTray(deps: {
   const plainIcon = () => (icons ? icons.plain : inked(nativeTheme.shouldUseDarkColors));
   const tip = () => {
     const line = crewLine(crew);
-    const base = state.needs ? `Friday · ${state.needs} need${state.needs === 1 ? "s" : ""} you` : state.working ? `Friday · ${state.working} working` : "Friday";
-    return line && !state.needs && !state.working ? `Friday · ${line}` : base;
+    const base = state.needs ? `ACode · ${state.needs} need${state.needs === 1 ? "s" : ""} you` : state.working ? `ACode · ${state.working} working` : "ACode";
+    return line && !state.needs && !state.working ? `ACode · ${line}` : base;
   };
   const paint = () => {
     if (!tray) return;
@@ -81,7 +81,7 @@ export function registerTray(deps: {
     return Menu.buildFromTemplate([
       ...(line ? [{ label: line, enabled: false }, { type: "separator" as const }] : []),
       { label: "Start a task…", click: () => deps.press() },
-      { label: "Open Friday", click: () => void deps.showMain() },
+      { label: "Open ACode", click: () => void deps.showMain() },
       { type: "separator" },
       ...(deps.pausedUntil()
         ? [{ label: `Beside you paused until ${new Date(deps.pausedUntil()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`, enabled: false }, { label: "Resume", click: () => deps.pause("resume") }]
@@ -96,7 +96,7 @@ export function registerTray(deps: {
     tray = new Tray(plainIcon());
     if (mac) tray.setIgnoreDoubleClickEvents(true);
     paint();
-    // On a Mac the mark opens the box; on Windows and Linux the tray icon is how Friday's window comes back.
+    // On a Mac the mark opens the box; on Windows and Linux the tray icon is how ACode's window comes back.
     tray.on("click", () => (mac ? deps.press() : void deps.showMain()));
     tray.on("right-click", () => tray?.popUpContextMenu(menu()));
     if (!mac) tray.setContextMenu(menu());

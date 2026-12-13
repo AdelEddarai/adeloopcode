@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
 /**
- * Hosts in the page (local/hosts.ts, spec 15): your Fridays on other machines, opened here over SSH. In the desktop app the list
- * and the opening go through its bridge, so a host's own page (another origin, which can't ask this computer's Friday) shows the
- * same switcher; in a browser, this computer's page asks its Friday, and a host opens in a tab of its own.
+ * Hosts in the page (local/hosts.ts, spec 15): your ACodes on other machines, opened here over SSH. In the desktop app the list
+ * and the opening go through its bridge, so a host's own page (another origin, which can't ask this computer's ACode) shows the
+ * same switcher; in a browser, this computer's page asks its ACode, and a host opens in a tab of its own.
  */
 export type HostLink = "connecting" | "up" | "down";
 export interface HostView {
@@ -48,7 +48,7 @@ export interface HostsBridge {
   onChange(fn: () => void): () => void;
 }
 
-const bridge = (): HostsBridge | null => (window as { fridayDesktop?: { hosts?: HostsBridge } }).fridayDesktop?.hosts ?? null;
+const bridge = (): HostsBridge | null => (window as { acodeDesktop?: { hosts?: HostsBridge } }).acodeDesktop?.hosts ?? null;
 
 /** Which host this page is, in the desktop app (null: this computer's own). */
 export const hereHost = (): Promise<string | null> => bridge()?.list().then((l) => l.here, () => null) ?? Promise.resolve(null);
@@ -65,18 +65,18 @@ export async function listHosts(): Promise<{ here: string | null; hosts: HostVie
 export function openHost(h: HostView | "here"): void {
   const b = bridge();
   if (b) return b.open(h === "here" ? "here" : h.id);
-  // Through this Friday, which hands the browser on with a pass the host's Friday lets it in by (local/local-key.ts).
+  // Through this ACode, which hands the browser on with a pass the host's ACode lets it in by (local/local-key.ts).
   if (h !== "here") window.open(`/api/hosts/${h.id}/open`, `friday-host-${h.id}`, "noopener");
 }
 
 export function openHostSettings(): void {
   const b = bridge();
   if (b) return b.settings();
-  dispatchEvent(new CustomEvent("friday:settings", { detail: { tab: "other-computers" } }));
+  dispatchEvent(new CustomEvent("acode:settings", { detail: { tab: "other-computers" } }));
 }
 
 /** The hosts, kept current: every 15 s, sooner when the desktop app says one changed. */
-export function useHosts(every = 15_000): { here: string | null; hosts: HostView[]; ssh: string[]; read: boolean; /** Hosts can be added from this page: this computer's own Friday, not a host's or one helping another. */ canAdd: boolean; reload: () => void } {
+export function useHosts(every = 15_000): { here: string | null; hosts: HostView[]; ssh: string[]; read: boolean; /** Hosts can be added from this page: this computer's own ACode, not a host's or one helping another. */ canAdd: boolean; reload: () => void } {
   const [got, setGot] = useState<{ here: string | null; hosts: HostView[]; ssh: string[]; read: boolean; canAdd: boolean }>({ here: null, hosts: [], ssh: [], read: false, canAdd: false });
   const [n, setN] = useState(0);
   useEffect(() => {

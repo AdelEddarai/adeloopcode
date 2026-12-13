@@ -6,7 +6,7 @@ import { fetchUrl, toText } from "../src/agent/fetch-url.js";
 /**
  * The agent reads pages whose URLs came from other pages. What matters is not
  * that it can fetch, but that it will not be talked into fetching something on
- * the network Friday itself lives on.
+ * the network ACode itself lives on.
  */
 
 const never = new AbortController().signal;

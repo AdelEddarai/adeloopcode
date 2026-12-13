@@ -58,7 +58,7 @@ function memKV(): PhoneKV {
 
 test("a phone pairs once with the code on screen, gets a token, and is refused without it; a removed phone is refused", async () => {
   const home = await mkdtemp(path.join(tmpdir(), "phone-"));
-  // Friday itself, as far as the phone can see: one route.
+  // ACode itself, as far as the phone can see: one route.
   const app = http.createServer((req, res) => res.end(JSON.stringify({ path: req.url, host: req.headers.host, auth: req.headers.authorization ?? null })));
   await new Promise<void>((r) => app.listen(0, "127.0.0.1", () => r()));
   const appPort = (app.address() as { port: number }).port;
@@ -105,10 +105,10 @@ test("a phone pairs once with the code on screen, gets a token, and is refused w
 
 test("a phone removed, or access turned off, loses its open session socket at once; two turn-ons open one listener", async () => {
   const home = await mkdtemp(path.join(tmpdir(), "phone-"));
-  // Friday's socket, as far as the phone can see: an upgrade that stays open.
+  // ACode's socket, as far as the phone can see: an upgrade that stays open.
   const app = http.createServer((_q, res) => res.end("{}"));
   const appSockets = new Set<import("node:stream").Duplex>();
-  // Ending its side when the other does, as Friday's own socket server (ws) does: Node keeps an upgraded socket half open otherwise.
+  // Ending its side when the other does, as ACode's own socket server (ws) does: Node keeps an upgraded socket half open otherwise.
   app.on("upgrade", (_q, sock) => (appSockets.add(sock), sock.on("end", () => sock.end()), sock.on("close", () => appSockets.delete(sock)), sock.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n")));
   await new Promise<void>((r) => app.listen(0, "127.0.0.1", () => r()));
   const appPort = (app.address() as { port: number }).port;
@@ -141,7 +141,7 @@ test("a phone removed, or access turned off, loses its open session socket at on
     await phone.forget(device);
     assert.equal(await gone, true, "removed: its socket closed");
     for (let i = 0; i < 20 && appSockets.size; i++) await new Promise((r) => setTimeout(r, 50));
-    assert.equal(appSockets.size, 0, "and the listener's socket to Friday with it");
+    assert.equal(appSockets.size, 0, "and the listener's socket to ACode with it");
   } finally {
     await phone.stop();
     for (const sk of appSockets) sk.destroy();

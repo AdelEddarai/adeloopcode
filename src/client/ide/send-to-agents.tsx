@@ -24,7 +24,7 @@ export interface MovedChat {
 }
 
 const listeners = new Set<() => void>();
-const KEY = "friday.code.moved";
+const KEY = "acode.code.moved";
 const load = (): MovedChat[] => {
   try {
     const v = JSON.parse(sessionStorage.getItem(KEY) || "[]");
@@ -87,12 +87,12 @@ export async function sendToAgents(identity: Identity | null, chat: CodeChat, on
   onMoved?.();
   unclaimCodeChat(chat.sid);
   change([...moved.filter((m) => m.sid !== chat.sid), { sid: chat.sid, invite: chat.invite, folder: chat.folder, title: chat.title }]);
-  window.dispatchEvent(new CustomEvent("friday:code-to-agents", { detail: { sid: chat.sid, invite: chat.invite, title: chat.title } }));
+  window.dispatchEvent(new CustomEvent("acode:code-to-agents", { detail: { sid: chat.sid, invite: chat.invite, title: chat.title } }));
 }
 
 /** Switches to Agents and opens the session there. */
 export const openInAgents = (m: Pick<MovedChat, "sid" | "invite" | "title">): void =>
-  void window.dispatchEvent(new CustomEvent("friday:code-to-agents", { detail: { sid: m.sid, invite: m.invite, title: m.title, open: true } }));
+  void window.dispatchEvent(new CustomEvent("acode:code-to-agents", { detail: { sid: m.sid, invite: m.invite, title: m.title, open: true } }));
 
 /** What Code's column shows under a "Moved to Agents" tab. */
 export function MovedPanel({ chat, onClose }: { chat: MovedChat; onClose: () => void }) {

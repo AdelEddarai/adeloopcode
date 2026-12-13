@@ -73,7 +73,7 @@ test("Compare names the racer's checkout, the folder's branch, and the diff's ta
   assert.deepEqual(compareDetail("/x", undefined, "Codex"), { dir: "/x", label: "Race · Codex" });
 });
 
-test("the runner keeps only one of Friday's own checkouts, a plain branch name and a short label of a review request", () => {
+test("the runner keeps only one of ACode's own checkouts, a plain branch name and a short label of a review request", () => {
   const mine = path.join(os.tmpdir(), "friday-race-ab12cd34");
   assert.deepEqual(reviewArg({ dir: mine, base: "feature/x", label: "Race · A\nb", extra: 1 }), { dir: mine, base: "feature/x", label: "Race · A b" });
   assert.deepEqual(reviewArg({ dir: mine, base: "--upload-pack=x" }), { dir: mine });

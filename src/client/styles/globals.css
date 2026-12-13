@@ -75,7 +75,7 @@
 }
 
 /* ── Dass ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Friday's design language (docs/dass-design-language.md): shadcn's components, on the app's own palette, with one
+   ACode's design language (docs/dass-design-language.md): shadcn's components, on the app's own palette, with one
    signature: what is working is blue, what is ready is green, what waits on you is amber, everything else is quiet (Arun,
    2026-10-20: "make the working circle blue and the ready green"). The sidebar's shadcn colours
    follow the app's tokens (style.css), so light and dark carry through without a second palette. */

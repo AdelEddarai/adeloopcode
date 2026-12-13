@@ -109,7 +109,7 @@ export function ProofDetail({ proof }: { proof: Proof }) {
               <li key={`${c.by}:${c.command}`} data-tone={c.skipped ? "none" : c.ok ? "ok" : "bad"}>
                 {c.skipped ? <CircleDashedIcon /> : c.ok ? <CircleCheckIcon /> : <CircleXIcon />}
                 <code title={c.command}>{c.command}</code>
-                <span className="pf-by">{c.skipped ? "couldn't run" : c.by === "friday" ? "run by Friday" : "run by them"}</span>
+                <span className="pf-by">{c.skipped ? "couldn't run" : c.by === "friday" ? "run by ACode" : "run by them"}</span>
                 {c.output && <pre className="pf-out">{c.output}</pre>}
               </li>
             ))}
@@ -117,7 +117,7 @@ export function ProofDetail({ proof }: { proof: Proof }) {
         ) : (
           <p className="pf-none">
             No tests or checks ran.
-            {/* The same check a coding reply's badge offers (check-badge.tsx): Friday runs the project's tests where it worked. */}
+            {/* The same check a coding reply's badge offers (check-badge.tsx): ACode runs the project's tests where it worked. */}
             {checkAt && <CheckIt sid={checkAt.sid} invite={checkAt.invite} lane={proof.lane} />}
           </p>
         )}
@@ -158,7 +158,7 @@ export function ProofDetail({ proof }: { proof: Proof }) {
             // Taken in a room this person can't open (another member's own Crew room): it stays there.
             <p className="pf-none">Its picture is kept where the work was done, which you can't open.</p>
           ) : (
-            <p className="pf-none">No picture: it is taken only where Friday's desktop app runs the teammate.</p>
+            <p className="pf-none">No picture: it is taken only where ACode's desktop app runs the teammate.</p>
           )}
         </section>
       )}
@@ -176,7 +176,7 @@ export function ProofDetail({ proof }: { proof: Proof }) {
   );
 }
 
-/** Check it, for work handed in with no checks: Friday runs them where it was done, and the result comes into its room. */
+/** Check it, for work handed in with no checks: ACode runs them where it was done, and the result comes into its room. */
 function CheckIt({ sid, invite, lane }: { sid: string; invite: string; lane: string }) {
   const [st, setSt] = useState<"idle" | "asked" | "error">("idle");
   return (
@@ -186,7 +186,7 @@ function CheckIt({ sid, invite, lane }: { sid: string; invite: string; lane: str
         type="button"
         className="test-it pf-check"
         disabled={st === "asked"}
-        title="Friday runs the project's tests where this was done; the result comes into its room"
+        title="ACode runs the project's tests where this was done; the result comes into its room"
         onClick={() => {
           setSt("asked");
           void testWork(sid, invite, lane).catch(() => setSt("error"));

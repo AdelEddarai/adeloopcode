@@ -116,7 +116,7 @@ html.glass .cwf { background: var(--glass-float, var(--card)); -webkit-backdrop-
 }
 @media (prefers-reduced-motion: reduce) { .cwf, .cwf-detail { animation: none; } .cwf-bar { transition: none; } .cwf-bar.cwf-run, .cwf-live i { animation: none; } }
 
-/* In the thread card's popover the popover is the card: Friday's own material for things that float (glass included), the
+/* In the thread card's popover the popover is the card: ACode's own material for things that float (glass included), the
    card inside it flat. */
 .cwf-pop > .cwf { border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 

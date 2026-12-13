@@ -10,7 +10,7 @@ import { localKV } from "../src/local/kv.js";
  * every two seconds). Whatever way a log changes, opening the store again gives back exactly what it held.
  */
 
-const LOG = "friday:{s1}:events";
+const LOG = "acode:{s1}:events";
 const APPEND = "redis.call('RPUSH', KEYS[1], ARGV[1]) return redis.call('LLEN', KEYS[1])";
 const SET_IN_PLACE = "redis.call('LSET', KEYS[1], tonumber(ARGV[1]), ARGV[2]) return 1";
 
@@ -26,7 +26,7 @@ test("a log only added to is saved by adding its new entries to its file, and da
   const dir = await home(t);
   const kv = await localKV(dir, 60_000);
   await kv.redis.rpush(LOG, '{"seq":1}', '{"seq":2}');
-  await kv.redis.hset("friday:{s1}:control", { epoch: "1" });
+  await kv.redis.hset("acode:{s1}:control", { epoch: "1" });
   await kv.flush();
   const file = await logFile(dir);
   const ino = (await stat(file)).ino;
@@ -45,7 +45,7 @@ test("a log only added to is saved by adding its new entries to its file, and da
   t.after(() => again.close());
   assert.deepEqual(await again.redis.lrange(LOG, 0, -1), ['{"seq":1}', '{"seq":2}', '{"seq":3}', '{"seq":4}']);
   assert.ok((await again.redis.pttl(LOG)) > 3_000_000, "and when it expires is kept");
-  assert.deepEqual(await again.redis.hgetall("friday:{s1}:control"), { epoch: "1" });
+  assert.deepEqual(await again.redis.hgetall("acode:{s1}:control"), { epoch: "1" });
 });
 
 test("a log changed in place, by a call, a MULTI or a script, is written whole again", async (t) => {

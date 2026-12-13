@@ -36,7 +36,7 @@ export function McpServersPage({ identity, onTab }: { identity: Identity; /** Cu
     () =>
       call<List>(identity, "connections").then(
         (l) => (setList(l), setFailed(""), l.servers),
-        (e: Error) => (setFailed(e.message || "Friday didn't say why."), [] as ConnectionView[]),
+        (e: Error) => (setFailed(e.message || "ACode didn't say why."), [] as ConnectionView[]),
       ),
     [identity],
   );
@@ -141,7 +141,7 @@ function CustomServer({ identity, servers, open, onOpenChange: setOpen, onAdded 
     try {
       const r = await call<{ drafts: Draft[] }>(identity, "connections.parse", { text: addr.trim() });
       const d = r.drafts[0];
-      if (!d) throw new Error(remote ? "That isn't an address Friday can reach." : "That isn't a command Friday can run.");
+      if (!d) throw new Error(remote ? "That isn't an address ACode can reach." : "That isn't a command ACode can run.");
       if (remote && d.transport === "stdio") throw new Error("That's a command: switch to Runs here.");
       if (!remote && d.transport !== "stdio") throw new Error("That's an address: switch to Remote.");
       const k = key.trim();
@@ -203,7 +203,7 @@ function CustomServer({ identity, servers, open, onOpenChange: setOpen, onAdded 
               <label className="mdir-field">
                 <span>{remote ? "Server URL" : "Command"}</span>
                 <input className="msv-mono" value={addr} autoFocus placeholder={remote ? "https://mcp.example.com/mcp" : "npx -y @acme/mcp-server"} autoComplete="off" spellCheck={false} onChange={(e) => setAddr(e.target.value)} />
-                <small>{remote ? "The address where it takes MCP requests. An address ending in /sse is spoken to the older way." : "What starts it on this computer. Friday starts it once to check it answers."}</small>
+                <small>{remote ? "The address where it takes MCP requests. An address ending in /sse is spoken to the older way." : "What starts it on this computer. ACode starts it once to check it answers."}</small>
               </label>
               {remote ? (
                 <label className="mdir-field">
@@ -230,7 +230,7 @@ function CustomServer({ identity, servers, open, onOpenChange: setOpen, onAdded 
                   {err}
                 </p>
               )}
-              <p className="msv-trust">Only add servers from people you trust: Friday can't check what their tools do, or that they won't change.</p>
+              <p className="msv-trust">Only add servers from people you trust: ACode can't check what their tools do, or that they won't change.</p>
               <div className="msv-dlg-foot">
                 <button type="button" className="link-btn" onClick={() => (setPaste(true), setErr(""))}>
                   Paste a config instead
@@ -408,7 +408,7 @@ function AddBox({ identity, onAdded, servers }: { identity: Identity; onAdded: (
             </div>
           ))}
           <div className="msv-add-foot">
-            <span className="msv-hint">{busy === "adding" ? "Starting it and asking for its tools…" : "Friday starts it once to check it answers, then every tool gets it."}</span>
+            <span className="msv-hint">{busy === "adding" ? "Starting it and asking for its tools…" : "ACode starts it once to check it answers, then every tool gets it."}</span>
             <span className="msv-acts">
               <Button type="button" size="sm" variant="ghost" disabled={busy === "adding"} onClick={() => (setDrafts(null), setErr(""))}>
                 Back

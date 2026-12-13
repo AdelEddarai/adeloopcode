@@ -7,7 +7,7 @@ import { mountedServers, type Mounted } from "./connections.js";
 /**
  * MCP Apps (the MCP UI extension, io.modelcontextprotocol/ui): a server's tool can name a screen of its own (`_meta.ui.resourceUri`,
  * a `ui://` HTML resource) for a host to show with the tool's result. Claude Code and the other coding tools don't show them, so
- * Friday does (spec 18 phase 2; Arun, 2026-11-30: "letting the coding tools them self display whatever they do on the chat"): when
+ * ACode does (spec 18 phase 2; Arun, 2026-11-30: "letting the coding tools them self display whatever they do on the chat"): when
  * a coding tool calls such a tool, the chat asks here for its screen, read through the same connection the tool was handed
  * (connections.ts mountedServers: the person's own servers, signed in as they set them up), and the screen's own button presses
  * call that server's tools back through here, each after the person says yes in the chat (client/mcp-app.tsx).
@@ -38,7 +38,7 @@ async function clientFor(m: Mounted): Promise<Client> {
   const key = `${m.transport}|${m.url ?? m.command}|${m.name}`;
   const was = kept.get(key);
   if (was) return ((was.at = Date.now()), was.client);
-  const client = new Client({ name: "Friday", version: "1" }, { capabilities: {} });
+  const client = new Client({ name: "ACode", version: "1" }, { capabilities: {} });
   const headers = m.headers ?? {};
   const transport =
     m.transport === "stdio"

@@ -1,5 +1,5 @@
 /* Needs you (NeedsYou.tsx): the queue of what waits on you. A quiet list in the direction's terms: rows on hairlines, not cards;
-   the asker's face wears the amber "needs" ring; Friday's suggestion is one line with the answer in weight, and its button is the
+   the asker's face wears the amber "needs" ring; ACode's suggestion is one line with the answer in weight, and its button is the
    only filled one in the row. The row the keys are on is raised, as a selected sidebar row is. */
 
 .ny-page .page-inner { max-width: 760px; gap: 0; }

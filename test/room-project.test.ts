@@ -30,7 +30,7 @@ test("a folder is taken whole (no branch); ~, a relative path, a sign-in in the 
   // Arun, 2026-11-17: "also add support for folders too".
   assert.deepEqual(cleanProject({ repo: "/Users/me/code/notes/", branch: "main" }), { repo: "/Users/me/code/notes" });
   assert.deepEqual(cleanProject("C:\\code\\notes"), { repo: "C:\\code\\notes" });
-  assert.throws(() => cleanProject("/Users/me/../etc"), /isn't a folder Friday can use/);
+  assert.throws(() => cleanProject("/Users/me/../etc"), /isn't a folder ACode can use/);
   assert.throws(() => cleanProject("~/code/repo"), /pick the folder whole/);
   assert.throws(() => cleanProject("./repo"), /pick the folder whole/);
   assert.throws(() => cleanProject("https://ghp_abc123@github.com/owner/repo"), /sign-in/);

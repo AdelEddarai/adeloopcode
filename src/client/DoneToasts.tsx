@@ -20,7 +20,7 @@ function kitToast(d: { sid: string; title: string; what: string; plain?: boolean
       duration: 7000,
       toaster: "done",
       // Pressed, it opens what finished and goes, as the old toast did.
-      onClick: () => (window.dispatchEvent(d.sid ? new CustomEvent("friday:open-session", { detail: { sid: d.sid } }) : new Event("friday:open-needs")), m.toast.dismiss(`done:${d.sid || d.title}`)),
+      onClick: () => (window.dispatchEvent(d.sid ? new CustomEvent("acode:open-session", { detail: { sid: d.sid } }) : new Event("acode:open-needs")), m.toast.dismiss(`done:${d.sid || d.title}`)),
     }),
   );
 }
@@ -28,22 +28,22 @@ function kitToast(d: { sid: string; title: string; what: string; plain?: boolean
 const Notices = lazy(() => import("./components/affect/notification-stack.js").then((m) => ({ default: m.NotificationStack })));
 
 /**
- * An agent finished somewhere you weren't looking (Herdr's "done" toast and sound, 2026-11-01): a soft sound, and while Friday's
+ * An agent finished somewhere you weren't looking (Herdr's "done" toast and sound, 2026-11-01): a soft sound, and while ACode's
  * window is in sight a small toast that opens the session when pressed and goes by itself. Nothing for the session on screen,
  * whose own chat already shows it; with the window hidden the system notification says it (Attention.tsx notifyDone).
  */
 export type Done = { sid: string; title: string; what: string; /** Said as it is, not as "Finished · …": the summary of what was held while you typed (ide/quiet.ts). */ plain?: boolean };
 
 /** Said by the attention poll as a run ends (Attention.tsx). */
-export const sayDone = (d: Done) => void window.dispatchEvent(new CustomEvent<Done>("friday:done", { detail: d }));
+export const sayDone = (d: Done) => void window.dispatchEvent(new CustomEvent<Done>("acode:done", { detail: d }));
 
 /**
  * A star, asked for once (2026-11-25: "I want more users and stars and contributors"; about a thousand installs, under a hundred stars):
- * in the open-source app, under its Finished toasts, a moment after the first run that finishes while Friday is in sight, or on
+ * in the open-source app, under its Finished toasts, a moment after the first run that finishes while ACode is in sight, or on
  * the third day it is opened (a Code chat's finish is said in its own column, not here, so most never see a Finished toast). It
  * stays until Star or ×, and is never asked again. Settings › Help and What's new have the link for later.
  */
-const STAR_ASKED = "friday.star.asked";
+const STAR_ASKED = "acode.star.asked";
 const starAsked = () => {
   try {
     return !!localStorage.getItem(STAR_ASKED);
@@ -58,12 +58,12 @@ const markStarAsked = () => {
 };
 /** How long after the run finishes: its toast first. */
 const STAR_AFTER_MS = 2500;
-/** The days Friday was opened on, up to the third: then it asks. */
-const STAR_DAYS = "friday.star.days";
+/** The days ACode was opened on, up to the third: then it asks. */
+const STAR_DAYS = "acode.star.days";
 const STAR_ON_DAY = 3;
 /** How long after the window opens on that day: once it has settled. */
 const STAR_OPEN_MS = 8000;
-/** Today noted as a day Friday was opened; true once it has been opened on STAR_ON_DAY days. */
+/** Today noted as a day ACode was opened; true once it has been opened on STAR_ON_DAY days. */
 function openedOnEnoughDays(today = new Date().toDateString()): boolean {
   try {
     const days = (JSON.parse(localStorage.getItem(STAR_DAYS) ?? "[]") as unknown[]).filter((d): d is string => typeof d === "string");
@@ -119,15 +119,15 @@ export function DoneToasts({ activeSid }: { activeSid: string | null }) {
       if (document.visibilityState !== "visible") return;
       kitToast({ sid: d.sid ?? "", title: d.title, what: d.what, plain: true });
     };
-    addEventListener("friday:done", on);
-    addEventListener("friday:held", onHeld);
+    addEventListener("acode:done", on);
+    addEventListener("acode:held", onHeld);
     return () => {
-      removeEventListener("friday:done", on);
-      removeEventListener("friday:held", onHeld);
+      removeEventListener("acode:done", on);
+      removeEventListener("acode:held", onHeld);
       for (const t of timers) clearTimeout(t);
     };
   }, []);
-  // The third day it is opened: asked a while after the window settles, if still not asked and Friday is in sight.
+  // The third day it is opened: asked a while after the window settles, if still not asked and ACode is in sight.
   useEffect(() => {
     if (!isLocal() || starAsked() || !openedOnEnoughDays()) return;
     const t = setTimeout(() => {
@@ -170,7 +170,7 @@ export function DoneToasts({ activeSid }: { activeSid: string | null }) {
       lift();
     };
     again();
-    const events = ["resize", "friday:done", "friday:held", "focusin"] as const;
+    const events = ["resize", "acode:done", "acode:held", "focusin"] as const;
     for (const e of events) addEventListener(e, again);
     return () => (ro.disconnect(), events.forEach((e) => removeEventListener(e, again)));
   }, [up, activeSid]);
@@ -197,7 +197,7 @@ export function DoneToasts({ activeSid }: { activeSid: string | null }) {
     const t = setInterval(look, 3_000);
     return () => clearInterval(t);
   }, [star]);
-  const starNotice = useMemo(() => [{ id: "star", badge: "Friday", title: "Like Friday?", text: "A star helps others find it.", pattern: "rays" as const, action: { label: "Star", onClick: () => (openOutside(REPO_URL), setStar(false)) } }], []);
+  const starNotice = useMemo(() => [{ id: "star", badge: "ACode", title: "Like ACode?", text: "A star helps others find it.", pattern: "rays" as const, action: { label: "Star", onClick: () => (openOutside(REPO_URL), setStar(false)) } }], []);
   return (
     <div className="done-corner" ref={corner}>
       {/* A box of no height above the star: the kit's inline toaster draws up from its foot, so toasts stack over the page above the

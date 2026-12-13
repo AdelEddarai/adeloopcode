@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { namedBranch, spareBranch } from "../src/client/branch-names.js";
-import { byRepo, folderLine, folderName, madeByFriday, ranked } from "../src/client/Workspace.js";
+import { byRepo, folderLine, folderName, madeByACode, ranked } from "../src/client/Workspace.js";
 
-// A row shows only a branch somebody named (audit CODE-15 A); Friday's spares are never offered (audit CODE-16 A).
+// A row shows only a branch somebody named (audit CODE-15 A); ACode's spares are never offered (audit CODE-16 A).
 test("named branches are told from generated ones", () => {
   for (const b of ["dev", "fix/export-timeout", "feature/login", "release/1.2"]) assert.equal(namedBranch(b), true, b);
   for (const b of ["main", "master", "friday/2026-11-04-0519", "2026-11-04-1132", "friday/spare-3", "claude/b37001cc", "codex/fix-it", undefined, ""]) assert.equal(namedBranch(b), false, String(b));
@@ -31,16 +31,16 @@ test("the folder picker lists a repository once, its worktrees under it", () => 
 });
 
 // Arun's e2e pass, 2026-11-04: "New folder" sessions' folders filled Your repos' eight; a scratch folder showed its generated name.
-test("Your repos list real repositories before the folders Friday made, and a scratch folder by its human name", () => {
+test("Your repos list real repositories before the folders ACode made, and a scratch folder by its human name", () => {
   const home = "/Users/ada";
-  const made = (n: string) => ({ path: `${home}/Friday/Projects/${n}`, name: n, isRepo: true, branch: "main" });
+  const made = (n: string) => ({ path: `${home}/ACode/Projects/${n}`, name: n, isRepo: true, branch: "main" });
   const real = (n: string) => ({ path: `${home}/code/${n}`, name: n, isRepo: true, remote: `git@github.com:ada/${n}.git` });
   const list = [made("look-at-files"), real("edge-app"), made("long-session-note-1"), made("plan-cart"), real("hi-15")];
   assert.deepEqual(ranked(byRepo(list)).map((g) => g.f.name), ["edge-app", "hi-15", "look-at-files", "long-session-note-1", "plan-cart"]);
   assert.deepEqual(ranked(byRepo(list, true), true).map((g) => g.f.name), list.map((f) => f.name), "a plain folder list keeps its order of use");
-  assert.equal(madeByFriday(`${home}/Friday/Projects/x`), true);
-  assert.equal(madeByFriday("C:\\Users\\ada\\Friday\\Projects\\x"), true);
-  assert.equal(madeByFriday(`${home}/Friday/Projects/x/src`), false);
-  assert.equal(madeByFriday(`${home}/code/Projects`), false);
+  assert.equal(madeByACode(`${home}/ACode/Projects/x`), true);
+  assert.equal(madeByACode("C:\\Users\\ada\\ACode\\Projects\\x"), true);
+  assert.equal(madeByACode(`${home}/ACode/Projects/x/src`), false);
+  assert.equal(madeByACode(`${home}/code/Projects`), false);
   assert.equal(folderName({ name: "scratch-2026-11-03-c0317b", path: `${home}/Library/Application Support/Claude/scratch-workspaces/9e41c2/scratch-2026-11-03-c0317b` }), "Scratch folder");
 });

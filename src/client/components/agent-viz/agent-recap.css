@@ -1,5 +1,5 @@
-/* Agent Recap, rebuilt by hand from affectUI Pro's public preview (SPEC agent-recap) in Friday's tokens: every size, gap and curve
-   is the original's, every colour one of Friday's (the --viz-* set in agent-viz.css), so it sits right in dark, light and glass. */
+/* Agent Recap, rebuilt by hand from affectUI Pro's public preview (SPEC agent-recap) in ACode's tokens: every size, gap and curve
+   is the original's, every colour one of ACode's (the --viz-* set in agent-viz.css), so it sits right in dark, light and glass. */
 
 .arc {
   --rc-line: color-mix(in srgb, var(--ink) 4.5%, transparent);
@@ -9,7 +9,7 @@
   --rc-lane-n: color-mix(in srgb, var(--st-review) 7%, transparent);
   --rc-well: color-mix(in srgb, var(--ink) 4.4%, var(--card));
   --rc-dot: color-mix(in srgb, var(--ink) 62%, transparent);
-  /* Needs you: Friday's amber, brightened in light where --amber is a text colour. */
+  /* Needs you: ACode's amber, brightened in light where --amber is a text colour. */
   --rc-needs: color-mix(in srgb, var(--amber) 30%, #f59e0b);
   --rc-failed: color-mix(in srgb, var(--red) 75%, #f04438);
   --rc-ok: var(--green);

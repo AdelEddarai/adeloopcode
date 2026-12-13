@@ -72,9 +72,9 @@ export function useFlow({ state, sid, invite, send, me, lane, events }: FlowProp
   /** Something handed to this lane's agent, as a person's message (or a suggestion to whoever drives). */
   const tell = async (text: string) => {
     const via = reviewVia(state, me, laneId);
-    if (!via) return dispatchEvent(new CustomEvent("friday:notice", { detail: "Only the driver can hand this to the agent." }));
+    if (!via) return dispatchEvent(new CustomEvent("acode:notice", { detail: "Only the driver can hand this to the agent." }));
     const r = await send({ type: via, text, ...(laneId !== MAIN_LANE ? { lane: laneId } : {}) });
-    dispatchEvent(new CustomEvent("friday:notice", { detail: r.ok ? `With ${agentName}.` : (r.error ?? `Couldn't hand that to ${agentName}.`) }));
+    dispatchEvent(new CustomEvent("acode:notice", { detail: r.ok ? `With ${agentName}.` : (r.error ?? `Couldn't hand that to ${agentName}.`) }));
     return r.ok;
   };
   return { laneId, engine, where, snap, s, agent, changed, running, may, step, a, undo, agentName, tell, dir };

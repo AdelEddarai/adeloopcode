@@ -11,17 +11,17 @@ export function arrive(items: Held[]): void {
     // Left the window since: the system notification, which holding would otherwise have skipped.
     if (typeof Notification === "undefined" || !notificationsOn() || Notification.permission !== "granted") return;
     try {
-      const n = new Notification("While you were typing", { body: text.replace(/^While you were typing: /, ""), tag: "friday:held" });
+      const n = new Notification("While you were typing", { body: text.replace(/^While you were typing: /, ""), tag: "acode:held" });
       n.onclick = () => {
         window.focus();
         n.close();
-        window.dispatchEvent(only ? new CustomEvent("friday:open-session", { detail: { sid: only } }) : new Event("friday:open-needs"));
+        window.dispatchEvent(only ? new CustomEvent("acode:open-session", { detail: { sid: only } }) : new Event("acode:open-needs"));
       };
     } catch {
       // A courtesy; a browser that refuses it changes nothing.
     }
     return;
   }
-  window.dispatchEvent(new CustomEvent("friday:held", { detail: { title: "While you were typing", what: text.replace(/^While you were typing: /, ""), sid: only } }));
+  window.dispatchEvent(new CustomEvent("acode:held", { detail: { title: "While you were typing", what: text.replace(/^While you were typing: /, ""), sid: only } }));
 }
 

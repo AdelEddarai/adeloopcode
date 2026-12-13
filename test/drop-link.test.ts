@@ -1,4 +1,4 @@
-// Share links (drop-link.ts in Friday, share-drop.ts on the relay; Arun, 2026-11-28): encrypted on the computer, only ciphertext
+// Share links (drop-link.ts in ACode, share-drop.ts on the relay; Arun, 2026-11-28): encrypted on the computer, only ciphertext
 // on the relay, the key in the link's # part, gone after a few days or once opened.
 import assert from "node:assert/strict";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
@@ -34,7 +34,7 @@ test("a link opens to what was shared, and the relay only ever held ciphertext",
   }
   assert.deepEqual(await openLink(url, { base }), { kind: "crew", text: CREW });
   const page = await (await fetch(url.split("#")[0]!)).text();
-  assert.match(page, /shared a Friday crew/);
+  assert.match(page, /shared a ACode crew/);
   assert.ok(!page.includes(key));
 });
 
@@ -46,8 +46,8 @@ test("once means once; a wrong key, another host or a bad link says so plainly",
   // The wrong key spent its one opening.
   assert.match((await openLink(url, { base })) as string, /expired or was already opened/);
   const { url: kept } = (await makeLink(CREW, "crew", { base })) as { url: string };
-  assert.match((await openLink(kept, { base: "https://share.example.com" })) as string, /not the share service this Friday uses/);
-  assert.match((await openLink("https://share.tryfridaywork.com/s/nope", { base })) as string, /isn't a Friday share link/);
+  assert.match((await openLink(kept, { base: "https://share.example.com" })) as string, /not the share service this ACode uses/);
+  assert.match((await openLink("https://share.tryfridaywork.com/s/nope", { base })) as string, /isn't a ACode share link/);
 });
 
 test("it goes after its days, and the relay refuses what isn't a crew or a handoff, or is too big", async (t) => {

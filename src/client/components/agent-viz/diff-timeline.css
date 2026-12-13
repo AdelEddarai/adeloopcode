@@ -1,10 +1,10 @@
 /* The Diff Timeline (DiffTimeline.tsx), rebuilt by hand from affectUI Pro's public preview (SPEC diff-timeline): a card of radius 10
    on the kit's ring, a 48px head (pixel mark, 13/500 name over a 12/400 status line, 20px total chips), a 208px chart (40px y
    gutter, 156px plot, a 24px time axis), 30px file rows of radius 7 with 6px bars of radius 2 cut into one piece per edit, and a
-   36px legend. Every size, gap and curve is the original's; every colour one of Friday's, so it holds in dark, light and glass. */
+   36px legend. Every size, gap and curve is the original's; every colour one of ACode's, so it holds in dark, light and glass. */
 
 .dtl {
-  /* Added and removed: Friday's green and red, the lines a step lighter on the light ground, the bars the lines at 75%. */
+  /* Added and removed: ACode's green and red, the lines a step lighter on the light ground, the bars the lines at 75%. */
   --dtl-add-line: color-mix(in srgb, var(--green) 58%, #fff);
   --dtl-del-line: color-mix(in srgb, var(--red) 82%, #fff);
   --dtl-add-bar: color-mix(in srgb, var(--dtl-add-line) 75%, transparent);

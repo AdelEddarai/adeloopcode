@@ -15,7 +15,7 @@ import "./plate.css";
  * it to an agent with the box's coding tool, and × on hover to put it away until it changes. Nothing on the plate: nothing drawn.
  */
 
-const AWAY = "friday.plate.away";
+const AWAY = "acode.plate.away";
 const loadAway = (): string[] => {
   try {
     const v = JSON.parse(localStorage.getItem(AWAY) ?? "[]") as unknown;
@@ -25,7 +25,7 @@ const loadAway = (): string[] => {
   }
 };
 const repoName = (r: string) => r.split("/").pop() || r;
-const openSession = (sid: string, invite: string) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, invite } }));
+const openSession = (sid: string, invite: string) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, invite } }));
 
 export function Plate({ identity, tool, mode, onRows }: { identity: Identity; tool: EngineTool | ""; mode: EngineMode; onRows?: (urls: string[]) => void }) {
   const [rows, setRows] = useState<PlateRow[] | null>(null);
@@ -41,7 +41,7 @@ export function Plate({ identity, tool, mode, onRows }: { identity: Identity; to
   );
   useEffect(() => {
     void read();
-    // Looked at again when Friday comes back to the front, never on a timer that redraws Home under the person.
+    // Looked at again when ACode comes back to the front, never on a timer that redraws Home under the person.
     const back = () => document.visibilityState === "visible" && void read();
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);

@@ -11,8 +11,8 @@ import { useSyncExternalStore } from "react";
  * new again for the few seconds before the server hears you read it.
  */
 
-const KEY = "friday.unread";
-const EVENT = "friday:unread";
+const KEY = "acode.unread";
+const EVENT = "acode:unread";
 
 function load(): Set<string> {
   try {
@@ -84,7 +84,7 @@ export function clearUnread(sid: string): void {
 export function useUnread(): ReadonlySet<string> {
   return useSyncExternalStore(
     (f) => {
-      // Another window of Friday marking or opening one: read again.
+      // Another window of ACode marking or opening one: read again.
       const heard = (e: StorageEvent) => e.key === KEY && ((local = load()), (current = join()), f());
       addEventListener(EVENT, f);
       addEventListener("storage", heard);

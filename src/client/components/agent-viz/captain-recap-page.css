@@ -71,7 +71,7 @@
 .crp-acts .cch-btn { gap: 5px; padding: 0 9px 0 7px; }
 .crp-saved { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 @container (max-width: 470px) { .crp-saved { display: none; } }
-/* Friday's own run of a criterion's check, and the crew's notebook (2026-11-28). */
+/* ACode's own run of a criterion's check, and the crew's notebook (2026-11-28). */
 .crp-ran { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 4px; padding: 1px 7px 1px 6px; border-radius: var(--r-sm); font-size: 12px; line-height: 18px; background: var(--hover); color: var(--text-muted); }
 .crp-ran code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px var(--mono, ui-monospace, monospace); color: var(--ink); }
 .crp-ran.ok { color: var(--green); }

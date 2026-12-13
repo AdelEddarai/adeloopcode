@@ -21,7 +21,7 @@ export const computerName = (id: string): string | undefined => known?.computers
 /** Whether there's anywhere else to go: another computer linked to this one. */
 export const hasOtherComputers = (): boolean => (void refreshComputers(), !!known?.computers.length);
 
-const said = (text: string) => void window.dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const said = (text: string) => void window.dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 
 export async function continueOn(sid: string, to: string, toName: string, lane?: string): Promise<boolean> {
   said(`Moving this session to ${toName}…`);
@@ -59,5 +59,5 @@ export function continueOnItems(sid: string, lane?: string): MenuItem[] {
   ];
 }
 
-// Read once as the page loads (the open-source edition's own page asks its own Friday), so the first menu opened already knows.
+// Read once as the page loads (the open-source edition's own page asks its own ACode), so the first menu opened already knows.
 if (typeof window !== "undefined" && typeof fetch === "function") void refreshComputers();

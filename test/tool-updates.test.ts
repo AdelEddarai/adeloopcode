@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { older, versionIn, wayOf } from "../src/runner/tool-updates.js";
 
-// Arun, 2026-11-17: "make sure Friday is able to detect outdated CLI things we are driving these agents from and auto update them".
+// Arun, 2026-11-17: "make sure ACode is able to detect outdated CLI things we are driving these agents from and auto update them".
 test("a tool's version, out of what its --version says", () => {
   assert.equal(versionIn("codex-cli 0.166.0"), "0.166.0");
   assert.equal(versionIn("2.1.307 (Claude Code)"), "2.1.307");

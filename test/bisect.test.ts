@@ -145,5 +145,5 @@ test("the passed-before memory keeps hashes, at most 60, and skips everyday comm
 
 test("the starter ends on a What broke line, and the SCM title has the command", () => {
   const pkg = require("../src/vscode-ext/friday/package.json");
-  assert.ok(pkg.contributes.menus["scm/title"].some((m: { command: string }) => m.command === "friday.findBreak"));
+  assert.ok(pkg.contributes.menus["scm/title"].some((m: { command: string }) => m.command === "acode.findBreak"));
 });

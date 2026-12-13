@@ -9,7 +9,7 @@ import { MAIN_LANE, type ActorRef } from "./types.js";
 const AGENT: ActorRef = { id: "agent", name: "Agent", kind: "agent" };
 
 /**
- * Queue work on another lane as a handoff from this one, written as the agent (agent/runtime.ts handOff for Friday's own agent;
+ * Queue work on another lane as a handoff from this one, written as the agent (agent/runtime.ts handOff for ACode's own agent;
  * agent-mesh.ts for every coding tool's hand_off).
  *
  * Under the same lane rules as a person's handoff: a lane someone else steers is theirs, and an agent can't go around that by

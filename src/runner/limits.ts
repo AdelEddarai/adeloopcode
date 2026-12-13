@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile, spawn } from "node:child_process";
 import { mkdir, open, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -18,12 +19,12 @@ import { ACCOUNT_TOOLS, accountDir, accountEnv, DEFAULT_ACCOUNT, isOut, listAcco
  * call, no tokens, no transcript): its five-hour and weekly windows, a model's own week, extra usage, and its plan. And as it
  * runs, the rate-limit events in its stream say the same windows. Its sign-in is never read: Anthropic's terms don't let a
  * developer "collect, store, or intermediate Claude.ai credentials or session tokens" (code.claude.com/docs/en/legal-and-compliance),
- * so Friday no longer takes Claude Code's token to its usage page, as it did until 2026-10-27 (Arun: "i do not want my account
+ * so ACode no longer takes Claude Code's token to its usage page, as it did until 2026-10-27 (Arun: "i do not want my account
  * banned"). Asking the CLI instead came on 2026-10-28 (Arun: "reverse engineer how orca, t3 and others get the claude usage
  * limits so we can integrate that"). Between asks the last figures stand, with when they were said.
  *
  * Codex is asked the way its VS Code extension asks: its own app server, `account/rateLimits/read`, which signs in and
- * refreshes for itself, so Friday never holds Codex's token. Both windows come back (five hours and the week on paid plans,
+ * refreshes for itself, so ACode never holds Codex's token. Both windows come back (five hours and the week on paid plans,
  * a month on the free one). When that can't answer, the newest limits Codex wrote into its own session logs stand in.
  *
  * Cursor keeps no usage on disk. Its sign-in is read where Cursor's CLI and editor keep it and sent to Cursor's own server
@@ -31,7 +32,7 @@ import { ACCOUNT_TOOLS, accountDir, accountEnv, DEFAULT_ACCOUNT, isOut, listAcco
  * Cursor's models and for the others. Never refreshed: that is Cursor's job, and doing it here would sign Cursor out.
  *
  * GitHub Copilot is asked through the person's own GitHub CLI (`gh api copilot_internal/user`, the endpoint GitHub's editors
- * read their quota from), so the request and its token stay inside `gh`: Friday never reads Copilot's sign-in at all.
+ * read their quota from), so the request and its token stay inside `gh`: ACode never reads Copilot's sign-in at all.
  */
 
 export interface CodexLimit {
@@ -137,7 +138,7 @@ export interface AccountUsage {
   email?: string | null;
   plan: string | null;
   windows: LimitWindow[];
-  /** Ran out, and hasn't come back yet as far as Friday knows. */
+  /** Ran out, and hasn't come back yet as far as ACode knows. */
   out?: boolean;
   /** When it comes back, in ms, when its message said. */
   outUntil?: number | null;
@@ -146,8 +147,8 @@ export interface AccountUsage {
   preferred?: true;
 }
 
-/** Friday's data on this computer (FRIDAY_STATE_DIR: the tests' own, so a stand-in's limits never land in a real one). */
-const dir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+/** ACode's data on this computer (ACODE_STATE_DIR: the tests' own, so a stand-in's limits never land in a real one). */
+const dir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const claudeFile = () => path.join(dir(), "claude-limits.json");
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -256,7 +257,7 @@ const share = (used: unknown, limit: unknown): number | null => {
   return u !== null && l !== null && u >= 0 && l > 0 ? Math.min(100, (u / l) * 100) : null;
 };
 
-/** What Claude Code's `get_usage` says, as Friday keeps it. */
+/** What Claude Code's `get_usage` says, as ACode keeps it. */
 export interface ClaudeUsage {
   /** False on an API key or a cloud provider: no plan limits there. */
   available: boolean;
@@ -288,7 +289,7 @@ export function claudeUsageFrom(r: unknown, at = Date.now()): ClaudeUsage | null
   for (const l of Array.isArray(rl.limits) ? (rl.limits as any[]) : []) {
     const group = typeof l?.group === "string" ? l.group : "";
     const scope = nameOf(l?.scope?.model);
-    // Only the session and the weeks: anything else it may list is not a window Friday knows how to show.
+    // Only the session and the weeks: anything else it may list is not a window ACode knows how to show.
     if (group === "session" && !scope) put("five_hour", num(l.percent), l.resets_at);
     else if (group === "weekly") put(scope ? scopedKind(scope) : "seven_day", num(l.percent), l.resets_at, scope ? `Weekly · ${scope}` : undefined);
   }
@@ -386,17 +387,17 @@ async function keepClaudeUsage(account: string | undefined, got: ClaudeUsage, at
 
 /**
  * Asked at most every `everyMs` for each account, and not for `backOffMs` after a failure or a Claude Code that can't answer;
- * a probe is stopped after `probeMs`, and none starts for `startingMs` after Friday starts Claude Code for a turn.
+ * a probe is stopped after `probeMs`, and none starts for `startingMs` after ACode starts Claude Code for a turn.
  */
 export const CLAUDE_ASK = { everyMs: 5 * 60_000, backOffMs: 30 * 60_000, probeMs: 12_000, startingMs: 10_000 };
-/** Claude Code was last started for a turn of Friday's: no probe for a few seconds after, so it has the computer to itself. */
+/** Claude Code was last started for a turn of ACode's: no probe for a few seconds after, so it has the computer to itself. */
 let claudeStartedAt = 0;
-/** Called as Friday starts Claude Code for a turn. */
+/** Called as ACode starts Claude Code for a turn. */
 export function noteClaudeStarting(): void {
   claudeStartedAt = Date.now();
 }
 
-/** Friday's own empty folder for asking Claude Code, never the person's project: no CLAUDE.md, settings or MCP servers of theirs. */
+/** ACode's own empty folder for asking Claude Code, never the person's project: no CLAUDE.md, settings or MCP servers of theirs. */
 const probeDir = () => path.join(dir(), "claude-usage");
 
 /** `signedOut`: its initialize answer said it has no sign-in of any kind ("tokenSource": "none", no API key). */
@@ -417,7 +418,7 @@ function eachLine(child: ReturnType<typeof spawn>, on: (line: string) => void): 
 }
 
 /**
- * Claude Code asked for its usage the way its SDK asks (`usage_EXPERIMENTAL…`): started headless in Friday's empty folder with
+ * Claude Code asked for its usage the way its SDK asks (`usage_EXPERIMENTAL…`): started headless in ACode's empty folder with
  * no hooks, no MCP servers, no tools and nothing saved; initialized; then `get_usage` with `skip_behaviors` (only the limits, not a
  * scan of its transcripts). Its answer is the CLI's own call to Anthropic with its own sign-in. Stdin is closed once it answers;
  * it is stopped after twelve seconds whatever it is doing.
@@ -517,7 +518,7 @@ const claudeWhyNot = new Map<string, string>();
 
 /**
  * Claude Code asked for its usage, for one account ("" or none: its own sign-in), and the answer kept. At most every five minutes
- * for each, one at a time, never in the seconds Friday is starting it for a turn, and half an hour after a failure or a "not
+ * for each, one at a time, never in the seconds ACode is starting it for a turn, and half an hour after a failure or a "not
  * supported". Not installed, or signed out: nothing, quietly.
  */
 export function askClaudeUsage(account?: string): Promise<void> {

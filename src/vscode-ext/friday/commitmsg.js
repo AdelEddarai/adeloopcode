@@ -1,14 +1,14 @@
 "use strict";
 // "✳ Write message" in the Source Control box (Arun, 2026-11-19, wave 3: "Commit messages and PR descriptions written from what the
 // agent did and why, in your repo's style"). It reads what is staged (or everything changed when nothing is staged) and the last 30
-// commits' subjects, sends them to Friday (POST /api/vscode/commit-message, src/commit-ask.ts), which has the person's own coding
+// commits' subjects, sends them to ACode (POST /api/vscode/commit-message, src/commit-ask.ts), which has the person's own coding
 // tool write the message in the repo's voice, using the ask and decisions of the Code chat that made the changes. The answer fills
 // the box. Nothing is committed: the person reads it and presses Commit.
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 
-// Friday reads about 16,000 characters of the diff and refuses a request over 256 KB (JSON escaping and non-ASCII text can double
+// ACode reads about 16,000 characters of the diff and refuses a request over 256 KB (JSON escaping and non-ASCII text can double
 // the size), so the diff is cut here, every file keeping a share, well under both.
 const MAX_DIFF = 60000;
 const MAX_FILES = 500;
@@ -119,15 +119,15 @@ async function collect(gitPath, root) {
   return { staged, files: files.slice(0, MAX_FILES), diff: fairCut(diff, MAX_DIFF), log };
 }
 
-/** The ask to Friday for what `collect` found. */
+/** The ask to ACode for what `collect` found. */
 function messageAsk(root, found) {
   return { root, staged: found.staged, files: found.files, diff: found.diff, log: found.log };
 }
 
-async function askFriday(body) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
-  if (!base || !token) throw new Error("Friday is not connected to this editor. Reopen Code in Friday.");
+async function askACode(body) {
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
+  if (!base || !token) throw new Error("ACode is not connected to this editor. Reopen Code in ACode.");
   const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/commit-message`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-friday-vscode": token },
@@ -135,7 +135,7 @@ async function askFriday(body) {
     signal: AbortSignal.timeout(120000),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || `Friday answered ${res.status}`);
+  if (!res.ok) throw new Error(json.error || `ACode answered ${res.status}`);
   return json;
 }
 
@@ -182,7 +182,7 @@ function register(vscode, context, roots) {
     if (!found.files.length) return void vscode.window.showInformationMessage("There are no changes to write a message about.");
     const work = async () => {
       try {
-        return await askFriday(messageAsk(root, found));
+        return await askACode(messageAsk(root, found));
       } catch (e) {
         vscode.window.showErrorMessage(`Could not write the message: ${e && e.message ? e.message : e}`);
         return null;
@@ -197,7 +197,7 @@ function register(vscode, context, roots) {
     if (!box) return void vscode.window.showInformationMessage(answer.message);
     // A message already typed is the person's: replaced only when they say so.
     if (box.value && box.value.trim() && box.value.trim() !== answer.message.trim()) {
-      const pick = await vscode.window.showInformationMessage("Replace the message you started with the one Friday wrote?", "Replace", "Keep mine");
+      const pick = await vscode.window.showInformationMessage("Replace the message you started with the one ACode wrote?", "Replace", "Keep mine");
       if (pick !== "Replace") return;
     }
     box.value = answer.message;
@@ -206,7 +206,7 @@ function register(vscode, context, roots) {
     // The git view's own focus command: the box itself, so the person can edit before pressing Commit.
     vscode.commands.executeCommand("workbench.scm.focus").then(undefined, () => {});
   };
-  context.subscriptions.push(vscode.commands.registerCommand("friday.writeCommitMessage", run));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.writeCommitMessage", run));
 }
 
 module.exports = { register, collect, fairCut, parseNameStatus, parseLog, messageAsk, repoFor, doneNote, newFileDiff };

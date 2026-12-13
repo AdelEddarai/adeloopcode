@@ -10,14 +10,14 @@ import { spawnCli, type CliProcess } from "./spawn-cli.js";
  * Signing in to a coding tool spoken to over ACP by the ways it says it has (Arun, 2026-11-10: "ok lets begin we need to ensure
  * everything is stable and ready", after T3 Code, which signs every ACP agent in by the methods its `initialize` lists).
  *
- * The tool is started and asked (`initialize`, saying Friday can run a terminal sign-in and open a page for it). What it lists:
+ * The tool is started and asked (`initialize`, saying ACode can run a terminal sign-in and open a page for it). What it lists:
  *
  * - a terminal sign-in (`type: "terminal"`, or Zed's `_meta["terminal-auth"]`, as GitHub Copilot 1.0.103 lists its own): its
- *   command is handed back, to run in Friday's terminal or a window of its own, and a fresh conversation proves it after.
+ *   command is handed back, to run in ACode's terminal or a window of its own, and a fresh conversation proves it after.
  * - a sign-in it does itself (`type: "agent"`, the default): `authenticate` is asked for. It opens its page in the browser, or
- *   asks Friday to (`elicitation/create`), and its link is handed to the page either way. Signed in is a conversation that
+ *   asks ACode to (`elicitation/create`), and its link is handed to the page either way. Signed in is a conversation that
  *   opens (Orca: "Authentication alone does not prove a chat can start").
- * - a key (`env_var`), or nothing Friday can use: the tool's own login command, or the tool started in a terminal, as before.
+ * - a key (`env_var`), or nothing ACode can use: the tool's own login command, or the tool started in a terminal, as before.
  *
  * Antigravity takes this way with its personal Google sign-in (oauth-personal), and only Google's page is ever handed on for it.
  * While a sign-in waits, the tool's sign-in check answers from here (`acpSignInState`), rather than starting the tool every few
@@ -46,7 +46,7 @@ const PROMPT = "Open the following link to authenticate the ACP server:";
 type Current = SignInState & { child?: CliProcess; done: Promise<void> };
 const current = new Map<EngineTool, Current>();
 /**
- * The tools whose sign-in Friday proved here (a conversation opened after it), while this runs: for a tool whose sign-in it
+ * The tools whose sign-in ACode proved here (a conversation opened after it), while this runs: for a tool whose sign-in it
  * can't otherwise check (Gemini CLI without its Google file, Qwen, Droid), that is its answer, rather than "can't tell".
  * Forgotten as it signs out.
  */
@@ -54,7 +54,7 @@ const proven = new Set<EngineTool>();
 export const wasProven = (tool: EngineTool) => proven.has(tool);
 export const forgetProof = (tool: EngineTool) => void proven.delete(tool);
 
-/** Where a sign-in Friday is carrying out stands; null when none was started, or it ended a minute ago. */
+/** Where a sign-in ACode is carrying out stands; null when none was started, or it ended a minute ago. */
 export function acpSignInState(tool: EngineTool): SignInState | null {
   const c = current.get(tool);
   if (!c) return null;
@@ -170,8 +170,8 @@ const vars = (v: unknown): Record<string, string> =>
   v && typeof v === "object" ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([k, x]) => /^[A-Za-z_][\w]*$/.test(k) && typeof x === "string") as [string, string][]) : {};
 
 /**
- * Which of a tool's sign-in methods Friday takes, and how. A terminal sign-in first (it is the tool's own screen, nothing for
- * Friday to stand in the middle of), then one the tool does itself, the account kind before a key's or a company's; a key's
+ * Which of a tool's sign-in methods ACode takes, and how. A terminal sign-in first (it is the tool's own screen, nothing for
+ * ACode to stand in the middle of), then one the tool does itself, the account kind before a key's or a company's; a key's
  * alone is left to the tool's own login command.
  */
 export function pickMethod(init: any, launch: string[]): { terminal: { argv: string[]; env: Record<string, string> }; method: string } | { agent: string } | null {
@@ -222,7 +222,7 @@ export async function startAcpSignIn(tool: EngineTool, bin: string, opts: { wait
     said = true;
     answer(r);
   };
-  /** Not Friday's way after all: forgotten, the tool ended, and the route told which of its own ways to take. */
+  /** Not ACode's way after all: forgotten, the tool ended, and the route told which of its own ways to take. */
   const handBack = (r: SignInStart) => {
     if (mine()) current.delete(tool);
     reply(r);
@@ -301,7 +301,7 @@ export async function startAcpSignIn(tool: EngineTool, bin: string, opts: { wait
         continue;
       }
       if (m?.method && m.id !== undefined) {
-        // A page it asks Friday to open for its sign-in (ACP's URL elicitation): handed to the page, which opens it.
+        // A page it asks ACode to open for its sign-in (ACP's URL elicitation): handed to the page, which opens it.
         if (m.method === "elicitation/create" && m.params?.mode === "url" && me.phase === "waiting") {
           const url = agy ? agyLink(String(m.params.url ?? "")) : webLink(String(m.params.url ?? ""));
           if (url) {
@@ -371,7 +371,7 @@ export async function startAcpSignIn(tool: EngineTool, bin: string, opts: { wait
     params: {
       protocolVersion: 1,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, auth: { terminal: true }, elicitation: { url: {} } },
-      clientInfo: { name: "friday", title: "Friday", version: "1" },
+      clientInfo: { name: "friday", title: "ACode", version: "1" },
     },
   });
   return answered;

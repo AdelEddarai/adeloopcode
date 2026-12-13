@@ -59,7 +59,7 @@ export function UsageNotice() {
     <div className="usage-notice" role="status">
       <p>
         <b>Anonymous usage counts</b>
-        Friday counts how often it's opened, the sessions started and which coding tools it finds, so we can see what to fix.
+        ACode counts how often it's opened, the sessions started and which coding tools it finds, so we can see what to fix.
         Never your code, prompts, files or accounts.{" "}
         <button type="button" className="usage-notice-link" onClick={() => void openOutside(WHAT)}>
           What's sent

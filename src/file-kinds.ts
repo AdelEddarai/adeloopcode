@@ -1,5 +1,5 @@
 /**
- * Which files Friday can actually do something with.
+ * Which files ACode can actually do something with.
  *
  * Pure on purpose: the picker in the browser and the upload route on the
  * server have to agree, and they can only agree if they ask the same

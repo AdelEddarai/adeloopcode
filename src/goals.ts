@@ -3,7 +3,7 @@ import { runOf, type SessionState } from "./session/projection.js";
 import { MAIN_LANE, type SessionEvent } from "./types.js";
 
 /**
- * The person's goals, across everything they have going (Arun, 2026-10-31: Friday as the intelligence layer, "goals Friday
+ * The person's goals, across everything they have going (Arun, 2026-10-31: ACode as the intelligence layer, "goals ACode
  * drives"). The engines exist: a session's goal (goal.ts, judged after every turn), a hub (hubs.ts, planned into tasks across
  * tools), a Crew room running on its own toward one (team-selfrun.ts). This reads them all into one list and says, for each,
  * whether it is on track, waiting on the person, at risk and why, or met: from the logs alone, so a restart loses nothing and
@@ -170,7 +170,7 @@ export function rankGoals(goals: TrackedGoal[]): TrackedGoal[] {
 /** The one-tap answers for a goal at risk: carry on with the next step, or step back and re-plan. Sent to the agent on it. */
 export function goalChoices(g: TrackedGoal): { label: string; value: string }[] {
   return [
-    { label: "Keep going", value: `[Friday] The goal "${g.text}" is at risk: ${g.why ?? ""} Decide the next step toward it and do it now; if something is in your way, say what.` },
-    { label: "Re-plan", value: `[Friday] The goal "${g.text}" is off track: ${g.why ?? ""} Re-plan it: say what's done, what's left and what's in the way, then the new plan, and start on it.` },
+    { label: "Keep going", value: `[ACode] The goal "${g.text}" is at risk: ${g.why ?? ""} Decide the next step toward it and do it now; if something is in your way, say what.` },
+    { label: "Re-plan", value: `[ACode] The goal "${g.text}" is off track: ${g.why ?? ""} Re-plan it: say what's done, what's left and what's in the way, then the new plan, and start on it.` },
   ];
 }

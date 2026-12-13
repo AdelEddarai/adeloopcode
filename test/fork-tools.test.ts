@@ -1,5 +1,5 @@
 // A fork carries on with the source session's coding tools, in its folders (2026-10-27 QA: in the open-source edition a fork came
-// up on Friday Code with no model, and every message in it queued for good).
+// up on ACode Code with no model, and every message in it queued for good).
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ import { NO_MODELS } from "../src/local/no-models.js";
 import type { SessionState } from "../src/session/projection.js";
 
 // No computer here to start a tool on: the fork says so rather than starting a real one.
-process.env.FRIDAY_LOCAL_RUNNER = "0";
+process.env.ACODE_LOCAL_RUNNER = "0";
 
 test("a fork's tools: each lane's, the main lane's first, in the folder it was given and at its mode", () => {
   const engine = (tool: string, cwd: string, mode: string, copyOf?: string) => ({ tool, cwd, mode, hostId: "u", hostName: "U", online: true, sinceSeq: 1, ...(copyOf ? { copyOf } : {}) });
@@ -25,13 +25,13 @@ test("a fork's tools: each lane's, the main lane's first, in the folder it was g
   );
   assert.deepEqual(forkTools(state({ l2: engine("codex", "/w/api", "full") }, [{ id: "l2", name: "Codex" }]), true), [{ tool: "codex", cwd: "/w/api", mode: "full" }], "the only tool takes the main lane");
   assert.match(forkTools(state({}), true) as string, /no coding tool to carry on/, "nothing to carry on here");
-  assert.deepEqual(forkTools(state({}), false), [], "Friday's own agent carries it where there is one");
+  assert.deepEqual(forkTools(state({}), false), [], "ACode's own agent carries it where there is one");
 });
 
 test("forking where the tool can't start says why, and makes no fork nobody can work in", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-fork-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const post = (p: string, body?: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const made = (await (await post("/api/sessions", { title: "Checkout" })).json()) as { sessionId: string; invites: { owner: string } };

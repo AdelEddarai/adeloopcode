@@ -10,7 +10,7 @@ import { LOG, LOG_CACHE_BYTES, LogStore, logData, logFile, parseLog, type MockDa
 /**
  * The local edition's Redis: in this process, nothing to install, kept in one file on this computer.
  *
- * Friday's stores are written against Redis (sessions, the bus, everything else), and on someone's own computer there is no
+ * ACode's stores are written against Redis (sessions, the bus, everything else), and on someone's own computer there is no
  * Redis to point at. ioredis-mock speaks the same commands in memory, Lua scripts and pub/sub included, so every store works
  * unchanged. What it holds is written to `<home>/data.json` a moment after it changes and as the app closes, and read back as
  * it starts. Written whole or not at all (safe-file.ts writeAtomic), the file it replaces kept as `data.json.bak`: one that can't be
@@ -19,7 +19,7 @@ import { LOG, LOG_CACHE_BYTES, LogStore, logData, logFile, parseLog, type MockDa
  * Except each session's log, which is most of it and only grows: it is kept in `<home>/logs/<key's hash>.jsonl`, an entry a line,
  * and a save adds only the entries new since the last one. Written whole with the rest, a crew's day rewrote 150 MB every two
  * seconds and held the server for a quarter of a second each time (2026-11-04 soak: six agents made 10 MB in half an hour). A log
- * changed in place (secrets hidden, compaction: LSET) or cut is written whole again, that one file. The logs aren't read as Friday
+ * changed in place (secrets hidden, compaction: LSET) or cut is written whole again, that one file. The logs aren't read as ACode
  * starts, only their index (data.json says how many entries each file holds and its size): each is read from its file when it is
  * asked for, and the recently used ones kept in memory up to a ceiling (logs.ts).
  */
@@ -113,7 +113,7 @@ async function load(r: Redis, logs: LogStore, rows: Dumped[], home: string): Pro
     }
     if (px) await r.pexpire(k, px);
   }
-  // A session's log with a file that data.json doesn't name. A Friday from before logs had files (v0.2.10) reads such a data.json
+  // A session's log with a file that data.json doesn't name. A ACode from before logs had files (v0.2.10) reads such a data.json
   // as every log empty and saves it without them; started again on this one, every session's history would be gone and the next
   // write under its name would write over its file (2026-11-04 update check, going back to v0.2.10 and forward again). The
   // session's other keys are still there ({sid}), so its file is found by them and read back. A data.json written before the
@@ -191,13 +191,13 @@ function fitRepliesToMock(): void {
 
 /**
  * How saving is going, for the page (SaveBanner.tsx): whether it is failing now and why, and what was found wrong with the saved
- * state as Friday started, said once (spec 13, Arun 2026-11-24: "nothing a person did is ever lost"). A full disk only logged, and
- * a data.json that couldn't be read was set aside and Friday opened empty, with no word to the person either time.
+ * state as ACode started, said once (spec 13, Arun 2026-11-24: "nothing a person did is ever lost"). A full disk only logged, and
+ * a data.json that couldn't be read was set aside and ACode opened empty, with no word to the person either time.
  */
 export interface SavesState {
   /** Saving fails now: why, in plain words ("the disk is full"), and since when. Gone by itself once a save goes through. */
   failing?: { reason: string; since: number };
-  /** Friday couldn't read its saved state as it started: it opened the last good copy, from `copyAt`, or started fresh with the old file kept at `kept`. */
+  /** ACode couldn't read its saved state as it started: it opened the last good copy, from `copyAt`, or started fresh with the old file kept at `kept`. */
   notice?: { kind: "copy"; copyAt: number; at: number } | { kind: "fresh"; kept: string; at: number };
 }
 export interface SavesHealth {
@@ -209,7 +209,7 @@ export interface SavesHealth {
   /** Its routes (savesHttp), for app.ts, which then needn't load this file. */
   http(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean>;
   /**
-   * For Settings › Updates › Health (diagnostics.ts health): when a save last went through (data.json's own time until this Friday
+   * For Settings › Updates › Health (diagnostics.ts health): when a save last went through (data.json's own time until this ACode
    * has saved), and whether a change is still waiting to be written.
    */
   last?(): { savedAt: number | null; pending: boolean };
@@ -223,8 +223,8 @@ const RETRY_MAX_MS = 60_000;
 const LEFT_TEMP = /^\..+\.[0-9a-f]{8}\.tmp$/;
 
 /**
- * `home`: where Friday keeps its things on this computer (data.json, uploads). `saveMs`: how long after a change it is written.
- * `logCache`: the most bytes of session logs kept in memory beyond what must be (FRIDAY_LOG_CACHE_MB, else 64 MB).
+ * `home`: where ACode keeps its things on this computer (data.json, uploads). `saveMs`: how long after a change it is written.
+ * `logCache`: the most bytes of session logs kept in memory beyond what must be (ACODE_LOG_CACHE_MB, else 64 MB).
  */
 export async function localKV(home: string, saveMs = 2000, o: { logCache?: number } = {}): Promise<LocalKV> {
   fitRepliesToMock();
@@ -239,7 +239,7 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
   await raw.flushall();
   // The session logs: kept by the store in logs.ts, read from their files as they are asked for. Every command reaches the
   // mock's data through its `data` object, Lua scripts and MULTI too, so this one stands in for it (and for `sub`'s, a duplicate).
-  const fromEnv = Number(process.env.FRIDAY_LOG_CACHE_MB) * 1048576;
+  const fromEnv = Number(process.env.ACODE_LOG_CACHE_MB) * 1048576;
   const logs = new LogStore(home, { budget: o.logCache ?? (fromEnv > 0 ? fromEnv : LOG_CACHE_BYTES) });
   const mock = raw as unknown as { data: MockData; expires: { has(k: string): boolean; isExpired(k: string): boolean; delete(k: string): void }; context: { modifiedKeyEvents: { emit(e: string, k: string): void } } };
   mock.data = logData(mock.data, logs, mock.expires, (k) => mock.context.modifiedKeyEvents.emit("modified", k));
@@ -310,7 +310,7 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
 
   // A log read whole as it started has its index written soon, so the next start needn't read it again.
   let dirty = !!notice || unindexed;
-  /** When a save last went through: the file's own time until this Friday has saved. */
+  /** When a save last went through: the file's own time until this ACode has saved. */
   let savedAt: number | null = await stat(file).then((s) => s.mtimeMs, () => null);
   let timer: NodeJS.Timeout | null = null;
   let saving: Promise<void> = Promise.resolve();

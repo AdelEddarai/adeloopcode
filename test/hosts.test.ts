@@ -1,4 +1,4 @@
-// Hosts: your Fridays on other machines, run there as a service and opened here over SSH (src/local/hosts.ts, spec 15; Arun,
+// Hosts: your ACodes on other machines, run there as a service and opened here over SSH (src/local/hosts.ts, spec 15; Arun,
 // 2026-11-26: "we need proper infrastructure and setup for this to work… be very thorough").
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -12,7 +12,7 @@ import { hostResult, Hosts, hostScript, tunnelError, type AddJob } from "../src/
 
 // The published package by name, in this repository and in the public one alike: a clone of the public repo would otherwise pack
 // itself and copy it over first, a step these stand-in boxes don't answer (hostPackage).
-process.env.FRIDAY_HOST_PACKAGE = "public";
+process.env.ACODE_HOST_PACKAGE = "public";
 
 const sound = (script: string) => {
   const dir = mkdtempSync(path.join(tmpdir(), "fb-host-"));
@@ -20,62 +20,62 @@ const sound = (script: string) => {
   execFileSync("sh", ["-n", path.join(dir, "s.sh")]);
 };
 
-test("the install script is sound shell, installs the package it's given into ~/.friday-host, and stops an old service first", () => {
-  const s = hostScript({ part: "install", pkg: "./friday.tgz", label: "Hetzner" });
+test("the install script is sound shell, installs the package it's given into ~/.acode-host, and stops an old service first", () => {
+  const s = hostScript({ part: "install", pkg: "./acode.tgz", label: "Hetzner" });
   sound(s);
-  assert.match(s, /DIR="\$HOME\/\.friday-host"/);
-  assert.match(s, /PKG="\.\/friday\.tgz"/);
+  assert.match(s, /DIR="\$HOME\/\.acode-host"/);
+  assert.match(s, /PKG="\.\/acode\.tgz"/);
   assert.match(s, /case "\$PKG" in \.\/\*\) PKG="\$DIR\/\$\{PKG#\.\/\}"/, "a package sent there is read from beside it");
   assert.match(s, /"\$NPM" install --prefix "\$DIR"/);
   assert.match(s, /"\$MAJOR" -ge 22/);
-  assert.ok(s.indexOf("systemctl --user disable --now friday-host.service") < s.indexOf('"$NPM" install'), "the old service stopped before installing over it");
-  assert.match(s, /FRIDAY_INSTALLED/);
+  assert.ok(s.indexOf("systemctl --user disable --now acode-host.service") < s.indexOf('"$NPM" install'), "the old service stopped before installing over it");
+  assert.match(s, /ACODE_INSTALLED/);
   // No package here: the public one, by name; anything that isn't a plain path or name is refused for the public one.
   assert.match(hostScript({ part: "install" }), /PKG="github:AdelEddarai\/adeloopcode"/);
   assert.match(hostScript({ part: "install", pkg: "x'; rm -rf ~; '" }), /PKG="github:AdelEddarai\/adeloopcode"/);
 });
 
-test("the service script is sound shell: a port free there from the ones offered, Friday headless on it as a service, waited for", () => {
-  const s = hostScript({ part: "service", ports: [4600, 4601, 99999, 80], label: "Mac mini", env: { FRIDAY_NO_TELEMETRY: "1", "BAD KEY": "x", FRIDAY_X: "a b; rm" } });
+test("the service script is sound shell: a port free there from the ones offered, ACode headless on it as a service, waited for", () => {
+  const s = hostScript({ part: "service", ports: [4600, 4601, 99999, 80], label: "Mac mini", env: { ACODE_NO_TELEMETRY: "1", "BAD KEY": "x", ACODE_X: "a b; rm" } });
   sound(s);
   assert.match(s, /' 4600 4601\)/, "only real, unprivileged ports are offered");
-  assert.match(s, /"FRIDAY_HOME=\$DIR\/data" "PORT=\$PORT" "FRIDAY_SERVICE=1" "FRIDAY_NO_OPEN=1" "FRIDAY_HOST=1" "FRIDAY_NO_TELEMETRY=1"/);
+  assert.match(s, /"ACODE_HOME=\$DIR\/data" "PORT=\$PORT" "ACODE_SERVICE=1" "ACODE_NO_OPEN=1" "ACODE_HOST=1" "ACODE_NO_TELEMETRY=1"/);
   assert.doesNotMatch(s, /BAD KEY|a b; rm/, "an environment value that could break out of the script is left out");
   assert.match(s, /--no-open/);
-  assert.match(s, /friday-host\.service/);
+  assert.match(s, /acode-host\.service/);
   assert.match(s, /loginctl enable-linger/);
-  assert.match(s, /com\.tryfriday\.host/);
+  assert.match(s, /com\.acode\.host/);
   assert.match(s, /<key>SuccessfulExit<\/key><false\/>/);
-  assert.match(s, /\/api\/host\/status/, "up once its own address answers as Friday");
-  assert.match(s, /FRIDAY_UP \$UP/);
-  assert.match(s, /Description=Friday, as a host for %s/);
+  assert.match(s, /\/api\/host\/status/, "up once its own address answers as ACode");
+  assert.match(s, /ACODE_UP \$UP/);
+  assert.match(s, /Description=ACode, as a host for %s/);
 });
 
 test("the remove script stops the service everywhere it may run and takes the program off, keeping the data", () => {
   const s = hostScript({ part: "remove" });
   sound(s);
-  assert.match(s, /systemctl --user disable --now friday-host\.service/);
-  assert.match(s, /launchctl bootout "gui\/\$\(id -u\)\/com\.tryfriday\.host"/);
+  assert.match(s, /systemctl --user disable --now acode-host\.service/);
+  assert.match(s, /launchctl bootout "gui\/\$\(id -u\)\/com\.acode\.host"/);
   assert.match(s, /kill "\$PID"/);
   assert.match(s, /rm -rf "\$DIR\/node_modules"/);
   assert.doesNotMatch(s, /rm -rf "\$DIR"\s|rm -rf "\$DIR\/data"/, "its sessions and settings stay");
-  assert.match(s, /FRIDAY_REMOVED/);
+  assert.match(s, /ACODE_REMOVED/);
 });
 
 test("what setup said, in words: up on a port with how it runs, a warning for no linger or the background, or why it failed", () => {
-  const ok = hostResult("FRIDAY_OS Linux 6.8.0 x86_64\nFRIDAY_STEP service\nFRIDAY_UP 4612 0.4.4\nFRIDAY_DONE systemd\n", "hetzner");
+  const ok = hostResult("ACODE_OS Linux 6.8.0 x86_64\nACODE_STEP service\nACODE_UP 4612 0.4.4\nACODE_DONE systemd\n", "hetzner");
   assert.deepEqual(ok, { ok: true, port: 4612, version: "0.4.4", how: "systemd", os: "Linux 6.8.0 x86_64" });
-  const linger = hostResult("FRIDAY_WARN linger\nFRIDAY_UP 4612 0.4.4\nFRIDAY_DONE systemd\n", "box");
+  const linger = hostResult("ACODE_WARN linger\nACODE_UP 4612 0.4.4\nACODE_DONE systemd\n", "box");
   assert.ok(linger.ok && /loginctl enable-linger/.test(linger.warn ?? ""));
-  const bg = hostResult("FRIDAY_UP 4612 0.4.4\nFRIDAY_DONE background\n", "box");
+  const bg = hostResult("ACODE_UP 4612 0.4.4\nACODE_DONE background\n", "box");
   assert.ok(bg.ok && /won't come back by itself/.test(bg.warn ?? ""));
   const cases: [string, RegExp][] = [
-    ["FRIDAY_ERROR old-node 18", /Node 18\. Friday needs Node 22/],
-    ["FRIDAY_ERROR no-node", /doesn't have Node/],
-    ["FRIDAY_ERROR no-git", /doesn't have git/],
-    ["npm ERR! 404\nFRIDAY_ERROR install", /couldn't be installed on box: npm ERR! 404/],
-    ["FRIDAY_ERROR no-port", /None of the ports/],
-    ["listen EADDRINUSE\nFRIDAY_ERROR not-up", /didn't start within four minutes\. Its log: listen EADDRINUSE/],
+    ["ACODE_ERROR old-node 18", /Node 18\. ACode needs Node 22/],
+    ["ACODE_ERROR no-node", /doesn't have Node/],
+    ["ACODE_ERROR no-git", /doesn't have git/],
+    ["npm ERR! 404\nACODE_ERROR install", /couldn't be installed on box: npm ERR! 404/],
+    ["ACODE_ERROR no-port", /None of the ports/],
+    ["listen EADDRINUSE\nACODE_ERROR not-up", /didn't start within four minutes\. Its log: listen EADDRINUSE/],
     ["Permission denied (publickey).", /didn't accept your key/],
     ["ssh: Could not resolve hostname box", /Couldn't find box/],
     ["Host key verification failed.", /key couldn't be checked/],
@@ -97,11 +97,11 @@ test("why a tunnel closed, in words", () => {
 
 /**
  * The whole job with ssh stood in: each step said as it goes, the host kept with the port its service came up on, its "tunnel" up
- * (a server here answering /api/host/status as its Friday would), then updated and removed. The stand-in records what was run.
+ * (a server here answering /api/host/status as its ACode would), then updated and removed. The stand-in records what was run.
  */
 test("adding a host: connected, installed, started, opened, each step said; updated in place; removed, its data left there", async (t) => {
   const home = mkdtempSync(path.join(tmpdir(), "fb-hosts-"));
-  // Its Friday, as the tunnel would bring it here: on the port setup said.
+  // Its ACode, as the tunnel would bring it here: on the port setup said.
   let running = 2;
   const box = http.createServer((req, res) => {
     if (req.url === "/api/host/status" && req.headers.origin === undefined) return void res.end(JSON.stringify({ version: "0.4.4", name: "hetzner", host: true, running }));
@@ -116,9 +116,9 @@ test("adding a host: connected, installed, started, opened, each step said; upda
     const stdin = typeof o.stdin === "string" ? o.stdin : "";
     ran.push({ args: args.join(" "), stdin });
     if (args.at(-1)?.startsWith("uname")) return { code: 0, out: "Linux 6.8.0 x86_64\n/home/ada\n" };
-    if (/FRIDAY_INSTALLED \$/.test(stdin)) return { code: 0, out: "FRIDAY_OS Linux 6.8.0 x86_64\nFRIDAY_STEP install\nFRIDAY_INSTALLED 0.4.4\n" };
-    if (/FRIDAY_STEP service/.test(stdin)) return { code: 0, out: `FRIDAY_OS Linux 6.8.0 x86_64\nFRIDAY_UP ${port} 0.4.4\nFRIDAY_DONE systemd\n` };
-    if (/FRIDAY_REMOVED/.test(stdin)) return { code: 0, out: "FRIDAY_REMOVED\n" };
+    if (/ACODE_INSTALLED \$/.test(stdin)) return { code: 0, out: "ACODE_OS Linux 6.8.0 x86_64\nACODE_STEP install\nACODE_INSTALLED 0.4.4\n" };
+    if (/ACODE_STEP service/.test(stdin)) return { code: 0, out: `ACODE_OS Linux 6.8.0 x86_64\nACODE_UP ${port} 0.4.4\nACODE_DONE systemd\n` };
+    if (/ACODE_REMOVED/.test(stdin)) return { code: 0, out: "ACODE_REMOVED\n" };
     return { code: 1, out: "?" };
   };
   // The port its service came up on answers already (this test's stand-in), so the tunnel takes it as that host's, as a tunnel
@@ -133,14 +133,14 @@ test("adding a host: connected, installed, started, opened, each step said; upda
   assert.equal(done.error, undefined, done.error);
   assert.deepEqual(done.steps.map((s) => s.state), ["done", "done", "done", "done"]);
   assert.equal(done.steps[0]!.text, "Connected to ada@hetzner (Linux, x86_64)");
-  assert.equal(done.steps[1]!.text, "Friday 0.4.4 installed there");
+  assert.equal(done.steps[1]!.text, "ACode 0.4.4 installed there");
   assert.equal(done.steps[2]!.text, "Running as a systemd service");
   assert.equal(done.host?.label, "Hetzner");
   assert.equal(done.host?.port, port);
   assert.equal(done.host?.link, "up");
   assert.equal(done.host?.running, 2);
   // Without a package of this edition to carry (a test, a hosted build), the public one by name; nothing copied.
-  assert.ok(!ran.some((r) => /cat > "\$HOME\/\.friday-host\/friday\.tgz"/.test(r.args)));
+  assert.ok(!ran.some((r) => /cat > "\$HOME\/\.acode-host\/acode\.tgz"/.test(r.args)));
   assert.ok(ran.some((r) => /PKG="github:AdelEddarai\/adeloopcode"/.test(r.stdin)));
   // Kept on disk, owner-only.
   const kept = JSON.parse(await readFile(path.join(home, "hosts.json"), "utf8")) as { hosts: { ssh: string; port: number; how: string }[] };
@@ -155,14 +155,14 @@ test("adding a host: connected, installed, started, opened, each step said; upda
   assert.equal((await hosts.list()).length, 1);
   assert.equal((await hosts.list())[0]!.id, id, "the same host, kept");
   // Its own port offered first when it's updated.
-  assert.match(ran.filter((r) => /FRIDAY_STEP service/.test(r.stdin)).at(-1)!.stdin, new RegExp(`' ${port}( |\\))`));
+  assert.match(ran.filter((r) => /ACODE_STEP service/.test(r.stdin)).at(-1)!.stdin, new RegExp(`' ${port}( |\\))`));
   // Renamed; then removed: the remove script run there, and gone here.
   await hosts.rename(id, "  Hetzner  box ");
   assert.equal((await hosts.list())[0]!.label, "Hetzner box");
   await assert.rejects(hosts.rename(id, "   "), /Give it a name/);
   const gone = await hosts.remove(id);
-  assert.deepEqual(gone, { ok: true, left: "Its sessions and settings stay on ada@hetzner in ~/.friday-host/data." });
-  assert.ok(ran.some((r) => /FRIDAY_REMOVED/.test(r.stdin)));
+  assert.deepEqual(gone, { ok: true, left: "Its sessions and settings stay on ada@hetzner in ~/.acode-host/data." });
+  assert.ok(ran.some((r) => /ACODE_REMOVED/.test(r.stdin)));
   assert.deepEqual(await hosts.list(), []);
 });
 
@@ -185,7 +185,7 @@ test("a failed step stops the job there and says why; nothing is kept", async (t
   const hosts = new Hosts({
     home,
     log: () => {},
-    ssh: async (args, o) => (args.at(-1)?.startsWith("uname") ? { code: 0, out: "Linux 6.8.0\n/home/x\n" } : typeof o.stdin === "string" && /FRIDAY_INSTALLED \$/.test(o.stdin) ? { code: 21, out: "FRIDAY_ERROR old-node 18\n" } : { code: 1, out: "" }),
+    ssh: async (args, o) => (args.at(-1)?.startsWith("uname") ? { code: 0, out: "Linux 6.8.0\n/home/x\n" } : typeof o.stdin === "string" && /ACODE_INSTALLED \$/.test(o.stdin) ? { code: 21, out: "ACODE_ERROR old-node 18\n" } : { code: 1, out: "" }),
   });
   t.after(() => hosts.stop());
   const job = hosts.add("box") as AddJob;
@@ -202,7 +202,7 @@ test("a failed step stops the job there and says why; nothing is kept", async (t
 });
 
 test("a host is opened with a pass made from its own key, read over SSH; one from before the key at its plain address", async () => {
-  // A host's Friday answers only what carries its key (src/local/local-key.ts): this computer reads it from the box with the
+  // A host's ACode answers only what carries its key (src/local/local-key.ts): this computer reads it from the box with the
   // person's own SSH login, and opens the host by a link good once, never with the key itself in an address.
   const { Tickets } = await import("../src/local/local-key.js");
   const home = mkdtempSync(path.join(tmpdir(), "fb-hosts-"));
@@ -214,8 +214,8 @@ test("a host is opened with a pass made from its own key, read over SSH; one fro
   const url = (await hosts.enterUrl("abcdef012345"))!;
   assert.match(url, /^http:\/\/127\.0\.0\.1:4999\/#k=/);
   assert.ok(!url.includes(key), "the key itself is in no address");
-  assert.ok(new Tickets(key).take(url.split("#k=")[1]), "the pass is one the host's Friday takes");
-  assert.match(asked[0]!, /^-- box cat "\$HOME\/\.friday-host\/data\/local-key"/);
+  assert.ok(new Tickets(key).take(url.split("#k=")[1]), "the pass is one the host's ACode takes");
+  assert.match(asked[0]!, /^-- box cat "\$HOME\/\.acode-host\/data\/local-key"/);
   await hosts.enterUrl("abcdef012345");
   assert.equal(asked.length, 1, "read once, then kept a while");
   assert.ok(!JSON.stringify(await hosts.list()).includes(key), "and never in what the page is told about hosts");

@@ -22,7 +22,7 @@ export function BisectCard({ culprit: c }: { culprit: Culprit }) {
     const row = card.current?.closest<HTMLElement>("[data-feed-sid]");
     const sid = row?.dataset.feedSid ?? "";
     const ask: AskLane = { lane: row?.dataset.lane || MAIN_LANE, text, reply: done, ...(sid ? { sid } : {}) };
-    window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (!ask.handled) setAsked("Open the chat to send that");
   };
   const copy = () => {
@@ -45,7 +45,7 @@ export function BisectCard({ culprit: c }: { culprit: Culprit }) {
       {c.files.length > 0 && (
         <div className="bsc-files" role="group" aria-label="Files it changed">
           {c.files.map((f) => (
-            <button key={f} type="button" className="bsc-file" title={`Open ${f}${ideHint()}`} onClick={() => window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: f }, cancelable: true }))}>
+            <button key={f} type="button" className="bsc-file" title={`Open ${f}${ideHint()}`} onClick={() => window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: f }, cancelable: true }))}>
               {f}
             </button>
           ))}
@@ -58,7 +58,7 @@ export function BisectCard({ culprit: c }: { culprit: Culprit }) {
         <button type="button" className="bsc-btn" onClick={() => send(revertText(c), "Asked for a revert")} title="Prepares a revert commit. Nothing is pushed.">Revert it</button>
         <button type="button" className={`bsc-btn${inIde ? "" : " on"}`} onClick={() => send(fixForwardText(c), "Asked for a fix")}>Fix it</button>
         {inIde && (
-          <button type="button" className="bsc-btn on" onClick={() => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: { name: "openCommit", arg: c.commit } }))}>
+          <button type="button" className="bsc-btn on" onClick={() => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: { name: "openCommit", arg: c.commit } }))}>
             Open the change
           </button>
         )}

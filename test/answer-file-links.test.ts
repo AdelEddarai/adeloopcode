@@ -9,7 +9,7 @@ import { fileLinkOf } from "../src/client/answer-format.js";
 // An agent's links to its files, as a Crew teammate wrote them: drawn "working plan [blocked]" and "download audit [blocked]" by
 // the Markdown hardener (Arun, 2026-10-29). Now each is the app's file chip, and a link that must stay refused is its words alone.
 const said = [
-  "Here is the [working plan](working-plan.md), the [download audit](file:///Users/arun/Friday/mates/kit/audit.pdf),",
+  "Here is the [working plan](working-plan.md), the [download audit](file:///Users/arun/ACode/mates/kit/audit.pdf),",
   "notes in [the folder](./notes/launch%20notes.md) and [the site](https://example.com/docs).",
   "Never [click me](javascript:alert(1)) or [this](data:text/html,hi).",
 ].join(" ");
@@ -35,7 +35,7 @@ test("links to files are file chips, refused links plain words, and nothing says
   assert.ok(!out.includes("[blocked]"), out);
   assert.match(out, /class="file-chip"[^>]*aria-label="Open working plan"/);
   assert.match(out, /title="Open working-plan\.md/);
-  assert.match(out, /title="Open \/Users\/arun\/Friday\/mates\/kit\/audit\.pdf/);
+  assert.match(out, /title="Open \/Users\/arun\/ACode\/mates\/kit\/audit\.pdf/);
   assert.match(out, /title="Open notes\/launch notes\.md/);
   assert.match(out, /data-streamdown="link"[^>]*>the site</, "a web address stays a link");
   assert.match(out, /Never click me or this\./);

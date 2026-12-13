@@ -48,7 +48,7 @@ import { StateRing, byState, elapsed, PresenceRing, useBlink, useFlip, useNow, t
 import { LazyAnswer } from "./lazy-answer.js";
 import { EVERYONE, mentionsIn, namedIn, namesEveryone } from "./teammate-mentions.js";
 import { threadsOf, type ThreadState } from "./team-threads.js";
-import { gist, isFridayNote, plainLine, splitQuote, withoutFridayNotes } from "./team-room.js";
+import { gist, isACodeNote, plainLine, splitQuote, withoutACodeNotes } from "./team-room.js";
 import { Avatar } from "./icons.js";
 import { createPortal } from "react-dom";
 import { ACCESS, backupFor, sayMate, type MateSays } from "./team-status.js";
@@ -295,7 +295,7 @@ const here = (sid: string): TeammateView[] => matesIn(sid).map(({ lane, m }) => 
  * read lands, at startup, Code's list had nothing to tell a Crew room by and showed them all; and a room that left the team's
  * lists kept its row in Code (Arun, 2026-11-04: "WHY ARE CREW SESSIONS APPEARING IN THE CODE SESSIONS SIDE BAR").
  */
-const CREW_SIDS = "friday.crew.sids";
+const CREW_SIDS = "acode.crew.sids";
 const crewSeen: Set<string> = (() => {
   try {
     return new Set(JSON.parse(localStorage.getItem(CREW_SIDS) ?? "[]") as string[]);
@@ -344,7 +344,7 @@ export const useTeamKnown = () => useSyncExternalStore(subscribe, teamKnown);
 /** The Team room is to open as the Team tab next shows: set by turning to it, not by the tab being remembered at launch. */
 let openOnShow = false;
 
-const TAB = "friday.sidebar.team";
+const TAB = "acode.sidebar.team";
 const readTab = () => {
   try {
     return localStorage.getItem(TAB) === "1";
@@ -358,8 +358,8 @@ export function useTeamTab(): [boolean, (on: boolean) => void] {
   const [on, setOn] = useState(readTab);
   useEffect(() => {
     const heard = () => setOn(readTab());
-    addEventListener("friday:team-tab", heard);
-    return () => removeEventListener("friday:team-tab", heard);
+    addEventListener("acode:team-tab", heard);
+    return () => removeEventListener("acode:team-tab", heard);
   }, []);
   return [on, setTeamTab];
 }
@@ -377,11 +377,11 @@ export function setTeamTab(on: boolean, { stay = false }: { stay?: boolean } = {
   } catch {
     // A preference: losing it costs nothing.
   }
-  dispatchEvent(new Event("friday:team-tab"));
+  dispatchEvent(new Event("acode:team-tab"));
 }
 
 /** Opens the New teammate page from anywhere (the sidebar's New teammate button): App.tsx turns to it. */
-export const newTeammate = () => dispatchEvent(new Event("friday:new-teammate"));
+export const newTeammate = () => dispatchEvent(new Event("acode:new-teammate"));
 
 /** Asks for the team again now (after a change, or when told something moved). */
 let asked = 0;
@@ -416,7 +416,7 @@ export async function refreshTeam(identity: Identity): Promise<Team | null> {
 
 /**
  * The morning brief, said outside the app while the window is hidden (Arun, 2026-10-28: "at the away-until time, or when he returns,
- * Friday posts a deterministic brief in the Team room and notifies"): what got done and what needs the person, a press from it.
+ * ACode posts a deterministic brief in the Team room and notifies"): what got done and what needs the person, a press from it.
  */
 async function briefReady(identity: Identity, since: number, sid: string): Promise<void> {
   if (typeof Notification === "undefined" || Notification.permission !== "granted" || !awayFromApp() || !notificationsOn()) return;
@@ -424,7 +424,7 @@ async function briefReady(identity: Identity, since: number, sid: string): Promi
   const says = b ? [b.done.length && `${b.done.length} done`, b.waiting.length && `${b.waiting.length} need${b.waiting.length === 1 ? "s" : ""} you`, b.failed.length && `${b.failed.length} didn't finish`].filter(Boolean).join(" · ") : "";
   try {
     const n = new Notification("Your crew's morning brief", { body: says || "What the crew did while you were away is in the Crew room.", tag: `${sid}:brief` });
-    n.onclick = () => (window.focus(), n.close(), setTeamTab(true), dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid } })));
+    n.onclick = () => (window.focus(), n.close(), setTeamTab(true), dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid } })));
   } catch {
     // Notifications are a courtesy; a browser that refuses them changes nothing.
   }
@@ -462,12 +462,12 @@ export function useTeam(identity: Identity): Team | null {
     void refreshTeam(identity);
     const now = () => void refreshTeam(identity);
     document.addEventListener("visibilitychange", now);
-    addEventListener("friday:teammates", now);
+    addEventListener("acode:teammates", now);
     return () => {
       subs.delete(f);
       if (--users === 0 && timer) (timer(), (timer = null));
       document.removeEventListener("visibilitychange", now);
-      removeEventListener("friday:teammates", now);
+      removeEventListener("acode:teammates", now);
     };
   }, [identity.id]);
   return on ? team : null;
@@ -567,8 +567,8 @@ export function mergeSends<T>(sid: string, items: T[], evOf: (it: T) => SessionE
   const first = new Map<string, SessionEvent>();
   return items.filter((it) => {
     const ev = evOf(it);
-    // A check-in or Friday's own note is the teammate's alone, though the same words go to another at the same moment.
-    if (!ev || ev.body.type !== "instruction" || ev.actor.kind !== "human" || ev.body.mesh || isCheckIn(ev.body.text) || isFridayNote(ev)) return true;
+    // A check-in or ACode's own note is the teammate's alone, though the same words go to another at the same moment.
+    if (!ev || ev.body.type !== "instruction" || ev.actor.kind !== "human" || ev.body.mesh || isCheckIn(ev.body.text) || isACodeNote(ev)) return true;
     const key = `${ev.actor.id}|${ev.body.text}`;
     const was = first.get(key);
     if (was && Math.abs(ev.ts - was.ts) < 5000 && (ev.lane ?? "main") !== (was.lane ?? "main")) {
@@ -586,7 +586,7 @@ export function mergeSends<T>(sid: string, items: T[], evOf: (it: T) => SessionE
 
 /**
  * The face of whoever did what an event line says: the teammate that did it, by its name, or the person; the line is theirs
- * (2026-10-27 audit: "Nova added Pip" showed Pip's face, the one added). Null for Friday's own, which the caller marks.
+ * (2026-10-27 audit: "Nova added Pip" showed Pip's face, the one added). Null for ACode's own, which the caller marks.
  */
 function actorFace(ev: SessionEvent): ReactNode {
   if (ev.actor.kind === "human") return <Avatar name={ev.actor.name} id={ev.actor.id} size={20} />;
@@ -594,17 +594,17 @@ function actorFace(ev: SessionEvent): ReactNode {
   return ev.actor.kind === "agent" && m ? <Face seed={m.look ?? m.name} size={20} /> : null;
 }
 
-/** Friday's own note to a teammate in a team's chat ("[Friday] …": carry on, a reminder), as a line, not a message from the person. */
-export function FridayLine({ text, lane, stamp }: { text: string; lane: string; stamp: ReactNode }) {
+/** ACode's own note to a teammate in a team's chat ("[ACode] …": carry on, a reminder), as a line, not a message from the person. */
+export function ACodeLine({ text, lane, stamp }: { text: string; lane: string; stamp: ReactNode }) {
   const m = mateOn(lane);
   return (
     <div className="tt-event">
-      {/* Friday's mark: it is Friday speaking, not the teammate it speaks to (2026-10-27 audit). */}
+      {/* ACode's mark: it is ACode speaking, not the teammate it speaks to (2026-10-27 audit). */}
       <span className="tt-event-face">
         <EngineMark tool="" size={16} />
       </span>
       <span className="tt-event-text">
-        <b>Friday</b> to <b>{m?.name ?? "a teammate"}:</b> <span className="tt-event-ask">{text.slice(9).split(/\n|(?<=\.)\s/)[0]}</span>
+        <b>ACode</b> to <b>{m?.name ?? "a teammate"}:</b> <span className="tt-event-ask">{text.slice(9).split(/\n|(?<=\.)\s/)[0]}</span>
       </span>
       <span className="tt-stamp">{stamp}</span>
     </div>
@@ -824,12 +824,12 @@ export function TeamRecipients({ sid, text }: { sid: string; text: string }) {
 export const namesSomeone = (sid: string, text: string) => namedIn(text, here(sid)).length > 0;
 
 /**
- * What a teammate runs on, by name: its coding tool, or "Your model" for one of the person's own models through Friday Code
+ * What a teammate runs on, by name: its coding tool, or "Your model" for one of the person's own models through ACode Code
  * (Settings › Your models; Arun, 2026-10-27: "be able to run your own models and stuff for teammates as well").
  */
 export const toolName = (tool: MateTool): string => (tool === "friday" ? "Your model" : ENGINE_NAMES[tool]);
 
-/** Its mark: its coding tool's, or Friday's own for one on the person's own model. */
+/** Its mark: its coding tool's, or ACode's own for one on the person's own model. */
 export const markOf = (tool: MateTool): EngineTool | "" => (tool === "friday" ? "" : tool);
 
 /** What a teammate runs on, in a few words: Smart routing, a model's name, or its tool's default; an own model by its name in Settings. */
@@ -865,14 +865,14 @@ export function TeammatePicker({ identity, tool, model, effort, onChange, onEffo
   return (
     <AgentModelPicker
       engine={tool === "friday" ? "" : tool}
-      // Its own coding tools, and Friday Code on one of the person's own models (Settings › Your models), never Friday's: the
+      // Its own coding tools, and ACode Code on one of the person's own models (Settings › Your models), never ACode's: the
       // models are listed beside it, and with none set up yet it says how to add one (Arun, 2026-10-27: "be able to run your own
       // models and stuff for teammates as well").
       onEngine={(t) => (t ? onChange(t, ENGINE_MODEL_INFO[t].some((m) => m.id === model) ? model : canRoute(t) ? "auto" : "") : onChange("friday", own.some((m) => m.choice === model) ? model : (own[0]?.choice ?? "")))}
       model={tool === "friday" ? "" : model}
       onModel={(id) => onChange(tool, id)}
       fridayModelId={tool === "friday" ? model : ""}
-      onFridayModel={(id) => onChange("friday", id)}
+      onACodeModel={(id) => onChange("friday", id)}
       fridayName="Your model"
       ownOnly
       plan="free"
@@ -1512,12 +1512,12 @@ function Bubble({ text, tone, whole }: { text: string; tone?: string; /** Never 
 
 /**
  * What one teammate sends another, in the room: its first sentence, with "Read all" opening the whole of it (Arun, 2026-11-01, a
- * task brief of a dozen lines: "there is a lot of reading and stuff"). Friday's own notes to the agent are never shown; a short
+ * task brief of a dozen lines: "there is a lot of reading and stuff"). ACode's own notes to the agent are never shown; a short
  * message is shown as it is.
  */
 function Gist({ text, tone }: { text: string; tone?: string }) {
   const [open, setOpen] = useState(false);
-  const own = withoutFridayNotes(text);
+  const own = withoutACodeNotes(text);
   const g = gist(own);
   if (!g.more || isLocal()) return <Bubble text={own} whole {...(tone ? { tone } : {})} />;
   if (open)
@@ -1583,8 +1583,8 @@ export function TeamTalk(p: {
           <Who lane={p.fromLane} size={18} fallback={p.fromMark} />
         </span>
         <GitBranchIcon className="tt-assign-mark" aria-hidden="true" />
-        <span className="tt-assign-text" title={withoutFridayNotes(p.text)}>
-          <b>Assigned to {p.toName}</b>: {plainLine(boardTitle(withoutFridayNotes(p.text).split("\n").find((l) => l.trim()) ?? ""))}
+        <span className="tt-assign-text" title={withoutACodeNotes(p.text)}>
+          <b>Assigned to {p.toName}</b>: {plainLine(boardTitle(withoutACodeNotes(p.text).split("\n").find((l) => l.trim()) ?? ""))}
         </span>
         {/* Where it stands, never cut short by a long task: its own column. */}
         <span className={`tt-assign-status is-${p.status?.how ?? "none"}`}>{p.status?.word ?? ""}</span>
@@ -1691,7 +1691,7 @@ export function teamAttention<T extends { sid: string; title: string; lane?: str
 /**
  * The Agent Board's cards, a team's as its teammates (Arun, 2026-10-28: the critique's "the global Agent Board groups team sessions
  * by teammate and never shows raw error text"): titled by the teammate and where ("Nova · Team room"), the board's prefix and
- * Friday's mark off what it was asked, and an error said in words ("Out of usage until 1:26 PM", not "…limit reached|1793…").
+ * ACode's mark off what it was asked, and an error said in words ("Out of usage until 1:26 PM", not "…limit reached|1793…").
  */
 export function teamCards<C extends { sid: string; lane: string; title: string; task: string; detail: string; agent: string }>(cards: C[] | null): C[] | null {
   if (!cards || !team) return cards;
@@ -1699,7 +1699,7 @@ export function teamCards<C extends { sid: string; lane: string; title: string; 
     if (!isTeamSid(c.sid)) return c;
     const m = mateOn(c.lane);
     const where = team?.rooms?.find((r) => r.sid === c.sid)?.name ?? "Crew room";
-    return { ...c, title: `${m?.name ?? c.agent} · ${where}`, agent: m?.name ?? c.agent, task: boardTitle(c.task.replace(/^\[Friday\]\s*/, "")), detail: plainError(c.detail) };
+    return { ...c, title: `${m?.name ?? c.agent} · ${where}`, agent: m?.name ?? c.agent, task: boardTitle(c.task.replace(/^\[ACode\]\s*/, "")), detail: plainError(c.detail) };
   });
   // A teammate's cards together, the way the sidebar lists them.
   const rank = (c: C) => (isTeamSid(c.sid) ? (team?.teammates.findIndex((m) => m.id === mateOn(c.lane)?.id) ?? 99) : -1);
@@ -1865,7 +1865,7 @@ export function queueWhy(lane: string): string | null {
 
 /**
  * A team session's agents for its Agents panel (AgentsHub.tsx): its teammates, each as the sidebar has it where that differs from
- * its lane's own record (offline; on its backup tool since its own ran out), and not the session's own Friday Code, which no
+ * its lane's own record (offline; on its backup tool since its own ran out), and not the session's own ACode Code, which no
  * teammate is.
  */
 export function teamHubAgents<A extends { lane: string; status: string; line: string; tool: EngineTool | null; model?: string | null; mode?: EngineMode | null }>(state: { id?: string; engines: Record<string, { tool?: EngineTool | null } | undefined> }, agents: A[]): A[] {
@@ -2105,7 +2105,7 @@ export function teammateMark(lane: string, size: number): { tool: MateTool; mark
 }
 
 /** The sidebar's Teammates: the Team room, then each teammate like a person, with what it is on under its name. */
-const TRAYS_FOLDED = "friday.crew.foldedTrays";
+const TRAYS_FOLDED = "acode.crew.foldedTrays";
 
 export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], marks }: { identity: Identity; onOpen: (r: RecentSession) => void; activeSid: string | null; /** What waits on the person (Attention.tsx): the team's own are listed first here. */ needs?: Attention[]; /** What the Needs you page lists and isn't put off (Attention.tsx needs): what the rooms' "N needs you" counts. */ marks?: NeedMark[] }) {
   // The sidebar already keeps the team fresh (Sidebar.tsx useTeam): read it here, without a second timer.
@@ -2170,8 +2170,8 @@ export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], mark
   // A room taken away from its own header: back to the Team room.
   useEffect(() => {
     const back = () => team && openTeammate(team, null, onOpen);
-    addEventListener("friday:open-team", back);
-    return () => removeEventListener("friday:open-team", back);
+    addEventListener("acode:open-team", back);
+    return () => removeEventListener("acode:open-team", back);
   }, [onOpen]);
   // Turning to the Team tab opens the Team room, unless the team (or one of its rooms) is already what is open. Not the tab
   // being remembered at launch: a link or a notification opening a Code session then kept its session.
@@ -2180,7 +2180,7 @@ export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], mark
     openOnShow = false;
     // Nobody on the crew yet: its first run (TeamHome, the Starter crew), not the room's "No teammates here yet" (Arun, 2026-10-29:
     // the verification's "Crew's first screen on a fresh server shows the room's No teammates here yet").
-    if (!ownOf(t).length) return void ((!activeSid || isTeamSid(activeSid)) && dispatchEvent(new Event("friday:team-home")));
+    if (!ownOf(t).length) return void ((!activeSid || isTeamSid(activeSid)) && dispatchEvent(new Event("acode:team-home")));
     // The open-source edition has no Crew room page: the Agents page is where turning to the crew lands (App.tsx).
     if (!isLocal() && (!activeSid || !isTeamSid(activeSid))) openTeammate(t, null, onOpen);
   }, [t?.sid]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -2235,7 +2235,7 @@ export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], mark
               .then(() => refreshTeam(identity))
               // The room open was the one taken away: back to the Team room, as the room's own header does (RoomMenu), rather than
               // left inside a room that is gone (2026-10-27 audit).
-              .then(() => activeSid === r.sid && (setTeamTab(true), dispatchEvent(new Event("friday:open-team"))))
+              .then(() => activeSid === r.sid && (setTeamTab(true), dispatchEvent(new Event("acode:open-team"))))
               .catch(fail),
         }),
     },
@@ -2284,7 +2284,7 @@ export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], mark
             void api(identity, `/api/teammates/${m.id}`, { method: "DELETE" })
               // Its chat was open: back to the Team room, not a lane that is gone; the last one gone, the Team tab's first run.
               .then(() => (focused === m.lane && focusAgent(t.sid, ALL), refreshTeam(identity)))
-              .then((now) => void (now && !ownOf(now).length && here && dispatchEvent(new Event("friday:team-home"))))
+              .then((now) => void (now && !ownOf(now).length && here && dispatchEvent(new Event("acode:team-home"))))
               .catch(fail),
         }),
     },
@@ -2491,7 +2491,7 @@ export function RoomMenu({ identity, sid, notify }: { identity: Identity; sid: s
         void api(identity, `/api/teammates/rooms/${r.id}`, { method: "DELETE" })
           .then(() => refreshTeam(identity))
           // Back to the Team room, from whichever tab: turning to the Team tab opens it there (openOnShow).
-          .then(() => (notify(`${r.name} is gone. Its teammates are back to the Crew room.`), setTeamTab(true), dispatchEvent(new Event("friday:open-team"))))
+          .then(() => (notify(`${r.name} is gone. Its teammates are back to the Crew room.`), setTeamTab(true), dispatchEvent(new Event("acode:open-team"))))
           .catch((e: Error) => notify(e.message)),
     });
   return (
@@ -2633,7 +2633,7 @@ export function TeamFaces({ sid, lead }: { sid: string; lead: string | null }) {
 }
 
 /** What of each team chat the person has seen: its news seq when they last had it open (on this computer). */
-const SEEN = "friday.team.seen";
+const SEEN = "acode.team.seen";
 const seenAll = (): Record<string, number> => {
   try {
     return JSON.parse(localStorage.getItem(SEEN) ?? "{}") as Record<string, number>;
@@ -2860,7 +2860,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
   const computers = useComputers();
   const [machine, setMachine] = useState(editing?.machine ?? "");
   // Which of its tool's accounts it runs as, on this computer (LocalAccount) or the keeper's (CrewHosted.tsx HostedAccount): picked
-  // by the person, never moved by Friday (Arun, 2026-11-02, from discussion #8: "an account per step", Personal and Work).
+  // by the person, never moved by ACode (Arun, 2026-11-02, from discussion #8: "an account per step", Personal and Work).
   const [account, setAccount] = useState(editing?.account ?? "");
   const [saved, setSaved] = useState(false);
   const [later, setLater] = useState("");
@@ -2889,11 +2889,11 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
   // In a colour of its own: none of the rest of the team's, while one is free (teammate-block.tsx distinctLook).
   const others = (team?.teammates ?? []).filter((m) => m.id !== editing?.id).map((m) => m.look ?? m.name);
   // A new one's from the second set of faces, with more shapes and colours (teammate-face.tsx "v2:"); one being edited keeps its own.
-  const look = shuffled ?? distinctLook(`v2:${name.trim() || "Friday"}`, others);
+  const look = shuffled ?? distinctLook(`v2:${name.trim() || "ACode"}`, others);
   // A few to choose from, as a grid under its name (Arun, 2026-11-03: "add more mascot designs and colors too"); new ones on "More".
   const [picking, setPicking] = useState(false);
   const [deal, setDeal] = useState(0);
-  const choices = useMemo(() => Array.from({ length: 12 }, (_, i) => `v2:${name.trim() || "Friday"}-${(deal * 12 + i).toString(36)}${Math.random().toString(36).slice(2, 4)}`), [deal, picking]); // eslint-disable-line react-hooks/exhaustive-deps
+  const choices = useMemo(() => Array.from({ length: 12 }, (_, i) => `v2:${name.trim() || "ACode"}-${(deal * 12 + i).toString(36)}${Math.random().toString(36).slice(2, 4)}`), [deal, picking]); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   // What is wrong with the name, said on its field and the field focused, not at the dialog's foot below the fold (2026-10-27
@@ -2967,7 +2967,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
         const all = now?.teammates ?? r.teammates ?? [];
         const made = all.find((m) => m.id === r.made) ?? all.findLast((m) => m.name === keptName) ?? all.at(-1);
         setTeamTab(true);
-        if (now && made) openTeammate(now, made.lane, (room) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: room.sid, invite: room.invite } })));
+        if (now && made) openTeammate(now, made.lane, (room) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: room.sid, invite: room.invite } })));
         else onClose();
         return;
       }
@@ -2978,7 +2978,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
       if (inline) setSaved(true);
       else {
         // The dialog goes as it saves, so what waits for a turn to end is said after it, as the Settings tab says it (QA, 2026-10-28).
-        if (editing && when) dispatchEvent(new CustomEvent("friday:notice", { detail: `${name.trim() || editing.name} is saved. ${when}` }));
+        if (editing && when) dispatchEvent(new CustomEvent("acode:notice", { detail: `${name.trim() || editing.name} is saved. ${when}` }));
         onClose();
       }
     } catch (x) {
@@ -3031,7 +3031,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
               <button type="button" className="tm-shuffle" aria-expanded={picking} onClick={() => setPicking((p) => !p)} title="Choose its face">
                 Pick a look
               </button>
-              <button type="button" className="tm-shuffle" onClick={() => setShuffled(distinctLook(`v2:${name.trim() || "Friday"}-${Math.random().toString(36).slice(2, 7)}`, [...others, look]))} title="Another look for it">
+              <button type="button" className="tm-shuffle" onClick={() => setShuffled(distinctLook(`v2:${name.trim() || "ACode"}-${Math.random().toString(36).slice(2, 7)}`, [...others, look]))} title="Another look for it">
                 <ShuffleIcon className="size-3.5" />
                 Shuffle
               </button>
@@ -3085,16 +3085,16 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
         <div className="tm-runs-on">
           <TeammatePicker identity={identity} tool={tool} model={model} effort={effort} onEffort={setEffort} onChange={(t, m) => (pickTool(t), setModel(m))} {...(isLocal() ? {} : { runsOn: machine })} />
         </div>
-        {/* On one of the person's own models: Friday Code runs it, with no tool's model, effort or backup to set. */}
+        {/* On one of the person's own models: ACode Code runs it, with no tool's model, effort or backup to set. */}
         {tool === "friday" ? (
           <small>
             {model ? (
-              `Friday Code runs it on ${modelLabel(tool, model)}, on your key or your computer. No usage limits of a coding tool's, so no backup: if the model's server stops answering, it says so.`
+              `ACode Code runs it on ${modelLabel(tool, model)}, on your key or your computer. No usage limits of a coding tool's, so no backup: if the model's server stops answering, it says so.`
             ) : (
               // A press away, not a path to find (2026-10-28 QA).
               <>
                 Pick one of your models above, or{" "}
-                <button type="button" className="link-btn" onClick={() => dispatchEvent(new CustomEvent("friday:settings", { detail: { tab: "own-models" } }))}>
+                <button type="button" className="link-btn" onClick={() => dispatchEvent(new CustomEvent("acode:settings", { detail: { tab: "own-models" } }))}>
                   add one in Settings
                 </button>
                 .
@@ -3121,7 +3121,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
           <span className="tm-row-label">Runs on</span>
           <span className="tm-row-input">
             <Picker className="tm-select" value={machine} label="Runs on" onChange={setMachine} options={[{ value: "", label: "This computer" }, ...computers.map((c) => ({ value: c.id, label: c.label, ...(c.detail ? { hint: c.detail } : {}) })), ...(machine && !computers.some((c) => c.id === machine) ? [{ value: machine, label: "Your other computer", hint: "not connected now" }] : [])]} />
-            <small>{machine ? `Its coding tool, its own folder (~/Friday/teammates/${name.trim() || "Name"}) and the folders it works in are on that computer.` : "Its coding tool and its folders are on this computer."}</small>
+            <small>{machine ? `Its coding tool, its own folder (~/ACode/teammates/${name.trim() || "Name"}) and the folders it works in are on that computer.` : "Its coding tool and its folders are on this computer."}</small>
           </span>
         </label>
       )}
@@ -3205,7 +3205,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
               {short(editing.folder)}
             </span>
           ) : (
-            <Input value={folder} placeholder={`~/Friday/teammates/${name.trim() || "Name"}`} onChange={(e) => setFolder(e.target.value)} />
+            <Input value={folder} placeholder={`~/ACode/teammates/${name.trim() || "Name"}`} onChange={(e) => setFolder(e.target.value)} />
           )}
           <small>{editing ? (isLocal() ? "Where they keep their notes and what they make." : "On your computer: where they keep their notes and what they make.") : "Their own, made for them. Leave it for the default."}</small>
         </span>
@@ -3540,7 +3540,7 @@ export const openThread = (t: { sid: string; root: number; lane: string } | null
   for (const f of threadWatchers) f();
   // In the open-source edition a thread is a tab of the room's side panel (Arun, 2026-11-15: "make the threads open in the side
   // panel instead of just appearing from the side covering everything behind it"): its session opens the panel on it.
-  if (t && isLocal()) dispatchEvent(new CustomEvent("friday:open-thread", { detail: { sid: t.sid } }));
+  if (t && isLocal()) dispatchEvent(new CustomEvent("acode:open-thread", { detail: { sid: t.sid } }));
 };
 /** The thread open now, for the side panel that shows it (Workbench.tsx). */
 export function useOpenThread(): { sid: string; root: number; lane: string } | null {
@@ -3589,8 +3589,8 @@ function ThreadOver({ sid, events, send, meId }: { sid: string; events: SessionE
     });
     if (main) mo.observe(main, { childList: true, subtree: true });
     const file = () => openThread(null);
-    addEventListener("friday:open-file", file);
-    return () => (mo.disconnect(), removeEventListener("friday:open-file", file));
+    addEventListener("acode:open-file", file);
+    return () => (mo.disconnect(), removeEventListener("acode:open-file", file));
   }, [open]);
   if (!t || !open) return null;
   // Keyed by its message: another thread opened in its place starts with its own box, not the last one's half-typed reply.
@@ -3754,14 +3754,14 @@ function ThreadPanel({ sid, root, lane, events, send, onClose, meId, inPanel }: 
 /**
  * What a team's chat is for, after OpenBot's channels (Arun, 2026-10-27: "rework what gets sent in the room chats… keep the room
  * chat clean and clear", "what goes in the teammate chat sessions too"): each teammate's result, the person's own words, and what
- * needs them. The agents' talk among themselves folds to one line per stretch (TalkGroup), opened when wanted; Friday's own notes
+ * needs them. The agents' talk among themselves folds to one line per stretch (TalkGroup), opened when wanted; ACode's own notes
  * to an agent (a board task's report, carry on, a wake) and coordination (files held, wakes set, memory saved) stay out of the
  * room, and fold into that line in a teammate's own chat; and a turn still under way is the one "working" line over the box
  * (TeamWorking), not a card each.
  */
-// Friday's notes are told by their "[Friday] " mark and keep-going flag as well as by who sent them, and a hand-off is never one: it
-// shows (team-room.ts isFridayNote; 2026-10-27 audit: hand-offs, posted by an agent, were left out of the room as Friday's notes).
-export { isFridayNote };
+// ACode's notes are told by their "[ACode] " mark and keep-going flag as well as by who sent them, and a hand-off is never one: it
+// shows (team-room.ts isACodeNote; 2026-10-27 audit: hand-offs, posted by an agent, were left out of the room as ACode's notes).
+export { isACodeNote };
 export const isAgentTalk = (e: SessionEvent) =>
   (e.body.type === "instruction" && e.actor.kind !== "human" && (!!e.body.mesh || !!e.body.peer)) || e.body.type === "mesh.posted" || e.body.type === "peer.sent" || e.body.type === "peer.held";
 // Which model a turn ran on, too (Arun, 2026-10-27: "Auto picked GPT-6.1 Sol…" lines in the room).
@@ -3769,7 +3769,7 @@ const COORDINATION = /^(files\.(held|released)|wake\.(set|fired)|memory\.saved|m
 
 /**
  * The room's items, folded: `kindOf` says what each is ("show": a result for the person, the person's own words; "talk": the
- * agents among themselves, a teammate's turn on work the lead gave it, Friday's notes in a teammate's own chat; "hide"). Each
+ * agents among themselves, a teammate's turn on work the lead gave it, ACode's notes in a teammate's own chat; "hide"). Each
  * stretch of talk is kept under its first item's key, as `groups`.
  */
 export function foldTeamTalk<T>(items: T[], kindOf: (it: T) => "show" | "talk" | "hide", keyOf: (it: T) => number): { items: T[]; groups: Map<number, T[]> } {
@@ -3795,14 +3795,14 @@ export function foldTeamTalk<T>(items: T[], kindOf: (it: T) => "show" | "talk" |
   return { items: out, groups };
 }
 
-/** What kind a session event is in a team's chat: the agents' talk, Friday's or coordination's, or the person's (show). */
+/** What kind a session event is in a team's chat: the agents' talk, ACode's or coordination's, or the person's (show). */
 export function teamEventKind(e: SessionEvent, room: boolean): "show" | "talk" | "hide" {
   // A crew mate's wake: its reply says what woke it ("Woke on · …"), so the ask isn't a line or a note of its own (Arun, 2026-11-30, the wakes mock).
   if (e.body.type === "instruction" && wakeOf(e.body.text)) return "hide";
   if (isAgentTalk(e)) return "talk";
   // A turn the app's restart cut short picks itself up again: nothing for the room to act on.
   if (room && e.body.type === "run.ended" && /^The server restarted in the middle of /.test(e.body.error ?? "")) return "hide";
-  if (isFridayNote(e) || COORDINATION.test(e.body.type)) return room ? "hide" : "talk";
+  if (isACodeNote(e) || COORDINATION.test(e.body.type)) return room ? "hide" : "talk";
   return "show";
 }
 
@@ -3818,7 +3818,7 @@ function talkers(e: SessionEvent): { lane: string; name: string }[] {
 
 const listNames = (n: string[]) => (n.length <= 1 ? n.join("") : n.length === 2 ? `${n[0]} and ${n[1]}` : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`);
 
-/** One piece of a stretch of talk, for its line: who it is between, its words, and whether it is Friday's note. */
+/** One piece of a stretch of talk, for its line: who it is between, its words, and whether it is ACode's note. */
 export interface TalkPiece {
   who: { lane: string; name: string }[];
   text: string;
@@ -3827,14 +3827,14 @@ export interface TalkPiece {
   turn?: boolean;
 }
 
-/** A piece of talk from a session event (agent messages, updates, Friday's notes). */
+/** A piece of talk from a session event (agent messages, updates, ACode's notes). */
 export function pieceOf(e: SessionEvent): TalkPiece {
   const b = e.body;
   const text = b.type === "instruction" || b.type === "mesh.posted" ? b.text : b.type === "peer.sent" || b.type === "peer.held" ? b.text : "";
-  return { who: talkers(e), text: boardTitle(text.replace(/^\[Friday\]\s*/, "")), ...(isFridayNote(e) || COORDINATION.test(b.type) ? { note: true } : {}) };
+  return { who: talkers(e), text: boardTitle(text.replace(/^\[ACode\]\s*/, "")), ...(isACodeNote(e) || COORDINATION.test(b.type) ? { note: true } : {}) };
 }
 
-/** A stretch of the agents' talk (and Friday's notes, in a teammate's own chat), as one line: who, how many, the last of it; opened, each as it was. */
+/** A stretch of the agents' talk (and ACode's notes, in a teammate's own chat), as one line: who, how many, the last of it; opened, each as it was. */
 export function TalkGroup({ pieces, children }: { pieces: TalkPiece[]; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const who = new Map<string, string>();
@@ -3849,7 +3849,7 @@ export function TalkGroup({ pieces, children }: { pieces: TalkPiece[]; children:
   const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
   const what = [
     names.length ? `${listNames(names.slice(0, 3))}${names.length > 3 ? ` and ${names.length - 3} more` : ""}` : "",
-    [talk ? many(talk, "message") : "", turns ? many(turns, "result") : "", notes ? many(notes, "note from Friday", "notes from Friday") : ""].filter(Boolean).join(", "),
+    [talk ? many(talk, "message") : "", turns ? many(turns, "result") : "", notes ? many(notes, "note from ACode", "notes from ACode") : ""].filter(Boolean).join(", "),
   ]
     .filter(Boolean)
     .join(" · ");

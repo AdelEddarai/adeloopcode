@@ -11,7 +11,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "./t
 export const PROOF_TOOL = {
   name: "post_proof",
   description:
-    "Hand in proof of your work, the last step before finish_task (or before you end a turn that did what was asked): what you did, what you checked and how (the commands you ran and what they showed), and what is still uncertain or untested. The person and whoever reviews it read this first, instead of your log. Where the work has a page (a UI you changed and a dev server running on localhost), give its address as page: Friday keeps a picture of it with the proof. Friday adds the files you changed and the checks it ran itself. Plain sentences, no markdown.",
+    "Hand in proof of your work, the last step before finish_task (or before you end a turn that did what was asked): what you did, what you checked and how (the commands you ran and what they showed), and what is still uncertain or untested. The person and whoever reviews it read this first, instead of your log. Where the work has a page (a UI you changed and a dev server running on localhost), give its address as page: ACode keeps a picture of it with the proof. ACode adds the files you changed and the checks it ran itself. Plain sentences, no markdown.",
   inputSchema: {
     type: "object",
     properties: {
@@ -78,7 +78,7 @@ export async function postProof(store: ProofStore, sid: string, lane: string, ar
   await store.append(sid, { id: "agent", name, kind: "agent" }, { type: "proof.posted", ...(id ? { id } : {}), done: done.slice(0, 1200), checked: checked.slice(0, 1200), unsure: (unsure || "Nothing said.").slice(0, 1200), ...(page ? { page } : {}) }, { lane });
   const output = `Proof kept${id ? ` for "${id}"` : ""}; the person and the reviewer read it first.${id && state.board?.tasks.find((t) => t.id === id)?.status === "claimed" ? ` Now finish_task "${id}".` : ""}`;
   if (!page) return { output };
-  return { output: `${output} Its picture of ${page} is taken where Friday's desktop app runs; elsewhere the proof keeps the page's address.`, capture: { url: page, width: 1280, height: 800, fullPage: false } };
+  return { output: `${output} Its picture of ${page} is taken where ACode's desktop app runs; elsewhere the proof keeps the page's address.`, capture: { url: page, width: 1280, height: 800, fullPage: false } };
 }
 
 /**

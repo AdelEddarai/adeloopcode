@@ -232,7 +232,7 @@ function Proof({ e, onCheck, onEdit }: { e: BrainEntry; onCheck: (take: boolean)
       {c?.state === "added" && (
         <>
           <span>
-            Friday runs <code>{c.command}</code> after changes{c.runs ? ` · ran ${c.runs} time${c.runs === 1 ? "" : "s"}, caught it ${c.caught ?? 0}` : ""}
+            ACode runs <code>{c.command}</code> after changes{c.runs ? ` · ran ${c.runs} time${c.runs === 1 ? "" : "s"}, caught it ${c.caught ?? 0}` : ""}
           </span>
           <button type="button" className="btn ghost small" onClick={() => onCheck(false)}>
             Stop running it

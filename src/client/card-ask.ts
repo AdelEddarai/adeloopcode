@@ -8,7 +8,7 @@
 export type CardAsk = "commit" | "review" | "pr";
 
 let asked: { sid: string; lane: string; what: CardAsk; at: number } | null = null;
-export const CARD_ASK = "friday:card-ask";
+export const CARD_ASK = "acode:card-ask";
 
 export function askCard(sid: string, lane: string, what: CardAsk): void {
   asked = { sid, lane, what, at: Date.now() };

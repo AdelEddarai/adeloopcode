@@ -37,7 +37,7 @@ import { MAIN_LANE, type ActorRef, type SessionEvent, type TeamBrief } from "./t
  * Team workflows, run (team-workflow-model.ts has the shapes; Arun, 2026-10-28: "make the automation for the teams platform
  * different it can be like a workflow automation design like we did with the agent tab page a while ago").
  *
- * A run posts one board in its room, as Friday, from the room's lead (agent-mesh.ts post_tasks semantics): a task per step, for
+ * A run posts one board in its room, as ACode, from the room's lead (agent-mesh.ts post_tasks semantics): a task per step, for
  * that step's teammate (`next`, so it reaches them even busy, the lead included), waiting on the column before it. Nothing here
  * hands work out: the board claims, checks, reviews and wakes the lead with the reports, as it does for any board. This only
  * watches the board's events, keeps the run's record, and when the board is through runs the outcomes: a brief in the room, a
@@ -69,7 +69,7 @@ export interface WorkflowDeps {
 
 /** How long a run waits for its room's board to be free before it is skipped. */
 export const WAIT_FOR_BOARD_MS = 12 * 60 * 60_000;
-const FRIDAY: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const FRIDAY: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** When a schedule next fires after `now`, or null within eight days: every minute that could be it, checked (dueSlot). */
@@ -376,7 +376,7 @@ export class TeamWorkflows {
         if (held && !can.asks) throw new Error(can.why(held));
         const tasks = this.tasksFor({ ...w, steps: order }, (mate) => laneName(state, laneOfMate(mate)), run.carry ?? run.input ?? "", at, run.from);
         const fromName = laneName(state, lead);
-        // As Friday, from the lead: the lead hears how it went when it is through, and its report is the run's last word.
+        // As ACode, from the lead: the lead hears how it went when it is through, and its report is the run's last word.
         const by = this.byOf(w);
         const posted = await this.d.store.append(place.sid, FRIDAY, { type: "board.posted", fromLane: lead, fromName, tasks, ...(by ? { by } : {}) }, { lane: lead });
         if (!posted.ok) throw new Error(`Couldn't post its board in ${place.name}.`);
@@ -641,12 +641,12 @@ export class TeamWorkflows {
     const ref = JSON.parse(raw) as { id: string; run?: string; last?: boolean };
     const w = await this.get(ref.id);
     if (!w) return null;
-    // A stage that isn't the last, or the next stage's board already up: Friday hands it on, so there is nothing to land yet.
+    // A stage that isn't the last, or the next stage's board already up: ACode hands it on, so there is nothing to land yet.
     const wired = w.steps.some(s => s.next || s.otherwise);
     const run = wired ? (await this.runs(w.id, 50)).find(r => r.id === ref.run) : undefined;
-    if ((wired ? run?.status !== "done" : ref.last === false) || (state?.board && boardBusy(state))) return `[Friday] That board was part of the workflow “${w.name}”: Friday hands what it came to on to its next part. Don't post a board or open a pull request; end with a short report.`;
+    if ((wired ? run?.status !== "done" : ref.last === false) || (state?.board && boardBusy(state))) return `[ACode] That board was part of the workflow “${w.name}”: ACode hands what it came to on to its next part. Don't post a board or open a pull request; end with a short report.`;
     return [
-      `[Friday] That board was the workflow “${w.name}”.`,
+      `[ACode] That board was the workflow “${w.name}”.`,
       w.outcomes.pr && !prSaid ? this.prLine(w) : "",
       "Then end with its report in a few lines: what each step came to, and anything that needs the person.",
     ]

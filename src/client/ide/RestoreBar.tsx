@@ -8,12 +8,12 @@ import { showCodeChat, type CodeChat } from "./code-chats.js";
 import "./restore.css";
 
 /**
- * A coding tool that was at work when Friday closed (Arun, 2026-11-19, wave 4: "Claude Code was working on X when Friday closed ·
+ * A coding tool that was at work when ACode closed (Arun, 2026-11-19, wave 4: "Claude Code was working on X when ACode closed ·
  * Carry on / Leave it"): a slim bar over the column's chat. The server says which of Code's chats were cut off (/api/vscode/tasks,
  * `cut`, read from the session by ide-restore.ts); "Carry on" sends the tool a message to finish what it was doing, "Leave it" lets
  * it be, and the bar is not shown for that run again. Of several cut off in the folder, the one on screen is offered first.
  */
-const LEFT = "friday.code.left";
+const LEFT = "acode.code.left";
 
 /** The runs left alone, by session and the seq of the run's end: kept, so "Leave it" holds through the next launch. */
 type Left = Record<string, number>;
@@ -101,24 +101,24 @@ export function RestoreBar({ identity, tabs, shown, toolOf }: { identity: Identi
     // message as well, it did the turn again from the top and was told to carry on behind it (review, 2026-11-19). A cut with nothing
     // queued has nothing to resume by itself, so it is told.
     if (cut.queued > 0) {
-      toSession("friday:reconnect-lane", { sid: chat.sid, lane: cut.lane, reply: finish }, finish);
+      toSession("acode:reconnect-lane", { sid: chat.sid, lane: cut.lane, reply: finish }, finish);
       return;
     }
     const ask: AskLane = { lane: cut.lane, sid: chat.sid, text: CARRY_ON_TEXT, reply: finish };
-    toSession("friday:ask-lane", ask as unknown as Record<string, unknown> & { handled?: boolean }, finish);
+    toSession("acode:ask-lane", ask as unknown as Record<string, unknown> & { handled?: boolean }, finish);
   };
   // Really leaves it: the cut run is cancelled, which empties its queue, so the turn is not given to the tool when it is next back.
   const leaveIt = () => {
     setBusy(chat.sid);
     setNote(null);
-    toSession("friday:stop-lane", { sid: chat.sid, lane: cut.lane, reply: finish } as Record<string, unknown> & { handled?: boolean }, finish);
+    toSession("acode:stop-lane", { sid: chat.sid, lane: cut.lane, reply: finish } as Record<string, unknown> & { handled?: boolean }, finish);
   };
 
   return (
-    <div className="rb" role="group" aria-label="Work cut off when Friday closed">
+    <div className="rb" role="group" aria-label="Work cut off when ACode closed">
       <span className="rb-dot" aria-hidden="true" />
-      <span className="rb-text" title={`${who} was working on “${what}” when Friday closed`}>
-        <b>{who}</b> was working on <span className="rb-what">{what}</span> when Friday closed
+      <span className="rb-text" title={`${who} was working on “${what}” when ACode closed`}>
+        <b>{who}</b> was working on <span className="rb-what">{what}</span> when ACode closed
         {more > 0 && <span className="rb-more" title="More chats here were cut off too"> · +{more} more</span>}
       </span>
       <span className="rb-acts">

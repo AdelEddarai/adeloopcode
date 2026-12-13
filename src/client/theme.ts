@@ -2,7 +2,7 @@
  * Your own colours and type (Arun, 2026-10-25, tier 2: "Themes: VS Code theme import, interface scale, custom fonts").
  *
  * A VS Code theme file (the JSON an extension ships, or one exported with "Generate Color Theme From Current Settings") is
- * read into Friday's own colour tokens: its editor background becomes the page's, its sidebar the sidebar's, its foreground the
+ * read into ACode's own colour tokens: its editor background becomes the page's, its sidebar the sidebar's, its foreground the
  * ink, its accent the accent, and its token colours colour the editor and the diffs. Fonts are two names, for the interface and
  * for code; a Google Fonts name is fetched, anything else is taken as installed. Both are kept on this computer (localStorage),
  * like the light/dark choice, and applied before the app draws (main.tsx). Interface size was already here (prefs.ts).
@@ -15,9 +15,9 @@ export interface CustomTheme {
   id?: string;
   name: string;
   dark: boolean;
-  /** The few colours it was made from, when it was made in Friday: what the theme maker opens with to change it. */
+  /** The few colours it was made from, when it was made in ACode: what the theme maker opens with to change it. */
   palette?: Palette;
-  /** Friday's tokens ("--bg", "--ink", …) to the theme's colours. */
+  /** ACode's tokens ("--bg", "--ink", …) to the theme's colours. */
   vars: Record<string, string>;
   /** The editor's syntax colours, where the theme gave them. */
   tokens: Partial<Record<TokenKind, string>>;
@@ -91,7 +91,7 @@ export function tokenColours(tokenColors: unknown): Partial<Record<TokenKind, st
 }
 
 /**
- * A VS Code theme as Friday's tokens. Null when the file isn't one (no `colors`). What the theme doesn't say is derived from what
+ * A VS Code theme as ACode's tokens. Null when the file isn't one (no `colors`). What the theme doesn't say is derived from what
  * it does: panels a step from the background, borders and hovers as mixes, muted ink between ink and background.
  */
 export function vscodeTheme(json: unknown): CustomTheme | null {
@@ -127,7 +127,7 @@ export function vscodeTheme(json: unknown): CustomTheme | null {
     "--border": border,
     "--border-strong": mix(fg, 24, bg),
     "--border-hover": mix(fg, 30, bg),
-    // Text boxes' edge (shadcn's --input): left at Friday's own, it all but vanished on Dracula's cards (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
+    // Text boxes' edge (shadcn's --input): left at ACode's own, it all but vanished on Dracula's cards (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
     "--input": mix(fg, 26, bg),
     "--code-bg": c("editor.background") ?? bg,
     "--ink": fg,
@@ -154,7 +154,7 @@ export function vscodeTheme(json: unknown): CustomTheme | null {
   return { name, dark, vars, tokens: tokenColours(t.tokenColors) };
 }
 
-// ── made in Friday ────────────────────────────────────────────────────
+// ── made in ACode ────────────────────────────────────────────────────
 
 /**
  * A theme as the few colours a person picks: the background, the sidebar, the text and the accent, and optionally the status
@@ -184,10 +184,10 @@ export function themeFromPalette(p: Palette, id?: string): CustomTheme {
   return { ...t, ...(id ? { id } : {}), palette: p, tokens: p.tokens ?? {} };
 }
 
-/** Friday's own two looks as palettes: where the theme maker starts when you haven't picked a theme to change. */
-// Friday's own two looks, as style.css draws them (2026-10-29 direction §2): the start of a theme you make, and the pictures
+/** ACode's own two looks as palettes: where the theme maker starts when you haven't picked a theme to change. */
+// ACode's own two looks, as style.css draws them (2026-10-29 direction §2): the start of a theme you make, and the pictures
 // Settings › Appearance shows of them.
-export const FRIDAY_PALETTES: Record<"dark" | "light", Palette> = {
+export const ACODE_PALETTES: Record<"dark" | "light", Palette> = {
   dark: { name: "My theme", dark: true, bg: "#191919", sidebar: "#141414", ink: "#ededed", accent: "#ededed", green: "#3fb67b", red: "#ef5b5b", amber: "#f2b453" },
   light: { name: "My theme", dark: false, bg: "#fafaf9", sidebar: "#f3f3f1", ink: "#1a1a1a", accent: "#1a1a1a", green: "#16803c", red: "#c62828", amber: "#b45309" },
 };
@@ -240,13 +240,13 @@ export function forgetTheme(id: string): CustomTheme[] {
   return next;
 }
 
-/** A theme as a file to share: Friday reads it back whole, and its palette is all a maker needs. */
+/** A theme as a file to share: ACode reads it back whole, and its palette is all a maker needs. */
 export function themeFile(t: CustomTheme): string {
   const { id: _id, ...rest } = t;
   return JSON.stringify({ friday: "theme", version: 1, ...rest }, null, 2);
 }
 
-/** A file somebody chose: one of Friday's theme files, or a VS Code colour theme. Null when it is neither. */
+/** A file somebody chose: one of ACode's theme files, or a VS Code colour theme. Null when it is neither. */
 export function readThemeFile(json: unknown): CustomTheme | null {
   const f = json as Partial<CustomTheme> & { friday?: unknown } | null;
   if (f && f.friday === "theme") {
@@ -259,7 +259,7 @@ export function readThemeFile(json: unknown): CustomTheme | null {
       return themeFromPalette(clean);
     }
     if (typeof f.name === "string" && f.vars && typeof f.vars === "object") {
-      // Only Friday's own tokens, and only colours: a shared file can't set anything else on the page.
+      // Only ACode's own tokens, and only colours: a shared file can't set anything else on the page.
       const vars = Object.fromEntries(Object.entries(f.vars).filter(([k, v]) => /^--[a-z0-9-]+$/.test(k) && typeof v === "string" && /^[#\w\s(),.%-]+$/.test(v) && !/url|expression|;/i.test(v)));
       const tokens = Object.fromEntries(Object.entries(f.tokens ?? {}).flatMap(([k, v]) => (hex(v) ? [[k, hex(v)!]] : []))) as Partial<Record<TokenKind, string>>;
       return { name: f.name.slice(0, 60), dark: !!f.dark, vars, tokens };
@@ -305,7 +305,7 @@ export function applyTheme(theme: CustomTheme | null, keep = true): void {
     root.classList.add("themed");
   } else {
     root.classList.remove("themed");
-    // Back to Friday's own look, light or dark as chosen (or as the computer is): a theme taken off left its own darkness on
+    // Back to ACode's own look, light or dark as chosen (or as the computer is): a theme taken off left its own darkness on
     // the page, white text on white where it had been dark (2026-10-27 audit).
     let saved: string | null = null;
     try {
@@ -319,7 +319,7 @@ export function applyTheme(theme: CustomTheme | null, keep = true): void {
       else localStorage.removeItem(THEME_KEY);
     } catch {}
   }
-  window.dispatchEvent(new Event("friday:theme"));
+  window.dispatchEvent(new Event("acode:theme"));
 }
 
 export function readFonts(): Fonts {

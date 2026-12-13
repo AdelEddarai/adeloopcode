@@ -134,7 +134,7 @@ const sinceText = (at: number) => {
 function PanelNow({ m, a, onClose }: { m: ManagerView; a: ManagersApi; onClose: () => void; onSettings: () => void }) {
   const asks = forYouOf(m);
   const ready = m.on ? (m.ready ?? []) : [];
-  const open = (sid?: string) => sid && (dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid } })), onClose());
+  const open = (sid?: string) => sid && (dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid } })), onClose());
   // Back from Away: the card until Got it, then a one-line divider for as long as this window is open; Show brings the card back.
   const [awayDone, setAwayDone] = useState(false);
   const [awayShown, setAwayShown] = useState(false);
@@ -1433,7 +1433,7 @@ const defaultStepUp = (tool: EngineTool) => (tool === "claude" ? "sonnet" : "");
 /**
  * The coding tool a Captain runs on, its model, and the model it steps up to when something is hard (Arun, 2026-11-24: "be able
  * to select models from various coding tools and stuff as well for the captain"). Tools are the ones ready on this computer; models
- * are that tool's own list, as the composer's pill reads it. Friday's Auto isn't offered: a Captain runs on one model it can count.
+ * are that tool's own list, as the composer's pill reads it. ACode's Auto isn't offered: a Captain runs on one model it can count.
  */
 /**
  * What the threads a Captain starts run on (2026-11-25: "what agents it will select for use... only selecting Codex"): Auto, the
@@ -1463,7 +1463,7 @@ export function RunsOn({ identity, tool, model, stepUp, onChange }: { identity: 
   const hasLatest = ups.some((x) => (x as { group?: string }).group === "Latest");
   // The coding tool and its model as the app's one picker, as on the new-session page and a teammate's (2026-11-25: "use the
   // default model picker instead of the two seperate pickers for coding tool and model"): its own coding tools only, never
-  // Friday Code (own={[]}), and the step-up beside it.
+  // ACode Code (own={[]}), and the step-up beside it.
   const toolState = (t: EngineTool) => {
     const f = state.tools.find((x) => x.tool === t);
     return {
@@ -1482,7 +1482,7 @@ export function RunsOn({ identity, tool, model, stepUp, onChange }: { identity: 
           model={model}
           onModel={(v) => v && v !== "auto" && onChange(v === stepUp ? { model: v, stepUp: "" } : { model: v })} // a Captain runs on one model, never smart routing
           fridayModelId=""
-          onFridayModel={() => {}}
+          onACodeModel={() => {}}
           fridayName=""
           plan="free"
           identity={identity}
@@ -1594,7 +1594,7 @@ export function ManagerSetup({ api: a, projects, initial, open, onClose }: { api
       // Turned on, its page opens (where you tell it what to do).
       const got = await api<{ managers?: ManagerView[] }>(a.identity, "/api/managers").catch(() => null);
       const made = got?.managers && managerFor(got.managers, pick);
-      if (made) dispatchEvent(new CustomEvent("friday:captain", { detail: made.id }));
+      if (made) dispatchEvent(new CustomEvent("acode:captain", { detail: made.id }));
     });
   };
   return (

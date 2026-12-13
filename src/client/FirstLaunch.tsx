@@ -1,17 +1,17 @@
 import { lazy, Suspense } from "react";
 
 /**
- * Friday's first launch (Arun, 2026-11-26: "when the app loads there is a friday logo and blank screen... i want to recreate that on
+ * ACode's first launch (Arun, 2026-11-26: "when the app loads there is a friday logo and blank screen... i want to recreate that on
  * first download... text appears like it is typing... a friday logo animation with crew mascots and stuff be very creative and
- * fun", then of the recorded take: no cursor first, the logo assembling on load, no ring). Mock and recordings in Friday Work HQ
+ * fun", then of the recorded take: no cursor first, the logo assembling on load, no ring). Mock and recordings in ACode Work HQ
  * product/designs/2026-11-26-intro.
  *
- * On the app's own blank ground: the mark's three pieces arrive and meet, "Hi, I'm Friday." types under it, the mark parts and
+ * On the app's own blank ground: the mark's three pieces arrive and meet, "Hi, I'm ACode." types under it, the mark parts and
  * the crew tumble out asleep, wake one by one, each catches a coding tool, a wave down the line, and they settle into the welcome
  * sheet's faces (Setup.tsx), which this hands on to. Once, for someone new on their own computer; Skip or Escape ends it.
  */
 
-const SEEN = "friday.intro.seen";
+const SEEN = "acode.intro.seen";
 const seen = (): boolean => {
   try {
     return localStorage.getItem(SEEN) === "1";

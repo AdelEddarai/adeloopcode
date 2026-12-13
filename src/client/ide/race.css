@@ -1,6 +1,6 @@
 /* Race in Code's column (race-column.tsx), reworked 2026-12-08 (Arun: "fix and rework the race agents in the IDE"): one clean row
    per racer, the way an artifact's card reads (work-embeds.css .emb-head): a 32px tile, a 14/500 name over one 12.5px muted line,
-   one small action. Friday's variables only, so both themes follow; Cobalt: the accent for working and the one filled Keep, green
+   one small action. ACode's variables only, so both themes follow; Cobalt: the accent for working and the one filled Keep, green
    for passed, amber for needs you, red for failed, nothing else coloured. The card measures its own width: the column is 280-640px. */
 .rcol { container-type: inline-size; margin: 0; border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 0 0 1px var(--border); overflow: hidden; }
 .rcol-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 8px 10px 12px; }

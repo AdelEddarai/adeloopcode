@@ -74,7 +74,7 @@ export interface AgentSnapshot {
 export const MAIN_LANE = "main";
 
 /**
- * The most agents a session runs beside its main one, whoever brought them. Friday's own agents also count against the
+ * The most agents a session runs beside its main one, whoever brought them. ACode's own agents also count against the
  * plan's `lanes` (10 on Team), and someone's own coding tools only against this. One number, so the plan, the errors and
  * the hub's width can't disagree again (they did: Team promised 10 while every session stopped at 6).
  */
@@ -111,7 +111,7 @@ export interface Lane {
   control: LaneControl;
   controlMode: ControlMode;
   trigger: LaneTrigger;
-  /** Made for somebody's own coding tool, which runs on their machine: a plan's limit on Friday's agents does not count it. */
+  /** Made for somebody's own coding tool, which runs on their machine: a plan's limit on ACode's agents does not count it. */
   engine?: boolean;
   /**
    * Set by the projection, never taken from an event: a lane its maker named only themself on (a lane an editor adds is theirs
@@ -135,14 +135,14 @@ export interface SessionOptions {
    */
   byCaptain?: string;
   /**
-   * Started by Friday with nobody watching (an automation's run, the pull request autopilot): a coding tool's own question there is
+   * Started by ACode with nobody watching (an automation's run, the pull request autopilot): a coding tool's own question there is
    * left to it to decide, as in Away (live-question.ts; Arun, 2026-12-07).
    */
   unattended?: "automation" | "autopilot";
   /** The agent may read and plan, but may not change anything until the driver approves its plan. */
   planFirst: boolean;
   /**
-   * Freehand (experimental, freehand.ts): its coding tools get only the task, their shell and their own tools, and Friday adds
+   * Freehand (experimental, freehand.ts): its coding tools get only the task, their shell and their own tools, and ACode adds
    * nothing inside their turns. Unset: the person's default (Settings › Agents › Freehand).
    */
   freehand?: boolean;
@@ -153,7 +153,7 @@ export interface SessionOptions {
   /** A second agent reads each change for real problems before a person does, and the agent fixes what it finds. On unless turned off. */
   review: boolean;
   /**
-   * Put the session's recording link in pull requests Friday opens even when the repository is public (Security APP-3):
+   * Put the session's recording link in pull requests ACode opens even when the repository is public (Security APP-3):
    * anyone who can read the pull request can then read the whole session. Off unless the owner turns it on; a private
    * repository's pull requests carry the link either way.
    */
@@ -164,7 +164,7 @@ export interface SessionOptions {
   team?: boolean;
   thinking: Thinking;
   /**
-   * Which model Friday's own agent runs. "" is the workspace default (Ling).
+   * Which model ACode's own agent runs. "" is the workspace default (Ling).
    * A custom agent can carry its own, but this is what the session settles on
    * — including when a shared agent's model is one this plan can't run.
    */
@@ -180,7 +180,7 @@ export interface SessionOptions {
   approve: { editor: CommandClass[] };
   /** Commands the driver said may run without asking again, exactly as the agent asked for them. */
   allow: string[];
-  /** The custom agent running this session, or null for Friday's coding agent. */
+  /** The custom agent running this session, or null for ACode's coding agent. */
   agent: AgentSnapshot | null;
   /** The GitHub issue this session was started from, when it was: the pull request says it closes it. */
   issue?: IssueRef;
@@ -215,7 +215,7 @@ export interface PrRef {
 export type SessionOptionsPatch = Partial<Omit<SessionOptions, "policy">> & { policy?: PolicyPatch };
 
 /**
- * A coding agent CLI the user already has and is logged into. Friday never
+ * A coding agent CLI the user already has and is logged into. ACode never
  * holds a key for these: the CLI runs on the host's machine, under their login,
  * and a small runner relays the session to it.
  */
@@ -229,20 +229,20 @@ export interface ToolInfo {
   docs: string;
   /**
    * The vendor's own install line. `npm` is a package, installed the same way everywhere (and needing Node.js); otherwise one
-   * line for Windows (PowerShell) and one for macOS and Linux. Friday shows the line, and runs it only when the person presses
+   * line for Windows (PowerShell) and one for macOS and Linux. ACode shows the line, and runs it only when the person presses
    * Run in Terminal, in a Terminal window of their own where they see it run (runner/local-api.ts install).
    */
   install: { npm?: string; windows?: string; unix?: string };
   /** Its mark's colour where a mark is tinted (a hand-off's two ends). */
   tint: string;
-  /** Where its own plan's usage is shown, when Friday can't read it on the machine. */
+  /** Where its own plan's usage is shown, when ACode can't read it on the machine. */
   usage?: string;
   /** What it runs on, said where somebody picks it: "Claude plans don't work here". */
   note?: string;
 }
 
 /**
- * Every coding tool Friday drives, in the order they are offered. Everything else reads from here — menus, the machine scan,
+ * Every coding tool ACode drives, in the order they are offered. Everything else reads from here — menus, the machine scan,
  * what the server accepts, and which past sessions can be continued — so taking one out switches it off everywhere at once.
  */
 export const TOOL_INFO: Record<EngineTool, ToolInfo> = {
@@ -440,7 +440,7 @@ export function modeRefusal(tool: EngineTool | undefined, mode: EngineMode): str
 }
 
 /**
- * Coding tools Friday's own MCP server (runner/friday-mcp.ts) can't reach, so they have none of the tools for talking to the
+ * Coding tools ACode's own MCP server (runner/friday-mcp.ts) can't reach, so they have none of the tools for talking to the
  * other agents (ask_agent, post_tasks, claim_files…): Aider has no MCP client at all (checked on its main branch, November
  * 2026), and Pi leaves MCP out by design. What reaches them from the other agents is said without naming those tools, and their
  * last message is still their answer (mesh-note.ts).
@@ -449,7 +449,7 @@ export const NO_AGENT_TOOLS: ReadonlySet<EngineTool> = new Set<EngineTool>(["aid
 
 /**
  * One question, or one change, asked of the folder a connected machine has
- * open. Friday's own agent has never seen those files, so everything it does
+ * open. ACode's own agent has never seen those files, so everything it does
  * to a repository goes down this one channel -- and the machine answering it
  * refuses anything past the mode its host chose.
  */
@@ -531,7 +531,7 @@ export interface RepoCall {
    */
   approvedBy?: string;
   /**
-   * For `publish`: pushed by Friday on its own (Ticket → PR, the CI fixer, seeing a pull request through, a Captain's shipping), not
+   * For `publish`: pushed by ACode on its own (Ticket → PR, the CI fixer, seeing a pull request through, a Captain's shipping), not
    * by a person's press. A change touching a protected path then waits for the person (spec 26, item 12; repo-ways.ts).
    */
   auto?: boolean;
@@ -541,9 +541,9 @@ export interface RepoCall {
 
 /**
  * Models each CLI offers, as starting points rather than a closed list: they
- * change faster than Friday does, and every one of these tools accepts a model
+ * change faster than ACode does, and every one of these tools accepts a model
  * name we've never heard of — so the UI suggests these and lets people type any
- * other. They run on that CLI's own account, not on anything Friday pays for.
+ * other. They run on that CLI's own account, not on anything ACode pays for.
  */
 export interface EngineModelInfo {
   /** What the CLI is given as `--model`. */
@@ -584,7 +584,7 @@ export const ENGINE_MODEL_INFO: Record<EngineTool, EngineModelInfo[]> = {
   // As Claude Code's own model menu lists them (November 2026, Claude Code 2.1.321): the four latest by alias, then the earlier
   // versions it still runs. Its `fable` became Fable 5.2 in 2.1.321; an older Claude Code still runs Fable 5.1 by that name.
   claude: [
-    // Friday picks for each message (routing.ts): Haiku, Sonnet or Opus, from how hard it reads and how much of the limits is left.
+    // ACode picks for each message (routing.ts): Haiku, Sonnet or Opus, from how hard it reads and how much of the limits is left.
     // "Smart", not "Auto": beside the Auto mode pill, "Claude Code · Auto" read as two of one thing (Arun, 2026-10-28: "iron
     // everything and ensure we are good").
     { group: "Smart routing", id: "auto", label: "Smart", blurb: "Haiku, Sonnet or Opus, picked for each message" },
@@ -655,7 +655,7 @@ export const ENGINE_MODEL_INFO: Record<EngineTool, EngineModelInfo[]> = {
 };
 
 /**
- * Dollars per million tokens, in and out, of the models Friday knows a list price for: Anthropic's API prices (as of
+ * Dollars per million tokens, in and out, of the models ACode knows a list price for: Anthropic's API prices (as of
  * 2026-11-09), by Claude Code's aliases and ids. On a subscription this is what the work would have cost on the API, the only
  * dollar figure there is. Smart routing, a tool's own default and every other tool: not known, so no dollar cap applies. Here
  * beside the models, not in team-budget.ts: the Cost Waterfall's chunk needs them too, and a lazy chunk that imports one module of
@@ -711,7 +711,7 @@ export const codexEffort = (effort: string | undefined, model: string | undefine
 
 /**
  * The effort levels a lane's tool takes: those checked for it (EFFORT_LEVELS), or for another tool spoken to over ACP, those its own
- * `thought_level` option offers (EngineInfo.efforts; Arun, 2026-10-19: the tools as capable in Friday as on their own).
+ * `thought_level` option offers (EngineInfo.efforts; Arun, 2026-10-19: the tools as capable in ACode as on their own).
  */
 export const effortLevelsOf = (e: { tool?: EngineTool; efforts?: readonly EngineEffort[] } | undefined): readonly EngineEffort[] =>
   (e?.tool && EFFORT_LEVELS[e.tool]) || (e?.tool ? e.efforts : undefined) || [];
@@ -756,14 +756,14 @@ export function liveMachine<E extends { tool?: EngineTool; hostId: string; onlin
 export interface EngineInfo {
   /**
    * Works in a folder another agent here edits too, by choice: one writer per folder doesn't hold either back (EngineHub.attach).
-   * Friday made a separate copy for each extra agent by itself, and folders of copies piled up (Arun, 2026-10-24: "fix logic where
+   * ACode made a separate copy for each extra agent by itself, and folders of copies piled up (Arun, 2026-10-24: "fix logic where
    * the agents won't create a folder unless told to do so", meaning a copy only when asked).
    */
   shared?: true;
   /**
    * The CLI running this lane — absent when a folder is attached without one.
    *
-   * A machine can join a session just to lend its folder: Friday's own agent
+   * A machine can join a session just to lend its folder: ACode's own agent
    * then reads, edits and runs commands there through the same bridge, and the
    * files, terminal and preview panels work exactly as they do for a CLI. The
    * difference is who does the thinking, so it is the one thing recorded here.
@@ -798,7 +798,7 @@ export interface EngineInfo {
   shell?: string;
   /**
    * The effort levels a tool spoken to over ACP said its own `thought_level` option offers, as its runner remembered them from its
-   * last conversation: what the effort pill offers for it (see effortLevelsOf). Absent for the tools whose levels Friday knows.
+   * last conversation: what the effort pill offers for it (see effortLevelsOf). Absent for the tools whose levels ACode knows.
    */
   efforts?: EngineEffort[];
   /** One of that CLI's own models, when the host picked one. */
@@ -941,7 +941,7 @@ export interface MeshNote {
   board?: string;
   /** That board task is to be checked, not done: the agent reviews another's work on it. */
   review?: boolean;
-  /** The lane that ran out of usage partway through this task, when Friday handed it on (agent-mesh carryOn). */
+  /** The lane that ran out of usage partway through this task, when ACode handed it on (agent-mesh carryOn). */
   carriedFrom?: string;
   /** One message to several agents at once (message_team): the same id on each, so it counts once toward what a run may send. */
   team?: string;
@@ -1051,7 +1051,7 @@ export interface ActorRef {
   name: string;
   kind: "human" | "agent" | "system";
   /**
-   * A person's command sent by an agent outside Friday on their behalf (Claude Code, Codex, Cursor over Friday's MCP server,
+   * A person's command sent by an agent outside ACode on their behalf (Claude Code, Codex, Cursor over ACode's MCP server,
    * outside-agents.ts), by that agent's name, so the session shows who started what. Only the server sets it.
    */
   via?: string;
@@ -1097,21 +1097,21 @@ export type EventBody =
   | { type: "review.started"; runSeq: number; round: number }
   /** What it found. `sent` when the findings went back to the agent to fix; otherwise they are left for the person. */
   /**
-   * A check the project keeps (repo-checks), run by Friday after a run that changed files: passed, failed or timed out, kept
+   * A check the project keeps (repo-checks), run by ACode after a run that changed files: passed, failed or timed out, kept
    * either way so a person can see it ran (Arun, 2026-11-13: "give more on what was reviewed/checked"). `run`: that run's end.
    */
   | { type: "repo.checked"; run: number; command: string; ok: boolean; timedOut?: true; output?: string }
   /**
    * What a crew mate's answer claimed passes (claims.ts), checked against its turn: "backed" by a command it ran that passed,
-   * "checked" by Friday running the project's own, "contradicted" by one that failed, or "unverified" when nothing could check it.
+   * "checked" by ACode running the project's own, "contradicted" by one that failed, or "unverified" when nothing could check it.
    */
   | { type: "claim.checked"; run: number; claim: string; kind: "tests" | "build" | "lint" | "types"; verdict: "backed" | "checked" | "contradicted" | "unverified"; command?: string }
   | { type: "review.done"; runSeq: number; round: number; findings: ReviewFinding[]; sent: boolean; error?: string; /** The model that read it. */ model?: string; /** How much it read: files whole of all of them, and whether some were cut (second-review.ts coverage). */ read?: { files: number; of: number; cut: boolean } }
-  /** A person handed the pull request to Friday to see through to merge, or took it back. */
+  /** A person handed the pull request to ACode to see through to merge, or took it back. */
   | { type: "pr.shepherd"; on: boolean; prUrl: string }
-  /** One thing Friday did on the way: handed over the checks or comments, pushed a fix, asked for review again. */
+  /** One thing ACode did on the way: handed over the checks or comments, pushed a fix, asked for review again. */
   | { type: "pr.shepherd.step"; step: "checks" | "comments" | "conflicts" | "pushed" | "rerequested"; text: string; sha?: string; count?: number; /** For comments: who wrote them, to ask again once they are addressed. */ who?: string[] }
-  /** Friday stopped: merged, closed, or a person is needed. */
+  /** ACode stopped: merged, closed, or a person is needed. */
   | { type: "pr.shepherd.ended"; outcome: "merged" | "closed" | "stopped"; text: string }
   /** A file or folder the team keeps in front of the agent at the start of every run. */
   | { type: "pin.added"; path: string }
@@ -1128,10 +1128,10 @@ export type EventBody =
    * One agent leads the others: it can assign them work (assign_task) and gets each one's report back when it is done; null,
    * none does (Arun, 2026-10-19: "have a coding tool or agent be the boss and orchestrate the other agents").
    */
-  | { type: "lead.set"; lane: string | null; /** Friday picked it as the agents changed (a room made, a lead removed), not a person. */ auto?: true }
+  | { type: "lead.set"; lane: string | null; /** ACode picked it as the agents changed (a room made, a lead removed), not a person. */ auto?: true }
   /**
    * A coding tool asked to show a page it started in the session's Preview panel (the friday MCP tool show_preview), or the
-   * folder's iOS app: every open page of the session opens it, as Friday Code's own show_preview does.
+   * folder's iOS app: every open page of the session opens it, as ACode Code's own show_preview does.
    */
   | { type: "preview.asked"; url?: string; ios?: boolean; /** A tab of its own, rather than the one already on that server or a free one. */ newTab?: boolean; /** For the iOS app: the folder its Xcode project is in, when it isn't the agent's own (show_preview `folder`). */ folder?: string }
   /**
@@ -1139,7 +1139,7 @@ export type EventBody =
    * lead, when there is one). Agents claim ready tasks themselves, idle ones are handed them, a finished task unlocks what waits
    * on it and is checked by another agent before it counts (Arun, 2026-10-19: "a shared task board… and peer review").
    */
-  | { type: "board.posted"; fromLane: string; fromName: string; tasks: BoardTaskDef[]; /** Put to the person first (Arun, 2026-11-16, "Do 5"): nothing is handed out until they start it (board.started). */ proposed?: true; /** What proves a task works, run in its agent's folder when it is done (each task's own `check` first). */ check?: string; /** Whose work it is, when Friday posts it for a person (a hosted crew workflow's owner): its hand-outs carry them (own-plan.ts). */ by?: { id: string; name: string }; /** The room's project as the board was posted (room-project.ts): its tasks go only to a crew mate with a copy of it, and keep this one if the room's changes. */ project?: { repo: string; branch?: string } }
+  | { type: "board.posted"; fromLane: string; fromName: string; tasks: BoardTaskDef[]; /** Put to the person first (Arun, 2026-11-16, "Do 5"): nothing is handed out until they start it (board.started). */ proposed?: true; /** What proves a task works, run in its agent's folder when it is done (each task's own `check` first). */ check?: string; /** Whose work it is, when ACode posts it for a person (a hosted crew workflow's owner): its hand-outs carry them (own-plan.ts). */ by?: { id: string; name: string }; /** The room's project as the board was posted (room-project.ts): its tasks go only to a crew mate with a copy of it, and keep this one if the room's changes. */ project?: { repo: string; branch?: string } }
   /**
    * Why a ready task isn't handed out yet, said once each time it changes (splashxmoon/friday-code#24): the crew mate it was given to has
    * no copy of the board's project, or no crew mate has. Empty: nothing holds it any more.
@@ -1153,13 +1153,13 @@ export type EventBody =
   | { type: "board.finished"; id: string; lane: string; name: string; status: "done" | "blocked"; report: string }
   | { type: "board.review"; id: string; lane: string; name: string }
   /**
-   * A task's review. `lane` empty: Friday passed it without a second agent (nothing changed, nobody else to check, or its tests
+   * A task's review. `lane` empty: ACode passed it without a second agent (nothing changed, nobody else to check, or its tests
    * passed on a small change). `unclear`: the reviewer was asked twice and gave no verdict either way, so it went back with its
    * words (it passed without one before 2026-11-13).
    */
   | { type: "board.reviewed"; id: string; lane: string; name: string; ok: boolean; note: string; unclear?: true }
   /**
-   * A finished task's checks, run by Friday in its agent's folder before anyone reviews it (Arun, 2026-10-19: "find gaps and
+   * A finished task's checks, run by ACode in its agent's folder before anyone reviews it (Arun, 2026-10-19: "find gaps and
    * see how we can improve"): started, then how they went. Failed, the task goes back to its agent with the output.
    */
   | { type: "board.checking"; id: string; lane: string; command: string }
@@ -1207,7 +1207,7 @@ export type EventBody =
    * A proof clip (Arun, 2026-11-21: "add clips to PRs and the phone too also see where else we can intergrate it"): a few seconds of
    * the page a change touched, walked to what it added (preview-check.ts). `file` (WebM), `before`, `phone` and `gif` (for a pull
    * request's description) are files of the session; `marks` are the walk's captions with their moments. `by`: the preview check's
-   * card, or Friday by itself after queued work. Shown in the chat, on the phone, on Today and in the pull request.
+   * card, or ACode by itself after queued work. Shown in the chat, on the phone, on Today and in the pull request.
    */
   /**
    * A proof clip being made, as it goes (Arun, 2026-11-22: "add some status after you click show proof"): finding the dev server, walking
@@ -1215,12 +1215,12 @@ export type EventBody =
    */
   /**
    * Proof for a change that draws nothing: the tests that ran on it (test-proof.ts; Arun, 2026-11-22: "how do we show proofs for tests ran"),
-   * each command's last attempt, its counts, its failing tests and the end of its output. `by`: the agent's own runs, or Friday's run of
+   * each command's last attempt, its counts, its failing tests and the end of its output. `by`: the agent's own runs, or ACode's run of
    * a check the reply only claimed. `run`: the run.ended it is about.
    */
   | { type: "proof.tests"; run: number; by: "agent" | "friday"; runs: import("./test-proof.js").TestRun[] }
   /**
-   * Done means proven (verdict.ts; Arun, 2026-12-02): a finished run's verdict, worked out by Friday after it. Appended as it starts,
+   * Done means proven (verdict.ts; Arun, 2026-12-02): a finished run's verdict, worked out by ACode after it. Appended as it starts,
    * as each stage lands and as it ends, each the whole record so far; the latest for a run (`run`, its run.ended) is the verdict.
    * `try`: which try this run is (1 to MAX_TRIES), `root`: the run.ended of the first try in its chain; `sent`: a follow-up went back
    * to the same agent with the failure (instruction.verify).
@@ -1233,7 +1233,7 @@ export type EventBody =
   /**
    * A person took a check's tests as its proof (the Check panel's Count the tests, check-panel v2, 2026-12-06): on a run left Not
    * proven by a step that isn't a test or build. Kept for the audit log with who chose it (the event's actor); the verdict itself
-   * stays what Friday found.
+   * stays what ACode found.
    */
   | { type: "proof.accepted"; run: number; check: "tests"; why?: string }
   /** A crew mate's home chat deleted by the person (TeammatePage.tsx): its lane's conversation up to here is gone from view, and its coding tool starts a fresh one. */
@@ -1274,7 +1274,7 @@ export type EventBody =
   | { type: "member.removed"; userId: string; name: string; workspace?: true }
   | { type: "link.updated"; role: LinkRole; enabled: boolean; version: number }
   // Human → agent. Only the driver can append these.
-  | { type: "instruction"; text: string; interrupt: boolean; /** The people it @-mentions, by id (mentions.ts). */ mentions?: string[]; fromSuggestion?: number; attachments?: Attachment[]; handoff?: Handoff; /** A message from another session's agent (peers.ts). */ peer?: PeerNote; /** A message from another agent in this session (agent-mesh.ts). */ mesh?: MeshNote; /** Answers an `engine.approval`: the driver said yes or no to it. `task`: yes to commands like these for the rest of this run too (a teammate's "Allow for this task"). */ approval?: { id: string; approve: boolean; task?: true }; /** An edit of a message still queued: this one takes its place in the queue, and that one is taken back. */ replaces?: number; /** Friday telling a coding tool whose turn ended short of its task to carry on (keep-going.ts). */ keepGoing?: true; /** A reply in a side thread on an earlier message (by its seq): its answer stays in the thread, not the room's main flow. */ thread?: { root: number }; /** Posted by an app on the person's behalf (Friday's token API or MCP, `sessions:write`), not typed by them: capped like a teammate's (Security R3). */ via?: "api"; /** Friday's own message carrying on what agents set going (a wake, a carry-on): how many agent-to-agent steps led to it, so the turn it starts counts on from there rather than from nothing (agent-mesh behindRun). */ hop?: number; /** A turn of its own: never handed to a turn under way, since its answer is read from the turn it starts. */ ownTurn?: true; /** Friday's: a check the project added (brain.ts) failed after this agent's change; the command. */ check?: string; /** Friday's: sent back after its check of a run (verdict.ts); that run's run.ended. */ verify?: number; /** A press on a card an agent drew in the chat: which card, which button, what was filled in. */ card?: CardPress; /** Asked as a task board (the phone's "Split into tasks", Arun, 2026-11-22: "No way for me to start the task board on mobile"): the agent splits it into tasks on the shared board (agent-mesh post_tasks) before starting. */ board?: true }
+  | { type: "instruction"; text: string; interrupt: boolean; /** The people it @-mentions, by id (mentions.ts). */ mentions?: string[]; fromSuggestion?: number; attachments?: Attachment[]; handoff?: Handoff; /** A message from another session's agent (peers.ts). */ peer?: PeerNote; /** A message from another agent in this session (agent-mesh.ts). */ mesh?: MeshNote; /** Answers an `engine.approval`: the driver said yes or no to it. `task`: yes to commands like these for the rest of this run too (a teammate's "Allow for this task"). */ approval?: { id: string; approve: boolean; task?: true }; /** An edit of a message still queued: this one takes its place in the queue, and that one is taken back. */ replaces?: number; /** ACode telling a coding tool whose turn ended short of its task to carry on (keep-going.ts). */ keepGoing?: true; /** A reply in a side thread on an earlier message (by its seq): its answer stays in the thread, not the room's main flow. */ thread?: { root: number }; /** Posted by an app on the person's behalf (ACode's token API or MCP, `sessions:write`), not typed by them: capped like a teammate's (Security R3). */ via?: "api"; /** ACode's own message carrying on what agents set going (a wake, a carry-on): how many agent-to-agent steps led to it, so the turn it starts counts on from there rather than from nothing (agent-mesh behindRun). */ hop?: number; /** A turn of its own: never handed to a turn under way, since its answer is read from the turn it starts. */ ownTurn?: true; /** ACode's: a check the project added (brain.ts) failed after this agent's change; the command. */ check?: string; /** ACode's: sent back after its check of a run (verdict.ts); that run's run.ended. */ verify?: number; /** A press on a card an agent drew in the chat: which card, which button, what was filled in. */ card?: CardPress; /** Asked as a task board (the phone's "Split into tasks", Arun, 2026-11-22: "No way for me to start the task board on mobile"): the agent splits it into tasks on the shared board (agent-mesh post_tasks) before starting. */ board?: true }
   /**
    * An agent in Manual mode wants to do something it may not do unasked.
    *
@@ -1296,7 +1296,7 @@ export type EventBody =
       guard?: "outside" | "ship" | "delete" | "money" | "keys" | "computer" | "takeover";
       /** Where a connector call goes, read from its input (overnight.ts askTarget): "slack:updates", "github:owner/name". For overnight trust's scopes. */
       target?: string;
-      /** Only its machine's host may say yes, as a person: nobody else in the session, and none of Friday's own yeses (a room
+      /** Only its machine's host may say yes, as a person: nobody else in the session, and none of ACode's own yeses (a room
        *  running on its own, commands allowed in advance). Using that person's screen, mouse and keyboard (computer.ts). */
       hostsOwn?: boolean;
       /**
@@ -1359,7 +1359,7 @@ export type EventBody =
   | { type: "control.denied"; to: string }
   | { type: "control.released"; from: string; reason: "yield" | "disconnect" | "removed" | "revoked" }
   // Run control (human-issued)
-  | { type: "run.pause"; /** Friday stopped it after the person said no three times in a row: what the last no was to (app.ts goAheadAnswered). */ refused?: string }
+  | { type: "run.pause"; /** ACode stopped it after the person said no three times in a row: what the last no was to (app.ts goAheadAnswered). */ refused?: string }
   | { type: "run.resume" }
   | { type: "run.cancel" }
   /** Cut the current step short so queued instructions are delivered now. */
@@ -1380,7 +1380,7 @@ export type EventBody =
   /** The folder's git worked by hand from the Git panel: changes thrown away, or the branch pulled. Staging is said nowhere: it changes no file. */
   | { type: "folder.git"; action: "discard" | "pull" | "sync" | "force" | "abort" | "continue"; paths?: string[]; note?: string }
   /** The folder moved to another branch. */
-  /** noticed: nobody switched through Friday; a listing found the folder on another branch (an agent's or a terminal's git switch). */
+  /** noticed: nobody switched through ACode; a listing found the folder on another branch (an agent's or a terminal's git switch). */
   | { type: "folder.switched"; branch: string; from: string; noticed?: true }
   /** The folders beside its own a lane works in, changed while it runs (EngineInfo.dirs). */
   | { type: "folder.dirs"; dirs: string[] }
@@ -1487,7 +1487,7 @@ export type EventBody =
   | { type: "thread.resolved"; id: string; auto?: { lane: string } }
   | { type: "thread.reopened"; id: string }
   /** Something worth carrying past the context window. */
-  // `auto`: filed by Friday from a finished run rather than written by anyone, and `at` is where in the log that run ended.
+  // `auto`: filed by ACode from a finished run rather than written by anyone, and `at` is where in the log that run ended.
   | { type: "memory.saved"; key: string; text: string; auto?: boolean; at?: number }
   /**
    * Files (or folders, ending in /) an agent says it is about to change, so the others keep off them until it is done
@@ -1495,11 +1495,11 @@ export type EventBody =
    */
   | { type: "files.held"; paths: string[]; why?: string }
   /**
-   * Wake this lane's agent when something it waits on happens (wake_me_when, or Friday from how its turn ended): another agent's
+   * Wake this lane's agent when something it waits on happens (wake_me_when, or ACode from how its turn ended): another agent's
    * turn ending (`on.lane`), a board task landing (`on.task`), or a time (`on.at`), whichever comes first. `then` is what it
    * said it would do.
    */
-  | { type: "wake.set"; id: string; on: { lane?: string; task?: string; at?: number }; then: string; /** Set by Friday from a turn that ended waiting, not asked for. */ auto?: true }
+  | { type: "wake.set"; id: string; on: { lane?: string; task?: string; at?: number }; then: string; /** Set by ACode from a turn that ended waiting, not asked for. */ auto?: true }
   /** The wake went off (`why` what happened) or was called off: the agent was told, or a person took over. */
   | { type: "wake.fired"; id: string; why: string }
   | { type: "wake.cancelled"; id: string }
@@ -1511,14 +1511,14 @@ export type EventBody =
   | { type: "folder.uploaded"; name: string; files: number }
   /**
    * A lane is reserved for someone's local CLI before it connects. Instructions
-   * queue for it instead of going to Friday's own agent.
+   * queue for it instead of going to ACode's own agent.
    */
   | { type: "engine.expected"; tool: EngineTool; hostId: string; hostName: string; repo?: string; /** The lane's pinned effort was dropped: see effortResets. */ effortReset?: true }
   /** Someone's local CLI took over a lane. The actor is the host. */
   | { type: "engine.attached"; engine: EngineInfo; /** The lane's pinned effort was dropped, a different tool or host taking it (see effortResets): for the note. */ effortReset?: true }
   /**
    * "disconnected" keeps the lane reserved, so work waits for the host to come
-   * back. "released" hands the lane back to Friday's own agent.
+   * back. "released" hands the lane back to ACode's own agent.
    */
   /**
    * `removed`: its host was taken out of the session (`workspace`: because they left or were removed from its workspace), so
@@ -1552,7 +1552,7 @@ export type EventBody =
     }
   /**
    * What a coding tool's turn used, as the tool reported it at the end: `input` read fresh (written to a cache included),
-   * `cached` read back from one. Friday's own steps carry theirs on `agent.message.tokens`.
+   * `cached` read back from one. ACode's own steps carry theirs on `agent.message.tokens`.
    */
   | {
       type: "agent.usage";
@@ -1570,9 +1570,9 @@ export type EventBody =
       model?: string;
     }
   /**
-   * What the router picked for Friday's agent or a coding tool, and why (see routing.ts): said when the pick changes, not every
+   * What the router picked for ACode's agent or a coding tool, and why (see routing.ts): said when the pick changes, not every
    * step. `shadow`: only what Auto would have picked, in a session not on it; nothing ran differently. `current`: what did run.
-   * `room`: Friday Pro's window still free (0 to 1), for the glance.
+   * `room`: ACode Pro's window still free (0 to 1), for the glance.
    */
   | {
       type: "model.routed";
@@ -1589,7 +1589,7 @@ export type EventBody =
     }
   /**
    * An agent handed what others already did, instead of starting from nothing: the catch-up a newcomer is sent, or a hand-off.
-   * `spent`: what those agents had used getting there, as counted. `sent`: about what Friday passed on (see tool-usage.ts).
+   * `spent`: what those agents had used getting there, as counted. `sent`: about what ACode passed on (see tool-usage.ts).
    */
   | { type: "context.carried"; kind: "catchup" | "handoff"; from: string[]; spent: number; sent: number }
   /**
@@ -1598,14 +1598,14 @@ export type EventBody =
    */
   | {
       type: "context.compacted";
-      /** The coding tool whose own /compact ran; absent for Friday's agent on an own model (agent/compact.ts). */
+      /** The coding tool whose own /compact ran; absent for ACode's agent on an own model (agent/compact.ts). */
       tool?: EngineTool;
       before: number;
       window?: number;
       /** Compacted mid-turn by the tool itself, its context full (Claude Code's auto compaction), rather than by a /compact. */
       auto?: true;
       /**
-       * Friday's agent on an own model (HANDOFF-local-models-2026-11-28, phase 2): what it came to after, in tokens; how many of
+       * ACode's agent on an own model (HANDOFF-local-models-2026-11-28, phase 2): what it came to after, in tokens; how many of
        * its turns were summarised; the summary its model wrote (Goal, Done, Next, Files, Decisions), sent in their place from now
        * on; the last event it covers; and the model that wrote it. The turns themselves stay in the log.
        */
@@ -1622,7 +1622,7 @@ export type EventBody =
   | { type: "mesh.replied"; id: string; fromLane: string; fromName: string; toLane: string; toName: string; text: string; auto?: boolean; /** The work stopped before it was done (a stop, an error, a usage limit, its agent gone): a report on that, not a result. */ short?: boolean }
   /** The asker stopped waiting for that answer: when it comes, it reaches the asker as a message (a MeshNote of kind `reply`). */
   | { type: "mesh.unwaited"; id: string }
-  /** Agents in this session may not message each other until a person resumes it: by a person, or by Friday when a limit was hit. */
+  /** Agents in this session may not message each other until a person resumes it: by a person, or by ACode when a limit was hit. */
   | { type: "mesh.paused"; on: boolean; why?: string }
   /**
    * A team update (post_update, agent-mesh.ts) on the poster's lane: every other agent reads it when it checks its messages or
@@ -1686,24 +1686,24 @@ export type EventBody =
   | { type: "hub.task.ended"; id: string; task: string; outcome: "done" | "failed" | "skipped"; grade: number; tests: "pass" | "fail" | "none"; summary: string; files: number; attempt: number }
   | { type: "hub.merged"; id: string; task: string; files: number; conflicts: string[] }
   | { type: "hub.ended"; id: string; outcome: "done" | "failed" | "cancelled"; why?: string; prUrl?: string; sha?: string; tasks: number; done: number }
-  /** Friday paused this lane's run: it had used more tokens than the workspace allows one run (run-budget.ts). */
+  /** ACode paused this lane's run: it had used more tokens than the workspace allows one run (run-budget.ts). */
   | { type: "run.capped"; spent: number; cap: number }
-  /** Friday paused this lane's run: the agent was repeating the same failing command (runaway.ts). */
+  /** ACode paused this lane's run: the agent was repeating the same failing command (runaway.ts). */
   | { type: "run.guarded"; command: string; times: number; kind: "stuck" | "many" | "circles" | "repeat" | "refused" }
   /**
-   * A step Friday's go-ahead list refused outright (guardrails.ts "never"): what it was and why, for the thread's record of what
+   * A step ACode's go-ahead list refused outright (guardrails.ts "never"): what it was and why, for the thread's record of what
    * Auto did (Arun, 2026-11-18, as OpenBot's Activity and Claude Code's "Recently blocked" keep it). Three refusals in a row pause
    * the run (runaway.ts "refused"), as Claude Code and OpenClaw hand back to a person.
    */
   | { type: "guard.refused"; item: string; why: string }
   /**
    * A crew mate mid-turn with nothing happening on its lane since `since` (the watchdog, app.ts watchQuiet): said once a quiet
-   * spell, with Nudge and Restart under it; `command`, when it is waiting on one it ran; `nudged`, when Friday asked it how it stands.
+   * spell, with Nudge and Restart under it; `command`, when it is waiting on one it ran; `nudged`, when ACode asked it how it stands.
    */
   | { type: "run.quiet"; since: number; command?: string; nudged?: boolean }
-  /** Friday ending a crew mate's turn that went too long with nothing to show (app.ts watchQuiet): it ends as an error, tried again later. */
+  /** ACode ending a crew mate's turn that went too long with nothing to show (app.ts watchQuiet): it ends as an error, tried again later. */
   | { type: "run.stuck"; minutes: number }
-  /** A go-ahead (engine.approval `id`) Friday said yes to as the person, the crew mate being trusted with its kind (Teammate.trust). */
+  /** A go-ahead (engine.approval `id`) ACode said yes to as the person, the crew mate being trusted with its kind (Teammate.trust). */
   | { type: "goahead.trusted"; id: string; tag: string; name: string; /** Said yes for the person's go on this goal step (teammate-goals.ts GoalStep.go), not a standing trust. */ step?: string; /** Said yes while the person was away, under the mate's overnight trust (overnight.ts): the rule in words, what it did, and whether Undo can take it back. */ overnight?: { kind: string; rule: string; did: string; undo?: true } }
   /** After the person said yes by day to a go-ahead overnight trust could cover (overnight.ts offerFor): "Allow this overnight from now on", once per kind per mate. */
   | { type: "overnight.offer"; mate: string; name: string; kind: string; scope: string; rule: string }
@@ -1714,7 +1714,7 @@ export type EventBody =
   /** A crew mate's routine, wake or goal step not started, because another mate is already on the same work (crew-dupes.ts). */
   | { type: "crew.folded"; what: string; with: string; withName: string; how: "same" | "judged" }
   /** Somebody set this lane's agent to carry on by itself at `at`: its coding tool ran out of usage and that is when it comes back. */
-  | { type: "resume.scheduled"; at: number; /** Set by Friday, for the person who asked: the agent ran out of usage and no other could take it (limit-handoff.ts). */ auto?: true }
+  | { type: "resume.scheduled"; at: number; /** Set by ACode, for the person who asked: the agent ran out of usage and no other could take it (limit-handoff.ts). */ auto?: true }
   /** That timed carry-on is off: called off by a person, or it couldn't go ahead (`why`). */
   | { type: "resume.cancelled"; why?: string }
   /** The computer slept with crew work in hand (spec 24): one quiet line in the Crew room as it wakes, "Paused while your Mac slept, 1h 20m". */
@@ -1728,7 +1728,7 @@ export type EventBody =
    */
   | { type: "brain.remembered"; repo: string; repoName: string; entry: string; kind: string; text: string; was?: { text: string; kind: string } }
   /**
-   * A mistake agents were corrected for here came back after they had been told about it (brain.ts offersCheck): Friday offers
+   * A mistake agents were corrected for here came back after they had been told about it (brain.ts offersCheck): ACode offers
    * the command that would catch it, run after every change in the repo. `entry` is the correction in project memory.
    */
   | {
@@ -1750,15 +1750,15 @@ export type EventBody =
       except?: string[];
       said?: number;
     }
-  /** The person's answer to that offer: added (Friday runs it from now on) or not. */
+  /** The person's answer to that offer: added (ACode runs it from now on) or not. */
   | { type: "brain.check.answered"; entry: string; take: boolean }
   /** The session now belongs to another workspace: its owner brought it into a team to work on it together. */
   | { type: "session.moved"; workspaceId: string; workspaceName: string }
   /**
-   * The conversation an imported CLI session had before Friday saw it.
+   * The conversation an imported CLI session had before ACode saw it.
    *
    * The host's own CLI resumes that conversation from its own memory, but
-   * nobody else in the room has it: not Friday Code, and not a teammate who
+   * nobody else in the room has it: not ACode Code, and not a teammate who
    * attaches their own Claude Code, since the transcript is a file on one
    * person's machine. Putting the turns in the log is what makes an imported
    * session something the whole room can actually work on.
@@ -1774,7 +1774,7 @@ export type EventBody =
       total: number;
       /** The original was too long to read to its start: `turns` are its latest messages, and how many came before is not known. */
       partial?: boolean;
-      /** Set when the original is another Friday session rather than a CLI's: this is a fork of it. */
+      /** Set when the original is another ACode session rather than a CLI's: this is a fork of it. */
       fork?: boolean;
       /** The folder's name and the branch the original conversation was working on, so what carries on from it knows where it was. */
       folder?: string;

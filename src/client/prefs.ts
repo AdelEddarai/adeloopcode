@@ -2,7 +2,7 @@ import { setTheme, type Theme } from "./storage.js";
 import { applyFonts, applyTheme, readFonts, readTheme } from "./theme.js";
 
 /**
- * The choices a person makes about how Friday looks and behaves on this
+ * The choices a person makes about how ACode looks and behaves on this
  * device, kept in one place so they can be applied at boot, edited in
  * Settings, and carried to another machine as a file.
  *
@@ -16,7 +16,7 @@ export type TextSize = "90" | "100" | "110" | "120";
 /** How a Solo session is laid out: Focus (the status bar along the foot, a wider column) or Classic (as it was before). */
 export type SessionLayout = "focus" | "classic";
 /** The colour of the one primary button and of what is chosen in a picker (Settings › Appearance, after Synara's token set;
-    Arun, 2026-10-29: "so clean and beautiful really with a clear direction in design language"). "ink" is Friday's own: the
+    Arun, 2026-10-29: "so clean and beautiful really with a clear direction in design language"). "ink" is ACode's own: the
     white pill in dark, the black one in light. None of them is a state colour: blue is working, green done, amber waiting. */
 // Cobalt is the default since the colour pass (Arun, 2026-12-06: "A Cobalt"); Ink is the monochrome look from before it. Ink was
 // the default and saved as nothing, so whoever never picked one moves to Cobalt; a picked swatch stays, Ink now included.
@@ -108,7 +108,7 @@ export const sessionLayout = (): SessionLayout => (read(KEYS.sessionLayout) === 
 export function chooseSessionLayout(l: SessionLayout): void {
   write(KEYS.sessionLayout, l === "focus" ? null : l);
   // An open session redraws on this, so the switch shows at once.
-  dispatchEvent(new Event("friday:layout"));
+  dispatchEvent(new Event("acode:layout"));
 }
 
 export const accent = (): Accent => {
@@ -129,10 +129,10 @@ export function applyGlass(on = glassOn()): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   root.classList.toggle("glass", on);
-  root.classList.toggle("glass-native", on && !!window.fridayDesktop?.glassNative);
+  root.classList.toggle("glass-native", on && !!window.acodeDesktop?.glassNative);
   // A backdrop behind the app (backdrop.tsx): every surface frosted over it, and the page's own blur, not the system's.
   if (root.classList.contains("backdrop")) root.classList.add("glass"), root.classList.remove("glass-native");
-  window.fridayDesktop?.setGlass?.(on);
+  window.acodeDesktop?.setGlass?.(on);
 }
 export function chooseGlass(on: boolean): void {
   write(KEYS.glass, on ? "1" : null);
@@ -148,8 +148,8 @@ export function chooseContrast(c: Contrast): void {
 export const notificationsOn = () => read(KEYS.notify) !== "0";
 export const chooseNotifications = (on: boolean) => write(KEYS.notify, on ? null : "0");
 /**
- * Whether you are away from Friday, so a banner is worth showing: its window hidden, or another app in front of it. "Hidden" alone
- * held every banner back while Friday's window sat behind an editor, which on a desktop is nearly always (Arun, 2026-11-18:
+ * Whether you are away from ACode, so a banner is worth showing: its window hidden, or another app in front of it. "Hidden" alone
+ * held every banner back while ACode's window sat behind an editor, which on a desktop is nearly always (Arun, 2026-11-18:
  * "ensure friday can send desktop notifications too").
  */
 export const awayFromApp = () => typeof document !== "undefined" && (document.visibilityState !== "visible" || !document.hasFocus());
@@ -220,16 +220,16 @@ export function importPrefs(text: string): number {
   try {
     file = JSON.parse(text) as Partial<PrefsFile>;
   } catch {
-    throw new Error("That file isn't a Friday settings file.");
+    throw new Error("That file isn't a ACode settings file.");
   }
-  if (file.app !== "friday" || typeof file.prefs !== "object" || !file.prefs) throw new Error("That file isn't a Friday settings file.");
+  if (file.app !== "friday" || typeof file.prefs !== "object" || !file.prefs) throw new Error("That file isn't a ACode settings file.");
   let n = 0;
   for (const [k, v] of Object.entries(file.prefs)) {
     if (!EXPORTABLE.includes(k) || typeof v !== "string" || v.length > (LOOK_KEYS.includes(k) ? 60_000 : 4000)) continue;
     write(k, v);
     n++;
   }
-  if (!n) throw new Error("That file has no settings Friday recognises.");
+  if (!n) throw new Error("That file has no settings ACode recognises.");
   applyPrefs();
   const t = read(KEYS.theme);
   if (t === "light" || t === "dark") setTheme(t);
@@ -247,6 +247,6 @@ export function resetPrefs(): void {
   applyTheme(null);
   applyFonts({});
   applyPrefs();
-  dispatchEvent(new Event("friday:layout"));
+  dispatchEvent(new Event("acode:layout"));
   chooseTheme("system");
 }

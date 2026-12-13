@@ -1,6 +1,6 @@
 /**
  * The two things the chat needs to know of a crew mate's browsing before anything of its screen loads (client/Activity.tsx): which
- * calls are Friday's `browser`, and the start of an answer that asks the person to sign in (browser-screen.ts askSignIn). Apart
+ * calls are ACode's `browser`, and the start of an answer that asks the person to sign in (browser-screen.ts askSignIn). Apart
  * from browser-screen.ts and browser-steps.ts so the session screen's first load carries these two lines, not them.
  */
 

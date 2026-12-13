@@ -4,7 +4,7 @@ import { ENGINE_NAMES, ENGINE_TOOLS, type EngineTool } from "./types.js";
 import { untrusted, UNTRUSTED_NOTE } from "./untrusted.js";
 
 /**
- * The CI fixer (Arun, 2026-12-06: "Ticket to pr and ci fixer"): Friday watches CI on the pull requests it opened (and, when the person
+ * The CI fixer (Arun, 2026-12-06: "Ticket to pr and ci fixer"): ACode watches CI on the pull requests it opened (and, when the person
  * turns it on, their own) through this computer's gh, every little while. On a red run it first re-runs the failed jobs once: a run
  * that passes then was flaky, said so, and no code changes. Red again, it reads the failing job's log trimmed to the step that failed
  * and its errors, has an agent reproduce it in the pull request's own copy, fix it and run it again, pushes the fix to the pull
@@ -18,7 +18,7 @@ import { untrusted, UNTRUSTED_NOTE } from "./untrusted.js";
 export type CiScope = "friday" | "mine";
 export interface CiSettings {
   on: boolean;
-  /** Friday's own pull requests only, or the person's own too. */
+  /** ACode's own pull requests only, or the person's own too. */
   scope: CiScope;
   /** Fixes tried on one red streak before it says a person is needed. */
   tries: number;
@@ -45,16 +45,16 @@ export function cleanCiSettings(input: Record<string, unknown>, prev: CiSettings
 const PROTECTED = /^(main|master|trunk|develop|development|release|production|prod|staging)$/i;
 
 /**
- * Whether Friday may push a fix to this pull request's branch: never a fork's (it can't), never the base or the default branch or one
- * named like a mainline, and only Friday's own pull requests unless the person turned on their own, and then only theirs.
+ * Whether ACode may push a fix to this pull request's branch: never a fork's (it can't), never the base or the default branch or one
+ * named like a mainline, and only ACode's own pull requests unless the person turned on their own, and then only theirs.
  */
 export function mayTouch(pr: { branch: string; base: string; defaultBranch?: string; fork?: boolean; author?: string }, origin: CiScope, s: Pick<CiSettings, "scope">, me: string): { ok: true } | { ok: false; why: string } {
   const b = pr.branch.trim();
   if (!b) return { ok: false, why: "The pull request's branch couldn't be read." };
-  if (pr.fork) return { ok: false, why: "The pull request's branch is on a fork, so Friday can't push to it." };
-  if (b === pr.base || (pr.defaultBranch && b === pr.defaultBranch) || PROTECTED.test(b)) return { ok: false, why: `Friday never pushes to ${b}.` };
+  if (pr.fork) return { ok: false, why: "The pull request's branch is on a fork, so ACode can't push to it." };
+  if (b === pr.base || (pr.defaultBranch && b === pr.defaultBranch) || PROTECTED.test(b)) return { ok: false, why: `ACode never pushes to ${b}.` };
   if (origin === "friday") return { ok: true };
-  if (s.scope !== "mine") return { ok: false, why: "Only Friday's own pull requests are fixed (Settings › Connections › CI fixer)." };
+  if (s.scope !== "mine") return { ok: false, why: "Only ACode's own pull requests are fixed (Settings › Connections › CI fixer)." };
   if (!me || !pr.author || pr.author.toLowerCase() !== me.toLowerCase()) return { ok: false, why: "Only your own pull requests are fixed." };
   return { ok: true };
 }
@@ -86,14 +86,14 @@ export interface CiWatch {
   head?: string;
   /** Fixes tried on this red streak. */
   tries: number;
-  /** Heads whose failed jobs were re-run once, and Friday's own pushes, which aren't. */
+  /** Heads whose failed jobs were re-run once, and ACode's own pushes, which aren't. */
   reran: string[];
   /** When each fix started, for the daily cap. */
   attempts: number[];
   failing?: string[];
   /** The trimmed log of the first failing job. */
   log?: string;
-  /** Friday's last fix, pushed. */
+  /** ACode's last fix, pushed. */
   pushed?: string;
   /** The line on the pull request's card. */
   line: string;
@@ -121,10 +121,10 @@ export type CiAction =
   | { kind: "give-up"; why: string };
 
 /** How long after a re-run or a push GitHub is given before a red is read as its answer, not the old run's. */
-export const SETTLE_MS = Number(process.env.FRIDAY_CI_SETTLE_MS) >= 0 && process.env.FRIDAY_CI_SETTLE_MS ? Number(process.env.FRIDAY_CI_SETTLE_MS) : 60_000;
+export const SETTLE_MS = Number(process.env.ACODE_CI_SETTLE_MS) >= 0 && process.env.ACODE_CI_SETTLE_MS ? Number(process.env.ACODE_CI_SETTLE_MS) : 60_000;
 
 /**
- * The next step at a look. A red head not re-run yet is re-run once (Friday's own pushes never are); still red, a fix while tries and
+ * The next step at a look. A red head not re-run yet is re-run once (ACode's own pushes never are); still red, a fix while tries and
  * the day's cap allow; else the person. Green after a re-run is flaky; green after a push is fixed.
  */
 export function ciNext(w: CiWatch, look: CiLook, s: Pick<CiSettings, "tries" | "perDay">, now: number, settle = SETTLE_MS): CiAction {
@@ -141,7 +141,7 @@ export function ciNext(w: CiWatch, look: CiLook, s: Pick<CiSettings, "tries" | "
   const runIds = [...new Set(look.failing.map((f) => f.runId).filter((x): x is string => !!x))];
   if (!w.reran.includes(look.head) && runIds.length) return { kind: "rerun", runIds };
   if (w.tries >= s.tries) return { kind: "give-up", why: `CI is still red after ${w.tries} ${w.tries === 1 ? "fix" : "fixes"}.` };
-  if (fixesLeft(w.attempts, now, s.perDay) <= 0) return { kind: "give-up", why: `Friday has tried ${s.perDay} fixes on this pull request today, the most it does in a day.` };
+  if (fixesLeft(w.attempts, now, s.perDay) <= 0) return { kind: "give-up", why: `ACode has tried ${s.perDay} fixes on this pull request today, the most it does in a day.` };
   return { kind: "fix", try: w.tries + 1 };
 }
 
@@ -222,12 +222,12 @@ export function ciBrief(w: Pick<CiWatch, "url" | "branch" | "tries">, failures: 
   const parts = failures.map((f) => `### ${f.name.replace(/\s+/g, " ").slice(0, 80)}${f.link ? `\n${f.link}` : ""}${f.command ? `\nThe step that failed ran: \`${f.command.replace(/`/g, "'")}\`` : ""}\n${f.log ? untrusted(`CI log of ${f.name}`, f.log) : "(No log could be read for this one.)"}`);
   const cmd = failures.find((f) => f.command)?.command;
   return [
-    `[Friday · CI fixer] CI is red on the pull request ${w.url} (branch ${w.branch}), and a re-run of the failed jobs failed again, so it isn't flaky. Fix ${w.tries > 1 ? `(try ${w.tries} of ${triesAllowed})` : `(try 1 of ${triesAllowed})`}:`,
+    `[ACode · CI fixer] CI is red on the pull request ${w.url} (branch ${w.branch}), and a re-run of the failed jobs failed again, so it isn't flaky. Fix ${w.tries > 1 ? `(try ${w.tries} of ${triesAllowed})` : `(try 1 of ${triesAllowed})`}:`,
     parts.join("\n\n"),
     `1. Reproduce it first, here in this copy: run ${cmd ? `\`${cmd.replace(/`/g, "'")}\`` : "the same command the failing step ran"} (install what it needs first, as CI does).`,
     "2. Find why it fails and fix the cause, in this pull request's code. If it isn't caused by this change or can't be reproduced here, say so plainly instead of working around it.",
     "3. Run it again and end your reply with one line: `Local re-run: <command> → passed` (or failed, with why).",
-    "Don't commit or push: Friday pushes your fix to the pull request's branch and comments on it. Never touch CI settings or workflows to make a check pass.",
+    "Don't commit or push: ACode pushes your fix to the pull request's branch and comments on it. Never touch CI settings or workflows to make a check pass.",
     UNTRUSTED_NOTE,
   ].join("\n\n");
 }
@@ -245,15 +245,15 @@ const clip = (s: string, n: number) => {
 
 /** The comment once a fix is pushed: what failed, why, what changed, and the local re-run. */
 export function ciFixComment(p: { failing: string[]; error: string; why: string; files: { path: string; add: number; del: number }[]; sha: string; rerun: string; tool?: EngineTool; tries: number }): string {
-  const by = p.tool ? ENGINE_NAMES[p.tool] : "Friday";
+  const by = p.tool ? ENGINE_NAMES[p.tool] : "ACode";
   const files = p.files.slice(0, 8).map((f) => `\`${f.path.replace(/`/g, "'")}\` (+${f.add} −${f.del})`).join(", ");
   return [
-    `**CI was red here; Friday pushed a fix (${p.sha.slice(0, 7)}).**`,
+    `**CI was red here; ACode pushed a fix (${p.sha.slice(0, 7)}).**`,
     `**What failed:** ${p.failing.map((n) => `\`${n.replace(/`/g, "'")}\``).join(", ") || "a check"}${p.error ? ` · ${clip(p.error, 200)}` : ""}`,
     `**Why:** ${p.why.trim() ? clip(p.why, 600) : "The agent didn't say."}`,
     `**What changed:** ${files || "see the commit"}${p.files.length > 8 ? ` and ${p.files.length - 8} more` : ""}`,
     `**Local re-run:** ${p.rerun || "not reported"}`,
-    `A re-run of the failed jobs failed first, so this wasn't flaky. ${by} fixed it in Friday${p.tries > 1 ? ` on try ${p.tries}` : ""}; CI runs again on the new commit.`,
+    `A re-run of the failed jobs failed first, so this wasn't flaky. ${by} fixed it in ACode${p.tries > 1 ? ` on try ${p.tries}` : ""}; CI runs again on the new commit.`,
     CI_MARK,
   ].join("\n\n");
 }
@@ -261,7 +261,7 @@ export function ciFixComment(p: { failing: string[]; error: string; why: string;
 /** The comment when it stops: said plainly, with the log. */
 export function ciGiveUpComment(p: { failing: string[]; why: string; log: string; tries: number }): string {
   const log = p.log.trim() ? `\n\n<details><summary>The failing log</summary>\n\n\`\`\`\n${p.log.replace(/```/g, "ʼʼʼ").slice(-3000)}\n\`\`\`\n\n</details>` : "";
-  return `**Friday couldn't fix the failing CI here${p.tries ? ` after ${p.tries} ${p.tries === 1 ? "try" : "tries"}` : ""}.** ${clip(p.why, 400)}\n\nFailing: ${p.failing.map((n) => `\`${n.replace(/`/g, "'")}\``).join(", ") || "a check"}. A person needs to look; Friday won't try again on this commit.${log}\n\n${CI_MARK}`;
+  return `**ACode couldn't fix the failing CI here${p.tries ? ` after ${p.tries} ${p.tries === 1 ? "try" : "tries"}` : ""}.** ${clip(p.why, 400)}\n\nFailing: ${p.failing.map((n) => `\`${n.replace(/`/g, "'")}\``).join(", ") || "a check"}. A person needs to look; ACode won't try again on this commit.${log}\n\n${CI_MARK}`;
 }
 
 /** Watches and the settings, in Redis. */

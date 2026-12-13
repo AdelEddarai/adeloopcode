@@ -8,7 +8,7 @@ import path from "node:path";
  * Claude Code keeps each as a Markdown file with a little front matter (name,
  * description) and the prompt as the body. Cursor keeps rules the same way, as
  * `.mdc` files, and Codex keeps an `AGENTS.md` and a folder of custom prompts.
- * Friday reads the ones on this machine and offers them; the person chooses.
+ * ACode reads the ones on this machine and offers them; the person chooses.
  *
  * Only these folders are ever read, only plain files in them (a link is
  * skipped, so a folder cannot point this at something else), and nothing

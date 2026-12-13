@@ -81,7 +81,7 @@ test("diagrams: a known kind with its brackets and quotes closed is drawn; one t
   assert.ok(!mermaidOk("not a diagram\nA --> B"), "no kind");
   const md = "Before.\n\n```mermaid\nflowchart TD\n  A[x --> B\n```\n\nAnd\n\n```mermaid\nflowchart LR\n  A --> B\n```";
   const out = unDraw(md);
-  assert.match(out, /A diagram Friday couldn't draw:\*\n\n```text\nflowchart TD/);
+  assert.match(out, /A diagram ACode couldn't draw:\*\n\n```text\nflowchart TD/);
   assert.match(out, /```mermaid\nflowchart LR/, "the good one stays a diagram");
 });
 

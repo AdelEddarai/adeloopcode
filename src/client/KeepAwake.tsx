@@ -9,7 +9,7 @@ import { Switch } from "./ui.js";
 
 /** Whether this computer is kept awake while agents run, and whether one is running now; null outside the desktop app. */
 export function useKeepAwake(): { on: boolean; running: boolean; set: (on: boolean) => void } | null {
-  const desk = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desk = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   const [state, setState] = useState<{ on: boolean; running: boolean } | null>(null);
   useEffect(() => {
     if (!desk?.keepAwake) return;

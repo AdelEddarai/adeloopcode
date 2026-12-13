@@ -17,7 +17,7 @@ test("a working turn cut short by a message is a turn carrying on, from its own 
     ev(1, { type: "instruction", text: "Verify the tables", interrupt: false } as EventBody),
     ev(2, { type: "run.started", causedBy: 1 } as EventBody),
     ev(3, { type: "agent.message", text: "", toolCalls: [{ id: "c1", name: "mcp__friday__browser", arguments: '{"action":"click","ref":47}' }] } as EventBody),
-    ev(4, { type: "instruction", text: "[Friday] It's been 20 minutes: time to check where it stands.", interrupt: false } as EventBody),
+    ev(4, { type: "instruction", text: "[ACode] It's been 20 minutes: time to check where it stands.", interrupt: false } as EventBody),
     ev(5, { type: "instructions.delivered", seqs: [4], steer: true } as EventBody),
   ];
   const items = group(events, new Set(["l4"]));

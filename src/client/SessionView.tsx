@@ -52,7 +52,7 @@ import { Avatar, Icon, type IconName } from "./icons.js";
 import type { Action } from "./Palette.js";
 import { md } from "./markdown.js";
 
-/** This session's workspace, Solo or Team (Team.tsx): the hosted Friday's question. Every session in the local edition is Solo. */
+/** This session's workspace, Solo or Team (Team.tsx): the hosted ACode's question. Every session in the local edition is Solo. */
 const sessionWorkspace: { useSessionPlan: (sid: string, invite?: string, member?: string) => SessionPlan | null } = { useSessionPlan: () => null };
 import { loadRecents, type Identity, type RecentSession, type RepoUse } from "./storage.js";
 import { useNeedSids } from "./need-sids.js";
@@ -174,7 +174,7 @@ export function SessionView({
   const rootEl = useRef<HTMLDivElement>(null);
   const eventsRef = useRef(s.events);
   eventsRef.current = s.events;
-  // Solo or Team, for this session's own workspace: on Solo nobody else steers and Friday's own agent isn't there.
+  // Solo or Team, for this session's own workspace: on Solo nobody else steers and ACode's own agent isn't there.
   // Asked again once this person is in: the plan answers members only, and someone arriving by a link isn't one yet.
   const sessionPlan = sessionWorkspace.useSessionPlan(sid, invite, s.me?.id);
   // Until the session's own workspace answers, the one the app has open: almost always the same, and no Team header flashing first.
@@ -214,7 +214,7 @@ export function SessionView({
   }, [s.state, s.me, s.partial]); // eslint-disable-line react-hooks/exhaustive-deps
   // Opened or closed by a person in this session: from then on the panel is theirs, and nothing opens it by itself (as T3 Code's
   // panel is, after a turn that changed files or a pull request that appeared).
-  const chosenKey = `friday.panel.chosen.${sid}`;
+  const chosenKey = `acode.panel.chosen.${sid}`;
   // The side panel's views are tabs in this thread's groups (set below, once the session is known): no panel to keep open.
   const viewsRef = useRef(false);
   // Opened by itself (Changes after a turn, a pull request, a panel kept open from before the views were tabs): its tab goes in
@@ -290,7 +290,7 @@ export function SessionView({
   // The side panel opens on a card of every panel until one has been picked in this session (on this computer); after that it
   // opens on the one used last (Arun, 2026-10-24: "make the side panel when you click the side panel button page blank with a
   // vertical card with all of the options", "it will be like that unless the user already clicked an option prior to it").
-  const pickedKey = `friday.panel.picked.${sid}`;
+  const pickedKey = `acode.panel.picked.${sid}`;
   const [picking, setPicking] = useState(false);
   const pickPanel = (t: Tab) => {
     setTab(t);
@@ -343,10 +343,10 @@ export function SessionView({
       e.preventDefault();
       // A Work session's files are its pieces: one named in the chat opens as a document in the rail, not as code (WorkRail).
       // The Browser makes way, or the rail it opens in is hidden behind it until the Browser is closed.
-      if (work && !outside) return void (setBench(false), dispatchEvent(new CustomEvent("friday:work-open", { detail: { path } })));
+      if (work && !outside) return void (setBench(false), dispatchEvent(new CustomEvent("acode:work-open", { detail: { path } })));
       // ⌘-click: in your own editor, at the line, when the session's folder is on this computer (desktop-native.ts).
       const dir = (stateRef.current?.engines[MAIN_LANE] ?? Object.values(stateRef.current?.engines ?? {})[0])?.cwd;
-      if (outside && dir && window.fridayDesktop?.openIn) {
+      if (outside && dir && window.acodeDesktop?.openIn) {
         void preferredEditor().then((ed) => (ed ? openIn(ed, joinPath(dir, path), line) : "No editor found on this computer.")).then((err) => err && console.warn("[open in]", err));
         return;
       }
@@ -373,13 +373,13 @@ export function SessionView({
       setBench(true);
       setHistory(false);
     };
-    window.addEventListener("friday:open-file", on);
+    window.addEventListener("acode:open-file", on);
     // The IDE is on offer for a file named here when this is the session in view and has a folder (the chip's menu reads it).
     const off = registerIdeTaker(() => {
       const st = stateRef.current;
       return isLocal() && !inCodeColumn && !beside && !st?.options.work && !!Object.values(st?.engines ?? {}).some((x) => x.cwd) && getMode() === "agents" && !!rootEl.current?.getClientRects().length;
     });
-    return () => (window.removeEventListener("friday:open-file", on), off());
+    return () => (window.removeEventListener("acode:open-file", on), off());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A crew artifact pressed in the chat opens in the side panel's Work (Work.tsx ArtifactCards; artifacts-client.ts showArtifact).
   useEffect(() => {
@@ -392,8 +392,8 @@ export function SessionView({
       setBench(true);
       setHistory(false);
     };
-    window.addEventListener("friday:open-artifact", on);
-    return () => window.removeEventListener("friday:open-artifact", on);
+    window.addEventListener("acode:open-artifact", on);
+    return () => window.removeEventListener("acode:open-artifact", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // What an agent showed (gen-ui-visual.tsx), opened full size: the side panel's Canvas; a live page it serves, the Browser.
   useEffect(() => {
@@ -409,10 +409,10 @@ export function SessionView({
     const canvas = on("canvas");
     const preview = on("preview");
     const verify = on("verify");
-    addEventListener("friday:open-canvas", canvas);
-    addEventListener("friday:open-preview", preview);
-    addEventListener("friday:open-verify", verify);
-    return () => (removeEventListener("friday:open-canvas", canvas), removeEventListener("friday:open-preview", preview), removeEventListener("friday:open-verify", verify));
+    addEventListener("acode:open-canvas", canvas);
+    addEventListener("acode:open-preview", preview);
+    addEventListener("acode:open-verify", verify);
+    return () => (removeEventListener("acode:open-canvas", canvas), removeEventListener("acode:open-preview", preview), removeEventListener("acode:open-verify", verify));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A room's side thread opens as the side panel's Thread tab (Teammates.tsx openThread, open-source edition).
   useEffect(() => {
@@ -423,8 +423,8 @@ export function SessionView({
       setBench(true);
       setHistory(false);
     };
-    addEventListener("friday:open-thread", on);
-    return () => removeEventListener("friday:open-thread", on);
+    addEventListener("acode:open-thread", on);
+    return () => removeEventListener("acode:open-thread", on);
   }, [sid]); // eslint-disable-line react-hooks/exhaustive-deps
   // Its width per session (a thread with a wide diff open, another with a narrow terminal), else the last one set anywhere.
   const [benchWidth, setBenchWidth] = useState(() => {
@@ -439,8 +439,8 @@ export function SessionView({
       const d = (e as CustomEvent<{ lane?: string; tool?: EngineTool }>).detail;
       if (d?.lane && d.tool) setConnect({ lane: d.lane, tool: d.tool });
     };
-    window.addEventListener("friday:connect-lane", on);
-    return () => window.removeEventListener("friday:connect-lane", on);
+    window.addEventListener("acode:connect-lane", on);
+    return () => window.removeEventListener("acode:connect-lane", on);
   }, []);
   const [racing, setRacing] = useState(false);
   // Once a pull request exists, ask GitHub about it now and then; when it merges, the session gets its last card.
@@ -588,7 +588,7 @@ export function SessionView({
         Object.keys(s.state.approvals).filter((lane) => (lane === MAIN_LANE ? s.state!.driver : s.state!.laneDrivers[lane])?.id === s.me!.id).length
       : 0;
   useEffect(() => {
-    if (title && !inCodeColumn && !beside) document.title = `${attention ? `(${attention}) ` : ""}${title} · Friday`;
+    if (title && !inCodeColumn && !beside) document.title = `${attention ? `(${attention}) ` : ""}${title} · ACode`;
   }, [title, attention, inCodeColumn]);
   // A wait here answered or asked (in this chat, from a toast, on another device): the Waiting on you toasts are read
   // again now, rather than at their next look a quarter of a minute later, so one answered in the chat goes at once.
@@ -599,7 +599,7 @@ export function SessionView({
   useEffect(() => {
     if (waits === lastWaits.current) return;
     lastWaits.current = waits;
-    window.dispatchEvent(new Event("friday:attention"));
+    window.dispatchEvent(new Event("acode:attention"));
   }, [waits]);
   // And what each agent is doing changing (a step under way, its step back, writing its answer), so the sidebar's row says what the
   // chat says within a moment rather than at the next look (spec 13 polish). At most every second and a half: a quick run takes a
@@ -612,7 +612,7 @@ export function SessionView({
     doingTimer.current = setTimeout(() => {
       doingTimer.current = undefined;
       lastDoing.current = "";
-      window.dispatchEvent(new Event("friday:attention"));
+      window.dispatchEvent(new Event("acode:attention"));
     }, 1500);
   }, [doingKey]);
   useEffect(() => () => clearTimeout(doingTimer.current), []);
@@ -681,8 +681,8 @@ export function SessionView({
       setDragging(lane);
       if (!lane) setDropOn(null);
     };
-    addEventListener("friday:agent-drag", on);
-    return () => removeEventListener("friday:agent-drag", on);
+    addEventListener("acode:agent-drag", on);
+    return () => removeEventListener("acode:agent-drag", on);
   }, []);
   const dropAt = (e: ReactDragEvent) => {
     const col = (e.target as HTMLElement).closest?.<HTMLElement>("[data-col]");
@@ -816,8 +816,8 @@ export function SessionView({
   };
   useEffect(() => {
     const on = (e: Event) => void (!beside && exportMarkdown((e as CustomEvent<{ how?: "copy" | "save" }>).detail?.how ?? "copy"));
-    addEventListener("friday:export-markdown", on);
-    return () => removeEventListener("friday:export-markdown", on);
+    addEventListener("acode:export-markdown", on);
+    return () => removeEventListener("acode:export-markdown", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // What ⌘K offers here: the wheel, the agent and the panels, by the names people use for them.
   useEffect(() => {
@@ -841,7 +841,7 @@ export function SessionView({
     act("md-save", "Save this session as Markdown", "download", () => void exportMarkdown("save"));
     act("ask", "Write to the agent", "message", () => visibleComposer()?.focus(), "/");
     // The terminal view (its header switch is the project overview's button now, 2026-11-27), the overview, and the settings its
-    // gear used to open. Back to chat hands every agent of yours open in its own screen back to Friday once its tool is done with
+    // gear used to open. Back to chat hands every agent of yours open in its own screen back to ACode once its tool is done with
     // what it is doing there, never in the middle of it (Arun, 2026-10-30: "dont make the thing stop when witching from GUI to TUI").
     if (isLocal() && !st.options.work && !st.options.team) {
       act("tui", tuiIsOn() ? "Back to chat view" : "Terminal view", "terminalSquare", () => {
@@ -849,13 +849,13 @@ export function SessionView({
         setTuiOn(false);
         for (const l of Object.keys(st.terminals ?? {}).filter((l) => st.engines[l]?.hostId === who.id)) handBackWhenDone(sid, invite, l, { unless: tuiIsOn });
       });
-      act("overview", "Project overview", "board", () => dispatchEvent(new CustomEvent("friday:project-overview", { detail: { sid } })), "⌘⇧O");
-      act("settings", "Session settings", "settings", () => dispatchEvent(new Event("friday:session-settings")));
+      act("overview", "Project overview", "board", () => dispatchEvent(new CustomEvent("acode:project-overview", { detail: { sid } })), "⌘⇧O");
+      act("settings", "Session settings", "settings", () => dispatchEvent(new Event("acode:session-settings")));
       // The rest handed on to your crew or a crew room, from the session's own menu (Code and Crew, connected, 2026-11-13): this
       // edition's sessions have no People menu, so it is here, beside the session's settings.
       if (who.role !== "viewer") act("keep-going", "Keep this going", "handoff", () => openKeepGoing({ sid }));
     }
-    act("file", "Open a file…", "file", () => (setTab("files"), setBench(true), setTimeout(() => dispatchEvent(new CustomEvent("friday:quick-open")), 60)), shortcut("⌘P"));
+    act("file", "Open a file…", "file", () => (setTab("files"), setBench(true), setTimeout(() => dispatchEvent(new CustomEvent("acode:quick-open")), 60)), shortcut("⌘P"));
     // Every agent by name, and what is waiting: the palette is where a keyboard goes when it doesn't know the number.
     if (hubAgents.length > 1) {
       act("agent-all", "Show all agents", "list", () => focusAgent(sid, ALL), agentKey(0));
@@ -933,7 +933,7 @@ export function SessionView({
   // An agent's browser tool wants a page in this session's Browser panel (local/desktop-browser.ts): the panel opens on it.
   useEffect(
     () =>
-      window.fridayDesktop?.browser?.onOpen((ask) => {
+      window.acodeDesktop?.browser?.onOpen((ask) => {
         if (ask.sid !== sid) return;
         onOpen("preview");
         // An empty tab first, else a new one, never one somebody is reading (Preview's "auto").
@@ -1011,8 +1011,8 @@ export function SessionView({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Its history went before it was kept anywhere that lasts (Redis evicted it, 2026-10-19): said plainly, with the way to tidy up.
   // What is still there, in the session's own terms (w3 P2-6).
-  let goneBody = "The server lost it before Friday kept a lasting copy of every session. Your code changes are still in your folder and on their branches, and a Claude Code or Codex conversation can be carried on in a new session.";
-  if (isWorkSid(sid)) goneBody = "The server lost it before Friday kept a lasting copy of every session. Everything the agents saved is still in its folder on your computer, and a new session can carry the work on from there.";
+  let goneBody = "The server lost it before ACode kept a lasting copy of every session. Your code changes are still in your folder and on their branches, and a Claude Code or Codex conversation can be carried on in a new session.";
+  if (isWorkSid(sid)) goneBody = "The server lost it before ACode kept a lasting copy of every session. Everything the agents saved is still in its folder on your computer, and a new session can carry the work on from there.";
   if (s.conn === "rejected" && s.rejectReason === SESSION_GONE)
     return (
       <div className="grid h-full place-items-center">
@@ -1041,7 +1041,7 @@ export function SessionView({
     return stalled ? (
       <Centered
         title="Can't reach this session yet"
-        body="Friday is still trying. Check your connection, or try again."
+        body="ACode is still trying. Check your connection, or try again."
         actions={
           <button type="button" className="btn primary" onClick={() => location.reload()}>
             Try again
@@ -1886,7 +1886,7 @@ function TopBar({
             onSave={(t) => {
               send({ type: "settings.update", title: t });
               // A room's sidebar row reads its new name at once, not at the next look.
-              if (state.options.team) setTimeout(() => dispatchEvent(new Event("friday:teammates")), 400);
+              if (state.options.team) setTimeout(() => dispatchEvent(new Event("acode:teammates")), 400);
               setEditing(false);
             }}
             onCancel={() => setEditing(false)}
@@ -1997,7 +1997,7 @@ function TopBar({
             Main window
           </button>
         )}
-        {/* The local edition's in its place: this session's settings, and the line about Friday Team (SessionMenu). */}
+        {/* The local edition's in its place: this session's settings, and the line about ACode Team (SessionMenu). */}
         {isLocal() && gear && (
           <SessionMenu button={!!state.options.work} settings={owner ? <SettingsBody solo invite={invite} state={state} send={send} meter={{ on: meterOn, set: (v) => (setMeterOn(v), localStorage.setItem("mpa.meter", v ? "1" : "0")) }} /> : undefined}>
             {/* The project overview where the terminal switch was (Arun, 2026-11-27: "get rid of the terminal button in the header and
@@ -2207,14 +2207,14 @@ function repoOf(state: SessionState): { name: string; branch?: string; path: str
 }
 
 /** The session's settings, as the second tab of the People panel: one button for the room and how it runs. */
-function SettingsBody({ state, send, meter, solo = false, invite = "" }: { state: SessionState; send: Send; meter: { on: boolean; set: (v: boolean) => void }; /** Solo: without what is about other people or Friday's own agent. */ solo?: boolean; /** For this session's proof clips setting (ClipModeRow). */ invite?: string }) {
+function SettingsBody({ state, send, meter, solo = false, invite = "" }: { state: SessionState; send: Send; meter: { on: boolean; set: (v: boolean) => void }; /** Solo: without what is about other people or ACode's own agent. */ solo?: boolean; /** For this session's proof clips setting (ClipModeRow). */ invite?: string }) {
   const o = state.options;
   return (
     <div className="settings-body-pop">
       {/* The agent is chosen in the composer, beside the model it runs — the
           place the choice is actually made. A second copy here was a setting
           that duplicated a control rather than adding one. */}
-      {/* Who may take the wheel, web search and connections are about other people and Friday's own agent: not Solo's. */}
+      {/* Who may take the wheel, web search and connections are about other people and ACode's own agent: not Solo's. */}
       {!solo && (
       <>
       <div className="set-block">
@@ -2230,7 +2230,7 @@ function SettingsBody({ state, send, meter, solo = false, invite = "" }: { state
         />
         <p className="muted small">{o.controlMode === "ask" ? "Requests wait for the driver." : "Drivers take control without asking."}</p>
       </div>
-      {/* Friday's own agent searching the web: the hosted Friday's; the coding tools search with their own. */}
+      {/* ACode's own agent searching the web: the hosted ACode's; the coding tools search with their own. */}
       <div className="set-row">
         <div>
           <div className="set-label">Connections</div>
@@ -2291,7 +2291,7 @@ function SettingsBody({ state, send, meter, solo = false, invite = "" }: { state
         </div>
         <Switch on={!!o.prReplay} label="Recording link in public pull requests" onChange={(v) => send({ type: "settings.update", prReplay: v })} />
       </div>
-      {/* It shared the row above, an unlabeled second switch. Friday's own agent does the reading, so on Solo only an own model does. */}
+      {/* It shared the row above, an unlabeled second switch. ACode's own agent does the reading, so on Solo only an own model does. */}
       {(!solo || ownModel(o.model)) && (
         <div className="set-row">
           <div>
@@ -2562,7 +2562,7 @@ function Banners({ state, me, send }: { state: SessionState; me: Member; send: S
  */
 function HandoverBanner({ state, me }: { state: SessionState; me: Member }) {
   const h = state.handover;
-  const key = h ? `friday:handover-read:${state.id}:${h.seq}` : "";
+  const key = h ? `acode:handover-read:${state.id}:${h.seq}` : "";
   const [read, setRead] = useState(() => {
     try {
       return !!key && !!localStorage.getItem(key);
@@ -2649,9 +2649,9 @@ function SplitRail({ sid, state, events, me, shown, active, room }: { sid: strin
               onDragStart={(e) => {
                 e.dataTransfer.setData(AGENT_DRAG, a.lane);
                 e.dataTransfer.effectAllowed = "copy";
-                dispatchEvent(new CustomEvent("friday:agent-drag", { detail: { lane: a.lane } }));
+                dispatchEvent(new CustomEvent("acode:agent-drag", { detail: { lane: a.lane } }));
               }}
-              onDragEnd={() => dispatchEvent(new CustomEvent("friday:agent-drag", { detail: { lane: null } }))}
+              onDragEnd={() => dispatchEvent(new CustomEvent("acode:agent-drag", { detail: { lane: null } }))}
               onClick={() => (on ? focusAgent(sid, a.lane) : setColumns(sid, dropAgent(shown, { lane: a.lane, current: active, everyone, max: room, at: shown.indexOf(active) }), a.lane))}
             >
               <span className="lane-tab-mark">{look.mark}</span>
@@ -2684,7 +2684,7 @@ function OverviewButton({ sid }: { sid: string }) {
   const me = recents.find((r) => r.sid === sid);
   const repo = me?.repos?.[0]?.name;
   const waiting = recents.some((r) => (me?.projectId ? r.projectId === me.projectId : repo ? !r.projectId && r.repos?.[0]?.name === repo : r.sid === sid) && needs.has(r.sid));
-  const open = useCallback(() => dispatchEvent(new CustomEvent("friday:project-overview", { detail: { sid } })), [sid]);
+  const open = useCallback(() => dispatchEvent(new CustomEvent("acode:project-overview", { detail: { sid } })), [sid]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && e.shiftKey && e.code === "KeyO" && (e.preventDefault(), open());
     addEventListener("keydown", key);

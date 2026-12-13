@@ -18,8 +18,8 @@ test("Claude Code and Codex carry on the lane's own conversation; Claude Code st
 test("the line runs the same program as the same account, quoted for the shell it is typed into", () => {
   assert.equal(shellLine({}, ["/opt/homebrew/bin/claude", "--resume", "abc-1"], "darwin"), "/opt/homebrew/bin/claude --resume abc-1");
   assert.equal(
-    shellLine({ CLAUDE_CONFIG_DIR: "/Users/maya/Library/Application Support/Friday/accounts/claude/work" }, ["/usr/local/bin/claude", "--resume", "abc"], "darwin"),
-    "CLAUDE_CONFIG_DIR='/Users/maya/Library/Application Support/Friday/accounts/claude/work' /usr/local/bin/claude --resume abc",
+    shellLine({ CLAUDE_CONFIG_DIR: "/Users/maya/Library/Application Support/ACode/accounts/claude/work" }, ["/usr/local/bin/claude", "--resume", "abc"], "darwin"),
+    "CLAUDE_CONFIG_DIR='/Users/maya/Library/Application Support/ACode/accounts/claude/work' /usr/local/bin/claude --resume abc",
   );
   assert.equal(shellLine({}, ["/tmp/it's here/codex", "resume", "x"], "linux"), `'/tmp/it'\\''s here/codex' resume x`);
   assert.equal(shellLine({ CODEX_HOME: "C:\\Users\\Maya\\codex" }, ["C:\\Program Files\\nodejs\\node.exe", "C:\\codex.js", "resume", "x"], "win32"), `$env:CODEX_HOME='C:\\Users\\Maya\\codex'; & 'C:\\Program Files\\nodejs\\node.exe' 'C:\\codex.js' 'resume' 'x'`);

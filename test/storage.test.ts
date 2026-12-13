@@ -1,4 +1,4 @@
-// What Friday keeps on this computer, kept from piling up (runner/storage.ts; Arun, 2026-11-19: "stuff saved on disk that was
+// What ACode keeps on this computer, kept from piling up (runner/storage.ts; Arun, 2026-11-19: "stuff saved on disk that was
 // either deleted or removed ... and it is still there"). Copies no session uses are cleared, or trashed when they hold uncommitted
 // work; a session's own, an agent's working one and a spare stay; a test's leftover goes; the trash empties after a week; the
 // files lanes left go; screenshots go with their session; and what is kept is measured by kind. All in a home of its own.
@@ -12,8 +12,8 @@ import test from "node:test";
 const home = mkdtempSync(path.join(tmpdir(), "friday-storage-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home; // where Windows reads the home folder from
-process.env.FRIDAY_HOME = path.join(home, ".friday");
-process.env.FRIDAY_WORKTREES = path.join(home, ".friday", "worktrees");
+process.env.ACODE_HOME = path.join(home, ".friday");
+process.env.ACODE_WORKTREES = path.join(home, ".friday", "worktrees");
 const { claudeKey, measure, retireCopy, retireOlder, shotSid, tidy } = await import("../src/runner/storage.js");
 const { addWorktree, markMadeHere } = await import("../src/runner/git.js");
 
@@ -45,7 +45,7 @@ test("tidy: left-behind copies cleared or trashed, kept ones stay, leftovers and
   const mine = await copy("mine");
   writeFileSync(path.join(mine, "wip.txt"), "a session's own\n");
   const busy = await copy("busy");
-  // Made before copies were marked, or by a linked Friday: one touched today stays, one untouched for days waits to be asked about.
+  // Made before copies were marked, or by a linked ACode: one touched today stays, one untouched for days waits to be asked about.
   const recent = await unmarked("recent");
   const older = await unmarked("older");
   writeFileSync(path.join(older, "wip.txt"), "old\n");
@@ -53,7 +53,7 @@ test("tidy: left-behind copies cleared or trashed, kept ones stay, leftovers and
   const olderGit = git(older, "rev-parse", "--absolute-git-dir");
   for (const p of [older, path.join(olderGit, "index"), path.join(olderGit, "HEAD"), path.join(olderGit, "logs", "HEAD")]) if (existsSync(p)) utimesSync(p, days4, days4);
   // A test's leftover: its repository in the temporary folder, gone.
-  const root = process.env.FRIDAY_WORKTREES!;
+  const root = process.env.ACODE_WORKTREES!;
   const leftover = path.join(root, "friday-busy-abc-1234abcd");
   mkdirSync(leftover, { recursive: true });
   writeFileSync(path.join(leftover, ".git"), `gitdir: ${path.join(tmpdir(), "friday-busy-gone", ".git", "worktrees", "x")}\n`);
@@ -146,9 +146,9 @@ test("tidy: copies agents named themselves count, and conversations of gone copi
   git(repo, "init", "-q", "-b", "main");
   git(repo, "add", ".");
   git(repo, "commit", "-qm", "init");
-  const root = process.env.FRIDAY_WORKTREES!;
+  const root = process.env.ACODE_WORKTREES!;
   mkdirSync(root, { recursive: true });
-  // An agent's own `git worktree add`, under a name Friday didn't give it, untouched for four days; and a plain folder, not a copy.
+  // An agent's own `git worktree add`, under a name ACode didn't give it, untouched for four days; and a plain folder, not a copy.
   const named = path.join(root, "edge-c2-adapt");
   git(repo, "worktree", "add", "-q", "-b", "friday/c2-adapt", named);
   const days4 = (Date.now() - 4 * 86_400_000) / 1000;
@@ -186,11 +186,11 @@ test("tidy: copies agents named themselves count, and conversations of gone copi
   assert.equal(existsSync(gone), false, "the record of a gone copy leaves ~/.claude…");
   const trashed = readdirSync(path.join(home, ".friday", "trash", "transcripts"));
   assert.equal(trashed.length, 1);
-  assert.ok(trashed[0]!.startsWith(path.basename(gone) + "-"), "…for Friday's trash, its week from now");
+  assert.ok(trashed[0]!.startsWith(path.basename(gone) + "-"), "…for ACode's trash, its week from now");
   assert.equal(existsSync(path.join(home, ".friday", "trash", "transcripts", trashed[0]!, "s.jsonl")), true);
   for (const p of [keepLive, keepInside, fresh, own]) assert.equal(existsSync(p), true, p);
 
-  // Asked to, the agent's copy goes to the trash (Friday deletes outright only the copies it named, git.ts ownTop); its branch stays.
+  // Asked to, the agent's copy goes to the trash (ACode deletes outright only the copies it named, git.ts ownTop); its branch stays.
   assert.deepEqual(await retireOlder(new Set([live]), new Set()), { dropped: 0, trashed: 1 });
   assert.equal(existsSync(named), false);
   assert.equal(git(repo, "rev-parse", "--verify", "-q", "friday/c2-adapt").length > 0, true, "its branch stays");

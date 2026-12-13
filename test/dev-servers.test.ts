@@ -134,9 +134,9 @@ test("the IDE's words: status bar, list, notices", () => {
 });
 
 test("the extension declares the Servers view, its commands and its menus", () => {
-  assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "friday.servers"));
+  assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "acode.servers"));
   const cmds = pkg.contributes.commands.map((c: { command: string }) => c.command);
-  for (const c of ["start", "stop", "restart", "open", "openInIde", "logs", "refresh", "menu"]) assert.ok(cmds.includes(`friday.servers.${c}`), c);
+  for (const c of ["start", "stop", "restart", "open", "openInIde", "logs", "refresh", "menu"]) assert.ok(cmds.includes(`acode.servers.${c}`), c);
   const inline = pkg.contributes.menus["view/item/context"].filter((m: { when: string }) => /friday\.servers/.test(m.when)).map((m: { command: string }) => m.command);
-  for (const c of ["start", "stop", "restart", "open"]) assert.ok(inline.includes(`friday.servers.${c}`), c);
+  for (const c of ["start", "stop", "restart", "open"]) assert.ok(inline.includes(`acode.servers.${c}`), c);
 });

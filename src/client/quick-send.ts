@@ -3,7 +3,7 @@ import type { Attachment } from "../types.js";
 import type { Identity, RecentSession } from "./storage.js";
 
 /**
- * Where a quick prompt (desktop/quick.ts, QuickPrompt.tsx) goes once Friday's window has it: into the session that is open,
+ * Where a quick prompt (desktop/quick.ts, QuickPrompt.tsx) goes once ACode's window has it: into the session that is open,
  * with its snapshot as an attachment; or, with no session open, into a new one named after the words. The page's own routes
  * do the work (files, instruct, sessions), so a quick prompt is an ordinary message by the time anyone reads it.
  */

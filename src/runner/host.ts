@@ -10,15 +10,15 @@ import { RunnerError } from "./runner.js";
 import type { Runner } from "./runner.js";
 
 /**
- * This machine, linked to a Friday.
+ * This machine, linked to a ACode.
  *
- * A hosted Friday can't see anyone's laptop, so the laptop connects to it and
+ * A hosted ACode can't see anyone's laptop, so the laptop connects to it and
  * stays: it says which coding CLIs it has, then answers questions about repos,
  * GitHub and past sessions, and starts runners when someone begins a coding
  * session. Every answer is computed here, on the machine, by the same code the
  * local server runs about itself.
  *
- * Nothing is executed that Friday didn't ask for through this socket, and the
+ * Nothing is executed that ACode didn't ask for through this socket, and the
  * link only exists because its owner ran the command carrying their token.
  */
 
@@ -147,15 +147,15 @@ export class LinkHost {
   }
 
   /**
-   * Connects and resolves once Friday has accepted this machine, with the coding tools found here. Their sign-in checks
-   * carry on behind it: `checked` is the list once they have all answered, and Friday is sent each answer as it comes.
+   * Connects and resolves once ACode has accepted this machine, with the coding tools found here. Their sign-in checks
+   * carry on behind it: `checked` is the list once they have all answered, and ACode is sent each answer as it comes.
    */
   async connect(): Promise<{ owner: { id: string; name: string }; machine: MachineInfo; tools: MachineTool[]; checked: Promise<MachineTool[]> }> {
     // The connection and the scan of this machine's agents run side by side.
     // The scan used to come first, so every start and every reconnect waited
     // several seconds for process checks before even reaching the server.
     let linked = false;
-    // The list as last found, and whether Friday has yet to hear it. Nothing goes before "linked": the server only listens
+    // The list as last found, and whether ACode has yet to hear it. Nothing goes before "linked": the server only listens
     // for updates once it has accepted the hello, and anything sent earlier would be lost.
     let current: MachineTool[] | null = null;
     let unsent = false;

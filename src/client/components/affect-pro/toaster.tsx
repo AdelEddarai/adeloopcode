@@ -47,7 +47,7 @@ export type ToastOptions = {
   /** Sends the toast to <Toaster id="…" /> instead of the default stack */
   toaster?: string;
   onDismiss?: (id: ToastId) => void;
-  /** Friday addition (not in the kit's docs): a press anywhere on the toast that isn't a button, or Enter on it */
+  /** ACode addition (not in the kit's docs): a press anywhere on the toast that isn't a button, or Enter on it */
   onClick?: () => void;
 };
 export type ToastMessage = ReactNode | { title: ReactNode; description?: ReactNode };

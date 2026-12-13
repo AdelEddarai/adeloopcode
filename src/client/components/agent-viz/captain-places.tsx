@@ -95,7 +95,7 @@ function CrewControls({ m, a }: { m: ManagerView; a: ManagersApi }) {
         if (r?.error) throw new Error(r.error);
       }
     } catch (e) {
-      setErr((e as Error).message || "Couldn't reach Friday. Try again in a moment.");
+      setErr((e as Error).message || "Couldn't reach ACode. Try again in a moment.");
     }
     await a.read();
     setBusy(false);
@@ -334,7 +334,7 @@ export function CaptainTree({ identity, m, a, open, onRecap, selected = null, on
           return !!target;
         };
         // The chat closed: opened first (CaptainPage), then its needs card.
-        if (!go()) (window.dispatchEvent(new CustomEvent("friday:captain-chat", { detail: "open" })), setTimeout(go, 120));
+        if (!go()) (window.dispatchEvent(new CustomEvent("acode:captain-chat", { detail: "open" })), setTimeout(go, 120));
       }}
     />
   );
@@ -573,7 +573,7 @@ export function CrewPanel({ identity, m, open, setOpen, sel, setSel, view, setVi
   // Changes with no one picked: everyone's work as one timeline (Together), or a row an agent (By agent). Kept for next time.
   const [together, setTogether] = useState(() => {
     try {
-      return localStorage.getItem("friday.captain.changesBy") !== "agent";
+      return localStorage.getItem("acode.captain.changesBy") !== "agent";
     } catch {
       return true;
     }
@@ -581,7 +581,7 @@ export function CrewPanel({ identity, m, open, setOpen, sel, setSel, view, setVi
   const keepTogether = (v: boolean) => {
     setTogether(v);
     try {
-      localStorage.setItem("friday.captain.changesBy", v ? "together" : "agent");
+      localStorage.setItem("acode.captain.changesBy", v ? "together" : "agent");
     } catch {
       /* not kept */
     }
@@ -605,11 +605,11 @@ export function CrewPanel({ identity, m, open, setOpen, sel, setSel, view, setVi
   const page = () => pageH;
   const most = () => Math.max(200, page() - 120);
   const [height, setHeight] = useState<number | null>(() => {
-    const v = sizeAt("friday.captain.panelH", 0, 200, 4000);
+    const v = sizeAt("acode.captain.panelH", 0, 200, 4000);
     return v || null;
   });
   const h = Math.max(200, Math.min(most(), height ?? Math.round(page() * 0.4)));
-  const dragH = (e: React.PointerEvent) => drag(e, "y", h, (v) => setHeight(Math.max(200, Math.min(most(), v))), (v) => keepSize("friday.captain.panelH", Math.max(200, Math.min(most(), v))));
+  const dragH = (e: React.PointerEvent) => drag(e, "y", h, (v) => setHeight(Math.max(200, Math.min(most(), v))), (v) => keepSize("acode.captain.panelH", Math.max(200, Math.min(most(), v))));
   const pick = (v: "changes" | "cost") => (setView(v), setOpen(true));
   const short = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n.toLocaleString());
   const crew = [{ id: m.id, name: "Captain", look: m.look }, ...crewOf(m).map((x) => ({ id: x.id, name: x.name, look: x.look }))];
@@ -731,10 +731,10 @@ export function CaptainRecap({ m, api: a, open, close }: { m: ManagerView; api: 
           // Review: to its answer in the chat's needs card (CaptainChat listens for friday:captain-answer); Dismiss: put away.
           // With the chat closed there's no needs card to hear it: opened first (CaptainPage), as the tree's Answer in chat does.
           if (what === "review") {
-            const go = () => dispatchEvent(new CustomEvent("friday:captain-answer", { detail: { at: Number(rest[0]) } }));
+            const go = () => dispatchEvent(new CustomEvent("acode:captain-answer", { detail: { at: Number(rest[0]) } }));
             close?.();
             if (document.querySelector(".cch-side")) return void go();
-            dispatchEvent(new CustomEvent("friday:captain-chat", { detail: "open" }));
+            dispatchEvent(new CustomEvent("acode:captain-chat", { detail: "open" }));
             return void setTimeout(go, 120);
           }
           return what === "primary" ? a.answer(m.id, Number(rest[0]), null) : undefined;

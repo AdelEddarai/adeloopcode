@@ -12,8 +12,8 @@ import { relTime } from "./ui.js";
  * It stays at the chat's end until it is put away with its ×, which this browser remembers for that pull request in that session
  * (Arun, 2026-11-20: "pin it but be able to dismiis it").
  */
-const mergedGoneKey = (sid: string) => `friday.merged.dismissed.${sid}`;
-export function MergedCard({ merged, events, replayLink, sid, onCopyReplay }: { merged: { url: string; at: number }; events: readonly SessionEvent[]; replayLink?: string | undefined; sid: string; /** The recording's link copied (Friday Team). */ onCopyReplay?: (link: string) => void }) {
+const mergedGoneKey = (sid: string) => `acode.merged.dismissed.${sid}`;
+export function MergedCard({ merged, events, replayLink, sid, onCopyReplay }: { merged: { url: string; at: number }; events: readonly SessionEvent[]; replayLink?: string | undefined; sid: string; /** The recording's link copied (ACode Team). */ onCopyReplay?: (link: string) => void }) {
   const [gone, setGone] = useState(() => {
     try {
       return localStorage.getItem(mergedGoneKey(sid)) === merged.url;

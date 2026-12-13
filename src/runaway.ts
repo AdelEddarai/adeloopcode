@@ -24,7 +24,7 @@ export const SAME_CALL = 4;
 
 const EDITS = new Set(["edit", "write", "write_file", "edit_file", "apply_patch", "create_file", "delete_file"]);
 /**
- * Working on a browser page: Friday's own Browser panel, Friday for Chrome, or any other browser tool, whatever the action. A page
+ * Working on a browser page: Friday's own Browser panel, ACode for Chrome, or any other browser tool, whatever the action. A page
  * changes without any file here changing (it reloads, the app it shows moves on, a person clicks in it), so reading it again is
  * watching it, and pressing a key or clicking again is working through it (a list a row at a time, a slow button), never a loop
  * (Arun, 2026-11-16: "Stopped: it did browser read 4 times with nothing changed in between ... get rid of this since it is viewing
@@ -86,15 +86,15 @@ export function runawayIn(events: SessionEvent[], lane: string): Runaway | null 
   let failedSince = 0;
   /** Each call, by what it is, since anything last changed. */
   const same = new Map<string, number>();
-  /** Refusals since a step last went through: Friday's "never" and a person's no to a go-ahead. */
+  /** Refusals since a step last went through: ACode's "never" and a person's no to a go-ahead. */
   let refused = 0;
   /** What each go-ahead asked, by its id, to say what a no was to. */
   const asked = new Map<string, string>();
   for (const e of run) {
     const b = e.body;
     if (b.type === "engine.approval") asked.set(b.id, b.items[0] ?? "");
-    // Friday's own no (the person away, nobody answering in half an hour) is no verdict on the work: only the go-ahead list's never
-    // and a person's no count (crew review, 2026-12-01: three of Friday's stopped a mate as if it kept trying to get round them).
+    // ACode's own no (the person away, nobody answering in half an hour) is no verdict on the work: only the go-ahead list's never
+    // and a person's no count (crew review, 2026-12-01: three of ACode's stopped a mate as if it kept trying to get round them).
     if (b.type === "guard.refused" || (b.type === "instruction" && b.approval && b.approval.approve === false && e.actor.kind === "human")) {
       refused += 1;
       const what = b.type === "guard.refused" ? b.item : asked.get(b.approval!.id) || "what it asked";
@@ -174,15 +174,15 @@ export function runawaySteer(r: Runaway, before = 0): string {
             ? `did \`${cmd}\` ${r.times} times with nothing changed`
             : `saw \`${cmd}\` fail ${r.times} times`;
   if (before >= 2)
-    return `[Friday] You ${what}, and it has gone round like this ${before + 1} times this turn. Set this part aside now: note in one line what's blocked and what would unblock it, then carry on with the rest of the task. If nothing else is left, end the turn with what's done and what's still blocked. Don't wait for anyone to tell you to carry on.`;
+    return `[ACode] You ${what}, and it has gone round like this ${before + 1} times this turn. Set this part aside now: note in one line what's blocked and what would unblock it, then carry on with the rest of the task. If nothing else is left, end the turn with what's done and what's still blocked. Don't wait for anyone to tell you to carry on.`;
   if (before === 1)
-    return `[Friday] You ${what}, again after taking another way. Stop and rethink before the next step: what is actually happening, and what else gets you there (another tool, another page or command, the whole error read through, the docs, a smaller step)? Then do that, without waiting for anyone.`;
-  return `[Friday] You ${what}. Don't repeat it: read the last error again, question what you assumed, and take a different approach. Keep going on the task without waiting for anyone.`;
+    return `[ACode] You ${what}, again after taking another way. Stop and rethink before the next step: what is actually happening, and what else gets you there (another tool, another page or command, the whole error read through, the docs, a smaller step)? Then do that, without waiting for anyone.`;
+  return `[ACode] You ${what}. Don't repeat it: read the last error again, question what you assumed, and take a different approach. Keep going on the task without waiting for anyone.`;
 }
 
 export function runawayText(r: Runaway): string {
   const cmd = r.command.length > 70 ? `${r.command.slice(0, 69)}…` : r.command;
-  if (r.kind === "refused") return `Stopped: it was refused ${r.times} times in a row (last: \`${cmd}\`). Friday paused it rather than let it look for a way round. Tell it to carry on, or what to do instead.`;
+  if (r.kind === "refused") return `Stopped: it was refused ${r.times} times in a row (last: \`${cmd}\`). ACode paused it rather than let it look for a way round. Tell it to carry on, or what to do instead.`;
   return r.kind === "stuck"
     ? `Stopped: it ran \`${cmd}\` ${r.times} times in a row, failing each time with nothing changed in between. Tell it to carry on, or what to try instead.`
     : r.kind === "circles"

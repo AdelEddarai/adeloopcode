@@ -163,7 +163,7 @@ html .sb-panel-inner .sb-scroll .dass-row.sb-row { min-height: 30px; padding: 2p
 /* Its rocket and + stay while "Where does it live?" is open from them. */
 .sb-proj-card > .dass-row[data-menu] .dass-row-act { display: inline-flex; }
 .sb-proj-card > .dass-row[data-menu] .sb-proj-end > :is(.sb-gstate, .sb-group-count) { display: none; }
-/* The menu's ~/Friday/Projects beside "Make a new one", and a recent folder's tile in an icon's place. */
+/* The menu's ~/ACode/Projects beside "Make a new one", and a recent folder's tile in an icon's place. */
 .menu .sb-where-at { margin-left: auto; padding-left: 10px; color: var(--faint); font-size: 12px; font-weight: 400; }
 .menu-label-line:has(> .sb-where-at) { display: flex; }
 .menu .menu-mark:has(> .sb-tile) { width: 16px; height: 16px; }

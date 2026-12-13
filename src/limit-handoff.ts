@@ -9,19 +9,19 @@ import { engineName, liveMachine, MAIN_LANE, type ActorRef, type EventBody, type
 /**
  * A coding tool out of usage hands its task on by itself (Arun, 2026-10-20: "look into auto hand off if a coding tool hits its
  * limit, make it smart"). Its run ends on the limit mid-task; until now the session showed a card and waited for a person to
- * pick who carries on. Now Friday picks, from who could do it right now:
+ * pick who carries on. Now ACode picks, from who could do it right now:
  *
  * - never the same tool, on this computer or anyone's: carrying on the same tool on another sign-in is getting round its usage
  *   limit, which its maker's terms don't allow (Arun, 2026-10-27: "i do not want my account banned"), and switching to another
- *   account of one's own is the person's choice, not Friday's (runner/accounts.ts);
+ *   account of one's own is the person's choice, not ACode's (runner/accounts.ts);
  * - never a coding tool on someone else's own plan: it takes its host's work alone (own-plan.ts), so this person's task can't
- *   go to a teammate's Claude Code or Codex. A tool on an API key its host shares, or Friday Code, can take it;
+ *   go to a teammate's Claude Code or Codex. A tool on an API key its host shares, or ACode Code, can take it;
  * - never one that is itself out of usage until later, one that is offline, one that runs on its own triggers, or one that wakes
  *   by itself when this one finishes (it is already the next step);
- * - only one working on the same code: a coding tool in the same folder, a copy of it or the same repo, or Friday Code with a
+ * - only one working on the same code: a coding tool in the same folder, a copy of it or the same repo, or ACode Code with a
  *   machine to work in;
  * - a free one before a busy one (a busy one takes it after what it is doing), and another coding tool, which runs on its own
- *   subscription, before Friday Code, which spends the workspace's.
+ *   subscription, before ACode Code, which spends the workspace's.
  *
  * The hand-off carries the whole record (handoffBrief), so it carries on rather than starting over. Whoever started the run
  * decides who the work may go to, as for any hand-off. With nobody to take it and a time the limit lifts, the agent is set to
@@ -66,7 +66,7 @@ export function limitTargets(state: SessionState, events: SessionEvent[], lane: 
 /**
  * Freehand (freehand.ts): the one taking a task on is handed only the person's task, so it must find what was already done where the
  * work is, in the folder and its git status. Only a coding tool working in that very folder can (not a separate copy, not another
- * worktree of the repo, which hold none of it, nor Friday Code, whose turn is Friday's own).
+ * worktree of the repo, which hold none of it, nor ACode Code, whose turn is ACode's own).
  */
 export function sameFolder(state: SessionState, from: string, to: string): boolean {
   const a = state.engines[from];
@@ -77,7 +77,7 @@ export function sameFolder(state: SessionState, from: string, to: string): boole
 
 /**
  * For a task Claude's safeguards stopped: only agents here that don't run on Claude, the person's own models first (Arun,
- * 2026-11-28: "you will give it out to qwen"). Another Claude Code, or Friday Code on a Claude model, would be the same provider.
+ * 2026-11-28: "you will give it out to qwen"). Another Claude Code, or ACode Code on a Claude model, would be the same provider.
  */
 export function offProvider(state: SessionState, targets: { id: string; why: string }[]): { id: string; why: string }[] {
   const own = (id: string) => !!laneOwnModel(state, id);
@@ -111,8 +111,8 @@ export function backNote(state: SessionState, events: SessionEvent[], lane: stri
   });
   const ago = Math.max(1, Math.round((now - end.ts) / 60_000));
   const when = ago < 90 ? `${ago} minute${ago === 1 ? "" : "s"} ago` : `about ${Math.round(ago / 60)} hours ago`;
-  return `[Friday] You ran out of usage ${when}, partway through what you were doing; your limit has lifted, so you're working again. You were cut off mid-turn, so an edit may be half made: look at the files you were changing (git status and git diff) and run the tests before you go on.${
-    rows.length ? ` While you were out, Friday handed on what you were in the middle of. Don't redo it or pick it back up unless you're asked to:\n${rows.join("\n")}` : ""
+  return `[ACode] You ran out of usage ${when}, partway through what you were doing; your limit has lifted, so you're working again. You were cut off mid-turn, so an edit may be half made: look at the files you were changing (git status and git diff) and run the tests before you go on.${
+    rows.length ? ` While you were out, ACode handed on what you were in the middle of. Don't redo it or pick it back up unless you're asked to:\n${rows.join("\n")}` : ""
   }`;
 }
 
@@ -124,7 +124,7 @@ export const CONTINUE_AFTER_LIMIT = "Continue where you left off. Retry with the
 export const RESUME_NUDGE = `[session] The usage limit has reset. ${CONTINUE_AFTER_LIMIT}`;
 /** The words it was sent before, still in older sessions' records: read as the same nudge. */
 const RESUME_NUDGES = new Set([RESUME_NUDGE, "[session] The usage limit has reset. Carry on with the task where you left off; don't start over."]);
-/** Whether a message is the carry-on sent when a usage limit lifted, now or as an older Friday said it. */
+/** Whether a message is the carry-on sent when a usage limit lifted, now or as an older ACode said it. */
 export const isResumeNudge = (text: string): boolean => RESUME_NUDGES.has(text);
 
 /** What the limited run was asked to do: its instructions, in order, as the next agent's task. */
@@ -136,7 +136,7 @@ export function limitedTask(events: SessionEvent[], lane: string, startSeq: numb
     if (e.seq < startSeq || e.seq > endSeq || (e.lane ?? MAIN_LANE) !== lane || e.body.type !== "instructions.delivered") continue;
     for (const q of e.body.seqs) {
       const i = bySeq.get(q);
-      // Friday's own nudges to keep going are not the task; the task is what they kept it going on.
+      // ACode's own nudges to keep going are not the task; the task is what they kept it going on.
       if (i?.body.type !== "instruction" || i.body.keepGoing || i.body.approval) continue;
       // Nor is "the limit has reset, carry on", which went on to the next agent as the task itself (2026-11-02 review).
       if (isResumeNudge(i.body.text)) {

@@ -16,7 +16,7 @@ test("What's new shows after an update until it is put away, and never to a fres
   assert.equal(due({ running: "0.4.9-mine.202612011923" }), true, "a personal build counts by its release");
   assert.equal(due({ running: "0.4.9-mine.202612011930", first: "0.4.9" }), false, "a rebuild of a fresh install's release isn't an update");
   assert.equal(due({ running: "" }), false, "version unknown: nothing");
-  // Starting again and again changes nothing until it is put away: nothing is written as Friday merely starts.
+  // Starting again and again changes nothing until it is put away: nothing is written as ACode merely starts.
   for (let i = 0; i < 3; i++) assert.equal(due({}), true);
   assert.equal(releaseOf("v0.2.10-mine.1"), "0.2.10");
 });
@@ -56,5 +56,5 @@ test("the notes fit the sheet", () => {
     for (const t of bento.tiles.slice(1)) assert.ok(t.title.length <= 30 && t.line.length <= 38, `"${t.title}" fits its tile`);
     assert.ok(bento.also.length <= 4);
   }
-  assert.equal(notesUrl("0.2.10"), "https://github.com/splashxmoon/friday-code/releases/tag/v0.2.10");
+  assert.equal(notesUrl("0.2.10"), "https://github.com/AdelEddarai/adeloopcode/releases/tag/v0.2.10");
 });

@@ -86,7 +86,7 @@ export function filesFrom(events: SessionEvent[], seq: number): string[] {
   return [...out].sort();
 }
 
-/** The turns of a chat that have a checkpoint, newest first. A rewind of Friday's own agent sets some aside: they are not offered again. */
+/** The turns of a chat that have a checkpoint, newest first. A rewind of ACode's own agent sets some aside: they are not offered again. */
 export function turnsOf(events: SessionEvent[]): Turn[] {
   const marks = checkpointsByMessage(events);
   const rs = rewindsIn(events);
@@ -115,7 +115,7 @@ export interface Rewound {
 
 /**
  * The rewind the chat is standing on now, or null: the last one, while nobody has sent a message since and it has not been redone.
- * A coding tool's rewind (its conversation stays) can be redone; Friday's own agent's, which sets the conversation aside, cannot,
+ * A coding tool's rewind (its conversation stays) can be redone; ACode's own agent's, which sets the conversation aside, cannot,
  * so it is said but offers no Redo.
  */
 export function rewoundNow(events: SessionEvent[]): Rewound | null {

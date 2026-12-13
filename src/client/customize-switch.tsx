@@ -11,9 +11,9 @@ import { Icon } from "./icons.js";
 export type CustomizeTab = "mcp" | "skills";
 
 /** The tab last open, where the rail's Customize button goes back to (App.tsx reads it). */
-const TAB = "friday.customize.tab";
+const TAB = "acode.customize.tab";
 /** Each side's count from when it was last read, so the other side's shows before that page is opened again. */
-const COUNTS = "friday.customize.counts";
+const COUNTS = "acode.customize.counts";
 
 function keptCounts(): Partial<Record<CustomizeTab, number>> {
   try {

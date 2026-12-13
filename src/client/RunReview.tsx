@@ -41,7 +41,7 @@ export { prefillComposer };
 export interface TestRun {
   status: "pass" | "fail";
   command: string;
-  /** Its failures against the commit the copy started from (baseline.ts, tests.base), once Friday has worked that out. */
+  /** Its failures against the commit the copy started from (baseline.ts, tests.base), once ACode has worked that out. */
   base?: { pre: string[]; fresh: string[]; whole?: boolean };
 }
 
@@ -530,7 +530,7 @@ export function ReviewCard({
     const { STACK_ASK } = await import("../stack-plan.js");
     const reply = (r: { ok: boolean; error?: string }) => setStackSaid(r.ok ? "Asked for a split" : r.error || "That didn't send");
     const ask: AskLane = { lane, text: STACK_ASK, reply, sid };
-    window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (!ask.handled) setStackSaid("Open the chat to send that");
   };
   const warns = (receipt?.flags.length ?? 0) + (second?.findings?.length ?? 0);
@@ -599,7 +599,7 @@ export function ReviewCard({
     <div className={`change-card${outcome ? " settled" : ""}${folded ? " folded" : ""}${listed ? " listed" : ""}`}>
       {confirmUI}
       <div className="cc-head">
-        <button type="button" className="cc-toggle" {...(inColumn ? { title: "Review the changes in the IDE", onClick: () => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "reviewChanges" })) } : { "aria-expanded": !folded, title: folded ? "Show the files" : "Fold it away", onClick: fold })}>
+        <button type="button" className="cc-toggle" {...(inColumn ? { title: "Review the changes in the IDE", onClick: () => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "reviewChanges" })) } : { "aria-expanded": !folded, title: folded ? "Show the files" : "Fold it away", onClick: fold })}>
           <Icon name="chevronRight" size={13} className="cc-fold" />
           <b>
             {files.length} file{files.length === 1 ? "" : "s"}

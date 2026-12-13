@@ -1,5 +1,5 @@
-process.env.FRIDAY_TEAMMATES_DRY = "1";
-process.env.FRIDAY_EDITION = "local";
+process.env.ACODE_TEAMMATES_DRY = "1";
+process.env.ACODE_EDITION = "local";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -27,7 +27,7 @@ async function closeThenRemove(app: { close: () => Promise<unknown> }, kv: { clo
 test("the watchdog: a crew mate quiet mid-turn is said once and nudged once; one waiting on a command it ran is said, not nudged", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-quiet-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(() => closeThenRemove(app, kv, home));
   const call = async (p: string, method = "GET", json?: unknown) => (await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) })).json() as Promise<any>;
   await call("/api/teammates", "POST", { name: "Sage", tool: "claude", folder: path.join(home, "Sage") });
@@ -54,17 +54,17 @@ test("the watchdog: a crew mate quiet mid-turn is said once and nudged once; one
   assert.equal(sage.body.type === "run.quiet" && sage.body.nudged, true);
   const ivy = quiet.find((e) => e.lane === lane("Ivy"))!;
   assert.equal(ivy.body.type === "run.quiet" && ivy.body.command, "npm install", "waiting on a command it ran");
-  const nudges = evs.filter((e) => e.body.type === "instruction" && e.body.text.startsWith("[Friday] Nothing has happened"));
+  const nudges = evs.filter((e) => e.body.type === "instruction" && e.body.text.startsWith("[ACode] Nothing has happened"));
   assert.deepEqual(nudges.map((e) => e.lane), [lane("Sage")], "only the one not waiting on a command is asked");
   await app.teammates.quiet(Date.now() + 14 * 60_000);
   assert.equal((await app.store.events(sid)).filter((e) => e.body.type === "run.quiet").length, 2, "once a quiet spell");
   assert.match(nudges[0]!.body.type === "instruction" ? nudges[0]!.body.text : "", /If you are stuck, wrap up: say in one line where it stands and what's left, and end the turn/);
 
   // Still nothing to show (Arun, 2026-12-01: "fix this now"): ended as an error at 40 minutes, a command at 90, once; never while it
-  // waits on a Friday tool.
+  // waits on a ACode tool.
   await app.store.append(sid, bot("Sage"), { type: "agent.message", text: "", toolCalls: [{ id: "w1", name: "mcp__friday__wait_for_agent", arguments: "{}" }] }, { lane: lane("Sage") });
   await app.teammates.quiet(Date.now() + 45 * 60_000);
-  assert.equal((await app.store.events(sid)).filter((e) => e.body.type === "run.stuck").length, 0, "waiting on a Friday tool, and a command under 90 minutes");
+  assert.equal((await app.store.events(sid)).filter((e) => e.body.type === "run.stuck").length, 0, "waiting on a ACode tool, and a command under 90 minutes");
   await app.store.append(sid, bot("Sage"), { type: "tool.result", callId: "w1", name: "mcp__friday__wait_for_agent", output: "Kit finished.", isError: false }, { lane: lane("Sage") });
   await app.teammates.quiet(Date.now() + 41 * 60_000);
   const stuck = (await app.store.events(sid)).filter((e) => e.body.type === "run.stuck");
@@ -79,7 +79,7 @@ test("the watchdog: a crew mate quiet mid-turn is said once and nudged once; one
 test("trust that grows: a go-ahead of a kind its crew mate is trusted with is said yes to, with a receipt; another kind still waits", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-trust-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(() => closeThenRemove(app, kv, home));
   const call = async (p: string, method = "GET", json?: unknown) => (await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) })).json() as Promise<any>;
   await call("/api/teammates", "POST", { name: "Kit", tool: "claude", folder: path.join(home, "Kit") });

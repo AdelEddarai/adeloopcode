@@ -11,7 +11,7 @@ import { crewKnowledge } from "../src/crew-knowledge.js";
 import type { Teammate } from "../src/teammates.js";
 
 // Knowledge a crew mate reads, and memory you can trust (Arun, 2026-11-30: "next is other stuff to truly enhance capabilities of
-// these crew mates as well like we did with artifacts"). Every folder here is a temp one, never the person's ~/Friday.
+// these crew mates as well like we did with artifacts"). Every folder here is a temp one, never the person's ~/ACode.
 const temp = () => mkdtemp(path.join(tmpdir(), "friday-know-"));
 
 test("a reply's Sources line is read off its end and its titles split on semicolons", () => {
@@ -48,9 +48,9 @@ test("a page is read again on its schedule, and a failed read waits six hours", 
 });
 
 test("a web page becomes readable Markdown: its title, its headings and lists, no scripts or navigation", () => {
-  const html = `<!doctype html><html><head><title>Friday &amp; changelog</title><style>.x{}</style></head><body><nav>Home · Docs</nav><main><h1>Changelog</h1><p>Version 0.4.8 &mdash; <b>Work</b> has docs.</p><ul><li>Docs</li><li>Tables</li></ul><script>alert(1)</script><h2>0.4.7</h2><p>Fixes&#33;</p></main><footer>© us</footer></body></html>`;
+  const html = `<!doctype html><html><head><title>ACode &amp; changelog</title><style>.x{}</style></head><body><nav>Home · Docs</nav><main><h1>Changelog</h1><p>Version 0.4.8 &mdash; <b>Work</b> has docs.</p><ul><li>Docs</li><li>Tables</li></ul><script>alert(1)</script><h2>0.4.7</h2><p>Fixes&#33;</p></main><footer>© us</footer></body></html>`;
   const { title, markdown } = pageMarkdown(html);
-  assert.equal(title, "Friday & changelog");
+  assert.equal(title, "ACode & changelog");
   assert.match(markdown, /^# Changelog/m);
   assert.match(markdown, /^## 0\.4\.7/m);
   assert.match(markdown, /^- Docs$/m);
@@ -157,7 +157,7 @@ test("big memory is read by section: every section's newest notes, and what was 
   const md = [sec("About you", 5), sec("People", 3), sec("Facts", 300)].join("\n\n");
   const read = memoryRead(md, 6000);
   assert.ok(read.length <= 6000, `under a page (${read.length})`);
-  assert.match(read, /^\[Friday\] Your memory \(MEMORY\.md\) is [\d,]+ characters/);
+  assert.match(read, /^\[ACode\] Your memory \(MEMORY\.md\) is [\d,]+ characters/);
   for (let i = 0; i < 5; i++) assert.ok(read.includes(`About you note ${i} `), "a short section kept whole");
   assert.ok(read.includes("People note 2 "));
   assert.ok(read.includes("Facts note 299 "), "the newest fact");

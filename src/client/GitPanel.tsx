@@ -34,7 +34,7 @@ const LETTER: Record<StatusEntry["status"], string> = { added: "A", modified: "M
 
 /** The last repository a Commit asked the Git view for (Activity.tsx DiffCard), for a panel drawn just after it was asked. */
 let commitIn: { dir: string; at: number } | null = null;
-if (typeof addEventListener === "function") addEventListener("friday:commit-in", (e) => void (commitIn = { dir: (e as CustomEvent<{ dir?: string }>).detail?.dir ?? "", at: Date.now() }));
+if (typeof addEventListener === "function") addEventListener("acode:commit-in", (e) => void (commitIn = { dir: (e as CustomEvent<{ dir?: string }>).detail?.dir ?? "", at: Date.now() }));
 
 export function GitPanel({ state, sid, invite, send, me, lane }: { state: SessionState; sid: string; invite: string; send: Send; me: Member; lane?: string }) {
   const laneId = lane ?? MAIN_LANE;
@@ -64,8 +64,8 @@ export function GitPanel({ state, sid, invite, send, me, lane }: { state: Sessio
       const d = (e as CustomEvent<{ dir?: string }>).detail?.dir ?? "";
       setDir(d && others.includes(d) ? d : "");
     };
-    addEventListener("friday:commit-in", on);
-    return () => removeEventListener("friday:commit-in", on);
+    addEventListener("acode:commit-in", on);
+    return () => removeEventListener("acode:commit-in", on);
   }, [others.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ask, confirmUI] = useConfirm();
   const alive = useRef(true);
@@ -293,7 +293,7 @@ export function GitPanel({ state, sid, invite, send, me, lane }: { state: Sessio
         {!status ? (
           unread ? (
             <EmptyState small className="gx-unread" tone="bad" icon={<CircleAlertIcon />} title="Couldn't read the folder's git" action={<Button variant="outline" size="sm" onClick={() => void refresh()}>Try again</Button>}>
-              <span role="alert">{snap.error || "Friday didn't answer. The computer may be busy or offline."}</span>
+              <span role="alert">{snap.error || "ACode didn't answer. The computer may be busy or offline."}</span>
             </EmptyState>
           ) : (
             // The changes in their shape while git is read: a heading and a few file rows.

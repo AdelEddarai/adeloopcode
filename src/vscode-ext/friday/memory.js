@@ -1,14 +1,14 @@
 "use strict";
-// The Memory view in Friday's activity bar (Arun, 2026-11-20, wave 5: "Project memory per repo, shared by Code and Agents ... one
+// The Memory view in ACode's activity bar (Arun, 2026-11-20, wave 5: "Project memory per repo, shared by Code and Agents ... one
 // shared brain"): what the agents learned about this repo, listed by kind, each with where it came from (a chat's title, Code or
-// Agents), Edit and Forget on each, and Add. It is Friday's own project brain read through /api/vscode/memory: the same entries
+// Agents), Edit and Forget on each, and Add. It is ACode's own project brain read through /api/vscode/memory: the same entries
 // Agents' memory page shows and every coding tool is briefed from, so nothing here is kept apart.
 const { execFile } = require("node:child_process");
 
 const KIND_NAMES = { convention: "How to run and work here", decision: "Decisions", pitfall: "Quirks", correction: "Quirks", fact: "Good to know" };
 const GROUP_ORDER = ["convention", "decision", "pitfall", "fact"];
 const GROUP_ICONS = { convention: "terminal", decision: "git-merge", pitfall: "warning", fact: "lightbulb" };
-const TOOL_NAMES = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini", opencode: "OpenCode", copilot: "Copilot", friday: "Friday's agent" };
+const TOOL_NAMES = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini", opencode: "OpenCode", copilot: "Copilot", friday: "ACode's agent" };
 
 /** The group an entry sits in: a correction is a quirk (a mistake agents made here), the rest by their own kind. */
 const groupOf = (e) => (e.kind === "correction" ? "pitfall" : GROUP_ORDER.includes(e.kind) ? e.kind : "fact");
@@ -31,7 +31,7 @@ function source(e) {
   return [side, who].filter(Boolean).join(" · ");
 }
 
-/** Which side of Friday it was learned in, or "you" for one written by hand without a side. */
+/** Which side of ACode it was learned in, or "you" for one written by hand without a side. */
 const side = (e) => {
   const from = e.from || {};
   const where = from.surface === "code" ? "Code" : from.surface === "agents" ? "Agents" : "";
@@ -69,7 +69,7 @@ function groups(entries) {
   })).filter((g) => g.entries.length);
 }
 
-/** The folder's git remote, or "" without one (Friday keys the repo by it, so the IDE and Agents land on one). Asked the way the runner asks, so rewrites in git's config count. */
+/** The folder's git remote, or "" without one (ACode keys the repo by it, so the IDE and Agents land on one). Asked the way the runner asks, so rewrites in git's config count. */
 function remoteOf(folder) {
   return new Promise((resolve) => {
     if (!folder) return resolve("");
@@ -83,10 +83,10 @@ function remoteOf(folder) {
 
 function register(vscode, context, { roots }) {
   const reg = (id, fn) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
-  const base = () => (process.env.FRIDAY_URL || "").replace(/\/+$/, "");
-  const token = () => process.env.FRIDAY_VSCODE_TOKEN || "";
+  const base = () => (process.env.ACODE_URL || "").replace(/\/+$/, "");
+  const token = () => process.env.ACODE_VSCODE_TOKEN || "";
   if (!vscode.window.createTreeView || !vscode.EventEmitter) {
-    for (const id of ["friday.memory.add", "friday.memory.edit", "friday.memory.forget", "friday.memory.refresh"]) reg(id, () => vscode.window.showInformationMessage("Memory needs a newer IDE."));
+    for (const id of ["acode.memory.add", "acode.memory.edit", "acode.memory.forget", "acode.memory.refresh"]) reg(id, () => vscode.window.showInformationMessage("Memory needs a newer IDE."));
     return;
   }
   const changed = new vscode.EventEmitter();
@@ -97,7 +97,7 @@ function register(vscode, context, { roots }) {
   const folder = () => (roots() || [])[0] || "";
 
   const call = async (op, body) => {
-    if (!base() || !token()) throw new Error("Friday is not connected to this editor. Reopen Code in Friday.");
+    if (!base() || !token()) throw new Error("ACode is not connected to this editor. Reopen Code in ACode.");
     const f = folder();
     if (!remotes.has(f)) remotes.set(f, await remoteOf(f));
     const remote = remotes.get(f);
@@ -106,7 +106,7 @@ function register(vscode, context, { roots }) {
       ? await fetch(`${base()}/api/vscode/memory`, { method: "POST", headers, body: JSON.stringify({ folder: f, remote, op, ...body }) })
       : await fetch(`${base()}/api/vscode/memory?folder=${encodeURIComponent(f)}&remote=${encodeURIComponent(remote)}`, { headers });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `Friday answered ${res.status}`);
+    if (!res.ok) throw new Error(data.error || `ACode answered ${res.status}`);
     return data;
   };
   const take = (data) => {
@@ -116,7 +116,7 @@ function register(vscode, context, { roots }) {
     state.entries = data.entries || [];
     if (view) {
       view.title = state.repo ? `Memory for ${state.repo.name}` : "Memory";
-      view.message = !state.enabled ? "Learning is off in Friday: nothing new is kept, and nobody is briefed." : state.entries.some((e) => !e.retired) ? "Shared by Code and Agents, and given to every tool." : undefined;
+      view.message = !state.enabled ? "Learning is off in ACode: nothing new is kept, and nobody is briefed." : state.entries.some((e) => !e.retired) ? "Shared by Code and Agents, and given to every tool." : undefined;
     }
     if (sig !== state.sig) {
       state.sig = sig;
@@ -127,7 +127,7 @@ function register(vscode, context, { roots }) {
     try {
       take(await call(null));
     } catch {
-      // Friday is away a moment: the list keeps what it had.
+      // ACode is away a moment: the list keeps what it had.
     }
   };
   const act = async (op, body) => {
@@ -152,7 +152,7 @@ function register(vscode, context, { roots }) {
         const item = new vscode.TreeItem(node.group.name, vscode.TreeItemCollapsibleState.Expanded);
         item.id = `memory-group-${node.group.kind}`;
         item.description = String(node.group.entries.length);
-        item.contextValue = "friday.memory.group";
+        item.contextValue = "acode.memory.group";
         if (vscode.ThemeIcon) item.iconPath = new vscode.ThemeIcon(GROUP_ICONS[node.group.kind]);
         return item;
       }
@@ -161,7 +161,7 @@ function register(vscode, context, { roots }) {
         const part = new vscode.TreeItem(node.line, vscode.TreeItemCollapsibleState.None);
         part.id = `memory-${node.e.id}-${node.e.at}-${node.i}`;
         part.tooltip = node.e.text;
-        part.contextValue = "friday.memory.line";
+        part.contextValue = "acode.memory.line";
         return part;
       }
       // The row says where the lesson came from: the side and its age first, which always fit, then the chat's title or the tool, which
@@ -173,17 +173,17 @@ function register(vscode, context, { roots }) {
       item.id = `memory-${e.id}-${e.at}`;
       item.description = [e.pinned ? "pinned" : "", side(e) === "you" ? "" : who].filter(Boolean).join(" · ");
       item.tooltip = [e.text, "", `${source(e) || "Added by hand"} · ${ago(e.at)}`, e.kind === "correction" ? "A mistake agents made here and were put right on." : ""].join("\n").trim();
-      item.contextValue = "friday.memory.entry";
+      item.contextValue = "acode.memory.entry";
       if (vscode.ThemeIcon) item.iconPath = new vscode.ThemeIcon(e.pinned ? "pinned" : side(e) === "Code" ? "code" : side(e) === "Agents" ? "hubot" : "account");
       return item;
     },
   };
-  view = vscode.window.createTreeView("friday.memory", { treeDataProvider: provider, showCollapseAll: false });
+  view = vscode.window.createTreeView("acode.memory", { treeDataProvider: provider, showCollapseAll: false });
   view.title = "Memory";
   context.subscriptions.push(view, changed);
 
-  reg("friday.memory.refresh", refresh);
-  reg("friday.memory.add", async (given) => {
+  reg("acode.memory.refresh", refresh);
+  reg("acode.memory.add", async (given) => {
     if (!state.repo) await refresh();
     if (!state.repo) return void vscode.window.showInformationMessage("Open a folder in a project first: memory is kept for the project.");
     const text = typeof given === "string" ? given : await vscode.window.showInputBox({ prompt: `Something every agent should know about ${state.repo.name}`, placeHolder: "Run the tests with npm test; they need Redis on 6379" });
@@ -197,16 +197,16 @@ function register(vscode, context, { roots }) {
     const pick = typeof given === "string" ? kinds[3] : await vscode.window.showQuickPick(kinds, { placeHolder: "What kind of thing is it?" });
     if (pick) await act("add", { text: text.trim(), kind: pick.kind });
   });
-  reg("friday.memory.edit", async (node) => {
+  reg("acode.memory.edit", async (node) => {
     if (!node || !node.e) return;
     const text = await vscode.window.showInputBox({ prompt: "Put it right", value: node.e.text });
     if (text && text.trim() && text.trim() !== node.e.text) await act("edit", { id: node.e.id, text: text.trim() });
   });
-  reg("friday.memory.forget", async (node) => {
+  reg("acode.memory.forget", async (node) => {
     if (!node || !node.e) return;
     const gone = node.e;
     if (!(await act("forget", { id: gone.id }))) return;
-    // Forgetting is for good in Friday's memory, so the notice carries a way back (the same lesson, put in again).
+    // Forgetting is for good in ACode's memory, so the notice carries a way back (the same lesson, put in again).
     const answer = await vscode.window.showInformationMessage("Forgot it. Agents won't be told it any more. Undo puts it back as your own note.", "Undo");
     if (answer === "Undo") await act("add", { text: gone.text, kind: gone.kind === "correction" ? "pitfall" : gone.kind });
   });

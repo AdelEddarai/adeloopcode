@@ -7,7 +7,7 @@ import test from "node:test";
 import { addWorktree, dropWorktree } from "../src/runner/git.js";
 
 // Copies made here go in the temp folder, not the person's own ~/.friday/worktrees.
-process.env.FRIDAY_WORKTREES ??= path.join(tmpdir(), "friday-test-worktrees");
+process.env.ACODE_WORKTREES ??= path.join(tmpdir(), "friday-test-worktrees");
 
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 

@@ -7,7 +7,7 @@ import { launcher } from "../src/runner/adapters.js";
 
 /**
  * Cursor's CLI on Windows is cursor-agent.cmd → a PowerShell script → the
- * newest versions/<date>-<hash>/node.exe running index.js. Friday can't start
+ * newest versions/<date>-<hash>/node.exe running index.js. ACode can't start
  * a script wrapper, so it has to go straight to that node.exe — which is also
  * what lets it ask whether Cursor is signed in, and run it at all.
  */

@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 
 /** Whether the thread card (ThreadCard.tsx) is open, peeking over a narrow chat, and whether the chat has room for it beside: kept apart from the card so the session screen reads it without loading the card. */
 
-const OPEN_KEY = "friday.threadCard";
-export const FOLD_KEY = "friday.threadCard.agents";
+const OPEN_KEY = "acode.threadCard";
+export const FOLD_KEY = "acode.threadCard.agents";
 export const read = (k: string, dflt: boolean) => {
   try {
     const v = localStorage.getItem(k);

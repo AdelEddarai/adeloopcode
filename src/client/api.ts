@@ -5,7 +5,7 @@ import type { WorkspaceUsage } from "./workspace-types.js";
 /** A call's options, and how long to wait for its answer (ms; 0 waits for ever). */
 export type ApiInit = RequestInit & { timeout?: number };
 
-/** A call Friday didn't answer in time: its message is said as it is ("Friday didn't answer in 20 s…"). */
+/** A call ACode didn't answer in time: its message is said as it is ("ACode didn't answer in 20 s…"). */
 export class ApiTimeout extends Error {
   override name = "Timeout";
 }
@@ -27,10 +27,10 @@ export function waitFor(path: string, method = "GET"): number {
 /** What a call that ran out of time says: for a write, that it may still have happened. */
 export function timeoutText(ms: number, read: boolean): string {
   const s = ms >= 120_000 ? `${Math.round(ms / 60_000)} minutes` : `${Math.round(ms / 1000)} s`;
-  return read ? `Friday didn't answer in ${s}. Try again in a moment.` : `Friday didn't answer in ${s}. It may still finish, so check before trying again.`;
+  return read ? `ACode didn't answer in ${s}. Try again in a moment.` : `ACode didn't answer in ${s}. It may still finish, so check before trying again.`;
 }
 
-const unreachable = (e: unknown) => (e instanceof TypeError ? new TypeError("Couldn't reach Friday. Check your connection and try again.") : e);
+const unreachable = (e: unknown) => (e instanceof TypeError ? new TypeError("Couldn't reach ACode. Check your connection and try again.") : e);
 
 /**
  * A JSON API call as the signed-in account.

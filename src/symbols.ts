@@ -1,6 +1,6 @@
 /**
- * Where a name is defined and used in a folder, for going to a definition from Friday's own file and diff views (Arun,
- * 2026-11-30: "code navigation", mock 4 in Friday Work HQ/product/designs/2026-11-30-sessions-plus). Found by searching the folder
+ * Where a name is defined and used in a folder, for going to a definition from ACode's own file and diff views (Arun,
+ * 2026-11-30: "code navigation", mock 4 in ACode Work HQ/product/designs/2026-11-30-sessions-plus). Found by searching the folder
  * (the runner's own search, with its filters for keys and .env values) and reading each line: no language server, so it works in
  * any language and needs nothing installed. The IDE keeps its full language features.
  */

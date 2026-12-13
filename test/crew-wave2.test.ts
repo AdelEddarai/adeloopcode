@@ -41,9 +41,9 @@ test("work keys: the same link, issue, pull request or file", () => {
 test("near-identical words are the same work; a close call is unclear; different work is none", () => {
   assert.deepEqual(keyWords("Submitting the listings to FutureTools"), ["submit", "list", "futuretool"]);
   assert.deepEqual(keyWords("Submit a listing"), ["submit", "list"]);
-  const crew = [w("ivy", "Ivy", "Submit Friday's listing to FutureTools and There's An AI For That", "board"), w("rex", "Rex", "Write the changelog for v0.4.14", "goal")];
-  assert.equal(findDuplicate("Submit the Friday listing to FutureTools", "sage", crew)?.how, "same");
-  assert.equal(findDuplicate("Submit the Friday listing to FutureTools", "sage", crew)?.work.name, "Ivy");
+  const crew = [w("ivy", "Ivy", "Submit ACode's listing to FutureTools and There's An AI For That", "board"), w("rex", "Rex", "Write the changelog for v0.4.14", "goal")];
+  assert.equal(findDuplicate("Submit the ACode listing to FutureTools", "sage", crew)?.how, "same");
+  assert.equal(findDuplicate("Submit the ACode listing to FutureTools", "sage", crew)?.work.name, "Ivy");
   assert.equal(findDuplicate("Write the changelog", "sage", crew)?.work.name, "Rex");
   assert.equal(findDuplicate("Write release notes for v0.4.14", "sage", crew)?.how, "unclear");
   assert.equal(findDuplicate("Benchmark the new runner on Windows", "sage", crew), null);
@@ -61,7 +61,7 @@ test("two of the same in one list of tasks: the later folds into the first", () 
 
 test("a mate's ask read as work, and the judge's word", () => {
   assert.equal(workLine("[Check-in] Check the downloads\nthen report"), "Check the downloads");
-  assert.equal(workLine("[Friday] Woke you: a new issue\nmore"), "Woke you: a new issue");
+  assert.equal(workLine("[ACode] Woke you: a new issue\nmore"), "Woke you: a new issue");
   assert.ok(judgedSame("SAME"));
   assert.ok(!judgedSame("Different."));
 });

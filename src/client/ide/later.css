@@ -1,4 +1,4 @@
-/* Run later in Code's column (RunLater.tsx): a small icon button beside Send, and the popover it opens. Friday's variables only, so both
+/* Run later in Code's column (RunLater.tsx): a small icon button beside Send, and the popover it opens. ACode's variables only, so both
    themes follow. */
 .ia-tab-from svg { display: block; }
 .later-trig { position: relative; display: grid; place-items: center; flex: none; width: 28px; height: 30px; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-muted); cursor: pointer; transition: background-color var(--t-hover, 120ms) ease, color var(--t-hover, 120ms) ease; }

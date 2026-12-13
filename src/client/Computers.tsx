@@ -7,7 +7,7 @@ import { bestComputer, rankComputers, toolName, type MachineFacts, type PlaceAsk
 
 /**
  * Your other computers, for the open-source edition (Arun, 2026-10-30: "lets also add support for multi machine for coding and
- * crew"). Settings › Computer › Your computers: add one with a link to paste in its Friday, see which are linked
+ * crew"). Settings › Computer › Your computers: add one with a link to paste in its ACode, see which are linked
  * now, take one away; and on another computer, paste that link to use it from here (local/computers.ts, local/join.ts).
  * The new-session page says which computer it runs on, on its own line above the box (RunsOn).
  */
@@ -22,11 +22,11 @@ export interface LinkedComputer {
   platform: string;
   /** What tells it apart from another of the same name: its system, and its host name or address (computers.ts computerDetail). */
   detail?: string;
-  /** The Friday it runs, as it said when it last linked. */
+  /** The ACode it runs, as it said when it last linked. */
   version?: string;
   /** Why it can't link, when this computer can tell: only pairing it again fixes it. */
   problem?: string;
-  /** What it is and has now (placement.ts), from a Friday that answers `machine.facts`. */
+  /** What it is and has now (placement.ts), from a ACode that answers `machine.facts`. */
   facts?: MachineFacts | null;
   address?: string;
   /** Agent slots free there now (machine-pool.ts), and whether you keep the pool's work off it. */
@@ -45,18 +45,18 @@ export interface State {
   here?: { name: string; platform: string; tools: { tool: string; name: string; loggedIn?: boolean | null }[]; facts: MachineFacts | null; free?: number };
   computers: LinkedComputer[];
   joined: { hub: { name: string; connected: boolean; address?: string; since?: number; tried?: number; problem?: JoinProblem; version?: string } | null; version?: string; error?: string } | null;
-  /** The Friday this computer runs. */
+  /** The ACode this computer runs. */
   version?: string;
   error?: string;
 }
 
-/** "Friday 0.2.11", or both when they differ: an older one there can't do everything this one asks of it. */
-export const versions = (there: string | undefined, here: string | undefined) => (!there ? "" : here && here !== there ? `Friday ${there} there, ${here} here` : `Friday ${there}`);
+/** "ACode 0.2.11", or both when they differ: an older one there can't do everything this one asks of it. */
+export const versions = (there: string | undefined, here: string | undefined) => (!there ? "" : here && here !== there ? `ACode ${there} there, ${here} here` : `ACode ${there}`);
 
 export const call = async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
   const r = await fetch(path, { credentials: "same-origin", ...init, headers: { "Content-Type": "application/json", "x-friday-local": "1", ...init.headers } });
   const b = (await r.json().catch(() => ({}))) as T & { error?: string };
-  if (!r.ok) throw new Error(b.error || "Couldn't reach Friday.");
+  if (!r.ok) throw new Error(b.error || "Couldn't reach ACode.");
   return b;
 };
 
@@ -82,14 +82,14 @@ export function lastSeen(seen: number): string {
 
 /**
  * The line under a computer's name in "Runs on": what stops it taking work (a problem only pairing again fixes, or not being
- * connected and since when), else the coding tools signed in there, and an older or newer Friday there than here.
+ * connected and since when), else the coding tools signed in there, and an older or newer ACode there than here.
  */
 export function computerLine(c: Pick<LinkedComputer, "connected" | "seen" | "tools" | "problem" | "version">, here?: string): string {
   if (c.problem) return c.problem;
   if (!c.connected) return `Not connected · last seen ${lastSeen(c.seen)}`;
   const ready = c.tools.filter((t) => t.loggedIn === true).map((t) => t.name);
   const tools = ready.length ? ready.join(", ") : "No coding tool signed in";
-  return c.version && here && c.version !== here ? `${tools} · Friday ${c.version} there` : tools;
+  return c.version && here && c.version !== here ? `${tools} · ACode ${c.version} there` : tools;
 }
 
 /**
@@ -120,8 +120,8 @@ export function RunsOn({ onPick, ask }: { onPick?: () => void; /** What the run 
   }, [n]);
   useEffect(() => {
     const sync = () => setOn(pickedMachine());
-    addEventListener("friday:machine", sync);
-    return () => removeEventListener("friday:machine", sync);
+    addEventListener("acode:machine", sync);
+    return () => removeEventListener("acode:machine", sync);
   }, []);
   // The one picked is gone or not connected now: back to this computer, said beside the line, rather than every start failing
   // there (and the page asking its tools of it, a red "Forbidden" in the console every few seconds).

@@ -7,7 +7,7 @@ import { sendFile, type VoiceModels } from "./voice-models.js";
  *
  *   GET  /api/voice/model         whether the model is here, its size, and how much of a download has arrived
  *   POST /api/voice/model         download it and its engine, once the person said yes in the box (voice-models.ts)
- *   GET  /voice/models/<id>/<f>   the model's files, from `<FRIDAY_HOME>/models`
+ *   GET  /voice/models/<id>/<f>   the model's files, from `<ACODE_HOME>/models`
  *   GET  /voice/engine/<f>        the engine (transformers.js), downloaded with the model and kept beside it
  *   GET  /voice/ort/<f>           the engine's runtime: its script and .wasm, the same
  *   POST /api/voice/transcribe    "With your own key": the recording, made into words on a server saved in Your models

@@ -1,6 +1,6 @@
 /**
  * The pull request's checks, for the IDE's status bar (Arun, 2026-11-19, wave 3: "CI in the IDE: the PR's checks in the status bar; a
- * failure opens at the failing line with the log, and Fix with Friday.").
+ * failure opens at the failing line with the log, and Fix with ACode.").
  *
  * Asked of the person's own `gh`, by folder: the branch the folder is on, its open pull request, and that pull request's checks. It reuses
  * what the board's shepherd reads with (pr-checks.ts: failedChecks, tailLog, checksText) and adds only the counting and the caching.
@@ -156,7 +156,7 @@ export async function ciCheckLog(folder: string, which: string, max = 24000): Pr
   return { log: log.trim() ? tailLog(plain(log), max) : "", link: check.link ?? "", check };
 }
 
-/** What the agent is told for a "Fix with Friday" on the status item: the same words the board's shepherd uses (pr-checks.ts checksText), up to three failed checks with their logs. */
+/** What the agent is told for a "Fix with ACode" on the status item: the same words the board's shepherd uses (pr-checks.ts checksText), up to three failed checks with their logs. */
 export async function ciFixText(folder: string): Promise<{ text: string; count: number } | null> {
   const o = await ciOverview(folder, true);
   if (!o.pr) return null;

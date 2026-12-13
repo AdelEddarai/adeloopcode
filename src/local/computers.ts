@@ -4,11 +4,11 @@ import WebSocket from "ws";
 import type { MachineTool } from "../types.js";
 
 /**
- * Your other computers, linked to the Friday on this one (Arun, 2026-10-30: "lets also add support for multi machine for coding
+ * Your other computers, linked to the ACode on this one (Arun, 2026-10-30: "lets also add support for multi machine for coding
  * and crew"). A computer pairs once with the code in Settings › Your computers, as a phone does (phone.ts), and from then on its
- * Friday holds a link here over Wi-Fi or Tailscale: the same link a linked machine holds to the hosted Friday (runner/host.ts),
+ * ACode holds a link here over Wi-Fi or Tailscale: the same link a linked machine holds to the hosted ACode (runner/host.ts),
  * so starting Claude Code, Codex or any other tool there, listing its folders and its tools, all go the way they go there
- * (app.ts /api/runner/*, `links.call`). Nothing goes through Friday's servers.
+ * (app.ts /api/runner/*, `links.call`). Nothing goes through ACode's servers.
  *
  * In place of the open-source edition's NoLinks: every question it answered "no" to is answered for the computers linked now.
  * A computer is known here by its device id; this computer itself is never one of them (its own runner is in-process).
@@ -72,7 +72,7 @@ export class LocalLinks {
   onChange: (() => void) | null = null;
   /** Pages with a terminal open on one of these computers, by the page's own key: which computer, and how to tell it. */
   private termPages = new Map<string, { id: string; send: (m: unknown) => void; gone?: (why: string) => void }>();
-  /** The Friday each computer runs, as it said when it linked (phone.ts /phone/hello): a call it can't answer says so. */
+  /** The ACode each computer runs, as it said when it linked (phone.ts /phone/hello): a call it can't answer says so. */
   private versions = new Map<string, string>();
   /** The name each computer had when it last linked. */
   private names = new Map<string, string>();
@@ -173,7 +173,7 @@ export class LocalLinks {
     if (this.names.has(id)) this.names.set(id, name);
   }
 
-  /** The Friday version a computer said it runs (phone.ts /phone/hello). */
+  /** The ACode version a computer said it runs (phone.ts /phone/hello). */
   said(id: string, version: string): void {
     this.versions.set(id, version.slice(0, 40));
   }
@@ -200,7 +200,7 @@ export class LocalLinks {
     return Object.fromEntries(this.aliases);
   }
 
-  /** The Friday version a computer said it runs, when it said one since Friday opened. */
+  /** The ACode version a computer said it runs, when it said one since ACode opened. */
   version(id: string): string | undefined {
     return this.versions.get(this.current(id));
   }
@@ -210,14 +210,14 @@ export class LocalLinks {
     return this.conns.get(this.current(id))?.name ?? null;
   }
 
-  /** What a computer was called when it was last linked since Friday opened, linked now or not. */
+  /** What a computer was called when it was last linked since ACode opened, linked now or not. */
   known(id: string): string | null {
     return this.names.get(this.current(id)) ?? null;
   }
 
   /** A computer removed in Settings: its link closed now, not only its next one refused. */
   forget(id: string): void {
-    this.drop(id, "This computer was removed from Friday.");
+    this.drop(id, "This computer was removed from ACode.");
   }
 
   // ── Terminals on another computer (runner/terminals.ts there), as the hosted LinkRegistry carries them ──
@@ -280,7 +280,7 @@ export class LocalLinks {
   call<T = unknown>(id: string, method: string, params: Record<string, unknown>, ms = 60_000, onProgress?: (v: unknown) => void, signal?: AbortSignal): Promise<T> {
     id = this.current(id);
     const c = this.conns.get(id);
-    if (!c || c.ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error("That computer isn't connected to Friday right now."));
+    if (!c || c.ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error("That computer isn't connected to ACode right now."));
     if (signal?.aborted) return Promise.reject(new Error("Stopped."));
     const callId = randomUUID();
     return new Promise<T>((resolve, reject) => {
@@ -296,9 +296,9 @@ export class LocalLinks {
       resolve = done(resolve) as typeof resolve;
       reject = done(reject);
       const timer = setTimeout(() => (c.waits.delete(callId), reject(new Error(`${c.name} didn't answer in time.`))), ms);
-      // A call its Friday doesn't have (an older version there): said plainly, with both versions, rather than "Unknown request".
+      // A call its ACode doesn't have (an older version there): said plainly, with both versions, rather than "Unknown request".
       const refused = (e: Error) =>
-        reject(/^Unknown request/.test(e.message) ? new Error(`${c.name} runs ${this.versions.has(id) ? `Friday ${this.versions.get(id)}` : "an older Friday"}, which can't do that yet. Update Friday there, then try again.`) : e);
+        reject(/^Unknown request/.test(e.message) ? new Error(`${c.name} runs ${this.versions.has(id) ? `ACode ${this.versions.get(id)}` : "an older ACode"}, which can't do that yet. Update ACode there, then try again.`) : e);
       c.waits.set(callId, { resolve: resolve as (v: unknown) => void, reject: refused, ...(onProgress ? { progress: onProgress } : {}), timer });
       c.ws.send(JSON.stringify({ kind: "call", id: callId, method, params }));
     });

@@ -128,7 +128,7 @@ export function PreflightEditor({
             placeholder={onWindows() ? "# PowerShell. The first line you print is the reason.\nif (-not (git status --porcelain)) { 'Nothing changed'; exit 1 }" : '# sh. The first line you print is the reason.\n[ -n "$(git status --porcelain)" ] || { echo "Nothing changed"; exit 1; }'}
           />
           <span className="pf-hint">
-            <code>{onWindows() ? "$env:FRIDAY_STATE" : "$FRIDAY_STATE"}</code> is a small file kept between runs, so the script can remember where it got to. What started the run is in <code>{onWindows() ? "$env:FRIDAY_EVENT" : "$FRIDAY_EVENT"}</code>.
+            <code>{onWindows() ? "$env:ACODE_STATE" : "$ACODE_STATE"}</code> is a small file kept between runs, so the script can remember where it got to. What started the run is in <code>{onWindows() ? "$env:ACODE_EVENT" : "$ACODE_EVENT"}</code>.
           </span>
         </>
       )}

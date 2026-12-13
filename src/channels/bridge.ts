@@ -11,8 +11,8 @@ import { planEntries } from "./linear.js";
 import { RACE_PREFIX } from "../client/race-prefix.js";
 
 /**
- * Where a Friday thread came from, when it came from Slack or Linear, and what it tells that side as it works (spec 08). One
- * thread per Slack thread or Linear agent session. Friday's events are read once here and turned into a few plain updates, so
+ * Where a ACode thread came from, when it came from Slack or Linear, and what it tells that side as it works (spec 08). One
+ * thread per Slack thread or Linear agent session. ACode's events are read once here and turned into a few plain updates, so
  * each side only says them its own way: Linear as activities and a plan, Slack as a status line and buttons.
  *
  * Only the person at this computer starts work (personal plans run their owner's work only). A teammate's ask is put in the
@@ -225,7 +225,7 @@ export class ChannelBridge {
    * runs on their plans several times over), and only in a git folder, which the copies are made from.
    */
   async startRace(o: { side: Side; ref: string; title: string; task: string; folder: string; tools: { tool: EngineTool; model?: string }[]; by: { id: string; name: string; me: boolean }; label: string; url?: string; meta?: Record<string, unknown> }): Promise<{ sid: string; lanes: { lane: string; agent: string }[] }> {
-    if (!o.by.me) throw new Error("Only the person whose Friday this is can start a race.");
+    if (!o.by.me) throw new Error("Only the person whose ACode this is can start a race.");
     const tools = o.tools.slice(0, 3);
     if (tools.length < 2) throw new Error("A race needs two coding tools ready on this computer.");
     const me = await this.d.me();
@@ -420,7 +420,7 @@ export class ChannelBridge {
     // (2026-12-09 pass: a heavy ask from Linear was split, and the issue heard nothing after "starting").
     if (b.type === "hub.planned") {
       const approved = s.hub?.id === b.id && s.hub.status !== "planned";
-      out.push({ kind: "note", text: `Split into ${b.tasks.length} parts, each in its own copy: ${b.tasks.map((t) => t.title).slice(0, 6).join("; ")}.${approved ? "" : " Approve the plan in Friday to start them, or Cancel to run it as one task."}` });
+      out.push({ kind: "note", text: `Split into ${b.tasks.length} parts, each in its own copy: ${b.tasks.map((t) => t.title).slice(0, 6).join("; ")}.${approved ? "" : " Approve the plan in ACode to start them, or Cancel to run it as one task."}` });
     }
     if (b.type === "hub.task.started" && !followed().includes(b.lane)) {
       link.lanes = [...followed(), b.lane];
@@ -459,10 +459,10 @@ export class ChannelBridge {
     // Proof (spec 10), as it lands on one of the thread's agents.
     if (b.type === "proof.tests" && ours && b.runs.length) out.push({ kind: "tests", runs: b.runs.map((r) => ({ command: r.command, ok: r.ok, ...(r.passed !== undefined ? { passed: r.passed } : {}), ...(r.failed !== undefined ? { failed: r.failed } : {}), ...(r.failing?.length ? { failing: r.failing } : {}) })) });
     if (b.type === "proof.clip" && ours) out.push({ kind: "clip", page: b.page, ...(b.gif ? { gif: b.gif } : {}), ...(b.gifBefore ? { gifBefore: b.gifBefore } : {}), ...(b.summary ? { summary: b.summary } : {}) });
-    // Stopped (from the side, or in Friday): said now, since a stopped run may not write an end of its own.
+    // Stopped (from the side, or in ACode): said now, since a stopped run may not write an end of its own.
     // A race: each racer's end is its own row, and the thread waits for the person's Keep (Arun, 2026-12-09: "Close gaps too").
     const racing = !!link.race?.includes(lane);
-    // A run cut off by a lost connection (Friday restarting mid-turn, a tool's process gone) carries on when it's back: not the end
+    // A run cut off by a lost connection (ACode restarting mid-turn, a tool's process gone) carries on when it's back: not the end
     // of the work. Said as a note; the run's real end, when it comes, replaces it (EngineHub.settleEnded).
     if (b.type === "run.ended" && b.cut && ours) out.push({ kind: "note", text: `${name(lane)} lost its connection mid-turn. It carries on where it was when it's back.` });
     else if (b.type === "run.cancel" && racing) out.push({ kind: "racerEnded", lane, agent: name(lane), outcome: "stopped", facts: await this.facts(sid, { ...link, lanes: [lane] }), reply: "", all: this.raceOver(s, link, lane) });
@@ -580,9 +580,9 @@ export class ChannelBridge {
     const st = await this.prState(sid);
     if (st?.state === "merged") return { ok: false, error: "It's already merged." };
     if (st?.state === "closed") return { ok: false, error: "That pull request is closed." };
-    if (st?.checks === "failing") return { ok: false, error: "Its checks failed. Ask Friday to fix them first." };
+    if (st?.checks === "failing") return { ok: false, error: "Its checks failed. Ask ACode to fix them first." };
     if (st?.checks === "pending") return { ok: false, error: "Its checks are still running. Try again when they pass." };
-    if (st?.mergeable === false) return { ok: false, error: "It conflicts with its base branch. Ask Friday to resolve it first." };
+    if (st?.mergeable === false) return { ok: false, error: "It conflicts with its base branch. Ask ACode to resolve it first." };
     return this.d.merge(link.pr);
   }
 
@@ -599,7 +599,7 @@ export class ChannelBridge {
 }
 
 /** How long an agent's error is given to turn out to be a hand-off (limit-handoff.ts picks and tells the next one). */
-const HANDOFF_WAIT_MS = Number(process.env.FRIDAY_CHANNELS_HANDOFF_MS) || 4000;
+const HANDOFF_WAIT_MS = Number(process.env.ACODE_CHANNELS_HANDOFF_MS) || 4000;
 
 /** The events anything is said about: the rest are read past without a lookup. */
 const WATCHED = new Set(["hub.planned", "hub.task.started", "hub.task.ended", "hub.ended", "run.started", "agent.message", "engine.approval", "agent.question", "run.ended", "run.cancel", "folder.committed", "pr.shepherd", "instruction", "proof.tests", "proof.clip"]);

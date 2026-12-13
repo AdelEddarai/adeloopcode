@@ -23,7 +23,7 @@ async function room(t: { after: (f: () => Promise<void>) => void }, command: str
   await store.append("s1", { ...bob, kind: "human" }, { type: "member.joined", role: "editor" });
   await store.append("s1", { ...cy, kind: "human" }, { type: "member.joined", role: "viewer" });
   assert.ok((await core.handle("s1", ada, { type: "instruct", text: "go" })).ok);
-  await store.append("s1", { id: "agent:friday", name: "Friday Code", kind: "agent" }, { type: "engine.approval", id: "k1", scope: "commands", items: [command] });
+  await store.append("s1", { id: "agent:friday", name: "ACode Code", kind: "agent" }, { type: "engine.approval", id: "k1", scope: "commands", items: [command] });
   return { core, store };
 }
 const answered = async (store: SessionStore) => (await store.events("s1")).findLast((e) => e.body.type === "instruction" && e.body.approval);
@@ -82,7 +82,7 @@ test("viewers can never approve, whatever editors are allowed", async (t) => {
 
 test("a request that isn't about one command stays with the driver", async (t) => {
   const { core, store } = await room(t, "x");
-  await store.append("s1", { id: "agent:friday", name: "Friday Code", kind: "agent" }, { type: "engine.approval", id: "k2", scope: "turn", items: [] });
+  await store.append("s1", { id: "agent:friday", name: "ACode Code", kind: "agent" }, { type: "engine.approval", id: "k2", scope: "turn", items: [] });
   await core.handle("s1", ada, { type: "settings.update", approve: { editor: ["checks", "read", "build", "install", "git", "publish", "deploy", "destructive", "other"] } });
   const r = await core.handle("s1", bob, { type: "approval.answer", id: "k2", approve: true });
   assert.equal(r.ok, false);

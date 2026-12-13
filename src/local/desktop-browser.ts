@@ -1,11 +1,12 @@
 /**
  * The agents' `browser` tool (browser-driver.ts), done by the desktop app: on the session's own Browser panel tab, the one the
  * person watches, when that session is open in the window; else on a page of its own in the background, which nobody sees but the
- * agent (and says so). Both are held to the Preview's cookie jar (persist:preview), never Friday's own.
+ * agent (and says so). Both are held to the Preview's cookie jar (persist:preview), never ACode's own.
  *
  * The page tells the app which <webview> is which session's tab as it draws them (preload.ts `browser`, client/Preview.tsx), and
  * is asked to open a tab when an agent needs one there.
  */
+import { acodeHome } from "../home-dir.js";
 import { app, BrowserWindow, ipcMain, session, webContents, type IpcMainEvent, type WebContents } from "electron";
 import { mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -43,9 +44,9 @@ const opening = new Map<string, Promise<unknown>>();
 const screens = new Map<string, number>();
 /** Asks for a mate's screen, waiting for the page to draw it: one per mate. */
 const screenWaits = new Map<string, (id: number | null) => void>();
-/** The pages an agent has driven, each held off Friday's own address and this computer's files. */
+/** The pages an agent has driven, each held off ACode's own address and this computer's files. */
 const guarded = new WeakSet<WebContents>();
-/** Friday's own address (local/desktop.ts), once it is running. */
+/** ACode's own address (local/desktop.ts), once it is running. */
 let appUrl: () => string | null = () => null;
 /** A background page unused this long is closed; the next ask makes a new one. */
 const IDLE_MS = 15 * 60_000;
@@ -56,7 +57,7 @@ const alive = (id: number | undefined): WebContents | null => {
 };
 
 /**
- * Friday's own app, by any name for this computer: never loaded in a page an agent drives. The previews' address is
+ * ACode's own app, by any name for this computer: never loaded in a page an agent drives. The previews' address is
  * http://localhost:<port> beside it (local/start.ts), which answers previews only.
  */
 function ownApp(url: string): boolean {
@@ -66,7 +67,7 @@ function ownApp(url: string): boolean {
   try {
     preview = `http://localhost:${new URL(at).port}`;
   } catch {
-    // No address yet: nothing is Friday's.
+    // No address yet: nothing is ACode's.
   }
   return appAddress(url, at, preview);
 }
@@ -87,7 +88,7 @@ function watchConsole(wc: WebContents): void {
   wc.on("did-navigate", () => b.clear());
 }
 
-/** Held to the web on its own: no page of Friday's, no file of this computer's, by a link, a script or a redirect. */
+/** Held to the web on its own: no page of ACode's, no file of this computer's, by a link, a script or a redirect. */
 function guard(wc: WebContents): void {
   watchConsole(wc);
   if (guarded.has(wc)) return;
@@ -99,11 +100,11 @@ function guard(wc: WebContents): void {
   wc.on("will-redirect", refuse);
 }
 
-/** The page's tabs as it draws them, from Friday's own page only (`fromApp`, desktop.ts). `app`: Friday's own address, once it runs. */
+/** The page's tabs as it draws them, from ACode's own page only (`fromApp`, desktop.ts). `app`: ACode's own address, once it runs. */
 export function registerBrowser(getWin: () => BrowserWindow | null, fromApp: (e: IpcMainEvent) => boolean, appAt: () => string | null): void {
   appUrl = appAt;
-  // Every request of the Preview's cookie jar, agent's page or not, to Friday's own address is refused, whatever asked for it (a
-  // link, a frame, a script, a redirect at any hop): such a page would be Friday's own origin, trusted with its whole API.
+  // Every request of the Preview's cookie jar, agent's page or not, to ACode's own address is refused, whatever asked for it (a
+  // link, a frame, a script, a redirect at any hop): such a page would be ACode's own origin, trusted with its whole API.
   void app.whenReady().then(() => session.fromPartition("persist:preview").webRequest.onBeforeRequest((d, cb) => cb({ cancel: ownApp(d.url) })));
   // A background page nobody has used for a while is closed, so a session's agents don't keep windows open for good.
   setInterval(() => {
@@ -115,7 +116,7 @@ export function registerBrowser(getWin: () => BrowserWindow | null, fromApp: (e:
       }
     }
   }, 60_000).unref();
-  ipcMain.on("friday:browser-tab", (e, sid: unknown, tab: unknown, wcId: unknown) => {
+  ipcMain.on("acode:browser-tab", (e, sid: unknown, tab: unknown, wcId: unknown) => {
     if (!fromApp(e) || typeof sid !== "string" || typeof tab !== "string") return;
     const p = panels.get(sid) ?? { tabs: new Map<string, number>() };
     panels.set(sid, p);
@@ -128,16 +129,16 @@ export function registerBrowser(getWin: () => BrowserWindow | null, fromApp: (e:
     const w = waiting.get(sid);
     if (w && typeof wcId === "number" && wcId > 0 && !w.before.has(tab)) w.done(wcId);
   });
-  ipcMain.on("friday:browser-active", (e, sid: unknown, tab: unknown) => {
+  ipcMain.on("acode:browser-active", (e, sid: unknown, tab: unknown) => {
     if (!fromApp(e) || typeof sid !== "string") return;
     const p = panels.get(sid);
     if (p && typeof tab === "string") p.active = tab;
   });
-  ipcMain.on("friday:browser-gone", (e, sid: unknown) => {
+  ipcMain.on("acode:browser-gone", (e, sid: unknown) => {
     if (fromApp(e) && typeof sid === "string") panels.delete(sid);
   });
   // A mate's screen drawn (its webview's id) or closed (0).
-  ipcMain.on("friday:browser-screen", (e, sid: unknown, lane: unknown, wcId: unknown) => {
+  ipcMain.on("acode:browser-screen", (e, sid: unknown, lane: unknown, wcId: unknown) => {
     if (!fromApp(e) || typeof sid !== "string" || typeof lane !== "string") return;
     const key = browserKey(sid, lane);
     const wc = typeof wcId === "number" && wcId > 0 ? alive(wcId) : null;
@@ -152,8 +153,8 @@ export function registerBrowser(getWin: () => BrowserWindow | null, fromApp: (e:
     screenWaits.get(key)?.(wc.id);
   });
   setBrowserDriver({ act: (sid, ask, signal, lane) => act(getWin, sid, lane, ask, signal), wedged, where: (sid, lane) => ((wc) => (wc ? { url: wc.getURL(), title: wc.getTitle() } : null))(current(sid, browserKey(sid, lane))) });
-  // For a check by hand without a coding tool: FRIDAY_BROWSER_DEBUG=1 puts the driver where the main process's inspector reaches it.
-  if (process.env.FRIDAY_BROWSER_DEBUG === "1") (globalThis as Record<string, unknown>).fridayBrowser = (sid: string, ask: BrowserAsk, lane?: string) => act(getWin, sid, lane, ask);
+  // For a check by hand without a coding tool: ACODE_BROWSER_DEBUG=1 puts the driver where the main process's inspector reaches it.
+  if (process.env.ACODE_BROWSER_DEBUG === "1") (globalThis as Record<string, unknown>).fridayBrowser = (sid: string, ask: BrowserAsk, lane?: string) => act(getWin, sid, lane, ask);
 }
 
 /**
@@ -218,7 +219,7 @@ function askPanel(getWin: () => BrowserWindow | null, sid: string, url: string):
       resolve(id);
     }
     waiting.set(sid, mine);
-    win.webContents.send("friday:browser-open", { sid, url });
+    win.webContents.send("acode:browser-open", { sid, url });
   });
 }
 
@@ -235,7 +236,7 @@ function screenTab(getWin: () => BrowserWindow | null, sid: string, lane: string
       resolve(id);
     }
     screenWaits.set(key, finish);
-    win.webContents.send("friday:screen-open", { sid, lane, url });
+    win.webContents.send("acode:screen-open", { sid, lane, url });
   });
 }
 
@@ -245,7 +246,7 @@ function tellScreen(getWin: () => BrowserWindow | null, sid: string, lane: strin
   const win = getWin();
   if (!win || win.isDestroyed()) return;
   try {
-    win.webContents.send("friday:screen-act", { sid, lane, at: Date.now(), url: wc.getURL(), title: wc.getTitle(), ...said });
+    win.webContents.send("acode:screen-act", { sid, lane, at: Date.now(), url: wc.getURL(), title: wc.getTitle(), ...said });
   } catch {
     // The window going: nothing to show it on.
   }
@@ -257,7 +258,7 @@ function backgroundPage(key: string): WebContents {
   if (!b || b.win.isDestroyed()) {
     const w = new BrowserWindow({ show: false, width: 1280, height: 900, paintWhenInitiallyHidden: true, webPreferences: { partition: "persist:preview", sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
     // A page's new window opens in its place, and only on the web: never a file of this computer's (file:///…/.ssh/id_rsa,
-    // read back by the agent's next read) or Friday's own page.
+    // read back by the agent's next read) or ACode's own page.
     w.webContents.setWindowOpenHandler(({ url }) => {
       if (webPage(url) && !ownApp(url)) void w.webContents.loadURL(url).catch(() => {});
       return { action: "deny" };
@@ -298,7 +299,7 @@ const where = (key: string, wc: WebContents) =>
     ? ""
     : aside.has(key)
       ? " (out of sight: a page for your own checks, not shown in the person's Browser panel; read or screenshot it for its results)"
-      : " (in the background: this session isn't open in Friday's window, so nobody sees this page but you)";
+      : " (in the background: this session isn't open in ACode's window, so nobody sees this page but you)";
 
 /** Marks what can be pressed or filled with a number, and says the page as text with them. */
 const READ = `(() => {
@@ -422,7 +423,7 @@ async function actOn(getWin: () => BrowserWindow | null, sid: string, lane: stri
   let wc = current(sid, key);
   if (wc) guard(wc);
   if (ask.action === "open") {
-    if (ownApp(ask.url!)) return { output: "That is Friday's own address on this computer: its pages are the person's to use, not a page for an agent's browser.", isError: true };
+    if (ownApp(ask.url!)) return { output: "That is ACode's own address on this computer: its pages are the person's to use, not a page for an agent's browser.", isError: true };
     const onBackground = (w: WebContents | null) => !!w && background.get(key)?.win.webContents === w;
     if (ask.background) {
       // Its own test page and its logs, out of the person's sight (Arun, 2026-11-18: "i just dont want those logs there"): on its
@@ -447,7 +448,7 @@ async function actOn(getWin: () => BrowserWindow | null, sid: string, lane: stri
       // A screen just drawn is already on its way to the address.
       if (had) void wc.loadURL(ask.url!).catch(() => {});
       await settled(wc);
-      return { output: `Opened ${wc.getURL()}: “${wc.getTitle()}”. The person sees this page beside your chat. Read it to see what is there.${(await signInHint(wc)) ? " It asks to sign in: only the person signs in, so if you need to be signed in, go to type or press on it and Friday asks them." : ""}` };
+      return { output: `Opened ${wc.getURL()}: “${wc.getTitle()}”. The person sees this page beside your chat. Read it to see what is there.${(await signInHint(wc)) ? " It asks to sign in: only the person signs in, so if you need to be signed in, go to type or press on it and ACode asks them." : ""}` };
     }
     if (!wc || ask.new_tab) {
       const id = await panelTab(getWin, sid, ask.url!);
@@ -528,8 +529,8 @@ async function actOn(getWin: () => BrowserWindow | null, sid: string, lane: stri
       if (img.getSize().width > 1400) img = img.resize({ width: 1400 });
       const png = img.toPNG();
       // Kept as a file too, so the agent can show it in the chat by naming it.
-      // Under Friday's own folder, not the system's temporary one, which macOS empties: a screenshot shown in the chat stays.
-      const dir = path.join(process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday"), "shots");
+      // Under ACode's own folder, not the system's temporary one, which macOS empties: a screenshot shown in the chat stays.
+      const dir = path.join(process.env.ACODE_HOME || path.join(acodeHome()), "shots");
       const file = path.join(dir, `${sid}-${Date.now()}.png`);
       let saved = "";
       try {

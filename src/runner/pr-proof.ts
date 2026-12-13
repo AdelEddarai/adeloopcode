@@ -10,7 +10,7 @@ import { authEnv } from "./github.js";
 
 /**
  * A proof clip in a pull request (Arun, 2026-11-21: "add clips to PRs and the phone too also see where else we can intergrate it"),
- * through the person's own git and gh, as the rest of Friday's pull request actions are.
+ * through the person's own git and gh, as the rest of ACode's pull request actions are.
  *
  * GitHub plays a video only when it was uploaded on its own site, so the clip goes as a GIF, and it has to live somewhere GitHub serves
  * it from. That is a branch of the repository's own, friday-proof, holding nothing but GIFs, made without touching the folder: the
@@ -61,7 +61,7 @@ async function entries(root: string, treeish: string | null): Promise<{ mode: st
 }
 const mktree = (root: string, list: { mode: string; type: string; id: string; name: string }[]) => git(root, ["mktree", "-z"], { input: list.map((e) => `${e.mode} ${e.type} ${e.id}\t${e.name}\0`).join("") });
 
-const README = "# friday-proof\n\nGIFs of proof clips Friday recorded for this repository's pull requests: the page walked through what changed, shown in each pull request's description. Nothing here is code; the branch can be deleted at any time (the GIFs in older descriptions stop showing).\n";
+const README = "# friday-proof\n\nGIFs of proof clips ACode recorded for this repository's pull requests: the page walked through what changed, shown in each pull request's description. Nothing here is code; the branch can be deleted at any time (the GIFs in older descriptions stop showing).\n";
 
 /**
  * The files added to friday-proof as one commit on top of what origin's friday-proof holds (or as its first commit), pushed by id,
@@ -76,9 +76,9 @@ export async function pushProof(root: string, files: { path: string; data: Buffe
     return git(root, ["update-ref", "-d", TRACKING]).catch(() => "");
   });
   const ids = await Promise.all(files.map(async (f) => ({ ...f, id: await git(root, ["hash-object", "-w", "--stdin"], { input: f.data }) })));
-  // Commits written by Friday say so when this computer's git has no name of its own; with one, they are the person's.
+  // Commits written by ACode say so when this computer's git has no name of its own; with one, they are the person's.
   const named = !!(await git(root, ["config", "user.name"]).catch(() => ""));
-  const who: Env = named ? {} : { GIT_AUTHOR_NAME: "Friday", GIT_AUTHOR_EMAIL: "friday@users.noreply.github.com", GIT_COMMITTER_NAME: "Friday", GIT_COMMITTER_EMAIL: "friday@users.noreply.github.com" };
+  const who: Env = named ? {} : { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "friday@users.noreply.github.com", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "friday@users.noreply.github.com" };
   const build = async (): Promise<string> => {
     const parent = (await git(root, ["rev-parse", "--verify", "--quiet", `${TRACKING}^{commit}`]).catch(() => "")) || null;
     const top = await entries(root, parent);

@@ -12,7 +12,7 @@
  */
 
 export interface MachineFacts {
-  /** The shape's version, so a newer Friday can tell an older answer. */
+  /** The shape's version, so a newer ACode can tell an older answer. */
   v: 1;
   platform: string;
   arch: string;
@@ -99,7 +99,7 @@ export function rankComputers(list: PlaceCandidate[], ask: PlaceAsk = {}): Place
     if (!ask.tool && !signed.length) return fail("No coding tool signed in");
     if (ask.ios && !(f?.platform === "darwin" && f.xcode)) return fail("iOS needs a Mac with Xcode");
     if (!f) {
-      // An older Friday there: it can run the work, nothing more is known.
+      // An older ACode there: it can run the work, nothing more is known.
       return { id: c.id, name: c.name, score: 10, ok: true, why: ["Ready"] };
     }
     // The tool's limit: the biggest thing that stops a run partway.

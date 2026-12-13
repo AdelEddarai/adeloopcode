@@ -205,8 +205,8 @@ test("the lens: a row over each function that has uncovered lines, off until fri
     const lenses = await on.provider().provideCodeLenses(on.doc);
     // refundable (lines 1-3) is fully covered; the class has no row of its own; partialRefund (5-10) has three.
     assert.deepEqual(lenses.map((l) => l.command.title), ["\u2733 Test 3 uncovered lines"]);
-    await on.handlers["friday.coverFunction"](...lenses[0].command.arguments);
-    await on.handlers["friday.coverFunction"](...lenses[0].command.arguments);
+    await on.handlers["acode.coverFunction"](...lenses[0].command.arguments);
+    await on.handlers["acode.coverFunction"](...lenses[0].command.arguments);
     assert.equal(posted.length, 1, "a double click is one ask");
     assert.deepEqual(posted[0], { kind: "cover", path: path.join(d, "src", "refunds.ts"), from: 5, to: 10, text: "function partialRefund() {}", root: d, symbol: "partialRefund", symbolKind: "function", source: "3 uncovered lines: 6-7, 9" });
     on.done();
@@ -235,10 +235,10 @@ test("Run coverage and Write tests for what changed post cover asks", async () =
   try {
     const on = fake(d, true, posted);
     assert.equal(on.state.state().pct, 43);
-    await on.handlers["friday.runCoverage"]();
+    await on.handlers["acode.runCoverage"]();
     assert.deepEqual(posted[0], { kind: "cover", path: "", from: 1, to: 1, text: "", root: d, problem: "run", source: "Coverage was 43% (lcov.info)." });
     // Not a repository: nothing changed, so no ask.
-    await on.handlers["friday.coverChanged"]();
+    await on.handlers["acode.coverChanged"]();
     assert.equal(posted.length, 1);
     on.done();
   } finally {
@@ -255,7 +255,7 @@ test("Write tests for what changed sends the files and line runs inside the diff
     writeFileSync(path.join(d, "src", "refunds.ts"), "x\n".repeat(12));
     writeFileSync(path.join(d, "lcov.info"), "SF:src/refunds.ts\nDA:1,1\nDA:2,0\nDA:3,0\nDA:5,0\nDA:12,1\nend_of_record\n");
     const on = fake(d, true, posted);
-    await on.handlers["friday.coverChanged"]();
+    await on.handlers["acode.coverChanged"]();
     assert.equal(posted.length, 1);
     assert.equal(posted[0].kind, "cover");
     assert.equal(posted[0].problem, "changed");
@@ -270,10 +270,10 @@ test("Write tests for what changed sends the files and line runs inside the diff
 
 test("the manifest names every command, the view, the setting (off) and the colour the code uses", () => {
   const ids = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
-  for (const id of ["friday.showCoverage", "friday.coverChanged", "friday.runCoverage", "friday.refreshCoverage", "friday.coverFunction"]) assert.ok(ids.has(id), id);
-  assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "friday.coverage"));
-  assert.equal(pkg.contributes.configuration.properties["friday.coverage"].default, false);
-  assert.ok(pkg.contributes.colors.some((c: { id: string }) => c.id === "friday.uncoveredLine"));
+  for (const id of ["acode.showCoverage", "acode.coverChanged", "acode.runCoverage", "acode.refreshCoverage", "acode.coverFunction"]) assert.ok(ids.has(id), id);
+  assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "acode.coverage"));
+  assert.equal(pkg.contributes.configuration.properties["acode.coverage"].default, false);
+  assert.ok(pkg.contributes.colors.some((c: { id: string }) => c.id === "acode.uncoveredLine"));
 });
 
 test("the page takes a cover ask as a chat, written for a function, the changes, or a run, each reading as a job with commands", () => {
@@ -377,7 +377,7 @@ test("Write tests for what changed does not trust the report for a file edited a
     writeFileSync(path.join(d, "src", "new.js"), "z\n");
     writeFileSync(path.join(d, "notes.md"), "not source\n");
     const on = fake(d, true, posted, { messages: said });
-    await on.handlers["friday.coverChanged"]();
+    await on.handlers["acode.coverChanged"]();
     assert.deepEqual(said, [], "never told that everything is covered");
     assert.equal(posted.length, 1);
     assert.equal(posted[0].problem, "changed");
@@ -401,12 +401,12 @@ test("only a new file the report lacks: still not 'everything is covered'; a cli
     writeFileSync(path.join(d, "lcov.info"), "SF:a.ts\nDA:1,1\nend_of_record\n");
     writeFileSync(path.join(d, "fresh.ts"), "export const x = 1;\n");
     const on = fake(d, true, posted, { messages: said });
-    await Promise.all([on.handlers["friday.coverChanged"](), on.handlers["friday.coverChanged"]()]);
+    await Promise.all([on.handlers["acode.coverChanged"](), on.handlers["acode.coverChanged"]()]);
     assert.equal(posted.length, 1);
     assert.equal(posted[0].text, "Not in the report: fresh.ts");
     assert.deepEqual(said, []);
-    await on.handlers["friday.runCoverage"]();
-    await on.handlers["friday.runCoverage"]();
+    await on.handlers["acode.runCoverage"]();
+    await on.handlers["acode.runCoverage"]();
     assert.equal(posted.length, 2, "Run coverage twice is one ask");
     on.done();
   } finally {

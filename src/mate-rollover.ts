@@ -7,7 +7,7 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
  * into its MEMORY.md (mate-memory.ts sections, within the 6,000 characters it is read at, with history and undo), and it starts the
  * next day on a fresh conversation led by a short brief: yesterday in a few lines, what is still open, its goals. Long context
  * stops rotting and each turn's cost stays flat. One small-model call per mate per day at most, on its own tool's cheapest model
- * (Friday's own calls cheap and lean); without one, the day's own last words stand in and nothing is asked.
+ * (ACode's own calls cheap and lean); without one, the day's own last words stand in and nothing is asked.
  *
  * This file decides and words it; app.ts reads the day, asks the model, writes the memory and starts the fresh conversation.
  */
@@ -77,7 +77,7 @@ export function dayTranscript(events: readonly SessionEvent[], lane: string, fro
     if (e.ts <= from || (e.lane ?? MAIN_LANE) !== lane) continue;
     const b = e.body;
     if (b.type === "instruction" && b.text.trim()) {
-      const who = e.actor.kind === "human" ? "Person" : e.actor.kind === "system" ? "Friday" : e.actor.name;
+      const who = e.actor.kind === "human" ? "Person" : e.actor.kind === "system" ? "ACode" : e.actor.name;
       lines.push(`${who}: ${b.text.trim().replace(/\s+/g, " ").slice(0, 600)}`);
     } else if (b.type === "agent.message" && b.text.trim() && !/^\s*NO_UPDATE\W*$/.test(b.text)) lines.push(`${name}: ${b.text.trim().replace(/\s+/g, " ").slice(0, 900)}`);
   }
@@ -90,7 +90,7 @@ export function dayTranscript(events: readonly SessionEvent[], lane: string, fro
 export function rolloverAsk(name: string, day: string, memory: string): { system: string; prompt: string } {
   return {
     system: `You keep a crew mate's notes between days. Read its day and its memory, and answer with JSON only, no fences: {"learned":{"About you":[],"People":[],"How we work":[],"Facts":[]},"summary":"","open":[]}. learned: at most 6 short new lines in all, each a lasting fact worth keeping for later days (how the person likes things, who is who, how work is done here, facts), never what is already in its memory, never what only mattered today. summary: the day in at most 3 sentences, what got done and where it stands. open: at most 5 things still to do, each a short line. Plain words.`,
-    prompt: `[Friday rollover] ${name}'s day.\n\nIts memory now:\n${memory.trim() || "(empty)"}\n\nIts day:\n${day || "(nothing said)"}`,
+    prompt: `[ACode rollover] ${name}'s day.\n\nIts memory now:\n${memory.trim() || "(empty)"}\n\nIts day:\n${day || "(nothing said)"}`,
   };
 }
 
@@ -163,7 +163,7 @@ export const linesAdded = (before: string, after: string) => Math.max(0, after.s
  * turn (the hub's preamble), never as a turn of its own.
  */
 export function dayBrief(o: { name: string; day: string; summary: string; open: string[]; goals: string[] }): string {
-  const parts = [`[Friday] A new day: this is a fresh conversation, so you don't have yesterday's in front of you. Your memory holds what you learned. Yesterday (${o.day}) in short: ${o.summary || "nothing to say."}`];
+  const parts = [`[ACode] A new day: this is a fresh conversation, so you don't have yesterday's in front of you. Your memory holds what you learned. Yesterday (${o.day}) in short: ${o.summary || "nothing to say."}`];
   if (o.open.length) parts.push(`Still open:\n${o.open.map((x) => `- ${x}`).join("\n")}`);
   if (o.goals.length) parts.push(`Your goals:\n${o.goals.map((x) => `- ${x}`).join("\n")}`);
   parts.push("Read your memory or your earlier chat (read_session) if you need more of yesterday.");

@@ -20,7 +20,7 @@ import { base, Face, mateOn, refreshTeam, useTeamNow, type Team } from "./Teamma
 import { revealSeq } from "./feed-window.js";
 
 /** When the person last had the Team room open, by session, on this computer: "since you left" starts there. */
-const LEFT = "friday.team.left";
+const LEFT = "acode.team.left";
 const leftAll = (): Record<string, number> => {
   try {
     return JSON.parse(localStorage.getItem(LEFT) ?? "{}") as Record<string, number>;
@@ -43,7 +43,7 @@ const GONE_MS = 10 * 60_000;
 function jump(t: Team | null, sid: string, seq: number | undefined, lane: string, here: string) {
   if (sid !== here) {
     const r = t?.rooms?.find((x) => x.sid === sid);
-    if (r) dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: r.sid, invite: r.invite } }));
+    if (r) dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: r.sid, invite: r.invite } }));
     focusAgent(sid, ALL);
   }
   if (seq === undefined) return void focusAgent(sid, lane);
@@ -371,7 +371,7 @@ export function ProposedMate({ ev, stamp, identity }: { ev: SessionEvent; stamp:
 }
 
 /** The teammates an agent made that the person kept, on this computer: their card stops asking. */
-const KEPT = "friday.team.kept";
+const KEPT = "acode.team.kept";
 const keptAll = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(KEPT) ?? "[]") as string[];

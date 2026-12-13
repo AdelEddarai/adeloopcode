@@ -1,4 +1,4 @@
-/* A Canvas, in affectUI's Workflow Builder look on Friday's own tokens (canvas-draw.tsx; 2026-11-30): a dotted board, clean cards,
+/* A Canvas, in affectUI's Workflow Builder look on ACode's own tokens (canvas-draw.tsx; 2026-11-30): a dotted board, clean cards,
    small caps tags, curves between hollow port dots, labels in pills, a floating toolbar and a palette. Both themes. */
 
 .art-canvas-vp, .art-world, .wl { --cv-line: color-mix(in srgb, var(--ink) 26%, transparent); --cv-card: var(--card); }

@@ -6,20 +6,20 @@ import type { MeshAnswer } from "./friday-mcp.js";
  * preview_screenshot's picture (agent-mesh.ts), taken by the desktop app this runner runs under (desktop/capture.ts), in an
  * offscreen window of the app's own process: nothing opens, and no second app shows in the Dock, as each headless Chrome a coding
  * tool launched to look at its page did (Arun, 2026-10-19). The runner itself runs as plain Node (ELECTRON_RUN_AS_NODE) and can't
- * draw a page, so it asks the app over the channel the app started it with, and says so by FRIDAY_SHOTS. A runner started any
+ * draw a page, so it asks the app over the channel the app started it with, and says so by ACODE_SHOTS. A runner started any
  * other way (linked from a terminal, an always-on machine) has no app to ask, and isn't offered the tool.
  */
-const viaDesktop = process.env.FRIDAY_SHOTS === "1" && typeof process.send === "function";
-/** A desktop app that also records proof clips says so by FRIDAY_CLIPS; an older one would never answer the ask. */
-const clipsViaDesktop = viaDesktop && process.env.FRIDAY_CLIPS === "1";
+const viaDesktop = process.env.ACODE_SHOTS === "1" && typeof process.send === "function";
+/** A desktop app that also records proof clips says so by ACODE_CLIPS; an older one would never answer the ask. */
+const clipsViaDesktop = viaDesktop && process.env.ACODE_CLIPS === "1";
 // Not passed on to the coding tools and their commands.
-delete process.env.FRIDAY_SHOTS;
-delete process.env.FRIDAY_CLIPS;
+delete process.env.ACODE_SHOTS;
+delete process.env.ACODE_CLIPS;
 
 /**
- * The open-source desktop app runs Friday's server, and so this runner, in its own process (src/local/desktop.ts), where there is no
+ * The open-source desktop app runs ACode's server, and so this runner, in its own process (src/local/desktop.ts), where there is no
  * channel to ask: it hands over its capture and recorder instead (src/desktop-capture.ts). Without this its preview checks said
- * "Screenshots are taken by the Friday desktop app" inside the desktop app (Arun, 2026-11-21: "not working....").
+ * "Screenshots are taken by the ACode desktop app" inside the desktop app (Arun, 2026-11-21: "not working....").
  */
 type InProcess = {
   capture: (shot: Shot) => Promise<{ data?: string; mimeType?: string; width?: number; height?: number; cut?: boolean; errors?: string[]; error?: string }>;
@@ -33,18 +33,18 @@ export function useInProcessCapture(p: InProcess | null): void {
 }
 
 /**
- * Friday's own address, when it runs on this computer: no picture or clip is taken of it (browser-driver.ts ownLocalApp), and the
+ * ACode's own address, when it runs on this computer: no picture or clip is taken of it (browser-driver.ts ownLocalApp), and the
  * app that takes them is told it too, so a page that sends the capture on there by a redirect or a frame is stopped as well.
  */
 let own: string | null = null;
 export function holdOffOwnApp(server: string | null): void {
   own = server;
 }
-const OWN_PAGE = "That is Friday's own page, which isn't captured or recorded: give the address of the page you started.";
+const OWN_PAGE = "That is ACode's own page, which isn't captured or recorded: give the address of the page you started.";
 
 export const canScreenshot = (): boolean => viaDesktop || !!inProcess;
 export const canClipViaDesktop = (): boolean => clipsViaDesktop || !!inProcess;
-/** The app's own walk recorder, with Friday's own address held off, when this runner runs inside the open-source app. */
+/** The app's own walk recorder, with ACode's own address held off, when this runner runs inside the open-source app. */
 export const walkInProcess = (): ((ask: import("./walk.js").WalkAsk) => Promise<unknown>) | null => {
   const w = inProcess?.walk;
   return w ? (ask) => w({ ...ask, ...(own ? { own } : {}) }) : null;
@@ -58,7 +58,7 @@ export interface Shot {
   fullPage: boolean;
   /** Also say what the page logged as errors while it loaded (a preview check, preview-check.ts). A shell that doesn't know says none. */
   console?: boolean;
-  /** Friday's own address on this computer, for the app to hold the page off (set here, never by what asked). */
+  /** ACode's own address on this computer, for the app to hold the page off (set here, never by what asked). */
   own?: string;
 }
 
@@ -101,7 +101,7 @@ export function capture(shot: Shot, signal?: AbortSignal): Promise<Done> {
   if (ownLocalApp(shot.url, own)) return Promise.resolve({ id: "", error: OWN_PAGE });
   if (own) shot = { ...shot, own };
   if (inProcess && !viaDesktop) return withStop(inProcess.capture(shot).then((r) => (r.data ? { id: "", ...r } : { id: "", error: r.error || "The screenshot couldn't be taken." })), signal, 45_000, "The page didn't load and draw within 45 seconds.");
-  if (!viaDesktop) return Promise.resolve({ id: "", error: "Screenshots are taken by the Friday desktop app, and this runner isn't running in it." });
+  if (!viaDesktop) return Promise.resolve({ id: "", error: "Screenshots are taken by the ACode desktop app, and this runner isn't running in it." });
   listen();
   return new Promise((resolve) => {
     const id = randomUUID();
@@ -142,7 +142,7 @@ export function clipViaDesktop(ask: { url: string; width: number; height: number
   if (ownLocalApp(ask.url, own)) return Promise.resolve({ id: "", error: OWN_PAGE });
   if (own) ask = { ...ask, own };
   if (inProcess && !clipsViaDesktop) return withStop(inProcess.clip(ask).then((r) => (r.data ? { id: "", ...r } : { id: "", error: r.error || "The clip couldn't be made." })), signal, 90_000, "The clip wasn't made within 90 seconds.");
-  if (!clipsViaDesktop) return Promise.resolve({ id: "", error: "Clips are recorded by a newer Friday desktop app." });
+  if (!clipsViaDesktop) return Promise.resolve({ id: "", error: "Clips are recorded by a newer ACode desktop app." });
   listen();
   return new Promise((resolve) => {
     const id = randomUUID();

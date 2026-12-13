@@ -19,7 +19,7 @@ test("keys: cmd means ctrl away from a Mac, win the super key, and anything unkn
   assert.deepEqual(parseKeys("f12"), { key: "f12", mods: [] });
   assert.equal(parseKeys("hyper+x"), null);
   assert.equal(parseKeys(""), null);
-  // Every key Friday knows has a code on each OS.
+  // Every key ACode knows has a code on each OS.
   for (const k of Object.keys(MAC_KEYS)) assert.notEqual(winVk(k), null, `Windows has ${k}`);
   assert.equal(winVk("f1"), 0x70);
   assert.equal(xKey("pagedown"), "Next");
@@ -57,8 +57,8 @@ test("text for Windows' PowerShell goes as ASCII, any character escaped, and rea
 
 test("off on a computer until its owner turns it on", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "friday-cu-"));
-  const was = process.env.FRIDAY_STATE_DIR;
-  process.env.FRIDAY_STATE_DIR = dir;
+  const was = process.env.ACODE_STATE_DIR;
+  process.env.ACODE_STATE_DIR = dir;
   try {
     assert.equal(await computerUseOn(), false);
     await setComputerUse(true);
@@ -66,8 +66,8 @@ test("off on a computer until its owner turns it on", async () => {
     await setComputerUse(false);
     assert.equal(await computerUseOn(), false);
   } finally {
-    if (was === undefined) delete process.env.FRIDAY_STATE_DIR;
-    else process.env.FRIDAY_STATE_DIR = was;
+    if (was === undefined) delete process.env.ACODE_STATE_DIR;
+    else process.env.ACODE_STATE_DIR = was;
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -117,7 +117,7 @@ test("only the owner's work drives their computer: not a teammate's message give
 
 test("an action points at the screen the agent saw: with none yet, nothing is done and it's shown one", async () => {
   const steps = path.join(await mkdtemp(path.join(tmpdir(), "friday-cu-")), "steps");
-  process.env.FRIDAY_COMPUTER_FAKE = steps;
+  process.env.ACODE_COMPUTER_FAKE = steps;
   try {
     const first = await act({ action: "click", x: 5, y: 5 }, null);
     assert.match(JSON.stringify(first.answer), /Nothing done yet/);
@@ -138,6 +138,6 @@ test("an action points at the screen the agent saw: with none yet, nothing is do
     assert.match(JSON.stringify((await act({ action: "type", text: "late" }, first.screen, c.signal)).answer), /Stopped/);
     assert.doesNotMatch(await readFile(steps, "utf8"), /late/);
   } finally {
-    delete process.env.FRIDAY_COMPUTER_FAKE;
+    delete process.env.ACODE_COMPUTER_FAKE;
   }
 });

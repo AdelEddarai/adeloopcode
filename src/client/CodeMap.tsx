@@ -386,7 +386,7 @@ function CodeBlock({ path, readCode }: { path: string; readCode?: ReadCode }) {
     );
     return () => void (gone = true);
   }, [path, readCode]);
-  const open = () => dispatchEvent(new CustomEvent("friday:open-file", { detail: { path, line: 1 }, cancelable: true }));
+  const open = () => dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, line: 1 }, cancelable: true }));
   const text = got && "lines" in got ? got.lines.join("\n") : "";
   const copy = () =>
     void navigator.clipboard?.writeText(text).then(() => {

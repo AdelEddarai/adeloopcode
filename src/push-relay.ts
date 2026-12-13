@@ -5,13 +5,13 @@ import type { ReachRelay } from "./reach-relay.js";
 import type { ShareDrops } from "./share-drop.js";
 
 /**
- * Friday's push service for the open-source edition, open itself (Arun, 2026-11-12: "this is for the open source build").
+ * ACode's push service for the open-source edition, open itself (Arun, 2026-11-12: "this is for the open source build").
  *
- * Apple delivers a notification to the Friday iPhone app only when it is signed with the key of whoever builds that app. The
- * Friday on your computer can't hold that key, so it seals each notification for your phone (local/phone-push.ts) and hands the
- * sealed bytes here; this asks Apple to deliver "Friday" plus them, and the phone opens them. Nothing here can read them, keeps
- * them, or needs an account. Friday's hosted service runs this (app.ts), and anyone can run their own: `npm run push-relay` with
- * the Apple key of the app they build, and FRIDAY_PUSH_RELAY pointed at it (docs/push-relay.md).
+ * Apple delivers a notification to the ACode iPhone app only when it is signed with the key of whoever builds that app. The
+ * ACode on your computer can't hold that key, so it seals each notification for your phone (local/phone-push.ts) and hands the
+ * sealed bytes here; this asks Apple to deliver "ACode" plus them, and the phone opens them. Nothing here can read them, keeps
+ * them, or needs an account. ACode's hosted service runs this (app.ts), and anyone can run their own: `npm run push-relay` with
+ * the Apple key of the app they build, and ACODE_PUSH_RELAY pointed at it (docs/push-relay.md).
  */
 
 export interface PushConfig {
@@ -63,10 +63,10 @@ export function providerToken(c: PushConfig, now = Date.now()): string {
   return `${head}.${body}.${b64(sig)}`;
 }
 
-/** What Apple is given for a sealed notification: "Friday", the sealed bytes, and the flag that wakes the phone's extension. */
+/** What Apple is given for a sealed notification: "ACode", the sealed bytes, and the flag that wakes the phone's extension. */
 export function sealedPayload(sealed: string, level: "time-sensitive" | "active", thread: string): Record<string, unknown> {
   return {
-    aps: { alert: { title: "Friday", body: "Something needs you" }, "mutable-content": 1, sound: "default", "interruption-level": level, ...(thread ? { "thread-id": thread } : {}) },
+    aps: { alert: { title: "ACode", body: "Something needs you" }, "mutable-content": 1, sound: "default", "interruption-level": level, ...(thread ? { "thread-id": thread } : {}) },
     s: sealed,
   };
 }
@@ -177,7 +177,7 @@ export function apns(c: PushConfig, d: Device, jwt: string, payload: Record<stri
 }
 
 /**
- * The relay on its own: one route, POST /api/push/relay (the path Friday's hosted service answers it at, so FRIDAY_PUSH_RELAY
+ * The relay on its own: one route, POST /api/push/relay (the path ACode's hosted service answers it at, so ACODE_PUSH_RELAY
  * reads the same either way), and GET /healthz. Behind a proxy, the sender's address is the last X-Forwarded-For entry (the proxy's
  * own) when TRUST_PROXY is set.
  */

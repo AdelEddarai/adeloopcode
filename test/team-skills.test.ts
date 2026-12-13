@@ -11,8 +11,8 @@ import { NO_MODELS } from "../src/local/no-models.js";
 import { cleanSkill, skillsNote, skillText, skillTools, SkillStore, usableBy, type Skill, type SkillView } from "../src/team-skills.js";
 import type { TeammateView } from "../src/teammates.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 const skill = (over: Partial<Skill> = {}): Skill => ({ id: "s1", name: "Cut a release", when: "When a version is ready to ship.", steps: "1. Bump the version.\n2. Tag it.", author: { id: "local", name: "Me", kind: "person" }, created: 1, updated: 1, ...over });
 
@@ -27,7 +27,7 @@ test("a skill's details are checked: a name, when, and steps; inputs, check and 
 test("a teammate's note lists only the skills it may use, by name and when, and use_skill's text carries the steps and the check", () => {
   const open = skill();
   const kits = skill({ id: "s2", name: "Triage a bug report", when: "A new bug comes in.", for: ["kit"] });
-  const asked = skill({ id: "s3", name: "Weekly changelog", when: "Fridays.", proposed: { for: { id: "local", name: "Me" }, sid: "x", lane: "l", at: 1 } });
+  const asked = skill({ id: "s3", name: "Weekly changelog", when: "ACodes.", proposed: { for: { id: "local", name: "Me" }, sid: "x", lane: "l", at: 1 } });
   assert.equal(usableBy(kits, "nova"), false);
   assert.equal(usableBy(kits, "kit"), true);
   assert.equal(usableBy(asked, "kit"), false, "a proposal isn't offered until it's kept");
@@ -48,7 +48,7 @@ test("a teammate's note lists only the skills it may use, by name and when, and 
 test("on this computer: the person makes a skill, a teammate sees it in its note and uses it, proposes another, and the person keeps it", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-skills-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const call = async <T = { skills: SkillView[]; made?: string; error?: string }>(p: string, method = "GET", json?: unknown) => {
     const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
@@ -84,7 +84,7 @@ test("on this computer: the person makes a skill, a teammate sees it in its note
   assert.deepEqual([after.uses, after.lastUsed?.by], [1, "Nova"], "counted, by whom");
 
   // Nova proposes one from a run that went well: a card in the Crew room, not offered until the person keeps it.
-  const saved = await app.mesh.call(team.sid, nova.lane, "save_skill", { name: "Write the weekly changelog", when: "Friday afternoons.", steps: "1. Read the merged PRs.\n2. Write it up.", check: "It reads well to someone outside the team." });
+  const saved = await app.mesh.call(team.sid, nova.lane, "save_skill", { name: "Write the weekly changelog", when: "ACode afternoons.", steps: "1. Read the merged PRs.\n2. Write it up.", check: "It reads well to someone outside the team." });
   assert.equal(saved.isError, undefined, saved.output);
   assert.match(saved.output, /Proposed “Write the weekly changelog” to Me/);
   const card = (await app.store.events(team.sid)).findLast((e) => e.body.type === "skill.proposed");
@@ -99,7 +99,7 @@ test("on this computer: the person makes a skill, a teammate sees it in its note
   const kept = await call(`/api/teammates/skills/${proposed.id}`, "PATCH", { keep: true });
   assert.equal(kept.status, 200, kept.body.error);
   assert.equal(kept.body.skills.find((s) => s.id === proposed.id)!.proposed, undefined);
-  assert.match((await app.teammates.note(team.sid, kit.lane)) ?? "", /- Write the weekly changelog: Friday afternoons\./);
+  assert.match((await app.teammates.note(team.sid, kit.lane)) ?? "", /- Write the weekly changelog: ACode afternoons\./);
 
   // Edited and deleted by the person.
   const edited = await call(`/api/teammates/skills/${release.id}`, "PATCH", { when: "When main is green and a version is ready.", for: [nova.id] });
@@ -152,13 +152,13 @@ test("an out-of-date skill gets a teammate's change, kept in place; one kept for
     assert.equal((await store.list()).length, 1);
 
     // A name another teammate already proposed is theirs; a name since deleted is said with what there is.
-    await tools.call("s", "nova", "save_skill", { name: "Weekly changelog", when: "Fridays.", steps: "1. Write it." });
+    await tools.call("s", "nova", "save_skill", { name: "Weekly changelog", when: "ACodes.", steps: "1. Write it." });
     mates.set("kit", "Kit");
     assert.match((await tools.call("s", "kit", "save_skill", { name: "weekly changelog", when: "x", steps: "y" })).output, /Nova already proposed/);
     const gone = await tools.call("s", "kit", "use_skill", { name: "Triage a bug report" });
     assert.match(gone.output, /no skill called “Triage a bug report” now\. The crew's: Cut a release\./);
 
-    // A teammate on its own model, run by Friday Code: the same line in its note, and the tools as its own.
+    // A teammate on its own model, run by ACode Code: the same line in its note, and the tools as its own.
     const own = await tools.withOwn(async () => ({ model: "own:local:m1", note: "You are Kit." }))("s", "kit");
     assert.match(own?.note ?? "", /You are Kit\.\n\nSkills the crew keeps[\s\S]*- Cut a release/);
     assert.deepEqual(own?.tools?.map((t) => t.name), ["list_skills", "use_skill", "save_skill"]);
@@ -175,7 +175,7 @@ test("a crew mate's list_skills and use_skill have the person's own skills too, 
   const file = path.join(home, ".agents", "skills", "review-pr", "SKILL.md");
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, '---\nname: review-pr\ndescription: "Reviewing a pull request against our standards."\n---\n\n1. Read the linked issue.\n');
-  const store = new SkillStore(kv.redis, "friday:");
+  const store = new SkillStore(kv.redis, "acode:");
   const place = async () => ({ store, mate: { id: "nova", name: "Nova" }, name: "Nova", person: { id: "local", name: "Me" }, mateName: (id: string) => (id === "nova" ? "Nova" : undefined), card: async () => {} });
   const tools = skillTools(place, async () => [{ name: "review-pr", description: "Reviewing a pull request against our standards.", file }]);
   const list = await tools.call("s", "l", "list_skills", {});

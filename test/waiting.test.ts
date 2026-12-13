@@ -44,7 +44,7 @@ test("opening a wait hands the session to the app's one router, with the way in 
     g.CustomEvent = had.CustomEvent;
   }
   assert.deepEqual(seen, [
-    { type: "friday:open-session", detail: { sid: "s1" } },
-    { type: "friday:open-session", detail: { sid: "s2", invite: "inv" } },
+    { type: "acode:open-session", detail: { sid: "s1" } },
+    { type: "acode:open-session", detail: { sid: "s2", invite: "inv" } },
   ]);
 });

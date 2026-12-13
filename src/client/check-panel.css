@@ -1,5 +1,5 @@
 /* The Check panel v2 (CheckPanel.tsx, CheckList.tsx and the affect-pro rebuilds: check-parts, root-cause-tree, agent-issue-stack,
-   agent-checkpoints, tool-calls-network, agent-inbox), from the mocks in Friday Work HQ/product/designs/check-panel-v2. Friday's own
+   agent-checkpoints, tool-calls-network, agent-inbox), from the mocks in ACode Work HQ/product/designs/check-panel-v2. ACode's own
    tokens, so dark, light and glass follow. One meaning per colour: red only for failed, amber only for needs-you, grey otherwise. */
 .cp { --cp-tint: color-mix(in srgb, var(--ink) 2.5%, transparent); position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--font); font-variant-numeric: tabular-nums; }
 .cp code { font: 12px/1.4 var(--mono); }

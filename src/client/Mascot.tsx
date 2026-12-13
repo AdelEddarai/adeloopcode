@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 
 /**
- * Friday's mascot: a soft round character with a sprout on top, whose face says what is going on.
+ * ACode's mascot: a soft round character with a sprout on top, whose face says what is going on.
  *
  * Drawn as an SVG of a few shapes, so it is sharp at any size and costs nothing to load. Its face is two pill eyes, and nearly
  * all of its feeling is in them: how open they are, how they lean, where they look. A mood sets those; the eyes ease from one
@@ -221,7 +221,7 @@ export function Mascot({
   );
   if (!onPoke) return drawing;
   return (
-    <button type="button" className="mascot-poke" aria-label={label ?? "Friday"} onClick={onPoke}>
+    <button type="button" className="mascot-poke" aria-label={label ?? "ACode"} onClick={onPoke}>
       {drawing}
     </button>
   );

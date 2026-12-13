@@ -14,11 +14,11 @@ import { SetDialog, SetRow, Status } from "./settings/kit.js";
  * Settings redesign, Arun 2026-12-04). Connect opens the setup in a dialog (what it does, the steps, the fields); connected, the
  * row says the workspace, Manage opens who you are there and where each channel's or team's work goes, and its menu has
  * Disconnect. Linear is one
- * button when the build has Friday's own Linear app (builtin-apps.ts), with an app of your own as the way round it. Everything
+ * button when the build has ACode's own Linear app (builtin-apps.ts), with an app of your own as the way round it. Everything
  * secret stays on this computer (channels/config.ts); the page only hears what to show.
  */
 
-type SlackStatus = { connected: boolean; state: "off" | "connecting" | "on"; team?: string; me: { id: string; name: string } | null; dms: boolean; error?: string; channels?: { id: string; folder: string; name?: string }[]; viaFriday?: boolean; addable: boolean; adding?: boolean };
+type SlackStatus = { connected: boolean; state: "off" | "connecting" | "on"; team?: string; me: { id: string; name: string } | null; dms: boolean; error?: string; channels?: { id: string; folder: string; name?: string }[]; viaACode?: boolean; addable: boolean; adding?: boolean };
 type LinearStatus = { connected: boolean; clientId?: string; org?: string; urlKey?: string; app?: string; me: { id: string; name: string } | null; error?: string; teams?: { id: string; folder: string; name?: string }[]; builtIn: boolean; usingBuiltIn?: boolean; checkedAt?: number; webhook?: { url: string; live: boolean } };
 type Person = { id: string; name: string; email?: string };
 
@@ -26,8 +26,8 @@ const CALLBACK = "http://localhost:47841/linear/callback";
 const NEW_APP = "https://linear.app/settings/api/applications/new";
 
 const H = { "x-friday-local": "1" };
-const open = (url: string) => (window.fridayDesktop?.openExternal ? void window.fridayDesktop.openExternal(url) : void window.open(url, "_blank", "noopener"));
-const pickFolder = () => (window as { fridayDesktop?: { pickFolder?: () => Promise<string | null> } }).fridayDesktop?.pickFolder?.() ?? Promise.resolve(null);
+const open = (url: string) => (window.acodeDesktop?.openExternal ? void window.acodeDesktop.openExternal(url) : void window.open(url, "_blank", "noopener"));
+const pickFolder = () => (window as { acodeDesktop?: { pickFolder?: () => Promise<string | null> } }).acodeDesktop?.pickFolder?.() ?? Promise.resolve(null);
 const short = (folder: string) => folder.replace(/^\/(Users|home)\/[^/]+/, "~");
 const base = (folder: string) => folder.split(/[\\/]/).filter(Boolean).at(-1) ?? folder;
 
@@ -121,7 +121,7 @@ export function ChannelsSection({ identity }: { identity: Identity }) {
 }
 
 /** What both say about where they run, under each one's setup and settings. */
-const BOTH = "Both work while Friday is open on this computer. Tokens stay here, and only your own asks start work straight away: anyone else's waits for you to send it on.";
+const BOTH = "Both work while ACode is open on this computer. Tokens stay here, and only your own asks start work straight away: anyone else's waits for you to send it on.";
 
 // ── Linear ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -169,11 +169,11 @@ function LinearRow({ identity, status, onChange, reload }: { identity: Identity;
             Connect
           </Button>
         </SetRow>
-        <SetDialog open={shown} onOpenChange={setShown} title="Connect Linear" sub="Assign issues to Friday, or mention it. The work runs here, on your coding tools.">
-        <Does items={["Friday shows up in Linear as a teammate you can assign or @mention", "Its steps, plan, questions and pull request show on the issue as it works", "The issue moves to In Progress; reply on it to steer, or stop it from Linear"]} />
+        <SetDialog open={shown} onOpenChange={setShown} title="Connect Linear" sub="Assign issues to ACode, or mention it. The work runs here, on your coding tools.">
+        <Does items={["ACode shows up in Linear as a teammate you can assign or @mention", "Its steps, plan, questions and pull request show on the issue as it works", "The issue moves to In Progress; reply on it to steer, or stop it from Linear"]} />
         <div className="set-card2">
         {status.builtIn && !own && (
-          <SettingsRow label="Friday's Linear app" hint="One button: Linear asks a workspace admin to install it.">
+          <SettingsRow label="ACode's Linear app" hint="One button: Linear asks a workspace admin to install it.">
             <Button size="sm" disabled={busy} onClick={() => void connect({})}>
               {waiting ? "Waiting…" : "Connect Linear"}
             </Button>
@@ -189,7 +189,7 @@ function LinearRow({ identity, status, onChange, reload }: { identity: Identity;
         )}
         {own && (
           <>
-            <SettingsRow label="1. Create an app in Linear" hint={status.webhook ? "Name it Friday and paste the callback URL below. Turn on Webhooks, paste the webhook URL and tick Agent session events: Linear shows Friday's live work on an issue only then." : "Name it Friday and paste the callback URL below."}>
+            <SettingsRow label="1. Create an app in Linear" hint={status.webhook ? "Name it ACode and paste the callback URL below. Turn on Webhooks, paste the webhook URL and tick Agent session events: Linear shows ACode's live work on an issue only then." : "Name it ACode and paste the callback URL below."}>
               <Button size="sm" variant="secondary" onClick={() => open(NEW_APP)}>
                 Open Linear
               </Button>
@@ -206,7 +206,7 @@ function LinearRow({ identity, status, onChange, reload }: { identity: Identity;
               </div>
             </SettingsRow>
             {status.builtIn && (
-              <SettingsRow label="Or use Friday's app" hint="One button, nothing to paste.">
+              <SettingsRow label="Or use ACode's app" hint="One button, nothing to paste.">
                 <Button variant="ghost" size="sm" onClick={() => setOwn(false)}>
                   Back
                 </Button>
@@ -260,7 +260,7 @@ function LinearRow({ identity, status, onChange, reload }: { identity: Identity;
           )}
         </SettingsRow>
       )}
-      <SettingsRow label="You in Linear" hint={status.me ? "Your asks start straight away. Anyone else's wait for you to send them on from the thread." : "Pick yourself, so your asks start straight away. Until you do, every ask waits for you in Friday."}>
+      <SettingsRow label="You in Linear" hint={status.me ? "Your asks start straight away. Anyone else's wait for you to send them on from the thread." : "Pick yourself, so your asks start straight away. Until you do, every ask waits for you in ACode."}>
         <Picker
           label="You in Linear"
           className="int-pick"
@@ -275,7 +275,7 @@ function LinearRow({ identity, status, onChange, reload }: { identity: Identity;
         />
       </SettingsRow>
       {status.webhook && (
-        <SettingsRow label="Webhook" hint={status.webhook.live ? "Linear wakes Friday the moment an issue is handed to it. Your app's webhook needs this URL with Agent session events ticked." : "Friday reads Linear every few seconds. For Linear to show its live work on issues, give your app this webhook URL with Agent session events ticked."}>
+        <SettingsRow label="Webhook" hint={status.webhook.live ? "Linear wakes ACode the moment an issue is handed to it. Your app's webhook needs this URL with Agent session events ticked." : "ACode reads Linear every few seconds. For Linear to show its live work on issues, give your app this webhook URL with Agent session events ticked."}>
           <Status tone={status.webhook.live ? "ok" : "neutral"}>{status.webhook.live ? "Listening" : "Not reached yet"}</Status>
         </SettingsRow>
       )}
@@ -307,7 +307,7 @@ function LinearTeams({ identity, onChange }: { identity: Identity; onChange: (s:
   }, []);
   if (!teams) return <SettingsRow label="Projects" hint="Reading your teams…" />;
   // The desktop app's folder dialog; in a browser tab there's none, and the projects worked in lately are the choices.
-  const canPick = !!(window as { fridayDesktop?: { pickFolder?: unknown } }).fridayDesktop?.pickFolder;
+  const canPick = !!(window as { acodeDesktop?: { pickFolder?: unknown } }).acodeDesktop?.pickFolder;
   if (!teams.length) return null;
   const set = async (t: { id: string; name: string }, folder: string | null) => {
     const r = await post("/api/channels/linear", { team: { id: t.id, folder, name: t.name } });
@@ -366,14 +366,14 @@ function SlackRow({ identity, status, newApp, onChange }: { identity: Identity; 
   if (!status.connected) {
     const ownApp = (
       <>
-        <SettingsRow label="1. Create Friday in Slack" hint="Slack's form opens with everything filled in. Pick your workspace, press Create, then Install to Workspace.">
+        <SettingsRow label="1. Create ACode in Slack" hint="Slack's form opens with everything filled in. Pick your workspace, press Create, then Install to Workspace.">
           <Button size="sm" variant="secondary" disabled={!newApp} onClick={() => open(newApp)}>
             Open Slack
           </Button>
         </SettingsRow>
         <SettingsRow
           label="2. Paste the bot token"
-          hint={checked ? <>Checked: Friday is in {checked.team}.</> : "Under OAuth & Permissions on the app's page, after installing. It starts with xoxb-."}
+          hint={checked ? <>Checked: ACode is in {checked.team}.</> : "Under OAuth & Permissions on the app's page, after installing. It starts with xoxb-."}
           stack
           onSubmit={() =>
             void post("/api/channels/slack/check-bot", { bot }).then((r) => {
@@ -392,7 +392,7 @@ function SlackRow({ identity, status, newApp, onChange }: { identity: Identity; 
         </SettingsRow>
         <SettingsRow
           label="3. Make the app token and paste it"
-          hint={checked ? <>On the page that opens: Generate Token and Scopes, add <code className="text-[12px]">connections:write</code>, Generate. It starts with xapp-.</> : "After the bot token, Friday opens the right page for this."}
+          hint={checked ? <>On the page that opens: Generate Token and Scopes, add <code className="text-[12px]">connections:write</code>, Generate. It starts with xapp-.</> : "After the bot token, ACode opens the right page for this."}
           stack
           onSubmit={() => void post("/api/channels/slack/connect", { bot, app: appToken }).then(got)}
         >
@@ -417,18 +417,18 @@ function SlackRow({ identity, status, newApp, onChange }: { identity: Identity; 
             Connect
           </Button>
         </SetRow>
-        <SetDialog open={shown} onOpenChange={setShown} title="Connect Slack" sub="Mention Friday in a channel or DM it, and your coding tools and crew take it on, here.">
+        <SetDialog open={shown} onOpenChange={setShown} title="Connect Slack" sub="Mention ACode in a channel or DM it, and your coding tools and crew take it on, here.">
         <Does items={["A live card per task: every agent, its step, Stop", "Questions, approvals, proof and tests in the thread", "A result card: Open PR, Merge, Test it, Follow up"]} />
         <div className="set-card2">
         {status.addable && (
-          <SettingsRow label={status.adding ? "Press Allow in Slack" : "Add to Slack"} hint={status.adding ? "Slack opened in your browser. Pick the workspace and press Allow; this page updates by itself." : "Add to Slack opens Slack, you press Allow, and that's it. Slack's messages for Friday pass through Friday's relay on their way to this computer."}>
+          <SettingsRow label={status.adding ? "Press Allow in Slack" : "Add to Slack"} hint={status.adding ? "Slack opened in your browser. Pick the workspace and press Allow; this page updates by itself." : "Add to Slack opens Slack, you press Allow, and that's it. Slack's messages for ACode pass through ACode's relay on their way to this computer."}>
             {err && !own ? <Note ok={false}>{err}</Note> : null}
             <Button size="sm" disabled={busy} onClick={() => void post("/api/channels/slack/add", {}).then((r) => r && typeof r.url === "string" && (open(r.url), onChange({ ...status, adding: true })))}>
               {status.adding ? "Open Slack again" : busy && !own ? "Opening Slack…" : "Add to Slack"}
             </Button>
           </SettingsRow>
         )}
-        <SettingsRow label={status.addable ? "Or use a Slack app of your own" : "Use a Slack app of your own"} hint="Nothing goes through Friday: you make the app from Friday's filled-in form and paste its two tokens. About two minutes.">
+        <SettingsRow label={status.addable ? "Or use a Slack app of your own" : "Use a Slack app of your own"} hint="Nothing goes through ACode: you make the app from ACode's filled-in form and paste its two tokens. About two minutes.">
           {status.addable && (
             <Button size="sm" variant="ghost" aria-expanded={own} onClick={() => setOwn(!own)}>
               {own ? "Hide" : "Set up"}
@@ -453,18 +453,18 @@ function SlackRow({ identity, status, newApp, onChange }: { identity: Identity; 
         </Button>
         <MenuButton label="Slack: more" end compact items={() => [{ label: "Disconnect", icon: "logout", danger: true, onSelect: () => void post("/api/channels/slack/disconnect", {}).then(got) }]} />
       </SetRow>
-      <SetDialog open={shown} onOpenChange={setShown} title="Slack" sub={status.state === "on" ? <>In {status.team}{status.viaFriday ? ", through Friday's app" : ""}. Invite it to a channel with <code className="text-[12px]">/invite @Friday</code>.</> : (status.error ?? "Slack's connection is on its way.")}>
+      <SetDialog open={shown} onOpenChange={setShown} title="Slack" sub={status.state === "on" ? <>In {status.team}{status.viaACode ? ", through ACode's app" : ""}. Invite it to a channel with <code className="text-[12px]">/invite @ACode</code>.</> : (status.error ?? "Slack's connection is on its way.")}>
       <div className="set-card2">
       {status.error && status.state === "on" && (
         <SettingsRow label="Problem" hint={status.error}>
-          {status.viaFriday && status.addable && (
+          {status.viaACode && status.addable && (
             <Button size="sm" onClick={() => void post("/api/channels/slack/add", {}).then((r) => r && typeof r.url === "string" && open(r.url))}>
               Add to Slack again
             </Button>
           )}
         </SettingsRow>
       )}
-      <SettingsRow label="You in Slack" hint={status.me ? "Your asks start straight away. Anyone else's wait for your Start, which comes to your DMs." : "Pick yourself, or DM Friday in Slack and press Yes, that's me. Until then, every ask waits."}>
+      <SettingsRow label="You in Slack" hint={status.me ? "Your asks start straight away. Anyone else's wait for your Start, which comes to your DMs." : "Pick yourself, or DM ACode in Slack and press Yes, that's me. Until then, every ask waits."}>
         <Picker
           label="You in Slack"
           className="int-pick"
@@ -478,7 +478,7 @@ function SlackRow({ identity, status, newApp, onChange }: { identity: Identity; 
           }}
         />
       </SettingsRow>
-      <SettingsRow label="Try it" hint={said || "Friday says hello in your DMs, with a few things to ask it."}>
+      <SettingsRow label="Try it" hint={said || "ACode says hello in your DMs, with a few things to ask it."}>
         <Button size="sm" variant="secondary" disabled={busy || !status.me || status.state !== "on"} onClick={() => void post("/api/channels/slack/hello", {}).then((r) => r && setSaid("Sent. Look in your Slack DMs."))}>
           Send a hello
         </Button>

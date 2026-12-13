@@ -13,7 +13,7 @@ export interface Brief {
 }
 
 const waiting = new Map<string, Brief[]>();
-const EVENT = "friday:context-drop";
+const EVENT = "acode:context-drop";
 
 /** A file named after the session it came from, which is what the chip in the box shows. */
 export function briefFile(b: Brief): File {

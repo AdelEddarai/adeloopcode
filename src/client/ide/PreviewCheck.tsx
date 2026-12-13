@@ -93,7 +93,7 @@ function useBlobUrl(src: string): string | null {
 /** "0:07" */
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor((ms % 60_000) / 1000)).padStart(2, "0")}`;
 
-const KEY = "friday.previewchk.";
+const KEY = "acode.previewchk.";
 const done = new Map<string, Result>();
 const read = (k: string): Result | null => {
   if (done.has(k)) return done.get(k)!;
@@ -125,11 +125,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const joinUrl = (base: string, path: string) => base.replace(/\/$/, "") + path;
 
 /**
- * "Check it in the preview", under a Code chat's changes card (Arun, 2026-11-19, wave 3: "Preview checks: after a change, Friday
+ * "Check it in the preview", under a Code chat's changes card (Arun, 2026-11-19, wave 3: "Preview checks: after a change, ACode
  * opens the app's preview, clicks through what changed and shows you screenshots before you look."). One press finds the project's
  * dev server (or starts it, as the Preview's own start does), works out which pages the changed files are (src/preview-check.ts),
  * takes each at a laptop's width and a phone's while reading the console (src/runner/preview-check.ts), and shows a compact card:
- * thumbnails that open large, whether the console was clean (with "Fix with Friday" when it wasn't), and the page addresses.
+ * thumbnails that open large, whether the console was clean (with "Fix with ACode" when it wasn't), and the page addresses.
  */
 type Props = { files: DiffFile[]; cwd: string; sid: string; invite: string; lane: string; endSeq: number; send: Send; via?: "instruct" | "suggest" | null; /** Only the lane's latest changes card starts a check (an older run's files are no longer what the app shows); older ones show what they have. */ offer: boolean };
 export default function PreviewCheck(props: Props) {
@@ -403,7 +403,7 @@ function CheckCard({ files, cwd, sid, invite, lane, endSeq, send, via, offer, id
           </button>
         </p>
       )}
-      {result.started && <p className="pck-note">Friday started the preview ({result.started}) for this check and left it running.</p>}
+      {result.started && <p className="pck-note">ACode started the preview ({result.started}) for this check and left it running.</p>}
       {bad.length > 0 && (
         <div className="pck-errors">
           {bad.map((p) => (
@@ -424,13 +424,13 @@ function CheckCard({ files, cwd, sid, invite, lane, endSeq, send, via, offer, id
                   void send({ type: via, text: fixErrorsText(bad), ...(lane !== MAIN_LANE ? { lane } : {}) }).then((r) => (r.ok ? setSent(true) : setErr(r.error ?? "Couldn't send it. Try again.")))
                 }
               >
-                {sent ? (via === "instruct" ? "Sent to the agent" : "Suggested") : via === "instruct" ? "Fix with Friday" : "Suggest a fix"}
+                {sent ? (via === "instruct" ? "Sent to the agent" : "Suggested") : via === "instruct" ? "Fix with ACode" : "Suggest a fix"}
               </button>
             </div>
           )}
         </div>
       )}
-      {!result.pages.every((p) => p.consoleChecked) && bad.length === 0 && <p className="pck-note">This Friday app can take the pictures but not read the console yet. Update it to see console errors here.</p>}
+      {!result.pages.every((p) => p.consoleChecked) && bad.length === 0 && <p className="pck-note">This ACode app can take the pictures but not read the console yet. Update it to see console errors here.</p>}
       {big !== null && <Lightbox items={pics} start={big} onClose={() => setBig(null)} />}
       {bigClip && shown && <ClipView clips={pair && shown.label !== "phone" ? [pair.before, pair.after] : [shown]} src={(c) => fileUrl(sid, invite, c.file)} onClose={() => setBigClip(false)} />}
     </div>

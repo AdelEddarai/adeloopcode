@@ -46,7 +46,7 @@ export function relativeTo(root: string, abs: string): string | null {
 
 export const rootName = (root: string) => root.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || root;
 
-// The fuzzy matcher (⌘P, Friday's one search) moved to fuzzy.ts; import it from ./fuzzy.js (not re-exported here: that would put it in the first load, which is at its budget).
+// The fuzzy matcher (⌘P, ACode's one search) moved to fuzzy.ts; import it from ./fuzzy.js (not re-exported here: that would put it in the first load, which is at its budget).
 
 // ── What changed between two texts, by line ───────────────────────────────────────────
 

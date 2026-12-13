@@ -4,7 +4,7 @@
  * page and it will disappear if the sandbox is closed", "maintain space from the input chat above it").
  *
  * Until the sandbox is ready it is four steps, one open at a time, each done by what is true now (Arun, 2026-12-01: "make it easy
- * to setup and stuff I had a confusing time making it work maybe let's do like a stepped setup", then "Build A" from Friday Work
+ * to setup and stuff I had a confusing time making it work maybe let's do like a stepped setup", then "Build A" from ACode Work
  * HQ/product/designs/2026-12-01-sandbox-steps): 1 Docker running; 2 each coding tool signed in, the best way already picked and one
  * button for it; 3 the folder's setup, filled in from what's in it, kept with Looks right; 4 the image built, counting by step. Once
  * all are true it is one quiet line, Sandbox ready, with Manage behind it; something that stops being true opens its step again.
@@ -238,7 +238,7 @@ export default function SandboxPanel({ identity, folder, tool, recents, starting
       body:
         d.phase === "missing" ? (
           <>
-            <div className="sbx-sub">Sandboxes run in Docker, and it isn't installed here. {d.install?.words} Friday looks again by itself.</div>
+            <div className="sbx-sub">Sandboxes run in Docker, and it isn't installed here. {d.install?.words} ACode looks again by itself.</div>
             {d.install && (
               <div className="sbx-step-act">
                 <code className="sbx-cmd">{d.install.command}</code>
@@ -369,7 +369,7 @@ export default function SandboxPanel({ identity, folder, tool, recents, starting
   const idleBytes = idle.reduce((n, x) => n + x.size, 0);
   const openThread = (sid: string) => {
     const r = recents.find((x) => x.sid === sid);
-    if (r) dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: r.sid, invite: r.invite } }));
+    if (r) dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: r.sid, invite: r.invite } }));
   };
   const sandboxList = (s.sandboxes.length > 0 || s.old.tags.length > 0) && (
     <div className="sbx-list">
@@ -406,7 +406,7 @@ export default function SandboxPanel({ identity, folder, tool, recents, starting
         </div>
       )}
       {s.sandboxes.map((x) => {
-        const name = x.unknown ? "A sandbox Friday lost track of" : title(x.session) || folderOf(x.cwd);
+        const name = x.unknown ? "A sandbox ACode lost track of" : title(x.session) || folderOf(x.cwd);
         const canOpen = !x.unknown && recents.some((r) => r.sid === x.session);
         return (
           <div key={x.hash} className="sbx-row">

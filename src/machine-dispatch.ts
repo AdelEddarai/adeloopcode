@@ -9,8 +9,8 @@ import { repoKey } from "./placement.js";
  * this computer is on, fetched from the remote first. Nothing is copied over the link: the repo has to be cloned there and the branch pushed, and when
  * either isn't, an agent sent there by hand is refused with what to do, and one the pool would have sent stays here.
  *
- * Its output comes back as any lane's does: its runner there attaches to this Friday's session through the paired link, so the
- * thread shows it live, Stop reaches it, and the checks Friday runs on its folder run there, where the code is.
+ * Its output comes back as any lane's does: its runner there attaches to this ACode's session through the paired link, so the
+ * thread shows it live, Stop reaches it, and the checks ACode runs on its folder run there, where the code is.
  */
 
 export type Git = (cwd: string, args: string[]) => Promise<string>;
@@ -87,7 +87,7 @@ export interface RemoteRun {
   sid?: string;
   lane?: string;
   tool?: string;
-  /** Who it ran for, or "Friday" for the pool's own choice. */
+  /** Who it ran for, or "ACode" for the pool's own choice. */
   by: string;
   note?: string;
 }

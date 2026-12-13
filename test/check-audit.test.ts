@@ -1,7 +1,7 @@
 /**
  * The check audit (2026-12-06, Arun: "the whole entire checks process is fully accurate and stable as well everything needs to be
  * dynamic and actually correct!"): every mismatch found replaying real session logs through the verdict code, each as a test with the
- * log's own output (paths and names scrubbed, cut to the lines that matter). The audit is in Friday Work HQ/product/designs/
+ * log's own output (paths and names scrubbed, cut to the lines that matter). The audit is in ACode Work HQ/product/designs/
  * check-panel-v2/audit/audit.md; scripts/check-replay.mts replays the logs again.
  */
 import { test } from "node:test";
@@ -17,7 +17,7 @@ import { checkStateOf } from "../src/check-state.js";
 import type { SessionEvent } from "../src/types.js";
 
 const T0 = Date.now() - 5 * 60_000;
-const ev = (seq: number, body: unknown, lane?: string, ts = T0 + seq * 1000): SessionEvent => ({ seq, ts, actor: { id: "friday", name: "Friday", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
+const ev = (seq: number, body: unknown, lane?: string, ts = T0 + seq * 1000): SessionEvent => ({ seq, ts, actor: { id: "friday", name: "ACode", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
 const shell = (seq: number, id: string, command: string) => ev(seq, { type: "agent.message", text: "", toolCalls: [{ id, name: "shell", arguments: JSON.stringify({ command }) }] });
 const result = (seq: number, id: string, output: string, isError = false) => ev(seq, { type: "tool.result", callId: id, name: "shell", output, isError });
 const isTests = (p: string) => checks("tests", p);
@@ -165,7 +165,7 @@ test("a check left on Checking with no word for STALE_MS reads as stopped, Not p
   assert.equal(checkStateOf(events, "main", 5).phase, "checking");
 });
 
-test("a verdict kept by an older Friday, missing its lists, is made whole and never breaks a reader", () => {
+test("a verdict kept by an older ACode, missing its lists, is made whole and never breaks a reader", () => {
   const old = ev(9, { type: "proof.verdict", run: 7, phase: "verified" });
   tolerateVerdict(old);
   const b = old.body as VerdictBody;

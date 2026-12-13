@@ -11,7 +11,7 @@ import type { SessionStore } from "./session/store.js";
 import { MAIN_LANE } from "./types.js";
 
 /**
- * show_ui and update_ui, the friday server's tools for drawing a card in the chat (gen-ui-model.ts has the cards), in Friday on
+ * show_ui and update_ui, the friday server's tools for drawing a card in the chat (gen-ui-model.ts has the cards), in ACode on
  * this computer (the open-source edition and Arun's build; app.ts sets them on the mesh where it runs locally, not the hosted
  * service; public since v0.3.1). A card is a `ui.card` event on the agent's lane; shown again with its id (or changed with
  * update_ui), the latest is what is drawn, where the first one was.
@@ -47,10 +47,10 @@ const FAILURE = { type: "object", properties: { name: { type: "string", descript
 export const GEN_UI_TOOL: MeshToolDef = {
   name: "show_ui",
   description: [
-    "Draw a card in the chat for the person, in place of text that would be hard to read or a question that has a few concrete answers. Friday draws it with its own parts; you only describe it.",
+    "Draw a card in the chat for the person, in place of text that would be hard to read or a question that has a few concrete answers. ACode draws it with its own parts; you only describe it.",
     "choices: 2 to 6 options as rows to pick from. pictures: 2 to 4 options shown as pictures (absolute paths of screenshots you took), when they are easier to see than read: layouts, designs.",
-    "changes: after you edit, the files you changed (just their paths: Friday reads the diff from the folder), each unfolding to what changed; the person says Looks good or Ask for changes (with a note), or undoes one file.",
-    "run: a test run or build as live numbers: command, total, passed, failed, skipped, failures (name, detail, where); keep it current with update_ui as results come, and done: true at the end. Friday also fills it from the command's output when it finishes, if you name the command exactly.",
+    "changes: after you edit, the files you changed (just their paths: ACode reads the diff from the folder), each unfolding to what changed; the person says Looks good or Ask for changes (with a note), or undoes one file.",
+    "run: a test run or build as live numbers: command, total, passed, failed, skipped, failures (name, detail, where); keep it current with update_ui as results come, and done: true at the end. ACode also fills it from the command's output when it finishes, if you name the command exactly.",
     "select: rows the person ticks (columns, items each with an id, cells, checked for the ones you'd pick, trend for a strip of small bars), with a button that counts them (submit, like 'Fix {n}').",
     "goahead: before anything outward (a deploy, a send, a migration): commands, exactly what will run, with {field} where a field's value goes, and fields with checks (required, pattern, min, max, hint). The person holds or approves; nothing runs until you do it after their yes.",
     "For any work, not only code: stats (a few numbers worth a glance: tiles, each a label, value, delta, better: up or down, and spark, a short history), draft (something written for somewhere, shown as it will read there: channel email, x, linkedin, chat, post, doc or sms, to, subject, body, limit; the person edits it in place and says Looks good or Ask for changes; send nothing yourself until they do), slots (times to pick: days, each a label and times; zone, length), matrix (two to four choices weighed criterion by criterion: criteria, each a label and one cell per choice with text and tone good, warn or bad; recommended), links (a few pages, docs, pull requests or videos as cards: title, url, kind, meta like Open or Merged, note), file (a few numbered lines of a file: path, body, start, marked lines that matter), timeline (what happened or will, in order: events, each when, title, detail, tone, tag).",
@@ -174,7 +174,7 @@ export const SHOW_TOOL: MeshToolDef = {
   annotations: { destructiveHint: false, openWorldHint: false },
 };
 
-/** How far a shown file may be: inside the session's folders or Friday's screenshots; a picture or video anywhere on this computer. */
+/** How far a shown file may be: inside the session's folders or ACode's screenshots; a picture or video anywhere on this computer. */
 async function placed(item: VisualItem, cwd: string | undefined, roots: string[]): Promise<VisualItem | string> {
   if (!item.path) return item;
   const abs = path.isAbsolute(item.path) ? item.path : cwd ? path.resolve(cwd, item.path) : "";
@@ -199,7 +199,7 @@ const MAX_CARDS_PER_RUN = 12;
 /** How long a waiting call waits for the press, as ask_agent does. */
 const WAIT_MS = 4 * 60_000;
 const ACTOR = (name: string) => ({ id: "agent", name, kind: "agent" as const });
-const FRIDAY = { id: "friday", name: "Friday", kind: "system" as const };
+const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The fields update_ui may set, per what they are. */
 const SETTABLE = new Set(["title", "note", "total", "passed", "failed", "skipped", "command", "tiles"]);

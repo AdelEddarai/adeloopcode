@@ -9,7 +9,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
  * "Always allow" checkbox, Deny with Esc and Approve with ⌘↵. actions="card" keeps the answers inside the card under a second
  * hairline (the clean preview); actions="tray" (the documented default) sets the card on a gray tray and puts the answers, and the
  * countdown, on the tray below it. On a decision the card fades and blurs out, the height glides to a 48px row, and the check or
- * cross draws itself in. Friday's go-ahead fits the same API: alwaysLabel="Allow for this task" carries the third answer
+ * cross draws itself in. ACode's go-ahead fits the same API: alwaysLabel="Allow for this task" carries the third answer
  * (onApprove({ always: true })), and a <pre> or <code> in the preview shows the exact command in mono.
  */
 
@@ -24,7 +24,7 @@ export type ApprovalCardProps = {
   description?: ReactNode;
   /** Tinted badge in the header (gray, amber, red); leave out to hide it */
   risk?: ApprovalRisk;
-  /** Friday: the badge's words in place of "Low/Medium/High risk", the kind of thing it does ("Deletes files"), in the risk's colour. */
+  /** ACode: the badge's words in place of "Low/Medium/High risk", the kind of thing it does ("Deletes files"), in the risk's colour. */
   riskLabel?: string;
   /** Icon in the 32px header tile; SVGs get a 16px stroke style. Defaults to a shield */
   icon?: ReactNode;
@@ -596,7 +596,7 @@ const css = /* css */ `
   background: var(--ui-apc-gray-soft);
 }
 .ui-apc__risk[data-risk="medium"] { color: var(--ui-apc-amber); background: var(--ui-apc-amber-soft); }
-/* Friday: high risk is still a heads-up, amber (Cobalt: red only for failed). */
+/* ACode: high risk is still a heads-up, amber (Cobalt: red only for failed). */
 .ui-apc__risk[data-risk="high"] { color: var(--ui-apc-amber); background: var(--ui-apc-amber-soft); }
 
 /* Preview */

@@ -12,7 +12,7 @@ import "./always-on.css";
  * The crew, always on, in the page (spec 24, wave 1; Arun, 2026-12-08: "I WANT TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY
  * AGENTS"): where the crew lives on the Crew page's header, moving it to an always-on computer of yours and back, the one-time
  * "open at login" question, and Settings › Devices' rows for what the app does with the crew in hand. The app's side lives in
- * the desktop app (local/desktop-always-on.ts) and the move in Friday's server (crew-home.ts).
+ * the desktop app (local/desktop-always-on.ts) and the move in ACode's server (crew-home.ts).
  */
 
 type Link = "up" | "connecting" | "down";
@@ -61,7 +61,7 @@ interface AlwaysOnState {
   platform: string;
 }
 type Bridge = { get(): Promise<AlwaysOnState | null>; set(p: Partial<{ login: boolean; loginAsked: boolean; quit: AlwaysOnState["quit"]; plugged: boolean }>): Promise<AlwaysOnState | null> };
-const bridge = (): Bridge | null => (typeof window !== "undefined" ? ((window as { fridayDesktop?: { alwaysOn?: Bridge } }).fridayDesktop?.alwaysOn ?? null) : null);
+const bridge = (): Bridge | null => (typeof window !== "undefined" ? ((window as { acodeDesktop?: { alwaysOn?: Bridge } }).acodeDesktop?.alwaysOn ?? null) : null);
 
 /** The desktop app's always-on settings, kept current; null in a browser (no app to start at login, nothing to quit). */
 export function useAlwaysOn(): [AlwaysOnState | null, (p: Parameters<Bridge["set"]>[0]) => void] {
@@ -92,11 +92,11 @@ export function useCrewHome(identity: Identity): [HomeView | null, () => void] {
     read();
     const t = setInterval(read, moving ? 1_000 : 10_000);
     const on = () => read();
-    addEventListener("friday:crew-home", on);
+    addEventListener("acode:crew-home", on);
     return () => {
       live = false;
       clearInterval(t);
-      removeEventListener("friday:crew-home", on);
+      removeEventListener("acode:crew-home", on);
     };
   }, [identity, moving, n]);
   return [v, () => setN((x) => x + 1)];
@@ -112,7 +112,7 @@ const shortPath = (p: string) => {
 };
 
 /** Opens the move, from anywhere (the Crew page, Settings › Devices). */
-export const openMove = () => dispatchEvent(new CustomEvent("friday:crew-move"));
+export const openMove = () => dispatchEvent(new CustomEvent("acode:crew-move"));
 
 /**
  * The Crew page's header chip: where the crew lives and whether it's reachable ("On this Mac", "On mini.local · online", "On
@@ -245,8 +245,8 @@ export function MoveDialog({ identity, home, reload }: { identity: Identity; hom
       setReplace(false);
       setHost((h) => h || home.hosts.find((x) => x.link === "up")?.id || home.hosts[0]?.id || "");
     };
-    addEventListener("friday:crew-move", on);
-    return () => removeEventListener("friday:crew-move", on);
+    addEventListener("acode:crew-move", on);
+    return () => removeEventListener("acode:crew-move", on);
   }, [home.hosts]);
   // Asked of the host as it is picked.
   useEffect(() => {
@@ -402,7 +402,7 @@ export function LoginAsk() {
           <MoonIcon size={16} />
         </span>
         <div className="ao-tt">
-          <div className="ao-title">Start Friday when you log in?</div>
+          <div className="ao-title">Start ACode when you log in?</div>
           <div className="ao-line">So your crew is back after a restart, without opening anything.</div>
         </div>
         <span className="ao-acts">
@@ -430,12 +430,12 @@ export function AlwaysOnRows({ identity, Row, Switch }: { identity: Identity; Ro
   return (
     <>
       {s && (
-        <Row label="Open Friday when you log in" setting="open-at-login" sub={s.login.on ? "It starts in the background, so your crew is back after a restart." : undefined}>
-          <Switch aria-label="Open Friday when you log in" checked={s.login.on} onCheckedChange={(on) => set({ login: on })} />
+        <Row label="Open ACode when you log in" setting="open-at-login" sub={s.login.on ? "It starts in the background, so your crew is back after a restart." : undefined}>
+          <Switch aria-label="Open ACode when you log in" checked={s.login.on} onCheckedChange={(on) => set({ login: on })} />
         </Row>
       )}
       {s && (
-        <Row label="When you quit with the crew working" setting="quit-crew" help={`Closing the window always leaves Friday in the ${mac ? "menu bar" : "tray"}. This is for quitting.`}>
+        <Row label="When you quit with the crew working" setting="quit-crew" help={`Closing the window always leaves ACode in the ${mac ? "menu bar" : "tray"}. This is for quitting.`}>
           <Picker
             label="When you quit with the crew working"
             value={s.quit}
@@ -466,7 +466,7 @@ export function AlwaysOnRows({ identity, Row, Switch }: { identity: Identity; Ro
           ) : null}
         </Row>
       )}
-      {v && <MoveDialog identity={identity} home={v} reload={() => dispatchEvent(new Event("friday:crew-home"))} />}
+      {v && <MoveDialog identity={identity} home={v} reload={() => dispatchEvent(new Event("acode:crew-home"))} />}
     </>
   );
 }

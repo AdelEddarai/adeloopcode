@@ -4,7 +4,7 @@ import { rankTools, type ToolOption, type ToolWindow } from "./routing.js";
 import { ENGINE_NAMES, type EngineTool } from "./types.js";
 
 /**
- * Usage-aware routing in Code (Arun, 2026-11-20, wave 5: "Friday picks the coding tool for a Code chat by what's left on each plan,
+ * Usage-aware routing in Code (Arun, 2026-11-20, wave 5: "ACode picks the coding tool for a Code chat by what's left on each plan,
  * and hands on before a limit stops the work"). Two things, both pure so they can be read and tested from the numbers alone:
  *
  * - Auto in the composer's tool picker (`autoPick`): the tool with the most room left on the person's own plans for this kind of
@@ -14,7 +14,7 @@ import { ENGINE_NAMES, type EngineTool } from "./types.js";
  *   limit-ahead.ts reads it), with who could take the work now.
  *
  * Account safety (Arun, 2026-10-27: "i do not want my account banned"): only other tools are ever offered, each on the person's own
- * plan on their own computer. Never the same tool on another sign-in, and Friday reads only the usage numbers the runner already
+ * plan on their own computer. Never the same tool on another sign-in, and ACode reads only the usage numbers the runner already
  * reports, never a tool's token.
  */
 
@@ -166,10 +166,10 @@ export function outBar(o: { tool: EngineTool | undefined; team?: boolean; handed
   if (!o.tool || o.team || o.handedOn || !o.targets.length) return null;
   const name = ENGINE_NAMES[o.tool];
   const text = `${name} ran out of usage`;
-  return { tool: o.tool, name, window: o.window ?? "limit", used: 100, inMs: null, text, full: `${text}. Friday can carry the work on in another tool.`, out: true, to: o.targets };
+  return { tool: o.tool, name, window: o.window ?? "limit", used: 100, inMs: null, text, full: `${text}. ACode can carry the work on in another tool.`, out: true, to: o.targets };
 }
 
 /** What the column says once a tool ran out and its work went on: "Claude Code ran out of usage. Codex carried on." */
 export function handedOnLine(o: { from: string; to: string; auto: boolean }): string {
-  return o.auto ? `${o.from} ran out of usage. Friday handed the work to ${o.to}, which carried on.` : `${o.from} ran out of usage. ${o.to} carried on.`;
+  return o.auto ? `${o.from} ran out of usage. ACode handed the work to ${o.to}, which carried on.` : `${o.from} ran out of usage. ${o.to} carried on.`;
 }

@@ -6,7 +6,7 @@ import "./canvas-draw.css";
 
 /**
  * How a Canvas is drawn, shared by its editor (work-canvas.tsx) and by a mate making or changing one live (work-live.tsx), in
- * affectUI's Workflow Builder look rebuilt in Friday's own tokens (Arun, 2026-11-30: "can we use like actual UI components like
+ * affectUI's Workflow Builder look rebuilt in ACode's own tokens (Arun, 2026-11-30: "can we use like actual UI components like
  * affectUI for the canvas stuff like for the workflow and other things as well", then "Rebuild in their style"): clean cards on a
  * dotted board, a small caps tag over a step that has one, smooth curves between hollow port dots, and labels in pills.
  */

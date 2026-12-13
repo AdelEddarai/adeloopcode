@@ -3,7 +3,7 @@
    inside a 4px inset, the open one raised the same way, title 13/500/18 over meta 12/400/16. The open pull request is its detail
    pane: title 15/500/24, a 13/400/20 line of facts, cards at radius 10 drawn by a ring rather than a border, file rows of 36,
    buttons 28 tall at radius 6 with the primary's key in a 16px kbd, small actions 24 at 12/500, chips 18 at radius 5. Entrances
-   rise on the SHEET curve; hovers .14s. Friday's colours and Geist stay; the queue keeps its own panel and the pull request reads
+   rise on the SHEET curve; hovers .14s. ACode's colours and Geist stay; the queue keeps its own panel and the pull request reads
    on the page (the open-source layout Arun prefers), so the two panes are not one card as in the reference. */
 .review-page {
   --rv-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05);

@@ -6,7 +6,7 @@ import { MAIN_LANE, type DiffFile, type SessionEvent } from "./types.js";
  * teammate finishes, a board task (a workflow's step is one) or a run of its own (a lead's goal), carries what shows it worked:
  * the checks that ran and how they went, what it changed, a picture of the page it touched where there is one, and its own short
  * review of what it did, what it checked and what is still uncertain. All of it read from the log; the review and the picture
- * are the teammate's (post_proof, proof.posted and proof.shot), the rest is Friday's record (board.checked, agent.diff, the
+ * are the teammate's (post_proof, proof.posted and proof.shot), the rest is ACode's record (board.checked, agent.diff, the
  * commands it ran). One reading for both editions and every place people check results: the board's cards, the room's results
  * shelf, a teammate's Results, the brief, and the reviewer's ask, which leads with it.
  */
@@ -18,7 +18,7 @@ export interface ProofReview {
   unsure: string;
 }
 
-/** A check that ran: Friday's, run in the teammate's folder once it finished (board.checked), or one the teammate ran itself. */
+/** A check that ran: ACode's, run in the teammate's folder once it finished (board.checked), or one the teammate ran itself. */
 export interface ProofCheck {
   command: string;
   ok: boolean;
@@ -100,7 +100,7 @@ interface Stretch {
   /** Where the work began and where it was handed in (inclusive). */
   from: number;
   to: number;
-  /** How far on its review, its picture and Friday's checks may land: a proof posted just after finish_task still counts. */
+  /** How far on its review, its picture and ACode's checks may land: a proof posted just after finish_task still counts. */
   until: number;
   task?: string;
   title: string;
@@ -136,7 +136,7 @@ function proofIn(events: readonly SessionEvent[], s: Stretch): Proof {
   const self = new Map<string, ProofCheck>();
   // Keyed as one however it was piped: `npm test 2>&1 | tail -40` failing, then `npm test` passing, is a check that passes now.
   for (const c of receipt.commands) if (CHECK_CMD.test(c.command)) self.set(keyOf(c.command), { command: c.command, ok: c.ok, by: "self" });
-  // Friday's own check of a board task, run in its folder once it was handed in: the one that counts, so first.
+  // ACode's own check of a board task, run in its folder once it was handed in: the one that counts, so first.
   const checked = s.task ? after.findLast((e) => e.body.type === "board.checked" && e.body.id === s.task) : undefined;
   // Else the tests run for it once it was done (Check it, test-proof.ts proof.tests), the last of them: what the reply's badge says.
   const tested = checked ? undefined : after.findLast((e) => e.seq > s.to && laneOfEvent(e) === s.lane && e.body.type === "proof.tests" && e.body.runs.length);
@@ -176,7 +176,7 @@ function proofIn(events: readonly SessionEvent[], s: Stretch): Proof {
 
 /**
  * A board task's proof as of one hand-in (its board.finished): from when it was taken to when it was handed in, with its review,
- * picture and Friday's checks up to whenever it was taken again. `sid`: the session, for its picture.
+ * picture and ACode's checks up to whenever it was taken again. `sid`: the session, for its picture.
  */
 function finishProof(events: readonly SessionEvent[], done: SessionEvent, sid?: string): Proof | null {
   if (done.body.type !== "board.finished") return null;
@@ -252,7 +252,7 @@ export function proofsIn(events: readonly SessionEvent[], sid?: string, name: (l
   return out.filter((p) => !seen.has(`${p.task ?? ""}:${p.seq}`) && !!seen.add(`${p.task ?? ""}:${p.seq}`)).sort((a, b) => b.seq - a.seq);
 }
 
-/** An instruction's opening, as a title: its first line with words, Friday's own bracketed lead-ins gone. */
+/** An instruction's opening, as a title: its first line with words, ACode's own bracketed lead-ins gone. */
 const firstWords = (text: string) => clip((text.split("\n").find((l) => l.replace(/^\[[^\]]*\]\s*/, "").trim()) ?? "").replace(/^\[[^\]]*\]\s*/, "").replace(/[*_`#>]/g, ""), 120);
 
 /** "Checks pass · 3 files +40 −2 · picture · self-reviewed": a proof in one line. */
@@ -260,8 +260,8 @@ export function proofSummary(p: Proof): string {
   const failed = p.checks.find((c) => !c.ok && !c.skipped);
   const ran = p.checks.filter((c) => !c.skipped);
   const parts = [
-    // Whose check it is: Friday ran it in the folder, or the agent ran its own (its word, read from its log).
-    failed ? (failed.by === "friday" ? "Friday's check failed" : "Its own check failed") : ran.some((c) => c.by === "friday") ? "Checks pass (Friday ran them)" : ran.length ? "Its own checks pass" : "No checks run",
+    // Whose check it is: ACode ran it in the folder, or the agent ran its own (its word, read from its log).
+    failed ? (failed.by === "friday" ? "ACode's check failed" : "Its own check failed") : ran.some((c) => c.by === "friday") ? "Checks pass (ACode ran them)" : ran.length ? "Its own checks pass" : "No checks run",
     p.changed.files.length ? `${p.changed.files.length + p.changed.more} file${p.changed.files.length + p.changed.more === 1 ? "" : "s"} +${p.changed.add} −${p.changed.del}` : "No files changed",
     p.page?.file ? "picture" : "",
     p.review ? "self-reviewed" : "no self-review",
@@ -279,7 +279,7 @@ export function proofText(p: Proof): string {
   const lines = [
     `Proof, from ${p.name}${p.review ? "" : " (no self-review: it didn't post_proof)"}:`,
     p.review ? `- Done: ${clip(p.review.done, 600)}\n- Checked: ${clip(p.review.checked, 600)}\n- Still uncertain: ${clip(p.review.unsure, 600)}` : "",
-    p.checks.length ? `- Checks: ${p.checks.map((c) => `\`${clip(c.command, 80)}\` ${c.skipped ? "couldn't run" : c.ok ? "passed" : "failed"}${c.by === "friday" ? " (run by Friday in its folder)" : ""}`).join("; ")}` : "- Checks: none ran",
+    p.checks.length ? `- Checks: ${p.checks.map((c) => `\`${clip(c.command, 80)}\` ${c.skipped ? "couldn't run" : c.ok ? "passed" : "failed"}${c.by === "friday" ? " (run by ACode in its folder)" : ""}`).join("; ")}` : "- Checks: none ran",
     p.changed.files.length ? `- Changed: ${p.changed.files.slice(0, 10).map((f) => `${f.path} +${f.add} −${f.del}`).join(", ")}${p.changed.files.length + p.changed.more > 10 ? `, and ${p.changed.files.length + p.changed.more - 10} more` : ""}` : "- Changed: no files",
     p.page ? `- Page: ${p.page.url}${p.page.file ? " (a picture is with the proof)" : ""}` : "",
     p.flags.length ? `- Look out: ${p.flags.map((f) => f.text).join("; ")}` : "",

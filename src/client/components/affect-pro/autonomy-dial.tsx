@@ -10,7 +10,7 @@ import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEve
  * name; safe ones stay quiet. A lock appears on hover or focus and stays shown once set. On a change every moving row glides
  * from where it was to its new place (420ms, 20ms apart), the card's height follows and the counts roll up or down. With
  * prefers-reduced-motion everything switches instantly. The risk and lock glyphs are drawn here in the Hugeicons style.
- * Friday: levelLabels/levelHints rename the stops (the Captain's "Ask first", "Ask before bringing in", "Run to ready").
+ * ACode: levelLabels/levelHints rename the stops (the Captain's "Ask first", "Ask before bringing in", "Run to ready").
  */
 
 export type AutonomyLevel = 0 | 1 | 2;
@@ -38,16 +38,16 @@ export type AutonomyDialProps = {
   /** Starting locks when uncontrolled */
   defaultPinned?: string[];
   onPinnedChange?: (pinned: string[]) => void;
-  /** Friday: false shows a locked action's lock without a button, and no lock on the rest (locks the app can't keep). */
+  /** ACode: false shows a locked action's lock without a button, and no lock on the rest (locks the app can't keep). */
   lockable?: boolean;
   /** Heading, e.g. the agent's name */
   title?: string;
   /** Line under the heading; pass "" to hide it */
   subtitle?: string;
   className?: string;
-  /** Friday: the three stops' names in place of "Always ask", "If risky", "Full auto" */
+  /** ACode: the three stops' names in place of "Always ask", "If risky", "Full auto" */
   levelLabels?: readonly [string, string, string];
-  /** Friday: what each stop means, read to screen readers as the group's description */
+  /** ACode: what each stop means, read to screen readers as the group's description */
   levelHints?: readonly [string, string, string];
 };
 

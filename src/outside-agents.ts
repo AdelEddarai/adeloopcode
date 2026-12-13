@@ -1,13 +1,13 @@
 import { splitSeen } from "./beside.js";
 /**
- * Agents outside Friday, driving it (Arun, 2026-10-30: Friday becomes the place agents hand work to). Claude Code, Codex, Cursor
- * or anything else that speaks MCP, running on this computer, starts Friday sessions, tells their agents things, reads how they
+ * Agents outside ACode, driving it (Arun, 2026-10-30: ACode becomes the place agents hand work to). Claude Code, Codex, Cursor
+ * or anything else that speaks MCP, running on this computer, starts ACode sessions, tells their agents things, reads how they
  * are doing, waits for them, answers what they ask, and asks the crew.
  *
- * The outside agent starts Friday's small stdio server (local/outside-mcp.ts), which forwards each call to this Friday over
- * 127.0.0.1 with the token kept in Friday's data folder; app.ts checks the token and hands the call here. What it may do is what
+ * The outside agent starts ACode's small stdio server (local/outside-mcp.ts), which forwards each call to this ACode over
+ * 127.0.0.1 with the token kept in ACode's data folder; app.ts checks the token and hands the call here. What it may do is what
  * the person at this computer may do in the app, through the same commands (SessionCore.handle), and everything it writes is
- * marked as from that agent (ActorRef.via), so the person sees who started what. The in-Friday agents' own tools (app-tools.ts)
+ * marked as from that agent (ActorRef.via), so the person sees who started what. The in-ACode agents' own tools (app-tools.ts)
  * are the pattern: those act for the person from inside a session, these from outside any.
  */
 import { randomBytes } from "node:crypto";
@@ -23,25 +23,25 @@ const obj = (properties: Record<string, unknown>, required: string[] = []) => ({
 const session = { type: "string", description: "The session: its id from list_sessions or start_session, or its title." };
 const agentArg = { type: "string", description: "Which agent in it: its id or name from read_session. Its lead, or its only one, if left out." };
 
-/** The tools, as MCP lists them. Baked into the stdio server too (local/outside-mcp.ts), so they list while Friday is closed. */
+/** The tools, as MCP lists them. Baked into the stdio server too (local/outside-mcp.ts), so they list while ACode is closed. */
 export const OUTSIDE_TOOLS = [
   {
     name: "list_sessions",
-    description: "Friday's sessions on this computer, latest first: Code and the Crew's, each with its agents, what each is doing, and anything waiting on the person.",
+    description: "ACode's sessions on this computer, latest first: Code and the Crew's, each with its agents, what each is doing, and anything waiting on the person.",
     inputSchema: obj({ limit: { type: "number", description: "How many, 1 to 50 (default 20)." } }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: "start_session",
     description:
-      "Hand work to Friday: start a new session on this computer whose coding agent does the task. It starts at once and shows in Friday's sidebar as started by you; follow it with wait_for_idle or read_session.",
+      "Hand work to ACode: start a new session on this computer whose coding agent does the task. It starts at once and shows in ACode's sidebar as started by you; follow it with wait_for_idle or read_session.",
     inputSchema: obj(
       {
         prompt: { type: "string", description: "The task, as a complete instruction: what, where, and what done looks like." },
         folder: { type: "string", description: "The full path of the folder or repo it works in. A repo gets its own copy (a git worktree) unless in_place is true. Left out: a new project folder." },
-        tool: { type: "string", description: `Its coding tool: auto (default: Friday picks the best one ready for the task) or one of ${ENGINE_TOOLS.join(", ")}.` },
+        tool: { type: "string", description: `Its coding tool: auto (default: ACode picks the best one ready for the task) or one of ${ENGINE_TOOLS.join(", ")}.` },
         title: { type: "string", description: "A short title. From the prompt if left out." },
-        mode: { type: "string", enum: ["plan", "edits", "full"], description: "How far its agent may go without asking: plan (look, don't change), edits (change files, ask before commands) or full (default, as Friday's own new sessions)." },
+        mode: { type: "string", enum: ["plan", "edits", "full"], description: "How far its agent may go without asking: plan (look, don't change), edits (change files, ask before commands) or full (default, as ACode's own new sessions)." },
         in_place: { type: "boolean", description: "Work in the folder itself rather than a copy of the repo. Off by default, so it never edits under you." },
       },
       ["prompt"],
@@ -105,7 +105,7 @@ export const OUTSIDE_TOOLS = [
   },
   {
     name: "list_teammates",
-    description: "The person's Crew in Friday: persistent AI teammates, each with its role, coding tool and what it is doing.",
+    description: "The person's Crew in ACode: persistent AI teammates, each with its role, coding tool and what it is doing.",
     inputSchema: obj({}),
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -125,7 +125,7 @@ export const OUTSIDE_TOOLS = [
 ] as const;
 
 export const OUTSIDE_INSTRUCTIONS =
-  "Friday runs coding agents on this computer (the person's own Claude Code, Codex, Cursor and more) in sessions the person watches. Hand work to it with start_session, follow it with wait_for_idle and read_session, steer it with send_message, and answer what its agents wait on with answer. Everything you do shows in Friday as from you.";
+  "ACode runs coding agents on this computer (the person's own Claude Code, Codex, Cursor and more) in sessions the person watches. Hand work to it with start_session, follow it with wait_for_idle and read_session, steer it with send_message, and answer what its agents wait on with answer. Everything you do shows in ACode as from you.";
 
 /** What a client calls itself in MCP's initialize (clientInfo.name), as the person knows it. */
 export function outsideName(raw: unknown): string {
@@ -159,19 +159,19 @@ export interface OutsideDeps {
   teamSid(): Promise<string | null>;
   /** A session's coding tool started on this computer (app.ts startTool), resolved once it is. */
   startTool(sid: string, owner: { id: string; name: string }, p: { tool: EngineTool; cwd: string; mode: EngineMode; copy: boolean; project: string }): Promise<unknown>;
-  /** The tool Friday would pick for a task (routing.ts rankTools), or null when none is ready. */
+  /** The tool ACode would pick for a task (routing.ts rankTools), or null when none is ready. */
   pickTool(ownerId: string, task: string): Promise<EngineTool | null>;
   /** Whether `folder` is a folder on this computer, and whether it is a git repo. */
   folder(p: string): Promise<{ dir: boolean; repo: boolean }>;
-  /** Work sessions, where this Friday has them (local-edition.ts). */
+  /** Work sessions, where this ACode has them (local-edition.ts). */
   work: boolean;
-  /** The Crew, where this Friday has one: its room, and its teammates as the app shows them. Null when there is none yet. */
+  /** The Crew, where this ACode has one: its room, and its teammates as the app shows them. Null when there is none yet. */
   crew?: () => Promise<{ sid: string; mates: { name: string; role: string; tool: string; status: string; line: string; lane: string }[] } | null>;
   /** How long wait_for_idle looks between reads; tests make it short. */
   pollMs?: number;
 }
 
-/** Sessions looked at, newest first, as the in-Friday tools look (app-tools.ts LOOK_AT). */
+/** Sessions looked at, newest first, as the in-ACode tools look (app-tools.ts LOOK_AT). */
 const LOOK_AT = 60;
 const MAX_TEXT = 8000;
 const STARTS_PER_HOUR = 20;
@@ -335,7 +335,7 @@ export class OutsideAgents {
       const prompt = arg("prompt").slice(0, MAX_TEXT);
       if (!prompt) return fail("Give the task in prompt.");
       const work = arg("kind") === "work";
-      if (work && !this.d.work) return fail("This Friday has no Work sessions. Start a Code session instead.");
+      if (work && !this.d.work) return fail("This ACode has no Work sessions. Start a Code session instead.");
       const asked = arg("tool").toLowerCase();
       if (asked && asked !== "auto" && !(ENGINE_TOOLS as string[]).includes(asked)) return fail(`There's no coding tool "${asked}". Use auto, or one of ${ENGINE_TOOLS.join(", ")}.`);
       const folder = arg("folder").replace(/^~(?=$|[\\/])/, process.env.HOME || process.env.USERPROFILE || "~");
@@ -343,13 +343,13 @@ export class OutsideAgents {
       if (folder && !at.dir) return fail(`There's no folder at ${folder} on this computer. Give its full path.`);
       const mode: EngineMode = arg("mode") === "plan" || arg("mode") === "edits" ? (arg("mode") as EngineMode) : "full";
       const tool = asked && asked !== "auto" ? (asked as EngineTool) : await this.d.pickTool(me.id, prompt);
-      if (!tool) return fail("No coding tool is ready on this computer. Set one up in Friday (Settings › Coding tools), or name one with tool.");
+      if (!tool) return fail("No coding tool is ready on this computer. Set one up in ACode (Settings › Coding tools), or name one with tool.");
       if (await this.limited(`starts:${me.id}`, STARTS_PER_HOUR, 3600)) return fail(`Outside agents have started ${STARTS_PER_HOUR} sessions in the last hour. Wait, or send_message to one already going.`);
       const title = (arg("title") || titleOf(prompt) || "From an outside agent").slice(0, 120);
       const sid = randomBytes(6).toString("base64url");
       const owner = { id: me.id, name: me.name, role: "owner" as const };
       // As an automation's run starts (app.ts runAutomation): the tool's lane reserved first, so the task waits for it rather than
-      // going to Friday's own agent, then the task, then the tool.
+      // going to ACode's own agent, then the task, then the tool.
       await this.d.store.create(sid, title, owner, { controlMode: "ask", mcp: true, ...(work ? { work: true, webSearch: true } : {}) }, this.d.workspaceId);
       await this.d.store.append(sid, { id: me.id, name: me.name, kind: "human", via: as.via! }, { type: "engine.expected", tool, hostId: me.id, hostName: me.name });
       const sent = await this.d.handle(sid, as, { type: "instruct", text: prompt });
@@ -426,7 +426,7 @@ export class OutsideAgents {
 
     if (name === "list_teammates" || name === "ask_teammate") {
       const crew = this.d.crew ? await this.d.crew() : null;
-      if (!crew || !crew.mates.length) return name === "list_teammates" ? out({ teammates: [], note: "No Crew yet: the person adds teammates in Friday's Crew page." }) : fail("There's no Crew yet: the person adds teammates in Friday's Crew page.");
+      if (!crew || !crew.mates.length) return name === "list_teammates" ? out({ teammates: [], note: "No Crew yet: the person adds teammates in ACode's Crew page." }) : fail("There's no Crew yet: the person adds teammates in ACode's Crew page.");
       if (name === "list_teammates") return out({ room: crew.sid, teammates: crew.mates.map(({ lane: _l, ...m }) => m) });
       const want = arg("name").toLowerCase();
       const mate = crew.mates.find((m) => m.name.toLowerCase() === want) ?? (crew.mates.filter((m) => m.name.toLowerCase().includes(want)).length === 1 ? crew.mates.find((m) => m.name.toLowerCase().includes(want)) : undefined);
@@ -444,7 +444,7 @@ export class OutsideAgents {
       return out({ seq: r.seq, teammate: mate.name, room: crew.sid, status: w.status, reply: reply && reply.length > MAX_TEXT ? `${reply.slice(0, MAX_TEXT)}…` : reply });
     }
 
-    return fail(`Friday has no tool called ${name}.`);
+    return fail(`ACode has no tool called ${name}.`);
   }
 
   /** Until the agents (all, or `lanes`) are neither working nor queued, or one needs the person, or `ms` is up. */

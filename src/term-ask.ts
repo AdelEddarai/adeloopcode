@@ -53,7 +53,7 @@ export async function askTerminal(host: DiveHost, input: TermAsk, opts: { totalM
   } catch {
     return none("Couldn't reach a coding tool on this computer.");
   }
-  if (!usable.length) return none("No coding tool here is signed in, so there is nobody to write the command. Sign in to Claude Code, Codex or Cursor in Friday, then try again.");
+  if (!usable.length) return none("No coding tool here is signed in, so there is nobody to write the command. Sign in to Claude Code, Codex or Cursor in ACode, then try again.");
 
   const ctx: TermContext = { shell: input.shell, os: input.os, cwd: input.cwd, recent: input.recent };
   const prompt = input.mode === "write" ? writePrompt(input.request, ctx) : explainPrompt(input.failed!, ctx);

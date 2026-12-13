@@ -14,12 +14,12 @@ import { Check, MenuButton, useConfirm, type MenuItem } from "./ui.js";
 import type { WorkspaceUsage } from "./workspace-types.js";
 
 /**
- * Settings › Your models: bring your own key, or a model running on this computer, for Friday's agent.
+ * Settings › Your models: bring your own key, or a model running on this computer, for ACode's agent.
  *
- * Every plan. On Solo it is what gives Friday's agent a model at all; on Team it is any model you like on your own bill,
- * never counted against the workspace's allowance. Keys stay on this computer (runner/own-models.ts): Friday's agent
+ * Every plan. On Solo it is what gives ACode's agent a model at all; on Team it is any model you like on your own bill,
+ * never counted against the workspace's allowance. Keys stay on this computer (runner/own-models.ts): ACode's agent
  * reaches the model through it, which is also why a model running on this computer works. In the open-source edition it is
- * what Friday Code runs on, beside your coding tools.
+ * what ACode Code runs on, beside your coding tools.
  */
 
 /** Where people get models, with the address each one's OpenAI-compatible API lives at. */
@@ -139,7 +139,7 @@ export function OwnModelsSection({ identity, workspace }: { identity: Identity; 
   if (machine.mode === "none" && !models.length && (!draft || draft === blank.current)) {
     return (
       <section className="settings-section">
-        <p className="muted">Your own models are kept on your computer, with their keys, and Friday's agent reaches them through it.</p>
+        <p className="muted">Your own models are kept on your computer, with their keys, and ACode's agent reaches them through it.</p>
         <NoMachine />
       </section>
     );
@@ -167,14 +167,14 @@ export function OwnModelsSection({ identity, workspace }: { identity: Identity; 
         await loadOwnModels(identity, true);
       },
     });
-  // What Friday's agent starts new sessions on here, and what Friday's helpers use on Solo. Only in your own workspace: on a
+  // What ACode's agent starts new sessions on here, and what ACode's helpers use on Solo. Only in your own workspace: on a
   // team the default is everyone's, and your key is yours, so there each person picks their own model in the session.
   const canDefault = false; // Picked in the composer each time: there are no workspace defaults here.
   const setDefault = async (model: string) => {
     setError("");
     try {
       await api(identity, "/api/workspace", { method: "PATCH", body: JSON.stringify({ defaults: { model } }) });
-      window.dispatchEvent(new Event("friday:workspace"));
+      window.dispatchEvent(new Event("acode:workspace"));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -296,20 +296,20 @@ export function OwnModelsSection({ identity, workspace }: { identity: Identity; 
         {models.length > 0 && canDefault && (
           <div className="set-row">
             <div className="set-text">
-              <div className="set-label">Friday's agent starts on</div>
-              <div className="muted small">{solo ? "New sessions with Friday Code, and Friday's helpers, use this model." : "What new sessions start on here. You can still pick another model in each session."}</div>
+              <div className="set-label">ACode's agent starts on</div>
+              <div className="muted small">{solo ? "New sessions with ACode Code, and ACode's helpers, use this model." : "What new sessions start on here. You can still pick another model in each session."}</div>
             </div>
             {(() => {
               const chosen = models.find((m) => m.choice === current);
               return (
                 <Field
-                  label="Friday's agent starts on"
+                  label="ACode's agent starts on"
                   width={280}
                   mark={chosen ? <ProviderMark id={chosen.provider} /> : undefined}
-                  text={chosen?.name ?? (solo ? "Choose one of your models" : "Friday's model")}
+                  text={chosen?.name ?? (solo ? "Choose one of your models" : "ACode's model")}
                   placeholder={!chosen && solo}
                   items={() => [
-                    !solo && { label: "Friday's model", sub: "The workspace's own, on its allowance", checked: !isOwnModel(current), onSelect: () => void setDefault("") },
+                    !solo && { label: "ACode's model", sub: "The workspace's own, on its allowance", checked: !isOwnModel(current), onSelect: () => void setDefault("") },
                     { heading: "Your models" },
                     ...models.map((m) => ({ label: m.name, mark: <ProviderMark id={m.provider} />, sub: `${m.model} · ${m.local ? "on this computer" : "your key"}`, checked: m.choice === current, onSelect: () => void setDefault(m.choice) })),
                   ]}
@@ -589,7 +589,7 @@ function ModelForm({ identity, draft, saved, onChange, onDone }: { identity: Ide
           <span>
             Name <span className="own-optional">optional</span>
           </span>
-          <input className="set-input" value={draft.name} placeholder={draft.model || "What it's called in Friday"} onChange={(e) => set({ name: e.target.value })} />
+          <input className="set-input" value={draft.name} placeholder={draft.model || "What it's called in ACode"} onChange={(e) => set({ name: e.target.value })} />
         </label>
         {/* Pictures attached to a message go to it only when it can read them: a picture sent to one that can't fails the step. */}
         <label className="wide own-vision">
@@ -611,7 +611,7 @@ function ModelForm({ identity, draft, saved, onChange, onDone }: { identity: Ide
         )}
         {many ? (
           <>
-            {over > 0 && <span className="error small own-many-over">{room ? `${fresh.length} new, room for ${room} more: untick ${over}` : `${MAX_OWN} saved, the most Friday keeps`}</span>}
+            {over > 0 && <span className="error small own-many-over">{room ? `${fresh.length} new, room for ${room} more: untick ${over}` : `${MAX_OWN} saved, the most ACode keeps`}</span>}
             <button type="button" className="btn ghost small" onClick={() => (setError(""), draft.more ? onChange(null) : setMany(null))}>
               Cancel
             </button>

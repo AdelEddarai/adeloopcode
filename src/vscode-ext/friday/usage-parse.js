@@ -1,6 +1,6 @@
 "use strict";
 // The coding tool's remaining window in the IDE's status bar (Arun, 2026-11-20, wave 5: "the IDE status bar shows the current tool's
-// remaining window only when it's under 20%"). The pure parts, tested on their own (test/ide-usage-ext.test.ts): which of Friday's tasks is the window's,
+// remaining window only when it's under 20%"). The pure parts, tested on their own (test/ide-usage-ext.test.ts): which of ACode's tasks is the window's,
 // and what the status item says.
 
 /** Under this share of its fullest window left, the status bar says so; with more left it says nothing. */
@@ -33,7 +33,7 @@ function usageItem(task) {
   const name = String(p.name || "The tool");
   return {
     text: `$(warning) ${name} ${left}% left`,
-    tooltip: left === 0 ? `${name} is out of its ${p.window || "limit"}.` : `${name} has ${left}% of its ${p.window || "limit"} left. Friday offers to hand the work on to another tool before it runs out.`,
+    tooltip: left === 0 ? `${name} is out of its ${p.window || "limit"}.` : `${name} has ${left}% of its ${p.window || "limit"} left. ACode offers to hand the work on to another tool before it runs out.`,
     // A tool about to run out reads as a warning; one already out as an error.
     error: left <= 5,
   };

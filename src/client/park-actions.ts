@@ -3,7 +3,7 @@ import type { RecentSession } from "./storage.js";
 
 /**
  * Park and Resume (park.ts; spec 26 item 9), as the sidebar, Home and the ⌘⇧Space box do them: the chat's row changed through the
- * window that holds the list (App.tsx "friday:update-recent"), its draft kept with it. Nothing is stopped or sent.
+ * window that holds the list (App.tsx "acode:update-recent"), its draft kept with it. Nothing is stopped or sent.
  */
 const draftOf = (sid: string) => {
   try {
@@ -12,7 +12,7 @@ const draftOf = (sid: string) => {
     return "";
   }
 };
-const patch = (sid: string, p: Partial<RecentSession>) => dispatchEvent(new CustomEvent("friday:update-recent", { detail: { sid, patch: p } }));
+const patch = (sid: string, p: Partial<RecentSession>) => dispatchEvent(new CustomEvent("acode:update-recent", { detail: { sid, patch: p } }));
 
 export function parkChat(r: RecentSession): Park {
   const park = parkOf(r, draftOf(r.sid));
@@ -27,7 +27,7 @@ export function resumeChat(r: RecentSession): void {
   try {
     if (r.park?.draft && !draftOf(r.sid)) localStorage.setItem(`mpa.draft.${r.sid}`, r.park.draft);
   } catch {}
-  dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: r.sid, invite: r.invite } }));
+  dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: r.sid, invite: r.invite } }));
 }
 
 /** The back line answered (Carry on, or ×). */

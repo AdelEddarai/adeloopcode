@@ -132,7 +132,7 @@ export default function MirrorEditor({
   return <div ref={host} className="code-wrap code-cm" aria-label={`Edit ${path}`} />;
 }
 
-/** Friday's colours for the editor, light or dark: the chrome from the app's own variables, the syntax from GitHub's high-contrast palettes, as the diffs are. */
+/** ACode's colours for the editor, light or dark: the chrome from the app's own variables, the syntax from GitHub's high-contrast palettes, as the diffs are. */
 function lookFor(theme: Theme): Extension {
   const dark = theme === "dark";
   const chrome = EditorView.theme(

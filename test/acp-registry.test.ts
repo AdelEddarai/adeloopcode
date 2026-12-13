@@ -1,5 +1,5 @@
 // "Other ACP agent" picked from the ACP registry (runner/acp-registry.ts): a stand-in registry and download, the download
-// checked against its SHA-256 before anything in it runs, unpacked into Friday's own folder, and its command said.
+// checked against its SHA-256 before anything in it runs, unpacked into ACode's own folder, and its command said.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -45,7 +45,7 @@ async function rig(o: { sha?: "right" | "wrong" | "none"; url?: string } = {}) {
   return { dir, root: path.join(dir, "agents"), fetchImpl, fetched, key };
 }
 
-test("a download is checked against its SHA-256, unpacked into Friday's own folder, and its command said", async () => {
+test("a download is checked against its SHA-256, unpacked into ACode's own folder, and its command said", async () => {
   if (process.platform === "win32") return; // the stand-in is a shell script
   const r = await rig();
   try {

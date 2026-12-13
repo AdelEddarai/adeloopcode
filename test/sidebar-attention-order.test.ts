@@ -10,7 +10,7 @@ import type { ActorRef, EventBody, SessionEvent } from "../src/types.js";
 
 const human: ActorRef = { id: "u1", name: "Arun", kind: "human" };
 const agent: ActorRef = { id: "engine:h1", name: "Mac's Claude Code", kind: "agent" };
-const system: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const system: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 const T = 1_800_000_000_000;
 let seq = 0;
 const ev = (actor: ActorRef, body: EventBody, ts: number): SessionEvent => ({ seq: ++seq, ts, actor, body });

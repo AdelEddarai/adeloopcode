@@ -5,9 +5,9 @@ import tls from "node:tls";
 import type { ClientOptions } from "ws";
 
 /**
- * How this computer reaches another computer's Friday (Arun, 2026-10-30: "lets also add support for multi machine for coding and
- * crew"): with the token it was paired with, and only to the certificate it pinned when it paired. That Friday's certificate is
- * one it made itself, which no authority signed; it is right only if it is that exact one. Everything that dials Friday from
+ * How this computer reaches another computer's ACode (Arun, 2026-10-30: "lets also add support for multi machine for coding and
+ * crew"): with the token it was paired with, and only to the certificate it pinned when it paired. That ACode's certificate is
+ * one it made itself, which no authority signed; it is right only if it is that exact one. Everything that dials ACode from
  * here (the computer's link, each agent's runner, an attachment fetched for a turn) asks this first; a server nobody pinned is
  * dialled as it always was.
  */
@@ -38,7 +38,7 @@ export const pinFor = (url: string): Pin | undefined => {
 };
 
 /**
- * This computer's own Friday (the open-source edition), which answers only what carries its install's key (local/local-key.ts):
+ * This computer's own ACode (the open-source edition), which answers only what carries its install's key (local/local-key.ts):
  * the runners it starts in its own process dial back with it, as a header, never in an address.
  */
 const keys = new Map<string, string>();

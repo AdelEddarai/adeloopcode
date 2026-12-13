@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmod, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -8,8 +9,8 @@ import { childEnv, formatCommandLine, nodeForScripts } from "./adapters.js";
 /**
  * "Other ACP agent", picked from the ACP registry (Arun, 2026-11-10: "ensure everything is stable and ready", after T3 Code,
  * which installs any agent the registry lists). The registry (agentclientprotocol.com) names each agent's exact version and how it
- * comes: an npm package, a download for each platform with its SHA-256, or a Python package for uvx. Friday installs it into a
- * folder of its own (~/.friday/agents/<id>/<version>), checks a download against its SHA-256 before anything in it runs, and
+ * comes: an npm package, a download for each platform with its SHA-256, or a Python package for uvx. ACode installs it into a
+ * folder of its own (~/.acode/agents/<id>/<version>), checks a download against its SHA-256 before anything in it runs, and
  * sets the command that starts it, the same as one typed in. Nothing global is installed.
  */
 export const REGISTRY_URL = "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json";
@@ -45,7 +46,7 @@ const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s
 const safeId = (id: string) => /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(id);
 
 let cached: { at: number; agents: RegistryAgent[] } | null = null;
-const cacheFile = () => path.join(homedir(), ".friday", "acp-registry.json");
+const cacheFile = () => path.join(acodeHome(), "acp-registry.json");
 
 /** The registry's agents: fetched at most once an hour, the last copy kept on disk for when it can't be reached. */
 export async function registryAgents(fetchImpl: typeof fetch = fetch): Promise<RegistryAgent[]> {
@@ -134,7 +135,7 @@ export async function installFromRegistry(id: string, o: { fetchImpl?: typeof fe
   const a = (await registryAgents(o.fetchImpl ?? fetch)).find((x) => x.id === id);
   if (!a) throw new Error("That agent isn't in the ACP registry any more.");
   const version = a.version.replace(/[^\w.+-]/g, "");
-  const dir = path.join(o.root ?? path.join(homedir(), ".friday", "agents"), id, version);
+  const dir = path.join(o.root ?? path.join(acodeHome(), "agents"), id, version);
   await mkdir(dir, { recursive: true });
   const key = o.key ?? platformKey();
   const how = howFor(a, key);
@@ -166,7 +167,7 @@ export async function installFromRegistry(id: string, o: { fetchImpl?: typeof fe
   }
   if (how === "npm") {
     const spec = a.distribution.npx!.package;
-    if (!/^(@[\w.-]+\/)?[\w.-]+@[\w.+-]+$/.test(spec)) throw new Error("The registry gave a package Friday couldn't read.");
+    if (!/^(@[\w.-]+\/)?[\w.-]+@[\w.+-]+$/.test(spec)) throw new Error("The registry gave a package ACode couldn't read.");
     const name = pkgName(spec);
     const pj = path.join(dir, "node_modules", ...name.split("/"), "package.json");
     if (!(await stat(pj).catch(() => null))) {

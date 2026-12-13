@@ -15,15 +15,15 @@ const BentoSheet = lazy(() => import("./whats-new-bento.js").then((m) => ({ defa
  * What's new, once after an update (Arun, 2026-11-03: "Can we add a what's new card pop up after the user updates their app as
  * well", then of three designs the centred sheet: "I like this one"). The crew's own faces across the top, the version, one
  * sentence, the release's four changes worth stopping for (whats-new.ts), and the full notes a press away. Shown once for each
- * release's notes, to someone who used Friday before it: a fresh install has the welcome (Setup.tsx), and is marked as having
+ * release's notes, to someone who used ACode before it: a fresh install has the welcome (Setup.tsx), and is marked as having
  * seen these. Back from Settings · About any time. The open-source edition's, whose updates are releases; the hosted page changes
  * under people with every deploy, which no one release note covers.
  */
 
-// "shown", not the first key ("seen"): that one was also set, unseen, for anyone Friday took for new, which counted only Code
+// "shown", not the first key ("seen"): that one was also set, unseen, for anyone ACode took for new, which counted only Code
 // sessions and so took someone in the Crew for new (Arun, 2026-11-04: "release notes didnt appear immesditaley after restarting",
 // "it should appear in code and crew btw regardless").
-const SEEN = "friday.whatsNew.shown";
+const SEEN = "acode.whatsNew.shown";
 const seen = () => {
   try {
     return localStorage.getItem(SEEN);
@@ -37,7 +37,7 @@ const markSeen = () => {
   } catch {}
 };
 
-// Past the welcome before: it keeps that per person (Setup.tsx). Asked only of a Friday too old to say when its data first ran.
+// Past the welcome before: it keeps that per person (Setup.tsx). Asked only of a ACode too old to say when its data first ran.
 const knew = (userId: string) => {
   try {
     return !!localStorage.getItem(`mpa.setup.${userId}`);
@@ -60,7 +60,7 @@ export const SPOTS = [
 ];
 // Left to right: the 4th, 2nd, 1st (the lead), 3rd, 5th.
 export const ORDER = [3, 1, 0, 2, 4];
-// With no crew of five yet, Friday's own.
+// With no crew of five yet, ACode's own.
 const MASCOTS = ["v2:Nova-0", "v2:Ivy-7", "v2:Mira-l", "v2:Rex-e", "v2:Sol-s"];
 
 export function useFaces(): string[] {
@@ -120,8 +120,8 @@ export function WhatsNew({ userId }: { userId: string }) {
   }, [known, running]);
   useEffect(() => {
     const on = () => setOpen(true);
-    window.addEventListener("friday:whats-new", on);
-    return () => window.removeEventListener("friday:whats-new", on);
+    window.addEventListener("acode:whats-new", on);
+    return () => window.removeEventListener("acode:whats-new", on);
   }, []);
   if (!open) return null;
   const close = () => (markSeen(), keepShown(), setOpen(false));
@@ -156,8 +156,8 @@ function Sheet({ onClose }: { onClose: () => void }) {
         <div className="wn-body">
           {/* A release with a headline of its own leads with it, "What's new" over it (Arun, 2026-11-15: "BE LIKE CREWS HAVE NOW BEEN
               REWORKED ... THIS NEEDS TO BE THE BEST THING"). */}
-          {title && <span id="wn-kicker" className="wn-kicker">What's new in Friday</span>}
-          <h2 id="wn-title">{title ?? "What's new in Friday"}</h2>
+          {title && <span id="wn-kicker" className="wn-kicker">What's new in ACode</span>}
+          <h2 id="wn-title">{title ?? "What's new in ACode"}</h2>
           <p className="wn-sub">{summary}</p>
           <ul className="wn-grid">
             {(items ?? []).slice(0, 4).map((it) => (

@@ -8,7 +8,7 @@ import type { ToolContext } from "../src/agent/tools.js";
 /**
  * The plan block: what's done, what's happening, what's left.
  *
- * Two agents write plans in two shapes — a CLI's `todo` with `todos`, Friday's
+ * Two agents write plans in two shapes — a CLI's `todo` with `todos`, ACode's
  * `update_plan` with `steps` — and the room reads one block either way.
  */
 

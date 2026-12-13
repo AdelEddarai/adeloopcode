@@ -1,5 +1,5 @@
 /**
- * A crew mate's screen (Arun, 2026-11-30, the crew powers: "4 · A screen you can watch"): the page it works on in Friday's browser,
+ * A crew mate's screen (Arun, 2026-11-30, the crew powers: "4 · A screen you can watch"): the page it works on in ACode's browser,
  * live beside its chat, with its pointer where it acts, the steps it has taken, and Pause, Take over and Hand back. A sign-in it
  * reaches comes to the person as a card in the chat (SignInCard).
  *
@@ -55,7 +55,7 @@ function useScreenServer(sid: string, invite: string, every = 0): { lanes: Recor
 /** One of the person's buttons on a mate's screen, or a sign-in card's. */
 async function screenAct(sid: string, invite: string, lane: string, act: "pause" | "resume" | "take" | "give" | "signin" | "skip"): Promise<{ ok: true; lanes: Record<string, ScreenView> } | { ok: false; error: string }> {
   const r = await fetch(path(sid, invite), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lane, act }) }).catch(() => null);
-  if (!r) return { ok: false, error: "Couldn't reach Friday." };
+  if (!r) return { ok: false, error: "Couldn't reach ACode." };
   const j = (await r.json().catch(() => ({}))) as { lanes?: Record<string, ScreenView>; error?: string };
   return r.ok ? { ok: true, lanes: j.lanes ?? {} } : { ok: false, error: j.error ?? "That didn't work." };
 }
@@ -115,7 +115,7 @@ function Hosted({ r }: { r: ScreenRec }) {
   }, [slot]);
   // Told to the desktop app as its page once it is drawn, and closed with it.
   useEffect(() => {
-    const b = window.fridayDesktop?.browser;
+    const b = window.acodeDesktop?.browser;
     return () => {
       b?.screen?.(r.sid, r.lane, 0);
       screenViews.delete(r.key);
@@ -127,7 +127,7 @@ function Hosted({ r }: { r: ScreenRec }) {
     screenViews.set(r.key, el);
     el.addEventListener("dom-ready", () => {
       const id = el.getWebContentsId?.();
-      if (id) window.fridayDesktop?.browser?.screen?.(r.sid, r.lane, id);
+      if (id) window.acodeDesktop?.browser?.screen?.(r.sid, r.lane, id);
     });
     el.addEventListener("did-navigate", (e: ViewEvent) => screenMoved(r.key, { url: e.url ?? "" }));
     el.addEventListener("did-navigate-in-page", (e: ViewEvent) => e.isMainFrame && screenMoved(r.key, { url: e.url ?? "" }));
@@ -292,7 +292,7 @@ function Bar({ k, url, yours }: { k: string; url: string; yours: boolean }) {
           }}
         />
       </label>
-      <span className="ms-meta">Friday's browser</span>
+      <span className="ms-meta">ACode's browser</span>
     </div>
   );
 }

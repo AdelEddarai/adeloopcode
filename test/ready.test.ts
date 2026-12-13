@@ -67,5 +67,5 @@ test("work is named for the agent as the session shows it, never the main lane's
   assert.equal(second?.who, "Claude Code 2");
   assert.equal(main?.where, "Add a notes section");
   assert.equal(readyIn({ ...base, mainName: "Ada" } as typeof base)[0]?.who, "Ada", "a name somebody gave it comes first");
-  assert.equal(readyIn({ ...base, engines: {} } as typeof base)[0]?.who, "Friday Code", "no coding tool: Friday's own agent");
+  assert.equal(readyIn({ ...base, engines: {} } as typeof base)[0]?.who, "ACode Code", "no coding tool: ACode's own agent");
 });

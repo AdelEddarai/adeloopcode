@@ -1,18 +1,18 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 /**
- * A crew or a handoff as a link (Arun, 2026-11-28: "local builds send their work to each other easily with a link"), the Friday
+ * A crew or a handoff as a link (Arun, 2026-11-28: "local builds send their work to each other easily with a link"), the ACode
  * side of share-drop.ts. The text is encrypted here with a key made for it (AES-256-GCM); only the ciphertext goes to the share
  * relay, and the key rides in the link after the #, which a browser never sends anywhere. Whoever has the link has the key; the
  * relay never does.
  *
- * The relay is Friday's own at share.tryfridaywork.com, on a subdomain apart from the hosted Friday Team, or one you run yourself
- * (relay-main.ts) named by FRIDAY_SHARE.
+ * The relay is ACode's own at share.tryfridaywork.com, on a subdomain apart from the hosted ACode Team, or one you run yourself
+ * (relay-main.ts) named by ACODE_SHARE.
  */
 
 export const DEFAULT_SHARE = "https://share.tryfridaywork.com";
 export const shareBase = (): string =>
-  (process.env.FRIDAY_SHARE?.trim() || DEFAULT_SHARE).replace(/\/+$/, "");
+  (process.env.ACODE_SHARE?.trim() || DEFAULT_SHARE).replace(/\/+$/, "");
 export type ShareKind = "crew" | "handoff";
 
 type Fetch = (
@@ -69,7 +69,7 @@ export async function makeLink(
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
-    return "Couldn't reach Friday's share service. Check the connection, or save it as a file instead.";
+    return "Couldn't reach ACode's share service. Check the connection, or save it as a file instead.";
   }
   const got = (await res.json().catch(() => ({}))) as {
     id?: string;
@@ -102,18 +102,18 @@ export function parseLink(
 }
 
 /**
- * Fetches and decrypts a link. Only from the share relay Friday is set to use (or a link whose address matches it): a link is
- * something pasted, and Friday shouldn't be made to fetch from wherever one points.
+ * Fetches and decrypts a link. Only from the share relay ACode is set to use (or a link whose address matches it): a link is
+ * something pasted, and ACode shouldn't be made to fetch from wherever one points.
  */
 export async function openLink(
   text: string,
   o: { base?: string; fetch?: Fetch } = {},
 ): Promise<{ kind: ShareKind; text: string } | string> {
   const l = parseLink(text);
-  if (!l) return "That isn't a Friday share link.";
+  if (!l) return "That isn't a ACode share link.";
   const base = (o.base ?? shareBase()).replace(/\/+$/, "");
   if (l.base.toLowerCase() !== base.toLowerCase())
-    return `That link is from ${new URL(l.base).host}, not the share service this Friday uses (${new URL(base).host}).`;
+    return `That link is from ${new URL(l.base).host}, not the share service this ACode uses (${new URL(base).host}).`;
   let res;
   try {
     res = await (o.fetch ?? (fetch as unknown as Fetch))(
@@ -121,7 +121,7 @@ export async function openLink(
       { signal: AbortSignal.timeout(30_000) },
     );
   } catch {
-    return "Couldn't reach Friday's share service. Check the connection and try again.";
+    return "Couldn't reach ACode's share service. Check the connection and try again.";
   }
   if (!res.ok)
     return (

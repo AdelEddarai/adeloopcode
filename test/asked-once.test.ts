@@ -17,7 +17,7 @@ import type { EventBody, SessionEvent } from "../src/types.js";
  */
 
 const ARUN = { id: "u-arun", name: "Arun", kind: "human" as const };
-const AGENT = { id: "agent", name: "Friday", kind: "agent" as const };
+const AGENT = { id: "agent", name: "ACode", kind: "agent" as const };
 
 const log = (rows: [typeof ARUN | typeof AGENT, EventBody][]): SessionEvent[] =>
   rows.map(([actor, body], i) => ({ seq: i + 1, ts: 1000 + i, actor, body }) as SessionEvent);

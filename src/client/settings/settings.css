@@ -1,6 +1,6 @@
-/* ── Settings, the redesign (Arun, 2026-12-04, approving the mock in Friday Work HQ/product/designs/settings-redesign) ──
+/* ── Settings, the redesign (Arun, 2026-12-04, approving the mock in ACode Work HQ/product/designs/settings-redesign) ──
    A side list that stays put (title, search, eight pages), and a column of pages made of cards of rows: label left, control right,
-   headings above the cards, More at a card's foot, a "?" for the long words. Loaded with the Settings page only. Friday's tokens,
+   headings above the cards, More at a card's foot, a "?" for the long words. Loaded with the Settings page only. ACode's tokens,
    so light, dark and frosted all follow. */
 
 :root .set-page { padding: 0 !important; }
@@ -331,7 +331,7 @@ html[data-band="page"] .set-page { --set-top: 16px; }
 .set-page .pool-run-what { font-weight: 500; }
 .set-page .pool-code { font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: 0.08em; }
 
-/* General › Beside you: the apps Friday never reads, as small removable tags, and a field to add one. */
+/* General › Beside you: the apps ACode never reads, as small removable tags, and a field to add one. */
 .bsd-never { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; max-width: 340px; }
 .bsd-app { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 9px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font-size: 12.5px; }
 .bsd-app button { display: grid; place-items: center; width: 18px; height: 18px; border: 0; border-radius: 4px; background: none; color: var(--text-muted); cursor: default; }
@@ -346,7 +346,7 @@ html[data-band="page"] .set-page { --set-top: 16px; }
 html.dark .bsd-time { color-scheme: dark; }
 .bsd-added { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 2px; color: var(--text-muted); font-size: 12.5px; }
 .bsd-added svg { color: var(--green); }
-/* Where Friday sits: three small screens, each showing Friday where it would sit (black at the notch, a pill over the Dock, a card
+/* Where ACode sits: three small screens, each showing ACode where it would sit (black at the notch, a pill over the Dock, a card
    at the corner), the chosen one ringed in the accent. */
 .bsd-places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
 .bsd-place { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 8px 8px 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, transparent); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink); font: 13px/1.35 var(--font); text-align: left; cursor: default; }

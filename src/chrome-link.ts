@@ -8,13 +8,13 @@ import { chromeAsk, goAheadItem, submitKind, type ChromeAsk } from "./chrome-saf
 import type { GoAhead } from "./guardrails.js";
 
 /**
- * Friday for Chrome: the person's own Chrome, paired with the Friday on this computer, where their crew mates work alongside
+ * ACode for Chrome: the person's own Chrome, paired with the Friday on this computer, where their crew mates work alongside
  * them (Arun, 2026-11-30: "I think we build something else like a chrome extension where your crew mates can work along side you
  * in the browser"). The extension is in extension/ at the repository's root, loaded unpacked (Settings › Chrome).
  *
  * Pairing is the phone's (local/phone.ts), made smaller: Settings shows a one-time code, the extension's side panel sends it once
- * and is given a token, of which only a hash is kept here. The extension then reaches Friday on 127.0.0.1 with that token, for a
- * short list of routes (app.ts CHROME_ROUTES), and keeps a socket open (/chrome/ws) down which Friday hands it what a mate does
+ * and is given a token, of which only a hash is kept here. The extension then reaches ACode on 127.0.0.1 with that token, for a
+ * short list of routes (app.ts CHROME_ROUTES), and keeps a socket open (/chrome/ws) down which ACode hands it what a mate does
  * (`command`) and hears back what came of it. Nothing reaches the extension but over that socket, and it acts only in the tabs
  * the person put in a mate's group (extension/background.js).
  */
@@ -26,7 +26,7 @@ export interface ChromeKV {
   hgetall(key: string): Promise<Record<string, string>>;
 }
 
-/** A Chrome paired with this Friday: never its token, only the token's hash. */
+/** A Chrome paired with this ACode: never its token, only the token's hash. */
 export interface ChromeBrowser {
   id: string;
   name: string;
@@ -77,7 +77,7 @@ const PASS_TTL_MS = 15 * 60_000;
 /** How long one action may take before the mate hears Chrome didn't answer. */
 export const CHROME_DEADLINE_MS: Record<string, number> = { open: 45_000, navigate: 45_000, search: 45_000, back: 45_000, forward: 45_000, reload: 45_000, wait: 20_000, screenshot: 30_000, other: 30_000 };
 
-/** The file Friday leaves in the extension's folder so it pairs by itself, without a code (ChromeLink.stamp). */
+/** The file ACode leaves in the extension's folder so it pairs by itself, without a code (ChromeLink.stamp). */
 export const PAIR_FILE = "pair.json";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -96,8 +96,8 @@ export class ChromeLink {
   private readonly key: string;
   /**
    * The key in the extension's folder (stamp): the extension loaded from there sends it and is paired, no code typed (Arun,
-   * 2026-12-01: "easy connecting"). Made new each time Friday starts; anyone who can read that folder is already this computer's
-   * person, as anyone who can read Friday's own folder is.
+   * 2026-12-01: "easy connecting"). Made new each time ACode starts; anyone who can read that folder is already this computer's
+   * person, as anyone who can read ACode's own folder is.
    */
   private readonly autoKey = randomBytes(32).toString("base64url");
 
@@ -148,15 +148,15 @@ export class ChromeLink {
     if (this.pairs.length >= PAIRS_PER_MINUTE) return { status: 429, error: "Too many tries. Wait a minute, then try again." };
     this.pairs.push(now);
     if (auto !== undefined) {
-      if (typeof auto !== "string" || !same(auto, this.autoKey)) return { status: 401, error: "This copy of the extension is from an earlier Friday. Reload it in Chrome's extensions page, or pair with a code." };
+      if (typeof auto !== "string" || !same(auto, this.autoKey)) return { status: 401, error: "This copy of the extension is from an earlier ACode. Reload it in Chrome's extensions page, or pair with a code." };
       return this.mint(name, now);
     }
     const c = this.codeNow;
-    if (!c || c.until < now || c.tries >= CODE_TRIES) return { status: 401, error: "That code has run out. Make a new one in Friday › Settings › Chrome." };
+    if (!c || c.until < now || c.tries >= CODE_TRIES) return { status: 401, error: "That code has run out. Make a new one in ACode › Settings › Chrome." };
     const given = typeof code === "string" ? code.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
     if (!same(given.padEnd(8, " ").slice(0, 8), c.code)) {
       c.tries++;
-      return { status: 401, error: c.tries >= CODE_TRIES ? "Too many wrong codes. Make a new one in Friday › Settings › Chrome." : "That isn't the code Friday shows." };
+      return { status: 401, error: c.tries >= CODE_TRIES ? "Too many wrong codes. Make a new one in ACode › Settings › Chrome." : "That isn't the code ACode shows." };
     }
     this.codeNow = null;
     return this.mint(name, now);
@@ -172,7 +172,7 @@ export class ChromeLink {
     return { token, id };
   }
 
-  /** The pairing key left in an extension folder Chrome loads from, with where this Friday is. */
+  /** The pairing key left in an extension folder Chrome loads from, with where this ACode is. */
   async stamp(dir: string): Promise<void> {
     if (!existsSync(path.join(dir, "manifest.json"))) return;
     await writeFile(path.join(dir, PAIR_FILE), JSON.stringify({ base: this.o.friday, key: this.autoKey }), { mode: 0o600 });
@@ -192,7 +192,7 @@ export class ChromeLink {
     if (!m.has(id)) return false;
     m.delete(id);
     await this.o.kv.hdel(this.key, id);
-    if (this.socket?.id === id) this.socket.ws.close(4001, "Forgotten in Friday's Settings");
+    if (this.socket?.id === id) this.socket.ws.close(4001, "Forgotten in ACode's Settings");
     return true;
   }
 
@@ -208,7 +208,7 @@ export class ChromeLink {
   }
 
   /**
-   * A socket from the extension: its first message is its token. One Chrome at a time is the one Friday works in: the newest to
+   * A socket from the extension: its first message is its token. One Chrome at a time is the one ACode works in: the newest to
    * connect, the one the person last opened.
    */
   attach(ws: WebSocket, _req?: http.IncomingMessage): void {
@@ -258,7 +258,7 @@ export class ChromeLink {
       if (this.socket?.ws !== ws) return;
       this.socket = null;
       // What it was doing ends now, said: nothing waits on a Chrome that went.
-      for (const [id, w] of this.waits) (this.waits.delete(id), w.done({ ok: false, output: "Chrome disconnected from Friday before it answered (closed, or the extension reloaded)." }));
+      for (const [id, w] of this.waits) (this.waits.delete(id), w.done({ ok: false, output: "Chrome disconnected from ACode before it answered (closed, or the extension reloaded)." }));
     });
     ws.on("error", () => {});
   }
@@ -266,7 +266,7 @@ export class ChromeLink {
   /** One action, done in the person's Chrome for `mate`: the extension's answer, or why there is none. */
   command(mate: ChromeMate, ask: ChromeAsk, o: { approved?: string; signal?: AbortSignal; ms?: number } = {}): Promise<ChromeReply> {
     const s = this.socket;
-    if (!s || s.ws.readyState !== 1) return Promise.resolve({ ok: false, output: "The person's Chrome isn't connected to Friday right now (closed, or the extension is off). Ask them to open Chrome and the Friday side panel, then try again; until then, do it another way." });
+    if (!s || s.ws.readyState !== 1) return Promise.resolve({ ok: false, output: "The person's Chrome isn't connected to ACode right now (closed, or the extension is off). Ask them to open Chrome and the ACode side panel, then try again; until then, do it another way." });
     const id = randomBytes(6).toString("hex");
     const ms = o.ms ?? CHROME_DEADLINE_MS[ask.action] ?? CHROME_DEADLINE_MS.other!;
     return new Promise<ChromeReply>((resolve) => {
@@ -316,7 +316,7 @@ export class ChromeLink {
 export function chromeTool(link: ChromeLink, crewSid: (sid: string) => Promise<boolean>, mateOf: (sid: string, lane: string) => Promise<ChromeMate | null>) {
   return {
     /**
-     * Always, to a crew mate: its coding tool reads the list of tools once, when it starts, so a Chrome that connects later (Friday
+     * Always, to a crew mate: its coding tool reads the list of tools once, when it starts, so a Chrome that connects later (ACode
      * just restarted, Chrome opened after) was never offered to it (Arun, 2026-12-01: Ivy "Your Chrome is still not connected"
      * with the panel saying Connected). A call while no Chrome is connected says so (command).
      */
@@ -343,8 +343,8 @@ export function chromeTool(link: ChromeLink, crewSid: (sid: string) => Promise<b
         const kind = submitKind(r.needs.label) ?? "outside";
         const { item, why } = goAheadItem(kind, r.needs.label, r.needs.url);
         const pass = link.passFor(sid, lane, { ...ask, ...(r.tab !== undefined ? { tab: r.tab } : {}) }, r.needs.label);
-        // Said to the mate only where its runner can't ask (an older Friday, an own model's run): the click isn't done.
-        return { output: `${why} That waits for the person's go-ahead, and Friday couldn't ask them from here, so it wasn't clicked. Tell them what you were about to do.`, isError: true, goAhead: { tag: kind, item, why, pass } };
+        // Said to the mate only where its runner can't ask (an older ACode, an own model's run): the click isn't done.
+        return { output: `${why} That waits for the person's go-ahead, and ACode couldn't ask them from here, so it wasn't clicked. Tell them what you were about to do.`, isError: true, goAhead: { tag: kind, item, why, pass } };
       }
       if (r.image) return { output: r.output, content: [{ type: "image", data: r.image.data, mimeType: r.image.mime }, { type: "text", text: r.output }], ...(r.ok ? {} : { isError: true }) };
       return { output: r.output || (r.ok ? "Done." : "Chrome couldn't do that."), ...(r.ok ? {} : { isError: true }) };
@@ -354,8 +354,8 @@ export function chromeTool(link: ChromeLink, crewSid: (sid: string) => Promise<b
 
 /**
  * What the extension reaches with its token (and nothing else): the crew and a mate's chat, a message to a mate, what waits on the
- * person and their answer, stopping a mate (Take back), and keeping a passage in a mate's Knowledge. Each is Friday's own route,
- * passed as Friday's own page would ask it (app.ts chromeEntry), with that route's own checks.
+ * person and their answer, stopping a mate (Take back), and keeping a passage in a mate's Knowledge. Each is ACode's own route,
+ * passed as ACode's own page would ask it (app.ts chromeEntry), with that route's own checks.
  */
 export const CHROME_ROUTES: [string, RegExp][] = [
   ["GET", /^\/api\/chrome\/crew$/],
@@ -373,8 +373,8 @@ export const extensionOrigin = (o: unknown): boolean => typeof o === "string" &&
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
 /**
- * How a request reaches Friday as the extension's: "pair" (the code, sent once from its side panel), "token" (one of
- * CHROME_ROUTES, with its token), or null (not the extension's: Friday's usual rules). Only on this computer's own address, and
+ * How a request reaches ACode as the extension's: "pair" (the code, sent once from its side panel), "token" (one of
+ * CHROME_ROUTES, with its token), or null (not the extension's: ACode's usual rules). Only on this computer's own address, and
  * only from an extension's page or with no page at all: another site's page is never let through this way.
  */
 export function chromeRequest(method: string, pathname: string, h: { host?: string; origin?: string | string[]; [k: string]: unknown }): "pair" | "token" | null {
@@ -389,15 +389,15 @@ export function chromeRequest(method: string, pathname: string, h: { host?: stri
 /** The extension's socket: from an extension's page, on this computer's own address. */
 export const chromeSocket = (pathname: string, h: { host?: string; origin?: string }): boolean => pathname === "/chrome/ws" && LOCAL_HOST.test(String(h.host ?? "")) && extensionOrigin(h.origin);
 
-/** The extension's files, as Friday ships them: beside the app's bundle, at the repository's root in development, or FRIDAY_CHROME_EXT. */
+/** The extension's files, as ACode ships them: beside the app's bundle, at the repository's root in development, or ACODE_CHROME_EXT. */
 export function chromeExtensionSource(here: string, cwd = process.cwd()): string | null {
-  const tries = [process.env.FRIDAY_CHROME_EXT, path.join(here, "chrome-extension"), path.join(here, "..", "chrome-extension"), path.join(here, "..", "extension"), path.join(cwd, "extension")];
+  const tries = [process.env.ACODE_CHROME_EXT, path.join(here, "chrome-extension"), path.join(here, "..", "chrome-extension"), path.join(here, "..", "extension"), path.join(cwd, "extension")];
   for (const t of tries) if (t && existsSync(path.join(t, "manifest.json"))) return t;
   return null;
 }
 
 /**
- * The extension copied into Friday's own folder (`dest`), where Chrome loads it from: the same place across Friday's updates, so
+ * The extension copied into ACode's own folder (`dest`), where Chrome loads it from: the same place across ACode's updates, so
  * Load unpacked is done once, and each update's files replace the last's there (Chrome reads them again on its next start, or
  * with the extension's reload).
  */
@@ -410,18 +410,18 @@ export async function placeExtension(from: string, dest: string): Promise<string
 /**
  * Where Friday puts the extension for Load unpacked: ~/Friday/Friday for Chrome, a folder a person can see and find in the picker
  * Chrome opens (Arun, 2026-11-30: "make the extension folder easy to find and get on mac and others as well because it is hard to
- * load unpacked"). It was ~/.friday/chrome-extension, which macOS and Linux hide from Finder and from that picker.
+ * load unpacked"). It was ~/.acode/chrome-extension, which macOS and Linux hide from Finder and from that picker.
  */
 export const visibleExtensionFolder = (home: string) => path.join(home, "Friday", "Friday for Chrome");
 
-/** Whether the folder holds this build's extension: its manifest the same as the one Friday ships. */
+/** Whether the folder holds this build's extension: its manifest the same as the one ACode ships. */
 export async function extensionCurrent(from: string, dest: string): Promise<boolean> {
   const [a, b] = await Promise.all([readFile(path.join(from, "manifest.json"), "utf8").catch(() => null), readFile(path.join(dest, "manifest.json"), "utf8").catch(() => null)]);
   return a !== null && a === b;
 }
 
 /**
- * The extension put where Settings names it, when it isn't there or is an older build's, and refreshed where an earlier Friday put
+ * The extension put where Settings names it, when it isn't there or is an older build's, and refreshed where an earlier ACode put
  * it (`also`), so a Chrome that loaded it from there still gets this build's when it reloads.
  */
 export async function keepExtension(from: string, dest: string, also: readonly string[] = []): Promise<string> {

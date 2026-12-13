@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -5,14 +6,14 @@ import { contains } from "../folder-key.js";
 
 /**
  * The folders a lane's tool may work in besides its own, as each tool's --add-dir has them (Arun, 2026-10-19: every tool as
- * capable in Friday as on its own). Kept on this computer for the folder they were given with, so the lane started again (a
+ * capable in ACode as on its own). Kept on this computer for the folder they were given with, so the lane started again (a
  * new mode or model, Reconnect, the app opened again) still has them though the page that starts it doesn't say them.
  */
 
 /** More than this is a list nobody chose folder by folder. */
 export const MAX_DIRS = 8;
 
-const file = () => process.env.FRIDAY_EXTRA_DIRS ?? path.join(homedir(), ".friday", "extra-dirs.json");
+const file = () => process.env.ACODE_EXTRA_DIRS ?? path.join(acodeHome(), "extra-dirs.json");
 const key = (folder: string) => path.resolve(folder);
 const isDir = (p: string) => stat(p).then((s) => s.isDirectory(), () => false);
 

@@ -65,7 +65,7 @@ test("a script: exit 0 goes, anything else skips, its first printed line is the 
   const dir = await mkdtemp(path.join(tmpdir(), "friday-pf-"));
   try {
     const run = (script: string) => runPreflightScript({ script, cwd: dir, statePath: path.join(dir, "s", "state"), trigger: "CI failed", event: "checkout totals" });
-    const go = await run(sh(`echo "a new failure: $FRIDAY_EVENT"\necho second line`, `"a new failure: $env:FRIDAY_EVENT"\n'second line'`));
+    const go = await run(sh(`echo "a new failure: $ACODE_EVENT"\necho second line`, `"a new failure: $env:ACODE_EVENT"\n'second line'`));
     assert.deepEqual([go.go, go.reason, go.code], [true, "a new failure: checkout totals", 0]);
     const skip = await run(sh(`echo; echo "  known flaky  "; exit 3`, `''\n'  known flaky  '\nexit 3`));
     assert.deepEqual([skip.go, skip.reason, skip.code], [false, "known flaky", 3]);
@@ -96,10 +96,10 @@ test("a script: stopped at its time limit and skipped, saying so", async () => {
 test("a script keeps a small state file between runs, and Try it works on a copy of it", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "friday-pf-state-"));
   const statePath = path.join(dir, "preflight", "a1.state");
-  // Counts its runs in $FRIDAY_STATE; goes only on the second.
+  // Counts its runs in $ACODE_STATE; goes only on the second.
   const script = sh(
-    `n=$(cat "$FRIDAY_STATE" 2>/dev/null || echo 0)\nn=$((n+1))\necho $n > "$FRIDAY_STATE"\necho "run $n"\n[ "$n" -eq 2 ]`,
-    `$n = if (Test-Path $env:FRIDAY_STATE) { [int](Get-Content $env:FRIDAY_STATE) } else { 0 }\n$n++\nSet-Content -Path $env:FRIDAY_STATE -Value $n\n"run $n"\nif ($n -eq 2) { exit 0 } else { exit 1 }`,
+    `n=$(cat "$ACODE_STATE" 2>/dev/null || echo 0)\nn=$((n+1))\necho $n > "$ACODE_STATE"\necho "run $n"\n[ "$n" -eq 2 ]`,
+    `$n = if (Test-Path $env:ACODE_STATE) { [int](Get-Content $env:ACODE_STATE) } else { 0 }\n$n++\nSet-Content -Path $env:ACODE_STATE -Value $n\n"run $n"\nif ($n -eq 2) { exit 0 } else { exit 1 }`,
   );
   try {
     const one = await runPreflightScript({ script, cwd: dir, statePath, trigger: "", event: "" });
@@ -126,7 +126,7 @@ test("six coding templates, each a whole draft with a preflight in both shells' 
     assert.ok(t.does.trim() && t.name.trim() && t.lines.when && t.lines.preflight && t.lines.does && t.cadence, t.id);
     for (const win of [false, true]) assert.ok(cleanPreflight(templatePreflight(t.preflight, win)), `${t.id}: its preflight saves`);
     if (t.preflight.kind === "script") {
-      assert.ok(t.preflight.posix.includes("FRIDAY_STATE") || t.id === "weekly-deps", `${t.id}: keeps its place`);
+      assert.ok(t.preflight.posix.includes("ACODE_STATE") || t.id === "weekly-deps", `${t.id}: keeps its place`);
       assert.ok(!/\$\{/.test(t.preflight.windows), `${t.id}: PowerShell spelling has no sh-only expansions`);
       assert.ok(!/\r/.test(t.preflight.posix), `${t.id}: LF line ends for sh`);
     }
@@ -153,7 +153,7 @@ test("a schedule's last slots, as Try it's events when nothing has run yet", () 
 test("in the app: a webhook run its script preflight skips is kept with the reason, counts nothing against the day, and Try it runs over the last events", async (t) => {
   const { startLocal } = await import("../src/local/start.js");
   const home = await mkdtemp(path.join(tmpdir(), "friday-pf-app-"));
-  process.env.FRIDAY_HOME = path.join(home, ".friday");
+  process.env.ACODE_HOME = path.join(home, ".friday");
   const friday = await startLocal({ home, port: 0 });
   t.after(async () => {
     await friday.close();
@@ -167,7 +167,7 @@ test("in the app: a webhook run its script preflight skips is kept with the reas
   };
   type Run = { id: string; status: string; note?: string; trigger: string; preflight?: { go: boolean; reason: string; kind: string } };
   // Skips anything that doesn't say "deploy".
-  const script = sh(`case "$FRIDAY_EVENT" in *deploy*) echo "a deploy"; exit 0 ;; *) echo "not a deploy: $FRIDAY_EVENT"; exit 1 ;; esac`, `if ($env:FRIDAY_EVENT -like '*deploy*') { 'a deploy'; exit 0 } else { "not a deploy: $env:FRIDAY_EVENT"; exit 1 }`);
+  const script = sh(`case "$ACODE_EVENT" in *deploy*) echo "a deploy"; exit 0 ;; *) echo "not a deploy: $ACODE_EVENT"; exit 1 ;; esac`, `if ($env:ACODE_EVENT -like '*deploy*') { 'a deploy'; exit 0 } else { "not a deploy: $env:ACODE_EVENT"; exit 1 }`);
   const { automation } = await call<{ automation: { id: string; when: { url: string }; preflight: unknown } }>("/api/automations", "POST", {
     name: "On deploy",
     when: { kind: "webhook" },
@@ -192,7 +192,7 @@ test("in the app: a webhook run its script preflight skips is kept with the reas
   // Try it, on a changed script, before saving: over the two events it has seen, newest first.
   const tried = await call<{ source: string; results: { trigger: string; go: boolean; reason: string }[] }>("/api/automations/preflight/try", "POST", {
     id: automation.id,
-    preflight: { kind: "script", script: sh(`echo "would look at: $FRIDAY_EVENT"; exit 0`, `"would look at: $env:FRIDAY_EVENT"; exit 0`) },
+    preflight: { kind: "script", script: sh(`echo "would look at: $ACODE_EVENT"; exit 0`, `"would look at: $env:ACODE_EVENT"; exit 0`) },
   });
   assert.equal(tried.source, "runs");
   assert.deepEqual(tried.results.map((r) => [r.trigger, r.go, r.reason]), [

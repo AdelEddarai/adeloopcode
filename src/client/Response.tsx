@@ -151,8 +151,8 @@ const hostOf = (u: string) => {
 
 /** A tool call as a sentence: the verb, and what it touched. */
 /**
- * A call to Friday's own tools (agent-mesh.ts), said as what it did: talking with the crew ("@", counted together in a run's line
- * as "talked with the crew"), the board, notes and Friday's browser.
+ * A call to ACode's own tools (agent-mesh.ts), said as what it did: talking with the crew ("@", counted together in a run's line
+ * as "talked with the crew"), the board, notes and ACode's browser.
  */
 function fridayStep(tool: string, s: (...keys: string[]) => string): Pick<Step, "mark" | "verb" | "target"> {
   const to = s("to", "agent", "name", "to_agent");
@@ -259,7 +259,7 @@ export function stepFor(call: ToolCall, args: Record<string, unknown>, askedName
       if (call.name.startsWith("mcp__")) {
         const [, server = "", ...rest] = call.name.split("__");
         const tool = rest.join("__");
-        // Friday's own tools, in plain words: "friday" alone stood for every one of them ("Worked 55s · ran 3 commands, friday").
+        // ACode's own tools, in plain words: "friday" alone stood for every one of them ("Worked 55s · ran 3 commands, friday").
         if (server === "friday") return fridayStep(tool, s);
         return { mark: "⇄", verb: `Used ${tool.replace(/_/g, " ")}`, target: server };
       }
@@ -344,7 +344,7 @@ export function StepList({ steps, shown: picked, onShown }: { steps: Step[]; sho
                 onClick={(e) => {
                   // Whose step it is: its path is in that agent's folder (as the code blocks and file chips in the words say).
                   const said = e.currentTarget.closest<HTMLElement>("[data-lane]")?.dataset.lane;
-                  window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: s.file, ...(said && said !== "main" ? { lane: said } : {}) }, cancelable: true }));
+                  window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: s.file, ...(said && said !== "main" ? { lane: said } : {}) }, cancelable: true }));
                 }}
               >
                 <FileIcon path={s.file!} size={13} />
@@ -526,7 +526,7 @@ export function RunLog({
  * their places above (StepGroup). "N files changed" opens the changes; the files aren't listed here as well, where a run
  * of sixty filled the screen with chips that said less than the Diff panel does (Arun, 2026-10-18).
  */
-export function RunMeta({ files, live, onFile, startedAt, endedAt, tokens, compacted, waiting = false, forecast, tokensApart = false, quietWait = false, doing = "Working", noTime = false }: { /** The run's own line says how long (run-line.tsx): not here as well. */ noTime?: boolean; /** What it is at while it works: "Writing" once its answer streams. */ doing?: string; /** Waiting on a card that says how long itself (a permission card): no "Waiting for an answer" line too (audit CODE-21 A). */ quietWait?: boolean; /** The tokens are said on the reply's own icon row (audit CODE-11 B): not here as well. */ tokensApart?: boolean; files: FileChange[]; live: boolean; onFile?: () => void; startedAt?: number; endedAt?: number; tokens?: number; /** The conversation's size before Friday had it compacted for this run. */ compacted?: number; /** Its turn waits on a person (a question, a permission): not working. */ waiting?: boolean; /** While it works: about how long is left, and when its window fills at this pace (runForecast.ts). */ forecast?: string }) {
+export function RunMeta({ files, live, onFile, startedAt, endedAt, tokens, compacted, waiting = false, forecast, tokensApart = false, quietWait = false, doing = "Working", noTime = false }: { /** The run's own line says how long (run-line.tsx): not here as well. */ noTime?: boolean; /** What it is at while it works: "Writing" once its answer streams. */ doing?: string; /** Waiting on a card that says how long itself (a permission card): no "Waiting for an answer" line too (audit CODE-21 A). */ quietWait?: boolean; /** The tokens are said on the reply's own icon row (audit CODE-11 B): not here as well. */ tokensApart?: boolean; files: FileChange[]; live: boolean; onFile?: () => void; startedAt?: number; endedAt?: number; tokens?: number; /** The conversation's size before ACode had it compacted for this run. */ compacted?: number; /** Its turn waits on a person (a question, a permission): not working. */ waiting?: boolean; /** While it works: about how long is left, and when its window fills at this pace (runForecast.ts). */ forecast?: string }) {
   // The clock only runs while there is something to time.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -554,7 +554,7 @@ export function RunMeta({ files, live, onFile, startedAt, endedAt, tokens, compa
           time && (live ? <Shine key="t" on={!waiting} className={`rsp-meta-live${waiting ? " needs" : ""}`}>{time}</Shine> : <span key="t">{time}</span>),
           changed && (onFile ? <button key="f" type="button" className="rsp-meta-link" onClick={onFile}>{changed}</button> : <span key="f">{changed}</span>),
           used && <span key="u" className="rsp-meta-tokens">{used}</span>,
-          trimmed && <span key="c" title="Every step re-reads the conversation, so Friday had the tool summarise it first">{trimmed}</span>,
+          trimmed && <span key="c" title="Every step re-reads the conversation, so ACode had the tool summarise it first">{trimmed}</span>,
         ]
           .filter(Boolean)
           .flatMap((el, i) => (i ? [<span key={`s${i}`} aria-hidden> · </span>, el] : [el]))}

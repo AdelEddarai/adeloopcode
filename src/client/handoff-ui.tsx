@@ -12,7 +12,7 @@ import { teammateMark } from "./Teammates.js";
  *
  * An agent was a name in a chip and the same little bot for all of them. Each kind now has its own face, used the same
  * way everywhere an agent shows up in a handoff: a CLI wears its maker's mark and colour, a saved agent wears its own
- * icon on its own colour, and Friday Code is Friday's. Seeing "Claude Code → Reviewer" is then a thing you can read
+ * icon on its own colour, and ACode Code is ACode's. Seeing "Claude Code → Reviewer" is then a thing you can read
  * at a glance rather than two grey words.
  */
 
@@ -28,15 +28,15 @@ export interface Look {
 }
 
 const AGENT_TINT: Record<string, string> = { indigo: "#7c5cff", green: "#4fd1a1", violet: "#a898ff", amber: "#f2b453", pink: "#f472b6", teal: "#2dd4bf", red: "#ff7b72", blue: "#60a5fa" };
-// Friday Code takes the text colour, so its mark is as dark as the page is light, and the reverse.
-const FRIDAY_TINT = "var(--ink)";
+// ACode Code takes the text colour, so its mark is as dark as the page is light, and the reverse.
+const ACODE_TINT = "var(--ink)";
 
 export const tintOfColor = (color: string): string => AGENT_TINT[color] ?? AGENT_TINT.indigo!;
 export const tintOfEngine = (tool: EngineTool): string => TOOL_INFO[tool].tint;
 
 /** An agent's name; two of the same tool are "Claude Code" and "Claude Code 2", so a tab, a speaker line or a handoff can tell them apart. */
 /**
- * What a hand-off's card shows as its task: the task itself, not the brief Friday wrapped it in for the agent taking it ("Carry
+ * What a hand-off's card shows as its task: the task itself, not the brief ACode wrapped it in for the agent taking it ("Carry
  * on with this task, which … Don't start over: what it already did is in the record…\n\nThe task:\n…"), which read as internal
  * prompt text under a "the task" label that "The task:" then said again (Arun, 2026-10-28: "iron everything and ensure we are
  * good… any logic errors and fixes"). A task a person wrote is shown as they wrote it.
@@ -62,7 +62,7 @@ export function agentLook(state: SessionState, lane: string | null, size = 14): 
   if (lane === null) return { kind: "agent", mark: <Icon name="agent" size={size} />, tint: AGENT_TINT.indigo!, label: "agent" };
   // A teammate wears its face (Teammates.tsx) wherever an agent's mark shows.
   const mate = state.options.team ? teammateMark(lane, size) : null;
-  if (mate) return mate.tool === "friday" ? { kind: "friday", mark: mate.mark, tint: FRIDAY_TINT, label: "Friday Code" } : { kind: mate.tool, mark: mate.mark, tint: TOOL_INFO[mate.tool].tint, label: engineName(mate.tool) };
+  if (mate) return mate.tool === "friday" ? { kind: "friday", mark: mate.mark, tint: ACODE_TINT, label: "ACode Code" } : { kind: mate.tool, mark: mate.mark, tint: TOOL_INFO[mate.tool].tint, label: engineName(mate.tool) };
   const engine = state.engines[lane];
   if (engine?.tool) return { kind: engine.tool, mark: <EngineMark tool={engine.tool} size={size} />, tint: TOOL_INFO[engine.tool].tint, label: engineName(engine.tool) };
   const def = lane === MAIN_LANE ? null : state.lanes.find((l) => l.id === lane);
@@ -71,14 +71,14 @@ export function agentLook(state: SessionState, lane: string | null, size = 14): 
   const named = !agent && def ? ENGINE_TOOLS.find((t) => def.name.toLowerCase().includes(t)) : undefined;
   if (named) return { kind: named, mark: <EngineMark tool={named} size={size} />, tint: TOOL_INFO[named].tint, label: engineName(named) };
   if (agent) return { kind: "agent", mark: <Icon name={(agent.icon as IconName | undefined) ?? "agent"} size={size} />, tint: AGENT_TINT[agent.color] ?? AGENT_TINT.indigo!, label: "saved agent" };
-  // Friday's own agents each wear a face of their own (agent-face.ts), so two of them are told apart before their names are read
-  // (audit B-20). The session's own agent keeps Friday's colour as its tint.
+  // ACode's own agents each wear a face of their own (agent-face.ts), so two of them are told apart before their names are read
+  // (audit B-20). The session's own agent keeps ACode's colour as its tint.
   const face = faceOf(state, lane);
-  return { kind: "friday", mark: <FridayFace state={state} lane={lane} size={size} />, tint: lane === MAIN_LANE ? FRIDAY_TINT : face.tint, label: "Friday Code" };
+  return { kind: "friday", mark: <ACodeFace state={state} lane={lane} size={size} />, tint: lane === MAIN_LANE ? ACODE_TINT : face.tint, label: "ACode Code" };
 }
 
-/** A Friday agent's face: the mascot body and colour its lane picks (agent-face.ts), still, sized like a mark. */
-export function FridayFace({ state, lane, size = 14, mood = "idle", still = true }: { state: Pick<SessionState, "lanes">; lane: string; size?: number; mood?: MascotMood; still?: boolean }) {
+/** A ACode agent's face: the mascot body and colour its lane picks (agent-face.ts), still, sized like a mark. */
+export function ACodeFace({ state, lane, size = 14, mood = "idle", still = true }: { state: Pick<SessionState, "lanes">; lane: string; size?: number; mood?: MascotMood; still?: boolean }) {
   const face = faceOf(state, lane);
   return <Mascot kind={face.kind} hue={face.hue} mood={mood} size={size} still={still} className="agent-face" />;
 }
@@ -128,7 +128,7 @@ export function suggestTarget(state: SessionState, from: string, candidates: str
     const fromTool = state.engines[from];
     const tool = state.engines[id];
     // Out of usage: anyone not on the same account can carry on, and that matters more than what the run left. The same tool
-    // on the same computer is the same sign-in, so out too; Friday Code, or a teammate's, isn't.
+    // on the same computer is the same sign-in, so out too; ACode Code, or a teammate's, isn't.
     if (s.limited && !(tool?.tool && tool.tool === fromTool?.tool && tool.hostId === fromTool?.hostId))
       [score, why] = [6, `${fromTool?.tool ? engineName(fromTool.tool) : laneLabel(state, from)} is out of usage; this one isn't`];
     else if (s.tests === "fail" && has(profile, /\b(fix|debug|root cause|diagnos|repair)/)) [score, why] = [5, "A test is failing, and this one fixes things"];

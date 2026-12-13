@@ -1,10 +1,10 @@
 "use strict";
-// Which files have unsaved edits in the IDE, told to Friday (Arun, 2026-11-19, wave 4: "Rewind an agent run… if the person has unsaved
-// edits in a file the rewind touches, say so in the confirm and keep their buffer"). Friday's page asks before it rewinds a chat, and its
+// Which files have unsaved edits in the IDE, told to ACode (Arun, 2026-11-19, wave 4: "Rewind an agent run… if the person has unsaved
+// edits in a file the rewind touches, say so in the confirm and keep their buffer"). ACode's page asks before it rewinds a chat, and its
 // confirm names the files going back that the person is still typing in. The IDE itself keeps a dirty buffer as it is when the file
 // changes under it, and asks before saving over it, so nothing is lost; this only lets the page say so first.
 //
-// Posted when the set changes (after a pause in typing), and every 15 seconds while it isn't empty: Friday counts a list that stops
+// Posted when the set changes (after a pause in typing), and every 15 seconds while it isn't empty: ACode counts a list that stops
 // coming as empty (src/vscode-dirty.ts), since a closed window can't clear its own.
 
 const HEARTBEAT_MS = 15000;
@@ -92,11 +92,11 @@ function register(vscode, context, { roots, relative, post }) {
   return { paths: () => dirtyPaths(vscode, roots, relative), flush: send };
 }
 
-/** Friday's POST /api/vscode/dirty, quiet when it can't be reached (nothing here is worth a warning). */
+/** ACode's POST /api/vscode/dirty, quiet when it can't be reached (nothing here is worth a warning). */
 function poster(env) {
   return async (body) => {
-    const base = env.FRIDAY_URL;
-    const token = env.FRIDAY_VSCODE_TOKEN;
+    const base = env.ACODE_URL;
+    const token = env.ACODE_VSCODE_TOKEN;
     if (!base || !token) return false;
     try {
       const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/dirty`, { method: "POST", headers: { "content-type": "application/json", "x-friday-vscode": token }, body: JSON.stringify(body) });

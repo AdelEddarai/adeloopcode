@@ -12,7 +12,7 @@ import { dialOptions, keyServer } from "../src/runner/dial.js";
 
 /**
  * This install's key (src/local/local-key.ts; security audit 2026-11-27, server H2 and desktop-runner H2): the open-source
- * edition answered anything on the computer that said it was Friday's own page, so another account or a sandboxed program had
+ * edition answered anything on the computer that said it was ACode's own page, so another account or a sandboxed program had
  * its API and its terminal. Now every request and socket carries the key, which only this person's account can read.
  */
 
@@ -24,7 +24,7 @@ const opens = (url: string, headers: Record<string, string> = {}) =>
     ws.once("error", () => resolve(false));
   });
 
-test("Friday on this computer answers only what carries this install's key", async (t) => {
+test("ACode on this computer answers only what carries this install's key", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-key-"));
   const friday = await startLocal({ home, port: 0 });
   t.after(async () => {
@@ -39,7 +39,7 @@ test("Friday on this computer answers only what carries this install's key", asy
   assert.equal((await readFile(path.join(home, "local-key"), "utf8")).trim(), friday.key);
   if (process.platform !== "win32") assert.equal((await stat(path.join(home, "local-key"))).mode & 0o777, 0o600, "kept to this person's account");
 
-  // A program on this computer, saying it is Friday's own page: every route that reads or changes anything.
+  // A program on this computer, saying it is ACode's own page: every route that reads or changes anything.
   const forged = { "x-friday-local": "1", origin: friday.url };
   for (const [method, route] of [
     ["GET", "/api/me"],
@@ -64,14 +64,14 @@ test("Friday on this computer answers only what carries this install's key", asy
   // The terminal is a shell: its socket, the page's, a runner's and a link's are all turned away before they open.
   for (const p of ["/term?machine=here", "/ws", "/runner", "/link"]) {
     assert.equal(await opens(ws + p), false, `${p} without the key`);
-    assert.equal(await opens(ws + p, { origin: friday.url }), false, `${p} saying it is Friday's page`);
+    assert.equal(await opens(ws + p, { origin: friday.url }), false, `${p} saying it is ACode's page`);
   }
 
-  // With it, as Friday's own programs send it and as its page does.
+  // With it, as ACode's own programs send it and as its page does.
   assert.equal((await fetch(`${friday.url}/api/me`, { headers: key })).status, 200, "the header");
   assert.equal((await fetch(`${friday.url}/api/me`, { headers: { cookie: `other=1; ${keyCookie(port)}=${friday.key}` } })).status, 200, "the page's cookie");
   assert.equal(await opens(`${ws}/term?machine=here`, key), true, "the terminal, with the key");
-  assert.equal(await opens(`${ws}/term?machine=here`, { cookie: `${keyCookie(port)}=${friday.key}`, origin: friday.url }), true, "the terminal, from Friday's page");
+  assert.equal(await opens(`${ws}/term?machine=here`, { cookie: `${keyCookie(port)}=${friday.key}`, origin: friday.url }), true, "the terminal, from ACode's page");
 
   // Another site's page is refused as before, key or no key: a browser would not send it the cookie, and this is the second wall.
   const cross = await fetch(`${friday.url}/api/me`, { headers: { ...key, origin: "https://evil.example" } });
@@ -80,7 +80,7 @@ test("Friday on this computer answers only what carries this install's key", asy
   const renamed = await new Promise<number>((resolve, reject) => http.get(`${friday.url}/api/me`, { headers: { ...key, host: "evil.example" } }, (r) => (r.resume(), resolve(r.statusCode ?? 0))).on("error", reject));
   assert.equal(renamed, 403, "a name that resolves here");
 
-  // What needs no key: whether this is Friday (a second start asks), and routes with a credential of their own, still checked.
+  // What needs no key: whether this is ACode (a second start asks), and routes with a credential of their own, still checked.
   assert.equal((await fetch(`${friday.url}/api/info`)).status, 200);
   const outside = await fetch(`${friday.url}/api/outside/call`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer nope" }, body: "{}" });
   assert.equal(outside.status, 401, "an outside agent still needs its own token");
@@ -90,11 +90,11 @@ test("Friday on this computer answers only what carries this install's key", asy
   const page = await fetch(friday.url + "/");
   const html = await page.text();
   assert.equal(page.status, 200);
-  assert.match(html, /hasn't been let into Friday/);
+  assert.match(html, /hasn't been let into ACode/);
   assert.ok(!html.includes(friday.key) && !page.headers.get("set-cookie"), "the page hands nothing over");
   assert.equal((await fetch(`${friday.url}/?session=abc`)).headers.get("set-cookie"), null);
 
-  // A pass (the link the command opens) is traded for the cookie once, from Friday's own page only.
+  // A pass (the link the command opens) is traded for the cookie once, from ACode's own page only.
   const enter = (k: string, headers: Record<string, string> = { origin: friday.url }) => fetch(`${friday.url}/api/local/enter`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ k }) });
   assert.equal((await enter("nonsense")).status, 401);
   assert.equal((await enter(mintTicket("another install's key"))).status, 401);
@@ -111,7 +111,7 @@ test("Friday on this computer answers only what carries this install's key", asy
   assert.equal((await enter(pass)).status, 401, "a pass works once");
   assert.match(enterLink(friday.url, friday.key), /^http:\/\/127\.0\.0\.1:\d+\/#k=/, "after the #, which a browser never sends");
 
-  // A second start on the same folder hands back the same key, for whoever opens the Friday already running.
+  // A second start on the same folder hands back the same key, for whoever opens the ACode already running.
   const again = await startLocal({ home, port: 0 });
   assert.equal(again.already, true);
   assert.equal(again.key, friday.key);
@@ -136,7 +136,7 @@ test("a key is matched whole, as a header or the cookie for this port only", () 
   const req = (headers: Record<string, string>) => ({ headers });
   assert.ok(hasKey(req({ [KEY_HEADER]: key }), key, 4321));
   assert.ok(hasKey(req({ cookie: `a=b; friday_key_4321=${key}` }), key, 4321));
-  assert.ok(!hasKey(req({ cookie: `friday_key_5000=${key}` }), key, 4321), "another Friday's cookie");
+  assert.ok(!hasKey(req({ cookie: `friday_key_5000=${key}` }), key, 4321), "another ACode's cookie");
   assert.ok(!hasKey(req({ [KEY_HEADER]: key.slice(1) }), key, 4321));
   assert.ok(!hasKey(req({ [KEY_HEADER]: "" }), key, 4321));
   assert.ok(!hasKey(req({ [KEY_HEADER]: "" }), "", 4321), "no key never matches");
@@ -197,7 +197,7 @@ test("the phone's listener hands on with the key, and a phone can't send one of 
   assert.equal(passedHeaders({ "x-friday-key": "theirs" }, 4321)["x-friday-key"], undefined);
 });
 
-test("the runners Friday starts dial back with the key, as a header and only to this Friday", () => {
+test("the runners ACode starts dial back with the key, as a header and only to this ACode", () => {
   keyServer("http://127.0.0.1:4999", "ours");
   assert.deepEqual(dialOptions("ws://127.0.0.1:4999"), { headers: { "x-friday-key": "ours" } });
   assert.deepEqual(dialOptions("http://127.0.0.1:5000"), {});

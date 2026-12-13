@@ -12,7 +12,7 @@ import { seenFrom, traceInfo, xcodeLogErrors } from "../src/beside.js";
 import { EXT_ID, EXTENSION_JS, packVsix, readEditorFile } from "../src/local/editor-extension.js";
 import { newestXcodeBuild } from "../src/local/beside-notice.js";
 
-/** Friday beside you, phase 4 (spec 23): copied stack traces, Xcode's build errors, and the editors' selection extension. */
+/** ACode beside you, phase 4 (spec 23): copied stack traces, Xcode's build errors, and the editors' selection extension. */
 
 const NODE = `TypeError: Cannot read properties of undefined (reading 'total')
     at sumCart (/Users/me/code/shop/src/cart.ts:42:17)
@@ -92,7 +92,7 @@ test("what the box shows for a selection, an editor's errors and a copied trace"
   assert.match(clip.note ?? "", /sumCart/);
 });
 
-test("the editor extension writes what's selected, and Friday reads it back", async () => {
+test("the editor extension writes what's selected, and ACode reads it back", async () => {
   const home = mkdtempSync(path.join(os.tmpdir(), "home-"));
   const was = process.env.HOME;
   process.env.HOME = home;

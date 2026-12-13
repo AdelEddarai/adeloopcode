@@ -22,8 +22,8 @@ test("landedRow: each state a night's task can be in", () => {
 });
 
 test("landedRow: a missed or failed start says why; a deleted chat is said as gone", () => {
-  const missed = landedRow(task({ status: "missed", note: "Friday wasn't running, or this computer was asleep.", sid: undefined, startedAt: undefined }), null);
-  assert.deepEqual([missed.state, missed.note, missed.startedAt], ["failed", "Friday wasn't running, or this computer was asleep.", 1000]);
+  const missed = landedRow(task({ status: "missed", note: "ACode wasn't running, or this computer was asleep.", sid: undefined, startedAt: undefined }), null);
+  assert.deepEqual([missed.state, missed.note, missed.startedAt], ["failed", "ACode wasn't running, or this computer was asleep.", 1000]);
   assert.equal(landedRow(task(), null).state, "gone");
 });
 
@@ -48,7 +48,7 @@ test("fitLine: fresh by the start, how full until when, the week nearly gone, or
   assert.equal(fitLine("Codex", [], at, clock), "");
 });
 
-test("landedRow: a run Friday's restart cut off is still working, not failed", () => {
+test("landedRow: a run ACode's restart cut off is still working, not failed", () => {
   const r = landedRow(task(), state({ run: { status: "error", sinceSeq: 1, error: "The server restarted in the middle of Claude Code's turn. It picks this up again when it reconnects." } }));
   assert.equal(r.state, "working");
   // Its connection dropping mid-turn too: put back, it carries on when the tool is back.

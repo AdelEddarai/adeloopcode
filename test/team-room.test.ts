@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { group } from "../src/client/Activity.js";
-import { blockFor, gist, isFridayNote, isLive, isPersonsWord, isWaiting, leadAnswers, queuedFor, roomRunKind, switchedAfter, turnsFor, type LeadInfo, type RunLike, withoutFridayNotes } from "../src/client/team-room.js";
+import { blockFor, gist, isACodeNote, isLive, isPersonsWord, isWaiting, leadAnswers, queuedFor, roomRunKind, switchedAfter, turnsFor, type LeadInfo, type RunLike, withoutACodeNotes } from "../src/client/team-room.js";
 import type { SessionEvent } from "../src/types.js";
 
 let seq = 0;
 const ev = (lane: string, actor: { id: string; name: string; kind: string }, body: Record<string, unknown>) => ({ seq: ++seq, ts: seq * 1000, lane, actor, body }) as unknown as SessionEvent;
 const me = { id: "u", name: "Arun", kind: "human" };
-const friday = { id: "system", name: "Friday", kind: "system" };
+const friday = { id: "system", name: "ACode", kind: "system" };
 const kit = { id: "agent", name: "Kit", kind: "agent" };
 const nova = { id: "agent", name: "Nova", kind: "agent" };
 const say = (lane: string, text: string, more: Record<string, unknown> = {}) => ev(lane, me, { type: "instruction", text, interrupt: false, ...more });
@@ -66,13 +66,13 @@ test("a teammate busy on the lead's work and handed the person's message answers
   assert.equal(kindOf(answer!, events, "idle"), "show", "the block with its answer to the person shows");
 });
 
-test("whom a turn answers: Friday's notes and a yes carry on what came before, a check-in is a routine's, a hand-off carries its lane's", () => {
-  // Friday's carry on, sent as the owner (older logs) or as Friday: the turn goes on answering the person.
+test("whom a turn answers: ACode's notes and a yes carry on what came before, a check-in is a routine's, a hand-off carries its lane's", () => {
+  // ACode's carry on, sent as the owner (older logs) or as ACode: the turn goes on answering the person.
   const ask = say("j", "Write up what T3 Code shipped");
   const r1 = ev("j", kit, { type: "run.started", causedBy: ask.seq });
   const m1 = msg("j", kit, "Read the changelog.");
   const e1 = ev("j", kit, { type: "run.ended", outcome: "error", error: "Claude AI usage limit reached|1760000000" });
-  const carry = say("j", "[Friday] Claude Code ran out of usage partway through your work, so you are on Codex now.");
+  const carry = say("j", "[ACode] Claude Code ran out of usage partway through your work, so you are on Codex now.");
   const r2 = ev("j", kit, { type: "run.started", causedBy: carry.seq });
   const m2 = msg("j", kit, "The write-up is in t3.md.");
   const e2 = ev("j", kit, { type: "run.ended", outcome: "done" });
@@ -138,25 +138,25 @@ test("a teammate that needs the person says so in the room, never \"is working\"
   assert.equal(kindOf(run2!, [t1, r2, m2], "waiting_for_human"), "show");
 });
 
-test("Friday's notes, from Friday or in the owner's name, stay out of the room and never count as the person; hand-offs show", async () => {
+test("ACode's notes, from ACode or in the owner's name, stay out of the room and never count as the person; hand-offs show", async () => {
   const { teamEventKind } = await import("../src/client/Teammates.js");
-  const asOwner = say("j", "[Friday] Claude Code ran out of usage partway through your work, so you are on Codex now.");
-  const asFriday = ev("j", friday, { type: "instruction", text: "[Friday] Claude Code ran out of usage partway through your work.", interrupt: false });
+  const asOwner = say("j", "[ACode] Claude Code ran out of usage partway through your work, so you are on Codex now.");
+  const asACode = ev("j", friday, { type: "instruction", text: "[ACode] Claude Code ran out of usage partway through your work.", interrupt: false });
   const nudge = say("j", "Carry on: your task isn't finished.", { keepGoing: true });
   const off = ev("x", kit, { type: "instruction", text: "Finish the write-up", interrupt: false, handoff: { fromLane: "j", fromName: "Juno", toName: "Pip", reason: "out of usage", carried: [] } });
   const check = say("j", "[Check-in] Anything new?");
   const t1 = task("k", "Do the landing page");
-  for (const e of [asOwner, asFriday, nudge]) {
-    assert.ok(isFridayNote(e));
+  for (const e of [asOwner, asACode, nudge]) {
+    assert.ok(isACodeNote(e));
     assert.ok(!isPersonsWord(e));
     assert.equal(teamEventKind(e, true), "hide", "out of the room");
   }
-  for (const e of [off, check, t1, say("j", "Write it up")]) assert.ok(!isFridayNote(e));
-  assert.equal(teamEventKind(off, true), "show", "a hand-off is shown, not taken for Friday's note");
-  // The lead's answer is its last turn before the person next speaks: Friday's note in between isn't the person speaking.
+  for (const e of [off, check, t1, say("j", "Write it up")]) assert.ok(!isACodeNote(e));
+  assert.equal(teamEventKind(off, true), "show", "a hand-off is shown, not taken for ACode's note");
+  // The lead's answer is its last turn before the person next speaks: ACode's note in between isn't the person speaking.
   const info = (x: LeadInfo) => x;
   const answers = leadAnswers([info({ kind: "lead", key: 1, text: "Done: the plan is in plan.md." }), info(isPersonsWord(asOwner) ? { kind: "person" } : { kind: "skip" }), info({ kind: "lead", key: 2, text: "Noted." })], (x) => x);
-  assert.deepEqual([...answers], [2], "only the last, as Friday's note didn't open a new stretch");
+  assert.deepEqual([...answers], [2], "only the last, as ACode's note didn't open a new stretch");
 });
 
 test("one row per switch to a backup tool: the switch's line, not the run's header too", () => {
@@ -225,7 +225,7 @@ test("a new teammate's look is in a colour none of the team has, while one is fr
   assert.equal(distinctLook("Pip", all), "Pip");
 });
 
-test("in a team, the Agents panel leaves out Friday Code; a teammate out of usage says until when", async () => {
+test("in a team, the Agents panel leaves out ACode Code; a teammate out of usage says until when", async () => {
   const { teamHubAgents, statusLine } = await import("../src/client/Teammates.js");
   const agents = [
     { lane: "main", status: "ready", line: "Ready for a task", tool: null },
@@ -237,12 +237,12 @@ test("in a team, the Agents panel leaves out Friday Code; a teammate out of usag
   assert.equal(statusLine(nova), "Out until 10:42 PM · Codex covers");
 });
 
-test("a long brief between teammates comes to its first sentence, Friday's notes left out", () => {
-  const brief = "Arun wants a different voice for the Claude character in v5 (currently Qwen3 `serena`). In Sage/marketing/skits/voices-v5/: re-render only the 25 NN-ai.wav rows with 2 other Qwen3 CustomVoice speakers that sound clearly unlike ryan.\n\n[Friday] It is big enough to split: start your own sub-agents on its parts at once.";
+test("a long brief between teammates comes to its first sentence, ACode's notes left out", () => {
+  const brief = "Arun wants a different voice for the Claude character in v5 (currently Qwen3 `serena`). In Sage/marketing/skits/voices-v5/: re-render only the 25 NN-ai.wav rows with 2 other Qwen3 CustomVoice speakers that sound clearly unlike ryan.\n\n[ACode] It is big enough to split: start your own sub-agents on its parts at once.";
   const g = gist(brief);
   assert.equal(g.line, "Arun wants a different voice for the Claude character in v5 (currently Qwen3 serena).");
   assert.equal(g.more, true);
-  assert.equal(withoutFridayNotes(brief).includes("[Friday]"), false);
+  assert.equal(withoutACodeNotes(brief).includes("[ACode]"), false);
   assert.deepEqual(gist("Can you review the Safari fix?"), { line: "Can you review the Safari fix?", more: false });
   assert.ok(gist("x".repeat(400)).line.length <= 161, "a sentence too long is cut");
 });

@@ -8,8 +8,8 @@ import { builtInLinear } from "../runner/builtin-apps.js";
 import { LINEAR_CALLBACK_PORT, linearRelayUrls, LinearApi, LinearError, authorizeUrl, exchangeCode, firstAsk, lastAt, linearCallback, pkce, refreshTokens, sessionTask, type LinearSession } from "./linear.js";
 
 /**
- * Friday working Linear issues as an agent (spec 08): signs in as an app of the person's own, then, while Friday is open, reads
- * Linear's agent sessions every few seconds. A new one (an issue delegated to Friday, an @Friday in a comment) becomes a thread
+ * ACode working Linear issues as an agent (spec 08): signs in as an app of the person's own, then, while ACode is open, reads
+ * Linear's agent sessions every few seconds. A new one (an issue delegated to ACode, an @ACode in a comment) becomes a thread
  * on this computer; what is said in it after goes to that thread; and the thread's work comes back as the session's activities,
  * plan, and PR link. The issue moves to its team's first "started" state when work starts.
  */
@@ -38,7 +38,7 @@ export interface LinearStatus {
   me?: { id: string; name: string } | null;
   error?: string;
   teams?: { id: string; folder: string; name?: string }[];
-  /** Friday's own Linear app is in this build: Connect is one button. */
+  /** ACode's own Linear app is in this build: Connect is one button. */
   builtIn: boolean;
   /** Signed in with it, rather than an app of the person's own. */
   usingBuiltIn?: boolean;
@@ -46,16 +46,16 @@ export interface LinearStatus {
   checkedAt?: number;
   threads?: number;
   /**
-   * The webhook URL for the person's own Linear app (Friday's wake-up relay), and whether this computer is connected to it now.
+   * The webhook URL for the person's own Linear app (ACode's wake-up relay), and whether this computer is connected to it now.
    * Linear shows an agent's live session on the issue only to an app subscribed to "Agent session events", which needs one.
    */
   webhook?: { url: string; live: boolean };
 }
 
 const short = (folder: string) => folder.replace(/^\/(Users|home)\/[^/]+/, "~").replace(/^[A-Za-z]:\\Users\\[^\\]+/, "~");
-/** A session older than this when first read was made while Friday was closed. */
+/** A session older than this when first read was made while ACode was closed. */
 const LATE_MS = 60_000;
-/** A stale session (nobody answered it in time: Friday was closed) is picked up when it's this new or newer. */
+/** A stale session (nobody answered it in time: ACode was closed) is picked up when it's this new or newer. */
 const STALE_PICKUP_MS = 24 * 3600_000;
 /** "Claude Code → Codex · 6 min · 4 files +120 −30 · tests 38 passed": what the work took, under the answer on the issue. */
 function factsLine(f: Facts): string {
@@ -96,7 +96,7 @@ export class LinearAgent implements SideAdapter {
   }
 
   /**
-   * Linear's API for a crew mate's wake (spec 24 wave 3: "Linear (issues assigned/commented)"), signed in as Friday's app, with the
+   * Linear's API for a crew mate's wake (spec 24 wave 3: "Linear (issues assigned/commented)"), signed in as ACode's app, with the
    * person's own Linear id to read "assigned to you" by; null while it isn't connected.
    */
   wakeApi(): { gql<T>(query: string, variables: Record<string, unknown>): Promise<T>; person?: string } | null {
@@ -129,12 +129,12 @@ export class LinearAgent implements SideAdapter {
       builtIn: !!builtInLinear(),
       ...(c?.builtIn ? { usingBuiltIn: true } : {}),
       ...(this.checkedAt ? { checkedAt: this.checkedAt } : {}),
-      // Shown for an app of the person's own, set up or being set up; Friday's own app has its webhook already.
+      // Shown for an app of the person's own, set up or being set up; ACode's own app has its webhook already.
       ...(!c?.builtIn && this.hookUrl() ? { webhook: { url: this.hookUrl()!, live: this.wakeLive } } : {}),
     };
   }
 
-  // ── Woken by Linear (linear-relay.ts): its webhook reaches Friday's relay, and this computer is told to read now ───────────
+  // ── Woken by Linear (linear-relay.ts): its webhook reaches ACode's relay, and this computer is told to read now ───────────
 
   private wakeWs: WebSocket | null = null;
   private wakeLive = false;
@@ -172,7 +172,7 @@ export class LinearAgent implements SideAdapter {
       if (m.type === "hello") {
         this.wakeLive = true;
         this.wakeRetry = 0;
-        // Friday's own Linear app: its one webhook names the workspace, so the relay is told which this computer signed in to.
+        // ACode's own Linear app: its one webhook names the workspace, so the relay is told which this computer signed in to.
         const org = this.cfg()?.app?.orgId;
         if (this.cfg()?.builtIn && org) ws.send(JSON.stringify({ type: "org", org }));
       }
@@ -205,7 +205,7 @@ export class LinearAgent implements SideAdapter {
    * link at once; the connection is made when they press Install there.
    */
   async connect(o: { clientId?: string; clientSecret?: string } = {}): Promise<{ url: string }> {
-    // No app of their own given: Friday's own, when this build has it (one button).
+    // No app of their own given: ACode's own, when this build has it (one button).
     const own = builtInLinear();
     const mine = !!o.clientId?.trim();
     const clientId = mine ? o.clientId!.trim() : (own?.id ?? "");
@@ -227,7 +227,7 @@ export class LinearAgent implements SideAdapter {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         res.end(`<!doctype html><meta charset="utf-8"><title>${title}</title><body style="font:15px system-ui;margin:15vh auto;max-width:28rem;text-align:center"><h2 style="font-weight:500">${title}</h2><p>${body}</p></body>`);
       };
-      if (u.searchParams.get("state") !== state) return page("That link is old", "Start again from Friday's Settings.");
+      if (u.searchParams.get("state") !== state) return page("That link is old", "Start again from ACode's Settings.");
       const err = u.searchParams.get("error_description") || u.searchParams.get("error");
       const code = u.searchParams.get("code");
       if (err || !code) {
@@ -249,7 +249,7 @@ export class LinearAgent implements SideAdapter {
             if (me) this.save({ me: { id: me.id, name: me.name } });
           }
           this.error = "";
-          page("Friday is in Linear", `Delegate an issue to ${app.name} in ${app.org}, or mention it in a comment. You can close this tab.`);
+          page("ACode is in Linear", `Delegate an issue to ${app.name} in ${app.org}, or mention it in a comment. You can close this tab.`);
           this.start();
         } catch (e) {
           this.error = (e as Error).message;
@@ -359,7 +359,7 @@ export class LinearAgent implements SideAdapter {
       this.fails += e instanceof LinearError && e.limited ? 3 : 1;
       this.error = (e as Error).message;
       if (e instanceof LinearError && e.auth) {
-        this.error = "Linear signed Friday out. Connect it again.";
+        this.error = "Linear signed ACode out. Connect it again.";
         this.stop();
       }
     } finally {
@@ -367,18 +367,18 @@ export class LinearAgent implements SideAdapter {
     }
   }
 
-  /** A session Friday hasn't seen: said hello to within Linear's 10 seconds, then started where its team works. */
+  /** A session ACode hasn't seen: said hello to within Linear's 10 seconds, then started where its team works. */
   private async begin(s: LinearSession): Promise<void> {
     this.starting.add(s.id);
     try {
       const acts = await this.api.activities(s.id);
-      // One Friday already answered (a restart lost the link): left alone.
+      // One ACode already answered (a restart lost the link): left alone.
       if (acts.some((a) => a.content.type !== "prompt")) return;
-      // Made while Friday was closed (Linear's ten seconds long gone, the session gone stale): said, as spec 08 asks, and picked up
-      // now (a stale session comes back with Friday's next activity).
+      // Made while ACode was closed (Linear's ten seconds long gone, the session gone stale): said, as spec 08 asks, and picked up
+      // now (a stale session comes back with ACode's next activity).
       const late = Date.now() - Date.parse(s.createdAt) > LATE_MS;
       const who = this.cfg()?.me?.name;
-      await this.api.activity(s.id, { type: "thought", body: `${late ? "Friday was closed when this came in. " : ""}${s.issue ? `Picking up ${s.issue.identifier} on ${who ? `${who}'s` : "this"} computer${late ? " now" : ""}.` : late ? "Picking it up now." : "On it."}` });
+      await this.api.activity(s.id, { type: "thought", body: `${late ? "ACode was closed when this came in. " : ""}${s.issue ? `Picking up ${s.issue.identifier} on ${who ? `${who}'s` : "this"} computer${late ? " now" : ""}.` : late ? "Picking it up now." : "On it."}` });
       this.cursor.set(s.id, lastAt(acts, s.createdAt));
       const ask = firstAsk(s, acts);
       const folder = await this.folderFor(s);
@@ -432,7 +432,7 @@ export class LinearAgent implements SideAdapter {
         meta: { ...(issue ? { issue: issue.id, team: issue.team.id } : {}), cursor: this.cursor.get(s.id) ?? s.createdAt },
       });
       if (r.held) {
-        await this.api.activity(s.id, { type: "elicitation", body: `Waiting for ${me?.name ?? "the person whose computer this is"} to start this in Friday. ${r.agent} will work in ${short(folder)} once they do.` });
+        await this.api.activity(s.id, { type: "elicitation", body: `Waiting for ${me?.name ?? "the person whose computer this is"} to start this in ACode. ${r.agent} will work in ${short(folder)} once they do.` });
       } else {
         await this.api.activity(s.id, { type: "thought", body: `${r.agent} is starting in ${short(folder)}.` });
         await this.started(s);
@@ -442,7 +442,7 @@ export class LinearAgent implements SideAdapter {
     }
   }
 
-  /** The issue in its team's first "started" state, and Friday its delegate, as Linear asks of an agent that takes work on. */
+  /** The issue in its team's first "started" state, and ACode its delegate, as Linear asks of an agent that takes work on. */
   private async started(s: LinearSession): Promise<void> {
     const issue = s.issue;
     if (!issue) return;
@@ -460,7 +460,7 @@ export class LinearAgent implements SideAdapter {
 
   /**
    * A linked session: what people said in it since it was last read, to its thread; Linear's stop, as a stop. Read from where its
-   * link says, so what was said while Friday was closed is passed on when it opens.
+   * link says, so what was said while ACode was closed is passed on when it opens.
    */
   private async follow(s: LinearSession, sid: string): Promise<void> {
     const link = await this.d.bridge.link(sid);
@@ -515,7 +515,7 @@ export class LinearAgent implements SideAdapter {
     await this.api.comment(issueId, body);
   }
 
-  // ── Friday's work, as Linear shows it ───────────────────────────────────────────────────────────────────────────────
+  // ── ACode's work, as Linear shows it ───────────────────────────────────────────────────────────────────────────────
 
   async update(link: ChannelLink, u: Update, _s: SessionState): Promise<void> {
     const id = link.ref;
@@ -548,7 +548,7 @@ export class LinearAgent implements SideAdapter {
         const lines = u.runs.slice(0, 6).map((r) => `- ${r.ok ? "✓" : "✕"} \`${r.command.slice(0, 120)}\`${r.passed !== undefined ? ` · ${r.passed} passed` : ""}${r.failed ? `, ${r.failed} failed` : ""}${r.failing?.length ? ` (${r.failing.slice(0, 4).join(", ")})` : ""}`);
         await this.api.activity(id, { type: "thought", body: `Tests ${ok ? "passed" : "failed"}:\n${lines.join("\n")}` });
       }
-      if (u.kind === "clip") await this.api.activity(id, { type: "thought", body: `Checked ${u.page} in a browser${u.summary ? `: ${u.summary.slice(0, 600)}` : "."} The clip is in Friday.` });
+      if (u.kind === "clip") await this.api.activity(id, { type: "thought", body: `Checked ${u.page} in a browser${u.summary ? `: ${u.summary.slice(0, 600)}` : "."} The clip is in ACode.` });
       if (u.kind === "ended") {
         const body = u.reply.trim() || (u.outcome === "done" ? "Done." : "");
         const facts = u.facts && (u.facts.files || u.facts.tests) ? `\n\n_${factsLine(u.facts)}_` : "";

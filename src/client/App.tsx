@@ -26,7 +26,7 @@ import { refreshToolLimits } from "./toolLimits.js";
 import { api } from "./api.js";
 import { Code } from "./Code.js";
 /** A prompt link that arrived signed out, kept for this tab until sign-in brings them back (App). */
-const PROMPT_LINK_KEY = "friday.prompt-link";
+const PROMPT_LINK_KEY = "acode.prompt-link";
 import type { EngineTool } from "../types.js";
 import { parseResumeLink, type ResumeLink } from "./resume-link.js";
 // The pages that aren't the first screen are loaded when opened, not before the app can start: a third of the startup
@@ -151,7 +151,7 @@ import { NEW_THREAD, ThreadsCtx } from "./threads-data.js";
 import { useShellSlide } from "./shell-slide.js";
 
 /**
- * The desktop app linking this computer to the hosted Friday, and why signing out of it didn't work (desktop-link.ts). The local
+ * The desktop app linking this computer to the hosted ACode, and why signing out of it didn't work (desktop-link.ts). The local
  * edition's runner is part of the app: nothing to link, nothing to sign out of.
  */
 const desktopLink: { use: (identity: Identity) => void; useSignOutError: () => string } = { use: () => {}, useSignOutError: () => "" };
@@ -184,7 +184,7 @@ type Route =
   /** Skills every coding tool and crew mate can use: the person's own, each tool's, and GitHub's (Skills.tsx, runner/skill-library.ts). */
   | { kind: "skills" }
   | { kind: "review" }
-  /** Everything waiting on you, ranked, with Friday's suggested answers (NeedsYou.tsx). */
+  /** Everything waiting on you, ranked, with ACode's suggested answers (NeedsYou.tsx). */
   | { kind: "needs" }
   | { kind: "settings"; section: string }
   | { kind: "usage" }
@@ -203,7 +203,7 @@ function readRoute(): Route {
 const needsPage = (): Route => (isLocal() ? { kind: "board", sessions: true } : { kind: "needs" });
 
 /** Customize's tab last open (Plugins or Skills), where its rail button goes back to; customize-switch.tsx writes it. */
-const CUSTOMIZE_TAB = "friday.customize.tab";
+const CUSTOMIZE_TAB = "acode.customize.tab";
 const customizeTab = (): "mcp" | "skills" => {
   try {
     return localStorage.getItem(CUSTOMIZE_TAB) === "skills" ? "skills" : "mcp";
@@ -320,10 +320,10 @@ export function App() {
       history.pushState(null, "", routeUrl({ kind: "home" }));
       setRoute({ kind: "home" });
       // Asked for with the first launch played first (Settings › Help & feedback, Play the intro): still asked for, once there.
-      setTimeout(() => dispatchEvent(new CustomEvent("friday:setup", { detail: detail === "intro" ? "again-intro" : "again" })), 300);
+      setTimeout(() => dispatchEvent(new CustomEvent("acode:setup", { detail: detail === "intro" ? "again-intro" : "again" })), 300);
     };
-    addEventListener("friday:setup", setup);
-    return () => removeEventListener("friday:setup", setup);
+    addEventListener("acode:setup", setup);
+    return () => removeEventListener("acode:setup", setup);
   }, []);
   // A file named anywhere in Agents opens in the IDE on Shift-click (ide/file-links.ts).
   // Loaded after the first paint: nobody has pressed a file yet.
@@ -333,7 +333,7 @@ export function App() {
     void import("./ide/file-links.js").then((m) => live && (undo = m.installFileLinks()));
     return () => ((live = false), undo());
   }, []);
-  // Another window or tab of Friday saved the list (a rename, a snooze, a session settled): take its copy, rather than writing this
+  // Another window or tab of ACode saved the list (a rename, a snooze, a session settled): take its copy, rather than writing this
   // window's older one over it at the next change (2026-10-27 audit: renames and snoozes were lost between two windows).
   useEffect(() => {
     // The projects too (a thread dragged into a folded one opens it, a project made or renamed): read again, not written over.
@@ -349,8 +349,8 @@ export function App() {
           return next;
         });
     };
-    addEventListener("friday:update-recent", patch);
-    return () => (removeEventListener("storage", heard), removeEventListener("friday:update-recent", patch));
+    addEventListener("acode:update-recent", patch);
+    return () => (removeEventListener("storage", heard), removeEventListener("acode:update-recent", patch));
   }, []);
   // Sessions you are in on the server that this browser has never opened: another machine's, or one a schedule started.
   type Mine = { sessions: { sid: string; title: string; role: Role; invite: string; at: number; later?: boolean; code?: boolean; repos?: RepoUse[] }[] };
@@ -551,7 +551,7 @@ export function App() {
    */
   const [people, setPeople] = useState<PersonListing[]>([]);
   const [sessionInvites, setSessionInvites] = useState<Record<string, string> | null>(null);
-  // In the desktop app, this computer links itself to the Friday it shows.
+  // In the desktop app, this computer links itself to the ACode it shows.
   desktopLink.use(identity);
   // Signing out of the desktop app lets this computer go first; when it can't, you stay signed in and this says why.
   const signOutError = desktopLink.useSignOutError();
@@ -571,8 +571,8 @@ export function App() {
       setNotice("");
       setTimeout(() => setNotice(text), 0);
     };
-    addEventListener("friday:notice", on);
-    return () => removeEventListener("friday:notice", on);
+    addEventListener("acode:notice", on);
+    return () => removeEventListener("acode:notice", on);
   }, []);
 
   /** The list as it was saved, while a narrow window has it folded for now (below); null once the person chooses. */
@@ -641,7 +641,7 @@ export function App() {
     setLib((s) => {
       if (s[k] === "ok") return s;
       if (err === undefined) return { ...s, [k]: "ok" };
-      return { ...s, [k]: err instanceof TypeError ? "Friday can't be reached. Check your connection." : (err as Error)?.message || "Something went wrong." };
+      return { ...s, [k]: err instanceof TypeError ? "ACode can't be reached. Check your connection." : (err as Error)?.message || "Something went wrong." };
     });
   }, []);
 
@@ -651,7 +651,7 @@ export function App() {
     try {
       const got = await forWorkspace(async () => {
         const r = await fetch("/api/mcp");
-        if (!r.ok) throw new Error("Friday didn't answer.");
+        if (!r.ok) throw new Error("ACode didn't answer.");
         return ((await r.json()) as { connections?: McpPublic[] }).connections ?? [];
       });
       if (!got) return;
@@ -715,7 +715,7 @@ export function App() {
     const arm = () => {
       if (armed) return;
       armed = true;
-      const d = window.fridayDesktop;
+      const d = window.acodeDesktop;
       root.classList.add("desktop");
       // The app tells us its platform, but an app built before it did says nothing. Fall back to what the window itself reveals.
       const mac = (d?.platform ?? "") === "darwin" || /mac/i.test(navigator.userAgent);
@@ -787,7 +787,7 @@ export function App() {
         if ((e.target as Element | null)?.classList?.contains("shell")) nudge();
       }
     };
-    if (window.fridayDesktop || inBand()) arm();
+    if (window.acodeDesktop || inBand()) arm();
     else for (const ms of [300, 1000, 2500]) later.push(window.setTimeout(() => inBand() && arm(), ms));
     // Ctrl+Alt+D: outline what drags and what does not, and say what the page knows, for a look at a window that will not drag.
     const onKey = (e: KeyboardEvent) => {
@@ -804,7 +804,7 @@ export function App() {
       pre.textContent = [
         `html: ${root.className}`,
         `--band: ${v("--band")} · --band-top: ${v("--band-top")} · --band-right: ${v("--band-right")} · --slot-w: ${v("--slot-w")}`,
-        `preload: ${window.fridayDesktop ? "yes" : "no"} · platform: ${window.fridayDesktop?.platform ?? "?"} · ${innerWidth}×${innerHeight} · ${navigator.userAgent.slice(0, 70)}`,
+        `preload: ${window.acodeDesktop ? "yes" : "no"} · platform: ${window.acodeDesktop?.platform ?? "?"} · ${innerWidth}×${innerHeight} · ${navigator.userAgent.slice(0, 70)}`,
         `band-left ${rect("band-left")} · ${region(document.getElementById("band-left"))}`,
         `band-slot ${rect("band-slot")} · ${region(document.getElementById("band-slot"))}`,
         `strip (html::before): ${getComputedStyle(root, "::before").getPropertyValue("-webkit-app-region") || "?"} · shell strip (.shell::before): ${shell ? getComputedStyle(shell, "::before").getPropertyValue("-webkit-app-region") || "?" : "(no .shell)"}`,
@@ -876,12 +876,12 @@ export function App() {
     // Settings saves the workspace's defaults; this is how the composer hears
     // about it without waiting out the polling interval.
     const onChanged = () => void read();
-    addEventListener("friday:workspace", onChanged);
+    addEventListener("acode:workspace", onChanged);
     return () => {
       live = false;
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onShow);
-      removeEventListener("friday:workspace", onChanged);
+      removeEventListener("acode:workspace", onChanged);
     };
   }, [identity.id]);
 
@@ -894,7 +894,7 @@ export function App() {
   // These follow who you are, not the identity object: renaming yourself makes a new one, and each new one sent every list
   // below again. A request carries the cookie, never the name.
   const reloadAgents = useCallback(async () => {
-    // Saved Friday agents are the hosted service's; the open-source edition drives your own coding tools.
+    // Saved ACode agents are the hosted service's; the open-source edition drives your own coding tools.
     if (!identity.id || isLocal()) return;
     try {
       const got = await forWorkspace(() => api<{ agents: AgentView[] }>(identity, "/api/agents"));
@@ -995,10 +995,10 @@ export function App() {
       if (leaving(() => navigateRef.current(r))) return;
       // The page you are on, asked for again (its sidebar button pressed while inside one of its own screens, say an
       // automation's editor): it goes back to its own top (2026-10-27 audit: the button did nothing there).
-      if (r.kind !== "session" && parseRoute(location.search).kind === r.kind) dispatchEvent(new CustomEvent("friday:same-page", { detail: r.kind }));
+      if (r.kind !== "session" && parseRoute(location.search).kind === r.kind) dispatchEvent(new CustomEvent("acode:same-page", { detail: r.kind }));
       history.pushState(null, "", routeUrl(r));
       setRoute(r);
-      if (r.kind !== "session") document.title = r.kind === "connections" ? "Connections · Friday" : r.kind === "agents" ? "Saved agents · Friday" : r.kind === "automations" ? "Automations · Friday" : r.kind === "settings" ? "Settings · Friday" : r.kind === "usage" ? "Usage · Friday" : r.kind === "new-teammate" ? "New agent · Friday" : r.kind === "review" ? "Code Review · Friday" : r.kind === "needs" ? "Needs you · Friday" : r.kind === "board" ? (isLocal() ? "Captains · Friday" : "Agent Board · Friday") : r.kind === "deepdive" ? "Deep Dive · Friday" : r.kind === "mcp" ? "Plugins · Friday" : r.kind === "skills" ? "Skills · Friday" : r.kind === "library" ? "Library · Friday" : r.kind === "people" ? "People · Friday" : (r.kind as string) === "crew" ? "Crew · Friday" : "Friday";
+      if (r.kind !== "session") document.title = r.kind === "connections" ? "Connections · ACode" : r.kind === "agents" ? "Saved agents · ACode" : r.kind === "automations" ? "Automations · ACode" : r.kind === "settings" ? "Settings · ACode" : r.kind === "usage" ? "Usage · ACode" : r.kind === "new-teammate" ? "New agent · ACode" : r.kind === "review" ? "Code Review · ACode" : r.kind === "needs" ? "Needs you · ACode" : r.kind === "board" ? (isLocal() ? "Captains · ACode" : "Agent Board · ACode") : r.kind === "deepdive" ? "Deep Dive · ACode" : r.kind === "mcp" ? "Plugins · ACode" : r.kind === "skills" ? "Skills · ACode" : r.kind === "library" ? "Library · ACode" : r.kind === "people" ? "People · ACode" : (r.kind as string) === "crew" ? "Crew · ACode" : "ACode";
       if (isNarrow(innerWidth)) setLayout({ sidebarCollapsed: true });
     },
     [setLayout],
@@ -1078,21 +1078,21 @@ export function App() {
       askPage(tab ? "settings-section" : "settings-search");
       navigate({ kind: "settings", section: settingsSection(tab ?? lastSettings.current) });
     };
-    addEventListener("friday:settings", on);
+    addEventListener("acode:settings", on);
     // The Usage page, from anywhere (the home page's "tokens saved" line).
     const usage = () => navigate({ kind: "usage" });
-    addEventListener("friday:usage", usage);
+    addEventListener("acode:usage", usage);
     // A Captain's page, from a Captain anywhere in the sidebar (Managers.tsx ManagerPopover).
     const captain = (e: Event) => navigate({ kind: "board", captain: (e as CustomEvent<string>).detail });
-    addEventListener("friday:captain", captain);
+    addEventListener("acode:captain", captain);
     // The New teammate page, from anywhere (the Crew's New teammate, Getting started's Add): with the Crew in the sidebar.
     const mate = () => (setTeamTab(true, { stay: true }), navigate({ kind: "new-teammate" }));
-    addEventListener("friday:new-teammate", mate);
+    addEventListener("acode:new-teammate", mate);
     return () => {
-      removeEventListener("friday:settings", on);
-      removeEventListener("friday:usage", usage);
-      removeEventListener("friday:captain", captain);
-      removeEventListener("friday:new-teammate", mate);
+      removeEventListener("acode:settings", on);
+      removeEventListener("acode:usage", usage);
+      removeEventListener("acode:captain", captain);
+      removeEventListener("acode:new-teammate", mate);
     };
   }, [navigate]);
   // A quick prompt from the floating window (desktop/quick.ts): into the session that is open, or a new one, as an ordinary
@@ -1100,7 +1100,7 @@ export function App() {
   const quickRoute = useRef(route);
   quickRoute.current = route;
   useEffect(() => {
-    const q = window.fridayDesktop?.quick;
+    const q = window.acodeDesktop?.quick;
     if (!q || !identity.id) return;
     return q.onPrompt((m) => {
       void (async () => {
@@ -1126,7 +1126,7 @@ export function App() {
   // forgotten, and the band's controls go back where they were with it closed.
   useEffect(() => {
     try {
-      localStorage.removeItem("friday.chat.open");
+      localStorage.removeItem("acode.chat.open");
     } catch {}
     document.documentElement.classList.remove("chat-open");
   }, []);
@@ -1198,7 +1198,7 @@ export function App() {
       // ⌘O in Code: Open Folder.
       if (mod && !e.shiftKey && !e.altKey && k === "o" && isLocal() && getMode() === "code") {
         e.preventDefault();
-        dispatchEvent(new Event("friday:ide-open-folder"));
+        dispatchEvent(new Event("acode:ide-open-folder"));
         return;
       }
       // ⌘N: a new thread in the open coding session's project (threads.tsx), else a new session (Arun, 2026-11-15, threads).
@@ -1230,7 +1230,7 @@ export function App() {
             if (sids.length) return void go(sids[(sids.indexOf(here) + 1) % sids.length]);
             // Waiting, but not in a session of the list (a teammate's ask, a review): the page that has it.
             if (needs.length) return navigate(needsPage());
-            dispatchEvent(new CustomEvent("friday:notice", { detail: "Nothing is waiting on you" }));
+            dispatchEvent(new CustomEvent("acode:notice", { detail: "Nothing is waiting on you" }));
           });
         return;
       }
@@ -1257,20 +1257,20 @@ export function App() {
     // The same two, pressed in a session's status bar.
     const onPalette = () => setPalette(true);
     const onSearch = () => setSearch(true);
-    addEventListener("friday:search", onSearch);
+    addEventListener("acode:search", onSearch);
     const onShortcuts = () => setShortcuts(true);
     // The sidebar's own fold button, in a browser (Sidebar.tsx).
     const onFold = () => setLayout({ sidebarCollapsed: true });
-    addEventListener("friday:fold-sidebar", onFold);
+    addEventListener("acode:fold-sidebar", onFold);
     addEventListener("keydown", onKey);
-    addEventListener("friday:palette", onPalette);
-    addEventListener("friday:shortcuts", onShortcuts);
+    addEventListener("acode:palette", onPalette);
+    addEventListener("acode:shortcuts", onShortcuts);
     return () => {
       removeEventListener("keydown", onKey);
-      removeEventListener("friday:palette", onPalette);
-      removeEventListener("friday:search", onSearch);
-      removeEventListener("friday:shortcuts", onShortcuts);
-      removeEventListener("friday:fold-sidebar", onFold);
+      removeEventListener("acode:palette", onPalette);
+      removeEventListener("acode:search", onSearch);
+      removeEventListener("acode:shortcuts", onShortcuts);
+      removeEventListener("acode:fold-sidebar", onFold);
     };
   }, [navigate, setLayout]);
 
@@ -1333,8 +1333,8 @@ export function App() {
         return next;
       });
     };
-    window.addEventListener("friday:forked", on);
-    return () => window.removeEventListener("friday:forked", on);
+    window.addEventListener("acode:forked", on);
+    return () => window.removeEventListener("acode:forked", on);
   }, []);
   // Another session, opened from a card that names it (a message between sessions): only one in this person's list, which holds the way in.
   useEffect(() => {
@@ -1349,27 +1349,27 @@ export function App() {
       if (code) return void (showCodeChat(code.folder, code.sid), setIdeRoot(code.folder), setViewMode("code"));
       const r = loadRecents().find((x) => x.sid === d.sid) ?? (d.invite ? { sid: d.sid, invite: d.invite } : null);
       if (!r) return;
-      // From outside the window (Slack's Open in Friday, the menu bar): shown in Agents, which Code's column would otherwise hide.
+      // From outside the window (Slack's Open in ACode, the menu bar): shown in Agents, which Code's column would otherwise hide.
       if (isLocal() && getMode() === "code") setViewMode("agents");
       navigate({ kind: "session", sid: r.sid, invite: r.invite });
     };
-    window.addEventListener("friday:open-session", on);
+    window.addEventListener("acode:open-session", on);
     // The project overview's page, from a session's header button, ⌘⇧O or ⌘K (ProjectOverview.tsx).
     const overview = (e: Event) => {
       const sid = (e as CustomEvent<{ sid?: string }>).detail?.sid;
       if (sid) navigate({ kind: "overview", sid });
     };
-    window.addEventListener("friday:project-overview", overview);
+    window.addEventListener("acode:project-overview", overview);
     // Land it and Release, from the project overview's status bar (ProjectOverview.tsx) or ⌘K: a project folder's pages.
     const page = (e: Event) => {
       const d = (e as CustomEvent<{ kind?: string; root?: string }>).detail;
       if (d?.kind === "land" || d?.kind === "release") navigate({ kind: d.kind, ...(d.root ? { root: d.root } : {}) });
     };
-    window.addEventListener("friday:land-page", page);
+    window.addEventListener("acode:land-page", page);
     // Something waiting on you that isn't a session of the list (Home's row for a workflow at its Your OK): where it is answered.
     const needs = () => navigate(needsPage());
-    window.addEventListener("friday:open-needs", needs);
-    return () => (window.removeEventListener("friday:open-session", on), window.removeEventListener("friday:open-needs", needs), window.removeEventListener("friday:project-overview", overview), window.removeEventListener("friday:land-page", page));
+    window.addEventListener("acode:open-needs", needs);
+    return () => (window.removeEventListener("acode:open-session", on), window.removeEventListener("acode:open-needs", needs), window.removeEventListener("acode:project-overview", overview), window.removeEventListener("acode:land-page", page));
   }, [navigate]);
   // A Code chat sent to Agents (ide/send-to-agents.tsx): filed in Agents' recents now it isn't Code's, and opened there when asked.
   useEffect(() => {
@@ -1381,15 +1381,15 @@ export function App() {
         navigate({ kind: "session", sid: d.sid, invite: d.invite });
       }
     };
-    window.addEventListener("friday:code-to-agents", on);
-    return () => window.removeEventListener("friday:code-to-agents", on);
+    window.addEventListener("acode:code-to-agents", on);
+    return () => window.removeEventListener("acode:code-to-agents", on);
   }, [navigate, remember]);
   // The last teammate removed from the Team room: the Team tab's first run, not an empty room (Arun, 2026-10-28: "really iron
   // out bugs and feature problems and gaps").
   useEffect(() => {
     const home = () => navigate({ kind: "home" });
-    addEventListener("friday:team-home", home);
-    return () => removeEventListener("friday:team-home", home);
+    addEventListener("acode:team-home", home);
+    return () => removeEventListener("acode:team-home", home);
   }, [navigate]);
   // A local model's "Use in a session" (LocalModels.tsx): the new-session box, on that model (localModelStore takePendingModel).
   useEffect(() => {
@@ -1397,8 +1397,8 @@ export function App() {
       if (isLocal() && getMode() === "code") setViewMode("agents");
       navigate({ kind: "home" });
     };
-    addEventListener("friday:use-model", use);
-    return () => removeEventListener("friday:use-model", use);
+    addEventListener("acode:use-model", use);
+    return () => removeEventListener("acode:use-model", use);
   }, [navigate]);
   const updateRecent = (sid: string, patch: Partial<RecentSession>) =>
     setRecents((prev) => {
@@ -1526,8 +1526,8 @@ export function App() {
       navigate({ kind: "automations" });
       setWorkflowOpen(id);
     };
-    addEventListener("friday:open-workflow", open);
-    return () => removeEventListener("friday:open-workflow", open);
+    addEventListener("acode:open-workflow", open);
+    return () => removeEventListener("acode:open-workflow", open);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useWorkflowNotices();
   // Which sessions are which, read from the server here whatever shows: with the sidebar folded nothing else asked (2026-10-28).
@@ -1560,22 +1560,22 @@ export function App() {
   useEffect(() => {
     if (!isLocal() || !identity.id) return;
     const warm = () => setCodeKept(true);
-    window.addEventListener("friday:code-warm", warm);
+    window.addEventListener("acode:code-warm", warm);
     // Someone who has used Code finds it ready (Arun, 2026-11-19: "the loading of VScode is fast and almost instant"): a few seconds
-    // after Friday opens, once its own first work is done, VS Code is started out of sight, so the switch shows it at once.
+    // after ACode opens, once its own first work is done, VS Code is started out of sight, so the switch shows it at once.
     let used = false;
     try {
-      used = localStorage.getItem("friday.code.used") === "1";
+      used = localStorage.getItem("acode.code.used") === "1";
     } catch {
       // Not known: it warms when the pointer reaches the Agents / Code button instead.
     }
     const t = used ? window.setTimeout(warm, 4000) : undefined;
-    return () => (window.removeEventListener("friday:code-warm", warm), window.clearTimeout(t));
+    return () => (window.removeEventListener("acode:code-warm", warm), window.clearTimeout(t));
   }, [identity.id]);
   useEffect(() => {
     if (!inCode) return;
     try {
-      localStorage.setItem("friday.code.used", "1");
+      localStorage.setItem("acode.code.used", "1");
     } catch {
       // A preference: without it Code warms on the pointer instead.
     }
@@ -1629,8 +1629,8 @@ export function App() {
       if (getMode() === "code") return void (review && placeRef.current.root && wantReview(placeRef.current.root));
       sessionFolder.current && setIdeRoot(sessionFolder.current);
     };
-    addEventListener("friday:code-session-root", on);
-    return () => removeEventListener("friday:code-session-root", on);
+    addEventListener("acode:code-session-root", on);
+    return () => removeEventListener("acode:code-session-root", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // ⌘E keeps your place (mode.ts swapMode): from a session in Agents, Code on its folder with its linked tab; from Code, back to
   // Agents where you were, or to the session itself when Code shows a linked chat.
@@ -1652,8 +1652,8 @@ export function App() {
         else dropLinkedChat(shown.sid);
       }
     };
-    addEventListener("friday:swap-mode", on);
-    return () => removeEventListener("friday:swap-mode", on);
+    addEventListener("acode:swap-mode", on);
+    return () => removeEventListener("acode:swap-mode", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // "Move to Code" on a linked tab: the session is Code's now and leaves Agents' list.
   useEffect(() => {
@@ -1666,15 +1666,15 @@ export function App() {
         return next;
       });
     };
-    addEventListener("friday:code-moved", on);
+    addEventListener("acode:code-moved", on);
     // Undo of Move to Code: the session is Agents' again, at the top of its list.
     const back = (e: Event) => {
       const c = (e as CustomEvent<{ chat?: { sid: string; invite: string; title: string } }>).detail?.chat;
       if (!c) return;
       rememberRef.current({ sid: c.sid, invite: c.invite, title: c.title, role: "owner", openedAt: Date.now() });
     };
-    addEventListener("friday:code-handed-back", back);
-    return () => (removeEventListener("friday:code-moved", on), removeEventListener("friday:code-handed-back", back));
+    addEventListener("acode:code-handed-back", back);
+    return () => (removeEventListener("acode:code-moved", on), removeEventListener("acode:code-handed-back", back));
   }, []);
   // Agents shows a session that has since moved to Code (the route was left on it, or a reload): it has left Agents' list, so Agents
   // goes home. Done where the mode changes, so every way back to Agents (⌘E, the window bar, the Mac menu) is covered.
@@ -1691,12 +1691,12 @@ export function App() {
   }, [route.kind]);
   // Open Folder (⌘O, the palette): the picker over Code.
   const [pickRoot, setPickRoot] = useState(false);
-  // Open Folder: the computer's own folder picker in the app, VS Code's own in a browser, never a screen of Friday's (Arun,
+  // Open Folder: the computer's own folder picker in the app, VS Code's own in a browser, never a screen of ACode's (Arun,
   // 2026-11-19: "like i dont want this screen").
   const openFolder = () => {
-    const pick = window.fridayDesktop?.pickFolder;
+    const pick = window.acodeDesktop?.pickFolder;
     if (pick) void pick().then((p) => p && setIdeRoot(p), () => {});
-    else window.dispatchEvent(new CustomEvent("friday:vsc-run", { detail: "workbench.action.files.openFolder" }));
+    else window.dispatchEvent(new CustomEvent("acode:vsc-run", { detail: "workbench.action.files.openFolder" }));
   };
   // Any folder opens, with or without a session in it: a session's own folder goes back to following the session.
   const openIdeRoot = (folder: string) => {
@@ -1705,23 +1705,23 @@ export function App() {
   };
   useEffect(() => {
     const on = () => openFolder();
-    addEventListener("friday:ide-open-folder", on);
-    return () => removeEventListener("friday:ide-open-folder", on);
+    addEventListener("acode:ide-open-folder", on);
+    return () => removeEventListener("acode:ide-open-folder", on);
   }, []);
-  // VS Code's menus in the Mac menu bar while Code shows (desktop.ts setMenus, src/vscode-menu.ts): Friday's own items here, VS Code
+  // VS Code's menus in the Mac menu bar while Code shows (desktop.ts setMenus, src/vscode-menu.ts): ACode's own items here, VS Code
   // commands to VsCodeView (friday:vsc-run), which has the runner run them in VS Code.
   useEffect(() => {
-    const desk = window.fridayDesktop;
+    const desk = window.acodeDesktop;
     if (!desk?.setCodeMenu) return;
     desk.setCodeMenu(inCode, inCode ? ideFolders.slice(0, 10) : []);
     if (!inCode) return;
     const off = desk.onVscMenu?.((item) => {
-      if (item.command) window.dispatchEvent(new CustomEvent("friday:vsc-run", { detail: item.command }));
+      if (item.command) window.dispatchEvent(new CustomEvent("acode:vsc-run", { detail: item.command }));
       else if (item.friday === "open-folder") openFolder();
       else if (item.friday === "close-folder" || item.friday === "new-window") setIdeRoot(null);
       else if (item.friday === "open-recent" && item.path) setIdeRoot(item.path);
       else if (item.friday === "new-agent-window") (setViewMode("agents"), navigate({ kind: "home" }));
-      else if (item.friday === "agent") window.dispatchEvent(new Event("friday:vsc-agent"));
+      else if (item.friday === "agent") window.dispatchEvent(new Event("acode:vsc-agent"));
     });
     return () => off?.();
   }, [inCode, ideFolders]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1739,8 +1739,8 @@ export function App() {
       setPreset({ brief: d.brief, ...(d.folder ? { folder: d.folder } : {}) });
       toNewSessionRef.current({ kind: "home" }, true);
     };
-    addEventListener("friday:work", on);
-    return () => removeEventListener("friday:work", on);
+    addEventListener("acode:work", on);
+    return () => removeEventListener("acode:work", on);
   }, []);
   // Code's "New chat": the empty box in its own column, never Agents' new-session page.
   useEffect(() => {
@@ -1749,8 +1749,8 @@ export function App() {
       const folder = (e as CustomEvent<{ folder?: string }>).detail?.folder;
       if (folder) showCodeChat(folder, "new");
     };
-    addEventListener("friday:ide-new-session", on);
-    return () => removeEventListener("friday:ide-new-session", on);
+    addEventListener("acode:ide-new-session", on);
+    return () => removeEventListener("acode:ide-new-session", on);
   }, []);
   // What Code's agent column needs of this page (ide/AgentPanel.tsx): a chat's session screen, and the box that starts one. Both
   // are the same as in Agents, but what they start and open is listed in Code (ide/code-chats.ts), not in Agents' sidebar.
@@ -1957,7 +1957,7 @@ export function App() {
   if (authed === false && isLocal())
     return (
       <div className="page-state" role="alert">
-        <p>Friday on this computer isn't answering. Start it again, then reload this page.</p>
+        <p>ACode on this computer isn't answering. Start it again, then reload this page.</p>
       </div>
     );
   return (
@@ -1968,7 +1968,7 @@ export function App() {
       <WindowNav open={inCode ? true : listOpen} onToggle={inCode ? () => ideKey("KeyB") : togglePanel} what={inAgents ? "agents" : "sessions"} working={attention.working.keys()} needs={attention.needSids} code={inCode ? { folder: ideRoot, recent: ideFolders } : undefined} />
       {/* In a browser the sidebar folds by itself on a narrow window, and the window bar's button (WindowNav) is the app's: with
           the sidebar folded there was no way back to it but ⌘B (Arun, 2026-10-24: UX gaps). */}
-      {!panelOpen && !window.fridayDesktop && (
+      {!panelOpen && !window.acodeDesktop && (
         <button type="button" className="nav-open" aria-label="Show the sidebar" title={`Show the sidebar (${/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘B" : "Ctrl+B"})`} onClick={togglePanel}>
           <Icon name="sidebar" size={16} />
         </button>
@@ -2171,7 +2171,7 @@ export function App() {
                 onOpen={(sid) => {
                   const r = recents.find((x) => x.sid === sid);
                   if (r) navigate({ kind: "session", sid, invite: r.invite });
-                  else dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid } }));
+                  else dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid } }));
                 }}
                 board={() => board(true)}
               />
@@ -2266,7 +2266,7 @@ export function App() {
         <Palette
           onNew={(q) => {
             // Over Code, the typed words start a Code chat (Agents' thread would start one nobody is looking at).
-            if (inCode && ideRoot && ideIsUp()) return void window.dispatchEvent(new CustomEvent("friday:ide-action", { detail: { id: "new-chat", words: q } }));
+            if (inCode && ideRoot && ideIsUp()) return void window.dispatchEvent(new CustomEvent("acode:ide-action", { detail: { id: "new-chat", words: q } }));
             toNewSession();
             setTimeout(() => {
               const el = document.getElementById("code-input") as HTMLTextAreaElement | null;
@@ -2288,7 +2288,7 @@ export function App() {
             toggleSidebar: () => setLayout({ sidebarCollapsed: !layoutRef.current.sidebarCollapsed }),
             showShortcuts: () => setShortcuts(true),
             search: () => setSearch(true),
-            // Friday's own light or dark, as Settings' and the sidebar's do: a colour theme on comes off, or Nord stayed (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
+            // ACode's own light or dark, as Settings' and the sidebar's do: a colour theme on comes off, or Nord stayed (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
             look: (l) => (readTheme() && applyTheme(null), chooseTheme(l)),
             team: planLimits(planNow(workspace)).team,
             ...(isLocal() ? {} : { newAgent: () => (navigate({ kind: "agents" }), setAgentSel("new")), invite: () => (askPage("invite"), navigate({ kind: "people" })) }),
@@ -2367,13 +2367,13 @@ function LibraryGate({ state, what, retry, children }: { state: string; what: st
 }
 
 
-/** The desk's sheets (eng/EngDesk.tsx), loaded on the first "friday:eng" (⌘K's Standup, On-call, Review a pull request, What went out). */
+/** The desk's sheets (eng/EngDesk.tsx), loaded on the first "acode:eng" (⌘K's Standup, On-call, Review a pull request, What went out). */
 function EngDeskHost() {
   const [first, setFirst] = useState<{ sheet: "standup" | "oncall" | "review" | "log"; ref?: string } | null>(null);
   useEffect(() => {
     const on = (e: Event) => setFirst((had) => had ?? (e as CustomEvent<{ sheet: "standup" | "oncall" | "review" | "log"; ref?: string }>).detail);
-    addEventListener("friday:eng", on);
-    return () => removeEventListener("friday:eng", on);
+    addEventListener("acode:eng", on);
+    return () => removeEventListener("acode:eng", on);
   }, []);
   if (!first) return null;
   return (
@@ -2388,8 +2388,8 @@ function FromTicketHost({ identity }: { identity: Identity }) {
   const [asked, setAsked] = useState<string | null>(null);
   useEffect(() => {
     const on = (e: Event) => setAsked((had) => had ?? ((e as CustomEvent<{ ref?: string } | null>).detail?.ref ?? ""));
-    addEventListener("friday:from-ticket", on);
-    return () => removeEventListener("friday:from-ticket", on);
+    addEventListener("acode:from-ticket", on);
+    return () => removeEventListener("acode:from-ticket", on);
   }, []);
   if (asked === null) return null;
   return (

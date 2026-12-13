@@ -1,5 +1,5 @@
 /**
- * Find what broke (Arun, 2026-11-19, wave 2: "Bisect: tell Friday what broke; an agent runs git bisect with a test it writes or
+ * Find what broke (Arun, 2026-11-19, wave 2: "Bisect: tell ACode what broke; an agent runs git bisect with a test it writes or
  * the one you give, and hands back the commit that broke it."): what the agent is asked, how its report is read, and what each
  * button of the card says back to it.
  */

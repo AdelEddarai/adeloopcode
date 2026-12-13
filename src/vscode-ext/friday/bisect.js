@@ -1,5 +1,5 @@
 "use strict";
-// Find what broke in the IDE (Arun, 2026-11-19, wave 2: "Bisect: tell Friday what broke; an agent runs git bisect with a test it
+// Find what broke in the IDE (Arun, 2026-11-19, wave 2: "Bisect: tell ACode what broke; an agent runs git bisect with a test it
 // writes or the one you give, and hands back the commit that broke it."): the command that asks for it, and the one the card's
 // "Open the change" runs, a commit's own diff in the IDE's multi-file view.
 const path = require("path");
@@ -86,7 +86,7 @@ async function openCommit(vscode, sha) {
   return false;
 }
 
-/** The ask to Friday: what broke, in the person's words, or a command that failed (then it is the check). */
+/** The ask to ACode: what broke, in the person's words, or a command that failed (then it is the check). */
 function bisectAsk(root, what, terminal) {
   const body = { kind: "bisect", path: "", from: 1, to: 1, text: "", root, problem: what || "", source: "the editor" };
   if (terminal) {
@@ -119,9 +119,9 @@ function passedMemory(saved) {
 }
 
 function register(context, vscode, postAsk, firstRoot) {
-  context.subscriptions.push(vscode.commands.registerCommand("friday.openCommit", (sha) => openCommit(vscode, sha)));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.openCommit", (sha) => openCommit(vscode, sha)));
   context.subscriptions.push(
-    vscode.commands.registerCommand("friday.findBreak", async () => {
+    vscode.commands.registerCommand("acode.findBreak", async () => {
       // A failed command's output is the problem when it comes from the terminal; here the person says what broke.
       const what = await vscode.window.showInputBox({
         title: "Find the commit that broke this",

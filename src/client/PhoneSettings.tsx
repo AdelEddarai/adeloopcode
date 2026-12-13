@@ -12,9 +12,9 @@ import "./phone.css";
 /**
  * Settings › Phone (local/phone.ts), a section of its own since 2026-11-24 (Arun: "create a new section in the settings page
  * specifically for phone", the setup track of designs/2026-11-24-phone-settings): get the app, pair it, its notifications, as
- * three steps until a phone is set up, then the phones and the one switch. Before, Settings › Computer › Your phone: let a phone reach the Friday on this computer, pair one with
+ * three steps until a phone is set up, then the phones and the one switch. Before, Settings › Computer › Your phone: let a phone reach the ACode on this computer, pair one with
  * the code on screen, and see and remove the phones paired. Over Wi-Fi or Tailscale, straight to this computer (Arun, 2026-10-30:
- * phone access, paired over Wi-Fi or Tailscale). Its notifications go through Friday's push service sealed, so the service can't
+ * phone access, paired over Wi-Fi or Tailscale). Its notifications go through ACode's push service sealed, so the service can't
  * read them (local/phone-push.ts, 2026-11-12), and each phone says whether it gets them.
  */
 interface State {
@@ -25,7 +25,7 @@ interface State {
   secure: boolean;
   /** Phones, and your other computers (Your computers lists those). */
   devices: PhoneDevice[];
-  /** Away from this network, through Friday's relay (local/reach.ts): always on with phone access. */
+  /** Away from this network, through ACode's relay (local/reach.ts): always on with phone access. */
   reach?: { on: boolean; connected: boolean; error?: string };
   error?: string;
 }
@@ -33,7 +33,7 @@ interface State {
 const call = async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
   const r = await fetch(path, { credentials: "same-origin", ...init, headers: { "Content-Type": "application/json", ...init.headers } });
   const b = (await r.json().catch(() => ({}))) as T & { error?: string };
-  if (!r.ok) throw new Error(b.error || "Couldn't reach Friday.");
+  if (!r.ok) throw new Error(b.error || "Couldn't reach ACode.");
   return b;
 };
 
@@ -43,7 +43,7 @@ const ago = (t: number) => {
 };
 
 /** The code as a picture to scan: an SVG of its dark modules, in the page's ink on its own light ground so any camera reads it. */
-function Qr({ text, size = 176, label = "Code to scan with the Friday app on your phone" }: { text: string; size?: number; label?: string }) {
+function Qr({ text, size = 176, label = "Code to scan with the ACode app on your phone" }: { text: string; size?: number; label?: string }) {
   const path = useMemo(() => {
     const q = qrcode(0, "M");
     q.addData(text);
@@ -176,12 +176,12 @@ export function PhoneSettings() {
         {shown === 0 && (
           <>
             <figure className="ph-qr">
-              <Qr text={TESTFLIGHT_URL} size={124} label="Code that opens Friday in TestFlight" />
+              <Qr text={TESTFLIGHT_URL} size={124} label="Code that opens ACode in TestFlight" />
               <figcaption>Scan with your iPhone's camera</figcaption>
             </figure>
             <div className="ph-text">
-              <h4>Get Friday from TestFlight</h4>
-              <p>Friday for iPhone is in testing. The code opens Apple's TestFlight, where you join Friday's test and install the app. Free, for iOS 17 or later.</p>
+              <h4>Get ACode from TestFlight</h4>
+              <p>ACode for iPhone is in testing. The code opens Apple's TestFlight, where you join ACode's test and install the app. Free, for iOS 17 or later.</p>
               <div className="ph-acts">
                 <Button type="button" size="sm" onClick={haveIt}>
                   I have the app
@@ -195,7 +195,7 @@ export function PhoneSettings() {
           (!state.listening ? (
             <div className="ph-text ph-text-wide">
               <h4>Let your phone connect</h4>
-              <p>Friday listens for your phone here, on this Wi-Fi straight to this computer and anywhere else through Friday's relay, which passes only encrypted bytes it can't read.</p>
+              <p>ACode listens for your phone here, on this Wi-Fi straight to this computer and anywhere else through ACode's relay, which passes only encrypted bytes it can't read.</p>
               <div className="ph-acts">
                 <Button type="button" size="sm" disabled={busy} onClick={() => void setOn(true, true)}>
                   {busy ? "Turning on…" : "Turn on and show a code"}
@@ -211,7 +211,7 @@ export function PhoneSettings() {
               <div className="ph-text">
                 <h4>{has ? "Pair another phone" : "Scan this to pair your phone"}</h4>
                 <p>
-                  It opens Friday on your phone and connects it to this computer, {where ? `${where} and anywhere else` : "at home and anywhere else"}. It works once, for ten minutes.
+                  It opens ACode on your phone and connects it to this computer, {where ? `${where} and anywhere else` : "at home and anywhere else"}. It works once, for ten minutes.
                   {!state.secure && " This computer can't make a certificate (no openssl), so phones connect through Tailscale only."}
                 </p>
                 <p className="ph-get">
@@ -237,14 +237,14 @@ export function PhoneSettings() {
         {shown === 2 && (
           <div className="ph-text ph-text-wide">
             <h4>Notifications</h4>
-            <p>Your phone hears when an agent needs you and when work lands. Turn them on in the Friday app on the phone; they're sealed so only that phone can read them.</p>
+            <p>Your phone hears when an agent needs you and when work lands. Turn them on in the ACode app on the phone; they're sealed so only that phone can read them.</p>
             {has ? (
               <ul className="ph-notes">
                 {phones.map((d) => (
                   <li key={d.id} data-on={d.notifies ? "true" : undefined}>
                     <span className="ph-dot" aria-hidden="true" />
                     <b>{d.name}</b>
-                    <span>{d.notifies ? "On" : "Not yet: open Friday on the phone and allow notifications"}</span>
+                    <span>{d.notifies ? "On" : "Not yet: open ACode on the phone and allow notifications"}</span>
                   </li>
                 ))}
               </ul>
@@ -270,8 +270,8 @@ export function PhoneSettings() {
           setting="phone"
           icon={<Icon name="phone" size={16} />}
           // At home and away, with no switch for away (Arun, 2026-11-24: "by default it can be access anywhere and over wifi too"): on
-          // this network straight to this computer, elsewhere through Friday's relay, which passes only encrypted bytes (reach.ts).
-          help={`The Friday iPhone app reaches Friday here${where ? ` ${where}` : ""}, and from anywhere else through Friday's relay, which passes only encrypted bytes it can't read. Off, your phones stay paired for when you turn it back on.`}
+          // this network straight to this computer, elsewhere through ACode's relay, which passes only encrypted bytes (reach.ts).
+          help={`The ACode iPhone app reaches ACode here${where ? ` ${where}` : ""}, and from anywhere else through ACode's relay, which passes only encrypted bytes it can't read. Off, your phones stay paired for when you turn it back on.`}
           sub={
             error || state.error ? (
               <span className="set-row-sub-bad">{error || state.error}</span>

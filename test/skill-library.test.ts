@@ -1,5 +1,5 @@
 // The Skills page's library (runner/skill-library.ts) and its GitHub folders (skill-import.ts readSkillFolders): the person's
-// skills in ~/.agents/skills, written, renamed, removed to Friday's trash, copied from a coding tool, and brought from GitHub whole.
+// skills in ~/.agents/skills, written, renamed, removed to ACode's trash, copied from a coding tool, and brought from GitHub whole.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -11,15 +11,15 @@ import { readSkillFolders, type Fetcher } from "../src/skill-import.js";
 
 async function home(t: { after: (f: () => Promise<void>) => void }) {
   const h = await mkdtemp(path.join(tmpdir(), "friday-skills-"));
-  const was = process.env.FRIDAY_HOME;
-  process.env.FRIDAY_HOME = path.join(h, ".friday");
+  const was = process.env.ACODE_HOME;
+  process.env.ACODE_HOME = path.join(h, ".friday");
   // The tools' own homes, when the shell running the tests sets them (a Claude Code with CLAUDE_CONFIG_DIR read that folder's real
   // plugins into the fixture's list): each in the temporary home instead.
   const tools = ["CLAUDE_CONFIG_DIR", "CODEX_HOME"].map((k) => [k, process.env[k]] as const);
   for (const [k] of tools) delete process.env[k];
   t.after(async () => {
-    if (was === undefined) delete process.env.FRIDAY_HOME;
-    else process.env.FRIDAY_HOME = was;
+    if (was === undefined) delete process.env.ACODE_HOME;
+    else process.env.ACODE_HOME = was;
     for (const [k, v] of tools) if (v !== undefined) process.env[k] = v;
     await rm(h, { recursive: true, force: true });
   });
@@ -54,7 +54,7 @@ test("a skill written on the page is a SKILL.md in ~/.agents/skills that every t
   await assert.rejects(saveSkill({ name: "x", description: "", body: "y" }, h), /when an agent should use it/);
   await assert.rejects(readSkill("../../etc", h), /isn't one of your skills/);
 
-  // Removed: out of the folder, into Friday's trash, whole.
+  // Removed: out of the folder, into ACode's trash, whole.
   const gone = await removeSkill("pr-review", h);
   assert.ok(gone.trashed.startsWith(path.join(h, ".friday", "trash", "skills", "pr-review-")));
   assert.equal(await exists(path.join(gone.trashed, "scripts", "check.sh")), true);
@@ -93,7 +93,7 @@ test("each coding tool's skills are listed to copy from, Claude Code's plugins o
   await assert.rejects(copyIn(path.join(h, "elsewhere", "x"), h), /isn't in one of your coding tools' folders/);
 });
 
-test("a tool's own skill can be deleted to Friday's trash; one from a plugin can't (Arun, 2026-11-20: \"also allow for deleting of skills too\")", async (t) => {
+test("a tool's own skill can be deleted to ACode's trash; one from a plugin can't (Arun, 2026-11-20: \"also allow for deleting of skills too\")", async (t) => {
   const h = await home(t);
   await put(path.join(h, ".claude", "skills", "anatomy", "SKILL.md"), "---\nname: anatomy\ndescription: Isometric figures\n---\nDraw.");
   const plugin = path.join(h, ".claude", "plugins", "cache", "p", "1.0");
@@ -112,10 +112,10 @@ test("two clones of one repository are one project: its origin read from git's o
   const h = await home(t);
   const clone = async (dir: string, url?: string) => (await mkdir(path.join(h, dir, ".git"), { recursive: true }), url && (await writeFile(path.join(h, dir, ".git", "config"), `[core]\n\tbare = false\n[remote "origin"]\n\turl = ${url}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n`)));
   await clone("Desktop/edge/edge", "git@github.com:Acme/edge.git");
-  await clone("Friday/edge", "https://github.com/acme/edge");
+  await clone("ACode/edge", "https://github.com/acme/edge");
   await clone("other/edge", "https://github.com/someone/edge.git");
   await clone("local/edge");
-  const keys = await Promise.all(["Desktop/edge/edge", "Friday/edge", "other/edge", "local/edge"].map((d) => repoKey(path.join(h, d))));
+  const keys = await Promise.all(["Desktop/edge/edge", "ACode/edge", "other/edge", "local/edge"].map((d) => repoKey(path.join(h, d))));
   assert.equal(keys[0], "github.com/acme/edge");
   assert.equal(keys[0], keys[1], "ssh and https, any case: the same repository");
   assert.notEqual(keys[0], keys[2], "another owner's is another repository");
@@ -165,7 +165,7 @@ test("a skill from GitHub comes in whole: its SKILL.md as written, its scripts a
   await assert.rejects(readSkillFolders(gh, "acme/skills", []), /Choose at least one/);
 });
 
-test("a skill Friday writes in the shared folder is Friday's, on a shelf of its own, not among the person's", async (t) => {
+test("a skill ACode writes in the shared folder is ACode's, on a shelf of its own, not among the person's", async (t) => {
   const h = await home(t);
   const { BackdropStore } = await import("../src/backdrops.js");
   const store = new BackdropStore({ root: path.join(h, ".friday", "backdrops"), trash: path.join(h, ".friday", "trash", "backdrops"), skills: path.join(h, ".agents", "skills") });
@@ -175,12 +175,12 @@ test("a skill Friday writes in the shared folder is Friday's, on a shelf of its 
   const lib = await readLibrary(h);
   assert.deepEqual(lib.mine.map((s) => s.folder), ["ship-it"], "only what the person wrote");
   const ours = lib.shelves.find((s) => s.kind === "friday");
-  assert.equal(ours?.label, "Friday");
+  assert.equal(ours?.label, "ACode");
   assert.deepEqual(ours?.skills.map((s) => [s.folder, s.friday]), [["friday-backdrop", true]]);
   assert.equal(lib.shelves.at(-1), ours, "last, after the tools' and projects'");
   // Once the person takes the line out to keep their own changes, it's theirs.
   const file = path.join(h, ".agents", "skills", "friday-backdrop", "SKILL.md");
-  await writeFile(file, (await readFile(file, "utf8")).replace(/<!-- Friday writes this file\.[^\n]*-->\n?/, ""));
+  await writeFile(file, (await readFile(file, "utf8")).replace(/<!-- ACode writes this file\.[^\n]*-->\n?/, ""));
   const after = await readLibrary(h);
   assert.deepEqual(after.mine.map((s) => s.folder).sort(), ["friday-backdrop", "ship-it"]);
   assert.equal(after.shelves.find((s) => s.kind === "friday"), undefined);

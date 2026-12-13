@@ -1,4 +1,4 @@
-// The hand-off sheet (Code and Crew, connected, ported to the open-source edition from Friday Teams e4d637ea, 773e15e7, 7afa7b97
+// The hand-off sheet (Code and Crew, connected, ported to the open-source edition from ACode Teams e4d637ea, 773e15e7, 7afa7b97
 // and cd68a6b5, KeepGoingSheet.tsx): who takes it and what happens with each, what goes with it, a line of your own on top, and
 // what they may do without asking. Everything is filled in from the session, so the common case is one tap. Loaded the first time
 // it is opened (crew-carry-open.tsx). On this computer the choices are your crew and your crew rooms.
@@ -39,7 +39,7 @@ type Sheet = {
 };
 type Pick = { kind: "own" | "room"; id: string };
 
-const notice = (text: string) => dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string) => dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 const first = (n: string) => n.split(/\s+/)[0] || n;
 
 export function KeepGoingSheet({ ask, onClose }: { ask: KeepGoingAsk; onClose: () => void }) {
@@ -96,8 +96,8 @@ export function KeepGoingSheet({ ask, onClose }: { ask: KeepGoingAsk; onClose: (
         await workReq(kgPath(ask.sid, ask.invite), { method: "POST", body: JSON.stringify({ mate: pick.id, lane: sheet.lane, carry, note, ask: [...asks] }) });
       }
       // The sidebar's row and the crew's pages, now rather than at their next read: "Rio is on it", and Rio's new thread.
-      dispatchEvent(new Event("friday:attention"));
-      dispatchEvent(new Event("friday:teammates"));
+      dispatchEvent(new Event("acode:attention"));
+      dispatchEvent(new Event("acode:teammates"));
       onClose();
     } catch (e) {
       setErr((e as Error).message);
@@ -106,7 +106,7 @@ export function KeepGoingSheet({ ask, onClose }: { ask: KeepGoingAsk; onClose: (
   };
 
   /**
-   * Who, as faces (Friday Teams 2117b78a; Arun, 2026-11-14, design 1 of three: "I SAID TO DESIGN THIS BETTER"): your crew mates and
+   * Who, as faces (ACode Teams 2117b78a; Arun, 2026-11-14, design 1 of three: "I SAID TO DESIGN THIS BETTER"): your crew mates and
    * your crew rooms in one row of mascots, a dot on each for whether it can start now; one line under the row says who that is and
    * what happens.
    */
@@ -222,7 +222,7 @@ export function WheelDialog({ ask, onClose }: { ask: { sid: string; invite: stri
   const go = async (how: "back" | "note") => {
     setBusy(true);
     try {
-      if (how === "back") (await workReq(kgPath(ask.sid, ask.invite, `/${ask.job}/back`), { method: "POST", body: JSON.stringify({ how: "back" }) }), dispatchEvent(new Event("friday:attention")));
+      if (how === "back") (await workReq(kgPath(ask.sid, ask.invite, `/${ask.job}/back`), { method: "POST", body: JSON.stringify({ how: "back" }) }), dispatchEvent(new Event("acode:attention")));
       else await workReq(kgPath(ask.sid, ask.invite, `/${ask.job}/note`), { method: "POST", body: JSON.stringify({ text: ask.text }) });
       if (how === "note") notice(`Sent to ${ask.mateName}.`);
       onClose(how);
@@ -302,7 +302,7 @@ export function BringSheet({ ask, onClose }: { ask: BringAsk; onClose: () => voi
     setBusy(true);
     try {
       await workReq(path, { method: "POST", body: JSON.stringify({ keys: chosen.map((p) => p.key), ...(one ? { files: [...files] } : {}), note, ...(skipped ? { anyway } : {}) }) });
-      dispatchEvent(new Event("friday:bring-done"));
+      dispatchEvent(new Event("acode:bring-done"));
       notice(chosen.length > 1 ? `Bringing in ${chosen.length} pieces. This session's agent is merging them and checking them.` : "Bringing it in. This session's agent is merging it and checking it.");
       onClose();
     } catch (e) {

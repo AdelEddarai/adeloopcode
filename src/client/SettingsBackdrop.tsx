@@ -1,6 +1,6 @@
 /**
  * Settings › Backdrop (backdrop.tsx): describe one and an agent makes it in the backdrops folder (Arun,
- * 2026-11-20: "make it easy to prompt but also have the section in the settings too"), pick one of Friday's own, yours, or none,
+ * 2026-11-20: "make it easy to prompt but also have the section in the settings too"), pick one of ACode's own, yours, or none,
  * add a picture or video of your own, and how it shows: dim, blur and motion. Since the Settings redesign (2026-12-04) it is a row
  * in General › Appearance (a dropdown of them, and Make one for the maker and gallery in a dialog), with how it shows under More.
  */
@@ -27,11 +27,11 @@ const ADD = "image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,vide
 
 /** What the agent is asked: the description in the person's words, and where and how (the folder's AGENTS.md has the rest). */
 const brief = (said: string, dir: string) =>
-  `Make a new backdrop for Friday's window: ${said.trim()}\n\nFollow AGENTS.md in this folder (${dir}): a new folder here for it, with backdrop.json and an index.html, picture or video. Make it beautiful: a real scene or piece of art is welcome. Keep the middle calm and any motion slow, and check it before you are done.`;
+  `Make a new backdrop for ACode's window: ${said.trim()}\n\nFollow AGENTS.md in this folder (${dir}): a new folder here for it, with backdrop.json and an index.html, picture or video. Make it beautiful: a real scene or piece of art is welcome. Keep the middle calm and any motion slow, and check it before you are done.`;
 
 /** Changing one of yours: that folder, in place, and nothing else (Arun, 2026-11-20: "add the option to edit the backdrop with the agent"). */
 const change = (said: string, dir: string, b: FolderBackdrop) =>
-  `Change the Friday backdrop "${b.name}" in the folder ${b.id}/ here: ${said.trim()}\n\nFollow AGENTS.md in this folder (${dir}). Change that folder's files in place, nothing outside it, and keep what isn't asked to change. Friday shows each save at once, so the person watches it as you go. Check it before you are done.`;
+  `Change the ACode backdrop "${b.name}" in the folder ${b.id}/ here: ${said.trim()}\n\nFollow AGENTS.md in this folder (${dir}). Change that folder's files in place, nothing outside it, and keep what isn't asked to change. ACode shows each save at once, so the person watches it as you go. Check it before you are done.`;
 
 /** The maker and the gallery: describe one, pick one, add a picture or video. In Make one's dialog. */
 export function BackdropMaker({ identity }: { identity: Identity }) {
@@ -109,7 +109,7 @@ export function BackdropMaker({ identity }: { identity: Identity }) {
     const r = await fetch(`/api/local/backdrops/${encodeURIComponent(b.id)}`, { method: "DELETE" }).catch(() => null);
     if (!r?.ok) return setNote({ ok: false, text: `Couldn't take ${b.name} out.` });
     if (pick.id === `f:${b.id}`) choose({ id: "none" });
-    setNote({ ok: true, text: `${b.name} is in Friday's trash.` });
+    setNote({ ok: true, text: `${b.name} is in ACode's trash.` });
     await reloadBackdrops();
   };
 
@@ -180,7 +180,7 @@ export function BackdropMaker({ identity }: { identity: Identity }) {
           ))}
         </div>
       ) : (
-        <p className="bd-made">{toolNow ? "Or ask any agent, in any session, for “a Friday backdrop of …”." : "Making one needs a coding tool on this computer: Settings › Coding tools."}</p>
+        <p className="bd-made">{toolNow ? "Or ask any agent, in any session, for “a ACode backdrop of …”." : "Making one needs a coding tool on this computer: Settings › Coding tools."}</p>
       )}
 
       <div
@@ -293,7 +293,7 @@ export function BackdropRow({ identity }: { identity: Identity }) {
   const yours = view?.backdrops ?? [];
   return (
     <>
-      <SetRow label="Backdrop" setting="backdrop" help="What fills the window behind Friday: one of Friday's own, a picture or video of yours, or one an agent makes from a few words. Light or dark follows it while it shows.">
+      <SetRow label="Backdrop" setting="backdrop" help="What fills the window behind ACode: one of ACode's own, a picture or video of yours, or one an agent makes from a few words. Light or dark follows it while it shows.">
         <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Done" : "Make one"}
         </Button>

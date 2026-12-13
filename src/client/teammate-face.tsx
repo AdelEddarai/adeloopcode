@@ -1,5 +1,5 @@
 /**
- * A teammate's face, Friday's own drawing (Arun, 2026-10-29: "those avatars should be purely circle based with different morphed
+ * A teammate's face, ACode's own drawing (Arun, 2026-10-29: "those avatars should be purely circle based with different morphed
  * shapes"; "no rectangle or pill etc"): a soft round blob, a circle morphed by a few smooth harmonics,
  *
  *   r(θ) = 1 + a₂·sin(2θ + φ₂) + a₃·sin(3θ + φ₃) + a₄·sin(4θ + φ₄),
@@ -60,7 +60,7 @@ export function lookOf(seed: string): Look {
   seed = shapeSeed(seed);
   const had = looks.get(seed);
   if (had) return had;
-  const r = numbers(hash(seed || "Friday") ^ 0x9e3779b9);
+  const r = numbers(hash(seed || "ACode") ^ 0x9e3779b9);
   const between = (lo: number, hi: number) => lo + (hi - lo) * r();
   const look: Look = {
     waves: [

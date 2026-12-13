@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { ENGINE_NAMES, type EngineTool } from "../types.js";
-import { EngineMark, FridayMark } from "./BrandMarks.js";
+import { EngineMark, ACodeMark } from "./BrandMarks.js";
 import { elapsed, useNow } from "./presence.js";
 import { api } from "./api.js";
 import { focusAgent } from "./agentFocus.js";
@@ -476,7 +476,7 @@ function MateFolders({ identity, lane }: { identity: Identity; lane: string }) {
   const btn = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   if (!m) return null;
-  const say = (text: string) => dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+  const say = (text: string) => dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
   const dirs = foldersOf(m);
   return (
     <div className="msd-folders">
@@ -519,11 +519,11 @@ function openThread(r: RoomView | null, mateId: string) {
   if (!t || !m) return;
   const [sid, invite, lane] = r ? [r.sid, r.invite, r.lanes[mateId]!] : [t.sid, t.invite, m.lane];
   focusAgent(sid, lane);
-  dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, invite } }));
+  dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, invite } }));
 }
 
 /** Which of a crew mate's threads are open as tabs, by id, kept on this computer; with none kept, its newest three. */
-const OPEN_KEY = (mate: string) => `friday.threads.open.${mate}`;
+const OPEN_KEY = (mate: string) => `acode.threads.open.${mate}`;
 const openListeners = new Set<() => void>();
 function readOpen(mate: string): string[] | null {
   try {
@@ -557,7 +557,7 @@ function useOpenThreads(mate: string, threads: RoomView[]): string[] {
  * thread and stuff... because what if the user wants to get rid of main"): the name the person gave it, else the first thing they
  * said there, else New thread; and whether its tab is closed. Kept on this computer, as the open tabs are.
  */
-const HOME_KEY = (mate: string) => `friday.threads.home.${mate}`;
+const HOME_KEY = (mate: string) => `acode.threads.home.${mate}`;
 function readHome(mate: string): { name?: string; closed?: true } {
   try {
     const v = JSON.parse(localStorage.getItem(HOME_KEY(mate)) ?? "null") as { name?: unknown; closed?: unknown } | null;
@@ -595,7 +595,7 @@ export function MateTitle({ identity, lane, notify }: { identity: Identity; lane
     if (m && here) openTab(m.id, here.id, openIds);
   }, [m?.id, here?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!t || !m) return null;
-  const say = (text: string) => (notify ? notify(text) : dispatchEvent(new CustomEvent("friday:notice", { detail: text })));
+  const say = (text: string) => (notify ? notify(text) : dispatchEvent(new CustomEvent("acode:notice", { detail: text })));
   // A thread nobody has written in yet: nothing said and nothing at work.
   const blank = (r: RoomView) => !r.last && !r.working;
   // A new thread reuses one still blank rather than starting another, so empty "New thread"s don't pile up in the menu (Arun,
@@ -942,7 +942,7 @@ function useRuns(identity: Identity, id: string): { runs: ActivityRun[] | null; 
 /** Opens where a run was: its room's chat, or theirs in the Team room, on Chat. */
 function openRun(t: Team | null, r: ActivityRun, lane: string) {
   const room = t?.rooms?.find((x) => x.sid === r.sid);
-  if (room) dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: room.sid, invite: room.invite } }));
+  if (room) dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: room.sid, invite: room.invite } }));
   setMateTab(lane, "chat");
   focusAgent(r.sid, r.lane);
 }
@@ -976,7 +976,7 @@ function ActivityTab({ identity, id, lane }: { identity: Identity; id: string; l
     for (const r of runs ?? []) out.set(dayOf(r.startedAt), [...(out.get(dayOf(r.startedAt)) ?? []), r]);
     return [...out];
   }, [runs]);
-  if (failed) return <p className="tm-panel-empty">Their activity shows here once this Friday is updated.</p>;
+  if (failed) return <p className="tm-panel-empty">Their activity shows here once this ACode is updated.</p>;
   if (!runs) return <Skeleton rows={4} />;
   if (!runs.length) return <p className="tm-panel-empty">Nothing in the last seven days. What they work on, anywhere, shows here.</p>;
   return (
@@ -1025,7 +1025,7 @@ function ResultsTab({ identity, id, lane }: { identity: Identity; id: string; la
   const prs = useMemo(() => (runs ?? []).flatMap((r) => prsIn(r.said).map((u) => ({ u, r }))), [runs]);
   // Work they handed in, each with its proof (team-proof.ts): what shows it worked, before the files.
   const handed = useMemo(() => (runs ?? []).filter((r) => r.proof).slice(0, 30), [runs]);
-  if (failed) return <p className="tm-panel-empty">Their results show here once this Friday is updated.</p>;
+  if (failed) return <p className="tm-panel-empty">Their results show here once this ACode is updated.</p>;
   if (!runs) return <Skeleton rows={3} />;
   if (!files.length && !prs.length && !handed.length) return <p className="tm-panel-empty">No files changed or pull requests in the last seven days.</p>;
   return (

@@ -1,7 +1,7 @@
 /**
  * The crew, always on (spec 24, wave 1; Arun, 2026-12-08: "I WANT TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY AGENTS"):
  * the decisions the desktop app and the server make about keeping the crew running, kept apart from Electron so they can be
- * tested on their own. What the crew has in hand now (CrewNow), whether ⌘Q asks, how Friday starts at login on each system,
+ * tested on their own. What the crew has in hand now (CrewNow), whether ⌘Q asks, how ACode starts at login on each system,
  * what is said after the computer slept, and how the Crew page says where the crew lives.
  */
 
@@ -57,7 +57,7 @@ export function quitDetail(n: CrewNow, machine: string, now = Date.now()): strin
       : n.nextAt !== null && n.nextAt <= now + HOUR
         ? `Something is due in ${durationWords(Math.max(60_000, n.nextAt - now))}.`
         : "Your crew has routines and goals set.";
-  return `${what} Keep Friday running in the background and they carry on while this ${machine} is awake.`;
+  return `${what} Keep ACode running in the background and they carry on while this ${machine} is awake.`;
 }
 
 /** Launch at login, as each system wants it: macOS and Windows through Electron's login item, Linux through an autostart file. */
@@ -65,12 +65,12 @@ export type LoginItemPlan =
   | { kind: "login-item"; settings: { openAtLogin: boolean; openAsHidden?: boolean; args?: string[]; path?: string } }
   | { kind: "autostart"; file: string; text: string | null };
 
-/** The flag Friday is started with at login, so it starts in the background with no window. */
+/** The flag ACode is started with at login, so it starts in the background with no window. */
 export const HIDDEN_ARG = "--hidden";
 
 /**
  * How to turn launch at login on or off here. macOS: a login item started hidden (openAsHidden, for systems before Ventura that
- * still honour it; wasOpenedAtLogin tells Friday on newer ones). Windows: the same item with `--hidden`, which is how it knows.
+ * still honour it; wasOpenedAtLogin tells ACode on newer ones). Windows: the same item with `--hidden`, which is how it knows.
  * Linux: ~/.config/autostart/friday.desktop running the app (the AppImage itself when that is how it runs) with `--hidden`,
  * removed to turn it off.
  */
@@ -83,11 +83,11 @@ export function loginItemPlan(o: { platform: NodeJS.Platform; on: boolean; exe: 
   return {
     kind: "autostart",
     file: `${dir}/friday.desktop`,
-    text: o.on ? ["[Desktop Entry]", "Type=Application", "Name=Friday", "Comment=Keeps your crew running", `Exec=${quoted} ${HIDDEN_ARG}`, "X-GNOME-Autostart-enabled=true", "NoDisplay=false", "Terminal=false", ""].join("\n") : null,
+    text: o.on ? ["[Desktop Entry]", "Type=Application", "Name=ACode", "Comment=Keeps your crew running", `Exec=${quoted} ${HIDDEN_ARG}`, "X-GNOME-Autostart-enabled=true", "NoDisplay=false", "Terminal=false", ""].join("\n") : null,
   };
 }
 
-/** Whether this start is a login's, so Friday starts in the background with no window. */
+/** Whether this start is a login's, so ACode starts in the background with no window. */
 export function startedHidden(argv: readonly string[], openedAtLogin: boolean): boolean {
   return argv.includes(HIDDEN_ARG) || openedAtLogin;
 }
@@ -160,7 +160,7 @@ export function hostDownPush(o: { link: "up" | "connecting" | "down"; downSince:
   const now = o.now ?? Date.now();
   if (o.link === "up" || !o.downSince || now - o.downSince < HOST_DOWN_PUSH_MS) return false;
   if (o.said === o.downSince) return false;
-  // What it last said of its crew; not said at all is taken as work due (an older Friday there, or never asked yet).
+  // What it last said of its crew; not said at all is taken as work due (an older ACode there, or never asked yet).
   return !o.crew || crewInHand({ ...o.crew, elsewhere: undefined }, now);
 }
 

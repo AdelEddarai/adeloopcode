@@ -8,8 +8,8 @@ import os from "node:os";
 import path from "node:path";
 
 // Read when the module loads: a short idle window so the idle stop can be seen, and a short stall guard.
-process.env.FRIDAY_VSCODE_IDLE_MS = "2500";
-process.env.FRIDAY_VSCODE_STALL_MS = "700";
+process.env.ACODE_VSCODE_IDLE_MS = "2500";
+process.env.ACODE_VSCODE_STALL_MS = "700";
 
 const plat = (() => {
   const arch = process.arch === "arm64" ? "arm64" : "amd64";
@@ -47,7 +47,7 @@ const reachable = async (origin: string) => {
     return false;
   }
 };
-const vsDir = () => path.join(process.env.FRIDAY_HOME!, "vscode");
+const vsDir = () => path.join(process.env.ACODE_HOME!, "vscode");
 
 /** A fake release: code-server-<v>-<plat>/bin/code-server, a shell script that runs the stand-in. */
 function fakeRelease(work: string) {
@@ -71,7 +71,7 @@ test("the pinned table covers every platform the runner can name, with real-look
     assert.match(a.sha256, /^[0-9a-f]{64}$/);
     assert.ok(a.size > 100_000_000);
   }
-  delete process.env.FRIDAY_VSCODE_DOWNLOAD_BASE;
+  delete process.env.ACODE_VSCODE_DOWNLOAD_BASE;
   const a = vs.assetFor("macos-arm64");
   assert.equal(a.url, `https://github.com/coder/code-server/releases/download/v${VERSION}/code-server-${VERSION}-macos-arm64.tar.gz`);
   assert.equal(a.sha256, vs.PINNED_ASSETS["macos-arm64"].sha256);
@@ -92,7 +92,7 @@ test("the folder address: a Windows drive or UNC path becomes a server path, spa
 
 test("install downloads, verifies, unpacks, starts behind a password and removes", { skip: process.platform === "win32" }, async () => {
   const work = mkdtempSync(path.join(os.tmpdir(), "vsc-test-"));
-  process.env.FRIDAY_HOME = path.join(work, "home");
+  process.env.ACODE_HOME = path.join(work, "home");
   const { bytes, digest } = fakeRelease(work);
   let mode: "ok" | "cut" | "hang" = "ok";
   const server = createServer((q, r) => {
@@ -104,10 +104,10 @@ test("install downloads, verifies, unpacks, starts behind a password and removes
     // "hang": never ends.
   });
   const port = await listen(server);
-  process.env.FRIDAY_VSCODE_DOWNLOAD_BASE = `http://127.0.0.1:${port}/dl`;
-  process.env.FRIDAY_VSCODE_SIZE = String(bytes.length);
-  process.env.FRIDAY_VSCODE_SHA256 = "0".repeat(64);
-  delete process.env.FRIDAY_CODE_SERVER_BIN;
+  process.env.ACODE_VSCODE_DOWNLOAD_BASE = `http://127.0.0.1:${port}/dl`;
+  process.env.ACODE_VSCODE_SIZE = String(bytes.length);
+  process.env.ACODE_VSCODE_SHA256 = "0".repeat(64);
+  delete process.env.ACODE_CODE_SERVER_BIN;
   const vs = await import("../src/runner/vscode.js");
   const settle = async () => {
     await until(async () => (await vs.vscodeStatus()).installing === null);
@@ -134,7 +134,7 @@ test("install downloads, verifies, unpacks, starts behind a password and removes
     assert.deepEqual(readdirSync(vsDir()), [], "leftovers and the rejected download are gone");
 
     // A connection that drops midway is an error with Try again, not a stuck bar.
-    process.env.FRIDAY_VSCODE_SHA256 = digest;
+    process.env.ACODE_VSCODE_SHA256 = digest;
     mode = "cut";
     await vs.vscodeInstall();
     s = await settle();
@@ -205,7 +205,7 @@ test("install downloads, verifies, unpacks, starts behind a password and removes
     // Default settings written once, never over the person's own.
     const settings = path.join(vsDir(), "data", "User", "settings.json");
     const parsed = JSON.parse(readFileSync(settings, "utf8"));
-    assert.equal(parsed["workbench.preferredDarkColorTheme"], "Friday Dark");
+    assert.equal(parsed["workbench.preferredDarkColorTheme"], "ACode Dark");
     assert.equal(parsed["editor.fontSize"], 13);
     assert.match(parsed["editor.fontFamily"], /ui-monospace/);
 
@@ -233,18 +233,18 @@ test("install downloads, verifies, unpacks, starts behind a password and removes
   } finally {
     await vs.stopVscode();
     server.close();
-    delete process.env.FRIDAY_VSCODE_DOWNLOAD_BASE;
-    delete process.env.FRIDAY_VSCODE_SHA256;
-    delete process.env.FRIDAY_VSCODE_SIZE;
+    delete process.env.ACODE_VSCODE_DOWNLOAD_BASE;
+    delete process.env.ACODE_VSCODE_SHA256;
+    delete process.env.ACODE_VSCODE_SIZE;
   }
 });
 
 test("a server a crash left behind is ended by the next start; one nobody uses ends itself", { skip: process.platform === "win32" }, async () => {
   const work = mkdtempSync(path.join(os.tmpdir(), "vsc-stand-"));
-  process.env.FRIDAY_HOME = path.join(work, "home");
+  process.env.ACODE_HOME = path.join(work, "home");
   const bin = path.join(work, "stand.mjs");
   writeFileSync(bin, STAND_IN);
-  process.env.FRIDAY_CODE_SERVER_BIN = bin;
+  process.env.ACODE_CODE_SERVER_BIN = bin;
   const userDir = path.join(work, "home", "vscode", "data", "User");
   mkdirSync(userDir, { recursive: true });
   writeFileSync(path.join(userDir, "settings.json"), JSON.stringify({ "editor.fontSize": 20 }));
@@ -287,16 +287,16 @@ test("a server a crash left behind is ended by the next start; one nobody uses e
     } catch {
       // Already gone.
     }
-    delete process.env.FRIDAY_CODE_SERVER_BIN;
+    delete process.env.ACODE_CODE_SERVER_BIN;
   }
 });
 
 test("a settings.json with comments is left exactly as it is", { skip: process.platform === "win32" }, async () => {
   const work = mkdtempSync(path.join(os.tmpdir(), "vsc-cmt-"));
-  process.env.FRIDAY_HOME = path.join(work, "home");
+  process.env.ACODE_HOME = path.join(work, "home");
   const bin = path.join(work, "stand.mjs");
   writeFileSync(bin, STAND_IN);
-  process.env.FRIDAY_CODE_SERVER_BIN = bin;
+  process.env.ACODE_CODE_SERVER_BIN = bin;
   const userDir = path.join(work, "home", "vscode", "data", "User");
   mkdirSync(userDir, { recursive: true });
   const text = '{\n  // my font\n  "editor.fontSize": 20, "x": "a,}"\n}\n';
@@ -307,16 +307,16 @@ test("a settings.json with comments is left exactly as it is", { skip: process.p
     assert.equal(readFileSync(path.join(userDir, "settings.json"), "utf8"), text);
   } finally {
     await vs.stopVscode();
-    delete process.env.FRIDAY_CODE_SERVER_BIN;
+    delete process.env.ACODE_CODE_SERVER_BIN;
   }
 });
 
 test("a retired default goes, a person's own value stays, and the new defaults are added", { skip: process.platform === "win32" }, async () => {
   const work = mkdtempSync(path.join(os.tmpdir(), "vsc-ret-"));
-  process.env.FRIDAY_HOME = path.join(work, "home");
+  process.env.ACODE_HOME = path.join(work, "home");
   const bin = path.join(work, "stand.mjs");
   writeFileSync(bin, STAND_IN);
-  process.env.FRIDAY_CODE_SERVER_BIN = bin;
+  process.env.ACODE_CODE_SERVER_BIN = bin;
   const userDir = path.join(work, "home", "vscode", "data", "User");
   mkdirSync(userDir, { recursive: true });
   writeFileSync(path.join(userDir, "settings.json"), JSON.stringify({ "workbench.activityBar.compact": true, "editor.fontSize": 18 }));
@@ -336,13 +336,13 @@ test("a retired default goes, a person's own value stays, and the new defaults a
     assert.equal(cmd.root, work);
   } finally {
     await vs.stopVscode();
-    delete process.env.FRIDAY_CODE_SERVER_BIN;
+    delete process.env.ACODE_CODE_SERVER_BIN;
   }
 });
 
 test("the extension marketplace: Open VSX by default, https addresses only, and back again", async () => {
   const work = mkdtempSync(path.join(os.tmpdir(), "vsc-mkt-"));
-  process.env.FRIDAY_HOME = path.join(work, "home");
+  process.env.ACODE_HOME = path.join(work, "home");
   const vs = await import("../src/runner/vscode.js");
   let m = await vs.vscodeMarketplace();
   assert.equal(m.custom, false);
@@ -356,7 +356,7 @@ test("the extension marketplace: Open VSX by default, https addresses only, and 
   assert.equal(m.custom, false);
 });
 
-test("Friday's skin is linked from the workbench page once, and the Accounts default flipped", async () => {
+test("ACode's skin is linked from the workbench page once, and the Accounts default flipped", async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "vsc-skin-"));
   const wb = path.join(dir, "lib", "vscode", "out", "vs", "code", "browser", "workbench");
   mkdirSync(wb, { recursive: true });
@@ -368,7 +368,7 @@ test("Friday's skin is linked from the workbench page once, and the Accounts def
   await vs.slimBuild(dir);
   const html = readFileSync(path.join(wb, "workbench.html"), "utf8");
   assert.equal(html.split("/workbench/friday.css").length - 1, 1);
-  assert.ok(readFileSync(path.join(wb, "friday.css"), "utf8").includes(".activitybar"));
+  assert.ok(readFileSync(path.join(wb, "acode.css"), "utf8").includes(".activitybar"));
   assert.equal(readFileSync(path.join(wb, "workbench.js"), "utf8"), `a.getBoolean(wj.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,0,!1)`);
 });
 

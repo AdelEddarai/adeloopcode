@@ -34,7 +34,7 @@ export interface Pick {
  * Runs inside the previewed page: outlines what the pointer is over, resolves
  * with a description of what gets clicked, or with null on Escape or cancel.
  * Plain ES2015 and self-contained, because it is sent over as text. Its outline and tag are the accent, Cobalt (style.css --acc),
- * written out: the previewed page has none of Friday's variables.
+ * written out: the previewed page has none of ACode's variables.
  */
 export const POINT_SCRIPT = `(() => new Promise((resolve) => {
   if (window.__fridayPointCancel) window.__fridayPointCancel();
@@ -140,8 +140,8 @@ export const POINT_SCRIPT = `(() => new Promise((resolve) => {
 export const POINT_CANCEL = `window.__fridayPointCancel && window.__fridayPointCancel()`;
 
 /**
- * For a preview served on a site of its own, which Friday can't reach into: Friday puts this in the page (/api/preview in
- * app.ts), and it runs POINT_SCRIPT when, and only when, Friday's window framing it asks by message, and answers Friday only.
+ * For a preview served on a site of its own, which ACode can't reach into: ACode puts this in the page (/api/preview in
+ * app.ts), and it runs POINT_SCRIPT when, and only when, ACode's window framing it asks by message, and answers ACode only.
  * Nothing it is sent is run. It takes its own tag out once run, so the page's DOM is what the dev server sent.
  */
 export function pointBridge(parentOrigin: string): string {
@@ -153,7 +153,7 @@ export function pointBridge(parentOrigin: string): string {
     const d = e.data;
     if (e.source !== parent || e.origin !== ${to} || !d) return;
     // The browser panel asking for one of the page's own files, for a console error's source map (source-map.ts): only this
-    // page's own address, and only Friday's window asking.
+    // page's own address, and only ACode's window asking.
     if (d.type === "friday-fetch" && typeof d.url === "string") {
       let same = false;
       try { same = new URL(d.url, location.href).origin === location.origin; } catch (x) {}
@@ -171,7 +171,7 @@ export function pointBridge(parentOrigin: string): string {
 }
 
 /**
- * The page's console, told to the browser panel (its Console drawer and error count) where Friday can't listen to it itself: a
+ * The page's console, told to the browser panel (its Console drawer and error count) where ACode can't listen to it itself: a
  * preview on a site of its own (the hosted product, a linked machine). Errors with their stacks, warnings, and the dev server's
  * reload lines; each line cut short; at most 300 a page, so a page logging in a loop can't flood the window. Masking secrets is
  * the panel's (page-console.ts), before anything is kept or shown.

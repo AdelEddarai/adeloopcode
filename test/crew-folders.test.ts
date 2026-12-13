@@ -10,8 +10,8 @@ import { cleanFolders, readFolders } from "../src/crew-folders.js";
 import { localKV } from "../src/local/kv.js";
 import { NO_MODELS } from "../src/local/no-models.js";
 
-process.env.FRIDAY_TEAMMATES_DRY = "1";
-process.env.FRIDAY_EDITION = "local";
+process.env.ACODE_TEAMMATES_DRY = "1";
+process.env.ACODE_EDITION = "local";
 
 test("a folders record is checked: names trimmed and short, ids their own, places only into folders that exist", () => {
   assert.deepEqual(cleanFolders({ folders: [{ id: "a1", name: "  edge   app " }], place: { "mate:k1": "a1", "room:r9": "gone", "bad key": "a1" } }), { folders: [{ id: "a1", name: "edge app" }], place: { "mate:k1": "a1" } });
@@ -23,10 +23,10 @@ test("a folders record is checked: names trimmed and short, ids their own, place
   assert.deepEqual(readFolders(null), { folders: [], place: {} });
 });
 
-test("the Agents sidebar's folders are kept on this computer's Friday and read back as they were written", async (t) => {
+test("the Agents sidebar's folders are kept on this computer's ACode and read back as they were written", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-crew-folders-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const headers = { "Content-Type": "application/json", "x-friday-local": "1" };
   const url = `${app.url}/api/teammates/folders`;

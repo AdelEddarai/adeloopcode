@@ -1,14 +1,14 @@
 import { currentMachine, linkToken } from "./local.js";
 
 /**
- * Terminals in a browser: the same shape as the desktop app's (window.fridayDesktop.terminal), carried over one
- * WebSocket to Friday (`/term`), which hands them to the runner on the picked machine (src/runner/terminals.ts). So the
+ * Terminals in a browser: the same shape as the desktop app's (window.acodeDesktop.terminal), carried over one
+ * WebSocket to ACode (`/term`), which hands them to the runner on the picked machine (src/runner/terminals.ts). So the
  * Terminal panel draws a real shell on that machine whether or not the desktop app is around it.
  *
  * Shells live as long as this page's connection: a reload ends them, as closing a desktop window does.
  */
 
-type TermApi = NonNullable<NonNullable<Window["fridayDesktop"]>["terminal"]>;
+type TermApi = NonNullable<NonNullable<Window["acodeDesktop"]>["terminal"]>;
 type Started = Awaited<ReturnType<TermApi["start"]>>;
 
 type Conn = { machine: string; ws: WebSocket; open: Promise<void>; reqs: Set<string> };
@@ -112,19 +112,19 @@ function remote(machine: string): TermApi {
 }
 
 /**
- * The terminals the panel draws: the picked always-on (or browser-connected) machine's, over Friday; otherwise the desktop
+ * The terminals the panel draws: the picked always-on (or browser-connected) machine's, over ACode; otherwise the desktop
  * app's own. None in a browser with no machine picked.
  */
-/** This computer's own shells: the desktop app's, else (the open-source edition in a browser) over its own Friday. */
+/** This computer's own shells: the desktop app's, else (the open-source edition in a browser) over its own ACode. */
 export function hereTerminalApi(): TermApi {
-  return window.fridayDesktop?.terminal ?? remote("here");
+  return window.acodeDesktop?.terminal ?? remote("here");
 }
 
 export function terminalApi(): TermApi | undefined {
   if (typeof window === "undefined") return undefined;
   // The open session's computer when it runs on another of yours (local.ts currentMachine), else the one picked.
   const machine = currentMachine();
-  return machine ? remote(machine) : window.fridayDesktop?.terminal;
+  return machine ? remote(machine) : window.acodeDesktop?.terminal;
 }
 
 /**
@@ -135,7 +135,7 @@ export function terminalApi(): TermApi | undefined {
  */
 export async function laneTerminalApi(machine?: string): Promise<TermApi | undefined> {
   if (typeof window === "undefined") return undefined;
-  const here = window.fridayDesktop?.terminal ?? terminalApi();
+  const here = window.acodeDesktop?.terminal ?? terminalApi();
   if (!machine) return here;
   // Another of your computers, by its id, in the open-source edition (EngineInfo.computer): its screen is there.
   if (/^[0-9a-f]{16}$/.test(machine)) return remote(machine);

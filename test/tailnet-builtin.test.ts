@@ -1,5 +1,5 @@
-// Tailscale built into Friday (src/local/tailnet-builtin.ts; spec 21), against a stand-in helper that speaks main.go's protocol, so no
-// test joins a tailnet: started, its control port asked only with its key, the device port let in once signed in, stopped when Friday
+// Tailscale built into ACode (src/local/tailnet-builtin.ts; spec 21), against a stand-in helper that speaks main.go's protocol, so no
+// test joins a tailnet: started, its control port asked only with its key, the device port let in once signed in, stopped when ACode
 // closes; never started where Tailscale is installed or after the person turned it off; a test server never starts it; tailnet.ts reads
 // the tailnet from it when no CLI answers; and only Tailscale's own login page is ever offered to open.
 import assert from "node:assert/strict";
@@ -41,16 +41,16 @@ process.stdin.on("end", () => process.exit(0));
 
 const kv = (v: string | null = null) => ({ get: async () => v });
 
-test("started, asked with its key, the device port let in once signed in, stopped with Friday", { skip: process.platform === "win32" }, async () => {
+test("started, asked with its key, the device port let in once signed in, stopped with ACode", { skip: process.platform === "win32" }, async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "friday-tn-"));
-  // This test run is a test server (FRIDAY_NO_TELEMETRY=1), which never starts it: on, for this one.
-  process.env.FRIDAY_BUILTIN_TAILNET = "1";
+  // This test run is a test server (ACODE_NO_TELEMETRY=1), which never starts it: on, for this one.
+  process.env.ACODE_BUILTIN_TAILNET = "1";
   try {
     const b = new BuiltinTailnet({ dir: path.join(dir, "state"), bin: standIn(dir), name: "friday-test" });
     const stop = keepBuiltin(b, { kv: kv(), installed: async () => false, devicePort: async () => 4390, everyMs: 100 });
     for (let i = 0; i < 50 && !b.running; i++) await new Promise((r) => setTimeout(r, 50));
     assert.ok(b.running, "started by itself");
-    // Not signed in yet: tailnet.ts reads it as Friday's own, waiting, with Tailscale's own sign-in link.
+    // Not signed in yet: tailnet.ts reads it as ACode's own, waiting, with Tailscale's own sign-in link.
     const before = await readTailnet(async () => ({ ok: false, out: "", missing: true }), ["tailscale"], b);
     assert.equal(before.source, "builtin");
     assert.equal(before.running, false);
@@ -67,7 +67,7 @@ test("started, asked with its key, the device port let in once signed in, stoppe
     await new Promise((r) => setTimeout(r, 300));
     assert.equal(b.running, false);
   } finally {
-    delete process.env.FRIDAY_BUILTIN_TAILNET;
+    delete process.env.ACODE_BUILTIN_TAILNET;
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -78,12 +78,12 @@ test("never beside an installed Tailscale, nor once turned off, nor on a test se
   const stopA = keepBuiltin(b, { kv: kv(), installed: async () => true, devicePort: async () => null, everyMs: 50 });
   await new Promise((r) => setTimeout(r, 150));
   stopA();
-  assert.equal(started, 0, "Tailscale installed: Friday's own never starts");
-  const env = { FRIDAY_BUILTIN_TAILNET: "1" };
+  assert.equal(started, 0, "Tailscale installed: ACode's own never starts");
+  const env = { ACODE_BUILTIN_TAILNET: "1" };
   assert.equal(await builtinWanted(kv("off"), env), false, "turned off in Settings");
   assert.equal(await builtinWanted(kv(), env), true, "on by default");
-  assert.equal(await builtinWanted(kv(), { FRIDAY_NO_TELEMETRY: "1" }), false, "a test server never starts it");
-  assert.equal(await builtinWanted(kv(), { FRIDAY_BUILTIN_TAILNET: "0" }), false);
+  assert.equal(await builtinWanted(kv(), { ACODE_NO_TELEMETRY: "1" }), false, "a test server never starts it");
+  assert.equal(await builtinWanted(kv(), { ACODE_BUILTIN_TAILNET: "0" }), false);
 });
 
 test("its name on the tailnet, and only Tailscale's own login page offered", () => {

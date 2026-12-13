@@ -57,7 +57,7 @@ const accessOf = (association?: string): PrComment["access"] => (association ? (
 
 /**
  * Whether a comment is passed on to the agent: only from people who can write to the repository. On a public repo anyone
- * can comment, and a comment is an instruction to the agent once passed on. One whose author Friday can't place (an older
+ * can comment, and a comment is an instruction to the agent once passed on. One whose author ACode can't place (an older
  * desktop app that doesn't say) is held back too, and the session says so either way.
  */
 export const fromWriter = (c: PrComment): boolean => c.access === "write";

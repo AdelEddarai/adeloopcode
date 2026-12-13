@@ -12,7 +12,7 @@ const look = (over: Partial<GithubLook> = {}): GithubLook => ({ me: "ada", defau
 const issue = (n: number, labels: string[] = [], author = "bea") => ({ number: n, title: `Issue ${n}`, url: `https://github.com/o/r/issues/${n}`, labels, author, body: `Body ${n}` });
 
 test("what a look holds that is new, by event: labelled issues, other people's ready pull requests, one run per failing commit", () => {
-  const iss = { kind: "github" as const, repo: "o/r", event: "issue" as const, label: "Friday" };
+  const iss = { kind: "github" as const, repo: "o/r", event: "issue" as const, label: "ACode" };
   const l = look({ issues: [issue(3, ["friday"]), issue(2, ["bug"]), issue(1, ["FRIDAY", "bug"])] });
   assert.deepEqual(githubKeys(iss, l), ["issue:3", "issue:1"], "the label matched whatever its case");
   assert.deepEqual(githubNews(iss, l, new Set(["issue:1"])).map((n) => n.key), ["issue:3"]);
@@ -73,21 +73,21 @@ else process.stdout.write("[]");
   }
   const ghIssues = (issues: unknown[], fail = "") => writeFile(data, JSON.stringify({ issues: issues.map((i) => ({ ...(i as object), labels: (i as { labels: string[] }).labels.map((name) => ({ name })), author: { login: (i as { author: string }).author } })), fail }));
   await ghIssues([issue(1, ["friday"])]);
-  const before = { PATH: process.env.PATH, claude: process.env.FRIDAY_CLAUDE_BIN };
+  const before = { PATH: process.env.PATH, claude: process.env.ACODE_CLAUDE_BIN };
   process.env.PATH = `${bin}${path.delimiter}${process.env.PATH}`;
-  process.env.FRIDAY_CLAUDE_BIN = path.join(home, "no-claude");
+  process.env.ACODE_CLAUDE_BIN = path.join(home, "no-claude");
 
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => {
     await app.close();
     await kv.close();
     process.env.PATH = before.PATH;
-    if (before.claude === undefined) delete process.env.FRIDAY_CLAUDE_BIN;
-    else process.env.FRIDAY_CLAUDE_BIN = before.claude;
+    if (before.claude === undefined) delete process.env.ACODE_CLAUDE_BIN;
+    else process.env.ACODE_CLAUDE_BIN = before.claude;
     await rm(home, { recursive: true, force: true });
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<{ ok: boolean; body: T }> => {

@@ -2,11 +2,11 @@
  * Today on Home (src/today.ts, src/found-work.ts; Arun, 2026-11-21: "1. Speed baseline, Today with Tonight, and proof clips.", spec 10 A).
  * Three parts, each shown only when it has something:
  * - Last night: what the night's queue did, the most pressing first (a question, a failure), each one press from its chat.
- * - Found for you: work Friday found in the repos you've been in (an issue assigned to you, CI broken or flaky on main, a package with a
+ * - Found for you: work ACode found in the repos you've been in (an issue assigned to you, CI broken or flaky on main, a package with a
  *   known vulnerability, a TODO you left weeks ago), each with Start and Tonight, and × to put it away for good.
  * - Tonight: what is queued to start tonight, when, about how long it takes, and whether the coding tool's limits have room.
  *
- * Tonight is Run later at 1 AM (later.ts): it starts only while Friday is running, and a task whose time passed while it wasn't is
+ * Tonight is Run later at 1 AM (later.ts): it starts only while ACode is running, and a task whose time passed while it wasn't is
  * shown as missed, never started late on a surprise. Start and Tonight use the coding tool, mode and account picked in the box above.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -38,7 +38,7 @@ const STATE_WORDS: Record<LandedState, string> = {
 };
 const base = (folder: string) => folder.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || folder;
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const open = (sid?: string, invite?: string) => sid && invite && dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, invite } }));
+const open = (sid?: string, invite?: string) => sid && invite && dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, invite } }));
 
 /** A tool's limit windows as Today reads them (fitLine), from the limits the rail already reads. */
 function windowsOf(l: Limits | null | "none", tool: EngineTool): FitWindow[] {
@@ -192,7 +192,7 @@ export function Today({ identity, tool, mode, fullAccess, model, box = {}, hide 
                     type="button"
                     className="td-x shown"
                     aria-label={`Record a proof clip of ${r.title}`}
-                    title="Record a proof clip: Friday walks the page this changed and says what was changed"
+                    title="Record a proof clip: ACode walks the page this changed and says what was changed"
                     disabled={busy === `clip-${r.task}`}
                     onClick={() => {
                       setBusy(`clip-${r.task}`);
@@ -221,7 +221,7 @@ export function Today({ identity, tool, mode, fullAccess, model, box = {}, hide 
       )}
 
       {/* Only when there is something to offer (Arun, 2026-11-22: "honestly get rid of this", of the "Nothing needs doing in…" line): no
-          heading or empty line while Friday looks, or when it found nothing. */}
+          heading or empty line while ACode looks, or when it found nothing. */}
       {found.length > 0 && (
         <>
         <div className="td-head">
@@ -297,7 +297,7 @@ export function Today({ identity, tool, mode, fullAccess, model, box = {}, hide 
               </li>
             ))}
           </ul>
-          <p className="td-note">{[fits, "Starts only while Friday is running; your computer is kept awake for it."].filter(Boolean).join(". ")}</p>
+          <p className="td-note">{[fits, "Starts only while ACode is running; your computer is kept awake for it."].filter(Boolean).join(". ")}</p>
         </>
       )}
       {big && <Lightbox items={big} onClose={() => setBig(null)} />}

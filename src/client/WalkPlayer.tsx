@@ -4,7 +4,7 @@
  * facts line. A failed walk opens paused on the moment it broke: the still of that frame, its ring and caption drawn on, "Paused at
  * 0:24", then what was expected and what showed, with the console and network lines nearest it.
  *
- * Friday's own player in the kit's style (components/affect: Segmented Control, Tooltip), in the app's tokens so both themes follow.
+ * ACode's own player in the kit's style (components/affect: Segmented Control, Tooltip), in the app's tokens so both themes follow.
  * Used by the check line (EvidenceCard.tsx) and, larger, by the Check panel (VerifyPane.tsx).
  */
 import { useEffect, useMemo, useRef, useState } from "react";

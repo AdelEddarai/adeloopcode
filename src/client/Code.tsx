@@ -31,7 +31,7 @@ import { savedCommands, useSavedCommands, useShortcuts } from "./Shortcuts.js";
 import { AgentModelPicker } from "./AgentModelPicker.js";
 import { keptMode, MODE_BLURB, MODE_ICON, MODE_KEY, MODE_NAME } from "./StartControls.js";
 /** The new-session box's last choice of where it runs (this computer or a sandbox), on this computer. */
-const WHERE_KEY = "friday.newSession.where";
+const WHERE_KEY = "acode.newSession.where";
 import { canRoute, saveSmartRouting, smartRoutingOn, useRouteHint } from "./RouteWhy.js";
 import type { AutoCtl } from "./ide/auto-tool.js";
 import type { Plan } from "../plan-types.js";
@@ -48,7 +48,7 @@ import { CircleDotIcon, GitPullRequestIcon } from "lucide-react";
 // The brief loads after the first screen (test/client-bundle.test.ts budget, 2026-11-28); "/brief" only sends the event its
 // host listens for (DailyBrief.tsx openBrief).
 const DailyBriefCard = lazy(() => import("./DailyBrief.js").then((m) => ({ default: m.DailyBriefCard })));
-const openBrief = () => dispatchEvent(new CustomEvent("friday:brief", { detail: {} }));
+const openBrief = () => dispatchEvent(new CustomEvent("acode:brief", { detail: {} }));
 import { markOwnFolder } from "./gs-marks.js";
 import { takePendingModel } from "./localModelStore.js";
 import { useVoice, VoiceBar, VoiceButton, VoiceLive } from "./VoiceMic.js";
@@ -88,7 +88,7 @@ const DRAFT = "mpa.draft.home";
  * the ordered log, one driver at a time, redirects at step boundaries, lanes.
  * What differs is the deliverable: a repository and a diff, not a document.
  *
- * Two choices sit in the composer itself: who does the work (Friday Code, or
+ * Two choices sit in the composer itself: who does the work (ACode Code, or
  * your own Claude Code / Codex / Cursor) and which code it works on. Everything
  * else has a sensible default, so the fast path is: type, press Enter.
  */
@@ -199,13 +199,13 @@ export function Code({
   agents: AgentView[];
   plan?: Plan;
   defaults?: { model?: string };
-  /** A brief carried over from the Skills page, Code Review or a prompt link, dropped into the box. `shepherd`: Friday sees its pull
+  /** A brief carried over from the Skills page, Code Review or a prompt link, dropped into the box. `shepherd`: ACode sees its pull
    *  request through once it starts. `repo` and `tool` come with a prompt link (prompt-link.ts). */
   preset?: { brief?: string; shepherd?: boolean; repo?: string; tool?: EngineTool; /** A folder on this computer to start in. */ folder?: string; /** The brief came from a prompt link, not the app. */ fromLink?: boolean } | null;
   onPresetUsed?: () => void;
   /** An agent picked on the Agents page runs this session. */
   initialAgentId?: string;
-  /** `meta.tool`: the coding tool it was started with ("" for Friday's own agent). */
+  /** `meta.tool`: the coding tool it was started with ("" for ACode's own agent). */
   onStart: (sid: string, invite: string, meta?: { tool?: string }) => void;
   /** Code's chat column (ide/AgentPanel.tsx): the box only, in the folder Code has open (preset.folder), worked in as it is (no new
    *  branch), with its own draft, never taking focus as it appears or a file dropped while it is out of sight. */
@@ -264,33 +264,33 @@ export function Code({
   useEffect(() => {
     if (preset?.brief || preset?.folder) onPresetUsed?.();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Which model Friday Code runs, when it is Friday Code doing the work.
+  // Which model ACode Code runs, when it is ACode Code doing the work.
   // Smart routing left on is kept on, whatever model the workspace starts sessions on (a default of "" used to win over it).
-  const [fridayModelId, setFridayModelId] = useState(smartRoutingOn() && planLimits(plan).fridayAgent !== "none" ? "auto" : (defaults?.model ?? ""));
+  const [fridayModelId, setACodeModelId] = useState(smartRoutingOn() && planLimits(plan).fridayAgent !== "none" ? "auto" : (defaults?.model ?? ""));
   // The workspace's default can arrive after the page is drawn, or change while it is open: taken as it comes, unless somebody
   // has picked a model here for themselves. The page used to be rebuilt for it instead, which lost the folder already picked.
   const choseModel = useRef(false);
   useEffect(() => {
-    if (!choseModel.current && defaults?.model && !smartRoutingOn()) setFridayModelId(defaults.model);
+    if (!choseModel.current && defaults?.model && !smartRoutingOn()) setACodeModelId(defaults.model);
   }, [defaults?.model]);
-  // A local model picked in Settings with "Use in a session": this box on it, Friday Code doing the work (LocalModels.tsx).
+  // A local model picked in Settings with "Use in a session": this box on it, ACode Code doing the work (LocalModels.tsx).
   useEffect(() => {
     const take = () => {
       const m = takePendingModel();
       if (!m) return;
       choseModel.current = chose.current = true;
       setEngine("");
-      setFridayModelId(m);
+      setACodeModelId(m);
     };
     take();
-    addEventListener("friday:use-model", take);
-    return () => removeEventListener("friday:use-model", take);
+    addEventListener("acode:use-model", take);
+    return () => removeEventListener("acode:use-model", take);
   }, []);
   const [agentId, setAgentId] = useState(initialAgentId ?? "");
   /** Commands allowed in advance, carried from a template saved out of an earlier session. */
   const [allow, setAllow] = useState<string[]>([]);
   /**
-   * Who does the work. Friday Code by default.
+   * Who does the work. ACode Code by default.
    *
    * It used to be Claude Code, on the reasoning that the best coding agent is
    * the one already installed on the person's machine with their repo and
@@ -299,16 +299,16 @@ export function Code({
    * has not linked a machine — which is everybody, the first time — meets a
    * wall about connecting one before they have seen the product do anything.
    *
-   * Friday Code needs nothing, so the composer opens on something that can
+   * ACode Code needs nothing, so the composer opens on something that can
    * run. Claude Code is one click away in the same menu and still the better
    * answer once a machine is linked; it is just no longer the price of entry.
    */
-  // An agent picked elsewhere is Friday's to run, not a CLI's.
+  // An agent picked elsewhere is ACode's to run, not a CLI's.
   const [engine, setEngine] = useState<EngineTool | "">("");
   // Set once somebody chooses for themselves, so the fallback below stops
   // second-guessing them.
   const chose = useRef(false);
-  // Solo has no Friday agent of its own, so it opens on your coding tools: the first this computer has ready, else Claude Code.
+  // Solo has no ACode agent of its own, so it opens on your coding tools: the first this computer has ready, else Claude Code.
   const solo = planLimits(plan).fridayAgent === "none";
   const [picked, setPicked] = useState<Picked | null>(null);
   // What the agent may do in that folder: Full access unless picked otherwise, then whatever was picked last on this computer.
@@ -361,7 +361,7 @@ export function Code({
     }
   }, [where]);
   // Only the tools the sandbox's image has.
-  // Any coding tool (Arun, 2026-12-01: tools picked in Sandbox › Set up); Friday Code and a custom ACP tool run here only.
+  // Any coding tool (Arun, 2026-12-01: tools picked in Sandbox › Set up); ACode Code and a custom ACP tool run here only.
   const sandboxable = !!engine && engine !== "acp";
   const sandboxed = where.sandbox && sandboxable;
   // Carrying on from a conversation means carrying on where it was: the same folder, on the branch it was working on, not a new one. Whoever
@@ -435,7 +435,7 @@ export function Code({
   // What the picker left out. Worth saying, but not a failure.
   const [attachNote, setAttachNote] = useState("");
   // A file dropped beside the box is attached as one dropped on it would be (the box's onDrop), not opened by the browser in
-  // place of Friday. A drop on something that takes drops itself (the folder card) is left to it.
+  // place of ACode. A drop on something that takes drops itself (the folder card) is left to it.
   const filesNow = useRef(files);
   filesNow.current = files;
   useEffect(() => {
@@ -466,7 +466,7 @@ export function Code({
   const [again, setAgain] = useState(0);
   const input = useRef<HTMLTextAreaElement>(null);
   const starters = useStarters();
-  // Your computer: the one Friday runs on, or the one you linked.
+  // Your computer: the one ACode runs on, or the one you linked.
   const hasMachine = machine.mode === "local" || machine.mode === "linked";
   // A shared link's conversation, picked once the computer has listed it. It is still open in the terminal that shared it, so
   // the agent carries on from a copy (resumeFork) rather than writing into the same transcript.
@@ -480,7 +480,7 @@ export function Code({
   const forkResume = !!resumeLink && picked?.resume?.id === resumeLink.id && picked.resume.tool === resumeLink.tool;
   // The note about connecting goes once there is a computer.
   useEffect(() => void (hasMachine && setLinking(false)), [hasMachine]);
-  // Friday Code is the default now, so there is nothing to fall back from:
+  // ACode Code is the default now, so there is nothing to fall back from:
   // the composer already opens on the agent that can always run.
   const tool = engine ? (machine.tools.find((t) => t.tool === engine) ?? null) : null;
   // Which of its accounts, for a tool with more than one here: a row of the agent picker (design D), not a pill of its own.
@@ -581,10 +581,10 @@ export function Code({
   // Where the work lands without a new branch.
   const lands = (pr && !pr.fork ? pr.head : "") || resumeBranch || pickedBranch || folder?.branch;
   // A coding agent needs a machine, code to work on, and a login.
-  // Only a CLI run is blocked by a missing machine: Friday Code works in
+  // Only a CLI run is blocked by a missing machine: ACode Code works in
   // whatever was attached here, and with nothing attached it can still answer
   // about code in the message.
-  // No folder is fine: the runner makes a project folder for the session, named from what was asked (~/Friday/Projects/…),
+  // No folder is fine: the runner makes a project folder for the session, named from what was asked (~/ACode/Projects/…),
   // where the tool builds, clones what the message names, or just answers. Nothing has to be picked, opened or uploaded first.
   const blocked = !!engine && (!hasMachine || !tool?.path || tool.loggedIn === false);
   // Said on hover, and under the box when Enter is pressed anyway: Enter used to do nothing at all.
@@ -595,7 +595,7 @@ export function Code({
     : !hasMachine
       ? solo
         ? "Connect your computer first: the run happens on it."
-        : "Connect your computer, or pick Friday Code."
+        : "Connect your computer, or pick ACode Code."
       : !tool?.path
         ? `${toolName} isn't installed on this computer.`
         : `${toolName} is signed out on this computer. Sign in to it, then send.`;
@@ -639,7 +639,7 @@ export function Code({
   };
 
 
-  // A first visit: nobody has a session of their own yet (the Crew room is Friday's).
+  // A first visit: nobody has a session of their own yet (the Crew room is ACode's).
   const firstRun = !recents.some((r) => !isTeamSid(r.sid));
 
   // What each coding agent's row says about the computer it would run on. Nothing is ruled out before a machine has told us what it has.
@@ -688,10 +688,10 @@ export function Code({
     // With an issue, the agent reads the issue itself after what was typed, and the session is called what the issue is.
     const text = issue ? withIssue(goal, issue) : pr ? withPr(goal, pr) : goal.trim();
     // Whether a machine will join this session before the first instruction.
-    // A coding tool always joins (in the folder picked, or a fresh one of its own); Friday Code joins when there is a folder.
-    // In the desktop app Friday Code always has this computer, folder or not: with none picked it works in a folder of its
-    // own (~/Friday/Projects/…), with the same shell and tools as any coding tool, held to the mode picked like they are.
-    const willAttach = hasMachine && (!!folder || !!engine || !!window.fridayDesktop);
+    // A coding tool always joins (in the folder picked, or a fresh one of its own); ACode Code joins when there is a folder.
+    // In the desktop app ACode Code always has this computer, folder or not: with none picked it works in a folder of its
+    // own (~/ACode/Projects/…), with the same shell and tools as any coding tool, held to the mode picked like they are.
+    const willAttach = hasMachine && (!!folder || !!engine || !!window.acodeDesktop);
     const newBranchName = newBranch && folder?.isRepo ? branchName(branch) || branchSuggestion : "";
     // The branch the folder is put on: a pull request's own, a new one, the one picked, or the one the conversation being
     // continued ended on.
@@ -780,7 +780,7 @@ export function Code({
       const invite = r.invites.owner!;
       made = r.sessionId;
       // The machine joins first. With a CLI selected the CLI does the work;
-      // with Friday Code the computer lends the folder and Friday works in
+      // with ACode Code the computer lends the folder and ACode works in
       // it — same bridge either way, so files, terminal, preview and diffs
       // are the same.
       // The machine joining and the files uploading don't depend on each other,
@@ -799,7 +799,7 @@ export function Code({
               // No folder: a new project folder for it, named from what was asked, which is the session's code from then on.
               ...(folder ? { cwd: folder.path } : { noFolder: true, project: goal.trim().slice(0, 400) }),
               ...(folder && engine && dirs ? { dirs } : {}),
-              // The mode picked, and only that: Friday never picks one from the words (Arun, 2026-11-30: "do not auto switch modes").
+              // The mode picked, and only that: ACode never picks one from the words (Arun, 2026-11-30: "do not auto switch modes").
               // A ⌘K edit, which exists to edit, is never read-only.
               mode: quiet && mode === "plan" ? "edits" : mode,
               ...(mode === "full" ? { fullAccess: true } : {}),
@@ -813,7 +813,7 @@ export function Code({
               ...(folder ? (aside ? { worktree: "lane", copyName: engine || "friday", aside } : { branch: target }) : {}),
               ...(branchFrom && !aside ? { branchFrom } : {}),
               // Continuing a past conversation belongs to the CLI that had it.
-              // Switching to Friday Code keeps the folder — that is a place,
+              // Switching to ACode Code keeps the folder — that is a place,
               // and places don't belong to an agent — but drops the resume,
               // which would otherwise claim this lane continues a Claude Code
               // session that nothing here is running.
@@ -841,7 +841,7 @@ export function Code({
         failedUploads = up.failed;
       };
       let failedUploads = 0;
-      if (willAttach) setAttachNote(`Starting ${engine ? ENGINE_NAMES[engine] : "Friday Code"}…`);
+      if (willAttach) setAttachNote(`Starting ${engine ? ENGINE_NAMES[engine] : "ACode Code"}…`);
       await Promise.all([attach(), upload()]);
       // Not into a session whose agent never arrived, with the task waiting on it and the reason left behind on this page:
       // the reason stays here, beside the message, so it can be fixed and sent again.
@@ -1011,10 +1011,10 @@ export function Code({
       {(machine.mode === "local" || machine.mode === "linked") && !machine.tools.some((t) => t.path && t.loggedIn !== false && !t.unavailable) && (
         <div className="home-setup" role="status">
           <span>
-            <b>No coding tool is ready yet.</b> Friday runs Claude Code, Codex and the others on their own plans: install or sign in to
+            <b>No coding tool is ready yet.</b> ACode runs Claude Code, Codex and the others on their own plans: install or sign in to
             one to start.
           </span>
-          <button type="button" className="btn small" onClick={() => window.dispatchEvent(new Event("friday:setup"))}>
+          <button type="button" className="btn small" onClick={() => window.dispatchEvent(new Event("acode:setup"))}>
             Set up
           </button>
         </div>
@@ -1035,7 +1035,7 @@ export function Code({
         }}
         // A link or a block of text dropped on the box becomes the task: a failing CI log, a ticket, a thread. Files and folders
         // dropped are attached, as + › Files or Folder would (the drop was ignored, and a browser then opened the file in place
-        // of Friday: 2026-10-28 QA; Arun: "TEST EVERYTHING… EVERY INTERACTION").
+        // of ACode: 2026-10-28 QA; Arun: "TEST EVERYTHING… EVERY INTERACTION").
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes("Files") || e.dataTransfer.types.includes("text/uri-list") || e.dataTransfer.types.includes("text/plain")) e.preventDefault();
         }}
@@ -1239,7 +1239,7 @@ export function Code({
             <VoiceBar v={voice} />
             {/* One control for everything a run starts from: files, a folder
                 you hand over, and the code already on your computer. A folder
-                is a folder whoever works in it — a CLI opens it, and Friday's
+                is a folder whoever works in it — a CLI opens it, and ACode's
                 own agent borrows it from the computer, which is what makes the
                 files, the terminal and the preview work. */}
             <AttachButton
@@ -1254,7 +1254,7 @@ export function Code({
                 onOpening: setOpening,
                 onTool: (t) => ((chose.current = true), setEngine(t)),
                 // In the app, it connects itself (the box says so); in a browser, straight to connecting this computer.
-                ...(hasMachine ? {} : { onNeedsMachine: () => (window.fridayDesktop?.link ? setLinking(true) : connectThisComputer()) }),
+                ...(hasMachine ? {} : { onNeedsMachine: () => (window.acodeDesktop?.link ? setLinking(true) : connectThisComputer()) }),
               }}
             />
             {/* On Solo a saved agent rides on the coding tool: said here, and taken off with the cross. */}
@@ -1270,15 +1270,15 @@ export function Code({
             <AgentModelPicker
               route={route}
               engine={engine}
-              // Friday Code is a choice too: not marking it let the next check of the computer switch back to a coding tool.
+              // ACode Code is a choice too: not marking it let the next check of the computer switch back to a coding tool.
               onEngine={(t) => ((chose.current = true), auto?.on && auto.set(false), t ? setEngine(t) : (setEngine(""), setAgentId("")))}
               auto={auto}
               model={model}
               // Choosing a model in the picker decides routing too, and is remembered: Auto turns it on, any other model off.
               onModel={(id) => (engine && canRoute(engine) && saveSmartRouting(id === "auto"), id !== "auto" && (pickedModel.current = id), setModel(id))}
               fridayModelId={fridayModelId}
-              onFridayModel={(id) => (saveSmartRouting(id === "auto"), (choseModel.current = true), setFridayModelId(id))}
-              fridayName={agents.find((a) => a.id === agentId)?.name ?? "Friday Code"}
+              onACodeModel={(id) => (saveSmartRouting(id === "auto"), (choseModel.current = true), setACodeModelId(id))}
+              fridayName={agents.find((a) => a.id === agentId)?.name ?? "ACode Code"}
               plan={plan}
               identity={identity}
               toolState={toolState}
@@ -1342,7 +1342,7 @@ export function Code({
               />
               </Suspense>
             )}
-            {/* Run later (ide/RunLater.tsx): tonight or at a time, started as a chat while Friday is running, only in Code's column. */}
+            {/* Run later (ide/RunLater.tsx): tonight or at a time, started as a chat while ACode is running, only in Code's column. */}
             {inColumn && !quiet && hasMachine && folder && (
               <Suspense fallback={null}>
                 <RunLater identity={identity} folder={folder.path} goal={goal} tool={engine || ""} mode={mode} fullAccess={mode === "full"} model={model} box={{ account, accounts: tool?.accounts, effort, levels: effortLevels, issue, pr }} attached={files.length} disabled={busy} onQueued={() => setGoal("")} />
@@ -1401,7 +1401,7 @@ export function Code({
                 onClick={(e) => window.dispatchEvent(new CustomEvent(PICK_FOLDER, { detail: { from: e.currentTarget } }))}
               >
                 <Icon name="folder" size={13} />
-                {/* "New folder" in Code too: Friday makes one, and "No folder" read as something missing (2026-11-01, the first run). */}
+                {/* "New folder" in Code too: ACode makes one, and "No folder" read as something missing (2026-11-01, the first run). */}
                 <span className="cw-drop-text">New folder</span>
                 <Icon name="chevronDown" size={12} className="menu-pill-caret" />
               </button>
@@ -1473,7 +1473,7 @@ export function Code({
                       job in the same folder, it just can't run anything. */}
                   {!solo && (
                     <button type="button" className="link-btn" onClick={() => setEngine("")}>
-                      Use Friday Code instead
+                      Use ACode Code instead
                     </button>
                   )}
                 </p>
@@ -1487,13 +1487,13 @@ export function Code({
             <>
               {/* The desktop app connects its own computer. Somebody without
                   one still has a way to work: a folder attached in the
-                  composer is a working copy Friday's agent can read and edit. */}
+                  composer is a working copy ACode's agent can read and edit. */}
               <NoMachine />
               {engine && !solo && (
                 <p className="muted small">
                   No machine?{" "}
                   <button type="button" className="link-btn" onClick={() => setEngine("")}>
-                    Friday Code
+                    ACode Code
                   </button>{" "}
                   can work on a folder you attach here — reading, searching and editing it. It can't run anything, which is what a machine is for.
                 </p>
@@ -1522,12 +1522,12 @@ export function Code({
       )}
 
 
-      {/* The sample runs Friday's own agent: Team's, or on Solo the person's own model. */}
+      {/* The sample runs ACode's own agent: Team's, or on Solo the person's own model. */}
 
-      {/* Someone new: the things that show what Friday is for, one press each (GettingStarted.tsx). In both editions, the hosted
+      {/* Someone new: the things that show what ACode is for, one press each (GettingStarted.tsx). In both editions, the hosted
           service following the local build (Arun, 2026-11-04); "Since you left" below still says what happened while away. */}
       {/* Today (Today.tsx): last night's queue, work found in your repos, and Tonight, with the box's coding tool. Local edition only: it runs on this computer. */}
-      {/* Friday is on iPhone: the TestFlight code and the way to pair, until a phone pairs or it is put away (PhoneAppCard.tsx). In
+      {/* ACode is on iPhone: the TestFlight code and the way to pair, until a phone pairs or it is put away (PhoneAppCard.tsx). In
           both builds since v0.4.15 (Arun, 2026-12-09: "set everything even the phone stuff so users can use it"). */}
       {/* ACode Cloud sign-in (CloudSync.tsx): link once here, continue on the phone even with this laptop off. Above the phone QR card. */}
       {isLocal() && (

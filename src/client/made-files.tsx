@@ -125,7 +125,7 @@ const SHOWN = 3;
 
 export function MadeFiles({ files, lane, onMore }: { files: readonly MadeFile[]; lane: string; onMore?: () => void }) {
   if (!files.length) return null;
-  const open = (path: string) => dispatchEvent(new CustomEvent("friday:open-file", { detail: { path, lane }, cancelable: true }));
+  const open = (path: string) => dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, lane }, cancelable: true }));
   return (
     <div className="mf" role="list" aria-label="Files it made">
       {files.slice(0, SHOWN).map((f) => {

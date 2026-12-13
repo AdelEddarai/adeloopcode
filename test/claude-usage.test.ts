@@ -10,8 +10,8 @@ const home = await mkdtemp(path.join(tmpdir(), "claude-usage-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home;
 process.env.CLAUDE_CONFIG_DIR = path.join(home, ".claude");
-process.env.FRIDAY_STATE_DIR = path.join(home, "state");
-process.env.FRIDAY_CODEX_BIN = path.join(home, "no-codex");
+process.env.ACODE_STATE_DIR = path.join(home, "state");
+process.env.ACODE_CODEX_BIN = path.join(home, "no-codex");
 process.env.APPDATA = home;
 process.env.XDG_CONFIG_HOME = home;
 delete process.env.CODEX_HOME;
@@ -55,7 +55,7 @@ process.stdin.on("end", () => process.exit(0));
 const fake = path.join(home, "fake-claude.mjs");
 await writeFile(fake, FAKE);
 await chmod(fake, 0o755);
-process.env.FRIDAY_CLAUDE_BIN = fake;
+process.env.ACODE_CLAUDE_BIN = fake;
 
 const { CLAUDE_ASK, askClaudeUsage, claudeResetText, claudeUsageFrom, claudeUsageText, noteClaudeEvent, noteClaudeStarting, readLimits } = await import("../src/runner/limits.js");
 const { accountDir } = await import("../src/runner/accounts.js");
@@ -88,7 +88,7 @@ const TEAM = {
   },
 };
 
-test("get_usage's answer as Friday's windows: the session, the week, a model's own week, extra usage, and the plan", () => {
+test("get_usage's answer as ACode's windows: the session, the week, a model's own week, extra usage, and the plan", () => {
   const team = claudeUsageFrom(TEAM, 1);
   assert.equal(team?.available, true);
   assert.equal(team?.plan, "Team");
@@ -135,7 +135,7 @@ test("/usage's text, for a Claude Code too old for get_usage: each window, its r
   );
 });
 
-test("asked of Claude Code when the limits are read: once per five minutes, in Friday's own folder, with nothing of the person's loaded", async () => {
+test("asked of Claude Code when the limits are read: once per five minutes, in ACode's own folder, with nothing of the person's loaded", async () => {
   await writeFile(usageFile, JSON.stringify(TEAM));
   await writeFile(modeFile, "ok");
   // Slower to answer than its whole window, as a cold start on Windows CI was: the window runs from the answer, not the ask.
@@ -150,7 +150,7 @@ test("asked of Claude Code when the limits are read: once per five minutes, in F
   assert.deepEqual(l.claudeWindows.map((w) => [w.kind, w.utilization]), [["five_hour", 0.67], ["seven_day_fable", 0.43]]);
   const [first] = await starts();
   // Both sides resolved: Windows can name the same temp folder in its short form (RUNNER~1) from inside the child.
-  assert.equal(first?.cwd && (await realpath(first.cwd)), await realpath(path.join(home, "state", "claude-usage")), "its own empty folder under Friday's data, not the project");
+  assert.equal(first?.cwd && (await realpath(first.cwd)), await realpath(path.join(home, "state", "claude-usage")), "its own empty folder under ACode's data, not the project");
   for (const flag of ["-p", "--input-format", "--strict-mcp-config", "--no-session-persistence", "--settings", "--tools"]) assert.ok(first!.args.includes(flag), flag);
   assert.equal(first!.args[first!.args.indexOf("--tools") + 1], "", "no tools");
   assert.equal(first!.args[first!.args.indexOf("--settings") + 1], '{"disableAllHooks":true}', "no hooks");
@@ -162,7 +162,7 @@ test("asked of Claude Code when the limits are read: once per five minutes, in F
   assert.equal((await starts()).length, 1, "a lane sharing its limits never asks");
   noteClaudeStarting();
   await readLimits();
-  assert.equal((await starts()).length, 1, "not while Friday is starting Claude Code for a turn");
+  assert.equal((await starts()).length, 1, "not while ACode is starting Claude Code for a turn");
   await sleep(CLAUDE_ASK.startingMs);
 });
 

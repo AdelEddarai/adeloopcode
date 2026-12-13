@@ -21,7 +21,7 @@ export function turnMode(own: EngineMode, cap?: EngineMode): EngineMode {
 
 /**
  * Why a turn carrying someone else's message is held below the lane's mode, in words for the agent: the first of the turn's
- * messages that isn't the host's own (`others`, the hub's othersMessage). Friday's carry-on and an answer to an ask aren't a
+ * messages that isn't the host's own (`others`, the hub's othersMessage). ACode's carry-on and an answer to an ask aren't a
  * reason of their own (they carry on whoever's work it was), so past those it says so in general terms.
  */
 export function capReason(events: readonly SessionEvent[], pending: readonly number[], host: string, others: (e: SessionEvent) => boolean): string {
@@ -48,13 +48,13 @@ export function modeLine(own: EngineMode, o: { cap?: EngineMode; why?: string; h
   const mode = turnMode(own, o.cap);
   const held = mode !== own;
   const head = held
-    ? `[Friday] This turn runs in ${NAME[mode]}, although your lane is on ${NAME[own]}: ${o.why ?? `it carries a message from someone other than ${o.host}`}, and ${
+    ? `[ACode] This turn runs in ${NAME[mode]}, although your lane is on ${NAME[own]}: ${o.why ?? `it carries a message from someone other than ${o.host}`}, and ${
         o.hand === mode ? `${o.host} picked ${NAME[mode]} by hand for others' messages` : `${o.host} holds others' messages to ${NAME[mode]} on this computer`
       }.`
-    : `[Friday] Your lane is on ${NAME[mode]}.`;
+    : `[ACode] Your lane is on ${NAME[mode]}.`;
   const can =
     mode === "full"
-      ? "Change files, run commands and use the web without asking anyone: nothing needs switching or granting, so never ask the person to switch modes or to give you permission. If something is still put to the person or refused, that is Friday's go-ahead list or the tool's own sandbox, not your mode: say what was refused and why, and carry on another way."
+      ? "Change files, run commands and use the web without asking anyone: nothing needs switching or granting, so never ask the person to switch modes or to give you permission. If something is still put to the person or refused, that is ACode's go-ahead list or the tool's own sandbox, not your mode: say what was refused and why, and carry on another way."
       : mode === "edits"
         ? `You may change files in the folder; each command is put to ${held ? o.host : "the person"} first and runs on their yes, so ask for one command at a time and wait for the answer.`
         : "Read and look around only, then say what you would change; don't change files. Commands to look around are put to the person first.";

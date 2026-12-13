@@ -9,7 +9,7 @@ import type { ActorRef, EventBody, SessionEvent } from "../src/types.js";
 
 const human: ActorRef = { id: "u", name: "Arun", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 const log = (rows: [ActorRef, EventBody, string?][]): SessionEvent[] => rows.map(([actor, body, lane], i) => ({ seq: i + 1, ts: 1000 * (i + 1), actor, body, ...(lane ? { lane } : {}) }) as SessionEvent);
 const said = (text: string): EventBody => ({ type: "agent.message", text, toolCalls: [] });
 const crew: [ActorRef, EventBody, string?][] = [

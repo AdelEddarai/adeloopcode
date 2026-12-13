@@ -1,17 +1,17 @@
 "use strict";
 // The coding tool's remaining window in the status bar, only when it is low (Arun, 2026-11-20, wave 5: "Claude Code 12% left"). Read
-// from Friday's task list (/api/vscode/tasks: each task's `plan`, from its tool's runner), once a minute (a faster look hid it between readings: 2026-11-20) and when the window comes
-// forward; the item is not there at all while the tool has 20% or more left. A click opens Friday's task board.
+// from ACode's task list (/api/vscode/tasks: each task's `plan`, from its tool's runner), once a minute (a faster look hid it between readings: 2026-11-20) and when the window comes
+// forward; the item is not there at all while the tool has 20% or more left. A click opens ACode's task board.
 const { currentTask, usageItem } = require("./usage-parse.js");
 
 function register(vscode, context, { roots }) {
   if (!vscode.window || !vscode.window.createStatusBarItem) return null;
-  const base = () => (process.env.FRIDAY_URL || "").replace(/\/+$/, "");
-  const token = () => process.env.FRIDAY_VSCODE_TOKEN || "";
+  const base = () => (process.env.ACODE_URL || "").replace(/\/+$/, "");
+  const token = () => process.env.ACODE_VSCODE_TOKEN || "";
   // Left, after the pull request's checks: the right is under the chat, which covers the IDE's bottom right.
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment ? vscode.StatusBarAlignment.Left : 1, 6);
-  item.name = "Friday: coding tool usage";
-  item.command = "friday.showTasks";
+  item.name = "ACode: coding tool usage";
+  item.command = "acode.showTasks";
   let disposed = false;
   let timer;
 
@@ -28,7 +28,7 @@ function register(vscode, context, { roots }) {
       if (vscode.ThemeColor) item.backgroundColor = say.error ? new vscode.ThemeColor("statusBarItem.errorBackground") : new vscode.ThemeColor("statusBarItem.warningBackground");
       item.show();
     } catch {
-      // Friday is away a moment: what is shown stands.
+      // ACode is away a moment: what is shown stands.
     }
   }
   const again = () => {

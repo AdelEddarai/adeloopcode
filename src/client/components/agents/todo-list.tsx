@@ -36,7 +36,7 @@ export interface TodoItem {
   status?: TodoItemStatus;
   progress?: number;
   detail?: ReactNode;
-  // Friday's additions (Team tasks), all optional, so the registry's own use is unchanged.
+  // ACode's additions (Team tasks), all optional, so the registry's own use is unchanged.
   /** A second line under the title: who has it and where it stands. */
   meta?: ReactNode;
   /** The whole of it on hover, when the title is cut short. */

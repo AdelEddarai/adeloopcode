@@ -365,7 +365,7 @@ export function LimitsHub({ read, identity }: { read: Read; /** For the accounts
           <section className="flex flex-col gap-2.5" aria-label="Your accounts">
             <div className="lh-section-head">
               <h3 className="m-0 text-[13px] font-semibold text-[var(--ink)]">Your accounts</h3>
-              <span className="text-[12px] text-[var(--text-muted)]">In the order they refill. Friday never moves an agent between them by itself.</span>
+              <span className="text-[12px] text-[var(--text-muted)]">In the order they refill. ACode never moves an agent between them by itself.</span>
             </div>
             {accountTools.map((t) => (
               <section key={t} className="flex flex-col gap-2" aria-label={`${ENGINE_NAMES[t]} accounts`}>

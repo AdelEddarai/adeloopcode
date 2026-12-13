@@ -8,7 +8,7 @@ import { fetchUrl, publicFetch } from "../src/agent/fetch-url.js";
 
 /**
  * DNS rebinding: a name that answers a public address when it is checked and a private one when the connection is made. The
- * check and the connection each looked the name up, so a name with a short TTL got Friday's server to request its own private
+ * check and the connection each looked the name up, so a name with a short TTL got ACode's server to request its own private
  * network (Redis, cloud metadata) anyway. The connection now uses the one lookup it checks.
  *
  * Here the lookup the old check made (dns.promises) says public, and the one a connection makes (dns.lookup) says this

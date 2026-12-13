@@ -1,6 +1,6 @@
 /* The four agent pictures (Agent Crew, Agent Handoff, Agent Monitor, Agent Fleet), rebuilt by hand from affectUI Pro's public
-   previews (SPEC.md agent-crew, agent-fleet, agent-monitor; agent-handoff measured the same way) in Friday's tokens: every size,
-   gap and curve is the original's, every colour one of Friday's, so they sit right in dark, light and glass. Loaded with them only. */
+   previews (SPEC.md agent-crew, agent-fleet, agent-monitor; agent-handoff measured the same way) in ACode's tokens: every size,
+   gap and curve is the original's, every colour one of ACode's, so they sit right in dark, light and glass. Loaded with them only. */
 
 .viz {
   --viz-t0: var(--ink);
@@ -13,7 +13,7 @@
   --viz-f8: color-mix(in srgb, var(--ink) 9%, transparent);
   --viz-well: color-mix(in srgb, var(--ink) 4.5%, var(--card));
   --viz-card: var(--card);
-  /* SH-card: the ring the kit's cards sit on (Friday's hairline), and the lift under it. */
+  /* SH-card: the ring the kit's cards sit on (ACode's hairline), and the lift under it. */
   --viz-sh: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / .05);
   --viz-sh-hover: 0 0 0 1px var(--border-strong), 0 2px 6px -2px rgb(0 0 0 / .14);
   /* The monitor's and the hand-off's layered soft shadow. */
@@ -35,7 +35,7 @@ html.dark .viz {
 /* Glass: the cards are the app's frosted glass, on its lit edge. */
 html.glass .viz { --viz-card: var(--float-solid, var(--glass-float, var(--card))); }
 
-/* An agent's colour, Friday's own tints: a mark, a bar, a connector, never a state. */
+/* An agent's colour, ACode's own tints: a mark, a bar, a connector, never a state. */
 .viz [data-c="blue"] { --agent: var(--live); }
 .viz [data-c="purple"] { --agent: var(--st-review); }
 .viz [data-c="cyan"] { --agent: var(--st-read); }

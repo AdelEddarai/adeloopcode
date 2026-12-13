@@ -1,14 +1,14 @@
 /**
- * The Friday iPhone app, as the desktop points people to it: where to get it (Apple's TestFlight, while it is in testing), and the
+ * The ACode iPhone app, as the desktop points people to it: where to get it (Apple's TestFlight, while it is in testing), and the
  * two marks the new-thread card and Settings › Phone share on this device (Arun, 2026-11-24: "here is the testflight code too",
  * "a persistent tag or something in the new thread page where it will show the user that they can now use ios mobile app").
  */
 
-/** Friday's public TestFlight link: the camera opens TestFlight, which joins the test and installs the app. The one place it is set. */
+/** ACode's public TestFlight link: the camera opens TestFlight, which joins the test and installs the app. The one place it is set. */
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/wBTjys6Z";
 
-const GOT = "friday.phone.gotApp";
-const CARD = "friday.phone.card";
+const GOT = "acode.phone.gotApp";
+const CARD = "acode.phone.card";
 
 const read = (k: string) => {
   try {

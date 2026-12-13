@@ -132,7 +132,7 @@ test("voice: the model and its engine are downloaded once, pinned and checked, k
     });
   const hosts = { model: await host("hf"), engine: await host("npm") };
   const models = new VoiceModels({ dir, hosts, spec });
-  // Friday's routes for it, as app.ts mounts them.
+  // ACode's routes for it, as app.ts mounts them.
   const app = await serve(t, (req, res) => void voiceHttp(models, req, res, new URL(req.url!, "http://x")).then((done) => done || (res.writeHead(404), res.end())));
   type Status = { ready: boolean; bytes: number; got?: number; error?: string; paths: VoiceSpec["paths"] };
   const status = async () => (await (await fetch(`${app}/api/voice/model`)).json()) as Status;
@@ -169,7 +169,7 @@ test("voice: the model and its engine are downloaded once, pinned and checked, k
   assert.equal(s.ready, true);
   assert.equal(s.got, undefined);
 
-  // Served from the folder, to the page, whatever port Friday is on: a new server on the same folder has it all, with no download.
+  // Served from the folder, to the page, whatever port ACode is on: a new server on the same folder has it all, with no download.
   const again = new VoiceModels({ dir, hosts: { model: "http://127.0.0.1:9", engine: "http://127.0.0.1:9" }, spec });
   assert.equal(await again.ready(), true);
   const types: Record<string, string> = {
@@ -236,7 +236,7 @@ test("voice: with your own key, the server sends the recording to that server's 
   assert.deepEqual(heard, [{ model: "whisper-1", language: "en", prompt: "Repo friday, branch voice-input.", bytes: audio.length, riff: "RIFF" }]);
   assert.ok(!said.includes(KEY));
 
-  // A key the server refuses: said in Friday's words, the key never echoed back to the page.
+  // A key the server refuses: said in ACode's words, the key never echoed back to the page.
   const json = JSON.parse(await readFile(path.join(home, ".friday", "models.json"), "utf8")) as { models: { apiKey: string }[] };
   json.models[0]!.apiKey = "sk-wrong-key-98765";
   await writeFile(path.join(home, ".friday", "models.json"), JSON.stringify(json));

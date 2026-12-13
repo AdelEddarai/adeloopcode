@@ -28,7 +28,7 @@ export default function SymbolPop({ sid, invite, lane, asked, onClose }: { sid: 
     return () => void (gone = true);
   }, [sid, invite, lane, asked.name, asked.from]);
   const open = (h: SymbolHit) => {
-    window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: h.path, line: h.line, ...(lane && lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
+    window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: h.path, line: h.line, ...(lane && lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
     onClose();
   };
   const list = hits ? (tab === "defs" ? hits.defs : hits.uses) : [];

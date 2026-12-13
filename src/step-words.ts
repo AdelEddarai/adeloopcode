@@ -90,7 +90,7 @@ export function doingWords(d: { name: string; target?: string }): string {
       if (art === "note") return t ? `Writing a note on ${cut(t, 36)}` : "Writing a note";
       if (art === "list") return "Looking at the room's work";
       if (/(?:^|__)room_plan$/.test(d.name)) return "Planning the room's work";
-      // Friday's browser (browser-driver.ts): "Browsing github.com", not "Using friday".
+      // ACode's browser (browser-driver.ts): "Browsing github.com", not "Using friday".
       if (/(?:^|__|\.)browser$/i.test(d.name)) return t && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+/i.test(t) ? `Browsing ${host(t)}` : "Browsing";
       if (d.name.startsWith("mcp__")) return `Using ${d.name.split("__")[1] ?? "a tool"}`;
       if (SUBAGENT.test(d.name)) return t ? `Sending off a subagent: ${cut(t, 40)}` : "Sending off a subagent";

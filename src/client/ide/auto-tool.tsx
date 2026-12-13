@@ -6,7 +6,7 @@ import type { Identity } from "../storage.js";
 import "./routing.css";
 
 /**
- * Auto in Code's tool picker (Arun, 2026-11-20, wave 5: "Friday picks the coding tool for a Code chat by what's left on each plan"):
+ * Auto in Code's tool picker (Arun, 2026-11-20, wave 5: "ACode picks the coding tool for a Code chat by what's left on each plan"):
  * the tool with the most room on the person's own plans for the task being typed, with a line saying why. The ranking is the
  * server's (POST /api/vscode/auto, ide-routing.ts autoPick: it already holds each plan's windows and what routing learned), asked as
  * the words are typed.
@@ -18,7 +18,7 @@ import "./routing.css";
  * (Code.tsx) only mounts this and hands what it makes to the picker. Few imports on purpose: each name a lazy chunk takes from the
  * first screen's code is one more the first screen must export.
  */
-const KEY = "friday.autoTool";
+const KEY = "acode.autoTool";
 /** Limits move while a task is written: asked again this often while Auto is on. */
 const AGAIN_MS = 2 * 60_000;
 
@@ -82,7 +82,7 @@ export default function AutoTool({ identity, task, engine, setEngine, chose, onC
     mine.current = pick.tool;
     setEngine(pick.tool);
   }, [on, pick?.tool]); // eslint-disable-line react-hooks/exhaustive-deps
-  const why = pick?.why ?? "Friday picks the tool with the most room on your plans";
+  const why = pick?.why ?? "ACode picks the tool with the most room on your plans";
   useEffect(
     () =>
       onCtl({
@@ -91,7 +91,7 @@ export default function AutoTool({ identity, task, engine, setEngine, chose, onC
         card: (
           <div className="rt-auto-card">
             <p className="rt-auto-why">{why}</p>
-            <p className="rt-auto-note">Friday picks the tool with the most room left on your own plans for what you ask. Pick a tool on the left to choose yourself.</p>
+            <p className="rt-auto-note">ACode picks the tool with the most room left on your own plans for what you ask. Pick a tool on the left to choose yourself.</p>
             <button type="button" className="rt-auto-off" onClick={() => set(false)}>Turn Auto off</button>
           </div>
         ),

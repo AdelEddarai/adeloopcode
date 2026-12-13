@@ -11,10 +11,10 @@ import { memoryBudget, memoryNeed } from "./local-plan.js";
  * Get a model (Settings › Coding tools › Models): Hugging Face's GGUF repositories searched by name through its public API, no
  * account; a quantisation picked, with its size and whether it fits this computer; downloaded on the person's click into
  * ~/models/<org>/<repo>/, with progress, cancel and resume (a `.part` file beside where it goes, and a note of what it is).
- * Nothing is ever sent but the search words and the file asked for. FRIDAY_HF_URL points it at the tests' stand-in.
+ * Nothing is ever sent but the search words and the file asked for. ACODE_HF_URL points it at the tests' stand-in.
  */
 
-const HF = () => (process.env.FRIDAY_HF_URL || "https://huggingface.co").replace(/\/+$/, "");
+const HF = () => (process.env.ACODE_HF_URL || "https://huggingface.co").replace(/\/+$/, "");
 /** org/name, with neither part a dot path: the repository becomes two folders under ~/models. */
 const REPO = /^(?!\.{1,2}\/)[\w.-]{1,96}\/(?!\.{1,2}$)[\w.-]{1,96}$/;
 const FILE = /^[\w./ ()+-]{1,300}\.gguf$/i;
@@ -57,7 +57,7 @@ export async function hfFiles(p: { repo: string }): Promise<{ repo: string; quan
   const r = await fetch(`${HF()}/api/models/${p.repo}/tree/main?recursive=true`, { signal: AbortSignal.timeout(15_000) }).catch((e: Error) => {
     throw new Error(`Couldn't reach Hugging Face (${e.message}).`);
   });
-  if (r.status === 401 || r.status === 403) throw new Error("That repository needs a Hugging Face account (it's gated). Friday downloads only public models.");
+  if (r.status === 401 || r.status === 403) throw new Error("That repository needs a Hugging Face account (it's gated). ACode downloads only public models.");
   if (!r.ok) throw new Error(`Hugging Face answered ${r.status} for its files.`);
   const tree = (await r.json()) as { type?: string; path?: string; size?: number; lfs?: { size?: number } }[];
   const files = tree.filter((t) => t.type === "file" && t.path && /\.gguf$/i.test(t.path) && !isProjector(t.path));
@@ -119,7 +119,7 @@ export interface Download {
 
 const live = new Map<string, Download & { ctrl?: AbortController; files: string[] }>();
 const idOf = (repo: string, file: string) => `${repo}/${file}`.replace(/[^\w.-]+/g, "_").slice(0, 200);
-/** The note beside a .part file: what it is, so a download left half done is offered again after Friday restarts. */
+/** The note beside a .part file: what it is, so a download left half done is offered again after ACode restarts. */
 const noteOf = (dest: string) => `${dest}.part.json`;
 
 /** Downloads now and those left half done in ~/models (found from their notes). */
@@ -127,7 +127,7 @@ export const downloads = {
   list(): Download[] {
     return [...live.values()].map(({ ctrl: _c, files: _f, ...d }) => d);
   },
-  /** Half-done downloads Friday finds on disk from before it last quit, offered to resume. */
+  /** Half-done downloads ACode finds on disk from before it last quit, offered to resume. */
   async scan(): Promise<void> {
     const root = path.join(os.homedir(), "models");
     const walk = async (dir: string, depth: number): Promise<void> => {
@@ -143,7 +143,7 @@ export const downloads = {
             const dest = path.join(target(n.repo), path.basename(n.files[0]!));
             live.set(id, { id, repo: n.repo, file: n.files[0]!, name: displayName(n.files[0]!), dest, total: n.total, done: await partBytes(n.repo, n.files), phase: "paused", speed: 0, files: n.files });
           } catch {
-            // Not one of Friday's notes.
+            // Not one of ACode's notes.
           }
         }
       }
@@ -162,7 +162,7 @@ const partBytes = async (repo: string, files: string[]) => {
 
 /** Start (or resume) a download the person clicked: every part of the model, one after another. */
 export async function hfDownload(p: { repo: string; file: string }, onDone?: () => void): Promise<Download> {
-  if (!REPO.test(p.repo) || !FILE.test(p.file) || p.file.includes("..")) throw new Error("That isn't a file Friday can download.");
+  if (!REPO.test(p.repo) || !FILE.test(p.file) || p.file.includes("..")) throw new Error("That isn't a file ACode can download.");
   const id = idOf(p.repo, p.file);
   const had = live.get(id);
   if (had?.phase === "downloading") return downloads.list().find((d) => d.id === id)!;

@@ -54,7 +54,7 @@ export interface BoardCard {
   pr: { url: string; number: number | null } | null;
   /** The pull request the session was started from, when it was: Code Review links it back to the session working on it. */
   prFrom?: string;
-  /** Friday is seeing that pull request through to merge: the last thing it did, or that it is watching. */
+  /** ACode is seeing that pull request through to merge: the last thing it did, or that it is watching. */
   shepherd?: string;
   /** When this agent last did or was asked something. */
   at: number;
@@ -174,7 +174,7 @@ export function boardCards(state: SessionState, events: SessionEvent[], meId: st
   const out: BoardCard[] = [];
 
   // What waits on this person, lane by lane, by the Needs you page's own rule (needs-you.ts needsIn): the Board, Home and that page
-  // count the same things. The Board said "Needs you" over an agent out of usage that Friday carries on by itself, while the page
+  // count the same things. The Board said "Needs you" over an agent out of usage that ACode carries on by itself, while the page
   // said nothing waited (audit REST-2, Arun 2026-11-04).
   const waits = new Map<string, string>();
   const waitIds = new Map<string, string[]>();
@@ -193,11 +193,11 @@ export function boardCards(state: SessionState, events: SessionEvent[], meId: st
       ? // A tool a newer desktop app knows and this server doesn't yet is still named, by its id, rather than "undefined".
         `${engine!.hostName}'s ${ENGINE_NAMES[tool] ?? tool}`
       : lane === MAIN_LANE
-        ? (state.options.agent?.name ?? "Friday Code")
+        ? (state.options.agent?.name ?? "ACode Code")
         : (laneDef?.agent?.name ?? laneDef?.name ?? "Agent");
 
     // The last thing it was asked, then the last thing it did: either is "recently".
-    // Never Friday's own nudge to carry on, or its note that a check failed: they are to the agent, and Home's "Right now" read
+    // Never ACode's own nudge to carry on, or its note that a check failed: they are to the agent, and Home's "Right now" read
     // "Keep going: your plan still has 1 step open. Nobody asked you to stop…" as the task (2026-11-04 retest).
     const lastAsk = mine.findLast((e) => e.body.type === "instruction" && !e.body.approval && !e.body.keepGoing && !e.body.check && !e.body.text.startsWith("[session]"));
     const task = lastAsk && lastAsk.body.type === "instruction" ? clip(lastAsk.body.text, 140) : lane === MAIN_LANE && state.lastInstruction ? clip(state.lastInstruction.text, 140) : "";
@@ -209,13 +209,13 @@ export function boardCards(state: SessionState, events: SessionEvent[], meId: st
     // Failing those, the branch its coding tool is on (engine.attached), as the sidebar's row says it (attention.ts rowFactsOf).
     const branch = commitBody?.branch || (switched && switched.body.type === "folder.switched" ? switched.body.branch : "") || engine?.branch || "";
 
-    // Uncommitted work: a CLI lane's reported change set, or the files Friday's agent has written since the last commit.
+    // Uncommitted work: a CLI lane's reported change set, or the files ACode's agent has written since the last commit.
     const sinceCommit = commit ? mine.filter((e) => e.seq > commit.seq) : mine;
     const edited = new Set<string>();
     for (const e of sinceCommit) if (e.body.type === "folder.edited") edited.add(e.body.path);
     const files = state.diffs[lane]?.files.length ?? edited.size;
 
-    // Its pull request: the one Friday's commit opened, or one its coding tool opened itself (`gh pr create`, a GitHub tool's
+    // Its pull request: the one ACode's commit opened, or one its coding tool opened itself (`gh pr create`, a GitHub tool's
     // create_pull_request), the newer of the two. The same pull requests the sidebar's badge counts (projection.ts openedPr, state.prs):
     // the board said "Idle" over a lane whose Codex had opened one that was ready to merge.
     const toolPrAt = mine.findLast((e) => e.body.type === "tool.result" && !!openedPr(e.body.name, e.body.output, e.body.isError));
@@ -305,7 +305,7 @@ export function boardCards(state: SessionState, events: SessionEvent[], meId: st
       status = commitBody.pushed ? "Pushed" : "Committed";
       detail = commitBody.pushed ? "Open a pull request to ship it" : commitBody.local ? "Only on this computer: the folder has no remote" : "Push it to share it";
     }
-    // Yours exactly when the Needs you page lists it. Out of usage with nothing waiting on anybody (Friday carries it on when the
+    // Yours exactly when the Needs you page lists it. Out of usage with nothing waiting on anybody (ACode carries it on when the
     // limit lifts, or another agent took it): not a card in Needs you.
     const waiting = waits.get(lane);
     if (!waiting && column === "needs" && run.status === "error" && limitHit(run.error)) {
@@ -334,7 +334,7 @@ export function boardCards(state: SessionState, events: SessionEvent[], meId: st
     // The run's start: the event it began at, else its first event after.
     const since = column === "working" ? (events.find((e) => e.seq >= run.sinceSeq)?.ts ?? undefined) : undefined;
     // How full it is and how much its run has done, for the card (Arun, 2026-11-27, the board's cards "that tell you something").
-    // A coding tool's turn says it on agent.usage; Friday's agent on an own model, on each step's agent.message (agent/window.ts).
+    // A coding tool's turn says it on agent.usage; ACode's agent on an own model, on each step's agent.message (agent/window.ts).
     const used = mine.findLast((e) => (e.body.type === "agent.usage" || e.body.type === "agent.message") && !!e.body.context && !!e.body.window);
     const ctx = used && (used.body.type === "agent.usage" || used.body.type === "agent.message") ? { used: used.body.context!, window: used.body.window! } : null;
     const steps = column === "working" ? mine.filter((e) => e.seq >= run.sinceSeq && e.body.type === "tool.result").length : 0;
@@ -423,7 +423,7 @@ export function weekFacts(events: SessionEvent[], meId: string, now = Date.now()
       if (tool.has(lane) && !b.toolCalls.length && !b.interrupted && parseAsks(b.text).length) asked.set(lane, e.ts);
       else if (tool.has(lane)) asked.delete(lane);
     } else if (b.type === "instruction") {
-      // Friday's own words to the agent (carry on, a failed check) and another agent's answer nobody.
+      // ACode's own words to the agent (carry on, a failed check) and another agent's answer nobody.
       if (e.actor.kind !== "human" || b.keepGoing || b.check || b.mesh || b.peer) continue;
       const mine = e.actor.id === meId;
       const ap = approvals.get(lane);

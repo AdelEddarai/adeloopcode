@@ -1,7 +1,7 @@
 /**
  * Land it (Arun, 2026-12-02, workflow boost frame 2: "Finished branches from every session, landed as one build: merged, conflicts
  * settled or asked, tested, installed, and what landed said back"). What is pure about it, so it is tested without a repository:
- * the order the branches merge in and the files they share, which conflicts Friday settles by itself (a size budget both raised,
+ * the order the branches merge in and the files they share, which conflicts ACode settles by itself (a size budget both raised,
  * import lines both added, a lockfile), a size budget a merge went over by a little and the edit that raises it, and the job's
  * shape the page draws. The runner carries it out (runner/land.ts); the page is client/LandPage.tsx.
  */
@@ -21,7 +21,7 @@ export interface LandBranch {
   at: number;
   /** The folder it is checked out in, when it is one of the project's worktrees. */
   worktree?: string;
-  /** That folder is one of Friday's session copies (~/.friday/worktrees, ~/.friday-worktrees). */
+  /** That folder is one of ACode's session copies (~/.acode/worktrees, ~/.acode-worktrees). */
   session?: boolean;
   /** Uncommitted changes in that folder: not all of its work would land. */
   dirty?: number;
@@ -50,7 +50,7 @@ export function overlaps(items: readonly OrderItem[]): { a: string; b: string; f
 }
 
 /**
- * The order Friday merges the picked branches in: verified first, then the ones that share the fewest files with the others (each
+ * The order ACode merges the picked branches in: verified first, then the ones that share the fewest files with the others (each
  * merge then meets as little as it can), then the smaller change, then by name so the order never wavers.
  */
 export function mergeOrder(items: readonly OrderItem[]): string[] {
@@ -148,7 +148,7 @@ const IMPORT = /^\s*import\s[^;]*\bfrom\s+["'][^"']+["'];?\s*$|^\s*import\s+["']
 
 /** A test file of the kind a size budget lives in (test/client-bundle.test.ts and the like). */
 export const isTestFile = (path: string) => /(^|\/)(test|tests|__tests__|e2e)\/|\.(test|spec)\.[cm]?[jt]sx?$/.test(path);
-/** A lockfile Friday makes again rather than merging by hand. */
+/** A lockfile ACode makes again rather than merging by hand. */
 export const lockfileOf = (path: string): "npm" | "yarn" | "pnpm" | null => {
   const base = path.split("/").pop();
   return base === "package-lock.json" || base === "npm-shrinkwrap.json" ? "npm" : base === "yarn.lock" ? "yarn" : base === "pnpm-lock.yaml" ? "pnpm" : null;
@@ -164,7 +164,7 @@ function budgetSide(lines: readonly string[]): { comments: string[]; line: strin
 }
 
 /**
- * A hunk Friday settles by itself, or null when a person has to choose. Only two kinds, both where nothing can be lost:
+ * A hunk ACode settles by itself, or null when a person has to choose. Only two kinds, both where nothing can be lost:
  * - a size budget both sides raised (one `const NAME = 979;` each, the same name, in a test file): the larger of the two, with
  *   both sides' notes above it. The landing's own tests then say whether the build fits it; the page offers to raise it to the
  *   measured size if not (budgetFailures, raiseBudget).
@@ -195,7 +195,7 @@ export function settleHunk(h: Hunk, path: string): { lines: string[]; why: Settl
   return null;
 }
 
-/** A file's conflicts settled by Friday, every one of them, or null (and the file is the person's to settle). */
+/** A file's conflicts settled by ACode, every one of them, or null (and the file is the person's to settle). */
 export function settleFile(text: string, path: string): { text: string; why: SettleWhy[]; shown: { minus: string[]; plus: string[] } } | null {
   const c = parseConflicts(text);
   if (!c) return null;
@@ -355,5 +355,5 @@ export function landedLine(j: Pick<LandJob, "mode" | "target" | "branch" | "land
 /** The brief an agent gets for a conflict it is asked to settle in the landing's worktree. */
 export function conflictBrief(c: LandConflict, target: string): string {
   const files = c.files.map((f) => `- ${f.path} (${f.hunks.length} conflict${f.hunks.length === 1 ? "" : "s"})`).join("\n");
-  return `Settle a merge conflict\n\nThis folder is a temporary worktree where Friday is landing branches onto ${target}. Merging ${c.branch} stopped on conflicts in:\n${files}\n\nResolve every conflict marker in those files, keeping what both sides meant, then stage them with git add. Don't commit and don't push: Friday finishes the merge and carries on with the landing once you're done.`;
+  return `Settle a merge conflict\n\nThis folder is a temporary worktree where ACode is landing branches onto ${target}. Merging ${c.branch} stopped on conflicts in:\n${files}\n\nResolve every conflict marker in those files, keeping what both sides meant, then stage them with git add. Don't commit and don't push: ACode finishes the merge and carries on with the landing once you're done.`;
 }

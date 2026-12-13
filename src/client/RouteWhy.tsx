@@ -209,7 +209,7 @@ export function rereadRouting(next?: Routing): void {
   for (const fn of routingListeners) fn();
 }
 // Another workspace, another record of how its runs went (App.tsx switches in place): forgotten once, before the pickers ask again.
-if (typeof window !== "undefined") window.addEventListener("friday:workspace-switched", () => rereadRouting());
+if (typeof window !== "undefined") window.addEventListener("acode:workspace-switched", () => rereadRouting());
 
 /**
  * The routing read, shared by everything showing it. Signed out (a recording or watch link's page) there is no workspace to

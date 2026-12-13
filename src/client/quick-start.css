@@ -146,8 +146,8 @@ html.quick-view #root { display: block; }
 .qs textarea, .qs button, .qs input, .qs kbd, .qs-row, .qs-carry,
 .bc button, .bc input, .bc a, .bc-answer { -webkit-app-region: no-drag; }
 
-/* Friday beside you as an island (phase 5; Arun, 2026-12-08: "an option to switch between like mac notch at the top or in the dock
-   as well"). At the notch it is the notch grown: always black, flush with the top of the screen, Friday's face and the counts either
+/* ACode beside you as an island (phase 5; Arun, 2026-12-08: "an option to switch between like mac notch at the top or in the dock
+   as well"). At the notch it is the notch grown: always black, flush with the top of the screen, ACode's face and the counts either
    side of the notch, opening down into the list. Above the Dock or taskbar it is a small themed pill that opens up into the list.
    The window grows first and the page follows, so only the page moves. */
 .isle { --isle-r: 22px; gap: 0; padding: 0; overflow: hidden; color: var(--ink); font: 13px/1.45 var(--font); transition: border-radius var(--t-open) var(--ease-out); }

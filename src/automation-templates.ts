@@ -35,8 +35,8 @@ export interface CodingTemplate {
 
 const FLAKY_SH = `# Start only when a check failed and then passed on the same commit, one not seen before.
 flipped=$(gh run list --limit 50 --json headSha,conclusion --jq 'group_by(.headSha)[] | select((map(.conclusion) | unique | length) > 1) | .[0].headSha') || { echo "gh couldn't list the runs"; exit 1; }
-seen=$(cat "$FRIDAY_STATE" 2>/dev/null)
-printf '%s\\n' "$flipped" > "$FRIDAY_STATE"
+seen=$(cat "$ACODE_STATE" 2>/dev/null)
+printf '%s\\n' "$flipped" > "$ACODE_STATE"
 for s in $flipped; do
   case "$seen" in *"$s"*) ;; *) echo "A check flipped on $(printf %.7s "$s")"; exit 0 ;; esac
 done
@@ -46,8 +46,8 @@ exit 1`;
 const FLAKY_PS = `# Start only when a check failed and then passed on the same commit, one not seen before.
 $flipped = @(gh run list --limit 50 --json headSha,conclusion --jq 'group_by(.headSha)[] | select((map(.conclusion) | unique | length) > 1) | .[0].headSha')
 if ($LASTEXITCODE -ne 0) { "gh couldn't list the runs"; exit 1 }
-$seen = if (Test-Path $env:FRIDAY_STATE) { @(Get-Content $env:FRIDAY_STATE) } else { @() }
-Set-Content -Path $env:FRIDAY_STATE -Value ($flipped -join "\`n")
+$seen = if (Test-Path $env:ACODE_STATE) { @(Get-Content $env:ACODE_STATE) } else { @() }
+Set-Content -Path $env:ACODE_STATE -Value ($flipped -join "\`n")
 foreach ($s in $flipped) { if ($s -and $seen -notcontains $s) { "A check flipped on $($s.Substring(0, 7))"; exit 0 } }
 'Nothing flipped since the last look'
 exit 1`;
@@ -66,10 +66,10 @@ if ($n -eq 0) { 'Everything is up to date'; exit 1 }
 exit 0`;
 
 const DOCS_SH = `# Start only when code changed since the last run and the docs didn't keep up.
-last=$(cat "$FRIDAY_STATE" 2>/dev/null)
+last=$(cat "$ACODE_STATE" 2>/dev/null)
 git fetch -q 2>/dev/null
 now=$(git rev-parse '@{u}' 2>/dev/null || git rev-parse HEAD 2>/dev/null) || { echo "Not a git repository"; exit 1; }
-echo "$now" > "$FRIDAY_STATE"
+echo "$now" > "$ACODE_STATE"
 [ -n "$last" ] || { echo "First look: noted $(printf %.7s "$now")"; exit 1; }
 [ "$last" != "$now" ] || { echo "No new commits"; exit 1; }
 code=$(git diff --name-only "$last" "$now" -- . ':!*.md' ':!docs' | grep -c .)
@@ -77,12 +77,12 @@ code=$(git diff --name-only "$last" "$now" -- . ':!*.md' ':!docs' | grep -c .)
 echo "$code code files changed since $(printf %.7s "$last")"`;
 
 const DOCS_PS = `# Start only when code changed since the last run and the docs didn't keep up.
-$last = if (Test-Path $env:FRIDAY_STATE) { "$(Get-Content $env:FRIDAY_STATE -Raw)".Trim() } else { '' }
+$last = if (Test-Path $env:ACODE_STATE) { "$(Get-Content $env:ACODE_STATE -Raw)".Trim() } else { '' }
 git fetch -q 2>$null
 $now = git rev-parse '@{u}' 2>$null
 if ($LASTEXITCODE -ne 0) { $now = git rev-parse HEAD 2>$null }
 if ($LASTEXITCODE -ne 0) { 'Not a git repository'; exit 1 }
-Set-Content -Path $env:FRIDAY_STATE -Value $now
+Set-Content -Path $env:ACODE_STATE -Value $now
 if (-not $last) { "First look: noted $($now.Substring(0, 7))"; exit 1 }
 if ($last -eq $now) { 'No new commits'; exit 1 }
 $code = @(git diff --name-only $last $now -- . ':!*.md' ':!docs' | Where-Object { $_ }).Count

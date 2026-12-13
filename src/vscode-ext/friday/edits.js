@@ -1,7 +1,7 @@
 "use strict";
 // The IDE's inline edit (⌘K) and live agent edits (Arun, 2026-11-19, the five IDE features). Both end in marks.js: a file, the
 // text before the agent, and Keep / Undo on each block that changed.
-//   ⌘K: select code, say what to change; Friday starts a chat for it in the background, told to touch only those lines; when
+//   ⌘K: select code, say what to change; ACode starts a chat for it in the background, told to touch only those lines; when
 //       the file changes on disk, the block shows in place with Keep / Undo ("No chat needed for small edits").
 //   Live: while a task of Code's is running, each file it changes shows its blocks against git HEAD (or the text just before the
 //       change), with Keep / Undo, "✳ <tool> is editing" in the status bar, and, if the person turns it on, each file opens
@@ -213,7 +213,7 @@ function activateEdits(context, vscode, host) {
     if (!who) return item && item.hide();
     if (!item) {
       item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 200);
-      item.command = "friday.agentStatus";
+      item.command = "acode.agentStatus";
       context.subscriptions.push(item);
     }
     const follows = !!(vscode.workspace.getConfiguration && vscode.workspace.getConfiguration("friday").get("followAgent"));
@@ -225,7 +225,7 @@ function activateEdits(context, vscode, host) {
   function onTasks(next) {
     tasks = next;
     for (const s of marks.all()) {
-      // A change seen before Friday had said an agent runs: confirmed now.
+      // A change seen before ACode had said an agent runs: confirmed now.
       if (s.pending && runningTool(s.uri.fsPath, s.at)) {
         s.pending = false;
         s.tool = runningTool(s.uri.fsPath, s.at);
@@ -258,17 +258,17 @@ function activateEdits(context, vscode, host) {
   }
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("friday.editWithAgent", editWithAgent),
-    vscode.commands.registerCommand("friday.agentStatus", async () => {
+    vscode.commands.registerCommand("acode.editWithAgent", editWithAgent),
+    vscode.commands.registerCommand("acode.agentStatus", async () => {
       // The status line is a menu, not a switch: a click never changes a setting by itself.
       const on = !!vscode.workspace.getConfiguration("friday").get("followAgent");
       const file = vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.uri.fsPath;
-      const items = [{ label: `Follow the agent: ${on ? "turn off" : "turn on"}`, detail: "Open each file it edits, beside this one, without taking focus", run: () => vscode.commands.executeCommand("friday.toggleFollow") }];
-      if (file && marks.sessions.has(file)) items.unshift({ label: "Compare with before the agent", run: () => vscode.commands.executeCommand("friday.marks.compare", file) });
-      const pick = vscode.window.showQuickPick ? await vscode.window.showQuickPick(items, { placeHolder: "Friday: the agent is editing this file" }) : null;
+      const items = [{ label: `Follow the agent: ${on ? "turn off" : "turn on"}`, detail: "Open each file it edits, beside this one, without taking focus", run: () => vscode.commands.executeCommand("acode.toggleFollow") }];
+      if (file && marks.sessions.has(file)) items.unshift({ label: "Compare with before the agent", run: () => vscode.commands.executeCommand("acode.marks.compare", file) });
+      const pick = vscode.window.showQuickPick ? await vscode.window.showQuickPick(items, { placeHolder: "ACode: the agent is editing this file" }) : null;
       if (pick) await pick.run();
     }),
-    vscode.commands.registerCommand("friday.toggleFollow", async () => {
+    vscode.commands.registerCommand("acode.toggleFollow", async () => {
       const cfg = vscode.workspace.getConfiguration("friday");
       const on = !cfg.get("followAgent");
       await cfg.update("followAgent", on, vscode.ConfigurationTarget.Global);
@@ -281,7 +281,7 @@ function activateEdits(context, vscode, host) {
   return {
     onTasks,
     marks,
-    /** A task this window asked for with ⌘K (its chat's title starts with the ask's): Friday's "changed a file" notice skips it. */
+    /** A task this window asked for with ⌘K (its chat's title starts with the ask's): ACode's "changed a file" notice skips it. */
     owns: (task) => [...asked.keys()].some((t) => String(task.title || "").startsWith(t)),
   };
 }

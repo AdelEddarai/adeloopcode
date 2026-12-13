@@ -1,5 +1,5 @@
 // The runner says a git worktree's repository folder (RepoInfo.home), so its threads are filed under the repository's project,
-// whatever the worktree is called (Arun, 2026-12-06: threads in ~/Friday/edge-wt/host filed as "host").
+// whatever the worktree is called (Arun, 2026-12-06: threads in ~/ACode/edge-wt/host filed as "host").
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, realpath, writeFile, mkdir } from "node:fs/promises";

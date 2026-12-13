@@ -70,7 +70,7 @@ const flow: [string, string[]][] = [
  ["git diff", ["git diff -- src/a.ts", "git diff HEAD -- src", "git diff | head -50", "git diff --stat"]],
  ["git log --oneline -5", ["git log --oneline -10", "git log -3", "git log --oneline"]],
  ["python3 -m pytest", ["python3 -m pytest tests -q", "python -m pytest"]],
- ["FRIDAY_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/a.test.ts", ["FRIDAY_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/b.test.ts", "npm test"]],
+ ["ACODE_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/a.test.ts", ["ACODE_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/b.test.ts", "npm test"]],
  ["sed -n 1,20p a.ts", ["sed -n 30,40p a.ts", "sed -n 1,20p b.ts"]],
  ["mkdir -p x", ["mkdir -p y"]], ["touch a", ["touch b"]], ["cp a b", ["cp c d"]],
 ];

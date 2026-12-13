@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 test("Crew sessions are told apart before the team loads, and a room by its own id", async () => {
-  const store = new Map<string, string>([["friday.crew.sids", JSON.stringify(["crew-home", "room-old"])]]);
+  const store = new Map<string, string>([["acode.crew.sids", JSON.stringify(["crew-home", "room-old"])]]);
   (globalThis as { localStorage?: unknown }).localStorage = {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
@@ -24,5 +24,5 @@ test("Crew sessions are told apart before the team loads, and a room by its own 
   assert.equal(isTeamSid("room-new"), true, "a room, by its own id, even when the team's hidden list leaves it out");
   assert.equal(isTeamSid("mate-1"), true, "a teammate's session");
   assert.equal(isTeamSid("code-1"), false);
-  assert.deepEqual(new Set(JSON.parse(store.get("friday.crew.sids")!)), new Set(["crew-home", "room-old", "mate-1", "room-new"]), "kept for the next start");
+  assert.deepEqual(new Set(JSON.parse(store.get("acode.crew.sids")!)), new Set(["crew-home", "room-old", "mate-1", "room-new"]), "kept for the next start");
 });

@@ -1,6 +1,6 @@
 /**
  * The page's own settings, kept through a change of address (2026-11-04 end-to-end check: everything set on this computer was gone
- * after a restart whenever another app had Friday's usual port, 4321, Astro's default too). A page keeps its theme, sidebar, pins,
+ * after a restart whenever another app had ACode's usual port, 4321, Astro's default too). A page keeps its theme, sidebar, pins,
  * layout and the like in browser storage, and browser storage belongs to an address: on a new port the page started blank.
  *
  * So the open-source edition keeps a copy beside its data (app.ts /api/local/page), refreshed as they change, and a page on an
@@ -11,13 +11,13 @@ const OURS = /^(mpa|friday)\./;
 /** Kept only for the page that set them: a reload's own bookkeeping. */
 const PASSING = new Set(["mpa.chunkReloadAt", "mpa.reloadedFor"]);
 /** Set on an address once it has kept or taken the settings: one without it is new. */
-const MARK = "friday.pageKept";
+const MARK = "acode.pageKept";
 /**
- * When this address last kept its settings (or took the kept copy): an address Friday comes back to takes a copy kept after that.
- * Without it, Friday on another port for a while (4321 taken) and then on 4321 again went back to what 4321 had before: the settings
+ * When this address last kept its settings (or took the kept copy): an address ACode comes back to takes a copy kept after that.
+ * Without it, ACode on another port for a while (4321 taken) and then on 4321 again went back to what 4321 had before: the settings
  * changed meanwhile were lost and What's new, put away there, showed again (2026-11-04 update check).
  */
-const KEPT_AT = "friday.pageKeptAt";
+const KEPT_AT = "acode.pageKeptAt";
 const own = (k: string) => OURS.test(k) && !PASSING.has(k) && k !== MARK && k !== KEPT_AT;
 
 function ours(): Record<string, string> {
@@ -40,7 +40,7 @@ export function keptPlan(here: { origin: string; marked: boolean; keptAt: number
   if (!page || page.origin === here.origin || !Object.keys(page.keys).length) return "none";
   // An address that has never kept anything: the copy, under whatever it set before this was kept.
   if (!here.marked) return "fill";
-  // One that has, coming back after another kept a newer copy (Friday was on another port meanwhile): the newer copy.
+  // One that has, coming back after another kept a newer copy (ACode was on another port meanwhile): the newer copy.
   return (page.at ?? 0) > here.keptAt ? "take" : "none";
 }
 
@@ -94,7 +94,7 @@ export function onOwnChange(storage: Storage, changed: () => void): () => void {
 
 /**
  * From now on, the page's settings kept beside the data a moment after any of them changes, and on leaving. Looked at only every
- * fifteen seconds before, so what was set in the last few seconds before a quit was lost: the desktop app stops Friday as it quits,
+ * fifteen seconds before, so what was set in the last few seconds before a quit was lost: the desktop app stops ACode as it quits,
  * before the page's last word on leaving can reach it (2026-11-04 retest: size and fonts changed 3 to 6 seconds before quitting
  * were gone after the restart; 12 seconds and more survived).
  */

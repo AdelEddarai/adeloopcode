@@ -1,5 +1,5 @@
 /**
- * The Check panel, v2 (Arun, 2026-12-06, on the mocks in Friday Work HQ/product/designs/check-panel-v2: "Yes, build it"; asked as
+ * The Check panel, v2 (Arun, 2026-12-06, on the mocks in ACode Work HQ/product/designs/check-panel-v2: "Yes, build it"; asked as
  * "use affectUI components PRO and other ones that can really enhance and also make this side panel more clearer"). One run's check:
  *
  * - The bar: back to All checks with this one's place ("3 of 12"), and who reviews.
@@ -12,7 +12,7 @@
  * - Next: one sentence on what to do now and one main button that matches the verdict.
  *
  * Colours: red only for failed, amber only for needs-you, grey for everything else, Verified included. Per-step exit codes are only
- * shown where Friday recorded them (its own stepped runs, Run it here); an agent's own command line is one step with one exit.
+ * shown where ACode recorded them (its own stepped runs, Run it here); an agent's own command line is one step with one exit.
  */
 import { useCheckOut } from "./check-out.js";
 import { fileUrl } from "./api.js";
@@ -141,7 +141,7 @@ export function headLine(v: VerdictBody, agent: string): string {
   const after = exitedAfter(tests);
   switch (v.phase) {
     case "checking":
-      return v.stages.some((s) => s.key === "review" && s.state === "running") ? `${v.review?.name ?? "Another agent"} is reading the change.` : "Friday is checking the work.";
+      return v.stages.some((s) => s.key === "review" && s.state === "running") ? `${v.review?.name ?? "Another agent"} is reading the change.` : "ACode is checking the work.";
     case "verified": {
       const walked = (v.walks ?? []).some((w) => w.ok === true);
       const t = tests?.ran && tests.ok ? (tests.passed !== undefined ? `${num(tests.passed)} ${tests.passed === 1 ? "test" : "tests"} passed` : "The tests passed") : "";
@@ -306,7 +306,7 @@ export function CheckBody({ v, lane, first, sid, state, events, steer, pick: cho
       toError((e as Error).message);
     }
   } : null;
-  const openFile = (path: string, line?: number) => void dispatchEvent(new CustomEvent("friday:open-file", { detail: { path, ...(line ? { line } : {}), ...(lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
+  const openFile = (path: string, line?: number) => void dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, ...(line ? { line } : {}), ...(lane !== MAIN_LANE ? { lane } : {}) }, cancelable: true }));
   const send = (text: string, done?: string) => {
     if (!steerIt) return;
     steerIt(text);
@@ -329,11 +329,11 @@ export function CheckBody({ v, lane, first, sid, state, events, steer, pick: cho
   const runByLine = (c: VerifyCheck) =>
     c.stepsBy ? (
       <span>
-        Friday ran it here for {c.stepsBy} at {at(c.stepsAt ?? Date.now())}, step by step.
+        ACode ran it here for {c.stepsBy} at {at(c.stepsAt ?? Date.now())}, step by step.
       </span>
     ) : c.by === "agent" ? (
       <>
-        <span>Run by {name} in its turn. Friday didn't run it again.</span>
+        <span>Run by {name} in its turn. ACode didn't run it again.</span>
         {runHere && (
           <LinkButton onClick={() => void runHere()} disabled={stepping !== null}>
             {stepping !== null ? "Running it here…" : "Run it here"}
@@ -342,7 +342,7 @@ export function CheckBody({ v, lane, first, sid, state, events, steer, pick: cho
         {stepping !== null && <LiveTail sid={sid} lane={lane} run={v.run} kind={`steps:${c.kind}`} />}
       </>
     ) : (
-      <span>Run by Friday on {low(v.where)}.</span>
+      <span>Run by ACode on {low(v.where)}.</span>
     );
   for (const s of v.stages.filter((x) => x.key === "tests" || x.key === "build" || x.key === "types" || x.key === "lint")) {
     const c = v.checks.findLast((x) => x.kind === s.key);
@@ -387,7 +387,7 @@ export function CheckBody({ v, lane, first, sid, state, events, steer, pick: cho
       name: label,
       fact: passedHere ? countsFact({ ...c, ok: true, ran: true }) : countsFact(c),
       ...(t === "bad" ? { factTone: "bad" as const } : t === "need" ? { factTone: "need" as const } : {}),
-      sub: <span>{c.by === "agent" ? `Run by ${name} in its turn` : "Run by Friday"}{c.ms !== undefined ? ` · ${took(c.ms)}` : ""}</span>,
+      sub: <span>{c.by === "agent" ? `Run by ${name} in its turn` : "Run by ACode"}{c.ms !== undefined ? ` · ${took(c.ms)}` : ""}</span>,
       body,
     });
     // The step after the tests that exited, as its own amber row (frame 2): never the tests' failure.
@@ -639,9 +639,9 @@ export function CheckBody({ v, lane, first, sid, state, events, steer, pick: cho
     </Button>
   );
   if (said) next = { text: `${said}. ${name} gets it as its next message.` };
-  else if (v.phase === "checking") next = { text: reviewStage?.state === "running" ? `${v.review?.name ?? "Another agent"} is reviewing. The verdict lands here.` : "Friday is checking it. The verdict lands here as each step ends." };
+  else if (v.phase === "checking") next = { text: reviewStage?.state === "running" ? `${v.review?.name ?? "Another agent"} is reviewing. The verdict lands here.` : "ACode is checking it. The verdict lands here as each step ends." };
   else if (accepted) next = { text: `${accepted.actor.name} counted the tests as the proof at ${at(accepted.ts)}. It's kept in the audit log.`, ...(onTab ? { main: main("Open the changes", () => onTab("files"), "gitBranch") } : {}) };
-  else if (v.sent) next = { tone: tone === "bad" ? "bad" : "need", text: `Friday sent it back to ${name}${failedCheck ? " with the failure" : real.length ? " with the review" : ""}. Try ${v.try + 1} of ${MAX_TRIES} is checked here when it lands.` };
+  else if (v.sent) next = { tone: tone === "bad" ? "bad" : "need", text: `ACode sent it back to ${name}${failedCheck ? " with the failure" : real.length ? " with the review" : ""}. Try ${v.try + 1} of ${MAX_TRIES} is checked here when it lands.` };
   else if (v.phase === "verified") next = { text: v.try > 1 ? `Proven on try ${v.try}.` : "Proven. Nothing left to check.", ...(onTab ? { main: main("Open the changes", () => onTab("files"), "gitBranch") } : {}) };
   else if (v.phase === "unproven" && after) {
     const what = failed ? low(failed.what) : "the step after the tests";
@@ -761,7 +761,7 @@ export function CheckBody({ v, lane, first, sid, state, events, steer, pick: cho
                     ...(t.review ? [{ t: (rf.tone === "none" ? "none" : rf.tone) as Tone, s: `Review${t.review.name ? ` by ${t.review.name}` : ""}: ${low(rf.text)}` }] : []),
                     ...((t.walks ?? []).length ? [{ t: (wf.tone === "none" ? "none" : wf.tone) as Tone, s: wf.text }] : []),
                   ],
-                  ...(t.sent ? { sent: `Sent back by Friday ${bad ? "with the failure" : blockingIssues(t.review).length ? "with the review" : "to run the checks"}${back ? ` · ${at(back.ts)}` : ""}` } : {}),
+                  ...(t.sent ? { sent: `Sent back by ACode ${bad ? "with the failure" : blockingIssues(t.review).length ? "with the review" : "to run the checks"}${back ? ` · ${at(back.ts)}` : ""}` } : {}),
                   ...(t.phase === "verified" && i === tries.length - 1 ? { counts: true } : {}),
                   ...(t.run !== v.run ? { actions: <Button size="sm" variant="ghost" onClick={() => onOpenRun(t.run)}>Open try {t.try}</Button> } : {}),
                 };
@@ -821,7 +821,7 @@ function FilesTree({ files, more, id, folded }: { files: readonly { path: string
 function OutputTab({ v, name, wide }: { v: VerdictBody; name: string; wide: boolean }) {
   const calls: NetworkCall[] = [];
   for (const c of v.checks) {
-    const who = c.stepsBy ? `Run by Friday for ${c.stepsBy}, step by step` : c.by === "agent" ? `Run by ${name} in its turn` : "Run by Friday";
+    const who = c.stepsBy ? `Run by ACode for ${c.stepsBy}, step by step` : c.by === "agent" ? `Run by ${name} in its turn` : "Run by ACode";
     if (c.steps?.length) {
       for (const [i, s] of c.steps.entries()) calls.push({ id: `${c.kind}:${i}`, what: s.what, cmd: s.cmd, ...(s.ran && s.exit !== undefined ? { exit: s.exit } : {}), ...(s.ms !== undefined ? { time: took(s.ms), ms: s.ms } : {}), by: `${who} · last lines`, log: linesOf(s.out, 10), ...(s.what === "Run the tests" && c.passed !== undefined ? { fact: countsFact({ ...c, ok: !s.exit, ran: true }) } : {}) } as NetworkCall & { ms?: number });
       continue;
@@ -881,12 +881,12 @@ function OutputTab({ v, name, wide }: { v: VerdictBody; name: string; wide: bool
 }
 
 const WALK_SOURCE: Record<string, string> = {
-  plan: "Friday wrote this walk from what you asked, what the agent said and the change.",
-  e2e: "Friday wrote this walk from the project's own e2e test for this page.",
-  diff: "Friday wrote this walk from the words the change added to the page.",
+  plan: "ACode wrote this walk from what you asked, what the agent said and the change.",
+  e2e: "ACode wrote this walk from the project's own e2e test for this page.",
+  diff: "ACode wrote this walk from the words the change added to the page.",
   template: "Nothing better was there to go on, so this walk only opens the page.",
   kept: "A walk kept in the repo.",
-  "done-when": "Friday wrote this walk from what you said done means.",
+  "done-when": "ACode wrote this walk from what you said done means.",
 };
 
 /** The walk, large: the video with its steps under it (beside it when wide), the picked step's expected and saw, console and network. */

@@ -65,8 +65,8 @@ test("the IDE makes threads only for findings with a file, relative ones from th
   assert.equal(t[1].line, 1);
   assert.equal(t[1].label, "Test · open");
   // Without the comments API (an older IDE, a test's stand-in) it quietly does nothing.
-  process.env.FRIDAY_URL = "http://127.0.0.1:1";
-  process.env.FRIDAY_VSCODE_TOKEN = "x";
+  process.env.ACODE_URL = "http://127.0.0.1:1";
+  process.env.ACODE_VSCODE_TOKEN = "x";
   const subs: unknown[] = [];
   watchReview({ subscriptions: subs }, {});
   assert.equal(subs.length, 0);
@@ -85,8 +85,8 @@ test("the IDE draws each finding as a read-only thread, and replaces them when a
   let body = { seq: 1, folder: path.join(path.sep, "w"), findings: [{ title: "Bug A", severity: "bug", status: "open", detail: "why", file: "a.ts", line: 3 }] };
   const real = globalThis.fetch;
   globalThis.fetch = (async (_u: string, init: { headers: Record<string, string> }) => ((init.headers["x-friday-vscode"] === "tok") ? { ok: true, json: async () => body } : { ok: false })) as never;
-  process.env.FRIDAY_URL = "http://x";
-  process.env.FRIDAY_VSCODE_TOKEN = "tok";
+  process.env.ACODE_URL = "http://x";
+  process.env.ACODE_VSCODE_TOKEN = "tok";
   const subs: { dispose(): void }[] = [];
   try {
     watchReview({ subscriptions: subs }, vscode);

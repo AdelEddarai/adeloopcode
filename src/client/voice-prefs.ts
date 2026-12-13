@@ -18,7 +18,7 @@ export interface VoicePrefs {
 export const VOICE_DEFAULTS: VoicePrefs = { engine: "here", own: "", ownModel: "", start: "hold", language: "en", send: false };
 // mpa.*: kept beside the data too (page-keep.ts), so a change of port keeps them.
 const KEY = "mpa.voice";
-const CHANGED = "friday:voice";
+const CHANGED = "acode:voice";
 let cached: { raw: string | null; prefs: VoicePrefs } | null = null;
 
 export function voicePrefs(): VoicePrefs {

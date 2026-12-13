@@ -157,7 +157,7 @@ export function browserSteps(events: readonly SessionEvent[], lane: string, max 
   for (const e of events) {
     if ((e.lane ?? MAIN_LANE) !== lane) continue;
     // A person's message starts a new stretch: the steps before it are another ask's.
-    if (e.body.type === "instruction" && !e.body.text.startsWith("[Friday] ") && !e.body.mesh) lastAsk = steps.length;
+    if (e.body.type === "instruction" && !e.body.text.startsWith("[ACode] ") && !e.body.mesh) lastAsk = steps.length;
     if (e.body.type !== "agent.message") continue;
     for (const c of e.body.toolCalls ?? []) {
       if (!isBrowserTool(c.name)) continue;

@@ -25,7 +25,7 @@ type Task = BoardTask & { assigned?: boolean };
 
 /**
  * How the plan's reviews have gone, counting every round (Arun, 2026-11-11: "if every review comes back approved, it's a second
- * agent agreeing with the first"): each teammate's approvals and send-backs, Friday's passes without a second agent, passes with
+ * agent agreeing with the first"): each teammate's approvals and send-backs, ACode's passes without a second agent, passes with
  * no verdict, and the times a task's own checks sent it back.
  */
 export function reviewTally(tasks: readonly Task[]): { by: { name: string; ok: number; back: number }[]; approved: number; back: number; auto: number; unclear: number; checks: number } {
@@ -61,7 +61,7 @@ function reviewLine(r: TaskReview): { said: string; tone: "ok" | "bad" | ""; not
 const times = (n: number) => `${n} time${n === 1 ? "" : "s"}`;
 type Tone = "done" | "reported" | "needs" | "work" | "wait";
 
-const OPEN_KEY = "friday.plan.open";
+const OPEN_KEY = "acode.plan.open";
 const readOpen = () => {
   try {
     return localStorage.getItem(OPEN_KEY) !== "0";
@@ -104,7 +104,7 @@ const CHIP: Record<Tone, string> = { done: "Verified", reported: "Done", needs: 
 /** "12m", "3h", "2d": how long, for the card's line. */
 const span = (ms: number) => ((m) => (m < 1 ? "just now" : m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`))(Math.round(ms / 60_000));
 
-/** What a person asked the lead, as the plan's goal: not Friday's own notes said on their behalf ("[session] Carry on…"). */
+/** What a person asked the lead, as the plan's goal: not ACode's own notes said on their behalf ("[session] Carry on…"). */
 export function goalOf(events: readonly SessionEvent[], lead: string): string {
   const asked = events.findLast((e) => e.body.type === "instruction" && e.actor.kind === "human" && !e.body.approval && !e.body.mesh && (e.lane ?? MAIN_LANE) === lead && !/^\s*\[[^\]]+\]/.test(e.body.text));
   return asked?.body.type === "instruction" ? clip(plainLine(asked.body.text.split("\n").find((l) => l.trim()) ?? ""), 80) : "";
@@ -272,7 +272,7 @@ export default function TeamPlan({ state, events, send }: { state: SessionState;
 }
 
 /**
- * The plan's reviews in one line under its progress, opening to each teammate's approvals and send-backs, Friday's passes without
+ * The plan's reviews in one line under its progress, opening to each teammate's approvals and send-backs, ACode's passes without
  * a review and the times checks sent work back. Not drawn before anything has been reviewed or sent back.
  */
 function Tally({ tasks }: { tasks: readonly Task[] }) {
@@ -305,7 +305,7 @@ function Tally({ tasks }: { tasks: readonly Task[] }) {
           {r.auto > 0 && (
             <div>
               <dt>No review</dt>
-              <dd>{r.auto} passed by Friday: nothing changed, nobody else to check, or tests passed on a small change</dd>
+              <dd>{r.auto} passed by ACode: nothing changed, nobody else to check, or tests passed on a small change</dd>
             </div>
           )}
           {r.checks > 0 && (
@@ -323,8 +323,8 @@ function Tally({ tasks }: { tasks: readonly Task[] }) {
 /** A piece in full: what it asks, who has it, what it owns and waits on, how it was checked, where its work is, what it said. */
 function Details({ t, who, titleOf, onChat, acts }: { t: Task; who?: string | undefined; titleOf: (id: string) => string; onChat?: (() => void) | undefined; acts?: React.ReactNode }) {
   const { ask, workflow } = taskAsk(t.detail ?? "");
-  // What it said, and apart from it what Friday's record shows it did ("[Friday, from the record] 1 file changed …").
-  const [said, record] = (t.report ?? "").split(/\s*\[Friday, from the record\]\s*/);
+  // What it said, and apart from it what ACode's record shows it did ("[ACode, from the record] 1 file changed …").
+  const [said, record] = (t.report ?? "").split(/\s*\[ACode, from the record\]\s*/);
   const report = said ? plainLine(said).trim() : "";
   const rows: [string, React.ReactNode][] = [];
   if (workflow) rows.push(["Workflow", workflow]);
@@ -408,7 +408,7 @@ function Details({ t, who, titleOf, onChat, acts }: { t: Task; who?: string | un
         <div className="tp-report">
           <span>What {who ?? "it"} said</span>
           <More text={report} lines={4} />
-          {record?.trim() && <small>From Friday's record: {clip(plainLine(record).trim(), 200)}</small>}
+          {record?.trim() && <small>From ACode's record: {clip(plainLine(record).trim(), 200)}</small>}
         </div>
       )}
       <div className="tp-acts">
@@ -475,13 +475,13 @@ function Acts({ t, state, send }: { t: Task; state: SessionState; send: Send }) 
 
 /**
  * A task's ask as the person reads it: a workflow step's own heading ("[Workflow "Bug sweep", step 1 of 5]") said as a fact of its
- * own, and Friday's instructions to the teammate (what started the run, how to end its report, not to post a board) left out:
+ * own, and ACode's instructions to the teammate (what started the run, how to end its report, not to post a board) left out:
  * they are for the teammate, and made a step's card a page long (Arun, 2026-11-11: "sometimes its too long").
  */
 export function taskAsk(detail: string): { ask: string; workflow: string } {
   const head = /^\s*\[Workflow "([^"]+)", step (\d+) of (\d+)(: a check)?\]\s*/.exec(detail);
   const body = head ? detail.slice(head[0].length) : detail;
-  const FRIDAYS = /^(What started this run|Handed on to this step|Running alongside this step|End with a short report|End your report with one line|Do this step yourself|Look at what the steps before handed on|\[Friday\])/;
+  const FRIDAYS = /^(What started this run|Handed on to this step|Running alongside this step|End with a short report|End your report with one line|Do this step yourself|Look at what the steps before handed on|\[ACode\])/;
   const ask = body
     .split(/\n\s*\n/)
     .filter((p) => !FRIDAYS.test(p.trim()))

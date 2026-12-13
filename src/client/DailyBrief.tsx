@@ -1,6 +1,6 @@
 /**
  * The daily brief and standup on the page (daily-brief.ts): a section on the home screen with the latest scheduled brief, a panel
- * that /brief, its notification and opening Friday after a long gap bring up, and its times. Its lines are the Away brief's
+ * that /brief, its notification and opening ACode after a long gap bring up, and its times. Its lines are the Away brief's
  * (TeamBrief.tsx, teammates.css .tm-brief-*), each a press from the session or room it is about; a teammate's line wears its face.
  */
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,14 +18,14 @@ import { Face } from "./Teammates.js";
 import { Switch } from "./ui.js";
 import "./daily-brief.css";
 
-/** Away this long, opening Friday brings the brief of the stretch (daily-brief.ts LONG_GAP_MS). */
+/** Away this long, opening ACode brings the brief of the stretch (daily-brief.ts LONG_GAP_MS). */
 const LONG_GAP_MS = 6 * 3600_000;
 /** A scheduled brief stays on the home screen this long. */
 const SHOWN_MS = 14 * 3600_000;
 const POLL_MS = 5 * 60_000;
-const ACTIVE = "friday.brief.active";
-const TOLD = "friday.brief.told";
-const SHUT = "friday.brief.shut";
+const ACTIVE = "acode.brief.active";
+const TOLD = "acode.brief.told";
+const SHUT = "acode.brief.shut";
 const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 /** Who the brief is for, kept by its host: a one-tap answer is sent as them. */
 let briefIdentity: Identity | null = null;
@@ -61,7 +61,7 @@ function useLatest() {
 }
 
 /** Opens the panel: on demand ("/brief"), or with a brief already in hand. */
-export const openBrief = (brief?: DailyBrief) => dispatchEvent(new CustomEvent("friday:brief", { detail: brief ? { brief } : {} }));
+export const openBrief = (brief?: DailyBrief) => dispatchEvent(new CustomEvent("acode:brief", { detail: brief ? { brief } : {} }));
 
 const TITLE: Record<DailyBrief["kind"], string> = { morning: "Morning brief", evening: "Evening wrap-up", now: "Your brief" };
 const clock = (t: number, zone: string) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: zone }).format(t);
@@ -72,8 +72,8 @@ const sinceWord = (b: DailyBrief) => `Since ${b.until - b.since > 20 * 3600_000 
 function open(b: DailyBrief, w: BriefWhere | undefined) {
   if (!w?.sid) return;
   // The panel goes as the session opens.
-  dispatchEvent(new Event("friday:brief-close"));
-  dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: w.sid, ...(b.invites?.[w.sid] ? { invite: b.invites[w.sid] } : {}) } }));
+  dispatchEvent(new Event("acode:brief-close"));
+  dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: w.sid, ...(b.invites?.[w.sid] ? { invite: b.invites[w.sid] } : {}) } }));
   if (w.lane) setTimeout(() => focusAgent(w.sid, w.lane!), 300);
 }
 
@@ -358,7 +358,7 @@ function TickBody({ b, face, who, text, where }: { b: DailyBrief; face?: { name:
 }
 
 /**
- * The brief in the panel, as the night on a line (Arun, 2026-11-24, choosing C of the mocks in Friday Work HQ/product/designs/
+ * The brief in the panel, as the night on a line (Arun, 2026-11-24, choosing C of the mocks in ACode Work HQ/product/designs/
  * 2026-11-24-morning-brief: "i like C mornging brefi design"): what landed and what stopped, in the order it happened with its
  * time, down to a Now marker; what waits on the person at Now, with Answer; today's plan after it as dashed stops; usage last.
  */
@@ -528,7 +528,7 @@ const halfHours = (from: number) => Array.from({ length: 12 }, (_, i) => `${Stri
 const city = (zone: string) => (zone.split("/").pop() ?? zone).replace(/_/g, " ");
 
 /**
- * One brief's time as a chip, and Friday's own picker for it (Arun, 2026-11-24: "no native controls"): the browser's time box gave
+ * One brief's time as a chip, and ACode's own picker for it (Arun, 2026-11-24: "no native controls"): the browser's time box gave
  * every platform a different control. The switch, 15-minute steps, the common times and the time zone, in one popover.
  */
 function TimeChip({ kind, value, zone, onSave }: { kind: "morning" | "evening"; value: string | null; zone: string; onSave: (patch: Partial<BriefSettings>) => void }) {
@@ -604,7 +604,7 @@ function Schedule({ identity, settings, onChange }: { identity: Identity; settin
 
 /**
  * Mounted once (App.tsx): keeps the latest scheduled brief, says a new one as a notification (or a quiet note while the window
- * is in front), opens the panel for /brief, and brings the brief of the stretch when Friday is opened after a long gap.
+ * is in front), opens the panel for /brief, and brings the brief of the stretch when ACode is opened after a long gap.
  */
 export function DailyBriefHost({ identity }: { identity: Identity }) {
   briefIdentity = identity;
@@ -655,16 +655,16 @@ export function DailyBriefHost({ identity }: { identity: Identity }) {
         .then((r) => !gone && (setPanel({ brief: r.brief, since: r.since }), setSettings(r.settings)))
         .catch(() => !gone && setPanel({ brief: null }));
     };
-    addEventListener("friday:brief", ask);
+    addEventListener("acode:brief", ask);
     const close = () => setPanel(null);
-    addEventListener("friday:brief-close", close);
+    addEventListener("acode:brief-close", close);
     return () => {
-      removeEventListener("friday:brief-close", close);
+      removeEventListener("acode:brief-close", close);
       gone = true;
       clearInterval(every);
       document.removeEventListener("visibilitychange", seen);
       removeEventListener("pagehide", seen);
-      removeEventListener("friday:brief", ask);
+      removeEventListener("acode:brief", ask);
     };
   }, [identity]);
 

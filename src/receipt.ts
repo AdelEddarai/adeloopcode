@@ -206,10 +206,10 @@ const ASKED = /^(That command needs a person's approval first|Still waiting for 
 /**
  * Whether a command failed, read from its result, or null when it never ran.
  *
- * Friday's own run_command marks a command that never ran as an error (waiting on a person's yes, told no, a machine
+ * ACode's own run_command marks a command that never ran as an error (waiting on a person's yes, told no, a machine
  * that didn't answer), because nothing ran and that is not a success. It is not a failure either: a run that stopped to
  * ask before `npm test` has neither passed nor failed its tests. Every command that ran answers with a transcript that
- * starts "$ ", or, from a machine on an older Friday that stopped it at its limit, "Timed out after". run_background and
+ * starts "$ ", or, from a machine on an older ACode that stopped it at its limit, "Timed out after". run_background and
  * show_preview go through the same question, and their answers while it is open are the gate's own words.
  */
 export function commandFailed(r: { name: string; output: string; isError: boolean }): boolean | null {

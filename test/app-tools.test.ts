@@ -12,8 +12,8 @@ import { NO_MODELS } from "../src/local/no-models.js";
 import type { TeammateView } from "../src/teammates.js";
 import { MAIN_LANE } from "../src/types.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 test("an automation's schedule from what an agent says: days, a time, every hour", () => {
   assert.equal(scheduleOf(undefined), null);
@@ -26,7 +26,7 @@ test("an automation's schedule from what an agent says: days, a time, every hour
 test("from any session a coding tool sees, reads, searches and tells the others (Code, Work and the team's), starts one, runs automations and the team", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-app-tools-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const post = <T>(url: string, body: unknown) => fetch(`${app.url}${url}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>);
   const me = { id: "local", name: "Me", kind: "human" } as const;

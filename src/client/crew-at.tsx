@@ -1,5 +1,5 @@
 // What a coding session's box and runs offer of "Keep this going" (Code and Crew, connected, ported to the open-source edition from
-// Friday Teams e4d637ea, 773e15e7 and 1815f0ac, keep-going.tsx): your crew mates and crew rooms after "@", "@Kit finish this" handed
+// ACode Teams e4d637ea, 773e15e7 and 1815f0ac, keep-going.tsx): your crew mates and crew rooms after "@", "@Kit finish this" handed
 // straight on, and the action on a finished run. The session's hand-off lines load on their own (crew-carry.tsx).
 import { useEffect, useState } from "react";
 import { ASK_DEFAULT, CARRY_DEFAULT, handedLive, mentionHandOff } from "../crew-carry-rules.js";
@@ -89,8 +89,8 @@ export async function handStraight(sid: string, invite: string, lane: string, at
   const body = at.target.kind === "room" ? { room: at.target.id, lane, carry: { ...CARRY_DEFAULT }, note: at.words } : { mate: at.target.id, lane, carry: { ...CARRY_DEFAULT }, note: at.words, ask: [...ASK_DEFAULT] };
   await workReq(kgPath(sid, invite), { method: "POST", body: JSON.stringify(body) });
   // The sidebar's row and the crew's pages, now rather than at their next read: "Rio is on it", and Rio's new thread.
-  dispatchEvent(new Event("friday:attention"));
-  dispatchEvent(new Event("friday:teammates"));
+  dispatchEvent(new Event("acode:attention"));
+  dispatchEvent(new Event("acode:teammates"));
 }
 
 

@@ -53,7 +53,7 @@ test("a correction's lesson keeps the command that would catch it, and only a co
 
 const ev = (seq: number, body: SessionEvent["body"], over: Partial<SessionEvent> = {}): SessionEvent => ({ seq, ts: seq * 1000, sid: "s", actor: { id: "u1", name: "Ann", kind: "human" }, lane: MAIN_LANE, body, ...over }) as SessionEvent;
 const instr = (text: string, extra: Record<string, unknown> = {}) => ({ type: "instruction", text, interrupt: false, ...extra }) as SessionEvent["body"];
-const FRIDAY = { id: "friday", name: "Friday", kind: "agent" as const };
+const FRIDAY = { id: "friday", name: "ACode", kind: "agent" as const };
 
 test("how a run began: a person's next word after a finished run, a failed check, or work sent back", () => {
   const first = [
@@ -67,11 +67,11 @@ test("how a run began: a person's next word after a finished run, a failed check
   assert.match(said, /ended its previous run saying: "Done: the orders API is in/);
   assert.match(said, /Ann wrote: "Still failing: you didn't run the migrations\."/);
 
-  const checked = [...first, ev(5, instr("[Friday] Friday ran `npm run db:check` after your change, and it failed:\n\nmissing column", { check: "npm run db:check" }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
-  assert.match(correctionOf(checked, MAIN_LANE, 4), /^A check failed: Friday ran `npm run db:check`/);
+  const checked = [...first, ev(5, instr("[ACode] ACode ran `npm run db:check` after your change, and it failed:\n\nmissing column", { check: "npm run db:check" }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  assert.match(correctionOf(checked, MAIN_LANE, 4), /^A check failed: ACode ran `npm run db:check`/);
 
   const mesh = { from: "x", fromName: "Lead" };
-  const board = [...first, ev(5, instr('Friday ran `npm test` in your folder after you finished "Orders", and it failed:\n\n1 failing', { mesh }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  const board = [...first, ev(5, instr('ACode ran `npm test` in your folder after you finished "Orders", and it failed:\n\n1 failing', { mesh }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
   assert.match(correctionOf(board, MAIN_LANE, 4), /^A check failed:/);
   const back = [...first, ev(5, instr('Ann sent "Orders" back to you:\nThe totals are off by tax.\n\nFix it, then end your turn.', { mesh }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
   assert.match(correctionOf(back, MAIN_LANE, 4), /^The work was sent back:/);
@@ -103,7 +103,7 @@ test("the same mistake corrected again counts up, and once it comes back after a
   assert.equal(offered.length, 1);
   assert.deepEqual([offered[0]!.check?.state, offered[0]!.check?.sid, offered[0]!.seen], ["proposed", "s9", 3]);
 
-  // Added: briefings say Friday runs it, and its runs and catches are counted.
+  // Added: briefings say ACode runs it, and its runs and catches are counted.
   e = await b.answerCheck(REPO, offered[0]!.id, true, "Ann");
   assert.equal(e.check?.state, "added");
   assert.deepEqual(await b.checks(REPO), [{ id: e.id, command: "npm run db:check", why: MIGRATE }]);
@@ -111,7 +111,7 @@ test("the same mistake corrected again counts up, and once it comes back after a
   await b.checkRan(REPO, e.id, true);
   e = (await b.list(REPO))[0]!;
   assert.deepEqual([e.check?.runs, e.check?.caught], [2, 1]);
-  assert.match(briefText("acme/shop", [e], 3), /Friday runs `npm run db:check` after changes here to catch it\./);
+  assert.match(briefText("acme/shop", [e], 3), /ACode runs `npm run db:check` after changes here to catch it\./);
   await b.answerCheck(REPO, e.id, false, "Ann");
   assert.deepEqual(await b.checks(REPO), [], "taken off, it no longer runs");
 });

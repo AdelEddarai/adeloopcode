@@ -1,5 +1,5 @@
 /**
- * The subsequence match behind ⌘P and Friday's one search (CodeSearch.tsx), on its own so the search loads it without the rest
+ * The subsequence match behind ⌘P and ACode's one search (CodeSearch.tsx), on its own so the search loads it without the rest
  * of util.ts (a chunk shared with the first load: test/client-bundle.test.ts). util.ts does not re-export it (the first load is at its budget): import it from here.
  */
 

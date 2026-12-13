@@ -113,5 +113,5 @@ export function plainError(text: string): string {
   if (/usage limit|rate limit|429/i.test(text)) return "Out of usage";
   // A stack trace or a tool's raw output is said as what it means (Arun, 2026-10-29: "node:internal/modules/cjs/loader:1…").
   if (isRawError(text)) return stoppedLine(text);
-  return text.replace(/\|\d{9,}/g, "").replace(/^\[Friday\]\s*/, "");
+  return text.replace(/\|\d{9,}/g, "").replace(/^\[ACode\]\s*/, "");
 }

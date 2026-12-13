@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Whether Friday can be seen (Arun, 2026-10-19: "optimizing this app to be lightweight"). While it can't (minimised, on another
+ * Whether ACode can be seen (Arun, 2026-10-19: "optimizing this app to be lightweight"). While it can't (minimised, on another
  * desktop, covered), the endless animations (a pulse, a shimmer, a spinner, the thinking orb) are held still (holdEndless) and
  * canvases stop drawing (`html.asleep` says so to anything that asks), so a page nobody sees draws nothing; the moment it shows
  * again they move. A window in sight behind another app's keeps moving (Arun, 2026-11-03: "make sure all of the animations and
@@ -16,7 +16,7 @@ let awake = typeof document === "undefined" ? true : inUse();
 
 /**
  * Only what loops forever is held still: a blanket pause on every animation (the stylesheet's old `html.asleep *`) also froze
- * the one-off entrances on their first frame, so a message, a menu or a list row arriving while Friday was in sight behind
+ * the one-off entrances on their first frame, so a message, a menu or a list row arriving while ACode was in sight behind
  * another app stayed invisible until it was clicked (2026-10-19). Paused here by the browser's own list of running
  * animations, looked over again every couple of seconds while asleep for new ones, and resumed on waking.
  */
@@ -59,7 +59,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && document
   document.addEventListener("visibilitychange", update);
 }
 
-/** True while Friday can be seen; a component that animates draws still while it is false. */
+/** True while ACode can be seen; a component that animates draws still while it is false. */
 export function useAwake(): boolean {
   return useSyncExternalStore(
     (f) => {

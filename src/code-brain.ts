@@ -8,7 +8,7 @@ import { githubSlug } from "./runner/git.js";
  *
  * A Code chat is a session like any other underneath, so its finished runs already teach the project brain through learnFromRun and
  * its coding tools are briefed by briefFor, under the repo key the folder gives (repo-key.ts). Nothing in Code is kept apart from
- * that. What this file adds is the label: which side of Friday a lesson was learned in, so the IDE's Memory view and Agents' memory
+ * that. What this file adds is the label: which side of ACode a lesson was learned in, so the IDE's Memory view and Agents' memory
  * page can say "Code" or "Agents" beside where it came from, and the pieces the IDE's view needs to find its repo from a folder.
  */
 export type Surface = "code" | "agents";

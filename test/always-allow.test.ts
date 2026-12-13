@@ -248,7 +248,7 @@ test("an old broad allowance for package scripts kept anywhere lets no script th
 
 // The re-check of the crew port (Fable, 2026-11-11, item 1 A): Always allow covers the very command it was pressed on and the
 // everyday commands like it, which a rule against any plain word after a two-word pattern had made ask again (Arun: speed).
-const SELF = ["npm test", "npm test -- test/a.test.ts", "CI=1 npm test", "FRIDAY_NO_TELEMETRY=1 npm test -- test/a.test.ts", "npm run typecheck", "npm run build", "npm run test:unit", "npx vitest run", "npx vitest run test/a.test.ts", "npx eslint src", "npx eslint .", "npx tsc --noEmit", "npx playwright test", "git add README.md", "git add .", "git add src/a.ts", "git add -A", "git checkout main", "git switch main", "git merge main", "git pull origin main", "git fetch origin", "git diff main", "git diff HEAD~1", "git show HEAD", "git log --oneline -5", 'git commit -m "fix the thing"', 'git commit -m "fix (scope)"', "git stash pop", "git stash list", "git branch feature", "git status", "grep -rn foo src", "grep foo src", "rg foo src", "rg foo", "ls src", "ls -la", "cat package.json", "cat a b", "pytest tests", "pytest -k foo", "cargo test foo", "cargo build --release", "go test ./...", "make test", "make", "tsc --noEmit", "cd src && npm test", "npm run build 2>&1 | tail -5", "git log | head", "yarn test", "pnpm test", "pnpm build", "bun test", "pnpm run test", "node --test test/a.js", "head -20 a.ts", "wc -l a.ts", "git worktree list", "git cherry-pick abc123", "git revert HEAD", "docker ps", "docker build ."];
+const SELF = ["npm test", "npm test -- test/a.test.ts", "CI=1 npm test", "ACODE_NO_TELEMETRY=1 npm test -- test/a.test.ts", "npm run typecheck", "npm run build", "npm run test:unit", "npx vitest run", "npx vitest run test/a.test.ts", "npx eslint src", "npx eslint .", "npx tsc --noEmit", "npx playwright test", "git add README.md", "git add .", "git add src/a.ts", "git add -A", "git checkout main", "git switch main", "git merge main", "git pull origin main", "git fetch origin", "git diff main", "git diff HEAD~1", "git show HEAD", "git log --oneline -5", 'git commit -m "fix the thing"', 'git commit -m "fix (scope)"', "git stash pop", "git stash list", "git branch feature", "git status", "grep -rn foo src", "grep foo src", "rg foo src", "rg foo", "ls src", "ls -la", "cat package.json", "cat a b", "pytest tests", "pytest -k foo", "cargo test foo", "cargo build --release", "go test ./...", "make test", "make", "tsc --noEmit", "cd src && npm test", "npm run build 2>&1 | tail -5", "git log | head", "yarn test", "pnpm test", "pnpm build", "bun test", "pnpm run test", "node --test test/a.js", "head -20 a.ts", "wc -l a.ts", "git worktree list", "git cherry-pick abc123", "git revert HEAD", "docker ps", "docker build ."];
 
 test("Always allow covers the command it was pressed on, whatever it is", () => {
   for (const c of SELF) {
@@ -374,7 +374,7 @@ const PASSES: [string, string][] = [
   ["python3 -m pytest", "python3 -m pytest"],
   ["python3 -m pytest", "python3 -m pytest tests -q"],
   ["python3 -m pytest", "python -m pytest"],
-  ["FRIDAY_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/a.test.ts", "FRIDAY_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/a.test.ts"],
+  ["ACODE_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/a.test.ts", "ACODE_NO_TELEMETRY=1 REDIS_URL=redis://127.0.0.1:6379 npm test -- test/a.test.ts"],
   ["sed -n 1,20p a.ts", "sed -n 1,20p a.ts"],
   ["mkdir -p x", "mkdir -p x"],
   ["touch a", "touch a"],

@@ -29,8 +29,8 @@ interface Entry {
 }
 
 const entries = new Map<string, Entry>();
-const KEY = (sid: string) => `friday.agent.${sid}`;
-const COLS = (sid: string) => `friday.cols.${sid}`;
+const KEY = (sid: string) => `acode.agent.${sid}`;
+const COLS = (sid: string) => `acode.cols.${sid}`;
 
 function entry(sid: string): Entry {
   let e = entries.get(sid);

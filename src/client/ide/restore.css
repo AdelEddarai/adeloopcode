@@ -1,4 +1,4 @@
-/* The bar over Code's chat when a tool was cut off by Friday closing (RestoreBar.tsx). Friday's own variables, so both themes follow.
+/* The bar over Code's chat when a tool was cut off by ACode closing (RestoreBar.tsx). ACode's own variables, so both themes follow.
    One row where the column is wide; in a narrow one the words take two lines and the buttons wrap under them, at the end. */
 .rb { display: flex; flex: none; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; min-width: 0; padding: 7px 8px 6px 12px; border-bottom: 1px solid var(--border); background: var(--bg); color: var(--ink-2); font: 400 12px/1.4 var(--font); }
 .rb-dot { flex: none; width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: var(--amber); }

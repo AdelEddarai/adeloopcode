@@ -1,4 +1,4 @@
-// Friday's own log and Copy diagnostics (src/diagnostics.ts; spec 13, "What can break" 9): a log that keeps to its size, written
+// ACode's own log and Copy diagnostics (src/diagnostics.ts; spec 13, "What can break" 9): a log that keeps to its size, written
 // behind the app and never in its way; a process whose stray errors are logged and carried on from; and a report that holds no
 // secret and says the home folder as ~.
 import assert from "node:assert/strict";
@@ -10,9 +10,9 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-process.env.FRIDAY_NO_TELEMETRY = "1";
-process.env.FRIDAY_RELAY = "off";
-process.env.FRIDAY_NO_TOOL_UPDATES = "1";
+process.env.ACODE_NO_TELEMETRY = "1";
+process.env.ACODE_RELAY = "off";
+process.env.ACODE_NO_TOOL_UPDATES = "1";
 
 const { RotatingLog, redact, redactSecrets, tailLog, logPath, editionLine } = await import("../src/diagnostics.js");
 
@@ -94,13 +94,13 @@ test("the home folder is said as ~, however the path spells it, and only a whole
 
 test("the log rotates at its size, keeping three files, oldest dropped", async () => {
   const dir = path.join(sandbox, "rotate");
-  const log = new RotatingLog(path.join(dir, "friday.log"), { maxBytes: 1000, keep: 3 });
+  const log = new RotatingLog(path.join(dir, "acode.log"), { maxBytes: 1000, keep: 3 });
   for (let i = 0; i < 60; i++) log.line("info", `line ${String(i).padStart(3, "0")} ${"x".repeat(80)}`);
   await log.flush();
   const files = (await readdir(dir)).sort();
-  assert.deepEqual(files, ["friday.log", "friday.log.1", "friday.log.2"]);
+  assert.deepEqual(files, ["acode.log", "acode.log.1", "acode.log.2"]);
   for (const f of files) assert.ok((await stat(path.join(dir, f))).size <= 1000, `${f} over its size`);
-  const newest = await readFile(path.join(dir, "friday.log"), "utf8");
+  const newest = await readFile(path.join(dir, "acode.log"), "utf8");
   assert.match(newest, /line 059/, "the newest line is in friday.log");
   const all = (await Promise.all(files.map((f) => readFile(path.join(dir, f), "utf8")))).join("");
   assert.ok(!all.includes("line 000 "), "the oldest went with the file that rotated out");
@@ -109,16 +109,16 @@ test("the log rotates at its size, keeping three files, oldest dropped", async (
 
 test("lines are written in order, secrets out, and a folder that can't be written loses lines without throwing", async () => {
   const dir = path.join(sandbox, "order");
-  const log = new RotatingLog(path.join(dir, "friday.log"));
+  const log = new RotatingLog(path.join(dir, "acode.log"));
   log.line("error", `first ${fake("ghp_", "AbCdEf0123456789ghijKLMNopqrstuv1234")}`);
   log.line("warn", "second\r\nwith a second line");
   log.line("info", "third");
   await log.flush();
-  const text = await readFile(path.join(dir, "friday.log"), "utf8");
+  const text = await readFile(path.join(dir, "acode.log"), "utf8");
   assert.match(text, /error first \[redacted\]\n.*warn  second\nwith a second line\n.*info  third\n$/);
   // A file where its folder should be: every write fails, and nothing reaches the caller.
   await writeFile(path.join(sandbox, "blocked"), "a file, not a folder");
-  const stuck = new RotatingLog(path.join(sandbox, "blocked", "friday.log"));
+  const stuck = new RotatingLog(path.join(sandbox, "blocked", "acode.log"));
   assert.doesNotThrow(() => stuck.line("error", "lost"));
   await stuck.flush();
 });
@@ -136,8 +136,8 @@ test("the tail reaches into the file before when the current one is short", asyn
 });
 
 test("the edition is said in words", () => {
-  assert.equal(editionLine({ FRIDAY_EDITION: "local" }, { electron: "38.0.0" } as unknown as NodeJS.ProcessVersions), "open source, desktop app");
-  assert.equal(editionLine({ FRIDAY_EDITION: "local", FRIDAY_MINE: "1" }, {} as NodeJS.ProcessVersions), "open source, personal build, from the command line");
+  assert.equal(editionLine({ ACODE_EDITION: "local" }, { electron: "38.0.0" } as unknown as NodeJS.ProcessVersions), "open source, desktop app");
+  assert.equal(editionLine({ ACODE_EDITION: "local", ACODE_MINE: "1" }, {} as NodeJS.ProcessVersions), "open source, personal build, from the command line");
 });
 
 test("a process with the log installed writes its errors there and carries on after an uncaught error and a stray rejection", async () => {
@@ -157,7 +157,7 @@ test("a process with the log installed writes its errors there and carries on af
     ].join("\n"),
   );
   const tsx = fileURLToPath(import.meta.resolve("tsx/cli"));
-  const out = execFileSync(process.execPath, [tsx, script], { encoding: "utf8", env: { ...process.env, FRIDAY_NO_TELEMETRY: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+  const out = execFileSync(process.execPath, [tsx, script], { encoding: "utf8", env: { ...process.env, ACODE_NO_TELEMETRY: "1" }, stdio: ["ignore", "pipe", "pipe"] });
   assert.match(out, /still running/, "the process went on after both");
   const log = await readFile(logPath(home), "utf8");
   assert.match(log, /info  Test started: .* pid \d+/);
@@ -169,7 +169,7 @@ test("a process with the log installed writes its errors there and carries on af
 });
 
 test("Copy diagnostics: this computer's own page only, redacted, with the version, sessions and the last of the log", async (t) => {
-  // Friday's data in a home of its own, as the e2e harness does: the report says it as ~.
+  // ACode's data in a home of its own, as the e2e harness does: the report says it as ~.
   const fakeHome = path.join(sandbox, "person");
   // HOME, and USERPROFILE for Windows, where the home folder is read from it.
   const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
@@ -187,14 +187,14 @@ test("Copy diagnostics: this computer's own page only, redacted, with the versio
   const friday = await startLocal({ home, port: 0 });
   t.after(() => friday.close());
 
-  // As Friday's own page asks: with this install's key (local-key.ts).
+  // As ACode's own page asks: with this install's key (local-key.ts).
   const key = { "x-friday-key": friday.key };
   const r = await fetch(`${friday.url}/api/local/diagnostics`, { headers: key });
   assert.equal(r.status, 200);
   const b = (await r.json()) as { text: string; logFile: string };
   assert.equal(b.logFile, logPath(home), "the page gets the real place, to show it");
-  assert.match(b.text, /^Friday diagnostics\n/);
-  assert.match(b.text, /Friday \d+\.\d+\.\d+ \(open source, from the command line\)/);
+  assert.match(b.text, /^ACode diagnostics\n/);
+  assert.match(b.text, /ACode \d+\.\d+\.\d+ \(open source, from the command line\)/);
   assert.match(b.text, /System: (macOS|Windows|Linux) /);
   assert.match(b.text, /Data folder: ~[\\/]\.friday/);
   assert.match(b.text, /Sessions: 0/);
@@ -204,7 +204,7 @@ test("Copy diagnostics: this computer's own page only, redacted, with the versio
   assert.ok(!b.text.includes(fakeHome), "the home folder never appears as it is");
 
   const where = (await (await fetch(`${friday.url}/api/local/diagnostics?path=1`, { headers: key })).json()) as { logFile: string; exists: boolean };
-  assert.deepEqual(where, { logFile: logPath(home), shown: ["~", ".friday", "diagnostics", "friday.log"].join(path.sep), exists: true });
+  assert.deepEqual(where, { logFile: logPath(home), shown: ["~", ".friday", "diagnostics", "acode.log"].join(path.sep), exists: true });
 
   // Another site's page, or a name that only resolves here (DNS rebinding): refused before anything is read.
   const port = new URL(friday.url).port;

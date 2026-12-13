@@ -10,10 +10,10 @@ import { engineName, MAIN_LANE, type EngineInfo, type SessionEvent } from "./typ
  * tool's personal plan is held to it too. So in a session several people share, the Claude Code on Arun's computer, signed in
  * as Arun, runs Arun's work and nobody else's: a teammate's message to it is refused, with the way to get it done (a
  * suggestion Arun can send on, or their own coding tool). Every way a turn reaches a tool is checked at the one place a turn is
- * handed over (EngineHub.drain), whatever started it: a person, another agent, a hand-off, the board, Friday itself.
+ * handed over (EngineHub.drain), whatever started it: a person, another agent, a hand-off, the board, ACode itself.
  *
  * A tool on an API key or a cloud provider (EngineInfo.apiKey, runner/api-key.ts) is its host's to share with the people
- * they work with, which the same terms allow; Friday's own agent spends the workspace's credit, not a person's plan.
+ * they work with, which the same terms allow; ACode's own agent spends the workspace's credit, not a person's plan.
  */
 
 /** Whether `e` runs on its host's own plan, so takes its host's work alone. */
@@ -25,7 +25,7 @@ const laneOf = (e: Ev) => e.lane ?? MAIN_LANE;
 /**
  * Whose work an instruction is: the person it is done for, followed back through the agents and hand-offs that carried it.
  * A person's own message is theirs; another agent's carries who that agent was working for (MeshNote.by, PeerNote.by); a
- * hand-off, Friday's own nudges (keep going, a goal, a review's findings, a wake) and an approval go on with whatever the lane
+ * hand-off, ACode's own nudges (keep going, a goal, a review's findings, a wake) and an approval go on with whatever the lane
  * they came from, or this one, was doing for somebody. Null when no person is behind it at all.
  */
 export function whoseWork(events: readonly Ev[], ev: Ev, depth = 0): string | null {

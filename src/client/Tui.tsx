@@ -8,7 +8,7 @@ import { answerRights } from "./Activity.js";
 import { agentState, lowerWord, plainError } from "../agent-state.js";
 
 /**
- * Friday's own terminal view of one agent, for every coding tool and Friday's own (Arun, 2026-10-30: "lets add a custom TUI
+ * ACode's own terminal view of one agent, for every coding tool and ACode's own (Arun, 2026-10-30: "lets add a custom TUI
  * for like all of the coding tools i want this to be cool and fun"). Drawn from the session, so nothing is held and the agent
  * carries on as it would: what it said, each step as a line with what came back, edits as red and green, a spinner with a
  * word of its own while it works, its questions and permission asks as menus to arrow through, and a prompt at the foot.
@@ -54,7 +54,7 @@ export function tuiLines(events: SessionEvent[], lanes: string[], me: string, fr
     const lane = e.lane ?? MAIN_LANE;
     const started = startedAt.get(lane) ?? 0;
     if (b.type === "instruction") {
-      // A yes or no to a permission ask is said by the menu that asked it; Friday's own carry-on is a quiet line.
+      // A yes or no to a permission ask is said by the menu that asked it; ACode's own carry-on is a quiet line.
       if (b.approval) continue;
       if (b.keepGoing) {
         out.push({ lane, k: "sys", key: `s${e.seq}`, text: "↻ carrying on with the task" });
@@ -86,7 +86,7 @@ export function tuiLines(events: SessionEvent[], lanes: string[], me: string, fr
 function who(state: SessionState, lane: string): { name: string; tint: string; tool?: EngineTool } {
   const tool = state.engines[lane]?.tool;
   const named = lane === MAIN_LANE ? null : state.lanes.find((l) => l.id === lane)?.name;
-  return { name: named ?? (tool ? ENGINE_NAMES[tool] : "Friday"), tint: tool ? TOOL_INFO[tool].tint : "var(--live)", ...(tool ? { tool } : {}) };
+  return { name: named ?? (tool ? ENGINE_NAMES[tool] : "ACode"), tint: tool ? TOOL_INFO[tool].tint : "var(--live)", ...(tool ? { tool } : {}) };
 }
 
 /** One working agent's live line: what it is writing as it writes it, or its spinner and its word for the turn. */
@@ -117,7 +117,7 @@ function Live({ sid, lane, state, events, tag, tick, still }: { sid: string; lan
  * `lanes`: the agents shown, one or (All agents) every one, each line tagged with whose it is when there are several. `to`: who
  * the prompt writes to; with several, Tab moves it to the next (`onTo`).
  */
-export function FridayTui({
+export function ACodeTui({
   sid,
   lanes,
   to,
@@ -293,7 +293,7 @@ export function FridayTui({
         <span className={`ftui-state ${workingNow ? "on" : ""}`}>{workingNow ? (many ? `● ${workingNow} working` : `● working ${dur(Date.now() - firstSince)}`) : idleWord}</span>
         <span className="ftui-grow" />
         {onNative && (
-          <button type="button" className="ftui-link" onClick={onNative} title={`${target.name}'s own screen, on this conversation. Friday holds its turns while it's open.`}>
+          <button type="button" className="ftui-link" onClick={onNative} title={`${target.name}'s own screen, on this conversation. ACode holds its turns while it's open.`}>
             {target.tool === "codex" ? "Codex" : "Claude Code"}'s screen
           </button>
         )}
@@ -313,7 +313,7 @@ export function FridayTui({
           {BANNER.join("\n")}
         </pre>
         <div className="ftui-dim ftui-hello">
-          Friday TUI · {many ? `${lanes.length} agents · tab to pick who you write to` : target.name}
+          ACode TUI · {many ? `${lanes.length} agents · tab to pick who you write to` : target.name}
           {where ? ` · ${where}` : ""} · /help
         </div>
         {view.map((l) =>

@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 /**
  * An idle Home asks for nothing every few seconds (spec 13, Arun 2026-11-24: "Go all out and fix these problems"): what it showed
- * by asking (link offers, teammates, what needs you, computers) is read when this computer's Friday says it changed, over the
+ * by asking (link offers, teammates, what needs you, computers) is read when this computer's ACode says it changed, over the
  * stream the page keeps open, and once a minute besides; never on its own while the window is hidden.
  */
 

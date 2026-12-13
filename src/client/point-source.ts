@@ -1,5 +1,5 @@
 /**
- * Which React component drew an element on Friday's own page, and the file and line it is defined at, in the built app as it
+ * Which React component drew an element on ACode's own page, and the file and line it is defined at, in the built app as it
  * ships (Point at it, point-it.tsx; Arun, 2026-12-02, the workflow-boost mock).
  *
  * A production React keeps no source locations (React 19 dropped `_debugSource`, and its dev-only `_debugStack` isn't built), and

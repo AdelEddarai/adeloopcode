@@ -1,7 +1,7 @@
 /**
  * Captains: goals, Captains and the agent board in one page (Arun, 2026-12-04: "I think goal and captains should moved into one
  * page... and someway integrate agent board as well", then "maximum visibility" without the noise; v5 approved: "Ok looks good").
- * Design: Friday Work HQ/product/designs/captains-goals (mock-v5, notes.md v3–v5).
+ * Design: ACode Work HQ/product/designs/captains-goals (mock-v5, notes.md v3–v5).
  *
  * The rail's Captains place. On the left, the Captains: All, then each. In the middle, what is picked: All (the numbers line, what
  * needs you in one line with Review, the away line, a row per Captain that opens into its agents as lanes), a Captain (its goals,
@@ -110,7 +110,7 @@ export interface CaptainsPageProps {
   board: () => ReactNode;
 }
 
-const SIDE_KEY = "friday.captains.side";
+const SIDE_KEY = "acode.captains.side";
 // Open until you hide it (Arun, 2026-12-04: "this should be opened by default too"); hiding it is remembered.
 const readSide = () => {
   try {
@@ -121,7 +121,7 @@ const readSide = () => {
   }
 };
 /** The chat with the Captain left open in the side panel, per computer: it opens there again on a Captain. */
-const CHAT_KEY = "friday.captains.chat";
+const CHAT_KEY = "acode.captains.chat";
 const readChat = () => {
   try {
     return localStorage.getItem(CHAT_KEY) === "open";
@@ -247,9 +247,9 @@ function useNeeds(identity: Identity, recents: RecentSession[]) {
     void load();
     const t = setInterval(() => void load(), 5000);
     const now = () => void load();
-    addEventListener("friday:attention", now);
+    addEventListener("acode:attention", now);
     document.addEventListener("visibilitychange", now);
-    return () => (clearInterval(t), removeEventListener("friday:attention", now), document.removeEventListener("visibilitychange", now));
+    return () => (clearInterval(t), removeEventListener("acode:attention", now), document.removeEventListener("visibilitychange", now));
   }, [load]);
   return { items, load };
 }
@@ -366,9 +366,9 @@ export default function CaptainsPage(p: CaptainsPageProps) {
   useEffect(() => {
     const chat = (e: Event) => (e as CustomEvent<string>).detail === "open" && (setSide({ kind: "chat" }), setSideOn(true));
     const panel = () => setDrawer("changes");
-    addEventListener("friday:captain-chat", chat);
-    addEventListener("friday:captain-panel", panel);
-    return () => (removeEventListener("friday:captain-chat", chat), removeEventListener("friday:captain-panel", panel));
+    addEventListener("acode:captain-chat", chat);
+    addEventListener("acode:captain-panel", panel);
+    return () => (removeEventListener("acode:captain-chat", chat), removeEventListener("acode:captain-panel", panel));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Its width decides the layout: wide (list, center, side), middle (list, center), narrow (tabs and a switcher).
@@ -400,7 +400,7 @@ export default function CaptainsPage(p: CaptainsPageProps) {
   const done = (id: string) => setAnswered((s) => new Set(s).add(id));
   // What went wrong, said once at the foot of the page (the audit, 2026-12-04: Add Captain, Plan it, Retry and the rest failed silently).
   // Something that didn't go through is said the way the rest of the app says things: its notice.
-  const fail = useCallback((msg: string) => void dispatchEvent(new CustomEvent("friday:notice", { detail: msg })), []);
+  const fail = useCallback((msg: string) => void dispatchEvent(new CustomEvent("acode:notice", { detail: msg })), []);
   useEffect(() => {
     if (a.error) fail(a.error);
   }, [a.error, fail]);
@@ -640,10 +640,10 @@ interface Shared {
   setEdit: (key: string | null) => void;
 }
 
-/** The projects Friday knows from the sessions list: their folders, and how many sessions run in each. */
+/** The projects ACode knows from the sessions list: their folders, and how many sessions run in each. */
 /**
  * The projects in use, as the coding sidebar shows them (Arun, 2026-12-04: "THIS SHOULD ONLY APPEAR FOR CURRENT PROJECTS IN USE"):
- * a card per repo by name, from your own threads' home folder; never a crew room or a crew mate's, never a folder Friday made for
+ * a card per repo by name, from your own threads' home folder; never a crew room or a crew mate's, never a folder ACode made for
  * one thread, never its worktree copies as projects of their own. Those without a Captain, busiest first.
  */
 /**
@@ -659,7 +659,7 @@ function withThreads(list: Cap[], recents: readonly RecentSession[], working: Re
   return list.map((m) => {
     const name = m.project.name.toLowerCase();
     const folder = norm(m.project.folder);
-    // Its project's threads: the project you made it from, by its id; else its folder's; by its repo's name only for Friday's copies
+    // Its project's threads: the project you made it from, by its id; else its folder's; by its repo's name only for ACode's copies
     // and threads with no folder, and only when no other Captain has that name (Arun, 2026-12-05: "Build it": two "web"s, two
     // Captains).
     const pid = m.project.projectId;
@@ -690,14 +690,14 @@ function withThreads(list: Cap[], recents: readonly RecentSession[], working: Re
   });
 }
 
-/** A project a Captain can be added to: a repo or a folder Friday made, by its folder, or a project you made (`projectId`). */
+/** A project a Captain can be added to: a repo or a folder ACode made, by its folder, or a project you made (`projectId`). */
 type CapPick = { name: string; folder: string; projectId?: string };
 type Free = CapPick & { running: number; last: number; count: number; /** Its parent folder's name, when another project shown has its name. */ word: string };
 
 /**
  * The projects without a Captain, as the coding sidebar has them (Arun, 2026-12-05: "Build it", projects + Captains mock): each
- * repo by its folder (two "web"s are two), a folder Friday made too, then the projects you made (one with no folder yet has
- * folder ""). Never a crew room or a crew mate's home, never Friday's own copies. Busiest first.
+ * repo by its folder (two "web"s are two), a folder ACode made too, then the projects you made (one with no folder yet has
+ * folder ""). Never a crew room or a crew mate's home, never ACode's own copies. Busiest first.
  */
 function projectsOf(recents: RecentSession[], caps: readonly Cap[], working?: ReadonlySet<string>, projects: readonly Project[] = []): Free[] {
   const live = new Set(projects.map((x) => x.id));
@@ -1134,19 +1134,19 @@ const sameFolder = (x: string, y: string) => x.replace(/[\\/]+$/, "").toLowerCas
  */
 /** A folder that isn't a project yet, from the computer's own picker. */
 const otherFolder = (sh: Shared) => {
-  const pick = window.fridayDesktop?.pickFolder;
+  const pick = window.acodeDesktop?.pickFolder;
   if (pick) void pick().then((f) => f && sh.addTo({ name: f.split(/[\\/]/).filter(Boolean).pop() ?? f, folder: f }), () => sh.fail("The folder picker didn't open. Try again."));
 };
 
-/** A project you made with no folder yet: a folder of yours, or a new one in ~/Friday/Projects, then its Captain there. */
+/** A project you made with no folder yet: a folder of yours, or a new one in ~/ACode/Projects, then its Captain there. */
 const whereFor = (sh: Shared, x: Free): DropdownMenuItem[] => {
-  const pick = window.fridayDesktop?.pickFolder;
+  const pick = window.acodeDesktop?.pickFolder;
   return [
     ...(pick ? [{ label: "Choose a folder…", icon: <Icon name="folder" size={14} />, onSelect: () => void pick().then((f) => f && sh.addTo({ ...x, folder: f }), () => sh.fail("The folder picker didn't open. Try again.")) }] : []),
     {
       label: "Make a new one",
       icon: <Icon name="folderPlus" size={14} />,
-      shortcut: "~/Friday/Projects",
+      shortcut: "~/ACode/Projects",
       onSelect: () =>
         void hostApi<{ folder: string }>(sh.p.identity, "/api/runner/folder.new", { method: "POST", body: JSON.stringify({ name: x.name }) }).then(
           (r) => sh.addTo({ ...x, folder: r.folder }),
@@ -1169,7 +1169,7 @@ function LinkProject({ sh, size }: { sh: Shared; size?: "sm" }) {
       disabled: !!sh.adding,
       ...(x.folder ? { onSelect: () => sh.addTo(x) } : { submenu: whereFor(sh, x) }),
     })),
-    ...(window.fridayDesktop?.pickFolder ? [{ label: "Another folder…", icon: <Icon name="folder" size={14} />, divider: free.length > 0, onSelect: () => otherFolder(sh) }] : []),
+    ...(window.acodeDesktop?.pickFolder ? [{ label: "Another folder…", icon: <Icon name="folder" size={14} />, divider: free.length > 0, onSelect: () => otherFolder(sh) }] : []),
   ];
   return (
     <DropdownMenu

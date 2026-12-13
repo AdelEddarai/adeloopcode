@@ -75,7 +75,7 @@ export function memoryRead(m: string, max: number, file = "MEMORY.md"): string {
   const secs = parseSections(m);
   const headed = m.split("\n").some(isHeading);
   if (!headed || secs.length < 2) {
-    const note = `[Friday] Your memory (${file}) is ${m.length.toLocaleString("en-US")} characters, over a page, so only its newest part is here. Tidy it: merge what repeats, drop what's stale, keep it under a page.\n\n`;
+    const note = `[ACode] Your memory (${file}) is ${m.length.toLocaleString("en-US")} characters, over a page, so only its newest part is here. Tidy it: merge what repeats, drop what's stale, keep it under a page.\n\n`;
     const tail = m.slice(-(max - note.length));
     const cut = tail.indexOf("\n");
     return note + (cut >= 0 && cut < 400 ? tail.slice(cut + 1) : tail);
@@ -97,13 +97,13 @@ export function memoryRead(m: string, max: number, file = "MEMORY.md"): string {
   }
   const left = secs.map((s, i) => ({ name: s.name, n: s.notes.length - kept[i]!.length })).filter((x) => x.n > 0);
   const said = left.map((x) => `${x.n} older in ${x.name}`).join(", ");
-  const head = `[Friday] Your memory (${file}) is ${m.length.toLocaleString("en-US")} characters, over a page: here is each section's newest part, and ${said} ${left.length === 1 && left[0]!.n === 1 ? "is" : "are"} left out. Tidy it: merge what repeats, drop what's stale, keep it under a page.`;
+  const head = `[ACode] Your memory (${file}) is ${m.length.toLocaleString("en-US")} characters, over a page: here is each section's newest part, and ${said} ${left.length === 1 && left[0]!.n === 1 ? "is" : "are"} left out. Tidy it: merge what repeats, drop what's stale, keep it under a page.`;
   return [head, ...secs.map((s, i) => `## ${s.name}\n${kept[i]!.join("\n")}`)].join("\n\n");
 }
 
 // ——— History ———
 
-/** Who made a change: the mate in a turn, the person saving it in Friday, or an undo or restore the person asked for. */
+/** Who made a change: the mate in a turn, the person saving it in ACode, or an undo or restore the person asked for. */
 export type ChangeBy = "mate" | "you" | "undo" | "restore";
 export interface MemoryChange {
   id: string;

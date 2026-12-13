@@ -1,4 +1,4 @@
-// Friday on this computer answers as soon as it listens, and brings back what was going when it last closed afterwards, in the
+// ACode on this computer answers as soon as it listens, and brings back what was going when it last closed afterwards, in the
 // background: only the sessions that had something going, read from their logs then (spec 13, Wave 2 · G, Arun 2026-11-24: "Go
 // all out and fix these problems"). A message sent to a lane that isn't back yet waits in its queue, and two looks at one session
 // at once (the start's and a page opening it) say it went offline once.
@@ -10,10 +10,10 @@ import test from "node:test";
 
 // Nothing on this computer is started or read: the coding tools point nowhere, and their folders are under a scratch home.
 const scratch = await mkdtemp(path.join(tmpdir(), "friday-boot-"));
-process.env.FRIDAY_STATE_DIR = path.join(scratch, "state");
-process.env.FRIDAY_WORKTREES = path.join(scratch, "worktrees");
-process.env.FRIDAY_CLAUDE_BIN = path.join(scratch, "no-claude");
-process.env.FRIDAY_NO_TELEMETRY = "1";
+process.env.ACODE_STATE_DIR = path.join(scratch, "state");
+process.env.ACODE_WORKTREES = path.join(scratch, "worktrees");
+process.env.ACODE_CLAUDE_BIN = path.join(scratch, "no-claude");
+process.env.ACODE_NO_TELEMETRY = "1";
 const { createApp } = await import("../src/app.js");
 const { localKV } = await import("../src/local/kv.js");
 const { NO_MODELS } = await import("../src/local/no-models.js");
@@ -28,7 +28,7 @@ const tool = { id: "engine:local", name: "Me's Claude Code", kind: "agent" } as 
 
 async function friday(home: string, restoreAfter?: Promise<unknown>) {
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" }, ...(restoreAfter ? { restoreAfter } : {}) } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" }, ...(restoreAfter ? { restoreAfter } : {}) } });
   const post = (p: string, body: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<{ sessionId: string }>);
   return { kv, app, post, close: async () => (await app.close(), await kv.close()) };
 }
@@ -38,13 +38,13 @@ test("the server answers before what was going is brought back; only sessions th
   const gone = path.join(scratch, "a-folder-since-deleted");
   const first = await friday(home);
   await first.app.restored;
-  // Working when Friday closed: its tool attached (by a Friday since gone) and a run under way.
+  // Working when ACode closed: its tool attached (by a ACode since gone) and a run under way.
   const working = (await first.post("/api/sessions", { title: "Working" })).sessionId;
   await first.app.store.append(working, me, { type: "engine.attached", engine: { tool: "claude", cwd: gone, hostId: "local", hostName: "Me", mode: "full", node: "a-friday-gone" } });
   await first.app.core.handle(working, { id: "local", name: "Me" }, { type: "instruct", text: "Fix the login bug." });
   const asked = (await first.app.store.events(working)).findLast((e) => e.body.type === "instruction")!.seq;
   await first.app.store.appendAll(working, tool, [{ type: "run.started", causedBy: asked }, { type: "instructions.delivered", seqs: [asked] }]);
-  // Its tool gone before Friday closed: nothing going.
+  // Its tool gone before ACode closed: nothing going.
   const idle = (await first.post("/api/sessions", { title: "Idle" })).sessionId;
   await first.app.store.append(idle, me, { type: "engine.attached", engine: { tool: "claude", cwd: gone, hostId: "local", hostName: "Me", mode: "full", node: first.app.hub.node } });
   await first.app.hub.reap(idle);
@@ -88,7 +88,7 @@ test("the server answers before what was going is brought back; only sessions th
   assert.deepEqual(await second.app.store.liveSessions(), []);
 });
 
-test("a session looked over twice at once (Friday starting, a page opening it) is said offline once", async (t) => {
+test("a session looked over twice at once (ACode starting, a page opening it) is said offline once", async (t) => {
   const home = path.join(scratch, "home2");
   const f = await friday(home);
   t.after(() => f.close());

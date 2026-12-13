@@ -13,10 +13,10 @@ import { pipeline } from "node:stream/promises";
  * The model is Whisper base, quantized to 8 bits: measured on an M-series Mac in Chrome against tiny and small, it got coding talk
  * right where tiny misheard it ("pull request" as "full request", "useEffect hook" as "user-effect token"), in about 2.5 seconds
  * for a short sentence where small took 8, at 80 MB where small is 250. The engine is transformers.js (its self-contained browser
- * build) and the onnxruntime-web WebAssembly that build was made against: not one of Friday's dependencies, which would put its
+ * build) and the onnxruntime-web WebAssembly that build was made against: not one of ACode's dependencies, which would put its
  * ~590 MB of packages (a native runtime and an image library the page never uses among them) on every install.
  *
- * Downloaded by this server into the Friday home's `models/` folder, only after the person said yes in the box: the model from
+ * Downloaded by this server into the ACode home's `models/` folder, only after the person said yes in the box: the model from
  * Hugging Face, the engine from jsDelivr's mirror of the npm registry. Those are the only calls voice makes beyond this computer;
  * the audio never leaves it. Each file is pinned (a model revision, a package version) and checked against its SHA-256 before it
  * is put in place, then served to the page from there, so it survives a change of port and works offline.
@@ -69,7 +69,7 @@ export const VOICE: VoiceSpec = {
   ],
 };
 
-/** Where each part comes from, unless a test (or FRIDAY_VOICE_*_HOST) says otherwise. */
+/** Where each part comes from, unless a test (or ACODE_VOICE_*_HOST) says otherwise. */
 export const VOICE_HOSTS = { model: "https://huggingface.co", engine: "https://cdn.jsdelivr.net/npm" } as const;
 const WHO = { model: "Hugging Face", engine: "jsDelivr" } as const;
 
@@ -96,7 +96,7 @@ export class VoiceModels {
   private whole: boolean | null = null;
   constructor(
     private o: {
-      /** `<FRIDAY_HOME>/models`. */
+      /** `<ACODE_HOME>/models`. */
       dir: string;
       /** Where the files come from: Hugging Face and jsDelivr, or stand-ins in tests. */
       hosts?: Partial<Record<VoiceFile["from"], string>>;

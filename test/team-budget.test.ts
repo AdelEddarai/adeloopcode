@@ -13,8 +13,8 @@ import { cleanBudget, cleanRunBudget, dayStart, DEFAULT_RUN_TOKENS, holdLine, ho
 import { type TeammateView } from "../src/teammates.js";
 import { type SessionEvent } from "../src/types.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 const NY = "America/New_York";
 /** A time in New York on 2026-11-02 (a Monday, after the clocks went back): "HH:MM". */
@@ -39,7 +39,7 @@ test("work hours: weekdays nine to six, and a night window belongs to the day it
   const b: MateBudget = { tz: NY, hours: { from: "09:00", to: "18:00", days: [1, 2, 3, 4, 5] } };
   assert.equal(holdOf(b, ny("10:00"), none, null), null, "Monday at ten");
   assert.deepEqual(holdOf(b, ny("18:30"), none, null), { why: "hours", until: ny("09:00", "2026-11-03") });
-  // Friday evening waits for Monday morning.
+  // ACode evening waits for Monday morning.
   assert.deepEqual(holdOf(b, ny("19:00", "2026-11-06"), none, null), { why: "hours", until: ny("09:00", "2026-11-09") });
   const night: MateBudget = { tz: NY, hours: { from: "22:00", to: "06:00", days: [1] } };
   assert.equal(holdOf(night, ny("02:00", "2026-11-03"), none, null), null, "Tuesday 2 AM is Monday night's");
@@ -107,7 +107,7 @@ type Team = { sid: string; teammates: TeammateView[]; selfRuns?: Record<string, 
 async function crew(t: TestContext) {
   const home = await mkdtemp(path.join(tmpdir(), "friday-team-budget-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const send = async <T = Team>(url: string, method = "GET", body?: unknown) => {
     const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -132,7 +132,7 @@ test("open-source edition: a teammate past its daily cap waits, says why once, l
   assert.equal((await mate("Nova")).budget?.tokens, 1_000);
   // Read fresh and written: the cache reads beside them don't count.
   await spend(nova.lane, 700, 300);
-  assert.equal(await app.hub.teamPaused!(sid, nova.lane, [], false), true, "Friday's and the agents' messages wait");
+  assert.equal(await app.hub.teamPaused!(sid, nova.lane, [], false), true, "ACode's and the agents' messages wait");
   assert.equal(await app.hub.teamPaused!(sid, nova.lane, [], true), true, "and a run ends after the turn it is on");
   assert.equal(await app.hub.teamPaused!(sid, nova.lane, ["local"], false), false, "the person's own message goes through");
   const lines = await said();

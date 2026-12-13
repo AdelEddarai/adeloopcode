@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,7 +11,7 @@ import type { MachineInfo, MachineTool } from "../types.js";
  * cloud brain (through the auth proxy's /link passthrough) with the machine
  * token from the dashboard, stays connected, and answers the brain's calls
  * with this machine's coding tools — via runner/host.ts LinkHost, the same
- * dialer the hosted Friday used. Secrets rule: the token lives only in this
+ * dialer the hosted ACode used. Secrets rule: the token lives only in this
  * file (beside the data, 0600) and is never returned by state().
  */
 export interface CloudLinkConfig {
@@ -54,7 +55,7 @@ export type LinkHostFactory = (opts: {
 const defaultFactory: LinkHostFactory = (opts) => new LinkHost(opts);
 
 export function defaultCloudLinkFile(): string {
-  return path.join(os.homedir(), ".friday", "cloud-link.json");
+  return path.join(acodeHome(), "cloud-link.json");
 }
 
 const sleep = (ms: number): Promise<void> =>
@@ -293,7 +294,7 @@ export class CloudLink {
 }
 
 /**
- * Friday's own-model lane on a linked desktop: completions run on the cloud
+ * ACode's own-model lane on a linked desktop: completions run on the cloud
  * deployment's ready models (the catalogue from the linked frame), through
  * the brain's machine-token API (POST /api/cloud/model-complete). Without a
  * saved link it says so plainly instead of pretending to be a model.

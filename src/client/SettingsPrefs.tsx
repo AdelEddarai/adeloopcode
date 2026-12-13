@@ -38,7 +38,7 @@ import {
   type Contrast,
 } from "./prefs.js";
 import { chime, doneChime } from "./chime.js";
-import { applyFonts, applyTheme, FRIDAY_PALETTES, forgetTheme, keepTheme, PRESETS, readFonts, readTheme, readThemeFile, savedThemes, themeFile, themeFromPalette, type CustomTheme, type Fonts, type Palette } from "./theme.js";
+import { applyFonts, applyTheme, ACODE_PALETTES, forgetTheme, keepTheme, PRESETS, readFonts, readTheme, readThemeFile, savedThemes, themeFile, themeFromPalette, type CustomTheme, type Fonts, type Palette } from "./theme.js";
 import { Icon } from "./icons.js";
 import { Skeleton } from "./ui.js";
 import { DownloadIcon, ExternalLinkIcon, UploadIcon } from "lucide-react";
@@ -54,7 +54,7 @@ import { SetDialog, SetMore, SetRow, Status } from "./settings/kit.js";
 
 /**
  * The settings that are about this device rather than the account: how it looks, what may interrupt you, which keys do what,
- * how to carry all of that somewhere else, and which Friday this is. Since the redesign (Arun, 2026-12-04: "your mockups of
+ * how to carry all of that somewhere else, and which ACode this is. Since the redesign (Arun, 2026-12-04: "your mockups of
  * settings ... is good") each is a row of its own, or the control alone, so General's cards and the search's results (settings/
  * registry.tsx) draw the same thing; what each one stores is as it was.
  */
@@ -70,9 +70,9 @@ function useLook() {
     const follow = () => (setTheme(themeChoice()), setCustom(readTheme()), setGlass(glassOn()));
     const mo = new MutationObserver(follow);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    addEventListener("friday:theme", follow);
+    addEventListener("acode:theme", follow);
     addEventListener("storage", follow);
-    return () => (mo.disconnect(), removeEventListener("friday:theme", follow), removeEventListener("storage", follow));
+    return () => (mo.disconnect(), removeEventListener("acode:theme", follow), removeEventListener("storage", follow));
   }, []);
   return { theme, custom, glass };
 }
@@ -80,7 +80,7 @@ function useLook() {
 type Look = ThemeChoice | "frosted";
 /**
  * System, Light, Dark or Frosted (Arun, 2026-11-16: Frosted "like a theme instead of a toggle"): the system's light or dark,
- * frosted. With a colour theme on none is pressed; picking one goes back to Friday's own colours.
+ * frosted. With a colour theme on none is pressed; picking one goes back to ACode's own colours.
  */
 export function ThemeControl() {
   const { theme, custom, glass } = useLook();
@@ -109,12 +109,12 @@ export function ThemeControl() {
 /** What says why the theme pick may not show: a colour theme from More, or a backdrop that decides light or dark. */
 export function themeSub(): ReactNode {
   const custom = readTheme();
-  if (custom) return `${custom.name} is on. Picking one here goes back to Friday's colours.`;
+  if (custom) return `${custom.name} is on. Picking one here goes back to ACode's colours.`;
   if (typeof document !== "undefined" && document.documentElement.classList.contains("backdrop")) return "A backdrop is on, so it decides light or dark.";
   return undefined;
 }
 
-const ACCENT_NAMES: Record<Accent, string> = { cobalt: "Cobalt (Friday's own)", ink: "Ink", violet: "Violet", indigo: "Indigo", teal: "Teal", rose: "Rose" };
+const ACCENT_NAMES: Record<Accent, string> = { cobalt: "Cobalt (ACode's own)", ink: "Ink", violet: "Violet", indigo: "Indigo", teal: "Teal", rose: "Rose" };
 
 export function AccentControl() {
   const [tint, setTint] = useState<Accent>(accent);
@@ -225,7 +225,7 @@ export function FontRow({ which }: { which: keyof Fonts }) {
 }
 
 /**
- * Colour themes (Arun, 2026-10-26: "building custom themes and stuff in the appearance page"): Friday's own, the ones people ask
+ * Colour themes (Arun, 2026-10-26: "building custom themes and stuff in the appearance page"): ACode's own, the ones people ask
  * for by name, and yours, made from a few colours or brought from VS Code or a friend's file. Under General › Appearance › More.
  */
 export function ColourThemesRow() {
@@ -244,7 +244,7 @@ export function ColourThemesRow() {
     setErr("");
     try {
       const t = readThemeFile(JSON.parse(await file.text()));
-      if (!t) return setErr("That file isn't a theme: neither one of Friday's nor a VS Code colour theme (it has no colors).");
+      if (!t) return setErr("That file isn't a theme: neither one of ACode's nor a VS Code colour theme (it has no colors).");
       const list = keepTheme(t);
       setMine(list);
       use(list[0]!);
@@ -268,7 +268,7 @@ export function ColourThemesRow() {
       ) : (
         <>
           <div className="thm-grid" role="radiogroup" aria-label="Colour theme">
-            <ThemeCard name="Friday" on={!custom} onPick={() => use(null)} swatch={theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches) ? FRIDAY_PALETTES.light : FRIDAY_PALETTES.dark} />
+            <ThemeCard name="ACode" on={!custom} onPick={() => use(null)} swatch={theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches) ? ACODE_PALETTES.light : ACODE_PALETTES.dark} />
             {mine.map((t) => (
               <ThemeCard
                 key={t.id}
@@ -308,10 +308,10 @@ export function ColourThemesRow() {
             ))}
           </div>
           <span className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setMaking({ palette: { ...(custom?.palette ?? (document.documentElement.classList.contains("dark") ? FRIDAY_PALETTES.dark : FRIDAY_PALETTES.light)), name: custom?.palette ? `${custom.name} (mine)` : "My theme" } })}>
+            <Button variant="outline" size="sm" onClick={() => setMaking({ palette: { ...(custom?.palette ?? (document.documentElement.classList.contains("dark") ? ACODE_PALETTES.dark : ACODE_PALETTES.light)), name: custom?.palette ? `${custom.name} (mine)` : "My theme" } })}>
               <Icon name="plus" size={16} /> Make your own
             </Button>
-            <label className="btn small ghost" style={{ cursor: "pointer" }} title="One of Friday's theme files, or a VS Code colour theme">
+            <label className="btn small ghost" style={{ cursor: "pointer" }} title="One of ACode's theme files, or a VS Code colour theme">
               <UploadIcon className="size-4" /> Import a theme file
               <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => (void importTheme(e.target.files?.[0]), (e.target.value = ""))} />
             </label>
@@ -406,12 +406,12 @@ const MAKER_COLOURS: [keyof Palette, string][] = [
 /**
  * The maker's Light or Dark: the colours picked here stay; the surfaces (background, sidebar, text) not picked take the other
  * look's, as they must for light or dark to mean anything; accent and status colours that came with the theme stay, unless they
- * were Friday's own defaults, which follow the look.
+ * were ACode's own defaults, which follow the look.
  */
 export function flipPalette(x: Palette, dark: boolean, picked: ReadonlySet<keyof Palette>): Palette {
   if (x.dark === dark) return x;
-  const was = FRIDAY_PALETTES[x.dark ? "dark" : "light"];
-  const to = FRIDAY_PALETTES[dark ? "dark" : "light"];
+  const was = ACODE_PALETTES[x.dark ? "dark" : "light"];
+  const to = ACODE_PALETTES[dark ? "dark" : "light"];
   const out: Palette = { ...to, name: x.name, ...(x.tokens ? { tokens: x.tokens } : {}) };
   for (const k of ["bg", "sidebar", "ink", "accent", "green", "red", "amber"] as const) {
     const v = x[k];
@@ -525,14 +525,14 @@ export function AwayRow() {
   const [on, setOn] = useState(notificationsOn);
   const [perm, setPerm] = usePermission();
   const mac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
-  const desk = typeof window !== "undefined" && !!window.fridayDesktop;
+  const desk = typeof window !== "undefined" && !!window.acodeDesktop;
   const blocked = perm === "denied";
   return (
     <SetRow
       label="Alert me when I'm away"
       setting="away"
       badge={on && blocked ? <Status tone="warn">{desk ? `Blocked by ${mac ? "macOS" : "the system"}` : "Blocked"}</Status> : undefined}
-      sub={on && blocked ? (desk && mac ? "Allow Friday in System Settings › Notifications." : "Allow notifications for Friday in your browser or system settings.") : perm === "unsupported" && on ? "This window can't show notifications." : undefined}
+      sub={on && blocked ? (desk && mac ? "Allow ACode in System Settings › Notifications." : "Allow notifications for ACode in your browser or system settings.") : perm === "unsupported" && on ? "This window can't show notifications." : undefined}
       help="A banner when a session needs you or an agent finishes, while you're in another app. Off, the sidebar still marks sessions that need you."
     >
       <AwayControl on={on} setOn={setOn} perm={perm} setPerm={setPerm} />
@@ -561,7 +561,7 @@ export function AwayControl(p: { on?: boolean; setOn?: (v: boolean) => void; per
           size="sm"
           onClick={() => {
             try {
-              const n = new Notification("Friday", { body: "Notifications are on. You'll get one when an agent needs you or finishes while you're in another app.", tag: "friday-test" });
+              const n = new Notification("ACode", { body: "Notifications are on. You'll get one when an agent needs you or finishes while you're in another app.", tag: "friday-test" });
               n.onclick = () => (window.focus(), n.close());
             } catch {
               setPerm("denied");
@@ -732,7 +732,7 @@ export function ResetRow() {
     <SetRow
       label="Reset settings"
       setting="reset"
-      help={`Theme follows the system, Friday's own colours and fonts, default size, notifications and chime on, layout as new. ${isLocal() ? "Your sessions and coding tools" : "Your account and sessions"} are untouched.`}
+      help={`Theme follows the system, ACode's own colours and fonts, default size, notifications and chime on, layout as new. ${isLocal() ? "Your sessions and coding tools" : "Your account and sessions"} are untouched.`}
       sub={
         reset ? (
           <span role="status">
@@ -783,7 +783,7 @@ export function ResetRow() {
 // The website's changelog, written for people, not GitHub's list of installers (Arun, 2026-11-05).
 const RELEASES = "https://github.com/AdelEddarai/adeloopcode/releases";
 
-/** Which Friday this is: the desktop app's version and its update, or the server's own; What's new and the release notes. */
+/** Which ACode this is: the desktop app's version and its update, or the server's own; What's new and the release notes. */
 export function VersionRow() {
   const app = useAppVersion();
   const [version, setVersion] = useState("");
@@ -797,14 +797,14 @@ export function VersionRow() {
   const v = app?.current ?? version;
   return (
     <SetRow
-      label={v ? `Friday ${v}` : "Friday"}
+      label={v ? `ACode ${v}` : "ACode"}
       setting="version"
       sub={app ? <span className={app.error ? "set-row-sub-bad" : undefined}>{app.said}</span> : undefined}
       help={app ? undefined : isLocal() ? "A newer one comes with the desktop app, which updates itself, or with git pull where you run it from source." : "The version this page is served from. The desktop app updates itself."}
     >
       {app?.action}
       {isLocal() && (
-        <Button variant="ghost" size="sm" onClick={() => window.dispatchEvent(new Event("friday:whats-new"))}>
+        <Button variant="ghost" size="sm" onClick={() => window.dispatchEvent(new Event("acode:whats-new"))}>
           What's new
         </Button>
       )}
@@ -834,13 +834,13 @@ export function HealthRow() {
     try {
       const r = await fetch("/api/local/health", { credentials: "same-origin", signal: AbortSignal.timeout(15_000) });
       const b = (await r.json().catch(() => ({}))) as Health & { error?: string };
-      if (!r.ok || !b.save) throw new Error(b.error || "Friday's health couldn't be read.");
+      if (!r.ok || !b.save) throw new Error(b.error || "ACode's health couldn't be read.");
       if (!live.current) return;
       setH(b);
       setError("");
     } catch (e) {
       if (!live.current) return;
-      setError((e as Error).name === "TimeoutError" ? "Friday didn't answer in 15 s." : (e as Error).message || "Friday's health couldn't be read.");
+      setError((e as Error).name === "TimeoutError" ? "ACode didn't answer in 15 s." : (e as Error).message || "ACode's health couldn't be read.");
     }
   };
   useEffect(() => {
@@ -907,11 +907,11 @@ export function HealthRow() {
 }
 
 /**
- * Diagnostics (spec 13): Copy puts which Friday, which system, how it's doing and the last of its log on the clipboard, redacted
+ * Diagnostics (spec 13): Copy puts which ACode, which system, how it's doing and the last of its log on the clipboard, redacted
  * before it leaves the server (diagnostics.ts); Show log opens the folder it's in, from the desktop app. The open-source edition only.
  */
 export function DiagnosticsRow() {
-  const desk = (window as { fridayDesktop?: { openIn?(target: string, path: string): Promise<{ ok: boolean; error?: string }> } }).fridayDesktop;
+  const desk = (window as { acodeDesktop?: { openIn?(target: string, path: string): Promise<{ ok: boolean; error?: string }> } }).acodeDesktop;
   const [log, setLog] = useState<{ logFile: string; shown: string; exists: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -936,7 +936,7 @@ export function DiagnosticsRow() {
       await navigator.clipboard.writeText(b.text).catch(() => {
         throw new Error("Couldn't copy to the clipboard. Try again.");
       });
-      window.dispatchEvent(new CustomEvent("friday:notice", { detail: "Copied" }));
+      window.dispatchEvent(new CustomEvent("acode:notice", { detail: "Copied" }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -987,10 +987,10 @@ export function DiagnosticsRow() {
 export function HelpRows({ onReplayTour }: { onReplayTour?: () => void }) {
   return (
     <>
-      <SetRow label={isLocal() ? "Set up again" : "Guided tour"} setting="setup" help={isLocal() ? "This computer, its coding tools and GitHub, as when Friday first opened." : "A minute's walk through the parts of Friday."}>
-        {/* Friday's first launch again, then the welcome it hands on to (FirstLaunch.tsx). */}
+      <SetRow label={isLocal() ? "Set up again" : "Guided tour"} setting="setup" help={isLocal() ? "This computer, its coding tools and GitHub, as when ACode first opened." : "A minute's walk through the parts of ACode."}>
+        {/* ACode's first launch again, then the welcome it hands on to (FirstLaunch.tsx). */}
         {isLocal() && (
-          <Button variant="ghost" size="sm" onClick={() => window.dispatchEvent(new CustomEvent("friday:setup", { detail: "intro" }))}>
+          <Button variant="ghost" size="sm" onClick={() => window.dispatchEvent(new CustomEvent("acode:setup", { detail: "intro" }))}>
             Play the intro
           </Button>
         )}
@@ -999,7 +999,7 @@ export function HelpRows({ onReplayTour }: { onReplayTour?: () => void }) {
             Replay the tour
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={() => window.dispatchEvent(new Event("friday:setup"))}>
+        <Button variant="outline" size="sm" onClick={() => window.dispatchEvent(new Event("acode:setup"))}>
           Set up
         </Button>
       </SetRow>
@@ -1010,7 +1010,7 @@ export function HelpRows({ onReplayTour }: { onReplayTour?: () => void }) {
       </SetRow>
       {/* The open-source edition's: a star is how others find it (2026-11-25: "I want more users and stars and contributors"). */}
       {isLocal() && (
-        <SetRow label="Star Friday on GitHub" setting="star">
+        <SetRow label="Star ACode on GitHub" setting="star">
           <Button variant="outline" size="sm" aria-label="Star on GitHub" onClick={() => openOutside(REPO_URL)}>
             <Icon name="star" size={13} /> Star
           </Button>

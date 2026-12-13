@@ -15,7 +15,7 @@
 export const HIDDEN = "[secret hidden]";
 
 /** What an agent is told when its prompt holds the placeholder, or it writes it into a config as if it were the value. */
-export const SHIELD_NOTE = `[Friday] Friday's secret shield hid a key or password above and put "${HIDDEN}" in its place. That is not the value. Never write the placeholder into a file, config or command. If the task needs the value, use it by its environment-variable name (from the environment or the project's .env on this computer) and never print, echo or cat it. If it isn't set, stop and ask the person to add it on this computer and tell you the variable name.`;
+export const SHIELD_NOTE = `[ACode] ACode's secret shield hid a key or password above and put "${HIDDEN}" in its place. That is not the value. Never write the placeholder into a file, config or command. If the task needs the value, use it by its environment-variable name (from the environment or the project's .env on this computer) and never print, echo or cat it. If it isn't set, stop and ask the person to add it on this computer and tell you the variable name.`;
 
 /** The prompt with the note once at its end if any of it holds the placeholder (a held prompt's earlier note is dropped first). */
 export function withShieldNote(prompt: string): string {
@@ -44,7 +44,7 @@ const KEYED: RegExp[] = [
   /\b(re_)[A-Za-z0-9_]{24,}/g, // Resend
   /\b(SG\.)[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g, // SendGrid
   /\b(eyJ)[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, // JWTs, Supabase keys among them
-  /\b(fw_[a-z]{2,8}_)[A-Za-z0-9_-]{30,}/g, // Friday's own API tokens (oauth-server.ts)
+  /\b(fw_[a-z]{2,8}_)[A-Za-z0-9_-]{30,}/g, // ACode's own API tokens (oauth-server.ts)
   /(hooks\.[a-z0-9.-]+\/services\/)[A-Za-z0-9/_-]{20,}/g, // A chat's incoming webhook (hooks.<service>/services/…): the URL is the credential
   /(discord(?:app)?\.com\/api\/webhooks\/)[0-9]+\/[A-Za-z0-9_-]{30,}/g, // and Discord's
   /\b([Bb]earer\s+)[A-Za-z0-9._~+/=-]{16,}/g, // A bearer token of no known shape, as an Authorization header or curl -H prints it

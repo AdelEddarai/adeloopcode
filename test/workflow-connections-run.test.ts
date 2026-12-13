@@ -9,13 +9,13 @@ import { NO_MODELS } from "../src/local/no-models.js";
 import { MAX_CONNECTIONS_PER_RUN, type Workflow, type WorkflowStep } from "../src/team-workflow-model.js";
 import type { TeammateView } from "../src/teammates.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 async function harness(t: TestContext) {
   const home = await mkdtemp(path.join(tmpdir(), "friday-connections-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => { await app.close(); await kv.close(); await rm(home, { recursive: true, force: true }); });
   const call = async (p: string, body?: unknown) => {
     const r = await fetch(`${app.url}${p}`, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -125,7 +125,7 @@ test("successful circular connections stop at the global bound and cannot spin f
   const w = await h.save([h.step("implement", 0, "Dev", { next: "implement" })]);
   const run = await h.engine.start(w, "test");
   // Exercise the last allowed transition without producing a hundred unrelated boards.
-  const key = `friday:teammates:workflow-runs:${w.id}`;
+  const key = `acode:teammates:workflow-runs:${w.id}`;
   await h.kv.redis.lset(key, 0, JSON.stringify({ ...run, connections: MAX_CONNECTIONS_PER_RUN }));
   await h.complete();
   assert.equal((await h.engine.runs(w.id))[0]!.status, "failed");

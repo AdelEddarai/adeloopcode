@@ -1,8 +1,8 @@
-// Your machines on Tailscale (src/local/tailnet.ts): what `tailscale status --json` says, read as Friday uses it; whose each machine
-// is; what Friday knows of it; and what adding it takes. Nothing here is reached: the CLI is a stand-in function.
+// Your machines on Tailscale (src/local/tailnet.ts): what `tailscale status --json` says, read as ACode uses it; whose each machine
+// is; what ACode knows of it; and what adding it takes. Nothing here is reached: the CLI is a stand-in function.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { osName, parseStatus, readTailnet, rememberTargets, runsFriday, tailnetTargets, tailscaleBins, viewPeers, type Run } from "../src/local/tailnet.js";
+import { osName, parseStatus, readTailnet, rememberTargets, runsACode, tailnetTargets, tailscaleBins, viewPeers, type Run } from "../src/local/tailnet.js";
 
 const STATUS = {
   BackendState: "Running",
@@ -50,7 +50,7 @@ test("Tailscale stopped, logged out, or answering nothing useful", () => {
 });
 
 test("the CLI is found where each system keeps it, a stand-in first; none answering is no Tailscale", async () => {
-  assert.deepEqual(tailscaleBins({ FRIDAY_TAILSCALE_BIN: "/tmp/fake" } as NodeJS.ProcessEnv, "darwin"), ["/tmp/fake"]);
+  assert.deepEqual(tailscaleBins({ ACODE_TAILSCALE_BIN: "/tmp/fake" } as NodeJS.ProcessEnv, "darwin"), ["/tmp/fake"]);
   assert.ok(tailscaleBins({} as NodeJS.ProcessEnv, "darwin").includes("/Applications/Tailscale.app/Contents/MacOS/Tailscale"));
   assert.ok(tailscaleBins({} as NodeJS.ProcessEnv, "win32").some((b) => /tailscale\.exe$/.test(b)));
   const tried: string[] = [];
@@ -64,7 +64,7 @@ test("the CLI is found where each system keeps it, a stand-in first; none answer
   assert.equal((await readTailnet(running, ["x"])).peers.length, 6);
 });
 
-test("each machine says what Friday knows of it and the one thing that can be done", () => {
+test("each machine says what ACode knows of it and the one thing that can be done", () => {
   const t = parseStatus(STATUS);
   const v = Object.fromEntries(
     viewPeers(t, { linked: [{ id: "0123456789abcdef", address: "100.101.1.3", name: "Build box" }], nearby: [{ id: "abcdabcdabcdabcd", address: "100.101.1.2" }], listening: new Set() }).map((p) => [p.name, p]),
@@ -80,10 +80,10 @@ test("each machine says what Friday knows of it and the one thing that can be do
   assert.equal(v["friend-nas"]!.action, null);
   assert.match(v["friend-nas"]!.why!, /Shared with you/);
   assert.equal(v["iphone"]!.action, null);
-  assert.match(v["iphone"]!.why!, /iOS can't run Friday/);
+  assert.match(v["iphone"]!.why!, /iOS can't run ACode/);
   assert.equal(v["old-pc"]!.action, null);
   assert.equal(v["old-pc"]!.why, "Offline");
-  // No Friday found on a Linux or Mac: set up over SSH; on Windows: the command to paste.
+  // No ACode found on a Linux or Mac: set up over SSH; on Windows: the command to paste.
   const none = Object.fromEntries(viewPeers(t, { linked: [], nearby: [], listening: new Set(["100.101.1.3"]) }).map((p) => [p.name, p]));
   assert.equal(none["mac-mini"]!.action, "ssh");
   assert.equal(none["build-box"]!.friday, "listening");
@@ -93,9 +93,9 @@ test("each machine says what Friday knows of it and the one thing that can be do
   assert.equal(viewPeers(t, { linked: [{ id: "fedcba9876543210", address: "192.168.1.9", host: "mac-mini.local" }], nearby: [], listening: new Set() }).find((p) => p.name === "mac-mini")!.friday, "linked");
 });
 
-test("nearby asks only your online machines that can run Friday, by IPv4", () => {
+test("nearby asks only your online machines that can run ACode, by IPv4", () => {
   rememberTargets(parseStatus(STATUS));
   assert.deepEqual(tailnetTargets().sort(), ["100.101.1.2", "100.101.1.3"]);
   assert.equal(osName("linux"), "Linux");
-  assert.equal(runsFriday("android"), false);
+  assert.equal(runsACode("android"), false);
 });

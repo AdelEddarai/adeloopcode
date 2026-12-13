@@ -757,7 +757,7 @@ export interface PanelWas {
 }
 
 /**
- * Read from what Workbench.tsx kept (`mpa.benchOpen.<sid>`, `friday.panel.tabs.<sid>`, `mpa.bench[.<sid>]`, `mpa.benchWidth[.<sid>]`):
+ * Read from what Workbench.tsx kept (`mpa.benchOpen.<sid>`, `acode.panel.tabs.<sid>`, `mpa.bench[.<sid>]`, `mpa.benchWidth[.<sid>]`):
  * null unless the panel was open in this thread.
  */
 export function panelWas(sid: string, read: (k: string) => string | null): PanelWas | null {
@@ -766,7 +766,7 @@ export function panelWas(sid: string, read: (k: string) => string | null): Panel
     const kind = (t: unknown): TabKind | null => (typeof t === "string" && VIEW_KIND[t]) || null;
     let list: unknown = [];
     try {
-      list = JSON.parse(read(`friday.panel.tabs.${sid}`) ?? "[]");
+      list = JSON.parse(read(`acode.panel.tabs.${sid}`) ?? "[]");
     } catch {
       list = [];
     }
@@ -793,10 +793,10 @@ export function adoptPanel(l: Layout, was: PanelWas): Layout {
   return n;
 }
 
-/** A browser tab's address as it may be kept: the web, or a page through Friday (a ticket's path). */
+/** A browser tab's address as it may be kept: the web, or a page through ACode (a ticket's path). */
 const pageUrl = (u: unknown): u is string => typeof u === "string" && u.length < 4096 && (/^https?:\/\//i.test(u) || u.startsWith("/api/preview/"));
 
-/** The pages the browser had when it was one tab with its own row of them (Preview.tsx savedPreview, `friday.preview.<sid>`). */
+/** The pages the browser had when it was one tab with its own row of them (Preview.tsx savedPreview, `acode.preview.<sid>`). */
 export interface PagesWere {
   /** Each page's address, "" for one following the project. */
   pages: string[];
@@ -806,7 +806,7 @@ export interface PagesWere {
 
 export function pagesWere(sid: string, read: (k: string) => string | null): PagesWere | null {
   try {
-    const v = JSON.parse(read(`friday.preview.${sid}`) ?? "null") as { tabs?: unknown; at?: unknown } | null;
+    const v = JSON.parse(read(`acode.preview.${sid}`) ?? "null") as { tabs?: unknown; at?: unknown } | null;
     const list = Array.isArray(v?.tabs) ? v.tabs.filter((u): u is string => u === "" || pageUrl(u)).slice(0, 12) : [];
     return list.length ? { pages: list, at: Math.min(Math.max(0, Number(v?.at) || 0), list.length - 1) } : null;
   } catch {
@@ -842,7 +842,7 @@ export function adoptPages(l: Layout, was: PagesWere | null): Layout {
 
 // ── keeping ───────────────────────────────────────────────────────
 
-export const storeKey = (sid: string): string => `friday.tabs.${sid}`;
+export const storeKey = (sid: string): string => `acode.tabs.${sid}`;
 
 /**
  * A stored layout read back, or null when it isn't one: anything unknown dropped, the chat's tab made sure of (exactly once, for

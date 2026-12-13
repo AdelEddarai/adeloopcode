@@ -1,6 +1,6 @@
 // Disk space (Arun, 2026-12-05: "we need to really optimize for storage and disk space"): every dependency folder git ignores is
 // linked into a lane's copy, not only the top's node_modules; an idle lane's copy is parked (its folder gone, its branch kept) and
-// comes back as it was; a project folder Friday made that nothing was put in goes to the trash; an automation with no folder keeps
+// comes back as it was; a project folder ACode made that nothing was put in goes to the trash; an automation with no folder keeps
 // one folder for all its runs. All in a home of its own.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -13,9 +13,9 @@ import test from "node:test";
 const home = mkdtempSync(path.join(tmpdir(), "friday-disk-tidy-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home;
-process.env.FRIDAY_HOME = path.join(home, ".friday");
-process.env.FRIDAY_WORKTREES = path.join(home, ".friday", "worktrees");
-process.env.FRIDAY_STACKS = path.join(home, ".friday", "stacks.json");
+process.env.ACODE_HOME = path.join(home, ".friday");
+process.env.ACODE_WORKTREES = path.join(home, ".friday", "worktrees");
+process.env.ACODE_STACKS = path.join(home, ".friday", "stacks.json");
 process.env.CLAUDE_CONFIG_DIR = path.join(home, ".claude");
 // As on Windows: os.devNull is \\.\nul there, which Git for Windows won't open as a path (emptyProject hashed it, CI v0.4.11).
 Object.defineProperty(os, "devNull", { value: "\\\\.\\nul" });
@@ -149,7 +149,7 @@ test("tidy parks a quiet, idle lane a session names, and not one whose session i
 });
 
 test("a made project folder with nothing in it goes to the trash; one with work, or in use, stays", async () => {
-  const root = path.join(home, "Friday", "Projects");
+  const root = path.join(home, "ACode", "Projects");
   const empty = await projectFolder("an empty idea", { name: "Ada" }, root);
   const used = await projectFolder("a used idea", { name: "Ada" }, root);
   const named = await projectFolder("a named idea", { name: "Ada" }, root);
@@ -162,7 +162,7 @@ test("a made project folder with nothing in it goes to the trash; one with work,
   git(ignoredOnly, "add", ".");
   git(ignoredOnly, "commit", "-qm", "ignore");
   assert.equal(await emptyProject(ignoredOnly), false, "a second commit");
-  // Friday's own checkpoints of a run: one of the empty folder keeps it empty, one holding a file doesn't.
+  // ACode's own checkpoints of a run: one of the empty folder keeps it empty, one holding a file doesn't.
   const checked = await projectFolder("checkpointed", { name: "Ada" }, root);
   const emptyTree = git(checked, "hash-object", "-t", "tree", "/dev/null");
   git(checked, "update-ref", "refs/friday/checkpoints/a", git(checked, "commit-tree", emptyTree, "-m", "friday checkpoint: run"));
@@ -186,7 +186,7 @@ test("a made project folder with nothing in it goes to the trash; one with work,
 });
 
 test("an automation with no folder keeps one folder for every run, a new one only while a run before is still in it", async () => {
-  const dir = path.join(home, "Friday", "Projects", "nightly-report-ab12cd");
+  const dir = path.join(home, "ACode", "Projects", "nightly-report-ab12cd");
   const ctx = { runners: new Map(), user: { id: "u", name: "Ada" } } as unknown as Parameters<typeof keptProject>[2];
   const first = await keptProject(dir, "nightly report", ctx);
   const second = await keptProject(dir, "nightly report", ctx);
@@ -196,7 +196,7 @@ test("an automation with no folder keeps one folder for every run, a new one onl
   (ctx.runners as Map<string, unknown>).set("s|main", { opts: { cwd: dir } });
   const busy = await keptProject(dir, "nightly report", ctx);
   assert.notEqual(busy, dir);
-  // Only under ~/Friday/Projects.
+  // Only under ~/ACode/Projects.
   const elsewhere = await keptProject(path.join(home, "Desktop", "x"), "nightly report", { ...ctx, runners: new Map() } as typeof ctx);
-  assert.equal(path.dirname(elsewhere), path.join(home, "Friday", "Projects"));
+  assert.equal(path.dirname(elsewhere), path.join(home, "ACode", "Projects"));
 });

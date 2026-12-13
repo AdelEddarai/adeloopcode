@@ -1,4 +1,4 @@
-/* "Keep this going" (crew-carry.tsx, CrewCarrySheet.tsx; ported from Friday Teams' keep-going.css): the hand-off sheet, the
+/* "Keep this going" (crew-carry.tsx, CrewCarrySheet.tsx; ported from ACode Teams' keep-going.css): the hand-off sheet, the
    session's one line for a hand-off, and Bring it in. Every class starts kg-. */
 .kg-sheet form { display: flex; flex-direction: column; gap: 14px; }
 .kg-sheet { max-height: min(88vh, 860px); overflow-y: auto; }
@@ -146,7 +146,7 @@
 .kg-ready-x:hover { background: var(--hover); color: var(--ink); }
 .kg-ready :is(button):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
 
-/* The sheet as design 1 (Friday Teams 2117b78a; Arun, 2026-11-14): a row of faces to pick from, one line on the pick, the box,
+/* The sheet as design 1 (ACode Teams 2117b78a; Arun, 2026-11-14): a row of faces to pick from, one line on the pick, the box,
    short chips for what goes with it, one line for what it asks before. */
 .kg-sheet form { gap: 16px; }
 .kg-who-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

@@ -16,7 +16,7 @@ const g = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, e
 
 test("work moves between two clones: unpushed commit, changed, new and deleted files, the first folder untouched", async () => {
   const root = mkdtempSync(path.join(tmpdir(), "friday-move-test-"));
-  process.env.FRIDAY_WORKTREES = path.join(root, "worktrees");
+  process.env.ACODE_WORKTREES = path.join(root, "worktrees");
   try {
     const origin = path.join(root, "origin.git");
     g(root, "init", "-q", "--bare", "-b", "main", origin);
@@ -79,7 +79,7 @@ test("work moves between two clones: unpushed commit, changed, new and deleted f
     g(other, "remote", "add", "origin", "git@github.com:someone/else.git");
     await assert.rejects(() => unpackWork(other, packed, "x"), /is a clone of/);
   } finally {
-    delete process.env.FRIDAY_WORKTREES;
+    delete process.env.ACODE_WORKTREES;
     rmSync(root, { recursive: true, force: true });
   }
 });

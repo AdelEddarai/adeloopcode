@@ -64,7 +64,7 @@ function Embed({ s, act, sid, invite, events, lane }: { s: ArtifactSummary; act:
   const mine = a?.changes.filter((c) => c.lane === lane) ?? [];
   const question = a?.notes.filter((n) => n.lane === lane && (n.kind === "question" || /\?\s*$/.test(n.text)) && !(n.replies ?? []).length).at(-1);
   const meta = s.meta ?? {};
-  // The head as affectUI's clean Card draws one (built here in Friday's own CSS): a small tile for the kind, the title with one
+  // The head as affectUI's clean Card draws one (built here in ACode's own CSS): a small tile for the kind, the title with one
   // quiet line under it, and Open; the whole card opens it (Arun, 2026-12-08: "design this better and simplier more beautiful").
   const mail = s.kind === "doc" && meta.format === "email" ? (meta.email ?? {}) : null;
   const when = (t: string) => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });

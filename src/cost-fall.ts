@@ -54,7 +54,7 @@ export interface FallGroup {
   model?: string;
 }
 
-const line = (s: string, max = 160) => (s.split("\n").find((l) => l.trim()) ?? "").trim().replace(/^\[(Check-in|Friday)\]\s*/, "").slice(0, max);
+const line = (s: string, max = 160) => (s.split("\n").find((l) => l.trim()) ?? "").trim().replace(/^\[(Check-in|ACode)\]\s*/, "").slice(0, max);
 
 /** Everything that went in (fresh, written to the cache, read back from it) and what came out. */
 export const inOf = (t: Tokens) => t.input + t.cacheWrite + t.cacheRead;
@@ -80,7 +80,7 @@ export function kindsOf(t: Tokens, price: Price | null, byPrice = false): { kind
     .sort((a, b) => (byPrice && a.usd !== null && b.usd !== null ? b.usd - a.usd : 0) || b.tokens - a.tokens);
 }
 
-/** A turn's price at its model's list price, or null when Friday knows none (never a made-up figure). */
+/** A turn's price at its model's list price, or null when ACode knows none (never a made-up figure). */
 export function turnUsd(t: FallTurn): number | null {
   if (!t.tokens) return null;
   const p = priceFor(t.tool, t.model, t.end ?? t.start);

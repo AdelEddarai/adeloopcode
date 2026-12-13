@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
@@ -7,17 +8,17 @@ import { ENGINE_NAMES, ENGINE_TOOLS, TOOL_INFO, type EngineTool } from "../types
 import { childEnv, findBin, launcher } from "./adapters.js";
 
 /**
- * The coding tools Friday drives, kept up to date (Arun, 2026-11-17: "make sure Friday is able to detect outdated CLI things we are
- * driving these agents from and auto update them"). An old Claude Code or Codex misses the flags and protocol Friday speaks to it
+ * The coding tools ACode drives, kept up to date (Arun, 2026-11-17: "make sure ACode is able to detect outdated CLI things we are
+ * driving these agents from and auto update them"). An old Claude Code or Codex misses the flags and protocol ACode speaks to it
  * with (Adapter.optional, Codex's app-server), so its turns lose features one by one without saying why.
  *
  * - Which version is installed: the tool's own `--version`.
  * - Which is newest: the npm registry, where each of these publishes (Claude Code as @anthropic-ai/claude-code, whatever installed
- *   it). A tool published nowhere Friday can ask is left alone.
+ *   it). A tool published nowhere ACode can ask is left alone.
  * - How to update it, the way it was installed (read from where its command really lives): npm's own global install, Homebrew's
  *   upgrade, or Claude Code's own `claude update` for its native install. Installed any other way, it says so and offers its
  *   install line instead of guessing.
- * - When: a while after Friday starts and every six hours, and only while none of that tool's turns is running, so no agent
+ * - When: a while after ACode starts and every six hours, and only while none of that tool's turns is running, so no agent
  *   has its tool replaced under it mid-turn; one at work is tried again a little later. A version tried once and not reached
  *   (Homebrew a release behind npm, say) isn't tried again for a day. Off in Settings, it only says an update is there.
  */
@@ -34,12 +35,12 @@ export interface ToolUpdate {
   tool: EngineTool;
   version: string | null;
   latest: string | null;
-  /** How it would be updated, in words: "npm", "Homebrew", "its own updater", or "" when Friday can't. */
+  /** How it would be updated, in words: "npm", "Homebrew", "its own updater", or "" when ACode can't. */
   how: string;
   outdated: boolean;
   /** Being updated right now. */
   updating?: boolean;
-  /** Its last update, by Friday: from and to, when, and why not when it failed. */
+  /** Its last update, by ACode: from and to, when, and why not when it failed. */
   last?: { from: string | null; to: string | null; target: string; at: number; ok: boolean; error?: string };
 }
 
@@ -49,7 +50,7 @@ interface Kept {
   tools: Partial<Record<EngineTool, Pick<ToolUpdate, "version" | "latest" | "last"> & { checkedAt?: number }>>;
 }
 
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const keptFile = () => path.join(stateDir(), "tool-updates.json");
 let kept: Kept | null = null;
 async function load(): Promise<Kept> {
@@ -153,7 +154,7 @@ async function wayFor(tool: EngineTool, bin: string): Promise<UpdateWay> {
 /** Tools being updated now, so two looks don't update one twice. */
 const updating = new Set<EngineTool>();
 
-/** Every installed tool Friday can tell about: its version, the newest, and how it would update. */
+/** Every installed tool ACode can tell about: its version, the newest, and how it would update. */
 export async function checkUpdates(): Promise<ToolUpdate[]> {
   const k = await load();
   const out: ToolUpdate[] = [];
@@ -179,7 +180,7 @@ export async function updateTool(tool: EngineTool): Promise<ToolUpdate> {
   if (!bin) throw new Error(`${ENGINE_NAMES[tool]} isn't installed on this machine.`);
   if (updating.has(tool)) throw new Error(`${ENGINE_NAMES[tool]} is being updated already.`);
   const way = await wayFor(tool, bin);
-  if (way.kind === "manual") throw new Error(`${ENGINE_NAMES[tool]} wasn't installed in a way Friday can update. Its install line updates it.`);
+  if (way.kind === "manual") throw new Error(`${ENGINE_NAMES[tool]} wasn't installed in a way ACode can update. Its install line updates it.`);
   const k = await load();
   const from = await installedVersion(bin);
   const target = (await latestOf(tool)) ?? "latest";
@@ -222,7 +223,7 @@ export async function setAutoUpdates(on: boolean): Promise<void> {
 }
 
 /**
- * Updates by itself, when on: a while after Friday starts, then every six hours. A tool whose turn is running (`busy`) waits and
+ * Updates by itself, when on: a while after ACode starts, then every six hours. A tool whose turn is running (`busy`) waits and
  * is tried again in ten minutes; a version tried and not reached waits a day.
  */
 export function startToolUpdates(o: { busy: (tool: EngineTool) => boolean; log: (line: string) => void; firstMs?: number; everyMs?: number }): () => void {

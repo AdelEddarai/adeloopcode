@@ -1,8 +1,8 @@
 /**
  * How a sandbox is set up (Arun, 2026-12-01: "how am i able to setup coding tools in the sandbox and stuff as well giving the users
- * options", then "Build it" from Friday Work HQ/product/designs/2026-11-30-sessions-plus/sandbox-setup.html): which coding tools
- * its image has and how each signs in, and, for each folder, what the image starts from (Friday's, the repo's dev container or a
- * Dockerfile), what else it installs, and the command run first in a new sandbox. Kept in ~/.friday/sandbox/setup.json; the image
+ * options", then "Build it" from ACode Work HQ/product/designs/2026-11-30-sessions-plus/sandbox-setup.html): which coding tools
+ * its image has and how each signs in, and, for each folder, what the image starts from (ACode's, the repo's dev container or a
+ * Dockerfile), what else it installs, and the command run first in a new sandbox. Kept in ~/.acode/sandbox/setup.json; the image
  * is named by a hash of what it is built from, so a change builds a new one and an unchanged setup reuses the last.
  */
 import { createHash } from "node:crypto";
@@ -32,7 +32,7 @@ export interface SandboxSetup {
 
 /** Where npm is the better way in a container than the tool's own script. */
 const NPM: Partial<Record<EngineTool, string>> = { claude: "@anthropic-ai/claude-code" };
-/** The tools that can be put in a sandbox: each one Friday runs, with an npm package or a Unix install script. */
+/** The tools that can be put in a sandbox: each one ACode runs, with an npm package or a Unix install script. */
 export const SANDBOXABLE: EngineTool[] = (Object.keys(TOOL_INFO) as EngineTool[]).filter((t) => t !== "acp" && (TOOL_INFO[t].install.npm || TOOL_INFO[t].install.unix || NPM[t]));
 /** A tool's command inside the image. */
 export const binOf = (tool: EngineTool) => ADAPTERS[tool]?.bins[0] ?? tool;
@@ -72,7 +72,7 @@ export function cleanFolder(raw: Partial<FolderSetup>): FolderSetup {
   return { base, packages: packages.slice(0, 40), ...(dockerfile ? { dockerfile } : {}), ...(first ? { first } : {}) };
 }
 
-/** What a folder has that its setup can use: a dev container, a Dockerfile of Friday's, and the install command its lockfile suggests. */
+/** What a folder has that its setup can use: a dev container, a Dockerfile of ACode's, and the install command its lockfile suggests. */
 export function detectFolder(folder: string): { devcontainer?: string; dockerfile?: string; first?: string; node: boolean } {
   const at = (p: string) => existsSync(path.join(folder, p));
   const devcontainer = [".devcontainer/devcontainer.json", ".devcontainer.json"].find(at);
@@ -81,7 +81,7 @@ export function detectFolder(folder: string): { devcontainer?: string; dockerfil
   return { ...(devcontainer ? { devcontainer } : {}), ...(dockerfile ? { dockerfile } : {}), ...(first ? { first } : {}), node: at("package.json") };
 }
 
-/** A folder's setup: what was saved for it, else what it suggests (Friday's image, its lockfile's install). */
+/** A folder's setup: what was saved for it, else what it suggests (ACode's image, its lockfile's install). */
 export function folderSetup(s: SandboxSetup, folder: string): FolderSetup {
   const kept = s.folders[path.resolve(folder)];
   if (kept) return kept;
@@ -114,8 +114,8 @@ export interface ImagePlan {
 }
 
 /**
- * The image for `folder`: from Friday's (Node 22 and git), the repo's dev container or a Dockerfile, with the tools picked and the
- * packages asked for. One not built from Friday's needs apt (Debian or Ubuntu), and Node is added when it has none.
+ * The image for `folder`: from ACode's (Node 22 and git), the repo's dev container or a Dockerfile, with the tools picked and the
+ * packages asked for. One not built from ACode's needs apt (Debian or Ubuntu), and Node is added when it has none.
  */
 export async function imagePlan(s: SandboxSetup, folder: string): Promise<ImagePlan> {
   const f = folderSetup(s, folder);
@@ -142,7 +142,7 @@ export async function imagePlan(s: SandboxSetup, folder: string): Promise<ImageP
     own ? `FROM ${"image" in base! ? base!.image : "BASE"}` : "FROM node:22-bookworm-slim",
     "USER root",
     own
-      ? `RUN command -v apt-get >/dev/null || { echo "Friday's sandbox needs a Debian or Ubuntu image (apt-get)."; exit 1; }; apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git bash ripgrep openssh-client ${extra.join(" ")} && (command -v npm >/dev/null || (curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs)) && rm -rf /var/lib/apt/lists/*`
+      ? `RUN command -v apt-get >/dev/null || { echo "ACode's sandbox needs a Debian or Ubuntu image (apt-get)."; exit 1; }; apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git bash ripgrep openssh-client ${extra.join(" ")} && (command -v npm >/dev/null || (curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs)) && rm -rf /var/lib/apt/lists/*`
       : `RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl bash ripgrep openssh-client ${extra.join(" ")} && rm -rf /var/lib/apt/lists/*`,
     "RUN mkdir -p /opt/friday-tools",
     ...tools.map((t) => `RUN ${installLine(t)}`),

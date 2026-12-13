@@ -1,5 +1,5 @@
 /**
- * Friday beside you (spec 23; Arun, 2026-12-08: "i want friday to be able to live within the users machine… basically live and
+ * ACode beside you (spec 23; Arun, 2026-12-08: "i want friday to be able to live within the users machine… basically live and
  * help with building"): what you are on in another app, read the moment ⌘⇧Space is pressed, so the box already knows it; and who
  * should take what you type there: a coding tool for code, a crew mate for simple tasks ("crew mates can help with simple tasks
  * and coding for obviously coding tasks").
@@ -28,7 +28,7 @@ export interface SeenRaw {
   title?: string;
   /** The email in front of you. */
   mail?: { subject: string; from: string; body: string; attachments?: number };
-  /** What is selected in the editor (Friday's VS Code/Cursor extension, Xcode), lines counted from 1. */
+  /** What is selected in the editor (ACode's VS Code/Cursor extension, Xcode), lines counted from 1. */
   selection?: { text: string; from: number; to: number };
   /** The editor's own errors for that file or the last build ("src/a.ts:12 Cannot find name 'x'"). */
   problems?: string[];
@@ -75,7 +75,7 @@ export function appKind(app: string, bundle?: string): AppKind {
 }
 
 /**
- * Apps Friday never reads, not even their window titles: password managers, banking, messages (spec 23, Privacy). The person adds
+ * Apps ACode never reads, not even their window titles: password managers, banking, messages (spec 23, Privacy). The person adds
  * more in Settings › Beside you; these are always on the list.
  */
 export const NEVER_READ: RegExp[] = [/1password/i, /bitwarden/i, /lastpass/i, /dashlane/i, /keychain/i, /^passwords$/i, /^messages$/i, /^signal$/i];
@@ -398,7 +398,7 @@ export function xcodeLogErrors(text: string): string[] {
 }
 
 /**
- * One Friday agent (phase 5; Arun, 2026-12-08: "only have one Friday agent and this agent will auto distribute the tasks… rather
+ * One ACode agent (phase 5; Arun, 2026-12-08: "only have one ACode agent and this agent will auto distribute the tasks… rather
  * than user friction"): of your crew mates, the one a simple task goes to. The one whose apps fit the words or the app you were in,
  * else the one you used last, else the lead, else the first. `why` says it in a few words ("has Gmail") when apps decided it.
  */
@@ -426,7 +426,7 @@ export function mateFor<T extends MateLike>(mates: T[], text: string, seen: Seen
   return { mate: m, why: m.id === last ? "you used last" : "a simple task" };
 }
 
-/** Where Friday sits (phase 5): the notch or the top centre, above the Dock or taskbar, or the corner window as before. */
+/** Where ACode sits (phase 5): the notch or the top centre, above the Dock or taskbar, or the corner window as before. */
 export type Place = "notch" | "dock" | "corner";
 export type Rect = { x: number; y: number; width: number; height: number };
 /** A Mac display with a notch: the built-in one, its menu bar taller than a plain one's (37pt and up against 24/25). */

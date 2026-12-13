@@ -15,13 +15,13 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const DAY = 86_400_000;
 
 test("errors are counted from the log's own lines, a stack once, CRLF too; only what was added is read, and a rotated file afresh", async () => {
-  const file = path.join(sandbox, "count", "friday.log");
+  const file = path.join(sandbox, "count", "acode.log");
   await mkdir(path.dirname(file), { recursive: true });
   const now = Date.now();
   await writeFile(
     file,
     [
-      `${iso(now - 3000)} info  Friday started`,
+      `${iso(now - 3000)} info  ACode started`,
       `${iso(now - 2000)} error [runner] push failed`,
       "    at Object.<anonymous> (runner.ts:1:1)",
       "    at error (not a line of its own)",
@@ -96,11 +96,11 @@ test("all well: five rows in plain words, nothing off and nothing to do", () => 
 
 test("each one off says so, how bad, and its plain fix", () => {
   const full = row(base({ save: { savedAt: Date.now() - 60_000, pending: true, failing: { reason: "the disk is full", since: Date.now() } } }), "save");
-  assert.equal(full.text, "Can't save: the disk is full. Friday keeps trying, and holds your changes until it can.");
+  assert.equal(full.text, "Can't save: the disk is full. ACode keeps trying, and holds your changes until it can.");
   assert.deepEqual(full.off, { tone: "danger", word: "Not saving" });
   assert.deepEqual(full.fix, { label: "Free up space", to: "storage" });
   // A reason space won't fix: a report, with diagnostics.
-  assert.deepEqual(row(base({ save: { savedAt: null, pending: true, failing: { reason: "Friday isn't allowed to write to its folder", since: Date.now() } } }), "save").fix, { label: "Send feedback", to: "feedback" });
+  assert.deepEqual(row(base({ save: { savedAt: null, pending: true, failing: { reason: "ACode isn't allowed to write to its folder", since: Date.now() } } }), "save").fix, { label: "Send feedback", to: "feedback" });
 
   const low = row(base({ disk: { free: 3.1 * 1024 ** 3, total: 256 * 1024 ** 3 } }), "disk");
   assert.equal(low.text, "Disk nearly full: 3.1 GB free of 256 GB. Storage frees space.");
@@ -109,7 +109,7 @@ test("each one off says so, how bad, and its plain fix", () => {
   assert.ok(!row(base({ disk: { free: DISK_LOW, total: 256 * 1024 ** 3 } }), "disk").off, "at the line, not yet");
 
   const big = row(base({ data: { bytes: DATA_BIG + 1024 ** 3, at: Date.now(), measuring: false } }), "data");
-  assert.equal(big.text, "21 GB in Friday's folder. Storage frees space.");
+  assert.equal(big.text, "21 GB in ACode's folder. Storage frees space.");
   assert.deepEqual([big.off?.word, big.fix?.to], ["Large", "storage"]);
 
   const one = row(base({ errors: { week: 1, last: Date.now() - 2 * 3_600_000 } }), "errors");
@@ -135,7 +135,7 @@ test("the local store says when it last saved, and whether a change waits", asyn
   const home = path.join(sandbox, "kv");
   let kv = await localKV(home, 60_000);
   assert.deepEqual(kv.saves.last!(), { savedAt: null, pending: false }, "a new folder: nothing saved, nothing waiting");
-  await kv.redis.set("friday:k", "v");
+  await kv.redis.set("acode:k", "v");
   assert.equal(kv.saves.last!().pending, true);
   const before = Date.now();
   await kv.flush();
@@ -143,7 +143,7 @@ test("the local store says when it last saved, and whether a change waits", asyn
   assert.equal(after.pending, false);
   assert.ok(after.savedAt! >= before, "saved just now");
   await kv.close();
-  // Started again: the file's own time, until this Friday saves.
+  // Started again: the file's own time, until this ACode saves.
   kv = await localKV(home, 60_000);
   const reopened = kv.saves.last!();
   assert.ok(reopened.savedAt && Math.abs(reopened.savedAt - after.savedAt!) < 5000, `data.json's time: ${JSON.stringify(reopened)}`);
@@ -151,8 +151,8 @@ test("the local store says when it last saved, and whether a change waits", asyn
 });
 
 test("GET /api/local/health: this computer's own page only, the numbers whole", async (t) => {
-  process.env.FRIDAY_NO_TELEMETRY = "1";
-  process.env.FRIDAY_RELAY = "off";
+  process.env.ACODE_NO_TELEMETRY = "1";
+  process.env.ACODE_RELAY = "off";
   const realHome = process.env.HOME;
   process.env.HOME = process.env.USERPROFILE = path.join(sandbox, "person");
   t.after(() => {

@@ -1,4 +1,4 @@
-// Sandboxes managed from Friday (runner/sandbox-manage.ts; Arun, 2026-11-30: "we need to be able to spin up and manage the
+// Sandboxes managed from ACode (runner/sandbox-manage.ts; Arun, 2026-11-30: "we need to be able to spin up and manage the
 // sandboxes within friday"): Docker found off and started with this computer's engine, then stopped; a tool's token pasted and kept
 // in sandbox.env, every other line left as it was; each lane's sandbox listed, stopped and cleared. Stand-in docker and colima here.
 import assert from "node:assert/strict";
@@ -37,9 +37,9 @@ async function stage() {
   await writeFile(path.join(bin, "colima"), COLIMA);
   await chmod(path.join(bin, "docker"), 0o755);
   await chmod(path.join(bin, "colima"), 0o755);
-  process.env.FRIDAY_SANDBOX_BIN_DIR = bin;
-  process.env.FRIDAY_STATE_DIR = path.join(dir, "state");
-  return { dir, bin, done: () => (delete process.env.FRIDAY_SANDBOX_BIN_DIR, delete process.env.FRIDAY_STATE_DIR, rm(dir, { recursive: true, force: true })) };
+  process.env.ACODE_SANDBOX_BIN_DIR = bin;
+  process.env.ACODE_STATE_DIR = path.join(dir, "state");
+  return { dir, bin, done: () => (delete process.env.ACODE_SANDBOX_BIN_DIR, delete process.env.ACODE_STATE_DIR, rm(dir, { recursive: true, force: true })) };
 }
 
 test("Docker found off is started with this computer's engine, and stopped again", { skip }, async () => {

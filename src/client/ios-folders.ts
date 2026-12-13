@@ -14,7 +14,7 @@ const PATHS = /(?:\/Users|\/home|\/Volumes)\/[^\s"'`;|&<>(){}[\],*?]+/g;
 const CONTAINERS = new Set(["Desktop", "Documents", "Downloads", "Developer", "Projects", "projects", "Code", "code", "src", "dev", "repos", "git", "GitHub", "github", "workspace", "Workspace", "Library", "Sites"]);
 /** A command that builds or runs an iOS app: the folders it names are where the app is, not ones it only read. */
 const XCODE = /\b(?:xcodebuild|xcodegen|xcrun\s+simctl|simctl|swift\s+(?:build|test))\b|\.xcodeproj|\.xcworkspace|project\.yml/;
-/** Folders that hold many projects or copies of them, anywhere: Friday's own and other tools' worktree folders. */
+/** Folders that hold many projects or copies of them, anywhere: ACode's own and other tools' worktree folders. */
 const HOLDERS = /^(?:worktrees|\.worktrees)$/;
 /** How many folders are looked through at most: each look asks Xcode, a second or two. */
 export const MAX_IOS_FOLDERS = 5;
@@ -25,7 +25,7 @@ export function iosFolders(events: SessionEvent[], cwd: string, running: string[
   // finds whichever app is beside it.
   const bump = (dir: string, by: number) => {
     if (!dir || dir === cwd || cwd.startsWith(`${dir}/`)) return;
-    // A folder holding copies of every repo (~/.friday/worktrees) or a tool's own (~/.friday, ~/.codex) is no app: counted, it
+    // A folder holding copies of every repo (~/.acode/worktrees) or a tool's own (~/.acode, ~/.codex) is no app: counted, it
     // outscored the copy the app was really in, since every path under any copy counts for it (Arun, 2026-10-25: Boss Man
     // built and opened the app, and the iOS side said there was no Xcode project).
     const segs = dir.split("/").filter(Boolean);

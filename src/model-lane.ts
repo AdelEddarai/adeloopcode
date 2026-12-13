@@ -7,7 +7,7 @@ import { MAIN_LANE } from "./types.js";
  * the rest (Arun, 2026-11-20: "look into why i cannot load up my local models or api key based models into coding session as add
  * agents"). A key's model (integrate.api.nvidia.com/v1 · kimi-k3.1-pro) or one on this computer (Ollama, LM Studio).
  *
- * It is Friday Code on that model, on a lane of its own: the session's folder is lent to the lane by a runner with no coding tool
+ * It is ACode Code on that model, on a lane of its own: the session's folder is lent to the lane by a runner with no coding tool
  * behind it (as a crew mate on its own model gets one), and the runner says which model with the lane (EngineInfo.model). So the
  * model is kept where the lane's folder is, comes back with it on every reconnect, and the runtime runs the lane on it
  * (agent/runtime.ts laneOwn). Only the session owner's own model, as the runtime holds every own model to.
@@ -20,11 +20,11 @@ export function laneOwnModel(state: Pick<SessionState, "engines" | "lanes">, lan
   return e && !e.tool && isOwnModel(e.model) ? e.model : null;
 }
 
-/** What such a lane is told besides Friday's own prompt: who it is, where, with whom, and how it works beside them. */
+/** What such a lane is told besides ACode's own prompt: who it is, where, with whom, and how it works beside them. */
 export function ownLaneNote(name: string, place: { title: string; with: readonly string[] }): string {
   return [
-    `You are ${name}, an agent the person added to the coding session "${place.title}"${place.with.length ? ` beside ${place.with.join(", ")}` : ""}, running on one of their own models through Friday.`,
-    "Only they drive you here. The other agents in the session can reach you, and you them, with Friday's agent tools: list_agents, message_agent and ask_agent. When another agent asks you something, answer it plainly.",
+    `You are ${name}, an agent the person added to the coding session "${place.title}"${place.with.length ? ` beside ${place.with.join(", ")}` : ""}, running on one of their own models through ACode.`,
+    "Only they drive you here. The other agents in the session can reach you, and you them, with ACode's agent tools: list_agents, message_agent and ask_agent. When another agent asks you something, answer it plainly.",
     "Work in the session's folder and on its branch, as the other agents here do. Before you change files another agent may be in, claim them with claim_files.",
     "Don't start work nobody gave you.",
     "When you finish, lead with the outcome in a few lines: what you did, what is left, what you need. Say it once.",

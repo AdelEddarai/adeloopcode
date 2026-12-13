@@ -184,7 +184,7 @@ export async function pushOf(cwd: string, force = false): Promise<Published> {
   if (!force) return publish(root, { pr: false, title: "" }).catch((e: Error) => Promise.reject(pushFailure(e)));
   const branch = (await must(root, ["rev-parse", "--abbrev-ref", "HEAD"])).trim();
   if (branch === "HEAD") throw new Error("The folder isn't on a branch, so there's nothing to push.");
-  if (/^(main|master|trunk|develop)$/.test(branch)) throw new Error(`Friday won't force push ${branch}. Push a branch of its own instead.`);
+  if (/^(main|master|trunk|develop)$/.test(branch)) throw new Error(`ACode won't force push ${branch}. Push a branch of its own instead.`);
   const r = await run(root, ["push", "-u", "--force-with-lease", "origin", "HEAD"], await authEnv(), 180_000);
   if (r.code !== 0) {
     const why = /stale info|rejected/i.test(r.out) ? `The remote ${branch} moved since this folder last fetched it, so it wasn't overwritten. Fetch, look, then try again.` : lastLines(r.out);

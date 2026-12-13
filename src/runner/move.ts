@@ -19,7 +19,7 @@ import { addWorktree, gitCall, toplevel, workingTree } from "./git.js";
 /** Past this a move says so rather than pushing it through the link: a folder this full of new files wants committing first. */
 export const MOVE_MAX_BYTES = 50 * 1024 * 1024;
 
-const WHO = { GIT_AUTHOR_NAME: "Friday", GIT_AUTHOR_EMAIL: "friday@localhost", GIT_COMMITTER_NAME: "Friday", GIT_COMMITTER_EMAIL: "friday@localhost" };
+const WHO = { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "friday@localhost", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "friday@localhost" };
 
 function git(cwd: string, args: string[], env?: NodeJS.ProcessEnv, timeout = 120_000): Promise<string> {
   const call = gitCall(args, env);
@@ -52,7 +52,7 @@ export async function packWork(cwd: string): Promise<Packed> {
   const branch = (await git(root, ["symbolic-ref", "-q", "--short", "HEAD"]).catch(() => "")).trim();
   const remote = (await git(root, ["remote", "get-url", "origin"]).catch(() => "")).trim();
   const { tree } = await workingTree(root);
-  const snapshot = (await git(root, ["commit-tree", tree, "-p", head, "-m", `Moved by Friday from ${hostname()}`], WHO)).trim();
+  const snapshot = (await git(root, ["commit-tree", tree, "-p", head, "-m", `Moved by ACode from ${hostname()}`], WHO)).trim();
   const ref = `refs/friday/moving/${randomUUID().slice(0, 8)}`;
   const file = path.join(tmpdir(), `friday-move-${randomUUID().slice(0, 8)}.bundle`);
   await git(root, ["update-ref", ref, snapshot]);

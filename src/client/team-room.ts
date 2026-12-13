@@ -1,6 +1,6 @@
 /**
  * What the Team room makes of the log, worked out apart from drawing it so it can be tested (2026-10-27 audit): which words are
- * the person's own and which are Friday's notes, whom each teammate's turn answers, which of the lead's turns are its answers,
+ * the person's own and which are ACode's notes, whom each teammate's turn answers, which of the lead's turns are its answers,
  * and whether a run block is shown, folded with the agents' talk, or left out.
  *
  */
@@ -9,25 +9,25 @@ import { runOf, type SessionState } from "../session/projection.js";
 import { MAIN_LANE, type SessionEvent } from "../types.js";
 
 /**
- * Friday's own note to an agent (carry on, a reminder, a board task's report): from Friday, or sent in the owner's name with
- * Friday's "[Friday] " mark, or a keep-going nudge, whoever the log says sent it. The server now appends Friday's notes as itself,
- * but logs from before say the owner sent them, and those read as the person talking (2026-10-27 audit: "Friday to Juno: Claude
+ * ACode's own note to an agent (carry on, a reminder, a board task's report): from ACode, or sent in the owner's name with
+ * ACode's "[ACode] " mark, or a keep-going nudge, whoever the log says sent it. The server now appends ACode's notes as itself,
+ * but logs from before say the owner sent them, and those read as the person talking (2026-10-27 audit: "ACode to Juno: Claude
  * Code ran out of usage partway through…" stood in the room beside two other rows for the same switch). The agents' talk, a
  * hand-off and a check-in are each something else, shown as what they are.
  */
-export function isFridayNote(e: SessionEvent): boolean {
+export function isACodeNote(e: SessionEvent): boolean {
   const b = e.body;
   if (b.type !== "instruction" || b.mesh || b.peer || b.handoff || isCheckIn(b.text)) return false;
-  return e.actor.kind !== "human" || b.text.startsWith("[Friday] ") || !!b.keepGoing;
+  return e.actor.kind !== "human" || b.text.startsWith("[ACode] ") || !!b.keepGoing;
 }
 
 /**
- * Whether an instruction is the person's own word to a teammate: a person sent it and it is none of Friday's notes, check-ins, a
- * yes or no to a command, or Friday's "[session]" carry on (those carry on what was asked before them).
+ * Whether an instruction is the person's own word to a teammate: a person sent it and it is none of ACode's notes, check-ins, a
+ * yes or no to a command, or ACode's "[session]" carry on (those carry on what was asked before them).
  */
 export function isPersonsWord(e: SessionEvent): boolean {
   const b = e.body;
-  return b.type === "instruction" && e.actor.kind === "human" && !isFridayNote(e) && !isCheckIn(b.text) && !b.approval && !b.text.startsWith("[session]");
+  return b.type === "instruction" && e.actor.kind === "human" && !isACodeNote(e) && !isCheckIn(b.text) && !b.approval && !b.text.startsWith("[session]");
 }
 
 /** Whom a teammate's turn answers: the person, a check-in the person set (a routine), or the team (the lead's work, a teammate). */
@@ -38,7 +38,7 @@ const RANK: Record<TurnFor, number> = { team: 0, routine: 1, person: 2 };
 /**
  * Whom each agent message answers, by its seq, from what its turn was handed (2026-10-27 audit: the answer to the person folded
  * into the talk when they wrote to a teammate already busy on the lead's work, because only the message that started the turn
- * counted). Each delivery counts: a turn answers the person once any message it was handed is theirs. Friday's notes, a yes to a
+ * counted). Each delivery counts: a turn answers the person once any message it was handed is theirs. ACode's notes, a yes to a
  * command and a "[session]" carry on change nothing (the turn goes on with what it was on, or what the lane's last turn was for
  * when that is all it has), and a hand-off carries on whom the lane it came from was working for.
  */
@@ -56,7 +56,7 @@ export function turnsFor(events: readonly SessionEvent[]): Map<number, TurnFor> 
     if (isPersonsWord(e)) return "person";
     if (isCheckIn(e.body.text)) return "routine";
     if (e.body.handoff) return last.get(e.body.handoff.fromLane) ?? "team";
-    if (isFridayNote(e) || e.body.approval || e.body.text.startsWith("[session]")) return null;
+    if (isACodeNote(e) || e.body.approval || e.body.text.startsWith("[session]")) return null;
     return "team";
   };
   const take = (lane: string, seqs: readonly number[]) => {
@@ -215,8 +215,8 @@ export function plainLine(md: string): string {
   );
 }
 
-/** Friday's own notes to an agent, put after what a teammate wrote ("[Friday] It is big enough to split: …"): for the agent only. */
-export const withoutFridayNotes = (text: string) => text.split(/\n\s*\n/).filter((p) => !p.trimStart().startsWith("[Friday]")).join("\n\n").trim();
+/** ACode's own notes to an agent, put after what a teammate wrote ("[ACode] It is big enough to split: …"): for the agent only. */
+export const withoutACodeNotes = (text: string) => text.split(/\n\s*\n/).filter((p) => !p.trimStart().startsWith("[ACode]")).join("\n\n").trim();
 
 /**
  * What a teammate's long message to another comes to, in a line: its first sentence, plain, at most `max` characters, and whether
@@ -224,7 +224,7 @@ export const withoutFridayNotes = (text: string) => text.split(/\n\s*\n/).filter
  * itself, with nothing more.
  */
 export function gist(text: string, max = 160): { line: string; more: boolean } {
-  const own = withoutFridayNotes(text);
+  const own = withoutACodeNotes(text);
   const plain = plainLine(own).replace(/\s+/g, " ").trim();
   if (plain.length <= max && !own.includes("\n")) return { line: plain, more: false };
   // The first sentence: up to a full stop, question or exclamation mark followed by a space, not one inside a name ("v5.mp4").
@@ -247,9 +247,9 @@ export function roomAsks(state: SessionState, mayAnswer: (lane: string) => boole
 }
 
 /**
- * A teammate's words that only repeat what it said before Friday told it to keep going (keep-going.ts), by seq: the room posts
+ * A teammate's words that only repeat what it said before ACode told it to keep going (keep-going.ts), by seq: the room posts
  * one, not one per nudge (audit CREW-4, 2026-11-04: four or five identical "Done: …" posts). The message must come straight after
- * a nudge (the latest thing its lane was handed is Friday's carry on) and say what the lane last said, marks and case aside.
+ * a nudge (the latest thing its lane was handed is ACode's carry on) and say what the lane last said, marks and case aside.
  */
 export function nudgedRepeats(events: readonly SessionEvent[]): Set<number> {
   const out = new Set<number>();
@@ -300,7 +300,7 @@ export function boardReportText(text: string, events: readonly SessionEvent[], s
     if (!t) return `## ${rest}`;
     const title = t.title.replace(/^Board task\s+"[^"]*"\s*:\s*/i, "");
     const did = t.blocked ? `blocked${t.name || t.lane ? ` (${who(t.lane, t.name)})` : ""}` : `done by ${who(t.lane, t.name)}`;
-    // Friday's pass without a second agent (no lane) and a pass with no verdict aren't approvals, and don't say so.
+    // ACode's pass without a second agent (no lane) and a pass with no verdict aren't approvals, and don't say so.
     const checked = !t.review ? "" : !t.review.lane ? ", passed without a review" : t.review.unclear ? `, ${t.review.ok ? "passed" : "sent back"} with no verdict from ${who(t.review.lane, t.review.name)}` : `, ${t.review.ok ? "approved" : "not approved"} by ${who(t.review.lane, t.review.name)}`;
     return `## ${title} (${did}${checked})`;
   });
@@ -361,12 +361,12 @@ export function selectedText(pieces: readonly { text: string; block: unknown; pr
     .replace(/^\n+|\s+$/g, "");
 }
 
-/** A board a crew workflow posted (team-workflow-model.ts workflowTasks): Friday's, its tasks marked as the workflow's steps. */
+/** A board a crew workflow posted (team-workflow-model.ts workflowTasks): ACode's, its tasks marked as the workflow's steps. */
 export const isWorkflowBoard = (e: SessionEvent): boolean => e.body.type === "board.posted" && (e.body.tasks ?? []).some((t) => typeof t?.detail === "string" && t.detail.includes('[Workflow "'));
 
 /**
  * A workflow's chatter in a room, which its run card (WorkflowRunCard.tsx) stands in for (Arun, 2026-11-01, the Crew room
- * concept): each step handed out and reviewed, Friday's word to the lead when a stage before the last is through, and the turns that only did
+ * concept): each step handed out and reviewed, ACode's word to the lead when a stage before the last is through, and the turns that only did
  * those. `events`: those to leave out, by seq; `messages`: the agent messages of those turns; `live`: lanes whose turn under way
  * is one. Anything a turn was also handed by a person, or by a teammate outside the workflow, keeps it in the room.
  */

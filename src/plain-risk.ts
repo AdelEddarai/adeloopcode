@@ -42,7 +42,7 @@ const KIND: Record<CommandClass, { does: string; risk: string }> = {
   publish: { does: "send work outside this computer", risk: "Others can see it once it's out, and it can't be called back." },
   deploy: { does: "deploy", risk: "It changes what's live for the people who use it." },
   destructive: { does: "delete or overwrite something", risk: "What it removes can't be brought back from here." },
-  other: { does: "run a command Friday doesn't recognise", risk: "Read it before saying yes: Friday can't tell what it does." },
+  other: { does: "run a command ACode doesn't recognise", risk: "Read it before saying yes: ACode can't tell what it does." },
 };
 
 /** The plain words for the riskiest of these commands. */

@@ -7,7 +7,7 @@ import type { Confirmation, MenuItem } from "./ui.js";
 /**
  * What can be done to a crew mate from its row, in the sidebar and on the Agents page: restart its coding tool, make it the lead,
  * and remove it from the crew (Arun, 2026-11-15: "WHY CANT I DELETE AND REMOVE AGENTS?"). Its menu lived on the old crew list,
- * which the rail's sidebar replaced, and Edit… became the Settings panel, so nothing offered it any more. Friday Teams keeps the
+ * which the rail's sidebar replaced, and Edit… became the Settings panel, so nothing offered it any more. ACode Teams keeps the
  * same three on each crew mate's row.
  */
 export function mateItems(o: { identity: Identity; team: Team; mate: TeammateView; ask: (c: Confirmation) => void; onRemoved?: () => void }): MenuItem[] {

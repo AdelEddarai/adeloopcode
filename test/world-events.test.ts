@@ -121,7 +121,7 @@ test("a comment wake: woken by someone else's comment, with its words fenced as 
 test("Linear: one query since the last look, the person's issues, never the token's own comments", async () => {
   assert.match(linearQuery("assigned", "ENG"), /assignee: \{ isMe: \{ eq: true \} \}, team: \{ key: \{ eq: "ENG" \} \}/);
   assert.match(linearQuery("assigned", undefined, "user-1"), /assignee: \{ id: \{ eq: "user-1" \} \}/);
-  const items = linearItems({ viewer: { id: "app" }, comments: { nodes: [{ id: "c2", body: "Done?", createdAt: "2", user: { id: "u2", name: "Dana" }, issue: { identifier: "ENG-4", title: "Invoices", url: "https://linear.app/x/ENG-4" } }, { id: "c1", body: "mine", createdAt: "1", user: { id: "app", name: "Friday" }, issue: null }] } }, "comment");
+  const items = linearItems({ viewer: { id: "app" }, comments: { nodes: [{ id: "c2", body: "Done?", createdAt: "2", user: { id: "u2", name: "Dana" }, issue: { identifier: "ENG-4", title: "Invoices", url: "https://linear.app/x/ENG-4" } }, { id: "c1", body: "mine", createdAt: "1", user: { id: "app", name: "ACode" }, issue: null }] } }, "comment");
   assert.deepEqual(items.map((i) => i.title), ["Dana commented on ENG-4: Invoices"]);
   const calls: { since: unknown }[] = [];
   let nodes: unknown[] = [];

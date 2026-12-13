@@ -8,7 +8,7 @@ import { browserCall, setBrowserDriver, type BrowserAsk } from "../src/browser-d
 
 const quick = { other: 60, open: 60, screenshot: 60 };
 const never = () => new Promise<never>(() => {});
-// The deadline's timer is unref'd (it must never keep Friday running), so while a test waits on a page that never answers, nothing
+// The deadline's timer is unref'd (it must never keep ACode running), so while a test waits on a page that never answers, nothing
 // else may hold the event loop open and node:test cancels the wait as "still pending" (Windows and Mac CI, 2026-11-29). Hold it here.
 const alive = setInterval(() => {}, 60_000);
 after(() => clearInterval(alive));
@@ -73,7 +73,7 @@ test("a call stopped while its page is busy is answered at once with why", async
   }
 });
 
-test("a message handed to a turn waiting on one of Friday's tools: a call waiting a while gives way and says why; a quick one isn't cut short", async () => {
+test("a message handed to a turn waiting on one of ACode's tools: a call waiting a while gives way and says why; a quick one isn't cut short", async () => {
   setBrowserDriver({ act: never });
   const mesh = new AgentMesh(null as never, null as never);
   try {

@@ -393,7 +393,7 @@ export function cleanContext(v: unknown): PrContext | null {
 }
 
 /**
- * The name of the copy's folder for a pull request: `<owner>-<repo>-pr<number>-<id>`, which ends as every copy of Friday's does
+ * The name of the copy's folder for a pull request: `<owner>-<repo>-pr<number>-<id>`, which ends as every copy of ACode's does
  * (git.ts LANE_DIR). The owner is in it so a fork's #5 and its upstream's #5 are two copies (the copy is checked again against what
  * it is of before it is used, git.ts prCheckout).
  */

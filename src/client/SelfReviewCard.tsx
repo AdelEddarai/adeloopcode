@@ -32,11 +32,11 @@ export function SelfReviewCard({ findings, files = 0 }: { findings: Finding[]; f
       const all = feed ? feed.querySelectorAll(".sfr-card") : [];
       if (all.length && all[all.length - 1] !== el) return;
       const w = where();
-      window.dispatchEvent(new CustomEvent("friday:self-review", { detail: { findings, sid: w.sid, seq: w.seq } }));
+      window.dispatchEvent(new CustomEvent("acode:self-review", { detail: { findings, sid: w.sid, seq: w.seq } }));
     };
     tell();
-    window.addEventListener("friday:self-review-ask", tell);
-    return () => window.removeEventListener("friday:self-review-ask", tell);
+    window.addEventListener("acode:self-review-ask", tell);
+    return () => window.removeEventListener("acode:self-review-ask", tell);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const send = (text: string, said: string) => {
@@ -45,7 +45,7 @@ export function SelfReviewCard({ findings, files = 0 }: { findings: Finding[]; f
     // To this card's own session and lane only: every other chat on the page lets it go by (Activity's friday:ask-lane).
     const w = where();
     const ask: AskLane = { lane: w.lane, text, reply: done, ...(w.sid ? { sid: w.sid } : {}) };
-    window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (!ask.handled) setAsked("Open the chat to send that");
   };
   const forYou = findings.filter((f) => f.status === "open");
@@ -74,7 +74,7 @@ export function SelfReviewCard({ findings, files = 0 }: { findings: Finding[]; f
           {/* "For you" is its section's name already. */}
           {f.severity !== "for-you" && <span className="sfr-tag" data-sev={f.severity}>{SEVERITY_TAG[f.severity]}</span>}
           {f.file && (
-            <button type="button" className="sfr-file" title={`Open ${f.file}${f.line ? ` at line ${f.line}` : ""}${ideHint()}`} onClick={() => window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: f.file, ...(f.line ? { line: f.line } : {}) }, cancelable: true }))}>
+            <button type="button" className="sfr-file" title={`Open ${f.file}${f.line ? ` at line ${f.line}` : ""}${ideHint()}`} onClick={() => window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: f.file, ...(f.line ? { line: f.line } : {}) }, cancelable: true }))}>
               <Icon name="file" size={11} />
               <span>{f.file.split(/[\\/]/).pop()}{f.line ? `:${f.line}` : ""}</span>
             </button>
@@ -130,7 +130,7 @@ export function SelfReviewCard({ findings, files = 0 }: { findings: Finding[]; f
           Review again
         </button>
         {inIde && (
-          <button type="button" className="sfr-btn" onClick={() => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "reviewChanges" }))}>
+          <button type="button" className="sfr-btn" onClick={() => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "reviewChanges" }))}>
             See each fix
           </button>
         )}

@@ -8,11 +8,11 @@ import vm from "node:vm";
 import { BLOCKED_HOSTS, chromeAsk, goAheadItem, pageAllowed, SECRET_AUTOCOMPLETE, SECRET_NAME, secretField, SUBMIT_WORDS, submitKind } from "../src/chrome-safety.js";
 import { guardTool } from "../src/guardrails.js";
 
-/** The extension's copy, run as Chrome runs it: a script that leaves FridaySafety on the global object. */
+/** The extension's copy, run as Chrome runs it: a script that leaves ACodeSafety on the global object. */
 const ext = (() => {
-  const box: { FridaySafety?: Record<string, unknown> } = {};
+  const box: { ACodeSafety?: Record<string, unknown> } = {};
   vm.runInNewContext(readFileSync(path.join(import.meta.dirname, "..", "extension", "safety.js"), "utf8"), { globalThis: box, URL });
-  return box.FridaySafety as unknown as {
+  return box.ACodeSafety as unknown as {
     SUBMIT_WORDS: Record<string, RegExp>;
     submitKind: (l: string) => string | null;
     SECRET_AUTOCOMPLETE: RegExp;
@@ -56,7 +56,7 @@ test("password, card and one-time-code fields are never a mate's, by type, autoc
   for (const f of no) (assert.ok(!secretField(f), JSON.stringify(f)), assert.ok(!ext.secretField(f), `extension: ${JSON.stringify(f)}`));
 });
 
-test("a mate never acts on Chrome's own pages, the Web Store, a file, or Friday's own page", () => {
+test("a mate never acts on Chrome's own pages, the Web Store, a file, or ACode's own page", () => {
   const friday = "http://127.0.0.1:4321";
   const no = ["chrome://extensions", "chrome-extension://abc/panel.html", "file:///Users/x/secret.txt", "about:blank", "https://chromewebstore.google.com/detail/x", "https://chrome.google.com/webstore/detail/x", "http://127.0.0.1:4321/", "http://localhost:4321/settings", "view-source:https://a.com", "not a url"];
   const yes = ["https://linework.app/pricing", "http://127.0.0.1:5173/", "http://localhost:3000/", "https://chrome.google.com/intl/en/chrome/"];
@@ -64,7 +64,7 @@ test("a mate never acts on Chrome's own pages, the Web Store, a file, or Friday'
   for (const u of yes) (assert.ok(pageAllowed(u, friday), u), assert.ok(ext.pageAllowed(u, friday), `extension: ${u}`));
 });
 
-test("the extension keeps the same lists as Friday", () => {
+test("the extension keeps the same lists as ACode", () => {
   for (const k of ["money", "delete", "outside"] as const) assert.equal(ext.SUBMIT_WORDS[k]!.source, SUBMIT_WORDS[k].source, k);
   assert.equal(ext.SECRET_AUTOCOMPLETE.source, SECRET_AUTOCOMPLETE.source);
   assert.equal(ext.SECRET_NAME.source, SECRET_NAME.source);
@@ -124,6 +124,6 @@ test("the go-ahead card says what the click does and where", () => {
   assert.match(goAheadItem("money", "Buy", "https://shop.test/").why, /spends money/);
 });
 
-test("Friday's own tools still run unasked by the guard: the chrome tool's go-ahead is asked by the runner instead", () => {
+test("ACode's own tools still run unasked by the guard: the chrome tool's go-ahead is asked by the runner instead", () => {
   assert.deepEqual(guardTool("mcp__friday__chrome", { action: "click", ref: 3 }, { own: ["/x"], given: [], home: "/h" }), { kind: "run" });
 });

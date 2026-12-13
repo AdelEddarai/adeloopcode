@@ -37,7 +37,7 @@ export interface BackdropJob {
   outcome?: { kind: "ready" | "empty" | "stopped"; word: string };
 }
 
-const KEY = "friday.backdrop.jobs";
+const KEY = "acode.backdrop.jobs";
 const DAY = 24 * 3_600_000;
 let jobs: BackdropJob[] = read();
 const listeners = new Set<() => void>();
@@ -104,7 +104,7 @@ function useLive(identity: Identity, j: BackdropJob): Live {
   return live;
 }
 
-const openSession = (j: BackdropJob) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: j.sid, invite: j.invite } }));
+const openSession = (j: BackdropJob) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: j.sid, invite: j.invite } }));
 
 /** "12s", then "4m", "1h 5m": how long it has been at it. */
 const took = (from: number, to: number) => (to - from < 60_000 ? `${Math.max(1, Math.round((to - from) / 1000))}s` : elapsed(from, to));
@@ -133,7 +133,7 @@ export function JobCard({ identity, job: j, view, onChange, onAgain }: { identit
     : kind === "starting" ? `Starting ${tool}`
     : kind === "working" ? (live.doing ?? (draft ? "Painting it" : "Working"))
     : kind === "needs" ? (live.ask ?? "Asking you something")
-    : kind === "ready" ? (j.target ? "Changed · behind Friday now" : "Ready · behind Friday now")
+    : kind === "ready" ? (j.target ? "Changed · behind ACode now" : "Ready · behind ACode now")
     : kind === "empty" ? "Finished without saving a backdrop"
     : live.word || "Stopped";
   const title = j.target ? `Changing ${j.targetName ?? j.target}: ${j.said}` : j.said;

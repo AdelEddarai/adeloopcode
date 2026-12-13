@@ -1,4 +1,4 @@
-// Code and Crew, connected, on this computer (ported to the open-source edition from Friday Teams test/crew-in-session.test.ts at
+// Code and Crew, connected, on this computer (ported to the open-source edition from ACode Teams test/crew-in-session.test.ts at
 // cd68a6b5): a crew mate brought into a coding session as a lane with its role and memory, "@Rex" in the box, and a session's
 // decisions offered to a crew mate's memory.
 import assert from "node:assert/strict";
@@ -12,8 +12,8 @@ import { decisionsOf, memoryLine, offerNow, withDecisions } from "../src/decisio
 import { handedCleared, initialState, type SessionState } from "../src/session/projection.js";
 import { MAIN_LANE, type EventBody } from "../src/types.js";
 
-process.env.FRIDAY_TEAMMATES_DRY = "1";
-process.env.FRIDAY_EDITION = "local";
+process.env.ACODE_TEAMMATES_DRY = "1";
+process.env.ACODE_EDITION = "local";
 
 // ── The rules ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -58,11 +58,11 @@ test("a crew mate into a coding session: one the person may steer, once, never a
   // Its lane gone (taken out from the session's menu): it may come in again.
   assert.equal(visitRefusal(s, "local", kit, [here], true), null);
   assert.equal(visitKeep("m1", "s1"), "m1.visit.s1");
-  const note = visitNote({ name: "Kit", role: "Finishes what's left and gets the tests green." }, "Claude Code", { title: "Checkout rewrite", with: ["Codex", "Rex"] }, { file: "/u/Friday/teammates/Kit/MEMORY.md", text: "Ada likes small PRs.", how: "Add to it as you go" });
-  assert.match(note, /^You are Kit, one of the person's AI crew mates in Friday, running on their Claude Code on their own computer\. They brought you into the coding session "Checkout rewrite" with Codex, Rex/);
+  const note = visitNote({ name: "Kit", role: "Finishes what's left and gets the tests green." }, "Claude Code", { title: "Checkout rewrite", with: ["Codex", "Rex"] }, { file: "/u/ACode/teammates/Kit/MEMORY.md", text: "Ada likes small PRs.", how: "Add to it as you go" });
+  assert.match(note, /^You are Kit, one of the person's AI crew mates in ACode, running on their Claude Code on their own computer\. They brought you into the coding session "Checkout rewrite" with Codex, Rex/);
   assert.match(note, /Your role, in their words: Finishes what's left/);
   assert.match(note, /Work in the session's folder and on its branch/);
-  assert.match(note, /Your memory is \/u\/Friday\/teammates\/Kit\/MEMORY\.md/);
+  assert.match(note, /Your memory is \/u\/ACode\/teammates\/Kit\/MEMORY\.md/);
   assert.match(note, /What it holds now:\nAda likes small PRs\.$/);
   assert.doesNotMatch(note, /—|–/);
   // Brought in for a hand-off: its own copy, its own branch, never the session's folder.
@@ -97,7 +97,7 @@ async function local(t: { after: (f: () => Promise<void>) => void }) {
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const home = await mkdtemp(path.join(tmpdir(), "friday-crew-code-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   type Body = { sid: string; teammates: { id: string; name: string; lane: string }[]; visits?: { sid: string; lane: string; mate: string }[]; visit?: { lane: string; started: boolean }; offered?: string[]; added?: number; error?: string };
   const send = async (url: string, method = "GET", body?: unknown) => {
@@ -215,7 +215,7 @@ test("keep this going: the rules, the line and the brief", async () => {
   assert.equal(resultLine({ said: "", files: 3, added: 12, removed: 4, prs: [] }), "3 files +12 −4");
   assert.deepEqual(prsIn("Opened https://github.com/a/b/pull/12 and https://github.com/a/b/pull/12."), ["https://github.com/a/b/pull/12"]);
   const bring = bringBrief({ who: "Kit", said: "Tax rounds per line.", branch: "friday/kit-1", files: 2, by: "Me", take: ["a.ts"], conflicts: ["a.ts"], about: "Checkout" });
-  assert.match(bring, /^\[Friday\] Me brought Kit's finished work back to this session \(on the branch `friday\/kit-1`, 2 files changed\)\./);
+  assert.match(bring, /^\[ACode\] Me brought Kit's finished work back to this session \(on the branch `friday\/kit-1`, 2 files changed\)\./);
   assert.match(bring, /Bring in these files only, and nothing else from it:\n- a\.ts/);
   assert.match(bring, /These are changed here too/);
 });

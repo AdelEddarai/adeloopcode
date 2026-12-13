@@ -50,7 +50,7 @@ test("Push & open PR is asked of the session's own lane once: the commit dialog 
   } finally {
     g.dispatchEvent = was;
   }
-  assert.deepEqual(heard, ["friday:card-ask"]);
+  assert.deepEqual(heard, ["acode:card-ask"]);
   assert.equal(takeCardAsk("s1", "other"), null, "another lane doesn't take it");
   assert.equal(takeCardAsk("s2", "main"), null, "nor another session");
   assert.equal(takeCardAsk("s1", "main"), "pr");

@@ -7,7 +7,7 @@ import "./ade.css";
 
 /**
  * A code diagram (ADE frame 4; Arun, 2026-12-06): a ```friday-graph fence, or one drawn from a folder's imports (`from: src/checkout`),
- * laid out by Friday rather than Mermaid so each node opens its file. Paths are checked against the session's folder first (a node
+ * laid out by ACode rather than Mermaid so each node opens its file. Paths are checked against the session's folder first (a node
  * whose file isn't there says so and opens nothing); a file changed in this session carries a dot.
  */
 export function GraphCard({ code, sid = pictureSession.sid, invite = pictureSession.invite, big = false }: { code: string; sid?: string; invite?: string; big?: boolean }) {
@@ -33,7 +33,7 @@ export function GraphCard({ code, sid = pictureSession.sid, invite = pictureSess
   if (!spec) return <pre className="qsrc">{code}</pre>;
   const lay = layoutGraph(spec, big ? 190 : 168, 54, 54, 18);
   const at = new Map(lay.nodes.map((n) => [n.id, n]));
-  const open = (file: string, line?: number) => dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: file, line: line ?? 1 }, cancelable: true }));
+  const open = (file: string, line?: number) => dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: file, line: line ?? 1 }, cancelable: true }));
   const changedN = facts ? spec.nodes.filter((n) => n.file && facts.changed.has(n.file)).length : 0;
   return (
     <section className="ade cd" aria-label={`Diagram: ${spec.title ?? "the code"}`} data-ade="graph">

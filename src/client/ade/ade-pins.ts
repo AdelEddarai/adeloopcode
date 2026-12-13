@@ -16,8 +16,8 @@ export interface DataPin {
   failed?: string | undefined;
 }
 
-const KEY = (sid: string) => `friday.ade.pins.${sid}`;
-const SHELF = (sid: string) => `friday.ade.shelf.${sid}`;
+const KEY = (sid: string) => `acode.ade.pins.${sid}`;
+const SHELF = (sid: string) => `acode.ade.shelf.${sid}`;
 const subs = new Set<() => void>();
 
 export function pinned(sid: string): DataPin[] {

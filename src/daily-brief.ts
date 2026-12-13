@@ -11,12 +11,12 @@ import { isCheckIn, saysNoUpdate, type CheckIn } from "./teammate-checkins.js";
 import { ENGINE_NAMES, MAIN_LANE, PRICES, type EngineTool, type SessionEvent } from "./types.js";
 
 /**
- * The daily brief and standup (Arun, 2026-10-31: Friday as the intelligence layer for productivity and management): a morning
+ * The daily brief and standup (Arun, 2026-10-31: ACode as the intelligence layer for productivity and management): a morning
  * brief and an evening wrap-up across everything the person has going, every Code and Work session, every Crew teammate and
  * room. What got done, what is at risk, what each agent is on next, the decisions waiting on them, and each tool's usage.
  *
  * Read from the logs alone, the way the Away brief is (team-away.ts teamBrief): no model call, so it is instant, free, and says
- * nothing the logs don't. Sent at the times the person sets in their own time zone, on opening Friday after a long gap, and on
+ * nothing the logs don't. Sent at the times the person sets in their own time zone, on opening ACode after a long gap, and on
  * demand (/brief); shown as a card on the home screen and said as a notification.
  */
 
@@ -139,7 +139,7 @@ export const STALL_MS = 30 * 60_000;
 export const QUIET_MS = 4 * 3600_000;
 /** A usage window this full is at risk. */
 export const LIMIT_CLOSE = 80;
-/** Away this long, opening Friday brings the brief of the stretch. */
+/** Away this long, opening ACode brings the brief of the stretch. */
 export const LONG_GAP_MS = 6 * 3600_000;
 /** How long after its time a scheduled brief still goes: a computer asleep at 08:30 still has its brief at 09:40. */
 export const GRACE_MS = 3 * 3600_000;
@@ -155,7 +155,7 @@ const clip = (s: string, n: number) => {
 const firstLine = (s: string) => plainText(s.trim().split("\n").find((l) => l.replace(/[#>*_`\-\s|]/g, "")) ?? "");
 const agentOf = (state: SessionState, lane: string) => {
   const n = laneName(state, lane);
-  return lane === MAIN_LANE && n === "Main" ? "Friday Code" : n;
+  return lane === MAIN_LANE && n === "Main" ? "ACode Code" : n;
 };
 const kindOf = (state: SessionState): BriefWhere["kind"] => (state.options.team ? "crew" : state.options.work ? "work" : "code");
 
@@ -502,7 +502,7 @@ export function collectBrief(i: BriefInput): DailyBrief | null {
       .map((w) => ({ label: windowLabel(w), used: Math.round(w.resetsAt && w.resetsAt * 1000 <= until ? 0 : w.usedPercent!), resetsAt: w.resetsAt ?? null }));
     const t = tokens.get(tool) ?? { tokens: 0, turns: 0 };
     if (!t.tokens && !windows.length) continue;
-    const name = tool === "friday" ? "Friday" : (ENGINE_NAMES[tool as EngineTool] ?? tool);
+    const name = tool === "friday" ? "ACode" : (ENGINE_NAMES[tool as EngineTool] ?? tool);
     usage.push({ tool, name, tokens: t.tokens, turns: t.turns, windows });
     const worst = windows.reduce<(typeof windows)[number] | null>((a, w) => (!a || w.used > a.used ? w : a), null);
     if (worst && worst.used >= LIMIT_CLOSE && !risk.some((r) => r.kind === "limit" && r.who === name))

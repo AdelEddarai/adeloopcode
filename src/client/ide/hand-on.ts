@@ -8,7 +8,7 @@ import type { Send } from "../useSession.js";
 /**
  * "Hand on to Codex now" on the column's bar (Arun, 2026-11-20, wave 5: "Claude Code may hit its limit in ~20 min · Hand on to Codex
  * now / Later"). The bar is the column's, the session is the chat's, so the press travels as a window event the chat's own screen
- * (Activity.tsx, friday:ask-lane with `run`) answers, handing over its live state. The way on is the hand-off Friday
+ * (Activity.tsx, friday:ask-lane with `run`) answers, handing over its live state. The way on is the hand-off ACode
  * already has: the other tool joins the session if it isn't in it (quickConnect, as the Pass on menu does), the turn under way is
  * stopped so two tools aren't in one folder at once, and the task goes to the other with the whole record behind it (a handoff
  * instruction, whose brief the server writes: handoffBrief). Only a tool on the person's own computer, never another sign-in of the
@@ -28,7 +28,7 @@ export interface HandOn {
 /** Asks the chat's screen to run it with its live state. False when no screen has this session (nothing took it). */
 export function handOnAsk(d: HandOn): boolean {
   const ask: AskLane = { sid: d.sid, lane: d.from, text: "", reply: d.reply, run: (get, connect) => void handOnNow(get, connect, d).then(d.reply, (e: Error) => d.reply({ ok: false, error: e.message })) };
-  window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+  window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
   return !!ask.handled;
 }
 
@@ -63,7 +63,7 @@ export async function handOnNow(get: () => HandCtx, quickConnect: typeof Connect
   const fromTool = first.state.engines[d.from]?.tool;
   const fromName = fromTool ? ENGINE_NAMES[fromTool] : "The agent";
   const toName = ENGINE_NAMES[d.tool];
-  if (fromTool === d.tool) return { ok: false, error: `${toName} is the tool that is running; Friday doesn't move work between sign-ins of one tool.` };
+  if (fromTool === d.tool) return { ok: false, error: `${toName} is the tool that is running; ACode doesn't move work between sign-ins of one tool.` };
   const task = lastTask(first.events, d.from);
   if (!task) return { ok: false, error: "There is no task to hand on yet." };
   let to = d.to && first.state.engines[d.to]?.tool === d.tool ? d.to : "";

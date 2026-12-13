@@ -1,6 +1,6 @@
 /**
  * One proof model (Arun, 2026-12-06: "THIS NEEDS TO BE DONE PROPERLY AND SMART AS WELL IDK WHAT WE HAVE CURRENTLY BUT CHECK AND
- * IMPROVE !!!"; the audit in Friday Work HQ/product/designs/check-panel-v2/audit/audit.md lists what was there and where it
+ * IMPROVE !!!"; the audit in ACode Work HQ/product/designs/check-panel-v2/audit/audit.md lists what was there and where it
  * contradicted itself). The rule:
  *
  * - Checks (scope, tests, build, types, lint, review) always run, in every kind of session (verifyRun).

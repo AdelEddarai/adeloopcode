@@ -7,7 +7,7 @@ import path from "node:path";
 import { gifMaker, gifSize } from "../src/gif.js";
 import { gifTries } from "../src/clip-walk.js";
 
-// Proof clips as GIFs (Arun, 2026-11-21: "add clips to PRs and the phone too also see where else we can intergrate it"): Friday's own
+// Proof clips as GIFs (Arun, 2026-11-21: "add clips to PRs and the phone too also see where else we can intergrate it"): ACode's own
 // encoder, checked by decoding what it writes with ffmpeg where it is installed, and by its bytes everywhere.
 
 const W = 240, H = 150;

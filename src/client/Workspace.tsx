@@ -44,8 +44,8 @@ export interface DesktopUpdate {
 
 declare global {
   interface Window {
-    /** Present in the Friday desktop app only. */
-    fridayDesktop?: {
+    /** Present in the ACode desktop app only. */
+    acodeDesktop?: {
       /** "darwin", "win32", "linux" — which window furniture the page has to live with. */
       platform?: string;
       trafficLightY?: number;
@@ -58,7 +58,7 @@ declare global {
       setCodeMenu?(on: boolean, recent?: string[]): void;
       onVscMenu?(fn: (item: { command?: string; friday?: "open-folder" | "close-folder" | "agent" | "new-window" | "new-agent-window" | "open-recent"; path?: string }) => void): () => void;
       pathForFile(file: File): string;
-      /** Link this computer to the Friday the window is showing; the app runs the runner. */
+      /** Link this computer to the ACode the window is showing; the app runs the runner. */
       link?(req: { server: string; token: string }): Promise<{ ok: boolean; error?: string }>;
       /** The link this computer is already running for that server, if any. */
       linkedToken?(server: string): Promise<string>;
@@ -335,7 +335,7 @@ export function WorkspaceCard({
   /** The source the list shows; while a name is typed every source is searched, unless one is picked (`scoped`). */
   const [source, setSource] = useState<PickSource>("recent");
   const [scoped, setScoped] = useState<PickSource | null>(null);
-  const desktop = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.acodeDesktop : undefined;
 
   // Above the trigger, like the composer's other cards (Arun, 2026-10-20): with Home's box now near the top, "below where
   // there is room" had it dropping down over the page. Below only when there is no room above.
@@ -507,7 +507,7 @@ export function WorkspaceCard({
         <Row
           icon={busy === query ? <span className="spinner" /> : <CloudDownloadIcon className="size-4" />}
           title={`Clone ${repo.slug ?? repo.name}`}
-          sub={data.github?.available === false && data.github.installed === false ? "with git" : "into ~/Friday"}
+          sub={data.github?.available === false && data.github.installed === false ? "with git" : "into ~/ACode"}
           onClick={() => void clone(query)}
         />
       )}
@@ -560,7 +560,7 @@ export function WorkspaceCard({
             key={r.slug}
             icon={busy === r.slug ? <span className="spinner" /> : <CloudDownloadIcon className="size-4" />}
             title={r.slug}
-            sub={r.description || "clone into ~/Friday"}
+            sub={r.description || "clone into ~/ACode"}
             trailing={r.private ? <LockIcon className="size-3 opacity-60" /> : undefined}
             onClick={() => void clone(r.slug)}
           />
@@ -724,7 +724,7 @@ export function WorkspaceCard({
     return [head, ...inner];
   };
   const worktreeItem = (f: FolderInfo): PickItem => ({ key: `wt:${f.path}`, kind: "worktree", title: folderName(f).replace(/-[0-9a-f]{8}$/, ""), ...(f.branch ? { branch: f.branch } : {}), sub: shortPath(f.path, data.home), busy: busy === f.path, run: () => choose(f) });
-  const ghItem = (r: GithubRepo): PickItem => ({ key: `gh:${r.slug}`, kind: "github", title: r.slug, sub: r.description || "Clone into ~/Friday", lock: r.private, ...(r.updatedAt ? { when: relTime(Date.parse(r.updatedAt)) } : {}), busy: busy === r.slug, verb: "Clone", run: () => void clone(r.slug) });
+  const ghItem = (r: GithubRepo): PickItem => ({ key: `gh:${r.slug}`, kind: "github", title: r.slug, sub: r.description || "Clone into ~/ACode", lock: r.private, ...(r.updatedAt ? { when: relTime(Date.parse(r.updatedAt)) } : {}), busy: busy === r.slug, verb: "Clone", run: () => void clone(r.slug) });
 
   // What each source holds, or, while a name is typed, how many of it match.
   const searching = !!query && !looksLikePath && !repo;
@@ -739,7 +739,7 @@ export function WorkspaceCard({
   const count = (s: PickSource) => (s === "recent" ? (searching ? per.recent.length : recentGroups.length) : s === "repos" ? (searching ? per.repos.length : repoGroups.length) : s === "folders" ? (searching ? per.folders.length : folderGroups.length) : s === "sessions" ? null : per[s].length);
 
   const sections: { label: string; right?: ReactNode; items: PickItem[]; /** One source's list: no heading, the rail says it. */ bare?: boolean }[] = [];
-  if (repo) sections.push({ label: "Clone", items: [{ key: "clone", kind: "github", title: `Clone ${repo.slug ?? repo.name}`, sub: data.github?.available === false && data.github.installed === false ? "with git" : "into ~/Friday", busy: busy === query, verb: "Clone", run: () => void clone(query) }] });
+  if (repo) sections.push({ label: "Clone", items: [{ key: "clone", kind: "github", title: `Clone ${repo.slug ?? repo.name}`, sub: data.github?.available === false && data.github.installed === false ? "with git" : "into ~/ACode", busy: busy === query, verb: "Clone", run: () => void clone(query) }] });
   if (looksLikePath) {
     const cut = query.search(/[\\/][^\\/]*$/);
     const parent = cut >= 0 ? query.slice(0, cut + 1) : query;
@@ -770,7 +770,7 @@ export function WorkspaceCard({
   } else if (source !== "sessions") {
     const items = source === "github" ? per.github.slice(0, query ? 40 : 30) : per[source];
     const label = source === "recent" ? (plain ? "Recent folders" : "Recent") : source === "repos" ? "Repos on this computer" : source === "worktrees" ? "Worktrees" : source === "folders" ? (plain ? "Your folders" : "Folders") : data.github?.account ? `${data.github.account} on GitHub` : "GitHub";
-    const right = source === "recent" ? "Last used first" : source === "github" ? (data.github?.available ? "Clones into ~/Friday" : "") : source === "worktrees" ? "Each on its own branch" : "";
+    const right = source === "recent" ? "Last used first" : source === "github" ? (data.github?.available ? "Clones into ~/ACode" : "") : source === "worktrees" ? "Each on its own branch" : "";
     sections.push({ label, ...(right ? { right: <span className="wsp-hint">{right}</span> } : {}), items, bare: true });
   }
   const flat = sections.flatMap((s) => s.items);
@@ -867,7 +867,7 @@ export function WorkspaceCard({
               : source === "repos"
                 ? "No git repos found in your usual code folders."
                 : source === "worktrees"
-                  ? "No worktrees yet. Friday makes one when a session works on its own branch."
+                  ? "No worktrees yet. ACode makes one when a session works on its own branch."
                   : source === "folders"
                     ? plain
                       ? "No folders yet. Browse to one, or type its path."
@@ -1160,7 +1160,7 @@ function Browser({ identity, path, filter = "", onOpen, onUse, onBack }: { ident
 /** What continuing a conversation does with it, wherever that is offered. */
 const SHARED = "Its latest messages are shared with this session: every agent in it can work from them, and everyone in it can read them.";
 
-/** A worktree Friday made for a session or keeps spare: in its own folder under worktrees, not where the repository is. */
+/** A worktree ACode made for a session or keeps spare: in its own folder under worktrees, not where the repository is. */
 const inWorktrees = (p: string) => /[\\/]worktrees[\\/][^\\/]+[\\/]?$/.test(p);
 
 /**
@@ -1184,16 +1184,16 @@ export function byRepo(list: FolderInfo[], plain = false): { f: FolderInfo; more
   });
 }
 
-/** A folder Friday made for a session nobody gave one: ~/Friday/Projects/<what was asked> (local-api.ts projectFolder, CODE-20). */
-export const madeByFriday = (p: string): boolean => /[\\/]Friday[\\/]Projects[\\/][^\\/]+[\\/]?$/.test(p);
+/** A folder ACode made for a session nobody gave one: ~/ACode/Projects/<what was asked> (local-api.ts projectFolder, CODE-20). */
+export const madeByACode = (p: string): boolean => /[\\/]ACode[\\/]Projects[\\/][^\\/]+[\\/]?$/.test(p);
 
 /**
- * Your repos before the folders Friday made for "New folder" sessions, each kept in its order of use: a day of those filled the
+ * Your repos before the folders ACode made for "New folder" sessions, each kept in its order of use: a day of those filled the
  * list's eight and pushed the real repositories out of it (Arun's e2e pass, 2026-11-04). A plain folder list is left as used.
  */
 export function ranked<T extends { f: FolderInfo }>(groups: T[], plain = false): T[] {
   if (plain) return groups;
-  return [...groups.filter((g) => !madeByFriday(g.f.path)), ...groups.filter((g) => madeByFriday(g.f.path))];
+  return [...groups.filter((g) => !madeByACode(g.f.path)), ...groups.filter((g) => madeByACode(g.f.path))];
 }
 
 /** A folder's second line: its branch and where it is from home ("fix/export-timeout · ~/code"); a scratch folder, whose it is. */
@@ -1411,7 +1411,7 @@ function ScrollTabs({ className, label, active, children }: { className: string;
 
 /**
  * The folders the agent may work in besides its own, as each tool's --add-dir has them (Arun, 2026-10-19: every tool as
- * capable in Friday as on its own): another repository it depends on, a shared library, a docs folder. Offered where the
+ * capable in ACode as on its own): another repository it depends on, a shared library, a docs folder. Offered where the
  * folder is picked. The runner keeps them for the folder, so they are shown again the next time it is picked, and a lane
  * started again keeps them; `value` is null until the person changes them, and then is what the start sends (see startDirs).
  */
@@ -1455,7 +1455,7 @@ export function useExtraDirs(identity: Identity, folder: string, value: string[]
 }
 
 export function AlsoWorksIn({ identity, folder, value, onChange, inCard = false }: { identity: Identity; folder: string; value: string[] | null; onChange: (dirs: string[]) => void; /** In a conversation's card, after its folder: no label of its own, and "Add a folder". */ inCard?: boolean }) {
-  const desktop = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   const [typing, setTyping] = useState(false);
   const [path, setPath] = useState("");
   const extra = useExtraDirs(identity, folder, value, onChange);
@@ -1585,7 +1585,7 @@ export function RepoPicker({ identity, trigger, crew, onPick, onClose, prefer = 
   const data = useWorkspaceData(identity, "claude", true);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
-  const desktop = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   const place = placeCard(trigger?.getBoundingClientRect(), 480, { want: 400, min: 240, prefer, gap: 8 });
   const pick = (c: RepoChoice) => (onPick(c), onClose());
   const query = q.trim();

@@ -104,7 +104,7 @@ export function HuddleCard({ h, state, delivered, events }: { h: HuddleInfo; sta
       kind,
       ts: e.ts,
       text: m.board && m.title ? m.title : (e.body as { text: string }).text,
-      ...(m.carriedFrom ? { why: `${laneLabel(state, m.carriedFrom)} ran out of usage partway through, so Friday gave it to ${m.toName}, with what it had done.` } : {}),
+      ...(m.carriedFrom ? { why: `${laneLabel(state, m.carriedFrom)} ran out of usage partway through, so ACode gave it to ${m.toName}, with what it had done.` } : {}),
       ...(receipt ? { receipt } : {}),
     });
     if (ask?.reply && ask.reply.seq) rows.push({ seq: ask.reply.seq, lane: to, who: m.toName, kind: ask.task ? "Report" : "Answered", ts: tsOf(ask.reply.seq), text: ask.reply.text });

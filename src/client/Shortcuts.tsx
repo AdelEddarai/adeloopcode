@@ -46,7 +46,7 @@ export const SHORTCUTS: { title: string; keys: [string[], string][] }[] = [
       [["⌘", "⌥", "1", "–", "9"], "Go to a session in the sidebar, counting from the top"],
       [["⌃", "Tab"], "Back to the session you were in before (⇧ goes the other way)"],
       [["⌘", "⇧", "U"], "Next session that's waiting on you"],
-      [["⌘", "⇧", "Y"], "Everything waiting on you, with Friday's suggested answers"],
+      [["⌘", "⇧", "Y"], "Everything waiting on you, with ACode's suggested answers"],
       [["⌘", "⇧", "Space"], "Quick prompt from anywhere on your computer, with a snapshot of the screen (desktop app)"],
       [["Esc"], "Close menus and dialogs"],
       [["?"], "Show this list"],
@@ -103,7 +103,7 @@ export const SHORTCUTS: { title: string; keys: [string[], string][] }[] = [
 const TALK: [string[], string] = [IS_MAC ? ["⌥", "Space"] : ["⌃", "⇧", "Space"], "Talk instead of typing (hold, or tap: Settings › Voice)"];
 /** Point at it (point-key.ts), the open-source edition's (Arun, 2026-12-02). */
 const LOCAL_ANYWHERE: [string[], string][] = [
-  [["⌥", "⇧"], "Hold to point at something in Friday and send it to an agent"],
+  [["⌥", "⇧"], "Hold to point at something in ACode and send it to an agent"],
 ];
 /** A coding session's tab groups (TabGroups.tsx; Arun, 2026-12-05), the open-source edition's. */
 const LOCAL_TABS = {
@@ -222,8 +222,8 @@ export function useSavedCommands(): { commands: SavedCommandRow[]; reload: () =>
   useEffect(() => {
     void load();
     const on = () => void load();
-    window.addEventListener("friday:commands", on);
-    return () => window.removeEventListener("friday:commands", on);
+    window.addEventListener("acode:commands", on);
+    return () => window.removeEventListener("acode:commands", on);
   }, []);
   return { commands, reload: () => void load() };
 }
@@ -285,7 +285,7 @@ function setValue(el: HTMLTextAreaElement, value: string, caret: number) {
 
 /** The last command list each lane's tool gave, for this tab; and per tool across visits, so a new page has one to show at once. */
 const cmdsHere = new Map<string, ToolCommand[]>();
-const CMDS_KEY = (tool: string) => `friday.cmds.${tool}`;
+const CMDS_KEY = (tool: string) => `acode.cmds.${tool}`;
 function knownCmds(sid: string, lane: string, tool: string): { lane: string; list: ToolCommand[] } | null {
   const here = cmdsHere.get(`${sid}|${lane}`);
   if (here) return { lane, list: here };
@@ -349,7 +349,7 @@ export function useShortcuts({
   people?: { id: string; name: string; online?: boolean }[];
   /** The lane the box writes to. */
   lane?: string;
-  /** The coding tool that lane runs (Claude Code, Codex, Cursor): its own commands are offered, not Friday's. */
+  /** The coding tool that lane runs (Claude Code, Codex, Cursor): its own commands are offered, not ACode's. */
   tool?: string;
   saved?: SlashCommand[];
   /** Open the place where commands are made and deleted. */
@@ -431,7 +431,7 @@ export function useShortcuts({
       :
     open?.kind === "command" && commands && tool
       ? // A coding tool's lane: the team's own commands, then the tool's (Claude Code runs its own; Codex's and Cursor's prompt
-        // files and skills are expanded as their terminals would). Friday's built-in asks are for Friday's agents.
+        // files and skills are expanded as their terminals would). ACode's built-in asks are for ACode's agents.
         [
           ...saved.filter((c) => c.name.startsWith(open.query)).map((c) => ({ key: `saved:${c.name}`, label: `/${c.name}`, hint: c.hint, icon: c.icon, pick: () => write(c.text) })),
           ...(own ?? [])

@@ -1,6 +1,6 @@
 // Agent Lanes (affectUI Pro, rebuilt in the clean style from its public docs; no Pro source fetched), as the Captains page's v5 mock
-// drew it (Friday Work HQ/product/designs/captains-goals/mock-v5/src/lanes.tsx): a lane per agent on one time axis, tasks growing
-// into "now", the question pinned on its block. Friday's rules on top of the original: grey for work, red only for a failed try,
+// drew it (ACode Work HQ/product/designs/captains-goals/mock-v5/src/lanes.tsx): a lane per agent on one time axis, tasks growing
+// into "now", the question pinned on its block. ACode's rules on top of the original: grey for work, red only for a failed try,
 // amber only for what needs you; no agent colours on the blocks (the faces carry who), and the estimate to finish drawn as a dashed
 // tail after "now". Times are real (ms); the axis reads this computer's clock.
 import { useEffect, useRef, useState, type ReactNode } from "react";

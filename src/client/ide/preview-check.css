@@ -1,4 +1,4 @@
-/* Preview checks (PreviewCheck.tsx), under a Code chat's changes card: quiet and flush, Friday's variables so both themes follow.
+/* Preview checks (PreviewCheck.tsx), under a Code chat's changes card: quiet and flush, ACode's variables so both themes follow.
    The card measures its own width, not the window's: the column is 280px to 640px. */
 .pck { container-type: inline-size; margin: 0; border-top: 1px solid var(--border); }
 .pck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 36px; padding: 5px 8px 5px 12px; }

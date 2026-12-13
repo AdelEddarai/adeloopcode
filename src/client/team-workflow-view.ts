@@ -11,7 +11,7 @@ import { useTeamNow, type Team } from "./Teammates.js";
  * 2026-11-13: one list). In both editions; the hosted Crew's old link (?view=crew&tab=workflows) shows the same list.
  */
 export function openWorkflows(): void {
-  if (new URLSearchParams(location.search).get("view") === "automations") return void dispatchEvent(new CustomEvent("friday:same-page", { detail: "automations" }));
+  if (new URLSearchParams(location.search).get("view") === "automations") return void dispatchEvent(new CustomEvent("acode:same-page", { detail: "automations" }));
   history.pushState(null, "", "/?view=automations");
   dispatchEvent(new PopStateEvent("popstate"));
 }
@@ -55,7 +55,7 @@ export function useWorkflowNotices(): void {
       const invite = e.sid === t?.sid ? t?.invite : t?.rooms.find((r) => r.sid === e.sid)?.invite;
       try {
         const n = new Notification(e.status === "done" ? `${e.name} finished` : `${e.name} didn't finish`, { body: e.status === "done" ? `Its brief is in ${e.roomName}.` : (e.note ?? `See ${e.roomName}.`), tag: `workflow:${e.run}` });
-        n.onclick = () => (window.focus(), n.close(), e.sid && invite && dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: e.sid, invite } })));
+        n.onclick = () => (window.focus(), n.close(), e.sid && invite && dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: e.sid, invite } })));
       } catch {
         // Notifications are a courtesy; a browser that refuses them changes nothing.
       }

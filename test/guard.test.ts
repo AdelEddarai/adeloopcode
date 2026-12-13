@@ -84,7 +84,7 @@ test("a panel's fallback is its own; the details say where and what, in a few li
   const e = new Error("boom");
   e.stack = `Error: boom\n${Array.from({ length: 20 }, (_, i) => `    at f${i} (app.js:${i})`).join("\n")}`;
   const d = detailsOf("feed row", e, "\n    at Row\n    at Guard\n    at div");
-  assert.match(d, /^Friday couldn't draw a feed row: boom/);
+  assert.match(d, /^ACode couldn't draw a feed row: boom/);
   assert.ok(d.split("\n").length < 24, "a few lines, not the whole stack");
   assert.match(d, /In:\n {4}at Row/);
 });

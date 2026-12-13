@@ -25,7 +25,7 @@ export const WAKE_GAP_MS = 20_000;
  */
 export const sleptBetween = (lastTick: number, now: number, tickMs = WAKE_TICK_MS, gapMs = WAKE_GAP_MS): boolean => now - lastTick - tickMs >= gapMs;
 /** The desktop app's word that the computer woke or was unlocked (preload.ts onResume); undefined in a browser or an older app. */
-const onResume = (fn: () => void): (() => void) | undefined => (typeof window !== "undefined" ? (window as { fridayDesktop?: { onResume?: (fn: () => void) => () => void } }).fridayDesktop?.onResume?.(fn) : undefined);
+const onResume = (fn: () => void): (() => void) | undefined => (typeof window !== "undefined" ? (window as { acodeDesktop?: { onResume?: (fn: () => void) => () => void } }).acodeDesktop?.onResume?.(fn) : undefined);
 
 export type ConnState = "connecting" | "live" | "reconnecting" | "rejected" | "removed";
 /**

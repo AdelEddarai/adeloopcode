@@ -16,7 +16,7 @@ const file = (path: string, added: string[], o: Partial<DiffFile> = {}): DiffFil
 const conv = detectStyle(["fix(api): retry once", "feat(cart): add export", "chore(deps): bump deps", "docs(readme): say how"]);
 const plain = detectStyle(["Add export", "Fix retry", "Tidy the header"]);
 
-test("repo ways: protected paths (Friday's, the repo's, yours) and a title in the repo's commit style", () => {
+test("repo ways: protected paths (ACode's, the repo's, yours) and a title in the repo's commit style", () => {
   const list = protectedOf("# ours\nconfig/prod/**\n", ["secrets/"]);
   assert.deepEqual(
     protectedIn(["src/a.ts", "db/migrations/002.sql", "migrations/001.sql", "config/prod/app.yml", "secrets/x.txt", ".github/workflows/ci.yml", "services/api/Dockerfile", "docs/github.md"], list).map((p) => p.path),
@@ -153,7 +153,7 @@ test("item 6: a teammate's PR in brief: what it does, risks, files to read close
 
 // ── item 8 ──
 
-test("item 8: standup from real commits, PRs and sessions; Monday's yesterday is Friday", () => {
+test("item 8: standup from real commits, PRs and sessions; Monday's yesterday is ACode", () => {
   const mon = Date.UTC(2026, 11, 7, 9); // a Monday
   assert.equal(new Date(standupSince(mon)).getUTCDay(), 5);
   const tue = Date.UTC(2026, 11, 8, 9);

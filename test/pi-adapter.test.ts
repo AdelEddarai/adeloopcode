@@ -10,7 +10,7 @@ import { skillHomes } from "../src/runner/tool-commands.js";
 
 /**
  * Pi over its RPC mode (runner/adapters.ts pi), checked against real `pi --mode rpc` sessions (0.73.1) recorded with a stand-in
- * model (test/fixtures/pi): what it said is played back line by line, and what Friday writes back is kept to look at.
+ * model (test/fixtures/pi): what it said is played back line by line, and what ACode writes back is kept to look at.
  */
 const DIR = path.join(import.meta.dirname, "fixtures", "pi");
 const lines = (name: string) => readFileSync(path.join(DIR, `${name}.ndjson`), "utf8").trim().split("\n");
@@ -29,7 +29,7 @@ function play(name: string, t: Partial<TurnSpec>, during?: (got: AdapterOut[], l
   return { outs, writes, ended: () => ended, parse };
 }
 /** One gate question, as Pi's extension UI asks it. */
-const gateLine = (id: string, tool: string, input: Record<string, unknown>) => JSON.stringify({ type: "extension_ui_request", id, method: "input", title: "friday:tool", placeholder: JSON.stringify({ id: `call_${id}`, tool, input }) });
+const gateLine = (id: string, tool: string, input: Record<string, unknown>) => JSON.stringify({ type: "extension_ui_request", id, method: "input", title: "acode:tool", placeholder: JSON.stringify({ id: `call_${id}`, tool, input }) });
 function gated(t: Partial<TurnSpec>, tool: string, input: Record<string, unknown>) {
   const writes: Record<string, any>[] = [];
   const parse = pi.parser(spec(t), { cwd: "/work", write: (l) => writes.push(JSON.parse(l)), end: () => {} });
@@ -40,7 +40,7 @@ function gated(t: Partial<TurnSpec>, tool: string, input: Record<string, unknown
 const said = (outs: AdapterOut[], channel: "text" | "reasoning") => outs.filter((o): o is Extract<AdapterOut, { kind: "delta" }> => o.kind === "delta" && o.channel === channel).map((o) => o.text).join("");
 const has = (args: string[], a: string, b?: string) => args.some((x, i) => x === a && (b === undefined || args[i + 1] === b));
 
-test("Pi is one of Friday's coding tools, installed from npm and started in its RPC mode", () => {
+test("Pi is one of ACode's coding tools, installed from npm and started in its RPC mode", () => {
   assert.equal(ADAPTERS.pi, pi);
   assert.equal(TOOL_INFO.pi.install.npm, "@mariozechner/pi-coding-agent");
   assert.deepEqual(EFFORT_LEVELS.pi, ["low", "medium", "high", "xhigh"]);
@@ -194,10 +194,10 @@ test("a teammate's Auto puts every call to the runner, which holds it to the go-
   assert.equal(ask.tool, "read");
 });
 
-test("a gate question Friday can't read is refused, never let through", () => {
+test("a gate question ACode can't read is refused, never let through", () => {
   const writes: Record<string, any>[] = [];
   const parse = pi.parser(spec(), { cwd: "/work", write: (l) => writes.push(JSON.parse(l)), end: () => {} });
-  parse(JSON.stringify({ type: "extension_ui_request", id: "q", method: "input", title: "friday:tool", placeholder: "not json" }));
+  parse(JSON.stringify({ type: "extension_ui_request", id: "q", method: "input", title: "acode:tool", placeholder: "not json" }));
   assert.notEqual(writes[0]!.value, "yes");
 });
 
@@ -216,7 +216,7 @@ test("a yes-or-no from one of the person's own Pi extensions is theirs, and anyt
   assert.equal(auto[0]!.confirmed, true, "Auto says yes, as a person who always does");
 });
 
-test("stopped from Friday: abort is sent, and the turn ends as stopped, not failed", () => {
+test("stopped from ACode: abort is sent, and the turn ends as stopped, not failed", () => {
   const { outs, writes, parse } = play("aborted", { mode: "full" });
   assert.deepEqual(outs.at(-1), { kind: "done" });
   const p2: Record<string, any>[] = [];
@@ -272,7 +272,7 @@ test("signed in: a provider's key, a kept /login or providers of your own; never
   }
 });
 
-test("the gate is written once into Friday's folder, and asks Friday about every tool call", async () => {
+test("the gate is written once into ACode's folder, and asks ACode about every tool call", async () => {
   const home = await mkdtemp(path.join(tmpdir(), "pi-gate-"));
   try {
     const file = piGate(home);

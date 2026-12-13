@@ -349,7 +349,7 @@
     "prompt": [
      {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun the shell command: echo FRIDAY_AGY_CMD \u2014 then reply with exactly what it printed."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun the shell command: echo ACODE_AGY_CMD \u2014 then reply with exactly what it printed."
      }
     ]
    }
@@ -553,7 +553,7 @@
      "sessionUpdate": "user_message_chunk",
      "content": {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun the shell command: echo FRIDAY_AGY_CMD \u2014 then reply with exactly what it printed."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun the shell command: echo ACODE_AGY_CMD \u2014 then reply with exactly what it printed."
      }
     }
    }
@@ -585,15 +585,15 @@
      "toolCallId": "call_15704923695294972219",
      "name": "run_command",
      "args": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      },
      "status": "in_progress",
      "kind": "execute",
-     "title": "echo FRIDAY_AGY_CMD",
+     "title": "echo ACODE_AGY_CMD",
      "rawInput": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      }
@@ -613,15 +613,15 @@
      "toolCallId": "call_15704923695294972219",
      "name": "run_command",
      "args": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      },
      "status": "pending",
      "kind": "execute",
-     "title": "echo FRIDAY_AGY_CMD",
+     "title": "echo ACODE_AGY_CMD",
      "rawInput": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      }
@@ -641,15 +641,15 @@
      "toolCallId": "call_15704923695294972219",
      "name": "run_command",
      "args": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      },
      "status": "pending",
      "kind": "execute",
-     "title": "echo FRIDAY_AGY_CMD",
+     "title": "echo ACODE_AGY_CMD",
      "rawInput": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      }
@@ -695,15 +695,15 @@
      "toolCallId": "call_15704923695294972219",
      "name": "run_command",
      "args": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      },
      "status": "in_progress",
      "kind": "execute",
-     "title": "echo FRIDAY_AGY_CMD",
+     "title": "echo ACODE_AGY_CMD",
      "rawInput": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      }
@@ -723,20 +723,20 @@
      "toolCallId": "call_15704923695294972219",
      "name": "run_command",
      "args": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      },
      "status": "completed",
      "kind": "execute",
-     "title": "echo FRIDAY_AGY_CMD",
+     "title": "echo ACODE_AGY_CMD",
      "rawInput": {
-      "CommandLine": "echo FRIDAY_AGY_CMD",
+      "CommandLine": "echo ACODE_AGY_CMD",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run echo command"
      },
      "rawOutput": {
-      "output": "Command exited with code 0.\n\nCommand output:\nFRIDAY_AGY_CMD\r\n",
+      "output": "Command exited with code 0.\n\nCommand output:\nACODE_AGY_CMD\r\n",
       "exit_code": 0
      },
      "content": [
@@ -744,7 +744,7 @@
        "type": "content",
        "content": {
         "type": "text",
-        "text": "Command exited with code 0.\n\nCommand output:\nFRIDAY_AGY_CMD\r\n"
+        "text": "Command exited with code 0.\n\nCommand output:\nACODE_AGY_CMD\r\n"
        }
       }
      ]

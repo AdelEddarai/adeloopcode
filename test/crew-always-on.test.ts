@@ -1,5 +1,5 @@
 // The crew, always on (crew-always-on.ts, spec 24; Arun, 2026-12-08: "I WANT TO MAKE CREW SO ADVANCED AND BASICALLY 24/7 READY
-// AGENTS"): what ⌘Q does with the crew in hand, how Friday starts at login on each system, what's said after a sleep, when the
+// AGENTS"): what ⌘Q does with the crew in hand, how ACode starts at login on each system, what's said after a sleep, when the
 // computer is kept awake, and how the Crew page says where the crew lives.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -20,31 +20,31 @@ test("⌘Q quits with nothing in hand, asks with the crew working, waking soon o
   assert.equal(quitDecision(crew({ working: 1 }), "quit", NOW), "quit");
   assert.equal(quitDecision(crew({ working: 1, paused: true }), undefined, NOW), "quit", "a paused crew has nothing in hand");
   assert.equal(quitDecision(crew({ working: 1, elsewhere: "mini" }), undefined, NOW), "quit", "a crew moved to another computer runs there");
-  assert.equal(quitDetail(crew({ working: 2 }), "Mac", NOW), "2 crew mates are working. Keep Friday running in the background and they carry on while this Mac is awake.");
+  assert.equal(quitDetail(crew({ working: 2 }), "Mac", NOW), "2 crew mates are working. Keep ACode running in the background and they carry on while this Mac is awake.");
   assert.match(quitDetail(crew({ working: 1 }), "PC", NOW), /^A crew mate is working\..+this PC is awake\.$/);
   assert.match(quitDetail(crew({ nextAt: NOW + 25 * 60_000 }), "Mac", NOW), /^Something is due in 25m\./);
   assert.match(quitDetail(crew({ active: true }), "Mac", NOW), /^Your crew has routines and goals set\./);
 });
 
 test("launch at login per system: a hidden login item on macOS, --hidden on Windows, an autostart file on Linux", () => {
-  assert.deepEqual(loginItemPlan({ platform: "darwin", on: true, exe: "/Applications/Friday.app/Contents/MacOS/Friday", home: "/Users/m" }), { kind: "login-item", settings: { openAtLogin: true, openAsHidden: true } });
+  assert.deepEqual(loginItemPlan({ platform: "darwin", on: true, exe: "/Applications/ACode.app/Contents/MacOS/ACode", home: "/Users/m" }), { kind: "login-item", settings: { openAtLogin: true, openAsHidden: true } });
   assert.deepEqual(loginItemPlan({ platform: "darwin", on: false, exe: "x", home: "/Users/m" }), { kind: "login-item", settings: { openAtLogin: false, openAsHidden: false } });
-  const win = loginItemPlan({ platform: "win32", on: true, exe: "C:\\Users\\m\\AppData\\Local\\Programs\\Friday\\Friday.exe", home: "C:\\Users\\m" });
-  assert.deepEqual(win, { kind: "login-item", settings: { openAtLogin: true, path: "C:\\Users\\m\\AppData\\Local\\Programs\\Friday\\Friday.exe", args: [HIDDEN_ARG] } });
+  const win = loginItemPlan({ platform: "win32", on: true, exe: "C:\\Users\\m\\AppData\\Local\\Programs\\ACode\\ACode.exe", home: "C:\\Users\\m" });
+  assert.deepEqual(win, { kind: "login-item", settings: { openAtLogin: true, path: "C:\\Users\\m\\AppData\\Local\\Programs\\ACode\\ACode.exe", args: [HIDDEN_ARG] } });
   assert.deepEqual(loginItemPlan({ platform: "win32", on: false, exe: "F.exe", home: "C:\\" }), { kind: "login-item", settings: { openAtLogin: false, path: "F.exe", args: [] } });
-  const lin = loginItemPlan({ platform: "linux", on: true, exe: "/tmp/.mount_Friday/friday", appImage: "/home/m/Apps/Friday 0.4.13.AppImage", home: "/home/m" });
+  const lin = loginItemPlan({ platform: "linux", on: true, exe: "/tmp/.mount_ACode/friday", appImage: "/home/m/Apps/ACode 0.4.13.AppImage", home: "/home/m" });
   assert.equal(lin.kind, "autostart");
   if (lin.kind !== "autostart") return;
   assert.equal(lin.file, "/home/m/.config/autostart/friday.desktop");
-  assert.match(lin.text!, /^\[Desktop Entry\]\nType=Application\nName=Friday\n/);
-  assert.match(lin.text!, /\nExec="\/home\/m\/Apps\/Friday 0\.4\.13\.AppImage" --hidden\n/, "the AppImage itself, quoted, not its temporary mount");
+  assert.match(lin.text!, /^\[Desktop Entry\]\nType=Application\nName=ACode\n/);
+  assert.match(lin.text!, /\nExec="\/home\/m\/Apps\/ACode 0\.4\.13\.AppImage" --hidden\n/, "the AppImage itself, quoted, not its temporary mount");
   const xdg = loginItemPlan({ platform: "linux", on: true, exe: "/usr/bin/friday", home: "/home/m", configHome: "/home/m/.cfg/" });
   assert.ok(xdg.kind === "autostart" && xdg.file === "/home/m/.cfg/autostart/friday.desktop" && /\nExec=\/usr\/bin\/friday --hidden\n/.test(xdg.text!));
   const off = loginItemPlan({ platform: "linux", on: false, exe: "/usr/bin/friday", home: "/home/m" });
   assert.ok(off.kind === "autostart" && off.text === null, "off removes the file");
-  assert.equal(startedHidden(["/x/Friday", "--hidden"], false), true);
-  assert.equal(startedHidden(["/x/Friday"], true), true, "macOS: opened at login");
-  assert.equal(startedHidden(["/x/Friday"], false), false);
+  assert.equal(startedHidden(["/x/ACode", "--hidden"], false), true);
+  assert.equal(startedHidden(["/x/ACode"], true), true, "macOS: opened at login");
+  assert.equal(startedHidden(["/x/ACode"], false), false);
 });
 
 test("after a sleep with work in hand: one quiet line saying how long, and the phone's word as it goes", () => {

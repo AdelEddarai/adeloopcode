@@ -41,7 +41,7 @@ export type Command =
   /** Read the reviewers' comments on the session's pull request and hand the new ones to the agent. */
   | { type: "pr.feedback"; lane?: string }
   | { type: "pr.checks"; lane?: string }
-  /** Hand the pull request to Friday to see through to merge, or take it back. */
+  /** Hand the pull request to ACode to see through to merge, or take it back. */
   | { type: "pr.shepherd"; on: boolean; lane?: string }
   | { type: "pin.add"; path: string }
   /** Carry on by itself at `at`, when the coding tool's usage limit has reset. */
@@ -56,7 +56,7 @@ export type Command =
   | { type: "mesh.pause"; on: boolean }
   /** A person's say over a task on the board, from the team's list: hand it to someone else, try it again, send it back, drop it. */
   | { type: "board.task"; id: string; action: "reassign" | "retry" | "sendback" | "cancel" | "start" | "decline" | "add" | "edit" | "move" | "hold" | "resume" | "done"; to?: string; note?: string; /** add, edit: its words. move: its place in the line. */ title?: string; detail?: string; at?: number }
-  | { type: "lead.set"; lane: string | null; /** Friday's own pick, said as such (types.ts lead.set). */ auto?: boolean }
+  | { type: "lead.set"; lane: string | null; /** ACode's own pick, said as such (types.ts lead.set). */ auto?: boolean }
   /** A hub (hubs.ts): plan the work for several agents at once, approve the plan as changed, or call it off. */
   | { type: "hub.plan"; text: string }
   | { type: "hub.approve"; id: string; tasks?: { id: string; tool?: EngineTool }[] }
@@ -99,7 +99,7 @@ export type Command =
       approve?: { editor?: unknown };
       /** Switch the session's agent; null returns to the default agent. */
       agentId?: string | null;
-      /** Which model Friday Code runs; "" is the workspace default. */
+      /** Which model ACode Code runs; "" is the workspace default. */
       model?: string;
     }
   | { type: "lane.add"; name: string; agentId?: string | null; control?: LaneControl; controlMode?: ControlMode; trigger?: LaneTrigger; /** A member adding a lane for their own agent: it is theirs to drive, and nobody else's but an owner's. */ own?: boolean; /** A lane for somebody's own coding tool (Claude Code, Codex, Cursor): it runs on their machine, so a plan's agent limit does not apply. */ engine?: boolean }
@@ -119,7 +119,7 @@ export type Command =
   | { type: "link.update"; role: LinkRole; enabled?: boolean; rotate?: boolean }
   /** Reserve a lane for your own local CLI; instructions wait for it to connect. */
   | { type: "engine.expect"; tool: EngineTool; lane?: string }
-  /** Hand a lane back from someone's local CLI to Friday's own agent. */
+  /** Hand a lane back from someone's local CLI to ACode's own agent. */
   | { type: "engine.release"; lane?: string }
   /** Put the session's folder back to a checkpoint: undo a run, or redo one. */
   | { type: "folder.restore"; sha: string; lane?: string; /** Also set aside the conversation from this message on. */ rewindTo?: number }
@@ -143,7 +143,7 @@ export type CommandResult = { ok: true; seq: number; /** The lane a lane.add mad
 export interface CommandActor {
   id: string;
   name: string;
-  /** An agent outside Friday acting for this person over Friday's MCP server (outside-agents.ts), by its name: said on what it writes. */
+  /** An agent outside ACode acting for this person over ACode's MCP server (outside-agents.ts), by its name: said on what it writes. */
   via?: string;
 }
 
@@ -157,7 +157,7 @@ export type PipelineResolver = (userId: string, crewId: string, workspaceId: str
  * The model this workspace may actually run, given the one asked for.
  *
  * An agent built on a frontier model and shared with a Free workspace has to
- * keep working — it just runs on Friday's own model there. Downgrading beats
+ * keep working — it just runs on ACode's own model there. Downgrading beats
  * refusing: the person who was shared the agent didn't choose its model and
  * can't do anything about it.
  */
@@ -238,7 +238,7 @@ export class SessionCore {
     private resolveCrew: PipelineResolver = async () => null,
     private allowModel: ModelPolicy = async (_w, m) => m,
     private folder: FolderAccess | null = null,
-    /** Where this Friday lives, so a pull request can link back to its session. */
+    /** Where this ACode lives, so a pull request can link back to its session. */
     private appUrl = "",
     /** How many agents beyond the main one this workspace's plan runs side by side; the plan's, not the session's. */
     private laneCap: (workspaceId: string) => Promise<number> = async () => 6,
@@ -341,7 +341,7 @@ export class SessionCore {
       // carrying out what teammates asked, on a machine whose owner was no longer part of the session.
       const engine = state.engines[l];
       if (engine?.hostId === userId) {
-        // Taken out of the session (or its workspace, offboard.ts): said as that, not as the lane handed back to Friday Code, and
+        // Taken out of the session (or its workspace, offboard.ts): said as that, not as the lane handed back to ACode Code, and
         // their runner is closed for good. Made a viewer: handed back, as before.
         const why = reason === "removed" ? { reason: "removed" as const, ...(opts.workspace ? { workspace: true as const } : {}) } : { reason: "released" as const };
         await this.store.append(sid, SYSTEM, { type: "engine.detached", ...why, ...(engine.tool ? { tool: engine.tool } : {}) }, { lane: l });
@@ -365,7 +365,7 @@ export class SessionCore {
     const allowed = (p: "suggest" | "control" | "upload" | "invite") => owner || state.options.policy[role][p];
     const deny = (what: string) =>
       fail(role === "viewer" ? `Viewers can watch this session but can't ${what}.` : `${cap(role)}s can't ${what}.`);
-    // Settings are the owner's, with one exception: which model Friday Code uses
+    // Settings are the owner's, with one exception: which model ACode Code uses
     // and how hard it thinks. That is the day-to-day tuning of whoever is
     // steering, the plan already limits what can be chosen, and a model pill that
     // answered "owner only" was a control for nobody but the owner.
@@ -1126,10 +1126,10 @@ export class SessionCore {
         return said.ok ? ok(said.seq) : asDriver(said);
       }
 
-      // Seeing it through to merge: Friday watches the pull request, hands red checks and new comments to the agent, and pushes
+      // Seeing it through to merge: ACode watches the pull request, hands red checks and new comments to the agent, and pushes
       // what it fixes. The loop runs in the app; this is the person saying go, or stop. Pushing is theirs to allow, as committing is.
       case "pr.shepherd": {
-        if (!owner && laneDriver?.id !== m.id) return fail("Only the driver or an owner can hand the pull request to Friday.");
+        if (!owner && laneDriver?.id !== m.id) return fail("Only the driver or an owner can hand the pull request to ACode.");
         if (!cmd.on) {
           if (!state.shepherd) return ok(state.lastSeq);
           const off = await append({ type: "pr.shepherd", on: false, prUrl: state.shepherd.prUrl });
@@ -1394,12 +1394,12 @@ export class SessionCore {
         // Code 2" when one before it left, and what the board and the agents had said of it by name went to another.
         const name = freshLaneName(state, asked).slice(0, 44);
         if (state.lanes.length >= SESSION_LANES) return fail(`A session runs up to ${SESSION_LANES} agents beside the main one, and this one has them all.`);
-        // The plan limits Friday's own agents, which cost us something, whoever adds them. Someone's own coding tools run on their machine, any number.
+        // The plan limits ACode's own agents, which cost us something, whoever adds them. Someone's own coding tools run on their machine, any number.
         if (!cmd.engine) {
           const cap = await this.laneCap(state.workspaceId);
           const friday = state.lanes.filter((l) => !l.engine && !state.engines[l.id]?.tool).length;
           if (friday >= cap) {
-            return fail("Friday's own agents aren't part of this edition: add your own Claude Code, Codex, Cursor or another coding tool instead.");
+            return fail("ACode's own agents aren't part of this edition: add your own Claude Code, Codex, Cursor or another coding tool instead.");
           }
         }
         const agent = cmd.agentId ? await this.resolveAgent(m.id, cmd.agentId, state.workspaceId) : null;
@@ -1446,7 +1446,7 @@ export class SessionCore {
         if (!canDriveLane(state, m.id, lane)) return deny("change how hard this agent thinks");
         const tool = state.engines[lane]?.tool;
         // Only a tool whose effort control was checked takes one, at its own levels, or an ACP tool at the levels it said it has
-        // (not Cursor or Friday Code).
+        // (not Cursor or ACode Code).
         const levels = effortLevelsOf(state.engines[lane]);
         if (!levels.length) return fail("This agent doesn't take an effort level.");
         const effort = cmd.effort === "auto" || cmd.effort === null ? null : cmd.effort;
@@ -1519,7 +1519,7 @@ export class SessionCore {
         const r = await append({ type: "member.removed", userId: cmd.userId, name: target.name });
         if (!r.ok) return fail("Could not remove member.");
         await this.releaseWheels(sid, state, cmd.userId, "removed", () => true);
-        // Running on the removed person's own model, it would go on spending their key from their computer: back to Friday's.
+        // Running on the removed person's own model, it would go on spending their key from their computer: back to ACode's.
         return ok(r.seq);
       }
 
@@ -1588,7 +1588,7 @@ function cleanPolicy(p: PolicyPatch): PolicyPatch | null {
 
 /** A lane's display name, the way the room sees it. */
 export function laneName(state: SessionState, laneId: string): string {
-  // "Main", as the lane tabs call it: a second lane is often also Friday, and "Friday → Friday" says nothing. Two of a kind are
+  // "Main", as the lane tabs call it: a second lane is often also ACode, and "ACode → ACode" says nothing. Two of a kind are
   // told apart as the tabs tell them ("Claude Code 2"), so naming one reaches that one (uniqueLaneName).
   return uniqueLaneName(state, laneId);
 }

@@ -1,5 +1,5 @@
 // The Check panel v2 (Arun, 2026-12-06: "make this side panel more clearer", "show all of the checks in a session for audit/visibility"):
-// a chained command cut into steps, each step's own exit recorded only when Friday ran it stepped; the session's checks list, its
+// a chained command cut into steps, each step's own exit recorded only when ACode ran it stepped; the session's checks list, its
 // summary, filters and place; and the export as Markdown and JSON.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -74,7 +74,7 @@ test("an agent's own output carries no markers, so its command is never split in
 
 // ── The session's checks ──
 let seq = 0;
-const ev = (body: SessionEvent["body"], o: { lane?: string; ts?: number; actor?: SessionEvent["actor"] } = {}): SessionEvent => ({ seq: ++seq, ts: o.ts ?? 1_700_000_000_000 + seq * 60_000, actor: o.actor ?? { id: "friday", name: "Friday", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) });
+const ev = (body: SessionEvent["body"], o: { lane?: string; ts?: number; actor?: SessionEvent["actor"] } = {}): SessionEvent => ({ seq: ++seq, ts: o.ts ?? 1_700_000_000_000 + seq * 60_000, actor: o.actor ?? { id: "friday", name: "ACode", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) });
 const human = { id: "u1", name: "Arun", kind: "human" as const };
 function verdict(run: number, o: Partial<VerdictBody>): VerdictBody {
   return { type: "proof.verdict", run, root: run, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "src/a.ts", add: 3, del: 1 }], notChecked: [], where: "This computer", started: 0, ...o };

@@ -47,7 +47,7 @@ export interface OwnerRule {
 }
 
 export interface RepoWays {
-  /** Each command the repo itself uses, by kind, and where Friday found it ("package.json", "Makefile", "pyproject.toml"). */
+  /** Each command the repo itself uses, by kind, and where ACode found it ("package.json", "Makefile", "pyproject.toml"). */
   commands: Partial<Record<WayKind, { command: string; from: string }>>;
   /** npm, pnpm, yarn, bun, pip, poetry, uv, cargo, go, make. */
   manager?: string;
@@ -245,7 +245,7 @@ export const hasWays = (w: RepoWays | null | undefined): boolean => !!w && (Obje
  */
 export function waysNote(w: RepoWays | null | undefined): string {
   if (!w || !hasWays(w)) return "";
-  const out: string[] = ["How this repository works (Friday read it from the repo itself; follow it):"];
+  const out: string[] = ["How this repository works (ACode read it from the repo itself; follow it):"];
   const cmds = WAY_KINDS.filter((k) => w.commands[k]).map((k) => `${WAY_WORDS[k].toLowerCase()} \`${w.commands[k]!.command}\``);
   if (cmds.length) out.push(`- Its commands: ${cmds.join(", ")}. Use these, not others. Before you call a change done, run ${checksOf(w).map((c) => `\`${c.command}\``).join(", ") || "its checks"} and fix what fails.`);
   if (w.manager && /^(npm|pnpm|yarn|bun)$/.test(w.manager)) out.push(`- Packages are managed with ${w.manager}: never add another lockfile.`);
@@ -297,7 +297,7 @@ export const DEFAULT_PROTECTED = [
   "CODEOWNERS",
 ];
 
-/** A repo's own list (.friday/protected), with Friday's and the person's. */
+/** A repo's own list (.friday/protected), with ACode's and the person's. */
 export function protectedOf(repoList: string | null | undefined, personList: string[] = []): string[] {
   const own = (repoList ?? "")
     .split(/\r?\n/)

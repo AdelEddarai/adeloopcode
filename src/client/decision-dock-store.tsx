@@ -33,7 +33,7 @@ export function useDocked(sid: string): boolean {
 }
 
 /** Bring an item to the front of the dock and give it focus, from its thin line in the feed. */
-export const FOCUS_EVENT = "friday:decision-dock";
+export const FOCUS_EVENT = "acode:decision-dock";
 export const focusDockItem = (sid: string, key: string) => window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: { sid, key } }));
 
 /** "now", "4 min", "2 h": how long it has waited. */

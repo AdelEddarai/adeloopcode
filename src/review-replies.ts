@@ -1,6 +1,6 @@
 /**
  * Review comments handled (spec 26, item 5; Arun, 2026-12-09): when a teammate comments on your pull request, the comment is a row
- * on the pull request with one press to have an agent make the fix in a session; once the fix is pushed, Friday drafts the reply
+ * on the pull request with one press to have an agent make the fix in a session; once the fix is pushed, ACode drafts the reply
  * ("Done in a1b2c3d: …") for you to read, change and send. Nothing is posted without your press. Pure: the runner reads the comments
  * through your own gh and posts only what you sent (runner/eng.ts).
  */

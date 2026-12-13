@@ -185,7 +185,7 @@ test("the extension's wiring: the commands the package declares, the lens, the a
     stopView = () => context.subscriptions.forEach((x) => x?.dispose?.());
     await api.scan();
     assert.deepEqual(api.state().map((f: { rel: string }) => f.rel), ["a.ts"]);
-    for (const c of ["friday.todo.hand", "friday.todo.open", "friday.todo.refresh"]) {
+    for (const c of ["acode.todo.hand", "acode.todo.open", "acode.todo.refresh"]) {
       assert.ok(handlers[c], c);
       assert.ok(pkg.contributes.commands.some((x: { command: string }) => x.command === c), `${c} is declared`);
     }
@@ -194,26 +194,26 @@ test("the extension's wiring: the commands the package declares, the lens, the a
     const rows = provider!.getChildren(files[0]);
     const row = provider!.getTreeItem(rows[0]);
     assert.equal(row.label, "1 · first");
-    assert.equal(row.contextValue, "friday.todo");
-    assert.equal(row.command!.command, "friday.todo.open");
+    assert.equal(row.contextValue, "acode.todo");
+    assert.equal(row.command!.command, "acode.todo.open");
     const doc = { uri: { fsPath: path.join(root, "a.ts"), scheme: "file" }, lineCount: 2, getText: () => "x();\n// FIXME(ann): unsaved one\nmore();\n" };
     const lenses = lens!.provideCodeLenses(doc);
     assert.equal(lenses.length, 1, "from the editor's own text");
     assert.equal(lenses[0].command.title, "✳ Do this");
     assert.equal((lenses[0].range as { a: number }).a, 1);
-    await handlers["friday.todo.hand"](rows[0]);
+    await handlers["acode.todo.hand"](rows[0]);
     assert.equal(asked.length, 1);
     assert.equal(asked[0].kind, "todo");
     assert.equal(asked[0].problem, "first");
     assert.equal(asked[0].line, 1);
-    await handlers["friday.todo.hand"](rows[0]);
+    await handlers["acode.todo.hand"](rows[0]);
     assert.equal(asked.length, 1, "a double click is one ask");
     (vscode.workspace.textDocuments as unknown[]).push(doc);
-    await handlers["friday.todo.hand"](...(lenses[0].command.arguments as unknown[]));
+    await handlers["acode.todo.hand"](...(lenses[0].command.arguments as unknown[]));
     assert.equal(asked.length, 2);
     assert.equal(asked[1].source, "FIXME");
-    assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "friday.todos"));
-    assert.ok(pkg.contributes.viewsWelcome.some((v: { view: string }) => v.view === "friday.todos"));
+    assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "acode.todos"));
+    assert.ok(pkg.contributes.viewsWelcome.some((v: { view: string }) => v.view === "acode.todos"));
   } finally {
     stopView();
     await sleep(300);
@@ -288,11 +288,11 @@ test("the view follows the disk: no badge, an agent's edit takes the row away, a
     git("add", "."), git("commit", "-q", "-m", "one");
     const { api, state, handlers, asked, stop } = stand(root);
     stopView = stop;
-    assert.equal(state.contexts["friday.todosScanned"], undefined, "not looked yet");
+    assert.equal(state.contexts["acode.todosScanned"], undefined, "not looked yet");
     await api.scan();
-    assert.equal(state.contexts["friday.todosScanned"], true);
-    assert.equal(state.contexts["friday.hasTodos"], true);
-    assert.equal(state.view!.badge, undefined, "the TODO count is not a badge on the Friday icon");
+    assert.equal(state.contexts["acode.todosScanned"], true);
+    assert.equal(state.contexts["acode.hasTodos"], true);
+    assert.equal(state.view!.badge, undefined, "the TODO count is not a badge on the ACode icon");
     assert.match(state.view!.description!, /^2 in 1 file$/);
     const rowsOf = () => state.provider!.getChildren(state.provider!.getChildren()[0]);
     const authorOf = (i: number) => state.provider!.getTreeItem(rowsOf()[i]).description;
@@ -317,14 +317,14 @@ test("the view follows the disk: no badge, an agent's edit takes the row away, a
     // A stale row handed over: the old row said line 2, the file now has the marker on line 3.
     const stale = rowsOf()[0];
     writeFileSync(file, "// one\n// two\nconst x = 1;\n// FIXME: second\n");
-    await handlers["friday.todo.hand"](stale);
+    await handlers["acode.todo.hand"](stale);
     assert.equal(asked.length, 1);
     assert.equal(asked[0].line, 4, "the line it is on now, not the line the row had");
     assert.equal(asked[0].problem, "second");
     // And a marker that is gone is not sent.
     writeFileSync(file, "// one\n");
     const gone = { leaf: true, f: { file }, h: { line: 9, tag: "TODO", text: "removed already" } };
-    await handlers["friday.todo.hand"](gone);
+    await handlers["acode.todo.hand"](gone);
     assert.equal(asked.length, 1, "nothing sent for a comment that is not there");
     assert.ok(state.status.some((m) => /gone/.test(m)));
     // A file git ignores, one in a build folder and a file on another root with the same prefix are not listed.
@@ -375,7 +375,7 @@ test("a save keeps the authors; the view says when the first look is not done, a
 });
 
 test("the welcome text waits for the first look", () => {
-  const w = pkg.contributes.viewsWelcome.filter((v: { view: string }) => v.view === "friday.todos");
+  const w = pkg.contributes.viewsWelcome.filter((v: { view: string }) => v.view === "acode.todos");
   assert.ok(w.some((v: { when: string; contents: string }) => v.when === "!friday.todosScanned" && /Looking for/.test(v.contents)));
-  assert.ok(w.some((v: { when: string }) => v.when === "friday.todosScanned && !friday.hasTodos"));
+  assert.ok(w.some((v: { when: string }) => v.when === "acode.todosScanned && !friday.hasTodos"));
 });

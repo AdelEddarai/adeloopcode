@@ -11,7 +11,7 @@ import { runOf, type SessionState } from "../session/projection.js";
  * takes only a reader. Anything that doesn't read clearly as one of these stays as it is: a confident guess is worse than none.
  *
  * No longer switches anything (Arun, 2026-11-30: "do not auto switch modes too"): only the person changes a lane's mode. What is
- * left in use is revertTo, which puts back the mode picked by hand on a lane an older Friday switched, and modeOf; the readers
+ * left in use is revertTo, which puts back the mode picked by hand on a lane an older ACode switched, and modeOf; the readers
  * of a message's words stay for the tests and anything that only wants to describe a message.
  */
 

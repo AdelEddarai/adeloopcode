@@ -29,7 +29,7 @@ test("files an answer cites", () => {
 
 test("the runner reads git history for the files", async () => {
   const repo = mkdtempSync(path.join(tmpdir(), "ramp-"));
-  process.env.FRIDAY_HOME = mkdtempSync(path.join(tmpdir(), "ramp-home-"));
+  process.env.ACODE_HOME = mkdtempSync(path.join(tmpdir(), "ramp-home-"));
   const g = (env: Record<string, string>, ...a: string[]) => execFileSync("git", a, { cwd: repo, stdio: "ignore", env: { ...process.env, ...env } });
   g({}, "init", "-q", "-b", "main");
   mkdirSync(path.join(repo, "src", "ledger"), { recursive: true });

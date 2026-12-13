@@ -5,7 +5,7 @@ import { Icon } from "./icons.js";
 import type { Identity } from "./storage.js";
 
 /**
- * Your goals, on the home screen (goals.ts; Arun, 2026-10-31: Friday as the intelligence layer). Every goal you set, in a
+ * Your goals, on the home screen (goals.ts; Arun, 2026-10-31: ACode as the intelligence layer). Every goal you set, in a
  * session, a hub or a Crew room running on its own: at risk first and why, then waiting on you, then the nearest deadline.
  * One line each, opening where the work is. Nothing shows when there are no goals.
  */
@@ -34,7 +34,7 @@ export function GoalsCard({ identity }: { identity: Identity }) {
   const now = Date.now();
   const open = (g: TrackedGoal) => {
     const invite = data.invites[g.where.sid];
-    if (invite) dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: g.where.sid, invite } }));
+    if (invite) dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: g.where.sid, invite } }));
   };
   return (
     <section className="db-card goals-card" aria-label="Your goals">

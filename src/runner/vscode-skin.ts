@@ -3,26 +3,26 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Friday's look over VS Code's own chrome, where its settings and themes can't reach (Arun, 2026-11-19: "making these bigger and
+ * ACode's look over VS Code's own chrome, where its settings and themes can't reach (Arun, 2026-11-19: "making these bigger and
  * using the same like button click highlight and hover too", "get rid of this too" of the gear, "the friday logo" in the empty
  * editor). One stylesheet, linked from code-server's workbench page when the build is slimmed (slimBuild), so the copy in the app
- * and a downloaded one look the same. Colours follow VS Code's theme class (Friday Dark is vs-dark, Friday Light is vs), in the
- * values of Friday's own --hover and --hover-strong.
+ * and a downloaded one look the same. Colours follow VS Code's theme class (ACode Dark is vs-dark, ACode Light is vs), in the
+ * values of ACode's own --hover and --hover-strong.
  */
 
-/** Friday's mark (src/client/icons.tsx FridayMark), as a mask: the empty editor's logo takes the theme's colour. */
+/** ACode's mark (src/client/icons.tsx ACodeMark), as a mask: the empty editor's logo takes the theme's colour. */
 const MARK =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M 38.68 1.24 C36.65 1.88 35.24 3.07 32.04 6.8 C24.56 15.54 14.7 25.77 8.88 30.84 C4.19 34.91 3.18 36.23 2.55 39.11 C1.04 45.91 7.91 48.8 18.85 45.96 C31.99 42.54 42.92 31.29 46.23 17.75 C47.12 14.13 47.35 8.54 46.72 6.2 C45.54 1.85 42.54 0 38.68 1.24M55.99 1.22 C53.19 2.32 51.84 5.43 51.86 10.74 C51.95 28.14 66.72 44.5 84.45 46.82 C94.18 48.1 98.96 43.76 95.57 36.73 C94.8 35.13 93.98 34.22 90.41 31.04 C84.55 25.82 78.89 20.13 73.02 13.57 C71.89 12.3 70.16 10.38 69.17 9.29 C68.19 8.2 66.71 6.54 65.88 5.6 C64.32 3.82 63 2.59 61.99 1.98 C60.27 0.93 57.59 0.6 55.99 1.22M8.62 53.67 C4.37 54.42 2.36 56.4 2.39 59.83 C2.42 63.02 3.63 65.06 7.49 68.41 C9.81 70.43 17.12 77.35 18.97 79.28 C24.13 84.65 28.11 88.95 31.75 93.1 C35.39 97.26 36.39 98.09 38.53 98.75 C42.57 100 45.71 97.96 46.69 93.44 C48.34 85.85 45.35 75.8 39.14 68.04 C37.71 66.25 34.25 62.83 32.38 61.34 C25.5 55.9 15.1 52.54 8.62 53.67M84.74 53.59 C75.34 54.89 65.7 60.44 59.7 68 C55.8 72.92 52.97 79.05 52.12 84.41 C51.71 87 51.71 91.83 52.12 93.48 C53.04 97.2 55 99.09 57.93 99.09 C61.1 99.08 63.18 97.69 67.3 92.85 C72.31 86.94 83.74 75.14 88.5 70.94 C89.67 69.91 91.32 68.45 92.17 67.69 C98.34 62.2 97.93 55.65 91.32 53.85 C90.1 53.52 86.32 53.37 84.74 53.59"/></svg>`,
   );
 
-/** A magnifier for the search box (the stroke of Friday's own search icon), as a mask. */
+/** A magnifier for the search box (the stroke of ACode's own search icon), as a mask. */
 const LOOKING_GLASS =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`);
 
-export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-skin.ts). */
+export const ACODE_SKIN_CSS = `/* ACode's skin for VS Code (src/runner/vscode-skin.ts). */
 .monaco-workbench { --fr-hover: rgb(255 255 255 / .06); --fr-press: rgb(255 255 255 / .1); --fr-mark: rgb(255 255 255 / .09); --fr-key: rgb(255 255 255 / .07);
   --fr-card: #1f1f1f; --fr-border: rgb(255 255 255 / .08); --fr-border-strong: rgb(255 255 255 / .12); --fr-ink: #ededed; --fr-ink-2: #b5b5b5; --fr-muted: #929292;
   --fr-find: color-mix(in srgb, #f2b453 34%, transparent); --fr-shadow: 0 0 0 1px rgb(255 255 255 / .04), 0 12px 32px rgb(0 0 0 / .45);
@@ -32,16 +32,16 @@ export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-
   --fr-find: color-mix(in srgb, #f2b453 45%, transparent); --fr-shadow: 0 12px 32px rgb(0 0 0 / .12);
   --fr-badge: #3a3a3a; --fr-badge-ink: #ffffff; --fr-conflict-cur: #1d7a4b; --fr-conflict-inc: #2f5fc4; --fr-conflict-bg: color-mix(in srgb, #f2b453 18%, transparent); --fr-conflict-line: color-mix(in srgb, #c98a16 40%, transparent); --fr-conflict-ink: #9a5507; }
 
-/* The right side bar is the room Friday's chat lies over (VsCodeView.tsx): its own title and views stay unseen beneath it, so
+/* The right side bar is the room ACode's chat lies over (VsCodeView.tsx): its own title and views stay unseen beneath it, so
    nothing flashes there while the chat draws. Its edge (the sash) is the IDE's, and resizes the chat. */
 .monaco-workbench .part.auxiliarybar > * { visibility: hidden; }
-/* The IDE's notices and their list, beside the chat rather than under it (FRIDAY_SKIN_JS sets --fr-aux-w to the bar's width). */
+/* The IDE's notices and their list, beside the chat rather than under it (ACODE_SKIN_JS sets --fr-aux-w to the bar's width). */
 .monaco-workbench > .notifications-toasts, .monaco-workbench > .notifications-center { margin-right: var(--fr-aux-w, 0px); }
 
-/* Go to File, the command palette and every other pick list: Friday's search window (SearchModal.tsx .quick.srch). A card with a
+/* Go to File, the command palette and every other pick list: ACode's search window (SearchModal.tsx .quick.srch). A card with a
    hairline border and a soft shadow, the query on a roomy line of its own with a magnifier, a rule under it, rounded rows with
-   Friday's selected fill, matches marked in amber. Row heights stay VS Code's: its list places rows by them. */
-/* Under Friday's search pill wherever it sits (FRIDAY_SKIN_JS sets --fr-qi-x from where Friday says the pill is). */
+   ACode's selected fill, matches marked in amber. Row heights stay VS Code's: its list places rows by them. */
+/* Under ACode's search pill wherever it sits (ACODE_SKIN_JS sets --fr-qi-x from where ACode says the pill is). */
 .monaco-workbench .quick-input-widget { translate: var(--fr-qi-x, 0px) 0; }
 .monaco-workbench .quick-input-widget { --vscode-list-highlightForeground: var(--fr-ink); --vscode-list-focusHighlightForeground: var(--fr-ink); --vscode-quickInputList-focusForeground: var(--fr-ink); margin-top: 6px; padding: 0 !important; border: 1px solid var(--fr-border-strong) !important; border-radius: 12px !important; background-color: var(--fr-card) !important; box-shadow: var(--fr-shadow) !important; overflow: hidden; }
 .monaco-workbench .quick-input-widget .quick-input-titlebar { background: transparent !important; }
@@ -76,7 +76,7 @@ export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-
 .monaco-workbench .quick-input-widget .quick-input-list .monaco-keybinding-key { border: 0 !important; box-shadow: none !important; background-color: var(--fr-key) !important; border-radius: 5px; color: var(--fr-ink-2) !important; }
 .monaco-workbench .quick-input-widget .quick-input-message { color: var(--fr-muted); }
 
-/* The activity bar: each view a 36px rounded square in the 48px bar, a 20px icon, Friday's hover and pressed fill, and no
+/* The activity bar: each view a 36px rounded square in the 48px bar, a 20px icon, ACode's hover and pressed fill, and no
    coloured line beside the open one (the rail's own buttons, Sidebar.tsx .oss-rail-btn). */
 .monaco-workbench .activitybar > .content .monaco-action-bar .action-item { width: 36px; height: 36px; margin: 4px auto 0; border-radius: 9px; transition: background-color 120ms ease; }
 .monaco-workbench .activitybar > .content .monaco-action-bar .action-item:hover { background-color: var(--fr-hover); }
@@ -93,14 +93,14 @@ export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-
 /* At the square's bottom right, under the icon's corner, not over its top (Arun, 2026-11-19: "move that notification to the bottom right"). */
 .monaco-workbench .activitybar > .content .monaco-action-bar .badge { position: absolute; top: auto !important; left: auto !important; right: 0 !important; bottom: 1px !important; width: auto !important; height: auto !important; }
 .monaco-workbench .activitybar > .content .monaco-action-bar .badge .badge-content { position: static !important; box-sizing: border-box; min-width: 14px; height: 14px; padding: 0 3.5px !important; border-radius: 7px; background-color: var(--fr-badge) !important; color: var(--fr-badge-ink) !important; font-size: 9px !important; font-weight: 600; line-height: 14px !important; text-align: center; box-shadow: 0 0 0 2px var(--vscode-activityBar-background); }
-/* No remote-window button at the status bar's start: Friday runs VS Code on this computer, and its list is empty here. */
+/* No remote-window button at the status bar's start: ACode runs VS Code on this computer, and its list is empty here. */
 .monaco-workbench .statusbar-item#status\\.host { display: none !important; }
 /* The gear at the foot stays, VS Code's settings, keyboard shortcuts, themes and extensions behind it (Arun, 2026-11-19: "we need a
-   way to see the ide settings... add back the setting button in the rail at the bottom"); accounts don't, Friday signs nothing in. */
+   way to see the ide settings... add back the setting button in the rail at the bottom"); accounts don't, ACode signs nothing in. */
 .monaco-workbench .activitybar .action-item:has(.codicon-accounts-view-bar-icon) { display: none !important; }
 .monaco-workbench .activitybar > .content > :not(.composite-bar) .action-item { margin-bottom: 6px; }
 
-/* The empty editor: Friday's mark in place of VS Code's, and its shortcuts as rows that look as clickable as they are. */
+/* The empty editor: ACode's mark in place of VS Code's, and its shortcuts as rows that look as clickable as they are. */
 .monaco-workbench .editor-group-watermark .watermark-container .letterpress {
   width: 72px !important; height: 72px !important; max-width: none !important; aspect-ratio: 1 / 1; margin: 0 auto 26px;
   background-image: none !important; background-color: var(--fr-mark);
@@ -113,7 +113,7 @@ export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-
 .monaco-workbench .editor-group-watermark .watermark-entry:hover { background-color: var(--fr-hover); }
 .monaco-workbench .editor-group-watermark .watermark-entry:active { background-color: var(--fr-press); }
 .monaco-workbench .editor-group-watermark .watermark-entry .watermark-label { flex: 1 1 auto; text-align: left; }
-/* A hairline under the editor's tabs, at the same 35px as the rule under Friday's chat tabs beside it, so the two run as one line
+/* A hairline under the editor's tabs, at the same 35px as the rule under ACode's chat tabs beside it, so the two run as one line
    across the window (Arun, 2026-11-19: "line up this horizontal line too"). */
 .monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-and-actions-container { box-shadow: inset 0 -1px 0 var(--fr-border); }
 .monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-and-actions-container .tab.active { box-shadow: none; }
@@ -153,7 +153,7 @@ export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-
 .monaco-editor .codelens-decoration.fr-lens > a:hover { background-color: var(--fr-press); color: var(--fr-ink) !important; }
 .monaco-editor .codelens-decoration.fr-lens > a.fr-star::first-letter { color: #d97757; }
 
-/* Friday's own rows above and below VS Code's (FRIDAY_SKIN_JS): Open File, Open Folder, and the recent folders. */
+/* ACode's own rows above and below VS Code's (ACODE_SKIN_JS): Open File, Open Folder, and the recent folders. */
 .monaco-workbench .editor-group-watermark .fr-rows { display: flex; flex-direction: column; gap: 2px; }
 .monaco-workbench .editor-group-watermark .fr-rows.fr-start { margin-bottom: 2px; }
 .monaco-workbench .editor-group-watermark .fr-recent-h { margin: 18px 10px 6px; color: var(--fr-muted); font-size: 12px; font-weight: 500; text-align: left; }
@@ -169,11 +169,11 @@ export const FRIDAY_SKIN_CSS = `/* Friday's skin for VS Code (src/runner/vscode-
 
 /**
  * The empty editor's own rows (Arun, 2026-11-19: "also list recent projects opened and open folder and open file and stuff"): Open
- * File and Open Folder above VS Code's shortcuts, the folders opened lately below. Friday's page knows the folders, so it sends
- * them (postMessage, only from the window that holds this frame) and is told which was clicked; a folder opens through Friday, which
+ * File and Open Folder above VS Code's shortcuts, the folders opened lately below. ACode's page knows the folders, so it sends
+ * them (postMessage, only from the window that holds this frame) and is told which was clicked; a folder opens through ACode, which
  * starts VS Code on it, as Open Folder does. Text only, never markup, from the page.
  */
-export const FRIDAY_SKIN_JS = `(() => {
+export const ACODE_SKIN_JS = `(() => {
   "use strict";
   let recents = [];
   let current = "";
@@ -210,8 +210,8 @@ export const FRIDAY_SKIN_JS = `(() => {
       paint(box);
     });
   };
-  // The pick lists under Friday's search pill (Arun, 2026-11-19: "make sure this always appears centered... whatever the layout
-  // is"): the pill's middle, in this frame's pixels, sent by Friday; VS Code centres them in the frame, so they are moved by the
+  // The pick lists under ACode's search pill (Arun, 2026-11-19: "make sure this always appears centered... whatever the layout
+  // is"): the pill's middle, in this frame's pixels, sent by ACode; VS Code centres them in the frame, so they are moved by the
   // difference, never past the frame's edges. VS Code's own width for them: 62% of the window, 600px at most.
   let pillX = null;
   const centre = () => {
@@ -223,7 +223,7 @@ export const FRIDAY_SKIN_JS = `(() => {
     root.style.setProperty("--fr-qi-x", Math.round(shift) + "px");
   };
   addEventListener("resize", centre);
-  // Where the editor area is in this frame, told to Friday: its search pill is centred over it, over the empty editor's mark and
+  // Where the editor area is in this frame, told to ACode: its search pill is centred over it, over the empty editor's mark and
   // whatever is open, as the side bar and the agent column come and go (Arun, 2026-11-19: "make sure the search bar is centered").
   let lastEditor = "";
   const sayEditor = () => {
@@ -244,7 +244,7 @@ export const FRIDAY_SKIN_JS = `(() => {
     sayEditor();
   };
   addEventListener("resize", sayEditor);
-  // The right side bar's box, told to Friday: its chat lies exactly over it, above the status bar, so the status bar is the
+  // The right side bar's box, told to ACode: its chat lies exactly over it, above the status bar, so the status bar is the
   // window's one footer and the bar's own edge resizes the chat (Arun, 2026-11-20: "the native vscode footer needs to the be
   // running across the full length of the footer"). Sent on every change of place, size or showing.
   let lastAux = "";
@@ -271,7 +271,7 @@ export const FRIDAY_SKIN_JS = `(() => {
     sayAux();
   };
   addEventListener("resize", sayAux);
-  // The bar to a width Friday asks for (the chat's own, kept between runs): the IDE keeps the bar's size itself and has no command
+  // The bar to a width ACode asks for (the chat's own, kept between runs): the IDE keeps the bar's size itself and has no command
   // to set it, so its edge is dragged there once, as a person would.
   const sizeAux = (want) => {
     const aux = document.querySelector(".monaco-workbench .part.auxiliarybar");
@@ -296,8 +296,8 @@ export const FRIDAY_SKIN_JS = `(() => {
       // The IDE took no drag it didn't see a pointer for: the bar keeps its size.
     }
   };
-  // Keys pressed in an editor, said to Friday at most every 2 seconds: its pings wait for a pause (Arun, 2026-11-19, wave 4: "while
-  // you're typing in the editor, Friday holds its pings"). Only real keys, from the keyboard: an agent's edits are not typing.
+  // Keys pressed in an editor, said to ACode at most every 2 seconds: its pings wait for a pause (Arun, 2026-11-19, wave 4: "while
+  // you're typing in the editor, ACode holds its pings"). Only real keys, from the keyboard: an agent's edits are not typing.
   let lastTyped = 0;
   document.addEventListener("keydown", (e) => {
     // Printable keys and Backspace, Delete, Enter, in a file's editor: not arrows, Tab, F-keys, nor the find box, the Source Control
@@ -320,15 +320,15 @@ export const FRIDAY_SKIN_JS = `(() => {
     if (e.data.kind !== "recents") return;
     const ok = (s) => typeof s === "string" && s.length < 2000;
     recents = Array.isArray(e.data.folders) ? e.data.folders.filter((f) => f && ok(f.path) && ok(f.name)).slice(0, 12) : [];
-    // Friday's app has the system's open panel: VS Code's Open buttons use it (nativePickers).
+    // ACode's app has the system's open panel: VS Code's Open buttons use it (nativePickers).
     if (e.data.native === true) window.__fridayPick = (what) => tell({ kind: "pick", what: String(what) });
     else delete window.__fridayPick;
     current = ok(e.data.current) ? e.data.current : "";
     sweep();
   });
-  // (Friday IDE ships in English only, so the conflict row is told by its English "Accept ..." links.)
+  // (ACode IDE ships in English only, so the conflict row is told by its English "Accept ..." links.)
   // A row of editor actions, told by what its links say: a merge conflict's ("Accept Current Change"...) is the banner (fr-conflict),
-  // Friday's own over a function ("Explain", "Test", "Fix", "Refactor") the quiet row (fr-lens). The class is set on every look, so
+  // ACode's own over a function ("Explain", "Test", "Fix", "Refactor") the quiet row (fr-lens). The class is set on every look, so
   // a row the editor reuses for other links loses the one it had.
   const tagLenses = () => {
     document.querySelectorAll(".monaco-editor .codelens-decoration").forEach((d) => {
@@ -356,7 +356,7 @@ export function roomierPickLists(js: string): string {
 /**
  * The Extensions view's Installed list as one plain "Installed" (Arun, 2026-11-19: "get rid of this 127.0.0.1:XXXXX installed
  * thing"): code-server serves VS Code as a remote, so its list was titled with the server's address, beside an empty "Browser -
- * Installed" list for in-browser extensions Friday doesn't use. A build without these lines keeps its own titles.
+ * Installed" list for in-browser extensions ACode doesn't use. A build without these lines keeps its own titles.
  */
 export function plainInstalledList(js: string): string {
   return js
@@ -367,7 +367,7 @@ export function plainInstalledList(js: string): string {
 /**
  * Recommended extensions (Arun, 2026-11-19: "also show recommended extensions too"): code-server's product file has none, so the
  * Recommended list stayed empty. VS Code's own rule, the language of a file opened, with a reviewed set from Open VSX (the gallery
- * Friday uses), each one the language's usual choice.
+ * ACode uses), each one the language's usual choice.
  */
 export const RECOMMENDED_EXTENSIONS: Record<string, string[]> = {
   "ms-python.python": ["python"],
@@ -413,9 +413,9 @@ async function recommendExtensions(dir: string): Promise<void> {
 }
 
 /**
- * VS Code's Open Folder, Open… and Open File… open the system's own picker inside Friday's app (Arun, 2026-11-19: "the VScode
- * native open folder needs to open up finder"), not the in-window list the web build has: each starts by handing over to Friday
- * (the skin's script, globalThis.__fridayPick) when Friday has said it can. Elsewhere (a browser) they are VS Code's as they were.
+ * VS Code's Open Folder, Open… and Open File… open the system's own picker inside ACode's app (Arun, 2026-11-19: "the VScode
+ * native open folder needs to open up finder"), not the in-window list the web build has: each starts by handing over to ACode
+ * (the skin's script, globalThis.__fridayPick) when ACode has said it can. Elsewhere (a browser) they are VS Code's as they were.
  */
 export function nativePickers(js: string): string {
   const hook = (name: string, what: string) => (s: string) =>
@@ -428,8 +428,8 @@ export async function applySkin(dir: string): Promise<void> {
   const wb = path.join(dir, "lib", "vscode", "out", "vs", "code", "browser", "workbench");
   const html = path.join(wb, "workbench.html");
   if (!existsSync(html)) return;
-  await writeFile(path.join(wb, "friday.css"), FRIDAY_SKIN_CSS);
-  await writeFile(path.join(wb, "friday.js"), FRIDAY_SKIN_JS);
+  await writeFile(path.join(wb, "friday.css"), ACODE_SKIN_CSS);
+  await writeFile(path.join(wb, "friday.js"), ACODE_SKIN_JS);
   let page = await readFile(html, "utf8");
   const before = page;
   const link = `<link rel="stylesheet" href="{{WORKBENCH_WEB_BASE_URL}}/out/vs/code/browser/workbench/workbench.css">`;

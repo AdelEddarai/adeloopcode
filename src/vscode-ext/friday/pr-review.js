@@ -1,14 +1,14 @@
 "use strict";
 // Review a teammate's pull request in the IDE (Arun, 2026-11-19, wave 3: "Review your teammates' pull requests in the IDE: their branch
 // checked out on the side, the diff in the editor, comments where the lines are, and an agent's first pass"). The window is open on a
-// copy Friday checked the pull request out in (src/runner/pr-ide.ts): its review threads are comment threads on their lines
+// copy ACode checked the pull request out in (src/runner/pr-ide.ts): its review threads are comment threads on their lines
 // ("Pull request", from GitHub through the person's own gh), the person adds a comment on a line or a reply under one, the agent's
 // first pass adds drafts they keep, edit or drop, and Submit review is the one button that posts: it asks first, because it speaks as
 // them. Nothing is posted by anything else, and the words of a comment never go anywhere until then.
 const fs = require("node:fs");
 const path = require("node:path");
 
-const CONTROLLER = "friday.prReview";
+const CONTROLLER = "acode.prReview";
 
 /** What a teammate wrote, drawn as Markdown without anything that loads from elsewhere: no image, and raw HTML stays text. */
 function safeMarkdown(text) {
@@ -99,12 +99,12 @@ function restorable(saved) {
 }
 
 function register(vscode, context, { roots }) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   const cmd = (id, fn) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
   const here = () => (vscode.window && vscode.window.showInformationMessage ? vscode.window : null);
   // The commands are in the palette either way: outside a pull request's copy they say so.
-  const notHere = () => here() && here().showInformationMessage("Open a pull request from Friday's Code Review first: Review in the IDE.");
+  const notHere = () => here() && here().showInformationMessage("Open a pull request from ACode's Code Review first: Review in the IDE.");
   const needs = vscode.comments && vscode.comments.createCommentController && vscode.CommentThreadCollapsibleState && vscode.CommentMode;
   let ctx = null;
   let controller = null;
@@ -125,21 +125,21 @@ function register(vscode, context, { roots }) {
   let bar = [];
   const changed = vscode.EventEmitter ? new vscode.EventEmitter() : null;
   if (changed) context.subscriptions.push(changed);
-  const key = () => `friday.pr.${ctx.url}`;
+  const key = () => `acode.pr.${ctx.url}`;
 
-  /** `ms`: how long to wait for the answer (the first pass takes minutes; Friday ends it at four, so its own words come back first). */
+  /** `ms`: how long to wait for the answer (the first pass takes minutes; ACode ends it at four, so its own words come back first). */
   async function call(op, extra, ms) {
-    if (!base || !token) throw new Error("Friday is not connected to this editor. Reopen Code in Friday.");
+    if (!base || !token) throw new Error("ACode is not connected to this editor. Reopen Code in ACode.");
     const res = await fetch(`${base.replace(/\/+$/, "")}/api/vscode/pr`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-friday-vscode": token },
       body: JSON.stringify({ root: ctx ? ctx.dir : "", op, ...extra }),
       ...(ms && typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(ms) } : {}),
     }).catch((e) => {
-      throw new Error(e && e.name === "TimeoutError" ? "Friday took too long to answer. Try again." : e && e.message === "fetch failed" ? "Couldn't reach Friday. Is it still open?" : (e && e.message) || String(e));
+      throw new Error(e && e.name === "TimeoutError" ? "ACode took too long to answer. Try again." : e && e.message === "fetch failed" ? "Couldn't reach ACode. Is it still open?" : (e && e.message) || String(e));
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok || body.error) throw new Error(body.error || `Friday answered ${res.status}`);
+    if (!res.ok || body.error) throw new Error(body.error || `ACode answered ${res.status}`);
     return body;
   }
 
@@ -165,9 +165,9 @@ function register(vscode, context, { roots }) {
   }
   const mineNote = (i) =>
     note({
-      author: i.kind === "draft" ? "Friday's agent" : me || "You",
+      author: i.kind === "draft" ? "ACode's agent" : me || "You",
       body: i.body,
-      context: i.kind === "draft" ? "friday.draft" : "friday.pending",
+      context: i.kind === "draft" ? "acode.draft" : "acode.pending",
       label: i.kind === "draft" ? i.label || "Draft · not posted" : i.kind === "reply" ? "Pending reply · posts when you submit the review" : "Pending · posts when you submit the review",
     });
 
@@ -231,9 +231,9 @@ function register(vscode, context, { roots }) {
       const startLine = t.startLine && t.startLine < line ? t.startLine : undefined;
       let vt = null;
       if (!gone) {
-        vt = controller.createCommentThread(file, rangeOf(line, startLine), t.comments.map((c) => note({ author: c.author, body: c.body, markdown: true, context: "friday.github", at: c.at })));
+        vt = controller.createCommentThread(file, rangeOf(line, startLine), t.comments.map((c) => note({ author: c.author, body: c.body, markdown: true, context: "acode.github", at: c.at })));
         vt.canReply = true;
-        vt.contextValue = "friday.prThread";
+        vt.contextValue = "acode.prThread";
         vt.label = [t.resolved ? "Resolved" : "", t.outdated ? "Outdated" : "", t.removed ? "On a removed line" : "", t.file ? "On the file" : "", t.more ? "More on GitHub" : ""].filter(Boolean).join(" · ") || "Review";
         // Drawn folded and opened a moment later: opened while the diff's editors are still being built, the IDE logs errors for them.
         vt.collapsibleState = vscode.CommentThreadCollapsibleState.Collapsed;
@@ -263,7 +263,7 @@ function register(vscode, context, { roots }) {
   };
 
   async function load(quiet) {
-    if (busy && quiet !== "force") return here() && !quiet ? here().showInformationMessage("Friday is already reading the pull request.") : undefined;
+    if (busy && quiet !== "force") return here() && !quiet ? here().showInformationMessage("ACode is already reading the pull request.") : undefined;
     busy = true;
     try {
       const got = await call("threads");
@@ -298,7 +298,7 @@ function register(vscode, context, { roots }) {
       const rel = relPath(ctx.dir, r.thread.uri.fsPath);
       if (!rel) {
         r.thread.dispose();
-        return here() && here().showWarningMessage("Comments go on the pull request's own files, in the copy Friday checked out.");
+        return here() && here().showWarningMessage("Comments go on the pull request's own files, in the copy ACode checked out.");
       }
       const span = lineSpan(r.thread.range);
       items.push({ kind: "comment", path: rel, line: span.line, ...(span.startLine ? { startLine: span.startLine } : {}), body: text });
@@ -315,7 +315,7 @@ function register(vscode, context, { roots }) {
   }
 
   const note$ = (n) => (n && typeof n === "object" ? itemOf(n) : null);
-  cmd("friday.pr.keepDraft", (n) => {
+  cmd("acode.pr.keepDraft", (n) => {
     const i = note$(n);
     if (!i || i.kind !== "draft") return;
     i.kind = "comment";
@@ -329,7 +329,7 @@ function register(vscode, context, { roots }) {
     save();
   };
   // Edit asks in a box over the editor with the words in it, rather than editing in the thread's own box: the same on every IDE.
-  cmd("friday.pr.editNote", async (n) => {
+  cmd("acode.pr.editNote", async (n) => {
     const i = note$(n);
     if (!i) return;
     const text = await vscode.window.showInputBox({ title: i.kind === "draft" ? "Edit the agent's draft" : "Edit your comment", value: i.body, ignoreFocusOut: true, prompt: `${i.path}:${i.line}. Posted only when you submit the review.` });
@@ -340,11 +340,11 @@ function register(vscode, context, { roots }) {
     sync(i);
     save();
   });
-  cmd("friday.pr.dropNote", (n) => {
+  cmd("acode.pr.dropNote", (n) => {
     const i = note$(n);
     if (i) drop(i);
   });
-  cmd("friday.pr.reply", (r) => void reply(r));
+  cmd("acode.pr.reply", (r) => void reply(r));
 
   /** The agent's first pass: its findings arrive as drafts on their lines, marked as drafts, for the person to keep, edit or drop. */
   async function firstPass() {
@@ -468,14 +468,14 @@ function register(vscode, context, { roots }) {
       await openAt(rel, 1);
     }
   }
-  cmd("friday.pr.openFile", (rel) => (typeof rel === "string" ? openDiff(rel) : undefined));
-  cmd("friday.pr.reveal", (rel, line) => (typeof rel === "string" ? openAt(rel, Number(line) || 1) : undefined));
-  cmd("friday.pr.loose", (f) => f && here() && here().showInformationMessage(`${f.title}${f.detail ? `\n\n${f.detail}` : ""}${f.path ? `\n\n${f.path}${f.line ? `:${f.line}` : ""}` : ""}`, { modal: true }));
-  cmd("friday.pr.firstPass", () => void firstPass());
-  cmd("friday.pr.submit", () => void submit());
-  cmd("friday.pr.refresh", () => (ctx ? load(false) : notHere()));
+  cmd("acode.pr.openFile", (rel) => (typeof rel === "string" ? openDiff(rel) : undefined));
+  cmd("acode.pr.reveal", (rel, line) => (typeof rel === "string" ? openAt(rel, Number(line) || 1) : undefined));
+  cmd("acode.pr.loose", (f) => f && here() && here().showInformationMessage(`${f.title}${f.detail ? `\n\n${f.detail}` : ""}${f.path ? `\n\n${f.path}${f.line ? `:${f.line}` : ""}` : ""}`, { modal: true }));
+  cmd("acode.pr.firstPass", () => void firstPass());
+  cmd("acode.pr.submit", () => void submit());
+  cmd("acode.pr.refresh", () => (ctx ? load(false) : notHere()));
   // Its address is the pull request's, or a comment's (a thread whose file is gone, or with more comments than were read).
-  cmd("friday.pr.openOnGitHub", (url) => (ctx && vscode.env && vscode.env.openExternal ? vscode.env.openExternal(vscode.Uri.parse(typeof url === "string" && /^https:\/\/github\.com\//.test(url) ? url : ctx.url)) : notHere()));
+  cmd("acode.pr.openOnGitHub", (url) => (ctx && vscode.env && vscode.env.openExternal ? vscode.env.openExternal(vscode.Uri.parse(typeof url === "string" && /^https:\/\/github\.com\//.test(url) ? url : ctx.url)) : notHere()));
 
   // ── the Pull request view and the bar ───────────────────────────────────────────────────────────────────────────────────
 
@@ -489,8 +489,8 @@ function register(vscode, context, { roots }) {
         const n = counts(items);
         return [
           { kind: "head" },
-          { kind: "action", id: "first", label: "Agent's first pass", desc: "Drafts, not posted", icon: "sparkle", command: "friday.pr.firstPass" },
-          { kind: "action", id: "submit", label: "Submit review…", desc: summary(items.filter((i) => i.kind !== "draft")) || "Approve, request changes or comment", icon: "check-all", command: "friday.pr.submit" },
+          { kind: "action", id: "first", label: "Agent's first pass", desc: "Drafts, not posted", icon: "sparkle", command: "acode.pr.firstPass" },
+          { kind: "action", id: "submit", label: "Submit review…", desc: summary(items.filter((i) => i.kind !== "draft")) || "Approve, request changes or comment", icon: "check-all", command: "acode.pr.submit" },
           ...(n.drafts || loose.length ? [{ kind: "group", id: "drafts", label: "Agent's draft", count: n.drafts + loose.length }] : []),
           ...(n.comments + n.replies ? [{ kind: "group", id: "mine", label: "Your comments", count: n.comments + n.replies }] : []),
           { kind: "group", id: "threads", label: "Comments on GitHub", count: threads.length },
@@ -510,7 +510,7 @@ function register(vscode, context, { roots }) {
         item.description = [ctx.author && `by ${ctx.author}`, `${ctx.head || "branch"} → ${ctx.base || "base"}`].filter(Boolean).join(" · ");
         item.tooltip = `${ctx.owner}/${ctx.repo} #${ctx.number}\n${ctx.title}\n${ctx.author ? `by ${ctx.author}\n` : ""}${ctx.head} into ${ctx.base}\nChecked out in a copy beside your own folder.`;
         item.iconPath = icon("git-pull-request");
-        item.command = { command: "friday.pr.openOnGitHub", title: "Open on GitHub" };
+        item.command = { command: "acode.pr.openOnGitHub", title: "Open on GitHub" };
         return item;
       }
       if (node.kind === "action") {
@@ -533,7 +533,7 @@ function register(vscode, context, { roots }) {
         item.description = `${i.kind === "draft" ? "draft · " : i.kind === "reply" ? "reply · " : ""}${i.body.split("\n")[0].slice(0, 60)}`;
         item.tooltip = i.body;
         item.iconPath = icon(i.kind === "draft" ? "comment-draft" : "comment");
-        item.command = { command: "friday.pr.reveal", title: "Show", arguments: [i.path, i.line] };
+        item.command = { command: "acode.pr.reveal", title: "Show", arguments: [i.path, i.line] };
         return item;
       }
       if (node.kind === "loose") {
@@ -541,7 +541,7 @@ function register(vscode, context, { roots }) {
         item.description = node.f.path ? `${node.f.path}${node.f.line ? `:${node.f.line}` : ""}` : "not on a line";
         item.tooltip = node.f.detail;
         item.iconPath = icon("info");
-        item.command = { command: "friday.pr.loose", title: "Read", arguments: [node.f] };
+        item.command = { command: "acode.pr.loose", title: "Read", arguments: [node.f] };
         return item;
       }
       if (node.kind === "thread") {
@@ -553,12 +553,12 @@ function register(vscode, context, { roots }) {
         item.tooltip = first ? first.body.slice(0, 400) : "";
         item.iconPath = icon(gone ? "trash" : t.resolved ? "pass" : "comment-discussion");
         // A file the pull request removes has no line to go to: the comment is read on GitHub.
-        item.command = gone || t.more ? { command: "friday.pr.openOnGitHub", title: "Open on GitHub", arguments: [(first && first.url) || ctx.url] } : { command: "friday.pr.reveal", title: "Show", arguments: [t.path, t.line] };
+        item.command = gone || t.more ? { command: "acode.pr.openOnGitHub", title: "Open on GitHub", arguments: [(first && first.url) || ctx.url] } : { command: "acode.pr.reveal", title: "Show", arguments: [t.path, t.line] };
         return item;
       }
       const item = new TI(node.f, open.None);
       item.iconPath = icon("file");
-      item.command = { command: "friday.pr.openFile", title: "Open its diff", arguments: [node.f] };
+      item.command = { command: "acode.pr.openFile", title: "Open its diff", arguments: [node.f] };
       return item;
     },
   };
@@ -577,7 +577,7 @@ function register(vscode, context, { roots }) {
     ctx = next;
     me = next.me || me;
     if (same) return;
-    if (vscode.commands.executeCommand) void vscode.commands.executeCommand("setContext", "friday.prReview", true);
+    if (vscode.commands.executeCommand) void vscode.commands.executeCommand("setContext", "acode.prReview", true);
     if (needs && !controller) {
       controller = vscode.comments.createCommentController(CONTROLLER, "Pull request");
       context.subscriptions.push(controller);
@@ -586,13 +586,13 @@ function register(vscode, context, { roots }) {
       controller.commentingRangeProvider = { provideCommentingRanges: (doc) => (ctx && doc.uri.scheme === "file" && relPath(ctx.dir, doc.uri.fsPath) ? [new vscode.Range(0, 0, Math.max(0, doc.lineCount - 1), 0)] : []) };
     }
     if (vscode.window.createTreeView && changed && !view) {
-      view = vscode.window.createTreeView("friday.pullRequest", { treeDataProvider: provider, showCollapseAll: false });
+      view = vscode.window.createTreeView("acode.pullRequest", { treeDataProvider: provider, showCollapseAll: false });
       context.subscriptions.push(view);
     }
     if (view) view.title = `Pull request #${ctx.number}`;
     if (vscode.window.createStatusBarItem && !bar.length) {
       const b = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-      b.command = "friday.pr.submit";
+      b.command = "acode.pr.submit";
       b.show();
       context.subscriptions.push(b);
       bar = [b];
@@ -601,7 +601,7 @@ function register(vscode, context, { roots }) {
     // Drawn now, not once GitHub has answered: what was kept is on its lines even when this window is offline.
     draw();
     await load(true);
-    // The review is why this window is open: the Friday side bar shows it, with the pull request at the top.
+    // The review is why this window is open: the ACode side bar shows it, with the pull request at the top.
     try {
       await vscode.commands.executeCommand("workbench.view.extension.friday");
     } catch {
@@ -618,14 +618,14 @@ function register(vscode, context, { roots }) {
         const body = await res.json().catch(() => ({}));
         if (body && body.context) return void (await open(body.context));
       } catch {
-        // Friday not reachable: looked at again later.
+        // ACode not reachable: looked at again later.
       }
     }
   }
   if (base && token) {
     const first = setTimeout(() => void check(), 1500);
     if (first.unref) first.unref();
-    // Friday not ready yet at the first look: asked again a few times, then left (a copy opened under this window later asks through
+    // ACode not ready yet at the first look: asked again a few times, then left (a copy opened under this window later asks through
     // reviewChanges, and a folder added to it asks below). A window that isn't on a pull request does not keep asking.
     let tries = 0;
     const timer = setInterval(() => {

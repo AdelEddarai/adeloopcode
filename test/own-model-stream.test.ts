@@ -124,13 +124,13 @@ test("a server with odd chunking and CRLF and no usage: the answer whole, tool c
 
 test("a server that goes quiet: given up on, asked again, and answered; quiet twice, said plainly; Stop ends the request itself", async (t) => {
   forgetQuirks();
-  process.env.FRIDAY_OWN_MODEL_QUIET_MS = "300";
-  process.env.FRIDAY_OWN_MODEL_FIRST_WORD_MS = "400";
-  process.env.FRIDAY_OWN_MODEL_PER_TOKEN_MS = "0.01";
+  process.env.ACODE_OWN_MODEL_QUIET_MS = "300";
+  process.env.ACODE_OWN_MODEL_FIRST_WORD_MS = "400";
+  process.env.ACODE_OWN_MODEL_PER_TOKEN_MS = "0.01";
   t.after(() => {
-    delete process.env.FRIDAY_OWN_MODEL_QUIET_MS;
-    delete process.env.FRIDAY_OWN_MODEL_FIRST_WORD_MS;
-    delete process.env.FRIDAY_OWN_MODEL_PER_TOKEN_MS;
+    delete process.env.ACODE_OWN_MODEL_QUIET_MS;
+    delete process.env.ACODE_OWN_MODEL_FIRST_WORD_MS;
+    delete process.env.ACODE_OWN_MODEL_PER_TOKEN_MS;
   });
   // First request: begins, then stalls mid-stream. Second: answers.
   const s = await server((_j, res, n) => {
@@ -152,11 +152,11 @@ test("a server that goes quiet: given up on, asked again, and answered; quiet tw
   t.after(mute.close);
   const err = await ask(new CompatibleLLM({ baseUrl: mute.url, model: "m" })).catch((e: unknown) => e);
   assert.ok(err instanceof ProviderError && err.status === 504, String(err));
-  assert.match((err as Error).message, /didn't answer for \d+ seconds, so Friday stopped waiting after 2 tries/);
+  assert.match((err as Error).message, /didn't answer for \d+ seconds, so ACode stopped waiting after 2 tries/);
   assert.equal(mute.bodies.length, 2);
 
   // Stop: the request to the server is closed, not left running.
-  process.env.FRIDAY_OWN_MODEL_FIRST_WORD_MS = "60000";
+  process.env.ACODE_OWN_MODEL_FIRST_WORD_MS = "60000";
   const slow = await server(() => {});
   t.after(slow.close);
   const stop = new AbortController();
@@ -171,8 +171,8 @@ test("a server that goes quiet: given up on, asked again, and answered; quiet tw
 
 test("a dropped connection mid-stream and a busy server are asked again; nothing answering is said by its address", async (t) => {
   forgetQuirks();
-  process.env.FRIDAY_OWN_MODEL_BACKOFF_SCALE = "0.01";
-  t.after(() => delete process.env.FRIDAY_OWN_MODEL_BACKOFF_SCALE);
+  process.env.ACODE_OWN_MODEL_BACKOFF_SCALE = "0.01";
+  t.after(() => delete process.env.ACODE_OWN_MODEL_BACKOFF_SCALE);
   const s = await server((_j, res, n) => {
     if (n === 1) return void (res.writeHead(503, { "content-type": "application/json" }), res.end(JSON.stringify({ error: { message: "Loading model" } })));
     if (n === 2) {
@@ -244,7 +244,7 @@ test("a small window's instructions and tools are sent shorter, in steps; a room
 });
 
 test("compaction keeps fewer of the newest turns when they are big, at least one, never splitting a call from its result", () => {
-  const ev = (seq: number, body: unknown): SessionEvent => ({ seq, ts: seq, actor: { kind: "agent", id: "friday", name: "Friday" }, body }) as SessionEvent;
+  const ev = (seq: number, body: unknown): SessionEvent => ({ seq, ts: seq, actor: { kind: "agent", id: "friday", name: "ACode" }, body }) as SessionEvent;
   const out: SessionEvent[] = [ev(1, { type: "instruction", text: "Go." }), ev(2, { type: "instructions.delivered", seqs: [1] })];
   let seq = 3;
   for (let i = 0; i < 8; i++) {

@@ -32,14 +32,14 @@ test("a tool's look that hangs is that tool unknown once its time is up", async 
 
 type Row = { tool: string; path: string | null; loggedIn: boolean | null; unknown?: true; accounts?: { id: string; loggedIn: boolean | null }[] };
 const NONE = (dir: string) => {
-  process.env.FRIDAY_STATE_DIR = path.join(dir, "state");
-  for (const t of ENGINE_TOOLS) process.env[`FRIDAY_${t.toUpperCase()}_BIN`] = path.join(dir, "none", t);
+  process.env.ACODE_STATE_DIR = path.join(dir, "state");
+  for (const t of ENGINE_TOOLS) process.env[`ACODE_${t.toUpperCase()}_BIN`] = path.join(dir, "none", t);
 };
 async function stub(dir: string, tool: string, script: string): Promise<string> {
   const bin = path.join(dir, tool);
   await writeFile(bin, `#!/bin/sh\n${script}\n`);
   await chmod(bin, 0o755);
-  process.env[`FRIDAY_${tool.toUpperCase()}_BIN`] = bin;
+  process.env[`ACODE_${tool.toUpperCase()}_BIN`] = bin;
   return bin;
 }
 const look = async () => ((await callHost("tools", {}, { runners: new Map() } as never)) as { tools: Row[] }).tools;
@@ -57,11 +57,11 @@ test("the computer's tools list: a tool whose accounts can't be read is still fo
     const tools = await look();
     assert.equal(tools.length, ENGINE_TOOLS.length, "every tool has its row");
     const codex = tools.find((t) => t.tool === "codex")!;
-    assert.equal(codex.path, process.env.FRIDAY_CODEX_BIN, "Codex found, its accounts left off its row");
+    assert.equal(codex.path, process.env.ACODE_CODEX_BIN, "Codex found, its accounts left off its row");
     assert.equal(codex.unknown, undefined);
     assert.equal(codex.accounts, undefined);
     const claude = tools.find((t) => t.tool === "claude")!;
-    assert.equal(claude.path, process.env.FRIDAY_CLAUDE_BIN, "Claude Code still found");
+    assert.equal(claude.path, process.env.ACODE_CLAUDE_BIN, "Claude Code still found");
     assert.equal(claude.unknown, undefined);
     assert.equal(tools.find((t) => t.tool === "gemini")?.path, null, "one not installed is still just not installed");
   } finally {
@@ -105,14 +105,14 @@ test("on the page, a tool that couldn't be checked is said so, never \"not insta
 // The Fable review of build/late-joiner, 6: a look that ran out of time carried on, and the next look started another beside it.
 test("a tool already being looked for is not looked for again beside it: the second look shares the first", async () => {
   const { binScans, findBin } = await import("../src/runner/adapters.js");
-  const was = process.env.FRIDAY_GEMINI_BIN;
-  delete process.env.FRIDAY_GEMINI_BIN;
+  const was = process.env.ACODE_GEMINI_BIN;
+  delete process.env.ACODE_GEMINI_BIN;
   try {
     const before = binScans.count;
     const [a, b] = await Promise.all([findBin("gemini"), findBin("gemini")]);
     assert.equal(a, b);
     assert.equal(binScans.count - before, 1, "one walk of PATH for the two");
   } finally {
-    if (was !== undefined) process.env.FRIDAY_GEMINI_BIN = was;
+    if (was !== undefined) process.env.ACODE_GEMINI_BIN = was;
   }
 });

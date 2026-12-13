@@ -10,7 +10,7 @@ import type { TeammateStore } from "./teammates.js";
  * Coding-tool automations with more than one step, run as crew workflows are (team-workflows.ts), in the run's own session
  * (auto-flow-model.ts has the shapes; Arun, 2026-12-07). The automation starts the session and an agent for each tool, way of
  * working, model and folder its steps name (app.ts runAutomation); from there the crew engine runs it unchanged: a board per stage
- * posted as Friday from the session's first agent, checks that pass the work on or send it back, your OK, fix steps and wires.
+ * posted as ACode from the session's first agent, checks that pass the work on or send it back, your OK, fix steps and wires.
  *
  * What differs is only where things are: the workflow is the automation (toWorkflow), its run's place is the run's own session and
  * the agents started there, its ready check speaks of coding tools, a step's work isn't reviewed by another agent (its checks are

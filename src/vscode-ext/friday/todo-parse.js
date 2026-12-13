@@ -1,5 +1,5 @@
 "use strict";
-// Finding TODO, FIXME, HACK and XXX comments (Arun, 2026-11-19, wave 4: "TODOs become tasks: Friday finds the TODO and FIXME
+// Finding TODO, FIXME, HACK and XXX comments (Arun, 2026-11-19, wave 4: "TODOs become tasks: ACode finds the TODO and FIXME
 // comments in your repo, lists them, and hands any of them to an agent in one click."). Pure functions, no vscode: the matcher
 // reads a file's text with a small scanner that knows each language's comment marks and its strings, so a marker only counts
 // when it is in a comment (not in a string, not in a variable called todos) and is what the comment starts with (or "TODO:"

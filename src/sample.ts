@@ -3,14 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Friday's own sample project: a first run with nothing to link and nothing to install.
+ * ACode's own sample project: a first run with nothing to link and nothing to install.
  *
- * The best way to try Friday is your own agent on your own repo, and that needs a machine. This is the way that needs
- * nothing: a small project that ships with Friday, attached to a new session as a working copy, with a task that ends
+ * The best way to try ACode is your own agent on your own repo, and that needs a machine. This is the way that needs
+ * nothing: a small project that ships with ACode, attached to a new session as a working copy, with a task that ends
  * in a real diff. It is a real bug in real code, so what the agent does is what it would do on yours.
  */
 
-export const SAMPLE_TITLE = "Try Friday · sample project";
+export const SAMPLE_TITLE = "Try ACode · sample project";
 
 /** A lesson filed from the sample project: about a toy repo, not the person's code, so it is neither recalled nor suggested. */
 export const fromSample = (text: string): boolean => text.endsWith(`(from “${SAMPLE_TITLE}”)`);
@@ -20,7 +20,7 @@ export const SAMPLE_TASK = `Bug report from the README: titles longer than 60 ch
 Find the cause in src/slugify.ts and fix it. Add a test to test/slugify.test.ts that would have caught it. Then say in a few lines what you changed, and which code in this project still has no tests.`;
 
 /** Added to a task somebody wrote themselves, so the agent knows what it is looking at. */
-export const SAMPLE_NOTE = "(This is Friday's sample project, attached as a working copy: linklist, a small TypeScript bookmarks service. Its README lists a known bug in src/slugify.ts, and src/parse.ts and src/format.ts have no tests.)";
+export const SAMPLE_NOTE = "(This is ACode's sample project, attached as a working copy: linklist, a small TypeScript bookmarks service. Its README lists a known bug in src/slugify.ts, and src/parse.ts and src/format.ts have no tests.)";
 
 export interface SampleFile {
   path: string;

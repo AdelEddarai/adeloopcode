@@ -19,14 +19,14 @@ import { Skeleton, SkeletonLines } from "./ui.js";
  * we had before... gmail, slack, github, linear, figma, stripe, etc, go all out for this"): the hosted edition's catalogue
  * (mcp-catalog.ts, every address checked with a real MCP handshake), connected from this computer for every coding tool here.
  *
- * - Most sign in with OAuth: the provider's page opens in the browser and comes back to this Friday (runner/connections.ts
+ * - Most sign in with OAuth: the provider's page opens in the browser and comes back to this ACode (runner/connections.ts
  *   startSignin, app.ts /api/mcp/signed-in); the page follows until it's back.
  * - A few won't let an app register itself (Google, Slack, GitHub, HubSpot, Box, Zendesk, PagerDuty): the person registers
  *   one, in a few steps said here with the address to give it, and signs in with that. GitHub takes a personal access token too.
  * - A few take a key, and a few run on this computer (Figma's desktop server): their address can be changed.
  */
 
-/** Where to register an app of your own, for a provider that won't register Friday by itself. */
+/** Where to register an app of your own, for a provider that won't register ACode by itself. */
 const OWN_APP: Record<string, { where: string; how: string }> = {
   GOOGLE: { where: "https://console.cloud.google.com/apis/credentials", how: "Create an OAuth client ID of type Web application, add the address below as an authorised redirect URI, and turn on the Gmail or Calendar API for the project." },
   SLACK: { where: "https://api.slack.com/apps", how: "Create an app, add the address below under OAuth & Permissions as a redirect URL, then copy its client ID and secret from Basic Information." },
@@ -70,7 +70,7 @@ export function ServiceMark({ entry, size = 20, tile = size + 14 }: { entry: Cat
 type Phase = { kind: "idle" } | { kind: "waiting"; url: string; since: number } | { kind: "busy" } | { kind: "error"; text: string };
 
 /** One service's sheet: sign in, an app of your own, a key, or an address; and how it went. */
-function ServiceSheet({ identity, entry, servers, builtIn, onClose, onChanged }: { identity: Identity; entry: CatalogEntry; servers: ConnectionView[]; /** Friday has its own app with this provider: one click, an app of one's own folded away. */ builtIn: boolean; onClose: () => void; onChanged: () => Promise<ConnectionView[]> }) {
+function ServiceSheet({ identity, entry, servers, builtIn, onClose, onChanged }: { identity: Identity; entry: CatalogEntry; servers: ConnectionView[]; /** ACode has its own app with this provider: one click, an app of one's own folded away. */ builtIn: boolean; onClose: () => void; onChanged: () => Promise<ConnectionView[]> }) {
   const here = serverFor(entry, servers);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [clientId, setClientId] = useState("");
@@ -259,7 +259,7 @@ function ServiceSheet({ identity, entry, servers, builtIn, onClose, onChanged }:
           </form>
         ) : (
           <div className="mdir-form">
-            {entry.localhostOnly && <p className="mdir-note">{entry.name} signs in apps that run on your own computer, as Friday does here.</p>}
+            {entry.localhostOnly && <p className="mdir-note">{entry.name} signs in apps that run on your own computer, as ACode does here.</p>}
             <Button disabled={phase.kind === "busy"} onClick={() => void signIn()}>
               {phase.kind === "busy" ? "Opening…" : here?.signedIn ? `Sign in to ${entry.name} again` : `Sign in to ${entry.name}`}
             </Button>
@@ -324,7 +324,7 @@ function subOf(s: ConnectionView): string {
 /** What a server runs, in a line: the command and its arguments, or the address. */
 export const lineOf = (s: Pick<ConnectionView, "transport" | "command" | "args" | "url">) => (s.transport === "stdio" ? [s.command, ...(s.args ?? [])].join(" ") : (s.url ?? ""));
 
-/** Who gets a server: every coding tool Friday runs mounts the list (runner/connections.ts), but Cursor reads only its own. */
+/** Who gets a server: every coding tool ACode runs mounts the list (runner/connections.ts), but Cursor reads only its own. */
 const WHO: { tool: string; own?: true }[] = [{ tool: "Claude Code" }, { tool: "Codex" }, { tool: "Amp and the ACP tools" }, { tool: "Cursor", own: true }];
 
 /**
@@ -517,7 +517,7 @@ const toolWords = (n: string) => {
  * Services left out of this computer's directory for now, because none of them can be used from here yet (Arun, 2026-11-17:
  * "disable all of the google ones for now.... on the app and get rid of the ones we cannot use right now"): Google's Gmail,
  * Calendar and Chat servers answer calls only for Cloud projects in its Workspace Developer Preview; Calendly signs in only apps
- * at an https address; Similarweb's firewall refuses Friday. One already connected still shows, so it can be turned off or
+ * at an https address; Similarweb's firewall refuses ACode. One already connected still shows, so it can be turned off or
  * removed. The hosted edition's catalogue keeps them.
  */
 export const NOT_HERE_YET = new Set(["gmail", "google-calendar", "google-chat", "calendly", "similarweb"]);
@@ -576,7 +576,7 @@ type Kind = Category | "" | "connected" | "signin";
  * header line (the switch, the search with its / key, then the page's actions), the kinds down a rail with their counts, and every
  * service as a card with one button. Your own tools are not over the catalogue (Arun, 2026-11-27: "i dont want the connected
  * plugins to be at the top i want to add something to view your connected tools"): Connected and Needs sign in head the rail,
- * under Yours, and open a list of only yours, what you connected through Friday and then what your coding tools brought; a card
+ * under Yours, and open a list of only yours, what you connected through ACode and then what your coding tools brought; a card
  * for one already connected says so, with Manage.
  */
 export function Directory({
@@ -593,7 +593,7 @@ export function Directory({
   identity: Identity;
   /** What this computer has connected; null until it has been read, when every card would say "not connected" and then flip. */
   servers: ConnectionView[] | null;
-  /** The providers Friday signs in to with its own app (runner/builtin-apps.ts). */ builtInApps: string[];
+  /** The providers ACode signs in to with its own app (runner/builtin-apps.ts). */ builtInApps: string[];
   /** Claude Code's own servers, while they're handed to the other tools too (McpServers.tsx ClaudeCodeSwitch). */ claudeCodeNames: string[];
   /** The header line's start: Customize's switch (customize-switch.tsx). */ lead?: ReactNode;
   /** The header line's end: the Claude Code switch and Custom server (McpServers.tsx). */ actions?: ReactNode;
@@ -625,7 +625,7 @@ export function Directory({
   const matches = (e: CatalogEntry) => !needle || `${e.name} ${e.blurb} ${e.category} ${e.url ?? ""}`.toLowerCase().includes(needle);
   const catalog = MCP_CATALOG.filter((e) => !NOT_HERE_YET.has(e.id) || serverFor(e, servers));
   const entryOf = (s: ConnectionView) => MCP_CATALOG.find((e) => serverFor(e, [s]));
-  // Yours: every server connected through Friday, the directory's and your own (Custom server), in the order they were added.
+  // Yours: every server connected through ACode, the directory's and your own (Custom server), in the order they were added.
   const nameOf = (s: ConnectionView) => entryOf(s)?.name ?? s.name;
   const mineMatch = (s: ConnectionView) => !needle || `${nameOf(s)} ${lineOf(s)}`.toLowerCase().includes(needle);
   const signin = servers.filter((s) => stateOf(s) === "signin");
@@ -771,7 +771,7 @@ export function Directory({
                   <span className="mdir-sec-n">{shownMine.length}</span>
                   <span>{kind === "connected" ? "Every coding tool on this computer gets these unless you turn one off" : "Sign in again and every coding tool has them back"}</span>
                 </h3>
-                {shownMine.length ? <ul className="mdir-rows">{shownMine.map(row)}</ul> : <p className="mdir-empty">{needle ? `None of yours matches “${q.trim()}”.` : "Nothing connected through Friday yet. Pick a service under Add more."}</p>}
+                {shownMine.length ? <ul className="mdir-rows">{shownMine.map(row)}</ul> : <p className="mdir-empty">{needle ? `None of yours matches “${q.trim()}”.` : "Nothing connected through ACode yet. Pick a service under Add more."}</p>}
               </section>
               {kind === "connected" && theirs.length > 0 && (
                 <section className="mdir-group" aria-label="From your coding tools">
@@ -780,7 +780,7 @@ export function Directory({
                     <span className="mdir-sec-n">{theirs.length}</span>
                     <span>Servers Claude Code already has, shown while its switch is on</span>
                   </h3>
-                  {/* Claude Code's own: Friday hands them on, but they're managed in Claude Code, so a row here has nothing to open. */}
+                  {/* Claude Code's own: ACode hands them on, but they're managed in Claude Code, so a row here has nothing to open. */}
                   <ul className="mdir-rows">
                     {theirs.map((n) => (
                       <li key={n} className="mdir-row is-static">

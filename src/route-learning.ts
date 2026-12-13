@@ -1,8 +1,8 @@
 import type { Redis } from "ioredis";
 import { BENCH_ASOF, benchFor } from "./model-bench.js";
 
-/** Friday Pro's model id: the hosted Friday's; the open-source edition has no Friday models, so nothing is learnt for them. */
-let FRIDAY_PRO = "\u0000none";
+/** ACode Pro's model id: the hosted ACode's; the open-source edition has no ACode models, so nothing is learnt for them. */
+let ACODE_PRO = "\u0000none";
 import { commandFailed, receiptOf, type Receipt } from "./receipt.js";
 import { repoNameOf } from "./repo-key.js";
 import { tookCheckpoint } from "./rewind.js";
@@ -26,7 +26,7 @@ import { ENGINE_MODEL_INFO, engineName, MAIN_LANE, type DiffFile, type EngineToo
  * spent, a sign-in) teaches nothing about the model.
  *
  * What a run ran on is the pick said before it (model.routed): the model a lane was started with for a coding tool, what Auto
- * picked or the session's model for Friday's agent. Kept per benchmark table (BENCH_ASOF), so a refreshed table starts afresh.
+ * picked or the session's model for ACode's agent. Kept per benchmark table (BENCH_ASOF), so a refreshed table starts afresh.
  */
 
 /** Outcomes per `${tool}:${model}:${tier}`, and per `${tool}:${model}:${tier}@${repo}`: runs, and the grades of those runs added up. */
@@ -57,7 +57,7 @@ export function ranOn(b: Routed): { tool: string; model: string } | null {
   const tool = b.tool ?? "friday";
   if (tool === "friday") {
     const id = b.shadow ? (b.current ?? "") : b.model;
-    return id === "" ? { tool, model: "base" } : id === FRIDAY_PRO ? { tool, model: "pro" } : null;
+    return id === "" ? { tool, model: "base" } : id === ACODE_PRO ? { tool, model: "pro" } : null;
   }
   // A shadow pick names what would have run; the lane ran its own model. An Auto lane's pick is what ran.
   const id = b.shadow ? b.current || TOOL_DEFAULT[tool] || "" : b.model;
@@ -317,7 +317,7 @@ export interface LearnedItem {
 /** Runs an option needs in a repo and kind of task before anything is said about it. */
 const SAY_AFTER = 3;
 
-const toolWords = (tool: string) => (tool === "friday" ? "Friday" : engineName(tool as EngineTool));
+const toolWords = (tool: string) => (tool === "friday" ? "ACode" : engineName(tool as EngineTool));
 
 /**
  * What routing has learnt, in words a person can check: for each repo and kind of task with two options run there at least
@@ -374,7 +374,7 @@ export function learnedView(records: RunRecord[], resets: Record<string, number>
   return items.sort((a, b) => b.runs - a.runs);
 }
 
-const benchName = (tool: string, model: string): string | null => (tool === "friday" ? (model === "pro" ? "Friday Pro" : "Friday") : (ENGINE_MODEL_INFO[tool as EngineTool]?.find((m) => m.id === model)?.label ?? null));
+const benchName = (tool: string, model: string): string | null => (tool === "friday" ? (model === "pro" ? "ACode Pro" : "ACode") : (ENGINE_MODEL_INFO[tool as EngineTool]?.find((m) => m.id === model)?.label ?? null));
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);

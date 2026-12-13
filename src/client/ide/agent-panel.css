@@ -1,4 +1,4 @@
-/* Switching between Agents and Code (WindowNav's button) and the agent chat inside Code (AgentPanel.tsx). Only Friday's own
+/* Switching between Agents and Code (WindowNav's button) and the agent chat inside Code (AgentPanel.tsx). Only ACode's own
    variables, so both themes follow. */
 
 /* The mode button in the window bar, after Search: "<icon> Agents ⌄". Wins over `.win-nav button`'s 26px square. */
@@ -106,7 +106,7 @@ html.desktop:not(.desktop-mac) .win-code-views { right: var(--band-right, 146px)
 .ia-suggest-row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
 .ia-tip { margin-top: 8px !important; color: var(--text-muted); font-size: 12px; }
 .ia-tip kbd { padding: 1px 5px; border-radius: 4px; background: var(--hover); color: var(--ink-2); font: 500 11px/1.3 var(--font); }
-/* The box in the column: Friday's quiet card, no blue ring when it has the cursor (Arun, 2026-11-19: "i dont want this blue thing"). */
+/* The box in the column: ACode's quiet card, no blue ring when it has the cursor (Arun, 2026-11-19: "i dont want this blue thing"). */
 .ia-new .composer-card, .ia-new .composer-card:focus-within { outline: none !important; box-shadow: none !important; border-color: var(--border-strong) !important; }
 .ia-new .composer-card textarea, .ia-new .composer-card textarea:focus, .ia-new .composer-card textarea:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent !important; background: transparent !important; }
 .ia-new .home { flex: none; height: auto; overflow: visible; padding: 0 14px 14px; align-items: stretch; scrollbar-gutter: auto; }
@@ -177,7 +177,7 @@ html.desktop:not(.desktop-mac) .win-code-views { right: var(--band-right, 146px)
 .ia-tab:only-child:not(:has(.ia-tab-x)) { padding-right: 12px; }
 .ia-head-acts { display: flex; flex: none; align-items: center; gap: 2px; padding-left: 6px; }
 
-/* The footer strip under the chat column: the IDE's status bar's own colours (Friday's themes, statusBar.*) and line. */
+/* The footer strip under the chat column: the IDE's status bar's own colours (ACode's themes, statusBar.*) and line. */
 .ia-foot { flex: none; height: 22px; background: #f1f1ef; border-top: 1px solid rgb(0 0 0 / .08); }
 html.dark .ia-foot { background: #181818; border-top-color: rgb(255 255 255 / .07); }
 /* The chat over the IDE's right side bar (VsCodeView.tsx "over"), exactly its box, so the IDE's own status bar runs under the editor
@@ -208,7 +208,7 @@ html.dark .vsc .ix-split.x:has(+ .ix-right) { --ia-sb: #181818; --ia-sb-line: rg
 .ide-agent .prompt .reach-pill > span:not(.menu-pill-mark), .ide-agent .prompt .reach-pill > .menu-pill-caret { display: revert !important; }
 .ide-agent .prompt .reach-pill { flex: none !important; padding: 0 9px !important; }
 
-/* Friday's task line on the right of the footer strip (AgentPanel TaskLine), in the status bar's own size and colours. */
+/* ACode's task line on the right of the footer strip (AgentPanel TaskLine), in the status bar's own size and colours. */
 .ia-foot { display: flex; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; overflow: hidden; padding: 0 8px; }
 .ia-foot-line { display: inline-flex; align-items: center; gap: 10px; height: 18px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-muted); font: 400 12px/1 var(--font); cursor: pointer; }
 .ia-foot-line:hover { background: var(--hover); color: var(--ink); }
@@ -376,7 +376,7 @@ html.dark .vsc .ix-split.x:has(+ .ix-right) { --ia-sb: #181818; --ia-sb-line: rg
    Icon buttons 28 at radius 6 with 16px icons; tabs 12.5/500/20 in the 35px bar VS Code's own sets (kept, Arun 2026-11-19); the empty
    column as the kit's EmptyState (a 42px tile at radius 11, its title 13/500/20, a 13/400/20 line); starting points as 36px rows at
    radius 8 drawn by a ring; chips 20 tall at radius 5; small bars 32 tall with 24px ghost actions at 12/500; buttons 28 at radius 6;
-   kbd 16 at radius 4, 10.5/500; hovers .14s, entrances on the EXPO curve. Friday's colours and Geist stay. */
+   kbd 16 at radius 4, 10.5/500; hovers .14s, entrances on the EXPO curve. ACode's colours and Geist stay. */
 :root { --ia-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 1px -1px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .05); --ia-expo: cubic-bezier(.22, 1, .36, 1); }
 html.dark { --ia-ring: 0 0 0 var(--hair) rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); }
 .ide-agent { font-variant-numeric: tabular-nums; }

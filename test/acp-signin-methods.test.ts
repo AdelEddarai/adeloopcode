@@ -76,7 +76,7 @@ test("a terminal sign-in is handed back to run, and the tool's check speaks for 
   try {
     const r = await startAcpSignIn("gemini", a.bin, { linkMs: 3_000 });
     assert.ok("terminal" in r, JSON.stringify(r));
-    // The tool's own command as Friday starts it, then the method's arguments.
+    // The tool's own command as ACode starts it, then the method's arguments.
     assert.ok(r.terminal.argv.includes(a.bin), r.terminal.argv.join(" "));
     assert.deepEqual(r.terminal.argv.slice(-2), ["auth", "login"]);
     assert.equal(acpSignInState("gemini")?.phase, "terminal");
@@ -85,7 +85,7 @@ test("a terminal sign-in is handed back to run, and the tool's check speaks for 
   }
 });
 
-test("a sign-in the tool does itself: the page it asks Friday to open is handed on, and a conversation proves it, closed after", async () => {
+test("a sign-in the tool does itself: the page it asks ACode to open is handed on, and a conversation proves it, closed after", async () => {
   const a = await standIn({ methods: [{ id: "oauth-personal", name: "Log in with Google" }], caps: { sessionCapabilities: { close: {} } }, elicit: "https://accounts.example.com/signin?x=1" });
   try {
     const r = await startAcpSignIn("gemini", a.bin, { linkMs: 5_000 });
@@ -110,7 +110,7 @@ test("a printed link counts too; one that only says to run a command goes to the
   } finally {
     await rm(p.dir, { recursive: true, force: true });
   }
-  // Kilo 7.8.27 lists only "Run `kilo auth login` in the terminal": its own login command, which Friday has.
+  // Kilo 7.8.27 lists only "Run `kilo auth login` in the terminal": its own login command, which ACode has.
   const k = await standIn({ methods: [{ id: "kilo-login", name: "Login with Kilo", description: "Run `kilo auth login` in the terminal" }] });
   try {
     assert.deepEqual(await startAcpSignIn("kilo", k.bin, { linkMs: 3_000 }), { fixed: true });
@@ -202,7 +202,7 @@ test("a browser sign-in finished on another device: only this sign-in's own addr
   }
 });
 
-test("a tool that can't say whether it's signed in counts as signed in once Friday proved it, until it signs out", async () => {
+test("a tool that can't say whether it's signed in counts as signed in once ACode proved it, until it signs out", async () => {
   const { forgetProof, settleSignIn } = await import("../src/runner/acp-signin.js");
   const { ADAPTERS } = await import("../src/runner/adapters.js");
   const was = ADAPTERS.junie.status;

@@ -1,8 +1,8 @@
 "use strict";
-// TODOs become tasks (Arun, 2026-11-19, wave 4: "TODOs become tasks: Friday finds the TODO and FIXME comments in your repo, lists
-// them, and hands any of them to an agent in one click."): a TODOs view in the Friday container (grouped by file, each row "line ·
+// TODOs become tasks (Arun, 2026-11-19, wave 4: "TODOs become tasks: ACode finds the TODO and FIXME comments in your repo, lists
+// them, and hands any of them to an agent in one click."): a TODOs view in the ACode container (grouped by file, each row "line ·
 // text", who wrote it and when once a file is opened out), "✳ Do this" above each marker comment in the editor, and the ask to
-// Friday that starts a chat named "TODO file:line". The finding is todo-parse.js. Plain CommonJS; the vscode API is passed in so a
+// ACode that starts a chat named "TODO file:line". The finding is todo-parse.js. Plain CommonJS; the vscode API is passed in so a
 // test can hand it a stand-in.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -48,13 +48,13 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
   const publish = () => {
     if (vscode.commands && vscode.commands.executeCommand) {
       const set = (k, v) => void Promise.resolve(vscode.commands.executeCommand("setContext", k, v)).catch(() => {});
-      set("friday.hasTodos", found.length > 0);
+      set("acode.hasTodos", found.length > 0);
       // Until the first look is done the view says it is looking, not that there is nothing.
-      set("friday.todosScanned", scannedAt > 0);
+      set("acode.todosScanned", scannedAt > 0);
     }
     if (view) {
       const n = total();
-      // No badge: the number on the Friday icon means what waits on the person, and a repo's TODO comments are always there.
+      // No badge: the number on the ACode icon means what waits on the person, and a repo's TODO comments are always there.
       view.description = n ? `${n}${capped.hits ? "+" : ""} in ${plural(found.length, "file", "files")}${capped.files ? " \u00b7 partial" : ""}` : "";
     }
     if (treeChanged) treeChanged.fire();
@@ -259,9 +259,9 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
     }
     const root = rootFor(file) || rootOf(vscode.Uri.file(file));
     const ok = await postAsk(todoAsk(file, root, { line: now.line, tag: now.tag, text: now.text }, text));
-    if (ok && vscode.window.setStatusBarMessage) vscode.window.setStatusBarMessage("Sent to Friday's agent panel", 2500);
+    if (ok && vscode.window.setStatusBarMessage) vscode.window.setStatusBarMessage("Sent to ACode's agent panel", 2500);
   };
-  reg("friday.todo.hand", (node, line, hit) => {
+  reg("acode.todo.hand", (node, line, hit) => {
     if (node && node.leaf) return handOne(node.f.file, node.h.line, node.h);
     // From the lens: a uri, the line and the marker.
     if (node && node.fsPath && line && hit) return handOne(node.fsPath, line, hit);
@@ -270,8 +270,8 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
     const pos = new vscode.Position(Math.max(0, line - 1), 0);
     await vscode.window.showTextDocument(vscode.Uri.file(file), { selection: new vscode.Range(pos, pos), preview: true });
   };
-  reg("friday.todo.open", (node) => (node && node.leaf ? openAt(node.f.file, node.h.line) : undefined));
-  reg("friday.todo.refresh", () => scan());
+  reg("acode.todo.open", (node) => (node && node.leaf ? openAt(node.f.file, node.h.line) : undefined));
+  reg("acode.todo.refresh", () => scan());
 
   // ---- the view.
   let view = null;
@@ -305,7 +305,7 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
           const f = node.file;
           const dir = path.dirname(f.rel);
           const open = found.length <= 6 ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
-          return item(path.basename(f.rel), { id: `file|${f.file}`, state: open, description: `${dir === "." ? "" : `${dir} · `}${f.hits.length}`, tooltip: f.file, resource: vscode.Uri.file(f.file), icon: "file", context: "friday.todoFile" });
+          return item(path.basename(f.rel), { id: `file|${f.file}`, state: open, description: `${dir === "." ? "" : `${dir} · `}${f.hits.length}`, tooltip: f.file, resource: vscode.Uri.file(f.file), icon: "file", context: "acode.todoFile" });
         }
         const { f, h } = node;
         const b = blameOf(f, h);
@@ -316,14 +316,14 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
           description: who || undefined,
           tooltip: `${h.tag}${h.who ? `(${h.who})` : ""}: ${h.text || "(no words)"}\n${f.rel}:${h.line}${b ? `\nWritten by ${b.author}${b.at ? `, ${parse.ago(b.at)}` : ""}` : ""}`,
           icon: TAG_ICON[h.tag] || "circle-large-outline",
-          command: "friday.todo.open",
+          command: "acode.todo.open",
           title: "Open",
           args: [node],
-          context: "friday.todo",
+          context: "acode.todo",
         });
       },
     };
-    view = vscode.window.createTreeView("friday.todos", { treeDataProvider: provider, showCollapseAll: true });
+    view = vscode.window.createTreeView("acode.todos", { treeDataProvider: provider, showCollapseAll: true });
     context.subscriptions.push(view);
     // A file opened out: who wrote each of its markers, one line of git blame each, for this file only.
     if (view.onDidExpandElement) context.subscriptions.push(view.onDidExpandElement((e) => e.element && e.element.file && (opened.add(e.element.file.file), void blameFile(e.element.file))));
@@ -338,7 +338,7 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
         if (cfg().get("todoActions", true) === false || document.lineCount > 20000 || document.uri.scheme !== "file") return [];
         const out = [];
         for (const h of parse.scanText(document.getText(), document.uri.fsPath, 60)) {
-          out.push(new vscode.CodeLens(new vscode.Range(h.line - 1, 0, h.line - 1, 0), { command: "friday.todo.hand", title: "✳ Do this", tooltip: `Hand this ${h.tag} to an agent with Friday: it does it and removes the comment`, arguments: [document.uri, h.line, { tag: h.tag, text: h.text }] }));
+          out.push(new vscode.CodeLens(new vscode.Range(h.line - 1, 0, h.line - 1, 0), { command: "acode.todo.hand", title: "✳ Do this", tooltip: `Hand this ${h.tag} to an agent with ACode: it does it and removes the comment`, arguments: [document.uri, h.line, { tag: h.tag, text: h.text }] }));
         }
         return out;
       },
@@ -363,7 +363,7 @@ function register(vscode, context, { postAsk, roots, rootOf }) {
   }
   for (const ev of ["onDidCreateFiles", "onDidDeleteFiles", "onDidRenameFiles", "onDidChangeWorkspaceFolders"]) if (vscode.workspace[ev]) context.subscriptions.push(vscode.workspace[ev](() => later(1500)));
   if (vscode.window.onDidChangeWindowState) context.subscriptions.push(vscode.window.onDidChangeWindowState((s) => s.focused && Date.now() - scannedAt > 60000 && later(300)));
-  if (vscode.workspace.onDidChangeConfiguration) context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => (e.affectsConfiguration("friday.todoActions") && lensChanged && lensChanged.fire()) || (e.affectsConfiguration("files.exclude") && later(500))));
+  if (vscode.workspace.onDidChangeConfiguration) context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => (e.affectsConfiguration("acode.todoActions") && lensChanged && lensChanged.fire()) || (e.affectsConfiguration("files.exclude") && later(500))));
   // First look a moment after start-up, not in the way of it.
   later(2000);
   return { scan, state: () => found, capped: () => capped, touched, rescanFile };

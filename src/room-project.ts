@@ -30,7 +30,7 @@ export type MemberRepo =
   | { state: "unresolved" }
   /**
    * Its folders can't be looked at from here, so nothing is known either way: its computer is away (`away`, and a task on the
-   * repo waits for it), or it is another computer, linked, that Friday can't look in yet (it may take the task, told to work in
+   * repo waits for it), or it is another computer, linked, that ACode can't look in yet (it may take the task, told to work in
    * its own copy and say so if it has none).
    */
   | { state: "unchecked"; why: string; away?: true };
@@ -111,7 +111,7 @@ export function cleanProject(v: unknown): RoomProject | null | undefined {
   if (!raw) return null;
   if (raw.length > 400) throw new Error("That repo address is too long.");
   if (isFolderPath(raw)) {
-    if (/[\x00-\x1f]/.test(raw) || raw.split(/[\\/]/).includes("..")) throw new Error("That isn't a folder Friday can use. Pick it again.");
+    if (/[\x00-\x1f]/.test(raw) || raw.split(/[\\/]/).includes("..")) throw new Error("That isn't a folder ACode can use. Pick it again.");
     return { repo: raw.length > 1 ? raw.replace(/[\\/]+$/, "") || raw : raw };
   }
   if (/^[~.]/.test(raw) || /^file:/i.test(raw)) throw new Error("Give the repo's address, like owner/repo or https://github.com/owner/repo, or pick the folder whole.");
@@ -150,7 +150,7 @@ export type Git = (cwd: string, args: string[]) => Promise<string>;
 export async function repoAt(git: Git, dir: string): Promise<{ top: string; keys: Set<string>; urls: string[] } | null> {
   const said = (await git(dir, ["rev-parse", "--show-toplevel"]).catch(() => "")).trim();
   if (!said) return null;
-  // Git on Windows says C:/Users/…; the rest of Friday (and every folder it is compared with) says C:\Users\…. Without node:path:
+  // Git on Windows says C:/Users/…; the rest of ACode (and every folder it is compared with) says C:\Users\…. Without node:path:
   // the app's pages import this file too.
   const top = /^[A-Za-z]:\//.test(said) ? said.replace(/\//g, "\\") : said;
   const remotes = await git(dir, ["remote", "-v"]).catch(() => "");
@@ -224,9 +224,9 @@ export function projectNote(p: RoomProject, m: MemberRepo | undefined): string {
 
 /** A board task's line on the project: where this crew mate does it. */
 export function repoLine(p: RoomProject, m: MemberRepo | undefined): string {
-  if (isFolderProject(p)) return `[Friday] This task is in the folder ${p.repo}: do it there, in that folder itself.${m?.state === "resolved" ? "" : " You can't reach it from where you run, so say so rather than using another folder."}`;
+  if (isFolderProject(p)) return `[ACode] This task is in the folder ${p.repo}: do it there, in that folder itself.${m?.state === "resolved" ? "" : " You can't reach it from where you run, so say so rather than using another folder."}`;
   const where = m?.state === "resolved" ? ` Your copy of it is ${m.path}: do the task there.` : " Do it in your own copy of that repo; if you have none, say so rather than using another folder.";
-  return `[Friday] This task is on ${repoName(p.repo)}, from ${p.branch ? `the branch ${p.branch}` : "its default branch"}.${where}`;
+  return `[ACode] This task is on ${repoName(p.repo)}, from ${p.branch ? `the branch ${p.branch}` : "its default branch"}.${where}`;
 }
 
 /**

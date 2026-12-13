@@ -1,7 +1,7 @@
 /**
  * Run later in the IDE's task board (Arun, 2026-11-20: "Tonight from the IDE: queue a task from Code to run overnight (or at a time),
  * with the results waiting in the morning"): a "Later" group above the rest, one line per queued task with when it starts, read from
- * Friday (/api/vscode/tasks `later`). Tasks are queued and cancelled from Run later in Friday's chat box; the board only shows them.
+ * ACode (/api/vscode/tasks `later`). Tasks are queued and cancelled from Run later in ACode's chat box; the board only shows them.
  * Plain CommonJS with no vscode import: the extension hands its `vscode` in, as every file here does.
  */
 function clock(at) {
@@ -22,7 +22,7 @@ function laterGroupItem(vscode, el) {
   const item = new vscode.TreeItem("Later", vscode.TreeItemCollapsibleState.Expanded);
   item.description = String(el.items.length);
   item.iconPath = new vscode.ThemeIcon("history", new vscode.ThemeColor("descriptionForeground"));
-  item.tooltip = "Tasks set to start at a time. Friday starts them only if it is open and this computer is awake then.";
+  item.tooltip = "Tasks set to start at a time. ACode starts them only if it is open and this computer is awake then.";
   item.id = "group:later";
   return item;
 }
@@ -44,7 +44,7 @@ function laterTaskItem(vscode, x) {
   const folder = String(x.folder || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop();
   item.description = folder || "";
   item.iconPath = new vscode.ThemeIcon("clock");
-  item.tooltip = `${x.title || "Task for later"}\nStarts ${clock(x.at)} only if Friday is open and this computer is awake then (a closed lid still sleeps it). Cancel it from Run later in the chat box.`;
+  item.tooltip = `${x.title || "Task for later"}\nStarts ${clock(x.at)} only if ACode is open and this computer is awake then (a closed lid still sleeps it). Cancel it from Run later in the chat box.`;
   item.id = `later:${x.id}`;
   return item;
 }

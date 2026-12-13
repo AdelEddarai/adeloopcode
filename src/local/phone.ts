@@ -9,14 +9,14 @@ import path from "node:path";
 import { ReachHome, relayedPorts, type ReachState } from "./reach.js";
 
 /**
- * Your phone, connected to the Friday on this computer (Arun, 2026-10-30: phone access so people stay with Friday, paired over
+ * Your phone, connected to the ACode on this computer (Arun, 2026-10-30: phone access so people stay with ACode, paired over
  * Wi-Fi or Tailscale, nothing through a server of ours).
  *
- * Friday itself answers only 127.0.0.1 and its own page (app.ts localOnly). The phone gets a listener of its own, off until the
+ * ACode itself answers only 127.0.0.1 and its own page (app.ts localOnly). The phone gets a listener of its own, off until the
  * person turns it on in Settings, on this computer's network addresses. Every request on it must carry a device token, given
  * once to a phone that showed the code on screen, and only what the phone app needs goes through (PHONE_ROUTES): its sessions,
- * their messages, answers and replies, the crew. What passes is handed to Friday from 127.0.0.1 without the phone's token, as
- * Friday's own page would ask it. Nothing that starts a terminal, installs, signs a tool in or opens a preview is reachable.
+ * their messages, answers and replies, the crew. What passes is handed to ACode from 127.0.0.1 without the phone's token, as
+ * ACode's own page would ask it. Nothing that starts a terminal, installs, signs a tool in or opens a preview is reachable.
  *
  * Over Wi-Fi it is HTTPS with a certificate made on this computer, which the phone pins by the fingerprint in the code it
  * scanned: nobody else on the network can read the token or stand in for the computer. Where no certificate can be made
@@ -36,15 +36,15 @@ export interface PhoneKV {
 export interface Device {
   id: string;
   name: string;
-  /** A phone (the app), or another computer of yours whose Friday links here (computers.ts). Absent on a phone paired before. */
+  /** A phone (the app), or another computer of yours whose ACode links here (computers.ts). Absent on a phone paired before. */
   kind?: "phone" | "computer";
   /** SHA-256 of its token: the token itself is never kept. */
   hash: string;
   at: number;
   seen: number;
   /**
-   * Another computer's: which Friday install it is (join.ts machineId), so pairing the same one again replaces its row rather
-   * than adding one; what it calls itself, its system and the address it last linked from; the Friday version it runs; and the
+   * Another computer's: which ACode install it is (join.ts machineId), so pairing the same one again replaces its row rather
+   * than adding one; what it calls itself, its system and the address it last linked from; the ACode version it runs; and the
    * certificate and port it paired with, which say why it can't link when either has changed here (2026-11-04 linking test).
    */
   machine?: string;
@@ -86,7 +86,7 @@ export type ShownDevice = Omit<Device, "hash" | "push"> & { notifies?: true };
 export interface PhoneHooks {
   replaced?: (old: string[], now: string) => void;
   forgot?: (id: string) => void;
-  /** The Friday version another computer said it runs, as it linked. */
+  /** The ACode version another computer said it runs, as it linked. */
   heard?: (id: string, version: string) => void;
   /** A phone asking for a test notification (phone-push.ts test): the service's status, 0 when none could be sent. */
   test?: (id: string, computer: string) => Promise<number>;
@@ -102,12 +102,12 @@ export interface PhoneState {
   devices: ShownDevice[];
   /** Where another computer reaches this one, open or not (computers.ts): the port it pairs with, the certificate it pins. */
   computers?: { port: number | null; fingerprint: string; addresses: string[] };
-  /** Away from this network (reach.ts): through Friday's relay, which only passes ciphertext. */
+  /** Away from this network (reach.ts): through ACode's relay, which only passes ciphertext. */
   reach?: ReachState;
   error?: string;
 }
 
-/** What the phone app calls, by method and path. Everything else is refused before Friday sees it. */
+/** What the phone app calls, by method and path. Everything else is refused before ACode sees it. */
 export const PHONE_ROUTES: [string, RegExp][] = [
   ["GET", /^\/api\/me$/],
   ["GET", /^\/api\/version$/],
@@ -124,7 +124,7 @@ export const PHONE_ROUTES: [string, RegExp][] = [
   // the desktop's commit dialog drafts it, and where the folder pushes to. The commit itself is folder.commit (app.ts PHONE_COMMANDS).
   ["GET", /^\/api\/sessions\/[\w-]{4,40}\/commit-message$/],
   // Photos and screenshots sent with a message, and seeing them again (Arun, 2026-11-17: the phone app "on par with t3, orca"):
-  // a file into the session's own store, the same check as the page's (an invite, upload permission, the kinds Friday reads).
+  // a file into the session's own store, the same check as the page's (an invite, upload permission, the kinds ACode reads).
   ["POST", /^\/api\/sessions\/[\w-]{4,40}\/files$/],
   ["GET", /^\/api\/sessions\/[\w-]{4,40}\/files\/[\w-]{1,80}$/],
   // A session's task board (app.ts /api/sessions/:id/board; Arun, 2026-11-22: "the task board isn't appearing on mobile").
@@ -207,10 +207,10 @@ export function passedHeaders(h: http.IncomingHttpHeaders, appPort: number, devi
   out.host = `127.0.0.1:${appPort}`;
   // As this computer's own page asks: what the phone may do is the list above, so only that is ever asked this way.
   out["x-friday-local"] = "1";
-  // With this install's key, which Friday asks of everything (local-key.ts): this listener has checked the phone's own token, and
+  // With this install's key, which ACode asks of everything (local-key.ts): this listener has checked the phone's own token, and
   // the phone's x-friday-* headers are dropped above, so a phone never holds the key or passes one of its own.
   if (key) out["x-friday-key"] = key;
-  // And that it is the phone asking: Friday then refuses it what a phone mustn't do (app.ts PHONE_COMMANDS). The phone's own
+  // And that it is the phone asking: ACode then refuses it what a phone mustn't do (app.ts PHONE_COMMANDS). The phone's own
   // x-friday-* headers are dropped above, so only this listener can set it, and it only ever takes rights away.
   out["x-friday-via"] = "phone";
   // A computer's link and its agents' runners say which computer it is (computers.ts), as only this listener can.
@@ -228,13 +228,13 @@ export function passedHeaders(h: http.IncomingHttpHeaders, appPort: number, devi
 const fromAddress = (a: string | undefined) => (a ?? "").replace(/^::ffff:/, "").slice(0, 64);
 
 /**
- * What another computer's Friday reaches here (computers.ts): its link, its agents' runners, and the files a turn's message
+ * What another computer's ACode reaches here (computers.ts): its link, its agents' runners, and the files a turn's message
  * carries. Nothing a phone reaches, and no page.
  */
 export const COMPUTER_SOCKETS = new Set(["/link", "/runner"]);
 export const computerAllowed = (method: string, pathname: string): boolean => method === "GET" && /^\/api\/sessions\/[\w-]{4,40}\/files\/[\w-]{1,80}$/.test(pathname);
 
-const KEY = (p: string) => `friday:phone:${p}`;
+const KEY = (p: string) => `acode:phone:${p}`;
 /** A code to type, from letters nobody misreads, and how long it lasts. */
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE_TTL_MS = 10 * 60_000;
@@ -242,7 +242,7 @@ const CODE_TTL_MS = 10 * 60_000;
 const CODE_TRIES = 5;
 const sameCode = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const PAIRS_PER_MINUTE = 10;
-/** Tries at the port paired computers know, at a start, before saying it is taken: the last Friday may still be letting go of it. */
+/** Tries at the port paired computers know, at a start, before saying it is taken: the last ACode may still be letting go of it. */
 const PORT_TRIES = 5;
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -298,7 +298,7 @@ async function certificate(home: string): Promise<{ key: string; cert: string; f
   if (!existsSync(keyFile) || !existsSync(certFile) || explicitCurve(certFile)) {
     // The curve by name: macOS's own openssl (LibreSSL) otherwise writes the key with the curve's parameters spelled out, which
     // the iPhone's TLS refuses outright (found pairing the app, 2026-10-30: "elliptic curve routines: DECODE_ERROR").
-    const args = ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-pkeyopt", "ec_param_enc:named_curve", "-nodes", "-keyout", keyFile, "-out", certFile, "-days", "3650", "-subj", "/CN=Friday on this computer"];
+    const args = ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-pkeyopt", "ec_param_enc:named_curve", "-nodes", "-keyout", keyFile, "-out", certFile, "-days", "3650", "-subj", "/CN=ACode on this computer"];
     let made = false;
     for (const bin of ["openssl", "/usr/bin/openssl", "/opt/homebrew/bin/openssl"]) {
       try {
@@ -351,21 +351,21 @@ export class PhoneAccess {
       kv: PhoneKV;
       home: string;
       appPort: number;
-      /** This install's key (local-key.ts), sent with what is handed on to Friday. */
+      /** This install's key (local-key.ts), sent with what is handed on to ACode. */
       key?: string;
       computer: string;
       addresses?: () => { address: string; via: "wifi" | "tailscale" }[];
-      /** An address no interface here has, as Friday's own Tailscale's (tailnet-builtin.ts): its helper hands those connections to 127.0.0.1. */
+      /** An address no interface here has, as ACode's own Tailscale's (tailnet-builtin.ts): its helper hands those connections to 127.0.0.1. */
       viaHelper?: (address: string) => boolean;
       /** This computer's names on the network (its .local name, Tailscale's MagicDNS name): a link works when its address changes. */
       names?: () => Promise<string[]>;
-      /** This Friday's version, said to another computer as it links (/phone/hello). */
+      /** This ACode's version, said to another computer as it links (/phone/hello). */
       version?: string;
       /** How long between tries at a taken port (tests make it short). */
       portRetryMs?: number;
       /** A computer removed: its link closed too (computers.ts). */
       onForget?: (id: string) => void;
-      /** Friday's relay for reaching this computer from anywhere (reach.ts relayBase); null when it's off here. */
+      /** ACode's relay for reaching this computer from anywhere (reach.ts relayBase); null when it's off here. */
       relay?: string | null;
     },
   ) {
@@ -420,7 +420,7 @@ export class PhoneAccess {
     return { on, listening, port: listening ? this.port : null, addresses: listening ? this.addresses() : [], secure: this.secure, devices, computers, reach: await this.reach.state(), ...(this.error ? { error: this.error } : {}) };
   }
 
-  /** Starts it if the person turned it on before, or another computer of theirs links here: Friday opening again keeps both. */
+  /** Starts it if the person turned it on before, or another computer of theirs links here: ACode opening again keeps both. */
   async resume(): Promise<void> {
     if ((await this.phoneOn()) || (await this.hasComputer())) await this.listen().catch((e) => (this.error = (e as Error).message));
     if (await this.phoneOn()) await this.reach.resume().catch(() => {});
@@ -477,7 +477,7 @@ export class PhoneAccess {
   async pairCode(kind: "phone" | "computer" = "phone"): Promise<{ code: string; until: number; link: string } | { error: string }> {
     if (kind === "computer" && !this.server) await this.listen().catch((e) => (this.error = (e as Error).message));
     if (kind === "phone" && !(await this.phoneOn())) return { error: "Turn on phone access first." };
-    if (!this.server || !this.port) return { error: kind === "computer" ? this.error || "Friday couldn't open a way in for your other computer." : "Turn on phone access first." };
+    if (!this.server || !this.port) return { error: kind === "computer" ? this.error || "ACode couldn't open a way in for your other computer." : "Turn on phone access first." };
     const addresses = this.addresses();
     if (!addresses.length) return { error: this.secure ? `This computer isn't on a network the ${kind} can reach.` : `That needs Tailscale on this computer and the ${kind}.` };
     const code = Array.from({ length: 8 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
@@ -491,7 +491,7 @@ export class PhoneAccess {
     // carry plain HTTP).
     const relay = kind === "phone" && this.secure ? await this.route() : null;
     const q = new URLSearchParams({ h: [...addresses.map((a) => a.address), ...names].join(","), p: String(this.port), c: code, s: this.secure ? "https" : "http", n: this.o.computer, ...(this.secure ? { f: this.fingerprint } : {}), ...(relay ? { r: relay.id, rb: relay.relay } : {}) });
-    return { code, until: c.until, link: `friday://${kind === "computer" ? "computer" : "pair"}?${q}` };
+    return { code, until: c.until, link: `acode://${kind === "computer" ? "computer" : "pair"}?${q}` };
   }
 
   /** This computer's names on the network, when they can be had (never more than a few, never a hang). */
@@ -527,7 +527,7 @@ export class PhoneAccess {
     this.hooks.forgot?.(id);
     // Removed: its open sockets go too, not only its next request. A computer's a second later, once the link has said "removed"
     // (4002, computers.ts forget) through them: cut at once, it heard only a drop, tried again at a listener that had closed, and
-    // said "Friday isn't letting other computers in" for good (2026-11-04 linking test).
+    // said "ACode isn't letting other computers in" for good (2026-11-04 linking test).
     const sockets = [...(this.sockets.get(id) ?? [])];
     this.sockets.delete(id);
     const cut = async () => {
@@ -653,7 +653,7 @@ export class PhoneAccess {
         server.once("error", failed);
         server.listen(port, host, () => (server.off("error", failed), resolve(true)));
       });
-    // Something paired already: the port it knows is the only one that works. Taken (the last Friday still letting go of it, or
+    // Something paired already: the port it knows is the only one that works. Taken (the last ACode still letting go of it, or
     // another program), it is tried again and said, never swapped for another: a random one was saved instead, and every
     // computer and phone paired here was left reconnecting for good, saying nothing (2026-11-04 linking test).
     const paired = !!saved && Object.keys(await this.o.kv.hgetall(KEY("devices"))).length > 0;
@@ -673,12 +673,12 @@ export class PhoneAccess {
           );
         }, this.o.portRetryMs ?? 15_000);
         this.portRetry.unref?.();
-        const why = `Port ${saved}, which your other computers and phone use to reach this one, is taken by another program. Friday keeps trying it, and they link again once it's free.`;
+        const why = `Port ${saved}, which your other computers and phone use to reach this one, is taken by another program. ACode keeps trying it, and they link again once it's free.`;
         console.log(`[phone] ${why}`);
         throw new Error(why);
       }
-    } else got = (await listenOn(saved || Number(process.env.FRIDAY_PHONE_PORT) || 4390)) || (await listenOn(0)); // FRIDAY_PHONE_PORT: a test rig's own, beside a Friday of yours on 4390
-    if (!got) throw new Error("Friday couldn't open a way in for your phone or other computers.");
+    } else got = (await listenOn(saved || Number(process.env.ACODE_PHONE_PORT) || 4390)) || (await listenOn(0)); // ACODE_PHONE_PORT: a test rig's own, beside a ACode of yours on 4390
+    if (!got) throw new Error("ACode couldn't open a way in for your phone or other computers.");
     this.server = server;
     this.port = (server.address() as net.AddressInfo).port;
     if (this.port !== saved) await this.o.kv.set(KEY("port"), String(this.port));
@@ -715,13 +715,13 @@ export class PhoneAccess {
       const body = await readBody(req, 4096).catch(() => null);
       const b = (body ? safeJson(body) : null) as { code?: unknown; name?: unknown; kind?: unknown; machine?: unknown; push?: unknown } | null;
       const got = typeof b?.code === "string" ? await this.pair(b.code, typeof b.name === "string" ? b.name : "", req.socket.remoteAddress ?? "", b.kind === "computer" ? "computer" : "phone", typeof b.machine === "string" ? b.machine : "", pushOf(b.push), relayedPorts.has(req.socket.remotePort ?? 0) && /^(::ffff:)?127\.|^::1$/.test(req.socket.remoteAddress ?? "")) : null;
-      if (!got) return end(res, 401, { error: "That code didn't work. Make a new one in Friday on your computer." });
+      if (!got) return end(res, 401, { error: "That code didn't work. Make a new one in ACode on your computer." });
       return end(res, 200, { token: got.token, device: got.id, computer: this.o.computer });
     }
     const device = await this.deviceOf(req);
-    if (!device) return end(res, 401, { error: "This phone isn't connected to Friday on this computer. Pair it again." });
+    if (!device) return end(res, 401, { error: "This phone isn't connected to ACode on this computer. Pair it again." });
     // Open for another computer while phone access is off: a phone is refused (audit REST-1).
-    if (device.kind !== "computer" && !(await this.phoneOn())) return end(res, 401, { error: "Phone access is off in Friday on this computer." });
+    if (device.kind !== "computer" && !(await this.phoneOn())) return end(res, 401, { error: "Phone access is off in ACode on this computer." });
     if (url.pathname === "/phone/hello" && req.method === "GET") {
       // The relay route too, so a phone paired before the relay was always on learns it without pairing again.
       const relay = device.kind !== "computer" && this.secure ? await this.route() : null;
@@ -731,7 +731,7 @@ export class PhoneAccess {
     if (url.pathname === "/phone/test" && req.method === "POST" && device.kind !== "computer") {
       if (!device.push) return end(res, 409, { error: "This phone hasn't said where its notifications go. Turn notifications on in the app." });
       const status = (await this.hooks.test?.(device.id, this.o.computer).catch(() => 0)) ?? 0;
-      return status === 200 ? end(res, 200, { ok: true }) : end(res, 502, { error: status === 0 ? "Friday couldn't send one just now. Wait a few seconds and try again." : `Friday's push service said ${status}.` });
+      return status === 200 ? end(res, 200, { ok: true }) : end(res, 502, { error: status === 0 ? "ACode couldn't send one just now. Wait a few seconds and try again." : `ACode's push service said ${status}.` });
     }
     // Where this phone's notifications go, said after pairing (it allowed them later, or Apple gave it a new token), or
     // { off: true } to stop them.
@@ -746,7 +746,7 @@ export class PhoneAccess {
       }
       return end(res, 200, { ok: true, notifies: !!push });
     }
-    // Another computer, once linked: says which Friday it runs, and hears this one's and where this computer is now, so a link
+    // Another computer, once linked: says which ACode it runs, and hears this one's and where this computer is now, so a link
     // whose addresses went stale (another network, a new address) finds it again (join.ts).
     if (url.pathname === "/phone/hello" && req.method === "POST" && device.kind === "computer") {
       const b = safeJson((await readBody(req, 4096).catch(() => "")) || "{}") as { version?: unknown } | null;
@@ -763,11 +763,11 @@ export class PhoneAccess {
       res.writeHead(r.statusCode ?? 502, r.headers);
       r.pipe(res);
     });
-    fwd.on("error", () => !res.headersSent && end(res, 502, { error: "Friday on this computer didn't answer." }));
+    fwd.on("error", () => !res.headersSent && end(res, 502, { error: "ACode on this computer didn't answer." }));
     req.pipe(fwd);
   }
 
-  /** A session's live feed: the same checks, then the socket joined to Friday's own. */
+  /** A session's live feed: the same checks, then the socket joined to ACode's own. */
   private async upgrade(req: http.IncomingMessage, socket: net.Socket, head: Buffer): Promise<void> {
     const url = new URL(req.url ?? "/", "http://phone");
     const found = req.headers.origin ? null : await this.deviceOf(req);
@@ -788,7 +788,7 @@ export class PhoneAccess {
       up.pipe(socket);
       socket.pipe(up);
     });
-    // Either end closing closes the other: a phone gone (removed, access off, out of range) leaves no socket to Friday open.
+    // Either end closing closes the other: a phone gone (removed, access off, out of range) leaves no socket to ACode open.
     const close = () => (up.destroy(), socket.destroy());
     up.on("error", close);
     socket.on("error", close);

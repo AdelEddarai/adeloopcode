@@ -9,8 +9,8 @@ import type { Identity } from "./storage.js";
 /**
  * The machine a coding agent runs on.
  *
- * Either Friday is running on it — the desktop app, or localhost in a browser —
- * or the desktop app on it linked it to a hosted Friday. Both answer the
+ * Either ACode is running on it — the desktop app, or localhost in a browser —
+ * or the desktop app on it linked it to a hosted ACode. Both answer the
  * same questions through the same API, so everything above this file is written
  * once: "ask my machine".
  */
@@ -23,7 +23,7 @@ export interface LocalTool {
   loggedIn: boolean | null;
   /** "claude-app": the Claude Code bundled inside the Claude desktop app. */
   source: "cli" | "claude-app" | null;
-  /** The app is installed but the command-line agent Friday drives is not. */
+  /** The app is installed but the command-line agent ACode drives is not. */
   app?: boolean;
   /** Installed, but it can't run on this computer, and why (Kilo's ACP on Windows). */
   unavailable?: string;
@@ -52,9 +52,9 @@ export interface MachineState {
   machine?: MachineInfo;
   /** A machine linked from this browser, whether or not it's the one in use. */
   link?: { connected: boolean; machine?: MachineInfo };
-  /** Friday is running on this computer, so it could be used instead. */
+  /** ACode is running on this computer, so it could be used instead. */
   hereAvailable?: boolean;
-  /** This Friday is a host, looked at from another computer through a tunnel to its port alone (local/hosts.ts). */
+  /** This ACode is a host, looked at from another computer through a tunnel to its port alone (local/hosts.ts). */
   remote?: boolean;
 }
 
@@ -123,7 +123,7 @@ export function pickMachine(id: string): void {
   }
   shared = null;
   noMachine = null;
-  window.dispatchEvent(new Event("friday:machine"));
+  window.dispatchEvent(new Event("acode:machine"));
 }
 
 /**
@@ -145,7 +145,7 @@ export function sessionComputer(engines: Record<string, { tool?: string; compute
 const machineChanged = () => {
   shared = null;
   noMachine = null;
-  if (typeof window !== "undefined") queueMicrotask(() => window.dispatchEvent(new Event("friday:machine")));
+  if (typeof window !== "undefined") queueMicrotask(() => window.dispatchEvent(new Event("acode:machine")));
 };
 
 /**
@@ -205,7 +205,7 @@ export const linkApi = <T,>(identity: Identity, path: string, init: RequestInit 
 };
 
 /**
- * Link this computer to the Friday the window is showing.
+ * Link this computer to the ACode the window is showing.
  *
  * Written once because it was written twice: the page does it on load and the
  * badge does it on a press, and the two drifted — one adopted the link the app
@@ -218,10 +218,10 @@ export const linkApi = <T,>(identity: Identity, path: string, init: RequestInit 
  * server still knows it; and only then a new one.
  */
 export async function linkThisComputer(identity: Identity, onToken?: (token: string) => void): Promise<void> {
-  const link = window.fridayDesktop?.link;
-  if (!link) throw new Error("This only works in the Friday desktop app.");
+  const link = window.acodeDesktop?.link;
+  if (!link) throw new Error("This only works in the ACode desktop app.");
 
-  let token = (await window.fridayDesktop?.linkedToken?.(location.origin).catch(() => "")) || "";
+  let token = (await window.acodeDesktop?.linkedToken?.(location.origin).catch(() => "")) || "";
   if (token && token !== linkToken()) setLinkToken(token);
   if (!token) token = linkToken();
   if (token) {
@@ -346,7 +346,7 @@ export async function probe(identity: Identity): Promise<Probe> {
   // since nothing else ever replaces that token — and one that corrects
   // itself on the next look.
   if (!answer) {
-    const mine = (await window.fridayDesktop?.linkedToken?.(location.origin).catch(() => "")) || "";
+    const mine = (await window.acodeDesktop?.linkedToken?.(location.origin).catch(() => "")) || "";
     if (mine && mine !== linkToken()) {
       setLinkToken(mine);
       [answer, link] = await Promise.all([ask(), linkApi<LinkStatus>(identity, "/api/link/status", { signal: deadline(LINK_MS) }).catch(() => null)]);
@@ -468,17 +468,17 @@ export function useMachine(identity: Identity): { state: MachineState; refresh: 
     // Each copy of this hears the same event at the same moment: a look a quarter of a second old is that one, shared; any
     // older one is from before the computer connected, and taking it said "not connected" for the next two seconds.
     const linked = () => ((maxAge.current = 250), setN((x) => x + 1));
-    addEventListener("friday:linked", linked);
+    addEventListener("acode:linked", linked);
     // Another machine picked (pickMachine): what it has, at once, rather than this one's for half a minute.
     const switched = () => {
       setState(remembered(identity.id) ?? { mode: "checking", tools: [], home: "" });
       maxAge.current = 0;
       setN((x) => x + 1);
     };
-    addEventListener("friday:machine", switched);
+    addEventListener("acode:machine", switched);
     return () => {
-      removeEventListener("friday:linked", linked);
-      removeEventListener("friday:machine", switched);
+      removeEventListener("acode:linked", linked);
+      removeEventListener("acode:machine", switched);
     };
   }, [identity.id]);
 
@@ -516,23 +516,23 @@ export function toolLabel(t: LocalTool): string {
 /** The installer for the visitor's computer (the site picks Windows or Mac), not a GitHub page. */
 export const RELEASES = "https://www.tryfridaywork.com/download";
 
-/** Open "Connect this computer" (AlwaysOn.tsx's ConnectThisComputer, mounted by the app): Friday from a browser, no app. */
-export const connectThisComputer = () => window.dispatchEvent(new Event("friday:connect-computer"));
+/** Open "Connect this computer" (AlwaysOn.tsx's ConnectThisComputer, mounted by the app): ACode from a browser, no app. */
+export const connectThisComputer = () => window.dispatchEvent(new Event("acode:connect-computer"));
 
 /**
  * No computer to work on yet. The desktop app connects the computer it runs on by itself, so in the app that is what is
  * happening. In a browser, this computer is connected with one command in a terminal (or the app, for those who want it).
  */
 export function NoMachine({ className = "muted small" }: { className?: string }) {
-  // The open-source edition is its own computer: none means this page can't reach Friday's server right now, and it looks
+  // The open-source edition is its own computer: none means this page can't reach ACode's server right now, and it looks
   // again by itself (useMachine). Never "Get the desktop app" from inside the desktop app (audit e2e, Arun 2026-11-04).
   if (isLocal())
     return (
       <p className={`no-machine-wait ${className}`} role="status">
-        <span className="spinner" aria-hidden /> Can’t reach Friday on this computer. Reconnecting…
+        <span className="spinner" aria-hidden /> Can’t reach ACode on this computer. Reconnecting…
       </p>
     );
-  if (typeof window !== "undefined" && window.fridayDesktop) return <p className={className}>Friday’s desktop app connects this computer on its own. This updates once it has.</p>;
+  if (typeof window !== "undefined" && window.acodeDesktop) return <p className={className}>ACode’s desktop app connects this computer on its own. This updates once it has.</p>;
   // The app first: it connects the computer by itself, where the other way is Node 20 and a command in a terminal, which a
   // first run on Solo could not get past (Arun, 2026-10-24: UX gaps).
   return (
@@ -603,8 +603,8 @@ export function MachineLine({ identity, state, refresh }: { identity: Identity; 
           (a browser's link) is still disconnected from here. */}
       {state.mode === "linked" &&
         !isLocal() &&
-        (typeof window !== "undefined" && window.fridayDesktop?.link ? (
-          <span className="muted small">Friday’s desktop app keeps this computer connected until you sign out.</span>
+        (typeof window !== "undefined" && window.acodeDesktop?.link ? (
+          <span className="muted small">ACode’s desktop app keeps this computer connected until you sign out.</span>
         ) : (
           <button type="button" className="link-btn" onClick={() => void disconnect()}>
             Disconnect
@@ -685,7 +685,7 @@ export function LoginNotice({ identity, tool, onRecheck }: { identity: Identity;
         </span>
         {confirming ? (
           <>
-            <span className="muted small">Signing out affects every use of {tool.name} on that machine, not just Friday.</span>
+            <span className="muted small">Signing out affects every use of {tool.name} on that machine, not just ACode.</span>
             <button type="button" className="link-btn" disabled={state === "opening"} onClick={() => void signOut(false)}>
               Sign out
             </button>
@@ -729,8 +729,8 @@ export function LoginNotice({ identity, tool, onRecheck }: { identity: Identity;
       <p>
         <strong>{tool.name} isn't logged in on that machine.</strong>{" "}
         {tool.source === "claude-app"
-          ? "The Claude Code inside the Claude app signs in separately from the app itself. Sign in once with your Claude account and Friday can use it."
-          : "Sign in once with your own account. Friday never sees it."}
+          ? "The Claude Code inside the Claude app signs in separately from the app itself. Sign in once with your Claude account and ACode can use it."
+          : "Sign in once with your own account. ACode never sees it."}
       </p>
       {state === "link" && <LoginCode tool={tool.tool} url={url} />}
       {state === "opened" && <p className="muted small">A terminal window opened on that machine. Finish signing in there, then check again.</p>}

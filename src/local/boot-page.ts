@@ -1,9 +1,9 @@
 /**
- * What the desktop app's window shows while Friday starts (desktop.ts): the app's own ground and its mark, in the theme the page
+ * What the desktop app's window shows while ACode starts (desktop.ts): the app's own ground and its mark, in the theme the page
  * last had, nothing else for the first moments. The window waited for the whole server before it opened, half a second with a long
  * history, and the Dock icon bounced over nothing meanwhile (spec 13, Arun 2026-11-24: "Go all out and fix these problems"). The
  * app's page replaces it the moment the server answers. A start that is slow for once (a first start after an update reading every
- * log, a slow disk) says "Starting Friday…" under the mark after two seconds, so a still window isn't taken for a stuck one.
+ * log, a slow disk) says "Starting ACode…" under the mark after two seconds, so a still window isn't taken for a stuck one.
  *
  * Its own page, as the crash page is (crash-recovery.ts): no script, nothing loaded from anywhere, the whole of it draggable, so the
  * window can be moved while it shows (on Windows and Linux the window's own buttons are drawn over its top right).

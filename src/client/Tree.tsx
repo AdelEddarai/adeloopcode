@@ -87,7 +87,7 @@ function readLayout(sid: string): { open: string[]; tabs: string[]; pick: string
 }
 
 /** The file list folded away beside an open file, as left last time (Tree.tsx tree-list-toggle). */
-const LIST_SHUT = "friday.tree.listShut";
+const LIST_SHUT = "acode.tree.listShut";
 const readListShut = () => {
   try {
     return localStorage.getItem(LIST_SHUT) === "1";
@@ -163,8 +163,8 @@ export function TreePanel({
   // Asked from the palette ("Open a file…"): the same opener ⌘P brings up.
   useEffect(() => {
     const on = () => setQuick(true);
-    addEventListener("friday:quick-open", on);
-    return () => removeEventListener("friday:quick-open", on);
+    addEventListener("acode:quick-open", on);
+    return () => removeEventListener("acode:quick-open", on);
   }, []);
 
   const openFile = useCallback((path: string) => {

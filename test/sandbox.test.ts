@@ -28,7 +28,7 @@ test("the sandbox's docker run mounts its folders and nothing else, and carries 
 
 test("a sandbox won't start without a way to sign in, and says how; with a token in sandbox.env it does, naming none", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "friday-sandbox-"));
-  process.env.FRIDAY_STATE_DIR = dir;
+  process.env.ACODE_STATE_DIR = dir;
   const home = process.env.HOME;
   process.env.HOME = path.join(dir, "home");
   try {
@@ -52,7 +52,7 @@ test("a sandbox won't start without a way to sign in, and says how; with a token
     assert.match(await readFile(sandboxEnvFile(), "utf8"), /CLAUDE_CODE_OAUTH_TOKEN/, "the file is left as it was");
   } finally {
     process.env.HOME = home;
-    delete process.env.FRIDAY_STATE_DIR;
+    delete process.env.ACODE_STATE_DIR;
     await rm(dir, { recursive: true, force: true });
   }
 });

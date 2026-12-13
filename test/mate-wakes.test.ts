@@ -64,7 +64,7 @@ test("a wake's ask reads as a routine's: quiet when nothing needs the mate, and 
   assert.doesNotMatch(wakeText({ ...c, quiet: false }, "r", "w", false), /NO_UPDATE/);
 
   let seq = 0;
-  const ev = (body: EventBody, kind: "system" | "agent" = "system"): SessionEvent => ({ seq: ++seq, ts: seq, actor: { id: kind === "system" ? "friday" : "engine:x", name: kind === "system" ? "Friday" : "Ivy", kind }, body, lane: "k" });
+  const ev = (body: EventBody, kind: "system" | "agent" = "system"): SessionEvent => ({ seq: ++seq, ts: seq, actor: { id: kind === "system" ? "friday" : "engine:x", name: kind === "system" ? "ACode" : "Ivy", kind }, body, lane: "k" });
   const ask = ev({ type: "instruction", text, interrupt: false } as EventBody);
   const run = ev({ type: "run.started", causedBy: ask.seq }, "agent");
   const events = [ask, run, ev({ type: "agent.message", text: "NO_UPDATE", toolCalls: [] } as EventBody, "agent"), ev({ type: "run.ended", outcome: "done" } as EventBody, "agent")];
@@ -195,12 +195,12 @@ test("Routines hold schedules and wakes together: a crew mate keeps at most MAX_
 });
 
 test("a crew mate sets a wake for itself with manage_routine, and a file landing in the folder wakes it in its own chat", async (t) => {
-  process.env.FRIDAY_MINE = "1";
-  process.env.FRIDAY_TEAMMATES_DRY = "1";
+  process.env.ACODE_MINE = "1";
+  process.env.ACODE_TEAMMATES_DRY = "1";
   const [{ createApp }, { localKV }, { NO_MODELS }, { MAIN_LANE }, fs] = await Promise.all([import("../src/app.js"), import("../src/local/kv.js"), import("../src/local/no-models.js"), import("../src/types.js"), import("node:fs/promises")]);
   const home = await mkdtemp(path.join(tmpdir(), "friday-wake-app-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const local = { "Content-Type": "application/json", "x-friday-local": "1" };
   const team = await fetch(`${app.url}/api/teammates`, { method: "POST", headers: local, body: JSON.stringify({ name: "Ivy", tool: "claude", folder: path.join(home, "Ivy") }) }).then((r) => r.json() as Promise<{ sid: string; teammates: { id: string; lane: string }[] }>);
@@ -211,7 +211,7 @@ test("a crew mate sets a wake for itself with manage_routine, and a file landing
   await fs.mkdir(drop);
   const old = (f: string) => utimes(f, new Date(Date.now() - 60_000), new Date(Date.now() - 60_000));
 
-  assert.match((await asIvy({ action: "create", name: "Invoices", does: "File it in Work", on: { kind: "folder", path: "drop" } })).output, /isn't one Friday can watch/);
+  assert.match((await asIvy({ action: "create", name: "Invoices", does: "File it in Work", on: { kind: "folder", path: "drop" } })).output, /isn't one ACode can watch/);
   const made = await asIvy({ action: "create", name: "Invoices", does: "File it in Work", on: { kind: "folder", path: drop } });
   assert.ok(!made.isError, made.output);
   assert.match(made.output, /Made Ivy's wake "Invoices" \[id [\w-]+\]: it wakes Ivy when a file lands in drop, looking as files arrive, in Ivy's own chat\. Its first look only notes what is there now\./);

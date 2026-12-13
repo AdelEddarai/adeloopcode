@@ -1,5 +1,5 @@
 // Spec 26 items 4 to 12 on this computer (runner/eng.ts), with real git repositories, a bare one standing in for GitHub's, and the
-// stand-in gh (e2e/fixtures/fake-gh.mjs, FAKE_GH_DIR): a push read first, a push Friday makes on its own held for a protected path,
+// stand-in gh (e2e/fixtures/fake-gh.mjs, FAKE_GH_DIR): a push read first, a push ACode makes on its own held for a protected path,
 // the repo's checks, a pull request's threads and a reply sent, a teammate's pull request read and comments posted, the standup's
 // commits and pull requests, an alert traced to the commit that wrote the failing line, and its revert drafted then opened. Nothing
 // here reaches the real GitHub: a made-up token in the environment, the system's git config left out, HOME a fresh folder.
@@ -22,7 +22,7 @@ Object.assign(process.env, {
   PATH: `${bin}${path.delimiter}${process.env.PATH}`,
   FAKE_GH_DIR: fake,
   HOME: path.join(work, "home"),
-  FRIDAY_HOME: path.join(work, "friday"),
+  ACODE_HOME: path.join(work, "friday"),
   GITHUB_TOKEN: "test-token-not-real",
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "Ada",
@@ -81,7 +81,7 @@ test("item 7: a push read first: a key, a debug line, a stray file and another o
   assert.ok(!quiet.findings.some((f) => f.kind === "debug" || f.kind === "overlap"), "kinds put away stay quiet");
 });
 
-test("item 12: a push Friday makes on its own waits when it touches a protected path; the person's push goes, and both are logged", async () => {
+test("item 12: a push ACode makes on its own waits when it touches a protected path; the person's push goes, and both are logged", async () => {
   const dir = makeRepo("protect");
   git(dir, "switch", "-q", "-c", "friday/ci");
   put(dir, ".github/workflows/ci.yml", "on: push\n");
@@ -94,7 +94,7 @@ test("item 12: a push Friday makes on its own waits when it touches a protected 
   const mine = JSON.parse(await readRepo(dir, { op: "publish", message: "ci: add a workflow", pr: false, approved: true, mode: "full" } as never)) as { pushed?: boolean };
   assert.equal(mine.pushed, true);
   const log = await readLog();
-  assert.ok(log.some((e) => e.kind === "held" && e.by === "Friday" && /ci\.yml/.test(e.what)));
+  assert.ok(log.some((e) => e.kind === "held" && e.by === "ACode" && /ci\.yml/.test(e.what)));
   assert.ok(log.some((e) => e.kind === "push" && e.by === "you"));
 });
 

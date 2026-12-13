@@ -7,7 +7,7 @@ import { after, before, test } from "node:test";
 import { checkpoint, gitListCapped, notAProjectFolder, snapshotGuards, warmSnapshot } from "../src/runner/git.js";
 
 /**
- * Friday ran out of memory minutes after every launch (2026-12-02): a ~/.git made by mistake had every lane under home
+ * ACode ran out of memory minutes after every launch (2026-12-02): a ~/.git made by mistake had every lane under home
  * snapshot all of home at once, each holding git's whole list of untracked files. Snapshots now refuse the home folder and
  * a disk, run one at a time per repository, and stop listing untracked files past a cap.
  */
@@ -49,7 +49,7 @@ async function listings(cwd: string): Promise<number> {
 
 before(async () => {
   dir = await realpath(await mkdtemp(path.join(tmpdir(), "friday-snapguard-")));
-  // Every git Friday runs goes through this stand-in first, which notes where and how it was run.
+  // Every git ACode runs goes through this stand-in first, which notes where and how it was run.
   const bin = path.join(dir, "bin");
   await mkdir(bin);
   log = path.join(dir, "git.log");
@@ -81,8 +81,8 @@ test("a home folder that is a repository is never snapshotted: no checkpoint, no
     assert.equal(await checkpoint(home, "run"), null);
     await warmSnapshot(home);
     // A lane in a folder under it finds the same repository top: still nothing.
-    await mkdir(path.join(home, "Friday", "teammates", "Ivy"), { recursive: true });
-    assert.equal(await checkpoint(path.join(home, "Friday", "teammates", "Ivy"), "run"), null);
+    await mkdir(path.join(home, "ACode", "teammates", "Ivy"), { recursive: true });
+    assert.equal(await checkpoint(path.join(home, "ACode", "teammates", "Ivy"), "run"), null);
     assert.equal(await listings(home), 0);
   } finally {
     setHome(realHome, realProfile);

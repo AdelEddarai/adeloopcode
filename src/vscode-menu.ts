@@ -4,20 +4,20 @@
  * ends: the desktop app builds the menu bar from it (src/local/desktop.ts), and the runner lets VS Code be asked to run exactly
  * these commands (src/runner/vscode.ts vscodeCommand).
  *
- * The shortcuts are shown, not taken: each item is registerAccelerator: false, so a key still reaches VS Code (or Friday) as it
+ * The shortcuts are shown, not taken: each item is registerAccelerator: false, so a key still reaches VS Code (or ACode) as it
  * always did, and the menu says what it is. Cut, Copy, Paste and the Window menu are the system's own roles.
  */
 
-/** What Friday does itself rather than VS Code: its folder picker, closing the folder, the agent column. */
-export type VsMenuFriday = "open-folder" | "close-folder" | "agent" | "new-window" | "new-agent-window";
+/** What ACode does itself rather than VS Code: its folder picker, closing the folder, the agent column. */
+export type VsMenuACode = "open-folder" | "close-folder" | "agent" | "new-window" | "new-agent-window";
 
 export type VsMenuItem =
   | { sep: true }
   | { role: "cut" | "copy" | "paste" | "close" }
   | { label: string; command: string; key?: string }
-  | { label: string; friday: VsMenuFriday; key?: string }
+  | { label: string; friday: VsMenuACode; key?: string }
   | { label: string; submenu: VsMenuItem[] }
-  /** Open Recent's folders, filled in by the app from the ones Friday knows (desktop.ts setMenus). */
+  /** Open Recent's folders, filled in by the app from the ones ACode knows (desktop.ts setMenus). */
   | { recent: true };
 
 export interface VsMenu {
@@ -30,7 +30,7 @@ const S = { sep: true } as const;
 export const VSCODE_MENUS: VsMenu[] = [
   {
     label: "File",
-    // VS Code's own File menu, item for item (Arun, 2026-11-19: "file needs to have all of these"). Friday is one window, so a new
+    // VS Code's own File menu, item for item (Arun, 2026-11-19: "file needs to have all of these"). ACode is one window, so a new
     // window is VS Code's empty one, and a new agent window is a new thread in Agents.
     items: [
       { label: "New Text File", command: "workbench.action.files.newUntitledFile", key: "CmdOrCtrl+N" },
@@ -189,14 +189,14 @@ export const VSCODE_MENUS: VsMenu[] = [
   },
 ];
 
-/** VS Code's own Help items, before Friday's (Send Feedback). */
+/** VS Code's own Help items, before ACode's (Send Feedback). */
 export const VSCODE_HELP: VsMenuItem[] = [
   { label: "Show All Commands", command: "workbench.action.showCommands", key: "CmdOrCtrl+Shift+P" },
   { label: "Editor Playground", command: "workbench.action.showInteractivePlayground" },
   { label: "Keyboard Shortcuts", command: "workbench.action.openGlobalKeybindings" },
 ];
 
-/** Every VS Code command the menus can ask for, and VS Code's own Open Folder (Friday's in a browser, where there is no system picker). */
+/** Every VS Code command the menus can ask for, and VS Code's own Open Folder (ACode's in a browser, where there is no system picker). */
 const commandsIn = (items: VsMenuItem[]): string[] => items.flatMap((i) => ("command" in i ? [i.command] : "submenu" in i ? commandsIn(i.submenu) : []));
 export const VSCODE_MENU_COMMANDS: ReadonlySet<string> = new Set([
   ...commandsIn([...VSCODE_MENUS.flatMap((m) => m.items), ...VSCODE_HELP]),

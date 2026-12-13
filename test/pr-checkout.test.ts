@@ -8,7 +8,7 @@ import { test } from "node:test";
 // A teammate's pull request checked out on the side (Arun, 2026-11-19, wave 3: "their branch checked out on the side"): a copy of its
 // own, the person's checkout untouched, the same copy used again, and what it is of kept in it.
 const tmp = mkdtempSync(path.join(os.tmpdir(), "friday-pr-checkout-"));
-process.env.FRIDAY_WORKTREES = path.join(tmp, "worktrees");
+process.env.ACODE_WORKTREES = path.join(tmp, "worktrees");
 process.env.GH_TOKEN = "test-token";
 const { prCheckout, prDiff, prKeep, prKept, isOwnCheckout } = await import("../src/runner/git.js");
 
@@ -42,7 +42,7 @@ test("the head is checked out beside the folder, reused, kept as it is when chan
   assert.equal(first.reused, false);
   assert.match(path.basename(first.dir), /^mine-pr3-[0-9a-f]{8}$/);
   assert.equal(git(first.dir, "rev-parse", "HEAD"), head);
-  assert.equal(git(first.dir, "rev-parse", "--abbrev-ref", "HEAD"), "HEAD", "detached: no branch of Friday's left in the person's repository");
+  assert.equal(git(first.dir, "rev-parse", "--abbrev-ref", "HEAD"), "HEAD", "detached: no branch of ACode's left in the person's repository");
   assert.equal(isOwnCheckout(first.dir), true, "the IDE may open it as a repository");
   assert.equal(git(mine, "rev-parse", "--abbrev-ref", "HEAD"), "main", "the person's checkout is where it was");
   assert.equal(git(mine, "status", "--porcelain"), "");
@@ -53,7 +53,7 @@ test("the head is checked out beside the folder, reused, kept as it is when chan
   // What it is of is kept in its own git folder, and read back only for a copy of ours.
   await prKeep(first.dir, JSON.stringify({ url: "https://github.com/a/b/pull/3" }));
   assert.deepEqual(JSON.parse((await prKept(first.dir))!), { url: "https://github.com/a/b/pull/3" });
-  assert.equal(await prKept(mine), null, "not a folder of Friday's");
+  assert.equal(await prKept(mine), null, "not a folder of ACode's");
   await assert.rejects(prKeep(mine, "{}"), /isn't a copy/);
 
   // A second look uses the same copy; the head moved on, it follows, unless something was changed in it.

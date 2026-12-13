@@ -5,10 +5,10 @@ import type { EventBody, SessionEvent } from "../src/types.js";
 
 const ev = (seq: number, ts: number, name: string, body: EventBody, lane?: string): SessionEvent => ({ seq, ts, actor: { id: name.toLowerCase(), name } as SessionEvent["actor"], body, ...(lane ? { lane } : {}) });
 const say = (seq: number, ts: number, who: string, text: string, lane?: string) => ev(seq, ts, who, { type: "instruction", text, interrupt: false }, lane);
-const start = (seq: number, ts: number, causedBy: number, lane?: string) => ev(seq, ts, "Friday", { type: "run.started", causedBy }, lane);
-const step = (seq: number, ts: number, tokens: number, lane?: string) => ev(seq, ts, "Friday", { type: "agent.message", text: "x", toolCalls: [], tokens }, lane);
-const end = (seq: number, ts: number, outcome: "done" | "waiting" | "error", lane?: string) => ev(seq, ts, "Friday", { type: "run.ended", outcome }, lane);
-const names = (lane: string) => (lane === "main" ? "Friday Code" : "Reviewer");
+const start = (seq: number, ts: number, causedBy: number, lane?: string) => ev(seq, ts, "ACode", { type: "run.started", causedBy }, lane);
+const step = (seq: number, ts: number, tokens: number, lane?: string) => ev(seq, ts, "ACode", { type: "agent.message", text: "x", toolCalls: [], tokens }, lane);
+const end = (seq: number, ts: number, outcome: "done" | "waiting" | "error", lane?: string) => ev(seq, ts, "ACode", { type: "run.ended", outcome }, lane);
+const names = (lane: string) => (lane === "main" ? "ACode Code" : "Reviewer");
 
 test("tokens are split by agent and by whoever asked", () => {
   const events = [
@@ -25,7 +25,7 @@ test("tokens are split by agent and by whoever asked", () => {
   const r = usageReport(events, names);
   assert.equal(r.tokens, 2500);
   assert.equal(r.runs, 2);
-  assert.deepEqual(r.byAgent.map((a) => [a.label, a.tokens]), [["Friday Code", 2000], ["Reviewer", 500]]);
+  assert.deepEqual(r.byAgent.map((a) => [a.label, a.tokens]), [["ACode Code", 2000], ["Reviewer", 500]]);
   assert.deepEqual(r.byPerson.map((p) => [p.label, p.tokens, p.runs]), [["Alex", 2000, 1], ["Owen", 500, 1]]);
   assert.equal(r.recent[0]!.agent, "Reviewer");
   assert.equal(r.biggest?.tokens, 2000);
@@ -78,11 +78,11 @@ test("a run that was cut off is counted up to its last step, not to this moment"
 
 test("an agent that reports no tokens is marked as not counted, so zero is not mistaken for free", () => {
   const events = [
-    say(1, 0, "Alex", "a"), start(2, 0, 1), ev(3, 1000, "Friday", { type: "agent.message", text: "x", toolCalls: [] } as EventBody), end(4, 2000, "done"),
+    say(1, 0, "Alex", "a"), start(2, 0, 1), ev(3, 1000, "ACode", { type: "agent.message", text: "x", toolCalls: [] } as EventBody), end(4, 2000, "done"),
     say(5, 3000, "Alex", "b", "cli"), start(6, 3000, 5, "cli"), step(7, 4000, 250, "cli"), end(8, 5000, "done", "cli"),
   ];
-  const r = usageReport(events, (l) => (l === "main" ? "Claude Code" : "Friday Code"), null);
-  assert.deepEqual(r.byAgent.map((a) => [a.label, a.counted]), [["Friday Code", true], ["Claude Code", false]]);
+  const r = usageReport(events, (l) => (l === "main" ? "Claude Code" : "ACode Code"), null);
+  assert.deepEqual(r.byAgent.map((a) => [a.label, a.counted]), [["ACode Code", true], ["Claude Code", false]]);
 });
 
 test("each row knows when it last ran and whether it is going now", () => {

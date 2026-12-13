@@ -29,8 +29,8 @@ export function BudgetFields({ value, onChange, tool, model }: { value: MateBudg
   const tokenOpts = b.tokens && !DAILY.includes(b.tokens) ? [...DAILY, b.tokens].sort((x, y) => x - y) : DAILY;
   const hours = b.hours;
   const quiet = b.quiet;
-  // Friday's own controls, not the system's (Arun, 2026-11-03: the labels wrapped in their 72px column and the selects opened the
-  // Mac's own menu): one wide label column that never wraps, a menu of Friday's for the cap, a segmented choice for the plan's
+  // ACode's own controls, not the system's (Arun, 2026-11-03: the labels wrapped in their 72px column and the selects opened the
+  // Mac's own menu): one wide label column that never wraps, a menu of ACode's for the cap, a segmented choice for the plan's
   // window, switches for the hours.
   return (
     <fieldset className="tm-where tm-budget">

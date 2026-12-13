@@ -5,12 +5,12 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
  * What a run has spent, and a cap that pauses it.
  *
  * The costly way an agent goes wrong is not one bad answer but a run that never stops: a tool that spawns agents, or one
- * that re-reads a huge context step after step, can spend in an afternoon what a team spends in a month. Friday counts
+ * that re-reads a huge context step after step, can spend in an afternoon what a team spends in a month. ACode counts
  * tokens rather than money (most people are on a subscription, and coding tools don't say which model ran), so the cap is
  * in tokens too: a workspace setting, off unless someone turns it on, checked as each turn's usage comes in.
  *
  * Counted as tool-usage.ts counts "spent": what each tool reported reading fresh and writing, without cache reads, which
- * are its own instructions re-read every turn and cheap. Friday's own agent says its tokens on each step.
+ * are its own instructions re-read every turn and cheap. ACode's own agent says its tokens on each step.
  */
 
 /** The caps a workspace can pick, in tokens per run. 0 is off. */

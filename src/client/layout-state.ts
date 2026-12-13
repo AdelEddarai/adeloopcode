@@ -259,9 +259,9 @@ export interface SplitPrefs {
 }
 
 export const DEFAULT_PREFS: SplitPrefs = { preset: "custom", pinned: false };
-export const prefsKey = (sid: string): string => `friday.split.${sid}`;
+export const prefsKey = (sid: string): string => `acode.split.${sid}`;
 /** The last preset chosen anywhere: what a thread with none of its own starts from when a second thread joins it. */
-export const LAST_KEY = "friday.split.last";
+export const LAST_KEY = "acode.split.last";
 
 export function parsePrefs(raw: string | null | undefined): SplitPrefs | null {
   if (!raw) return null;

@@ -43,7 +43,7 @@ export function EnvironmentButton({ state, me, sid, invite, identity, onOpen }: 
   const btn = useRef<HTMLButtonElement>(null);
   const online = !!engine?.online;
   const name = engine?.hostName ? (engine.hostId === me ? "Your computer" : `${engine.hostName.split(/\s+/)[0]}'s computer`) : state.upload ? "Uploaded folder" : "No computer";
-  const title = engine ? `${online ? "Connected" : "Offline"}: where this session's agents work. Open the environment` : state.upload ? "This session works in a folder uploaded to Friday" : "No computer is connected to this session";
+  const title = engine ? `${online ? "Connected" : "Offline"}: where this session's agents work. Open the environment` : state.upload ? "This session works in a folder uploaded to ACode" : "No computer is connected to this session";
   return (
     <>
       <button
@@ -92,12 +92,12 @@ function Panel({ anchor, close, state, me, sid, invite, identity, lane, onOpen }
     setLoading(true);
     try {
       const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/repo?op=environment&lane=${encodeURIComponent(lane)}&invite=${encodeURIComponent(invite)}`, { credentials: "same-origin" }).then((x) => x.json() as Promise<{ output?: string; error?: string }>);
-      // A Friday app from before Environment answers in words, not JSON: its computer can't say yet.
+      // A ACode app from before Environment answers in words, not JSON: its computer can't say yet.
       let a: Answer;
       try {
         a = r.output ? (JSON.parse(r.output) as Answer) : { error: r.error };
       } catch {
-        a = { error: /Unknown request/i.test(r.output ?? "") ? "Update the Friday app on that computer to see its environment here." : (r.output ?? "The computer didn't answer.").slice(0, 200) };
+        a = { error: /Unknown request/i.test(r.output ?? "") ? "Update the ACode app on that computer to see its environment here." : (r.output ?? "The computer didn't answer.").slice(0, 200) };
       }
       if (a.environment) {
         setInfo(a.environment);
@@ -166,7 +166,7 @@ function Panel({ anchor, close, state, me, sid, invite, identity, lane, onOpen }
   const changed = setup.trim() !== (info?.saved.setup ?? "");
   const whose = engine ? (engine.hostId === me ? "Your computer" : `${engine.hostName.split(/\s+/)[0]}'s computer`) : "";
   // What runs here: each server by its address (the preview's, one a task printed, one found listening), then the other
-  // commands Friday runs in the background by what they run. A server opens in Preview; anything running can be stopped.
+  // commands ACode runs in the background by what they run. A server opens in Preview; anything running can be stopped.
   const servers = localServers(preview, tasks, found.filter((f) => f.here));
   const serving = new Set(servers.map((x) => x.command));
   const stopServer = async (x: (typeof servers)[number]) => {
@@ -179,7 +179,7 @@ function Panel({ anchor, close, state, me, sid, invite, identity, lane, onOpen }
         if (!a.stopped) setNote(a.error ?? "Couldn't stop it.");
       }
     } catch (e) {
-      setNote(/not found|unknown|404/i.test((e as Error).message) ? "Update Friday to stop servers from here." : (e as Error).message);
+      setNote(/not found|unknown|404/i.test((e as Error).message) ? "Update ACode to stop servers from here." : (e as Error).message);
     }
   };
   const others = tasks.filter((t) => !(t.running && serving.has(t.command)));
@@ -229,11 +229,11 @@ function Panel({ anchor, close, state, me, sid, invite, identity, lane, onOpen }
         )}
         {!engine && (
           <li className="env-c-empty">
-            {state.upload ? "This session works on a folder uploaded to Friday. Connect a computer to run a dev server or your own tools." : isLocal() && !window.fridayDesktop ? "No agent has started on this computer yet." : "No computer is connected yet. Connect one and the agents work on it."}{" "}
+            {state.upload ? "This session works on a folder uploaded to ACode. Connect a computer to run a dev server or your own tools." : isLocal() && !window.acodeDesktop ? "No agent has started on this computer yet." : "No computer is connected yet. Connect one and the agents work on it."}{" "}
             {/* Nothing answers "Connect this computer" in the local edition's browser (2026-10-28 QA). */}
-            {(window.fridayDesktop || !isLocal()) && (
-              <button type="button" className="link-btn" onClick={() => (window.fridayDesktop ? openSettings("computer") : connectThisComputer())}>
-                {window.fridayDesktop ? "Open Settings › Computer" : "Connect this computer"}
+            {(window.acodeDesktop || !isLocal()) && (
+              <button type="button" className="link-btn" onClick={() => (window.acodeDesktop ? openSettings("computer") : connectThisComputer())}>
+                {window.acodeDesktop ? "Open Settings › Computer" : "Connect this computer"}
               </button>
             )}
           </li>
@@ -427,7 +427,7 @@ function Panel({ anchor, close, state, me, sid, invite, identity, lane, onOpen }
                       </form>
                     )}
                     <p className="env-line env-quiet env-small env-safe">
-                      <Icon name="key" size={11} /> They stay on {engine.hostId === me ? "this computer" : whose.toLowerCase()} and are never sent to Friday.
+                      <Icon name="key" size={11} /> They stay on {engine.hostId === me ? "this computer" : whose.toLowerCase()} and are never sent to ACode.
                       {info.envFiles.length > 0 && ` Also read from ${info.envFiles.map((f) => f.file).join(", ")}.`}
                     </p>
                   </section>

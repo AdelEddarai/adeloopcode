@@ -21,7 +21,7 @@ export interface Rule {
 }
 
 export const RULES_FILE = ".friday/rules.md";
-export const RULES_HEAD = "# Rules for this repo\n\nFriday tells every coding tool these before it starts. Turn one off with [ ], or edit the text.\n";
+export const RULES_HEAD = "# Rules for this repo\n\nACode tells every coding tool these before it starts. Turn one off with [ ], or edit the text.\n";
 
 const LINE = /^()[-*]\s+\[([ xX])\]\s+(.*?)\s*$/;
 const META = /\s*<!--\s*(.*?)\s*-->\s*$/;

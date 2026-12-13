@@ -1,6 +1,6 @@
-// What Friday's one search hands on to the IDE's own searches (Arun, 2026-11-20: "Search symbols in the IDE" and "Search text in
+// What ACode's one search hands on to the IDE's own searches (Arun, 2026-11-20: "Search symbols in the IDE" and "Search text in
 // files" entries that hand off to the IDE's own #symbol quick open, Find in Files with the query). Run by extension.js when the
-// runner's bridge/command.json asks for friday.searchSymbols or friday.searchText.
+// runner's bridge/command.json asks for acode.searchSymbols or acode.searchText.
 
 /** The IDE's quick open in its symbol mode ("#"), with the words already typed. */
 async function symbols(vscode, query) {

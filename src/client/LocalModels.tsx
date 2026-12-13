@@ -16,9 +16,9 @@ import "./local-models.css";
 
 /**
  * Settings › Coding tools › Models › On this computer (Arun, 2026-12-04: "I want to basically be able to spin up local models within
- * Friday instead doing it manually in terminal"): every model file here and every model Ollama has, each a row with Start or
+ * ACode instead doing it manually in terminal"): every model file here and every model Ollama has, each a row with Start or
  * Stop, what it's doing (Starting… 42%, Running on :8081, Failed and why), its memory and context, its log, and a menu; servers
- * Friday didn't start shown running with Use it; Start options per model; Get a model from Hugging Face; and llama.cpp installed
+ * ACode didn't start shown running with Use it; Start options per model; Get a model from Hugging Face; and llama.cpp installed
  * with one click where it's missing. The runner does the work (runner/local-launch.ts, runner/hf.ts).
  */
 
@@ -78,13 +78,13 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
   const start = (r: LocalRow, force = false): Promise<void> =>
     // A file another server runs: asked first here, rather than refused by the computer.
     r.outside && !force
-      ? Promise.resolve(void ask({ title: `${r.name} is already running`, body: `It's already running on :${r.port}, started outside Friday. A second copy takes as much memory again.`, action: "Start a second copy", danger: false, icon: "play", onConfirm: () => void start(r, true) }))
+      ? Promise.resolve(void ask({ title: `${r.name} is already running`, body: `It's already running on :${r.port}, started outside ACode. A second copy takes as much memory again.`, action: "Start a second copy", danger: false, icon: "play", onConfirm: () => void start(r, true) }))
       : act(r.id, async (): Promise<void> => {
       try {
         await call(identity, "models.local.start", { id: r.id, force });
       } catch (e) {
-        // Already running outside Friday: asked whether to start a second copy.
-        if (/started outside Friday/.test((e as Error).message) && !force)
+        // Already running outside ACode: asked whether to start a second copy.
+        if (/started outside ACode/.test((e as Error).message) && !force)
           return void ask({ title: `${r.name} is already running`, body: `${(e as Error).message.replace(/ Use that one, or start a second copy\.$/, "")} A second copy takes as much memory again.`, action: "Start a second copy", danger: false, icon: "play", onConfirm: () => void start(r, true) });
         throw e;
       }
@@ -95,7 +95,7 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
       const { ownId } = await call<{ ownId: string }>(identity, "models.local.use", { id: r.id, start: r.phase !== "running" });
       await loadOwnModels(identity, true);
       setPendingModel(ownModelId(identity.id, ownId));
-      dispatchEvent(new CustomEvent("friday:use-model", { detail: { choice: ownModelId(identity.id, ownId), name: r.name } }));
+      dispatchEvent(new CustomEvent("acode:use-model", { detail: { choice: ownModelId(identity.id, ownId), name: r.name } }));
     });
   const remove = (r: LocalRow) =>
     ask({
@@ -109,7 +109,7 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
   const install = () =>
     ask({
       title: "Install llama.cpp?",
-      body: "Friday runs `brew install llama.cpp` with Homebrew. It downloads llama.cpp from Homebrew and takes a minute or two.",
+      body: "ACode runs `brew install llama.cpp` with Homebrew. It downloads llama.cpp from Homebrew and takes a minute or two.",
       action: "Install",
       danger: false,
       icon: "download",
@@ -125,8 +125,8 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
   const menu = (r: LocalRow): MenuItem[] => [
     { label: r.phase === "running" ? "Use in a session" : "Start and use in a session", icon: "message", onSelect: () => void use(r) },
     r.kind !== "outside" && { label: r.isDefault ? "Default local model" : "Set as default local model", icon: "star", checked: !!r.isDefault, onSelect: () => void setDefault(r) },
-    // A file another server runs: a copy of Friday's own beside it, asked first (start() says it runs already).
-    r.kind === "file" && r.outside && { label: "Start a copy in Friday…", icon: "play", onSelect: () => void start(r) },
+    // A file another server runs: a copy of ACode's own beside it, asked first (start() says it runs already).
+    r.kind === "file" && r.outside && { label: "Start a copy in ACode…", icon: "play", onSelect: () => void start(r) },
     r.kind === "file" && { label: "Start options…", icon: "sliders", onSelect: () => setOptsFor(r) },
     r.kind === "file" && { label: "Show in Finder", icon: "folderOpen", onSelect: () => void call(identity, "models.local.reveal", { id: r.id }).catch((e) => setRowError((x) => ({ ...x, [r.id]: machineError(e) }))) },
     r.logLines > 0 && { label: logOpen === r.id ? "Hide log" : "Log", icon: "terminal", onSelect: () => setLogOpen(logOpen === r.id ? "" : r.id) },
@@ -140,7 +140,7 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
       r.phase === "running" ? (
         <>
           Running on :{r.port}
-          {r.outside ? " · started outside Friday" : ""}
+          {r.outside ? " · started outside ACode" : ""}
           {r.ctx ? ` · ${tokens(r.ctx)} context` : ""}
           {r.memory && !r.outside ? ` · about ${gb(r.memory)}` : ""}
         </>
@@ -225,7 +225,7 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
           <SetRow
             icon={<Icon name="terminal" size={16} />}
             label="llama.cpp isn't installed"
-            sub={eng.installing ? (eng.installing.phase === "running" ? "Installing with Homebrew…" : eng.installing.phase === "done" ? "Installed." : "Homebrew didn't finish: its output is below.") : eng.install.how === "brew" ? "It runs the model files here. Friday can install it with Homebrew." : eng.install.command ? <>Run <code>{eng.install.command}</code>, or get it from llama.cpp's releases.</> : undefined}
+            sub={eng.installing ? (eng.installing.phase === "running" ? "Installing with Homebrew…" : eng.installing.phase === "done" ? "Installed." : "Homebrew didn't finish: its output is below.") : eng.install.how === "brew" ? "It runs the model files here. ACode can install it with Homebrew." : eng.install.command ? <>Run <code>{eng.install.command}</code>, or get it from llama.cpp's releases.</> : undefined}
           >
             {eng.install.how === "brew" ? (
               <Button size="sm" disabled={eng.installing?.phase === "running" || !!busy.engine} onClick={install}>
@@ -242,7 +242,7 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
         {list?.downloads.map((d) => <DownloadRow key={d.id} identity={identity} d={d} onChange={() => void load(true)} />)}
         {list && !rows.length && (
           <div className="lm-empty">
-            <div className="small" title={`Friday looks in ~/models, the Hugging Face cache, LM Studio's folder and llama.cpp's cache${eng?.ollama ? ", and at Ollama" : ""}.`}>
+            <div className="small" title={`ACode looks in ~/models, the Hugging Face cache, LM Studio's folder and llama.cpp's cache${eng?.ollama ? ", and at Ollama" : ""}.`}>
               No model files yet
             </div>
           </div>
@@ -256,7 +256,7 @@ function LocalModelsCard({ identity }: { identity: Identity }) {
         {list && (
           <p className="set-card-note muted lm-foot">
             {gb(list.memory.budget)} of this computer's {gb(list.memory.total)} can go to models
-            {list.memory.taken ? `, ${gb(list.memory.taken)} in use by the ones Friday runs` : ""}.{eng?.llama ? ` llama.cpp ${eng.llama.version.split(" ")[0]}` : ""}
+            {list.memory.taken ? `, ${gb(list.memory.taken)} in use by the ones ACode runs` : ""}.{eng?.llama ? ` llama.cpp ${eng.llama.version.split(" ")[0]}` : ""}
             {eng?.ollama ? " · Ollama" : ""}
             {eng?.lms ? " · LM Studio" : ""}
           </p>
@@ -400,7 +400,7 @@ function StartOptionsDialog({ identity, row, onClose, onStart }: { identity: Ide
   };
   const running = row.phase === "running" || row.phase === "starting";
   return (
-    <SetDialog open onOpenChange={(o) => !o && onClose()} title={`Start options · ${row.name}`} sub="Kept for this model. Leave a field empty for Friday's choice.">
+    <SetDialog open onOpenChange={(o) => !o && onClose()} title={`Start options · ${row.name}`} sub="Kept for this model. Leave a field empty for ACode's choice.">
       <div className="lm-opts">
         <label className="lm-field">
           <span className="lm-label">Context size</span>

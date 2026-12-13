@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { Button as KitButton } from "@/components/affect/button";
 import { api } from "../api.js";
 import { hostApi } from "../local.js";
-import { FridayMark, Icon } from "../icons.js";
+import { ACodeMark, Icon } from "../icons.js";
 import type { Identity } from "../storage.js";
 import { AgentPanel, type AskedAbout } from "./AgentPanel.js";
 import { Splitter } from "./Splitter.js";
@@ -52,8 +52,8 @@ const CodeSearchHost = lazy(() => import("./CodeSearchHost.js").then((m) => ({ d
 /**
  * Code with real VS Code in it (Arun, 2026-11-19: "real VS Code in Code mode, with our own designs and features", and light on
  * disk). VS Code is code-server, an optional download the runner makes on this computer (src/runner/vscode.ts): this page asks
- * the runner for it (vscode.status / install / start / open), shows it in a frame, and puts Friday's agent beside it. The Friday
- * extension inside it brings the look (Friday Dark / Light) and ⌘L, which asks the agent about the selected code
+ * the runner for it (vscode.status / install / start / open), shows it in a frame, and puts ACode's agent beside it. The ACode
+ * extension inside it brings the look (ACode Dark / Light) and ⌘L, which asks the agent about the selected code
  * (/api/vscode/asks, polled here).
  *
  * CodeSurface is what App shows for Code: always VS Code (Arun, 2026-11-19: "get rid of this friday ide thing we had before so it
@@ -66,7 +66,7 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)) || 
 
 export function CodeSurface(props: IdeViewProps) {
   const look = useVsStatus(props.identity, true, props.root);
-  // Straight into VS Code, with nothing of Friday's in front (Arun, 2026-11-19: "get rid of the screen when you load into IDE for
+  // Straight into VS Code, with nothing of ACode's in front (Arun, 2026-11-19: "get rid of the screen when you load into IDE for
   // the first time, it should just auto load into the IDE"): no folder is VS Code's own empty window, where one is chosen.
   return (
     <>
@@ -83,8 +83,8 @@ function CannotRun({ note }: { note: string }) {
       <div className="vsc-fill">
         <div className="vsc-empty">
           <div className="vsc-card">
-            <span className="vsc-mark"><FridayMark size={26} /></span>
-            <h2>Friday IDE can't run here</h2>
+            <span className="vsc-mark"><ACodeMark size={26} /></span>
+            <h2>ACode IDE can't run here</h2>
             <p>{note}</p>
           </div>
         </div>
@@ -154,11 +154,11 @@ function VsCodeGate(props: IdeViewProps & { root: string; look: VsLook }) {
   return <VsCodeWorkspace identity={identity} {...rest} status={status!} onRefresh={refresh} />;
 }
 
-/** Friday's own quiet waiting state: the mark, one line. Both themes, no white flash. */
+/** ACode's own quiet waiting state: the mark, one line. Both themes, no white flash. */
 function Opening({ label, hint, className = "" }: { label: string; hint?: string; className?: string }) {
   return (
     <div className={`vsc-opening ${className}`} role="status" aria-live="polite">
-      <span className="vsc-mark pulse"><FridayMark size={26} /></span>
+      <span className="vsc-mark pulse"><ACodeMark size={26} /></span>
       <b>{label}</b>
       {hint && <p>{hint}</p>}
     </div>
@@ -190,19 +190,19 @@ function InstallCard({ identity, status, onStatus, onRefresh }: { identity: Iden
   return (
     <div className="vsc-empty">
       <div className="vsc-card">
-        <span className="vsc-mark"><FridayMark size={26} /></span>
-        <h2>Friday IDE</h2>
+        <span className="vsc-mark"><ACodeMark size={26} /></span>
+        <h2>ACode IDE</h2>
         <p className="vsc-lede">The editor you know, with extensions from Open VSX, beside your agents. It runs on this computer; your files never leave it.</p>
         <ul className="vsc-gets">
           <li>Extensions from Open VSX, most of the Marketplace. Microsoft's own, like Pylance, aren't there</li>
           <li>Starts clean: your settings and keybindings from another editor aren't copied in</li>
-          <li>Friday's agent beside it: <kbd>{MAC ? "⌘L" : "Ctrl+L"}</kbd> asks about the code you select</li>
+          <li>ACode's agent beside it: <kbd>{MAC ? "⌘L" : "Ctrl+L"}</kbd> asks about the code you select</li>
         </ul>
         <div className="vsc-act">
           {p ? (
             <>
               <div className="vsc-progress">
-                <div className="vsc-bar" role="progressbar" aria-label="Installing Friday IDE" aria-valuemin={0} aria-valuemax={100} {...(p.fraction != null ? { "aria-valuenow": Math.round(p.fraction * 100) } : {})}>
+                <div className="vsc-bar" role="progressbar" aria-label="Installing ACode IDE" aria-valuemin={0} aria-valuemax={100} {...(p.fraction != null ? { "aria-valuenow": Math.round(p.fraction * 100) } : {})}>
                   <i className={p.fraction == null ? "busy" : ""} style={p.fraction != null ? { width: `${Math.max(2, p.fraction * 100)}%` } : undefined} />
                 </div>
                 <span className="vsc-pline" aria-live="polite">{p.line}</span>
@@ -218,10 +218,10 @@ function InstallCard({ identity, status, onStatus, onRefresh }: { identity: Iden
               {error && <p className="vsc-error" role="alert">{error}</p>}
               <div className="vsc-acts">
                 <KitButton onClick={() => void install()} disabled={starting}>
-                  {starting ? "Starting…" : error ? "Try again" : size ? `Install Friday IDE · ${size}` : "Install Friday IDE"}
+                  {starting ? "Starting…" : error ? "Try again" : size ? `Install ACode IDE · ${size}` : "Install ACode IDE"}
                 </KitButton>
               </div>
-              <span className="vsc-fine">{size ? `${size} download, about ${onDisk} on disk, in Friday's own folder. Remove it any time in Settings.` : `About ${onDisk} on disk, in Friday's own folder. Remove it any time in Settings.`}</span>
+              <span className="vsc-fine">{size ? `${size} download, about ${onDisk} on disk, in ACode's own folder. Remove it any time in Settings.` : `About ${onDisk} on disk, in ACode's own folder. Remove it any time in Settings.`}</span>
             </>
           )}
         </div>
@@ -230,7 +230,7 @@ function InstallCard({ identity, status, onStatus, onRefresh }: { identity: Iden
   );
 }
 
-const CHAT_KEY = "friday.vsc.chat";
+const CHAT_KEY = "acode.vsc.chat";
 function readChat(): { open: boolean; width: number } {
   try {
     const v = JSON.parse(localStorage.getItem(CHAT_KEY) ?? "null") as { open?: unknown; width?: unknown } | null;
@@ -240,7 +240,7 @@ function readChat(): { open: boolean; width: number } {
   }
 }
 
-/** VS Code in a frame with Friday's agent panel beside it. */
+/** VS Code in a frame with ACode's agent panel beside it. */
 function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onRefresh, recent, onOpenRoot }: IdeViewProps & { root: string; status: VsStatus; onRefresh: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
   // VS Code is signed in by a one-off form post into the frame (the server runs with a password, so a web page or another user
@@ -248,7 +248,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
   const [sess, setSess] = useState<{ login: string; key: string } | null>(null);
   const posted = useRef<string | null>(null);
   const [frameLoaded, setFrameLoaded] = useState(false);
-  // The cover ("Opening VS Code") stays until VS Code has drawn, not merely loaded: the Friday extension says so (status.running.ready),
+  // The cover ("Opening VS Code") stays until VS Code has drawn, not merely loaded: the ACode extension says so (status.running.ready),
   // with a wait of 8 s after the frame loads as the end of it. Then it fades out over a moment.
   const [cover, setCover] = useState<"on" | "fading" | "off">("on");
   // The folder the frame has drawn: set when the cover lifts, cleared the moment the folder changes (the cover's own state only
@@ -277,7 +277,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
   const chatRef = useRef(chat);
   chatRef.current = chat;
   const askChat = useCallback((open: boolean) => void vs(identity, "command", { name: open ? "chatOpen" : "chatClose", root: rootRef.current }).catch(() => {}), [identity]);
-  // Shown or hidden from Friday (⌘⌥B, the bar's button, a task picked): the IDE's bar opens or closes to match. Shown or hidden from
+  // Shown or hidden from ACode (⌘⌥B, the bar's button, a task picked): the IDE's bar opens or closes to match. Shown or hidden from
   // the IDE (its own ⌘⌥B, its layout button) comes back as a change of the bar, below, and is only followed.
   useEffect(() => {
     if (aux === undefined || auxShown.current === null) return;
@@ -297,7 +297,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
           if (Math.abs(box.width - chatRef.current.width) >= 4) frameRef.current?.contentWindow?.postMessage({ fridayVsc: 1, kind: "aux-width", width: chatRef.current.width }, "*");
         } else if (box.width !== chatRef.current.width) setChat((c) => ({ ...c, width: box.width }));
       }
-      // The first word from this IDE: it opens or closes to what Friday had, the person's last choice.
+      // The first word from this IDE: it opens or closes to what ACode had, the person's last choice.
       if (was === null) {
         if (shown !== chatRef.current.open) askChat(chatRef.current.open);
       } else if (shown !== was) setChat((c) => (c.open === shown ? c : { ...c, open: shown }));
@@ -369,7 +369,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
     form.submit();
     form.remove();
   }, [url, sess]);
-  // VS Code follows Friday's theme, not only the operating system's: the runner tells its extension on start and on every change.
+  // VS Code follows ACode's theme, not only the operating system's: the runner tells its extension on start and on every change.
   useEffect(() => {
     let last: boolean | null = null;
     const send = () => {
@@ -379,11 +379,11 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       void vs(identity, "theme", { dark }).catch(() => {});
     };
     if (frameLoaded) send();
-    window.addEventListener("friday:theme", send);
+    window.addEventListener("acode:theme", send);
     const mo = new MutationObserver(send);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
     return () => {
-      window.removeEventListener("friday:theme", send);
+      window.removeEventListener("acode:theme", send);
       mo.disconnect();
     };
   }, [identity, frameLoaded]);
@@ -415,7 +415,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
     return () => clearTimeout(t);
   }, [cover]);
   const revealed = cover !== "on";
-  // The window bar's sidebar, quick-open and panel buttons drive Friday's own editor: left off while VS Code is up (WindowNav).
+  // The window bar's sidebar, quick-open and panel buttons drive ACode's own editor: left off while VS Code is up (WindowNav).
   useEffect(() => {
     setVscodeShowing(active);
     return () => setVscodeShowing(false);
@@ -436,7 +436,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
     void api(identity, "/api/vscode/tasks", { method: "POST", body: JSON.stringify({ tasks, agents: agentsHere, agentsWaiting: waitingInAgents }) }).catch(() => {});
   }, [codeChats, active, identity, waitingInAgents, agentsHere]);
 
-  // Friday's palette (palette-run.ts): the actions it runs, its key on this page, and what the IDE's palette reads from here.
+  // ACode's palette (palette-run.ts): the actions it runs, its key on this page, and what the IDE's palette reads from here.
   useIdeActions({ identity, root: root || null, active, openChat: () => setChat((x) => (x.open ? x : { ...x, open: true })) });
 
   // The newest self-review's findings (SelfReviewCard), sent to the IDE to show as comments on the lines (/api/vscode/review).
@@ -448,17 +448,17 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       // With the chat and the message's number, so the server keeps the newest review and ignores a stale or repeated one.
       void api(identity, "/api/vscode/review", { method: "POST", body: JSON.stringify({ folder: root, findings: d.findings, sid: d.sid ?? "", seq: d.seq ?? 0 }) }).catch(() => {});
     };
-    window.addEventListener("friday:self-review", on);
+    window.addEventListener("acode:self-review", on);
     // Cards drawn before the IDE was listening say theirs again now.
-    window.dispatchEvent(new Event("friday:self-review-ask"));
-    return () => window.removeEventListener("friday:self-review", on);
+    window.dispatchEvent(new Event("acode:self-review-ask"));
+    return () => window.removeEventListener("acode:self-review", on);
   }, [active, identity, root]);
 
-  // The empty editor's Open File, Open Folder and recent folders (the skin's script, src/runner/vscode-skin.ts FRIDAY_SKIN_JS): the
+  // The empty editor's Open File, Open Folder and recent folders (the skin's script, src/runner/vscode-skin.ts ACODE_SKIN_JS): the
   // folders are sent into the frame, and a click comes back here. Only messages from this frame are heard.
   const folders = useMemo(() => recent.map((r) => (typeof r === "string" ? { path: r, name: rootName(r) } : { path: r.path, name: r.name })), [recent]);
   const sendFolders = useCallback(() => {
-    frameRef.current?.contentWindow?.postMessage({ fridayVsc: 1, kind: "recents", folders, current: root, native: !!window.fridayDesktop?.pickPath }, "*");
+    frameRef.current?.contentWindow?.postMessage({ fridayVsc: 1, kind: "recents", folders, current: root, native: !!window.acodeDesktop?.pickPath }, "*");
   }, [folders, root]);
   useEffect(() => sendFolders(), [sendFolders, frameLoaded]);
   // The window bar's search pill over VS Code's editor area, not the window's middle (Arun, 2026-11-19: "make sure the search bar
@@ -513,13 +513,13 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       }
       else if (d.kind === "editor-box") setEditorBox({ left: Number((d as { left?: unknown }).left) || 0, width: Number((d as { width?: unknown }).width) || 0 });
       else if (d.kind === "typing") typed();
-      else if (d.kind === "open-folder") window.dispatchEvent(new Event("friday:ide-open-folder"));
+      else if (d.kind === "open-folder") window.dispatchEvent(new Event("acode:ide-open-folder"));
       // VS Code's own Open, Open File and Open Folder (vscode-skin.ts nativePickers): the system's panel. A folder becomes Code's
       // folder; a file opens in VS Code.
       else if (d.kind === "pick") {
         const what = (d as { what?: unknown }).what;
-        if (what === "folder") window.dispatchEvent(new Event("friday:ide-open-folder"));
-        else void window.fridayDesktop?.pickPath?.(what === "file" ? "file" : "any").then((p) => {
+        if (what === "folder") window.dispatchEvent(new Event("acode:ide-open-folder"));
+        else void window.acodeDesktop?.pickPath?.(what === "file" ? "file" : "any").then((p) => {
           if (!p) return;
           if (p.dir) setIdeRoot(p.path);
           else void vs(identity, "open", { path: p.path, root }).catch(() => {});
@@ -532,7 +532,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
     return () => window.removeEventListener("message", on);
   }, [identity, root, folders, sendFolders, onAux]);
 
-  // The window bar's search pill and layout buttons (WindowNav vscCommand): VS Code's own command, run by the Friday extension.
+  // The window bar's search pill and layout buttons (WindowNav vscCommand): VS Code's own command, run by the ACode extension.
   // The frame takes focus first, so what opens in it (Go to File) is typed into straight away.
   useEffect(() => {
     if (!active) return;
@@ -543,7 +543,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       frameRef.current?.focus();
       void vs(identity, "command", { name, root, ...(typeof d === "object" && d.arg ? { arg: d.arg } : {}) }).catch(() => {});
     };
-    window.addEventListener("friday:vsc-command", on);
+    window.addEventListener("acode:vsc-command", on);
     // The Mac menu bar's VS Code menus (App, friday:vsc-run): a command by its id, checked again by the runner.
     const run = (e: Event) => {
       frameRef.current?.focus();
@@ -559,19 +559,19 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       frameRef.current?.focus();
       void vs(identity, "command", { name: "reviewChanges", root, review: { dir, base, label } }).catch((err: Error) => detail.failed?.(err.message || "The IDE didn't open the changes."));
     };
-    window.addEventListener("friday:vsc-review", racer);
+    window.addEventListener("acode:vsc-review", racer);
     const agent = () => setChat((c) => ({ ...c, open: !c.open }));
-    window.addEventListener("friday:vsc-run", run);
-    window.addEventListener("friday:vsc-agent", agent);
+    window.addEventListener("acode:vsc-run", run);
+    window.addEventListener("acode:vsc-agent", agent);
     return () => {
-      window.removeEventListener("friday:vsc-command", on);
-      window.removeEventListener("friday:vsc-run", run);
-      window.removeEventListener("friday:vsc-review", racer);
-      window.removeEventListener("friday:vsc-agent", agent);
+      window.removeEventListener("acode:vsc-command", on);
+      window.removeEventListener("acode:vsc-run", run);
+      window.removeEventListener("acode:vsc-review", racer);
+      window.removeEventListener("acode:vsc-agent", agent);
     };
   }, [active, identity, root]);
 
-  // Files to open in VS Code: from the chat, and from anywhere in Friday (openInCode, mode.ts). One named before VS Code has
+  // Files to open in VS Code: from the chat, and from anywhere in ACode (openInCode, mode.ts). One named before VS Code has
   // drawn waits for it, with a beat for its extension to start watching.
   const waiting = useRef<IdeOpenDetail | null>(null);
   const openFile = useCallback(
@@ -598,8 +598,8 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       setTimeout(() => void vs(identity, "command", { name: "reviewChanges", root }).catch(() => {}), 500);
     };
     review();
-    window.addEventListener("friday:code-review", review);
-    return () => window.removeEventListener("friday:code-review", review);
+    window.addEventListener("acode:code-review", review);
+    return () => window.removeEventListener("acode:code-review", review);
   }, [active, revealed, identity, root]);
   // "Review in the IDE" on a teammate's pull request (pr-review.ts): its copy is the folder now, and once the IDE has drawn on it, the
   // diff of the whole pull request opens, with the comments the extension reads from GitHub.
@@ -637,8 +637,8 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       e.preventDefault();
       take(d);
     };
-    window.addEventListener("friday:ide-open", on);
-    return () => window.removeEventListener("friday:ide-open", on);
+    window.addEventListener("acode:ide-open", on);
+    return () => window.removeEventListener("acode:ide-open", on);
   }, [take]);
   useEffect(() => {
     if (!revealed || !waiting.current || drawnRoot.current !== root) return;
@@ -670,7 +670,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
         if (stop || mine.signal.aborted) return;
         const first = since === Number.MAX_SAFE_INTEGER;
         since = r.seq;
-        // Friday's own keys pressed inside VS Code (the extension forwards them: the frame keeps them from this page).
+        // ACode's own keys pressed inside VS Code (the extension forwards them: the frame keeps them from this page).
         const firstKey = kSince === Number.MAX_SAFE_INTEGER;
         kSince = typeof r.kseq === "number" ? r.kseq : 0;
         // The quiet-while-typing setting is a state of its own, answered on every look (quiet.ts); a key typed before this page looked is old news.
@@ -696,8 +696,8 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
         }
         else if (!firstKey && r.key === "agent") setChat((c) => ({ ...c, open: !c.open }));
         else if (!firstKey && r.key === "needs") openAgentsNeeds();
-        // One of Friday's palette in the IDE, chosen there (palette-run.ts runs it).
-        else if (!firstKey && r.key === "action" && r.action) window.dispatchEvent(new CustomEvent("friday:ide-action", { detail: { id: r.action, sid: r.sid, invite: r.invite } }));
+        // One of ACode's palette in the IDE, chosen there (palette-run.ts runs it).
+        else if (!firstKey && r.key === "action" && r.action) window.dispatchEvent(new CustomEvent("acode:ide-action", { detail: { id: r.action, sid: r.sid, invite: r.invite } }));
         const a = first ? null : askFromVscode(root, r.ask, Date.now());
         if (a) {
           setAsked(a);
@@ -753,19 +753,19 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
             key={url}
             className="vsc-frame"
             name="vsc-frame"
-            title="Friday IDE"
+            title="ACode IDE"
             allow="clipboard-read; clipboard-write"
             onLoad={() => posted.current === url && setFrameLoaded(true)}
           />
         )}
         {/* While VS Code draws: just the editor's ground, no mark or words (Arun, 2026-11-19: "make sure the loading VS code thing
             doesnt appear"). Only a start that is really slow (the very first) says so, after 15 s. */}
-        {cover !== "off" && !trouble && (slow ? <Opening className={`vsc-cover ${cover === "fading" ? "fading" : ""}`} label="Opening Friday IDE" hint="Still starting. The first start takes a little longer." /> : <div className={`vsc-opening vsc-cover vsc-blank ${cover === "fading" ? "fading" : ""}`} aria-busy="true" />)}
+        {cover !== "off" && !trouble && (slow ? <Opening className={`vsc-cover ${cover === "fading" ? "fading" : ""}`} label="Opening ACode IDE" hint="Still starting. The first start takes a little longer." /> : <div className={`vsc-opening vsc-cover vsc-blank ${cover === "fading" ? "fading" : ""}`} aria-busy="true" />)}
         {trouble && (
           <div className="vsc-empty over">
             <div className="vsc-card">
-              <span className="vsc-mark"><FridayMark size={26} /></span>
-              <h2>Friday IDE didn't start</h2>
+              <span className="vsc-mark"><ACodeMark size={26} /></span>
+              <h2>ACode IDE didn't start</h2>
               <p className="vsc-error" role="alert">{plainTrouble(trouble)}</p>
               <div className="vsc-acts">
                 <KitButton onClick={() => setAgain((n) => n + 1)}>Try again</KitButton>
@@ -775,7 +775,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
         )}
         {/* A browser has no window bar to open the agent from: one small round button at the corner, not a column. The desktop
             app's bar has the button, and ⌘⌥B works in both. */}
-        {!chat.open && !window.fridayDesktop && (
+        {!chat.open && !window.acodeDesktop && (
           <button type="button" className="vsc-agent-btn" aria-label="Show the agent" title={`Show the agent (${MAC ? "⌘⌥B" : "Ctrl+Alt+B"})`} onClick={() => setChat((c) => ({ ...c, open: true }))}>
             <Icon name="chat" size={14} />
           </button>

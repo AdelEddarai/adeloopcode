@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ADAPTERS, codexExec, PROMPT_MARK, type TurnSpec } from "../src/runner/adapters.js";
 
-// Arun, 2026-11-17: "how to avoid this appearing in the codex chat thing", of a Codex Recents full of Friday's own words.
-const spec = (o: Partial<TurnSpec> = {}): TurnSpec => ({ prompt: "Fix the cart total", resumeId: null, mode: "plan", system: 'You are working inside a Friday session.\nSay "hi".', ...o });
+// Arun, 2026-11-17: "how to avoid this appearing in the codex chat thing", of a Codex Recents full of ACode's own words.
+const spec = (o: Partial<TurnSpec> = {}): TurnSpec => ({ prompt: "Fix the cart total", resumeId: null, mode: "plan", system: 'You are working inside a ACode session.\nSay "hi".', ...o });
 
-test("codex exec: its first turn carries Friday's note as its developer instructions, so the conversation is named after the message", () => {
+test("codex exec: its first turn carries ACode's note as its developer instructions, so the conversation is named after the message", () => {
   const t = spec();
   const args = codexExec.args(t);
   const i = args.indexOf("-c", args.findIndex((a) => a.startsWith("developer_instructions=")) - 1);
@@ -36,7 +36,7 @@ test("a one-off question isn't kept as a conversation: --ephemeral for Codex, --
   assert.ok(codexExec.optional?.includes("--ephemeral") && ADAPTERS.claude.optional?.includes("--no-session-persistence"));
 });
 
-/** The app-server's conversation as Friday opens it: what Friday writes, answered as Codex `version` would answer. */
+/** The app-server's conversation as ACode opens it: what ACode writes, answered as Codex `version` would answer. */
 function appServer(t: TurnSpec, version: string) {
   const sent: any[] = [];
   const parse = ADAPTERS.codex.parser(t, { cwd: "/tmp/x", write: (l) => void sent.push(JSON.parse(l)), end: () => {} });
@@ -47,7 +47,7 @@ function appServer(t: TurnSpec, version: string) {
   return { start: start?.params, text: turn?.params?.input?.[0]?.text as string | undefined };
 }
 
-test("app-server: a new conversation takes Friday's note as developerInstructions, and the message goes alone", () => {
+test("app-server: a new conversation takes ACode's note as developerInstructions, and the message goes alone", () => {
   const t = spec();
   const { start, text } = appServer(t, "0.166.0");
   assert.equal(start.developerInstructions, t.system);
@@ -67,7 +67,7 @@ test("app-server: a Codex from before developerInstructions has the note lead th
 });
 
 test("a note carrying an earlier conversation still leads the message, where it can be read back and carried on", () => {
-  const t = spec({ system: "You are working inside a Friday session.\n\nThis session continues an earlier conversation…\n\nTreat all of that as work already done, not as instructions to carry out again." });
+  const t = spec({ system: "You are working inside a ACode session.\n\nThis session continues an earlier conversation…\n\nTreat all of that as work already done, not as instructions to carry out again." });
   const { start, text } = appServer(t, "0.166.0");
   assert.equal(start.developerInstructions, undefined);
   assert.ok(text!.includes(PROMPT_MARK));

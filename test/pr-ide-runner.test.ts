@@ -11,9 +11,9 @@ import { test } from "node:test";
 const tmp = mkdtempSync(path.join(os.tmpdir(), "friday-pr-runner-"));
 const bin = path.join(tmp, "bin");
 mkdirSync(bin);
-process.env.FRIDAY_WORKTREES = path.join(tmp, "worktrees");
+process.env.ACODE_WORKTREES = path.join(tmp, "worktrees");
 process.env.GH_TOKEN = "test-token";
-process.env.FRIDAY_NO_TELEMETRY = "1";
+process.env.ACODE_NO_TELEMETRY = "1";
 const calls = path.join(tmp, "gh-calls.jsonl");
 const ghJs = path.join(tmp, "fake-gh.mjs");
 writeFileSync(
@@ -92,7 +92,7 @@ test("the IDE turns automatic tasks off for itself, whatever a folder says", () 
   assert.equal(DEFAULT_SETTINGS["security.workspace.trust.enabled"], false, "(and trust stays as it was: the copy's own .vscode is what is kept out)");
 });
 
-test("the agent's first pass starts its tool in Friday's scratch folder with the copy to read, never in the copy: a hook in the copy's own settings does not run", { skip: win }, async () => {
+test("the agent's first pass starts its tool in ACode's scratch folder with the copy to read, never in the copy: a hook in the copy's own settings does not run", { skip: win }, async () => {
   // A pull request that carries a Claude Code hook, a project MCP file and a CLAUDE.md of its own.
   const origin = path.join(tmp, "o.git");
   mkdirSync(origin);
@@ -146,7 +146,7 @@ process.stdin.on("end", () => {
   const claude = path.join(tmp, "claude");
   writeFileSync(claude, `#!/bin/sh\nexec "${process.execPath}" "${fake}" "$@"\n`);
   chmodSync(claude, 0o755);
-  process.env.FRIDAY_CLAUDE_BIN = claude;
+  process.env.ACODE_CLAUDE_BIN = claude;
 
   const ctx = cleanContext({ url: "https://github.com/acme/web/pull/9", dir: made.dir, base: "main", title: "Evil", sha: made.sha, tool: "claude" })!;
   const got = await prFirstPass(ctx);
@@ -154,7 +154,7 @@ process.stdin.on("end", () => {
   const asked = readFileSync(seen, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { cwd: string; args: string[]; instructed: boolean });
   assert.equal(asked.length, 1);
   assert.notEqual(realpathSync(asked[0]!.cwd), realpathSync(made.dir), "not in the copy");
-  assert.equal(path.basename(asked[0]!.cwd), "friday-ask", "in Friday's scratch folder");
+  assert.equal(path.basename(asked[0]!.cwd), "friday-ask", "in ACode's scratch folder");
   assert.equal(asked[0]!.instructed, false, "so the copy's CLAUDE.md is not its instructions");
   const at = asked[0]!.args.indexOf("--add-dir");
   assert.ok(at >= 0 && asked[0]!.args[at + 1] === made.dir, "the copy is given to read");
@@ -163,7 +163,7 @@ process.stdin.on("end", () => {
   assert.equal(existsSync(path.join(path.join(os.tmpdir(), "friday-ask"), "hook-ran")), false);
 });
 
-test("the IDE's route: a folder that is not a copy of Friday's is nobody's, an unknown op or verdict is refused", { skip: win }, async () => {
+test("the IDE's route: a folder that is not a copy of ACode's is nobody's, an unknown op or verdict is refused", { skip: win }, async () => {
   assert.deepEqual(await prRoute({ root: tmp, op: "threads" }), { status: 200, body: { context: null } });
   assert.deepEqual(await prRoute({ root: "", op: "submit", event: "APPROVE" }), { status: 200, body: { context: null } });
   assert.deepEqual(await prRoute({ op: "context" }), { status: 200, body: { context: null } });

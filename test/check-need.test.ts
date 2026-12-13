@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { checkNeed, editedAfter, treeKey } from "../src/check-need.js";
 
-// Spec 22's rows (Friday Work HQ/product/specs/22-smart-checks.md), one assertion each.
+// Spec 22's rows (ACode Work HQ/product/specs/22-smart-checks.md), one assertion each.
 const f = (path: string, patch = "@@\n-a\n+b", additions = 1, deletions = 1) => ({ path, patch, additions, deletions });
 const need = (files: ReturnType<typeof f>[], o: { claims?: ("tests" | "build" | "lint" | "types")[]; hasTests?: boolean; tree?: string; passedTree?: string } = {}) =>
   checkNeed({ files, claims: o.claims ?? [], hasTests: o.hasTests ?? true, ...(o.tree ? { tree: o.tree } : {}), ...(o.passedTree ? { passedTree: o.passedTree } : {}) });

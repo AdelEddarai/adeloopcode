@@ -6,10 +6,10 @@ import { builtinName, builtinTailnet } from "./tailnet-builtin.js";
  * Your computers on Tailscale, found (Arun, 2026-12-06: "Also look into tailscale multi machine orchestration idk if we have it
  * already but check and build if needed").
  *
- * Friday already linked computers over Tailscale (its 100.x addresses and MagicDNS names are in every pairing link, and plain HTTP is
+ * ACode already linked computers over Tailscale (its 100.x addresses and MagicDNS names are in every pairing link, and plain HTTP is
  * allowed only on them, join.ts), but it never looked at the tailnet itself: adding a computer meant knowing its name. Here the
  * tailnet is read with Tailscale's own CLI (`tailscale status --json`, the same JSON its LocalAPI serves), so Settings › Devices can
- * list each machine on it with its system and whether it is online, and say whether a Friday is there already.
+ * list each machine on it with its system and whether it is online, and say whether a ACode is there already.
  *
  * What it never does: link or reach anything by itself. A machine found here is added only by the ways that already ask the other
  * machine: a nearby offer (its person types the code, nearby.ts) or SSH with this person's own key (add-computer.ts). And only the
@@ -52,9 +52,9 @@ export interface Tailnet {
   tailnet?: string;
   self?: TailnetPeer;
   peers: TailnetPeer[];
-  /** Whose Tailscale it is: the one installed on this computer, or Friday's own (tailnet-builtin.ts) where none is. */
+  /** Whose Tailscale it is: the one installed on this computer, or ACode's own (tailnet-builtin.ts) where none is. */
   source?: "system" | "builtin";
-  /** Tailscale's own sign-in link, while it waits for one (NeedsLogin): opened in the person's browser, never read by Friday. */
+  /** Tailscale's own sign-in link, while it waits for one (NeedsLogin): opened in the person's browser, never read by ACode. */
   authUrl?: string;
 }
 
@@ -75,7 +75,7 @@ type RawNode = {
 
 const text = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
 
-/** Tailscale's `status --json` as Friday uses it. Anything that isn't that JSON is no tailnet (installed, nothing more said). */
+/** Tailscale's `status --json` as ACode uses it. Anything that isn't that JSON is no tailnet (installed, nothing more said). */
 export function parseStatus(raw: string | object): Tailnet {
   let j: { BackendState?: unknown; AuthURL?: unknown; Self?: RawNode; Peer?: Record<string, RawNode>; User?: Record<string, { LoginName?: unknown; DisplayName?: unknown }>; CurrentTailnet?: { Name?: unknown; MagicDNSSuffix?: unknown } };
   try {
@@ -133,15 +133,15 @@ export function osName(os: string): string {
   return k === "macos" || k === "darwin" ? "macOS" : k === "linux" ? "Linux" : k === "windows" ? "Windows" : k === "ios" ? "iOS" : k === "android" ? "Android" : k === "freebsd" ? "FreeBSD" : os || "";
 }
 
-/** Whether Friday can run on a machine of this system (a phone or a tablet can't be one of your computers). */
-export const runsFriday = (os: string): boolean => ["macos", "darwin", "linux", "windows"].includes(os.toLowerCase());
+/** Whether ACode can run on a machine of this system (a phone or a tablet can't be one of your computers). */
+export const runsACode = (os: string): boolean => ["macos", "darwin", "linux", "windows"].includes(os.toLowerCase());
 
-/** Whether Friday can set it up over SSH (macOS and Linux; on Windows, the command is pasted there). */
+/** Whether ACode can set it up over SSH (macOS and Linux; on Windows, the command is pasted there). */
 export const sshable = (os: string): boolean => ["macos", "darwin", "linux"].includes(os.toLowerCase());
 
-/** Where the tailscale CLI may be: FRIDAY_TAILSCALE_BIN (a stand-in, for tests) first, the PATH, then each system's app. */
+/** Where the tailscale CLI may be: ACODE_TAILSCALE_BIN (a stand-in, for tests) first, the PATH, then each system's app. */
 export function tailscaleBins(env = process.env, platform = process.platform): string[] {
-  if (env.FRIDAY_TAILSCALE_BIN) return [env.FRIDAY_TAILSCALE_BIN];
+  if (env.ACODE_TAILSCALE_BIN) return [env.ACODE_TAILSCALE_BIN];
   if (platform === "darwin") return ["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale"];
   if (platform === "win32") return ["tailscale", "C:\\Program Files\\Tailscale\\tailscale.exe"];
   return ["tailscale", "/usr/bin/tailscale", "/usr/local/bin/tailscale"];
@@ -165,7 +165,7 @@ export async function readTailnet(run: Run = realRun, bins = tailscaleBins(), bu
     if (!r.out.trim()) return { ...NONE, installed: true, state: "NoState", source: "system" };
     return { ...parseStatus(r.out), source: "system" };
   }
-  // None installed: Friday's own, when it runs (tailnet-builtin.ts).
+  // None installed: ACode's own, when it runs (tailnet-builtin.ts).
   if (builtin?.running) {
     const st = await builtin.status().catch(() => null);
     if (st) return { ...parseStatus(st), source: "builtin" };
@@ -173,13 +173,13 @@ export async function readTailnet(run: Run = realRun, bins = tailscaleBins(), bu
   return NONE;
 }
 
-/** Whether Tailscale is installed on this computer (its CLI answers), whatever its state: Friday's own then never starts. */
+/** Whether Tailscale is installed on this computer (its CLI answers), whatever its state: ACode's own then never starts. */
 export async function systemTailscale(run: Run = realRun, bins = tailscaleBins()): Promise<boolean> {
   for (const bin of bins) if (!(await run(bin, ["version"])).missing) return true;
   return false;
 }
 
-/** Whether something answers on a TCP port there: a Friday letting other computers in (its device listener), or SSH. */
+/** Whether something answers on a TCP port there: a ACode letting other computers in (its device listener), or SSH. */
 export function answers(host: string, port: number, ms = 900): Promise<boolean> {
   return new Promise((resolve) => {
     const s = net.connect({ host, port, timeout: ms });
@@ -190,12 +190,12 @@ export function answers(host: string, port: number, ms = 900): Promise<boolean> 
   });
 }
 
-/** What a tailnet machine is to this Friday, for its row and its one action. */
-export type PeerFriday = "this" | "linked" | "open" | "listening" | "none" | "unknown";
+/** What a tailnet machine is to this ACode, for its row and its one action. */
+export type PeerACode = "this" | "linked" | "open" | "listening" | "none" | "unknown";
 
 export interface PeerView extends TailnetPeer {
-  /** Friday there: linked to this one (with the computer's id), its page open (found by nearby), a listener answering, none, or not looked. */
-  friday: PeerFriday;
+  /** ACode there: linked to this one (with the computer's id), its page open (found by nearby), a listener answering, none, or not looked. */
+  friday: PeerACode;
   computer?: string;
   /** The nearby id to send a link offer to, when its page is open. */
   nearbyId?: string;
@@ -205,8 +205,8 @@ export interface PeerView extends TailnetPeer {
 }
 
 /**
- * Each tailnet machine with what Friday knows of it: one of your computers already linked (by its tailnet address or name), one whose
- * Friday page is open (nearby answered at its tailnet address), one where something listens on Friday's port, or none; and what to do.
+ * Each tailnet machine with what ACode knows of it: one of your computers already linked (by its tailnet address or name), one whose
+ * ACode page is open (nearby answered at its tailnet address), one where something listens on ACode's port, or none; and what to do.
  */
 export function viewPeers(
   t: Tailnet,
@@ -215,14 +215,14 @@ export function viewPeers(
   return t.peers.map((p): PeerView => {
     const addrs = new Set(p.ips);
     const short = p.name.toLowerCase();
-    // By its address, its host name, or the name Friday's own Tailscale gives it there (friday-<host>): linked through that, its address
+    // By its address, its host name, or the name ACode's own Tailscale gives it there (friday-<host>): linked through that, its address
     // here is the helper's 127.0.0.1.
     const c = known.linked.find((k) => (k.address && addrs.has(k.address)) || (!!k.host && (k.host.toLowerCase().replace(/\.local$/, "") === short || builtinName(k.host) === short)));
     const near = known.nearby.find((n) => addrs.has(n.address));
-    const friday: PeerFriday = c ? "linked" : near ? "open" : p.ips.some((a) => known.listening.has(a)) ? "listening" : p.online ? "none" : "unknown";
+    const friday: PeerACode = c ? "linked" : near ? "open" : p.ips.some((a) => known.listening.has(a)) ? "listening" : p.online ? "none" : "unknown";
     const base = { ...p, friday, ...(c ? { computer: c.id } : {}), ...(near ? { nearbyId: near.id } : {}) };
     if (!p.mine) return { ...base, action: null, why: p.shared ? `Shared with you${p.owner ? ` by ${p.owner}` : ""}` : `${p.owner ? `${p.owner}'s` : "Someone else's"}` };
-    if (!runsFriday(p.os)) return { ...base, action: null, why: `${osName(p.os) || "It"} can't run Friday` };
+    if (!runsACode(p.os)) return { ...base, action: null, why: `${osName(p.os) || "It"} can't run ACode` };
     if (c) return { ...base, action: null };
     if (!p.online) return { ...base, action: null, why: "Offline" };
     if (near) return { ...base, action: "link" };
@@ -234,5 +234,5 @@ export function viewPeers(
 let seen: string[] = [];
 export const tailnetTargets = (): string[] => seen;
 export function rememberTargets(t: Tailnet): void {
-  seen = t.peers.filter((p) => p.mine && p.online && runsFriday(p.os)).flatMap((p) => p.ips.filter((a) => /^\d{1,3}(\.\d{1,3}){3}$/.test(a))).slice(0, 100);
+  seen = t.peers.filter((p) => p.mine && p.online && runsACode(p.os)).flatMap((p) => p.ips.filter((a) => /^\d{1,3}(\.\d{1,3}){3}$/.test(a))).slice(0, 100);
 }

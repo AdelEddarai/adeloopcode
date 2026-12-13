@@ -12,7 +12,7 @@ import { inUploadedGitDir, UploadedFolders } from "../src/uploaded.js";
 /**
  * An upload never brings git's own folder, and git in an uploaded folder runs nothing the folder names.
  *
- * Git starts the programs its settings name: a hook, a filter or textconv driver, an external diff. Friday runs git in an
+ * Git starts the programs its settings name: a hook, a filter or textconv driver, an external diff. ACode runs git in an
  * uploaded folder as the server, so a `.git` that arrived inside an archive chose what the server ran (2026-11-27 security
  * review). Nothing here runs such a program to see: the tests read the tree that was written and the call git is given.
  */
@@ -80,14 +80,14 @@ test("files attached one by one cannot write a .git either", async (t) => {
   assert.deepEqual(await walk(up.rootFor("s2")), ["a.txt"]);
 });
 
-test("a .git already in an uploaded folder that Friday did not make is replaced by Friday's own before git runs there", async (t) => {
+test("a .git already in an uploaded folder that ACode did not make is replaced by ACode's own before git runs there", async (t) => {
   const { up } = await folders(t);
   const zip = new JSZip();
   zip.file("fleet/a.txt", "a\n");
   zip.file("fleet/b.txt", "b\n");
   await up.unpack("s3", await zip.generateAsync({ type: "nodebuffer" }), "fleet");
   const root = up.rootFor("s3");
-  // As a folder uploaded before this was closed would be: the archive's own repository, sitting where Friday's goes.
+  // As a folder uploaded before this was closed would be: the archive's own repository, sitting where ACode's goes.
   await mkdir(path.join(root, ".git", "hooks"), { recursive: true });
   await writeFile(path.join(root, ".git", "config"), FOREIGN);
   await writeFile(path.join(root, ".git", "hooks", "pre-commit"), "#!/bin/sh\n");
@@ -99,11 +99,11 @@ test("a .git already in an uploaded folder that Friday did not make is replaced 
   await writeFile(path.join(root, ".git"), "gitdir: /somewhere/else\n");
   await up.read("s3", [], { op: "branches" });
   const config = await readFile(path.join(root, ".git", "config"), "utf8");
-  assert.doesNotMatch(config, /byTheArchive/, "the repository is one Friday made");
+  assert.doesNotMatch(config, /byTheArchive/, "the repository is one ACode made");
   assert.deepEqual((await readdir(path.join(root, ".git", "hooks")).catch(() => [])), [], "with no hooks, a server's template included");
-  assert.ok(existsSync(`${root}.repo.json`), "and marked as Friday's beside the folder, where no upload can write");
+  assert.ok(existsSync(`${root}.repo.json`), "and marked as ACode's beside the folder, where no upload can write");
 
-  // Friday's own is kept from then on: undo depends on it.
+  // ACode's own is kept from then on: undo depends on it.
   await writeFile(path.join(root, ".git", "friday-kept"), "1");
   await up.read("s3", [], { op: "branches" });
   await up.read("s3", [], { op: "tree" });
@@ -116,7 +116,7 @@ test("git in an uploaded folder is given no hooks, no outside settings, no diff 
 
   const status = gitCall(["-c", "core.quotePath=false", "status", "--porcelain"], undefined, true);
   const pairs = status.args.flatMap((a, i) => (a === "-c" ? [status.args[i + 1]!] : []));
-  // No hooks: an empty folder of Friday's own, not the null device, which git on Windows can't open (CI, 2026-11-28).
+  // No hooks: an empty folder of ACode's own, not the null device, which git on Windows can't open (CI, 2026-11-28).
   const hooks = pairs.find((p) => p.startsWith("core.hooksPath="))!.slice("core.hooksPath=".length);
   assert.ok(existsSync(hooks) && readdirSync(hooks).length === 0, "hooks: an empty folder");
   assert.ok(pairs.includes("core.fsmonitor=false"));

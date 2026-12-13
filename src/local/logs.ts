@@ -6,7 +6,7 @@ import { appendDurable, writeAtomic } from "../safe-file.js";
 
 /**
  * Each session's log in the local edition's store (kv.ts), read from its file when it is asked for instead of all of them held in
- * memory from the start (spec 13, Arun 2026-11-24: "Go all out and fix these problems"). With a long history Friday read every log
+ * memory from the start (spec 13, Arun 2026-11-24: "Go all out and fix these problems"). With a long history ACode read every log
  * whole before it answered (85 MB of them, a third of a second) and kept them all for good: 274 MB of the heap, never let go.
  *
  * What is kept for every log is its index: which file, how many entries, how many of them the file holds and how big it is. A
@@ -132,12 +132,12 @@ export class LogStore {
     return { cached: this.cachedBytes, held };
   }
 
-  /** A log read back as Friday starts: from data.json's index when its file is as it says, else from the file itself. */
+  /** A log read back as ACode starts: from data.json's index when its file is as it says, else from the file itself. */
   adopt(key: string, file: string, n: number, size: number): void {
     const l = new Log(key, file, n, size);
     this.logs.set(key, l);
   }
-  /** A log whose file was read whole as Friday started (no index for it, or the file isn't as the index says). */
+  /** A log whose file was read whole as ACode started (no index for it, or the file isn't as the index says). */
   adoptRead(key: string, file: string, items: string[], whole: boolean, size: number): void {
     const l = new Log(key, file, items.length, size);
     l.junk = !whole;
@@ -222,7 +222,7 @@ export class LogStore {
   }
 
   /**
-   * The log's entries replaced, all of them (a new log, or a command that rewrote it). An empty one is kept while Friday runs, as
+   * The log's entries replaced, all of them (a new log, or a command that rewrote it). An empty one is kept while ACode runs, as
    * the in-memory store kept one, and not read back at the next start, as it wasn't.
    */
   replace(key: string, items: string[]): number {
@@ -377,7 +377,7 @@ export class LogStore {
     })();
     this.fill(l, 0, this.fileEntries(l, text));
   }
-  /** The first `saved` entries of a file's text; fewer if the file has fewer (it was changed outside Friday). */
+  /** The first `saved` entries of a file's text; fewer if the file has fewer (it was changed outside ACode). */
   private fileEntries(l: Log, text: string): string[] {
     return parseLog(text, l.saved).items;
   }

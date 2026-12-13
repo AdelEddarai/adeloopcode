@@ -1,6 +1,6 @@
 /* Land it and Release (LandPage.tsx, ReleasePage.tsx), as the approved workflow boost mock draws them (frames 2 and 3): one card
    split in two, branches or gates on the left and the landing or the notes on the right, rows of 13px over 12px muted lines on
-   hairlines. Friday's tokens, both themes; one column under 900px. The kit's components keep their own geometry. */
+   hairlines. ACode's tokens, both themes; one column under 900px. The kit's components keep their own geometry. */
 .lr-page { padding: 28px 28px 48px; }
 .lr-page .lr-inner { max-width: 1180px; gap: 12px; }
 .lr-top { display: flex; justify-content: flex-end; }

@@ -5,6 +5,7 @@
  *
  * The open-source edition only, where the server and the folders are on the same computer (app.ts, o.local).
  */
+import { acodeHome } from "./home-dir.js";
 import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { createReadStream } from "node:fs";
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
@@ -329,11 +330,11 @@ export async function findWork(roots: string[], rel: string): Promise<string | n
 }
 
 /** Where the agents' browser keeps its screenshots (local/desktop-browser.ts): pictures an agent shows in the chat. */
-export const shotsDir = (): string => path.join(process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday"), "shots");
+export const shotsDir = (): string => path.join(process.env.ACODE_HOME || path.join(acodeHome()), "shots");
 
 /**
  * A file an agent shows in the chat by its full path (a screenshot it took, an image it made, a PDF or page it wrote): one in the
- * session's folders (`roots`) or Friday's screenshots; a picture or video also one the session's log names (`named`, asked only
+ * session's folders (`roots`) or ACode's screenshots; a picture or video also one the session's log names (`named`, asked only
  * when it is neither). Never a folder, never a path on another computer.
  */
 export async function shownFile(abs: string, roots: string[] = [], named: (abs: string) => boolean | Promise<boolean> = () => false): Promise<string | null> {
@@ -469,7 +470,7 @@ function getOnce(url: string, accept: string, signal: AbortSignal): Promise<{ st
   return new Promise((resolve) => {
     let req: http.ClientRequest;
     try {
-      req = https.get(url, { headers: { Accept: accept, "User-Agent": "Mozilla/5.0 (Macintosh) Friday" }, lookup: publicLookup as never, signal }, (res) => {
+      req = https.get(url, { headers: { Accept: accept, "User-Agent": "Mozilla/5.0 (Macintosh) ACode" }, lookup: publicLookup as never, signal }, (res) => {
         const status = res.statusCode ?? 0;
         if (status >= 300 && status < 400) {
           res.resume();

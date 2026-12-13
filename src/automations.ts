@@ -14,7 +14,7 @@ import { describeSteps, ONE_STEP, type AutoStep } from "./auto-flow-model.js";
  * understand and use").
  *
  * Each one reads as a sentence: when (a schedule, a webhook, an agent finishing in a session, or a press of Run now), who
- * (a coding tool, a team of them, or Friday's own agent, with a saved agent's instructions if picked), where (a folder on
+ * (a coding tool, a team of them, or ACode's own agent, with a saved agent's instructions if picked), where (a folder on
  * its owner's computer, in its own copy), what it does (the words it is given, with what started it filled in), then (a
  * pull request, a word to its owner), and its limits (how many runs a day, what to do when the computer is off). A run is a
  * session of its own, owned by the automation's owner, started on their computer the way they would start it themselves.
@@ -99,12 +99,12 @@ export function githubNews(w: Extract<AutomationWhen, { kind: "github" }>, look:
 }
 
 export interface AutomationWho {
-  /** A coding tool on the owner's computer, or Friday's own agent ("friday", Team only). */
+  /** A coding tool on the owner's computer, or ACode's own agent ("friday", Team only). */
   tool: EngineTool | "friday";
   /** More coding tools beside it, each in its own copy: the first one leads and they split the work on the board. */
   team: EngineTool[];
   mode: EngineMode;
-  /** For Friday's own agent: its model ("" is Friday's). */
+  /** For ACode's own agent: its model ("" is ACode's). */
   model: string;
   /** A saved agent whose instructions it works by. */
   agentId: string;
@@ -121,7 +121,7 @@ export interface Automation {
   /** A folder on the owner's computer; empty works in a project folder of its own (`workFolder`). */
   folder: string;
   /**
-   * With no `folder`, the project folder its runs share (~/Friday/Projects/<name>-<id>), named at its first run and kept here, so a
+   * With no `folder`, the project folder its runs share (~/ACode/Projects/<name>-<id>), named at its first run and kept here, so a
    * rename keeps it. Each run made a new one, which piled up empty (598 on Arun's Mac, 2026-12-05: "we need to really optimize for
    * storage and disk space").
    */
@@ -314,10 +314,10 @@ export function describeWhen(w: AutomationWhen): string {
   return "when you press Run now";
 }
 
-/** "Claude Code, with Codex and Cursor", "Friday", "Claude Code, then Codex": the "who" of the sentence. */
+/** "Claude Code, with Codex and Cursor", "ACode", "Claude Code, then Codex": the "who" of the sentence. */
 export function describeWho(h: AutomationWho, steps?: AutoStep[]): string {
   if (steps && steps.length > 1) return describeSteps(steps);
-  const name = h.tool === "friday" ? "Friday" : ENGINE_NAMES[h.tool];
+  const name = h.tool === "friday" ? "ACode" : ENGINE_NAMES[h.tool];
   return h.team.length ? `${name} leading ${h.team.map((t) => ENGINE_NAMES[t]).join(" and ")}` : name;
 }
 
@@ -333,7 +333,7 @@ export function promptFor(a: Automation, event: string): string {
   const said = outside ? untrusted("what started this run", event) : event;
   const told = base.includes("{{event}}") ? base.replaceAll("{{event}}", () => said) : event ? `${base}\n\nWhat started this run:\n${said}` : base;
   const parts = [
-    `[Friday] This is an automation, “${a.name}”, running ${describeWhen(a.when)}. Nobody is watching it start: do the work, then finish with a short summary of what you did and anything a person should check.`,
+    `[ACode] This is an automation, “${a.name}”, running ${describeWhen(a.when)}. Nobody is watching it start: do the work, then finish with a short summary of what you did and anything a person should check.`,
     told,
     ...(outside ? [UNTRUSTED_NOTE] : []),
     // A run with nothing to show ends quietly: no message to its owner, "Nothing new" on the Automations page (Arun, 2026-11-11).
@@ -354,7 +354,7 @@ export function promptFor(a: Automation, event: string): string {
 export function flowInput(a: Automation, event: string): string {
   const outside = !!event && (a.when.kind === "webhook" || a.when.kind === "session" || a.when.kind === "github");
   return [
-    `[Friday] This is a step of the automation “${a.name}”, running ${describeWhen(a.when)}. Nobody is watching it start: do your step, then report.`,
+    `[ACode] This is a step of the automation “${a.name}”, running ${describeWhen(a.when)}. Nobody is watching it start: do your step, then report.`,
     event ? (outside ? untrusted("what started this run", event) : event) : "",
     outside ? UNTRUSTED_NOTE : "",
     a.when.kind === "github" && a.when.event === "pr" ? "Write any review in your report. Don't comment on the pull request, approve it or request changes: that would speak for the person, who reads the review and sends it themselves." : "",

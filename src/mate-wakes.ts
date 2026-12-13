@@ -55,7 +55,7 @@ export interface LookDeps {
   ghGet?(route: string, etag: string): Promise<{ status: number; etag: string; body?: unknown }>;
   /** Linear's API with the person's own sign-in or key (GraphQL), and the person's own user id there when the token isn't theirs. */
   linear?(): Promise<{ gql<T>(query: string, variables: Record<string, unknown>): Promise<T>; person?: string } | null>;
-  /** A Slack channel's messages newer than `oldest` (Slack's ts), through Friday's Slack app, with people's names. */
+  /** A Slack channel's messages newer than `oldest` (Slack's ts), through ACode's Slack app, with people's names. */
   slack?(channel: string, oldest: string): Promise<{ messages: SlackMessage[]; name(id: string): string }>;
   /** Who this computer's gh is signed in as: what it did itself (a mate's reply) never wakes anyone. */
   ghMe?(): Promise<string>;
@@ -130,7 +130,7 @@ export function pageDiff(before: string, after: string, max = 12): string {
 }
 
 async function lookPage(on: Extract<WakeOn, { kind: "page" }>, seen: WakeSeen | null, d: LookDeps): Promise<{ news: WakeNews | null; seen: Partial<WakeSeen> }> {
-  const r = await (d.fetch ?? fetch)(on.url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "Mozilla/5.0 (compatible; Friday)", accept: "text/html,text/plain;q=0.9,*/*;q=0.5" } });
+  const r = await (d.fetch ?? fetch)(on.url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "Mozilla/5.0 (compatible; ACode)", accept: "text/html,text/plain;q=0.9,*/*;q=0.5" } });
   if (!r.ok) throw new Error(`${pageName(on.url)} answered ${r.status}.`);
   const raw = (await r.text()).slice(0, 3_000_000);
   const text = (/html/i.test(r.headers.get("content-type") ?? "html") ? readableText(raw) : raw.replace(/\r/g, "").trim()).slice(0, PAGE_MAX);
@@ -220,7 +220,7 @@ async function lookGithub(on: Extract<WakeOn, { kind: "github" }>, seen: WakeSee
   });
   // Comments and reviews are read from the events themselves: nothing else to ask.
   if (on.event === "comment" || on.event === "review") {
-    if (!gate) throw new Error("This computer's Friday is too old to watch GitHub comments: update it.");
+    if (!gate) throw new Error("This computer's ACode is too old to watch GitHub comments: update it.");
     if (!gate.changed) return { news: null, seen: {} };
     const events = Array.isArray(gate.body) ? (gate.body as RepoEvent[]) : [];
     const me = d.ghMe ? await d.ghMe().catch(() => "") : "";
@@ -436,12 +436,12 @@ export async function lookOnce(on: WakeOn, mate: string, seen: WakeSeen | null, 
 }
 
 /**
- * Linear's API with a personal key (LINEAR_API_KEY, or one the person keeps for Linear), for a crew mate's Linear wake when Friday
- * isn't signed in to Linear as an app: a personal key is sent as it is, not as a bearer token. FRIDAY_LINEAR_URL points it at a
+ * Linear's API with a personal key (LINEAR_API_KEY, or one the person keeps for Linear), for a crew mate's Linear wake when ACode
+ * isn't signed in to Linear as an app: a personal key is sent as it is, not as a bearer token. ACODE_LINEAR_URL points it at a
  * stand-in (tests).
  */
 export function linearWithKey(key: string, env: NodeJS.ProcessEnv = process.env, f: typeof fetch = fetch): { gql<T>(query: string, variables: Record<string, unknown>): Promise<T> } {
-  const url = env.FRIDAY_LINEAR_URL ? `${env.FRIDAY_LINEAR_URL.replace(/\/+$/, "")}/graphql` : "https://api.linear.app/graphql";
+  const url = env.ACODE_LINEAR_URL ? `${env.ACODE_LINEAR_URL.replace(/\/+$/, "")}/graphql` : "https://api.linear.app/graphql";
   return {
     gql: async <T,>(query: string, variables: Record<string, unknown>) => {
       const r = await f(url, { method: "POST", headers: { "content-type": "application/json", authorization: key }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(20_000) });

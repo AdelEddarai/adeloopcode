@@ -133,7 +133,7 @@ export function heartbeat(wss: WebSocketServer, everyMs = HEARTBEAT_MS, name = "
 /**
  * The same, for one socket this process opened rather than accepted.
  *
- * The runner's link to Friday needs it in both directions: its own pings keep
+ * The runner's link to ACode needs it in both directions: its own pings keep
  * the path warm, and a missed answer is what turns a dead link into a
  * reconnect instead of a process that thinks it is still connected.
  */
@@ -182,7 +182,7 @@ export function keepAlive(ws: WebSocket, everyMs = HEARTBEAT_MS, onGiveUp?: (why
       }, Math.min(8000, everyMs));
       return ping();
     }
-    if (missed >= 2) return end(`Friday didn't answer for ${Math.round((missed * everyMs) / 1000)}s`);
+    if (missed >= 2) return end(`ACode didn't answer for ${Math.round((missed * everyMs) / 1000)}s`);
     missed++;
     ping();
   }, everyMs);

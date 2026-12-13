@@ -18,8 +18,8 @@ import type { SkillView } from "../src/team-skills.js";
 import { LEAD, type Workflow } from "../src/team-workflow-model.js";
 import type { Teammate, TeammateView } from "../src/teammates.js";
 
-process.env.FRIDAY_MINE = "1";
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_MINE = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 const mate = (over: Partial<Teammate>): Teammate =>
   ({
@@ -27,7 +27,7 @@ const mate = (over: Partial<Teammate>): Teammate =>
     name: "Nova",
     role: "Reviews pull requests.",
     tool: "claude",
-    folder: "/Users/me/Friday/teammates/Nova",
+    folder: "/Users/me/ACode/teammates/Nova",
     lane: "l1",
     created: 1,
     turns: 0,
@@ -101,11 +101,11 @@ test("what leaves is the crew, not this computer: no folders, accounts, own mode
   );
 });
 
-test("a file that isn't a crew, or is from a newer Friday, says so", () => {
+test("a file that isn't a crew, or is from a newer ACode, says so", () => {
   assert.match(readBundle("{nope") as string, /isn't JSON/);
   assert.match(
     readBundle({ friday: "other" }) as string,
-    /isn't a Friday crew/,
+    /isn't a ACode crew/,
   );
   assert.match(
     readBundle({
@@ -113,7 +113,7 @@ test("a file that isn't a crew, or is from a newer Friday, says so", () => {
       version: 99,
       teammates: [{ ref: "m1", name: "A", tool: "claude" }],
     }) as string,
-    /newer Friday/,
+    /newer ACode/,
   );
   assert.match(
     readBundle({ friday: "crew", version: 1 }) as string,
@@ -175,7 +175,7 @@ test("on two computers: a crew made on one is added on the other, its workflow p
     const app = await createApp({
       port: 0,
       redisUrl: "",
-      prefix: "friday:",
+      prefix: "acode:",
       secret: "s",
       driverGraceMs: 15_000,
       llm: NO_MODELS,

@@ -1,9 +1,9 @@
 /**
  * Freehand (experimental; Arun, 2026-12-06: "no benchmark but make it a mode or something (experimental)"): the coding tool gets
- * only the task, its shell and its own tools, and Friday stops deciding for it inside the turn. After a paper's finding that agents
+ * only the task, its shell and its own tools, and ACode stops deciding for it inside the turn. After a paper's finding that agents
  * score higher at lower cost when the harness gives them a shell and stays out of the way.
  *
- * Off inside the turn: Friday's standing note (the system prompt), its MCP server, every line it puts in front of a person's words
+ * Off inside the turn: ACode's standing note (the system prompt), its MCP server, every line it puts in front of a person's words
  * (who sent it, catch-ups, briefs, mode lines, steer notes), its keep-going and owed checks, and every message it, a Captain, a
  * check or another agent sends the lane. Kept, because it happens around the turn and puts no text into it: crash and usage-limit
  * recovery and hand-off to another tool (with the person's own task, no commentary), the live feed, the Changes panel, git, and the
@@ -15,7 +15,7 @@ import { CONTINUE_AFTER_LIMIT, isResumeNudge } from "./limit-handoff.js";
 import { MAIN_LANE, type Attachment, type SessionEvent } from "./types.js";
 
 /** Said where a message Freehand kept from the tool would have run ("Not sent to the agent: …"). */
-export const FREEHAND_REFUSED = "Freehand is on, so Friday sends nothing into the coding tool's turn.";
+export const FREEHAND_REFUSED = "Freehand is on, so ACode sends nothing into the coding tool's turn.";
 
 /** What a resumed turn says in Freehand after a usage limit lifts: the tool's own conversation has the task already (Orca's words). */
 export const FREEHAND_RESUME = CONTINUE_AFTER_LIMIT;
@@ -23,7 +23,7 @@ export const FREEHAND_RESUME = CONTINUE_AFTER_LIMIT;
 export { freehandOf } from "./freehand-of.js";
 
 /**
- * A queued message Freehand keeps from the tool: anything that isn't a person's own (Friday's carry-on, a check or verdict sent
+ * A queued message Freehand keeps from the tool: anything that isn't a person's own (ACode's carry-on, a check or verdict sent
  * back, a Captain's word, a goal's nudge, another agent's or another session's message, a runaway steer). Kept: what a person typed
  * (or an app posted as them), a yes or no to what the tool asked, and a hand-off, whose turn carries the person's own task.
  */
@@ -37,7 +37,7 @@ export function freehandBlocks(ev: Pick<SessionEvent, "actor" | "body">): boolea
 
 /**
  * The person's own task a hand-off carries on with: the people's messages the run it came from was on, as they wrote them, without
- * Friday's carry-on or "the limit has reset". Null when there are none (the hand-off's own text is used then).
+ * ACode's carry-on or "the limit has reset". Null when there are none (the hand-off's own text is used then).
  */
 export function freehandTask(events: readonly SessionEvent[], fromLane: string, before: number): string | null {
   const onLane = (e: SessionEvent) => (e.lane ?? MAIN_LANE) === fromLane;
@@ -88,9 +88,9 @@ const HISTORY_BUDGET = 12_000;
 
 /**
  * A coding tool that lost its conversation (its resume failed: hub.ts, "couldn't find its earlier conversation") is started on a
- * fresh one. Friday has no way into the tool's own memory, so the fresh conversation is handed what that memory held, from this
+ * fresh one. ACode has no way into the tool's own memory, so the fresh conversation is handed what that memory held, from this
  * lane's record: what the people wrote and what the tool answered, word for word, oldest first, the newest kept when it doesn't
- * all fit. Nothing of Friday's: no other agents, no summary, no advice. "" when the lane has no earlier exchange.
+ * all fit. Nothing of ACode's: no other agents, no summary, no advice. "" when the lane has no earlier exchange.
  */
 export function freehandHistory(events: readonly SessionEvent[], lane: string, before: number, toolName = "You"): string {
   return freehandLost(events, lane, before, toolName).record;

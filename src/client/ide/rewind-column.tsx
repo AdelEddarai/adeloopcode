@@ -13,7 +13,7 @@ import { absolute, filesFrom, folderDiffers, rewindConfirm, rewoundNow, touchedD
  * and redo if you change your mind"). The chat's session screen mounts <ColumnRewind> out of sight; it reads the session's events (the
  * checkpoints already in them), asks the confirm, sends the session's own `folder.restore`, and tells the column what it knows
  * through a small store: the slim bar under the tabs (<RewoundBar>) and the "Checkpoints" in the history menu (checkpointItems) read it.
- * A message's own "Rewind to here" sends it a `friday:rewind-to` event, so there is one confirm and one way back.
+ * A message's own "Rewind to here" sends it a `acode:rewind-to` event, so there is one confirm and one way back.
  */
 interface Published {
   turns: Turn[];
@@ -131,8 +131,8 @@ export default function ColumnRewind({ sid, invite, events, state, me, send, not
       d.handled = true;
       goBack(d.seq, d.onDone);
     };
-    window.addEventListener("friday:rewind-to", on);
-    return () => window.removeEventListener("friday:rewind-to", on);
+    window.addEventListener("acode:rewind-to", on);
+    return () => window.removeEventListener("acode:rewind-to", on);
   }, [sid, goBack]);
 
   useEffect(() => {

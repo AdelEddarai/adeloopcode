@@ -10,9 +10,9 @@ import type { RecentSession } from "../src/client/storage.js";
 const key = (f: string) => f.toLowerCase();
 
 test("cleanManager keeps the project a Captain was added from, and an older one without it still works", () => {
-  const m = cleanManager({ folder: "/Users/a/Friday/Projects/launch-plan", name: "Launch plan", projectId: "ab12cd34" }, null, key);
+  const m = cleanManager({ folder: "/Users/a/ACode/Projects/launch-plan", name: "Launch plan", projectId: "ab12cd34" }, null, key);
   assert.ok(typeof m !== "string");
-  assert.deepEqual(m.project, { key: "/users/a/friday/projects/launch-plan", name: "Launch plan", folder: "/Users/a/Friday/Projects/launch-plan", projectId: "ab12cd34" });
+  assert.deepEqual(m.project, { key: "/users/a/friday/projects/launch-plan", name: "Launch plan", folder: "/Users/a/ACode/Projects/launch-plan", projectId: "ab12cd34" });
   // A change never moves it to another project.
   const changed = cleanManager({ projectId: "other", level: "help" }, m, key);
   assert.ok(typeof changed !== "string");
@@ -33,7 +33,7 @@ const cap = (id: string, folder: string, name: string, projectId?: string) => ({
 
 test("managerFor: the project's own Captain by its id first, then by folder, never by name alone", () => {
   const acme = cap("m1", "/code/acme/web", "web");
-  const launch = cap("m2", "/Users/a/Friday/Projects/launch-plan", "Launch plan", "p1");
+  const launch = cap("m2", "/Users/a/ACode/Projects/launch-plan", "Launch plan", "p1");
   const list = [acme, launch];
   // A repo card by its folder; a trailing slash or case doesn't matter.
   assert.equal(managerFor(list, { folder: "/code/acme/web/" }), acme);
@@ -45,11 +45,11 @@ test("managerFor: the project's own Captain by its id first, then by folder, nev
   assert.equal(managerFor(list, { projectId: "p1" }), launch);
   assert.equal(managerFor(list, { projectId: "p1", folder: "/elsewhere" }), launch);
   // A Captain that belongs to a project you made is never a repo card's by folder…
-  assert.equal(managerFor(list, { folder: "/Users/a/Friday/Projects/launch-plan" }, new Set(["p1"])), null);
+  assert.equal(managerFor(list, { folder: "/Users/a/ACode/Projects/launch-plan" }, new Set(["p1"])), null);
   // …nor another made project's.
-  assert.equal(managerFor(list, { projectId: "p2", folder: "/Users/a/Friday/Projects/launch-plan" }, new Set(["p1", "p2"])), null);
+  assert.equal(managerFor(list, { projectId: "p2", folder: "/Users/a/ACode/Projects/launch-plan" }, new Set(["p1", "p2"])), null);
   // Its project deleted, it is its folder's again.
-  assert.equal(managerFor(list, { folder: "/Users/a/Friday/Projects/launch-plan" }, new Set()), launch);
+  assert.equal(managerFor(list, { folder: "/Users/a/ACode/Projects/launch-plan" }, new Set()), launch);
   // A project you made with no Captain of its own takes the one in its folder, one that belongs to no project.
   assert.equal(managerFor(list, { projectId: "p3", folder: "/code/acme/web" }, new Set(["p1", "p3"])), acme);
 });
@@ -95,8 +95,8 @@ test("same name, the parent folder said faint, only then", () => {
   assert.equal(sameNameWord([{ name: "web", folder: "/a/web" }, { name: "web", folder: "/a/web/" }])({ name: "web", folder: "/a/web" }), "");
 });
 
-test("capFolder: a folder Friday made is a project's folder for its Captain; Friday's copies and crew homes never", () => {
-  assert.equal(capFolder([row("m", "notes-site", "/Users/a/Friday/Projects/notes-site", {})]), "/Users/a/Friday/Projects/notes-site");
-  assert.equal(capFolder([row("c", "web", "/Users/a/.friday/worktrees/web-1"), row("d", "web", "/Users/a/Friday/teammates/Ivy")]), undefined);
+test("capFolder: a folder ACode made is a project's folder for its Captain; ACode's copies and crew homes never", () => {
+  assert.equal(capFolder([row("m", "notes-site", "/Users/a/ACode/Projects/notes-site", {})]), "/Users/a/ACode/Projects/notes-site");
+  assert.equal(capFolder([row("c", "web", "/Users/a/.friday/worktrees/web-1"), row("d", "web", "/Users/a/ACode/teammates/Ivy")]), undefined);
   assert.equal(capFolder([row("c", "web", "/Users/a/.friday/worktrees/web-1"), row("e", "web", "/code/web")]), "/code/web");
 });

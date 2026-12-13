@@ -1,12 +1,12 @@
 /**
- * A crew mate's screen (Arun, 2026-11-30, the crew powers: "4 · A screen you can watch"): the page a mate works on in Friday's
+ * A crew mate's screen (Arun, 2026-11-30, the crew powers: "4 · A screen you can watch"): the page a mate works on in ACode's
  * browser shows live beside its chat, and the person can Pause it, Take over (the page and the mouse are theirs, the mate waits)
  * and Hand back (the mate carries on, told where the page is now). A page that wants a sign-in is never signed in by the mate: it
  * asks the person, with a card in the chat.
  *
  * This is the part the agents' `browser` tool (browser-driver.ts browserCall) consults before each action, kept here where it can
  * be tested: who holds each mate's page, the actions waiting on it, and the sign-in it asked for. Held in memory: a hold outlives
- * nothing but Friday running, as the page itself does.
+ * nothing but ACode running, as the page itself does.
  *
  * Only crew mates' lanes have a screen (screenLane, set by app.ts): a Code session's agents use the Browser panel as before.
  */
@@ -85,7 +85,7 @@ export async function screenGate(sid: string, lane: string, action: BrowserActio
   const s = screens.get(k);
   if (!s) return {};
   if (s.signin && (s.signin.state === "asked" || s.signin.state === "open"))
-    return { answer: { output: `Still waiting for the person to sign in to ${s.signin.host}. Friday sends you a message once they have, or if they skip it: until then do what you can without the page, or end your turn saying you're waiting.` } };
+    return { answer: { output: `Still waiting for the person to sign in to ${s.signin.host}. ACode sends you a message once they have, or if they skip it: until then do what you can without the page, or end your turn saying you're waiting.` } };
   if (s.hold) {
     const r = await new Promise<Release | "timeout" | "stopped">((resolve) => {
       const done = (x: Release | "timeout" | "stopped") => {
@@ -105,7 +105,7 @@ export async function screenGate(sid: string, lane: string, action: BrowserActio
     if (r === "timeout") {
       s.owes = true;
       const who = s.hold?.by === "paused" ? "Your browsing is paused by the person" : "The person still has the page";
-      return { answer: { output: `${who}, so ${words[action]} wasn't done. Friday sends you a message when you can carry on: until then do what you can without the page, or end your turn saying you're waiting.` } };
+      return { answer: { output: `${who}, so ${words[action]} wasn't done. ACode sends you a message when you can carry on: until then do what you can without the page, or end your turn saying you're waiting.` } };
     }
     if (r.kind === "back") return { answer: { output: `${r.note} ${words[action].replace(/^./, (c) => c.toUpperCase())} wasn't done, since the page may have changed: read it again and carry on from there.` } };
     return {};
@@ -131,7 +131,7 @@ export function takeScreen(sid: string, lane: string): void {
   screenOf(sid, lane).hold = { by: "person", at: Date.now() };
 }
 
-/** What a mate that was told to wait for a message is sent, in its lane, as a line from Friday. */
+/** What a mate that was told to wait for a message is sent, in its lane, as a line from ACode. */
 export interface ScreenTell {
   tell?: string;
 }
@@ -145,7 +145,7 @@ export function resumeScreen(sid: string, lane: string): ScreenTell {
   for (const w of [...s.waiters]) w({ kind: "resume" });
   if (waiting || !s.owes) return {};
   s.owes = false;
-  return { tell: "[Friday] The person resumed your browsing: carry on with the page where you left it." };
+  return { tell: "[ACode] The person resumed your browsing: carry on with the page where you left it." };
 }
 
 /** Where the page is, said to the mate. */
@@ -170,7 +170,7 @@ export function handBack(sid: string, lane: string, where: { url: string; title?
   }
   if (s.owes || signedIn) {
     s.owes = false;
-    return { tell: `[Friday] ${note} Read it and carry on${signedIn ? " with the step you needed the sign-in for" : ""}.` };
+    return { tell: `[ACode] ${note} Read it and carry on${signedIn ? " with the step you needed the sign-in for" : ""}.` };
   }
   if (hadHold) s.missed = `(While you were off the page, the person used it. ${note.replace(/^The person had the page and handed it back: /, "Now ")})`;
   return {};
@@ -194,7 +194,7 @@ export function skipSignIn(sid: string, lane: string): ScreenTell {
   delete s.hold;
   for (const w of [...s.waiters]) w({ kind: "resume" });
   s.owes = false;
-  return { tell: `[Friday] The person skipped signing in to ${host}. Carry on without that step, and say in your answer what you couldn't do without it.` };
+  return { tell: `[ACode] The person skipped signing in to ${host}. Carry on without that step, and say in your answer what you couldn't do without it.` };
 }
 
 /** The screen of each mate in a session that has one, for its buttons and the chat's card. */
@@ -209,7 +209,7 @@ export function screensIn(sid: string): Record<string, ScreenView> {
   return out;
 }
 
-/** A mate gone from the session, or Friday's test between cases: its screen goes with it, an action waiting let go. */
+/** A mate gone from the session, or ACode's test between cases: its screen goes with it, an action waiting let go. */
 export function forgetScreen(sid: string, lane?: string): void {
   for (const [k, s] of screens) {
     if (lane ? k !== keyOf(sid, lane) : !k.startsWith(`${sid}|`)) continue;
@@ -279,6 +279,6 @@ export function askSignIn(sid: string, lane: string, url: string, now = Date.now
   s.signin = { host, url, at: now, state: "asked" };
   s.owes = true;
   return {
-    output: `${SIGN_IN_MARK} ${host}. This step needs the person signed in, and agents never sign in for them (never type a password or a code, nor try another way in). Friday has asked them in the chat: wait. You'll get a message once they've signed in (then carry on from the page) or skipped it (then carry on without this step). Until then do what you can without the page, or end your turn saying you're waiting on their sign-in.`,
+    output: `${SIGN_IN_MARK} ${host}. This step needs the person signed in, and agents never sign in for them (never type a password or a code, nor try another way in). ACode has asked them in the chat: wait. You'll get a message once they've signed in (then carry on from the page) or skipped it (then carry on without this step). Until then do what you can without the page, or end your turn saying you're waiting on their sign-in.`,
   };
 }

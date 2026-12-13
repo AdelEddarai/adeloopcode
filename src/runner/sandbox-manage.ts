@@ -1,9 +1,9 @@
 /**
- * Sandboxes managed from Friday (Arun, 2026-11-30: "we need to be able to spin up and manage the sandboxes within friday", then
- * "keep the sandbox management in the new thread page and it will disappear if the sandbox is closed"; mock in Friday Work
+ * Sandboxes managed from ACode (Arun, 2026-11-30: "we need to be able to spin up and manage the sandboxes within friday", then
+ * "keep the sandbox management in the new thread page and it will disappear if the sandbox is closed"; mock in ACode Work
  * HQ/product/designs/2026-11-30-sessions-plus/sandbox-manage.html): Docker itself, started and stopped from here (Colima, OrbStack or
- * Docker Desktop, whichever this computer has); the tools' sign-in inside a sandbox, a token pasted into ~/.friday/sandbox.env;
- * each lane's sandbox, stopped or cleared; and Friday's image, rebuilt to update its tools.
+ * Docker Desktop, whichever this computer has); the tools' sign-in inside a sandbox, a token pasted into ~/.acode/sandbox.env;
+ * each lane's sandbox, stopped or cleared; and ACode's image, rebuilt to update its tools.
  */
 import { execFile, spawn } from "node:child_process";
 import { chmod, lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -22,7 +22,7 @@ export type DockerEngine = "colima" | "orbstack" | "docker-desktop";
 export type DockerPhase = "running" | "starting" | "stopping" | "off" | "missing";
 export interface DockerState {
   phase: DockerPhase;
-  /** The engine running, or the one Friday would start. */
+  /** The engine running, or the one ACode would start. */
   engine: DockerEngine | null;
   /** When it started starting or stopping, for the page's counting clock. */
   since?: number;
@@ -34,7 +34,7 @@ export const ENGINE_NAME: Record<DockerEngine, string> = { colima: "Colima", orb
 /** Where a GUI app's PATH often doesn't reach: Homebrew's and the usual system folders. */
 const EXTRA_BIN = process.platform === "win32" ? [] : ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
 /** Only this folder is looked in for docker, colima and orb, and no app is looked for: the e2e stage's stand-ins (e2e/local.ts). */
-const binDir = () => process.env.FRIDAY_SANDBOX_BIN_DIR;
+const binDir = () => process.env.ACODE_SANDBOX_BIN_DIR;
 function which(bin: string): string | null {
   for (const dir of binDir() ? [binDir()!] : [...(process.env.PATH ?? "").split(path.delimiter), ...EXTRA_BIN]) {
     if (!dir) continue;
@@ -58,7 +58,7 @@ export const docker = (args: string[], timeout = 20_000) =>
   });
 
 const DESKTOP_WIN = path.join(process.env.ProgramFiles ?? "C:\\Program Files", "Docker", "Docker", "Docker Desktop.exe");
-/** The engines this computer has, in the order Friday prefers to start one. */
+/** The engines this computer has, in the order ACode prefers to start one. */
 export function enginesHere(platform = process.platform): DockerEngine[] {
   const out: DockerEngine[] = [];
   if (platform !== "win32" && which("colima")) out.push("colima");
@@ -147,7 +147,7 @@ export function startDocker(log: (l: string) => void = () => {}): Promise<Docker
   return moving;
 }
 
-/** Stop Docker's engine (only one Friday can stop: Colima, OrbStack, Docker Desktop on a Mac). */
+/** Stop Docker's engine (only one ACode can stop: Colima, OrbStack, Docker Desktop on a Mac). */
 export function stopDocker(): Promise<DockerState> {
   if (moving) return moving;
   state = { ...state, phase: "stopping", since: Date.now() };
@@ -412,7 +412,7 @@ export async function signInInside(tool: EngineTool, image: string): Promise<{ c
 /**
  * Claude Code in its sandboxes on this computer's login (Arun, 2026-12-01: "add support for claude computer login too and not just
  * token"). Where Claude Code keeps its login in a file (Linux, Windows: ~/.claude/.credentials.json) that file is copied in
- * (prepareSandbox). On a Mac it is in the Keychain, which Friday never reads (Anthropic's terms; own-plan.ts), and a copy would sign
+ * (prepareSandbox). On a Mac it is in the Keychain, which ACode never reads (Anthropic's terms; own-plan.ts), and a copy would sign
  * this computer out the first time the copy refreshed it. So Claude Code itself is asked for a sandbox's sign-in: `claude
  * setup-token`, its own way for containers. It opens the browser this computer is signed in on, one click there, and the token it
  * hands back goes to sandbox.env like a pasted one: never logged, shown or answered back.
@@ -563,7 +563,7 @@ export interface SandboxRow extends LaneMeta {
   startedAt?: number;
   cpu?: number;
   memory?: number;
-  /** A container of Friday's whose note is gone (its thread deleted, or noted on another install): it can only be stopped. */
+  /** A container of ACode's whose note is gone (its thread deleted, or noted on another install): it can only be stopped. */
   unknown?: boolean;
 }
 interface Running {
@@ -571,7 +571,7 @@ interface Running {
   hash: string;
   startedAt?: number;
 }
-/** Friday's sandbox containers running now: id, lane and since when. */
+/** ACode's sandbox containers running now: id, lane and since when. */
 async function runningNow(): Promise<Running[]> {
   const ps = await docker(["ps", "--filter", "label=friday.lane", "--format", '{{.ID}}|{{.Label "friday.lane"}}|{{.CreatedAt}}'], 8000);
   if (!ps.ok) return [];
@@ -716,7 +716,7 @@ export async function sandboxStatus(folder?: string) {
   const d = await dockerState();
   const up = d.phase === "running";
   const setup = await loadSetup();
-  // No folder picked (Friday makes a new one as the thread starts): the image of a folder with nothing in it, Friday's own.
+  // No folder picked (ACode makes a new one as the thread starts): the image of a folder with nothing in it, ACode's own.
   const plan = await imagePlan(setup, folder || path.join(sandboxStateDir(), "new-folder")).catch((e: Error) => ({ error: e.message }));
   return {
     docker: { ...d, ...(d.engine ? { engineName: ENGINE_NAME[d.engine] } : {}), ...(d.phase === "missing" ? { install: installWords() } : {}) },

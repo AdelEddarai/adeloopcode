@@ -367,7 +367,7 @@ export class SessionStore {
           parsed.forEach((ev, i) => {
             // A change set's references filled in from the lane's last one, before it becomes the last one (patches.ts).
             fillPatches(ev, hit.state, (q) => hit.events?.[q - 1]);
-            // A verdict an older Friday kept, made whole before anything reads it (verdict-read.ts).
+            // A verdict an older ACode kept, made whole before anything reads it (verdict-read.ts).
             tolerateVerdict(ev);
             hit.events?.push(ev);
             apply(hit.state, ev);
@@ -580,7 +580,7 @@ export class SessionStore {
    */
   liveIndex: string | null = null;
 
-  /** The sessions on the list; null when it has never been filled (the first start of a Friday that keeps it): every recent one may be. */
+  /** The sessions on the list; null when it has never been filled (the first start of a ACode that keeps it): every recent one may be. */
   async liveSessions(): Promise<string[] | null> {
     if (!this.liveIndex) return null;
     const [ready, sids] = await Promise.all([this.redis.exists(`${this.liveIndex}:ready`), this.redis.smembers(this.liveIndex)]);

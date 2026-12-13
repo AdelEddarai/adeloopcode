@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -9,11 +10,11 @@ import type { MeshAnswer } from "./friday-mcp.js";
 /**
  * Computer use for every agent and crew teammate, on macOS, Windows and Linux (Arun, 2026-11-05: "lets look into allowing computer
  * use for the agents and crew too … make this work for mac, weindows and linux"). Claude Code's own computer use is macOS-only
- * and only in an interactive session, which Friday's runs aren't; Codex's comes with the ChatGPT app on macOS. So Friday has its
+ * and only in an interactive session, which ACode's runs aren't; Codex's comes with the ChatGPT app on macOS. So ACode has its
  * own: one `computer` tool on the friday MCP server every tool already has (agent-mesh.ts COMPUTER_TOOL), the server checking the
  * ask is the computer's owner's own work, and this runner, on the computer itself, doing it:
  *
- * - The screen: drawn by the desktop app (desktopCapturer, desktop/screen.ts), which works on all three and keeps Friday's own
+ * - The screen: drawn by the desktop app (desktopCapturer, desktop/screen.ts), which works on all three and keeps ACode's own
  *   "using your computer" bar out of the picture; without the app, the system's own (screencapture, PowerShell, grim/import/scrot).
  * - The mouse and keys: the system's own, no native module to build: CoreGraphics events through osascript on macOS, user32's
  *   SendInput through one PowerShell kept open on Windows, xdotool on Linux under X (ydotool under Wayland).
@@ -46,7 +47,7 @@ export const MAX_W = 1280;
 
 // ── whether it's on, on this computer ───────────────────────────────────────────────────────────────────────────────────────
 
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const settingFile = () => path.join(stateDir(), "computer-use.json");
 
 /** Whether agents may use this computer's screen, mouse and keyboard: its owner's choice, off until made. */
@@ -88,7 +89,7 @@ export function shotSize(w: number, h: number): { width: number; height: number 
 }
 
 /** The desktop app draws the screen when it started this runner and says it can (desktop-screen.ts, over the channel). */
-const viaDesktop = () => process.env.FRIDAY_SCREEN === "1" && typeof process.send === "function";
+const viaDesktop = () => process.env.ACODE_SCREEN === "1" && typeof process.send === "function";
 
 /** The desktop app's side, when this runner runs in its own process (the open-source app): asked directly, no channel. */
 export interface ScreenDriver {
@@ -163,10 +164,10 @@ export function onStopAsked(fn: (lane: string) => void): () => void {
 }
 
 /**
- * Tests only (e2e/local.ts): FRIDAY_COMPUTER_FAKE names a file the steps are written to instead of done, and the screen is a
+ * Tests only (e2e/local.ts): ACODE_COMPUTER_FAKE names a file the steps are written to instead of done, and the screen is a
  * picture of nothing, so a run of the suite never moves the mouse of the computer it runs on.
  */
-const fake = () => process.env.FRIDAY_COMPUTER_FAKE || "";
+const fake = () => process.env.ACODE_COMPUTER_FAKE || "";
 const BLANK = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 export async function screenshot(): Promise<Screen | { error: string }> {
@@ -221,7 +222,7 @@ async function nativeShot(): Promise<Screen> {
   try {
     if (process.platform === "darwin") {
       const r = await run("screencapture", ["-x", "-m", "-t", "png", file]);
-      if (r.code !== 0) throw new Error(`screencapture: ${r.err.trim() || r.code}. Allow Friday under System Settings › Privacy & Security › Screen Recording.`);
+      if (r.code !== 0) throw new Error(`screencapture: ${r.err.trim() || r.code}. Allow ACode under System Settings › Privacy & Security › Screen Recording.`);
       const b = await macBounds();
       // Its pixels, not its points: a Retina screen 1,280 points wide is 2,560 pixels.
       if ((await pngSize(file)).width > MAX_W) await run("sips", ["--resampleWidth", String(MAX_W), file]);
@@ -288,8 +289,8 @@ export function winShotScript(file: string, max: number): string {
   return [
     "Add-Type -AssemblyName System.Windows.Forms,System.Drawing",
     // Physical pixels, as the input's PowerShell sees them (WIN_SCRIPT).
-    "Add-Type -Name Dpi -Namespace Friday -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SetProcessDPIAware();'",
-    "[void][Friday.Dpi]::SetProcessDPIAware()",
+    "Add-Type -Name Dpi -Namespace ACode -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SetProcessDPIAware();'",
+    "[void][ACode.Dpi]::SetProcessDPIAware()",
     "$b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds",
     "$full = New-Object System.Drawing.Bitmap $b.Width, $b.Height",
     "$g = [System.Drawing.Graphics]::FromImage($full)",
@@ -349,7 +350,7 @@ export function parseKeys(keys: string, platform: NodeJS.Platform = process.plat
     if (m) {
       if (!mods.includes(m)) mods.push(m);
     } else if (key) return null;
-    // Two keys that aren't modifiers ("hyper+x"): one wasn't a modifier Friday knows, and pressing the other alone isn't what was asked.
+    // Two keys that aren't modifiers ("hyper+x"): one wasn't a modifier ACode knows, and pressing the other alone isn't what was asked.
     else key = p;
   }
   key = KEY_ALIAS[key] ?? key;
@@ -426,7 +427,7 @@ export function opsFor(a: ComputerAct, at: (x: number, y: number) => { x: number
       return [{ t: "text", s: a.text.slice(0, 4000) }];
     case "key": {
       const k = parseKeys(a.keys ?? "", platform);
-      if (!k) return `"${a.keys ?? ""}" isn't a key Friday knows: a letter, digit or punctuation, enter, tab, escape, backspace, delete, space, the arrows, home, end, pageup, pagedown or f1 to f12, with cmd, ctrl, alt and shift, as "cmd+shift+t".`;
+      if (!k) return `"${a.keys ?? ""}" isn't a key ACode knows: a letter, digit or punctuation, enter, tab, escape, backspace, delete, space, the arrows, home, end, pageup, pagedown or f1 to f12, with cmd, ctrl, alt and shift, as "cmd+shift+t".`;
       return [{ t: "key", ...k }];
     }
     case "wait":
@@ -436,7 +437,7 @@ export function opsFor(a: ComputerAct, at: (x: number, y: number) => { x: number
   }
 }
 
-/** macOS: the steps as one osascript run, in CoreGraphics events (Accessibility needed, asked of Friday). */
+/** macOS: the steps as one osascript run, in CoreGraphics events (Accessibility needed, asked of ACode). */
 export const MAC_SCRIPT = `ObjC.import('CoreGraphics'); ObjC.import('AppKit');
 function run(argv) {
   const ops = JSON.parse(argv[0]);
@@ -499,7 +500,7 @@ export const WIN_SCRIPT = `
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @"
 using System; using System.Runtime.InteropServices;
-public static class FridayInput {
+public static class ACodeInput {
   [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT { public int dx; public int dy; public int mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
   [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
   [StructLayout(LayoutKind.Explicit)] public struct INPUTUNION { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
@@ -514,7 +515,7 @@ public static class FridayInput {
 }
 "@
 # Physical pixels, as the screenshot's bounds are: a scaled display put every click off by its scale otherwise.
-[void][FridayInput]::SetProcessDPIAware()
+[void][ACodeInput]::SetProcessDPIAware()
 [Console]::Out.WriteLine('ready')
 while ($true) {
   $line = [Console]::In.ReadLine()
@@ -523,13 +524,13 @@ while ($true) {
     foreach ($o in (ConvertFrom-Json $line)) {
       switch ($o.t) {
         'pause' { Start-Sleep -Milliseconds $o.ms }
-        'move' { [void][FridayInput]::SetCursorPos($o.x, $o.y) }
-        'down' { if ($o.b -eq 'right') { [FridayInput]::Mouse(8, 0) } else { [FridayInput]::Mouse(2, 0) } }
-        'up' { if ($o.b -eq 'right') { [FridayInput]::Mouse(16, 0) } else { [FridayInput]::Mouse(4, 0) } }
-        'click' { for ($i = 0; $i -lt $o.n; $i++) { if ($o.b -eq 'right') { [FridayInput]::Mouse(8, 0); [FridayInput]::Mouse(16, 0) } else { [FridayInput]::Mouse(2, 0); [FridayInput]::Mouse(4, 0) }; Start-Sleep -Milliseconds 40 } }
-        'scroll' { if ($o.dy -ne 0) { [FridayInput]::Mouse(0x0800, 120 * $o.dy) }; if ($o.dx -ne 0) { [FridayInput]::Mouse(0x1000, 120 * $o.dx) } }
-        'key' { foreach ($m in $o.mods) { [FridayInput]::Key([uint16]$m, $false) }; [FridayInput]::Key([uint16]$o.vk, $false); [FridayInput]::Key([uint16]$o.vk, $true); [array]::Reverse($o.mods); foreach ($m in $o.mods) { [FridayInput]::Key([uint16]$m, $true) } }
-        'text' { for ($i = 0; $i -lt $o.s.Length; $i += 64) { [FridayInput]::Text($o.s.Substring($i, [Math]::Min(64, $o.s.Length - $i))); Start-Sleep -Milliseconds 10 } }
+        'move' { [void][ACodeInput]::SetCursorPos($o.x, $o.y) }
+        'down' { if ($o.b -eq 'right') { [ACodeInput]::Mouse(8, 0) } else { [ACodeInput]::Mouse(2, 0) } }
+        'up' { if ($o.b -eq 'right') { [ACodeInput]::Mouse(16, 0) } else { [ACodeInput]::Mouse(4, 0) } }
+        'click' { for ($i = 0; $i -lt $o.n; $i++) { if ($o.b -eq 'right') { [ACodeInput]::Mouse(8, 0); [ACodeInput]::Mouse(16, 0) } else { [ACodeInput]::Mouse(2, 0); [ACodeInput]::Mouse(4, 0) }; Start-Sleep -Milliseconds 40 } }
+        'scroll' { if ($o.dy -ne 0) { [ACodeInput]::Mouse(0x0800, 120 * $o.dy) }; if ($o.dx -ne 0) { [ACodeInput]::Mouse(0x1000, 120 * $o.dx) } }
+        'key' { foreach ($m in $o.mods) { [ACodeInput]::Key([uint16]$m, $false) }; [ACodeInput]::Key([uint16]$o.vk, $false); [ACodeInput]::Key([uint16]$o.vk, $true); [array]::Reverse($o.mods); foreach ($m in $o.mods) { [ACodeInput]::Key([uint16]$m, $true) } }
+        'text' { for ($i = 0; $i -lt $o.s.Length; $i += 64) { [ACodeInput]::Text($o.s.Substring($i, [Math]::Min(64, $o.s.Length - $i))); Start-Sleep -Milliseconds 10 } }
       }
     }
     [Console]::Out.WriteLine('ok')
@@ -586,7 +587,7 @@ export async function perform(ops: Op[], platform: NodeJS.Platform = process.pla
     const mac = ops.map((o) => (o.t === "key" ? { ...o, code: MAC_KEYS[o.key] } : o));
     const r = await run("osascript", ["-l", "JavaScript", "-e", MAC_SCRIPT, JSON.stringify(mac)], { timeout: 60_000, signal });
     if (signal?.aborted) return "Stopped.";
-    if (r.code !== 0) return `macOS didn't take it: ${r.err.trim() || r.code}. Allow Friday under System Settings › Privacy & Security › Accessibility.`;
+    if (r.code !== 0) return `macOS didn't take it: ${r.err.trim() || r.code}. Allow ACode under System Settings › Privacy & Security › Accessibility.`;
     return null;
   }
   if (platform === "win32") {
@@ -669,8 +670,8 @@ async function linuxPerform(ops: Op[], signal?: AbortSignal): Promise<string | n
     if (r.code !== 0)
       return /ENOENT/.test(r.err)
         ? wayland
-          ? "Under Wayland Friday needs ydotool and its daemon (`sudo apt install ydotool`, then `ydotoold`), or an X session with xdotool."
-          : "Friday needs xdotool to use the mouse and keys here (`sudo apt install xdotool`)."
+          ? "Under Wayland ACode needs ydotool and its daemon (`sudo apt install ydotool`, then `ydotoold`), or an X session with xdotool."
+          : "ACode needs xdotool to use the mouse and keys here (`sudo apt install xdotool`)."
         : `${tool} didn't take it: ${r.err.trim() || r.code}`;
   }
   return null;
@@ -715,7 +716,7 @@ async function actNow(a: ComputerAct, last: Screen | null, signal?: AbortSignal)
   const ops = opsFor(a, (x, y) => (ref ? toScreen(ref, x, y) : { x, y }));
   if (typeof ops === "string") return { answer: { output: ops, isError: true }, screen: last };
   if (ops.some((o) => o.t !== "pause") && !(await macInputOk()))
-    return { answer: { output: "macOS isn't letting Friday use the mouse and keyboard: allow Friday under System Settings › Privacy & Security › Accessibility, then try again.", isError: true }, screen: last };
+    return { answer: { output: "macOS isn't letting ACode use the mouse and keyboard: allow ACode under System Settings › Privacy & Security › Accessibility, then try again.", isError: true }, screen: last };
   const mouse = ops.some((o) => o.t === "move" || o.t === "down" || o.t === "click" || o.t === "scroll");
   if (mouse) sayActing(true);
   let failed: string | null;
@@ -743,7 +744,7 @@ async function actNow(a: ComputerAct, last: Screen | null, signal?: AbortSignal)
 export interface ComputerStatus {
   on: boolean;
   os: string;
-  /** Things to do first, each a short line ("Allow Friday under … Accessibility"); none when it works as it is. */
+  /** Things to do first, each a short line ("Allow ACode under … Accessibility"); none when it works as it is. */
   needs: string[];
   /** macOS: a press opens the system's prompts and settings for what is missing (computerAllow). */
   canAllow: boolean;
@@ -759,8 +760,8 @@ export async function computerStatus(): Promise<ComputerStatus> {
   if (process.platform === "darwin") {
     const s = hasDesktop() ? await desk("screen.status", {}, 5000) : null;
     if (s && !s.error) {
-      if (s.screen !== "granted") needs.push("Allow Friday under System Settings › Privacy & Security › Screen Recording, so agents can see the screen.");
-      if (s.accessibility !== true) needs.push("Allow Friday under System Settings › Privacy & Security › Accessibility, so agents can use the mouse and keyboard.");
+      if (s.screen !== "granted") needs.push("Allow ACode under System Settings › Privacy & Security › Screen Recording, so agents can see the screen.");
+      if (s.accessibility !== true) needs.push("Allow ACode under System Settings › Privacy & Security › Accessibility, so agents can use the mouse and keyboard.");
       canAllow = needs.length > 0;
     }
   } else if (process.platform === "linux") {

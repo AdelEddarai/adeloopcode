@@ -192,7 +192,7 @@ export interface SessionState {
   handedTo?: Record<string, string>;
   /** Each lane whose last turn somebody stopped (run.pause), by seq, until its next turn starts: "stopped", not "done". */
   stopped?: Record<string, number>;
-  /** A stop Friday made after the person said no three times in a row (run.pause refused), by lane: its seq and the last thing refused. */
+  /** A stop ACode made after the person said no three times in a row (run.pause refused), by lane: its seq and the last thing refused. */
   refusedStop?: Record<string, { seq: number; item: string }>;
   /** Each lane whose conversation a person deleted (lane.cleared), by that event's seq: what came before it is gone from view. */
   cleared?: Record<string, number>;
@@ -288,7 +288,7 @@ export interface SessionState {
   /** The most recent instruction: the session's current intent, for people joining cold. */
   lastInstruction: { seq: number; text: string; by: string } | null;
   /**
-   * Lanes run by someone's local CLI instead of Friday Code, keyed by lane.
+   * Lanes run by someone's local CLI instead of ACode Code, keyed by lane.
    * Present while the lane is reserved; `online` says whether the runner is
    * connected right now.
    */
@@ -299,7 +299,7 @@ export interface SessionState {
   hub: HubState | null;
   /** The done condition somebody set for an agent's work, and how the turns since have read against it (goal.ts). */
   goal: GoalState | null;
-  /** Checks Friday offered here after a mistake came back (brain.ts), by project memory entry, not answered yet: Needs you reads these. */
+  /** Checks ACode offered here after a mistake came back (brain.ts), by project memory entry, not answered yet: Needs you reads these. */
   checkOffers?: string[];
   /**
    * A folder somebody uploaded, unpacked on the server as a working copy.
@@ -316,12 +316,12 @@ export interface SessionState {
   planReviews: Record<string, Record<string, PlanReview>>;
   /** Files and folders pinned as context, in the order they were pinned. */
   pins: string[];
-  /** The pull request Friday is seeing through to merge, on which agent, since when; null when it isn't. */
+  /** The pull request ACode is seeing through to merge, on which agent, since when; null when it isn't. */
   shepherd: { prUrl: string; lane: string; by: string; since: number } | null;
   /** The pull request the session's last commit opened or pushed to, and whether the session saw it merge (a shepherded one). */
   pr: { url: string; merged?: true; /** What it merges into, when known; a branch other than the default one means it is stacked. */ base?: string } | null;
   /**
-   * Every pull request this session opened, oldest first (the sidebar's badge, client/SessionPrs.tsx): Friday's own commit and
+   * Every pull request this session opened, oldest first (the sidebar's badge, client/SessionPrs.tsx): ACode's own commit and
    * open, one it was asked to see through, `gh pr create`'s link, a GitHub tool's create_pull_request. Not one an agent only
    * names, nor a list of other people's (Arun, 2026-11-02: "can we add these kinda of things to the coding session like tabs").
    */
@@ -362,10 +362,10 @@ export interface SessionState {
 
 export type BoardStatus = "open" | "claimed" | "review" | "done" | "blocked" | "cancelled";
 
-/** One review of a board task: by an agent, or Friday's own pass without one (`auto`), or one with no verdict (`unclear`). */
+/** One review of a board task: by an agent, or ACode's own pass without one (`auto`), or one with no verdict (`unclear`). */
 export type TaskReview = { ok: boolean; note: string; by: string; auto?: true; unclear?: true };
 
-/** Whether a second agent read the task and approved it: not Friday's pass without a review, nor one with no verdict. */
+/** Whether a second agent read the task and approved it: not ACode's pass without a review, nor one with no verdict. */
 export const reviewApproved = (r: TaskReview | undefined): boolean => !!r?.ok && !r.auto && !r.unclear;
 
 /** A change set in one line: each file's path and its counts. Two the same are the same work as far as a check can tell. */
@@ -379,7 +379,7 @@ export interface BoardTask extends BoardTaskDef {
   report?: string;
   /** The agent checking it, and what it found. */
   reviewer?: { lane: string; name: string };
-  /** Its latest review. `auto`: Friday passed it without a second agent; `unclear`: no verdict from its reviewer (sent back since 2026-11-13). */
+  /** Its latest review. `auto`: ACode passed it without a second agent; `unclear`: no verdict from its reviewer (sent back since 2026-11-13). */
   review?: TaskReview;
   /** Every review it has had, oldest first (the last ten): a send-back's note stays after the next review passes it. */
   reviews?: TaskReview[];
@@ -419,7 +419,7 @@ export interface BoardState {
   tasks: BoardTask[];
   /** What proves a task works, for tasks without their own. */
   check?: string;
-  /** Whose work it is, when Friday posted it for a person (board.posted `by`). */
+  /** Whose work it is, when ACode posted it for a person (board.posted `by`). */
   by?: { id: string; name: string };
   /** Waiting on the person to start it (board.posted `proposed`): nothing is handed out until board.started. */
   proposed?: true;
@@ -768,7 +768,7 @@ export function driverOf(s: SessionState, lane: string): { id: string; name: str
   return lane === MAIN_LANE ? s.driver : (s.laneDrivers[lane] ?? null);
 }
 
-export type OpenQuestion = { seq: number; lane: string; question: string; detail?: string; options?: string[]; recommended?: string; to: string; toName: string; /** The message that answers it (a person's words, or Friday's "nobody will answer that"), once one came: the question goes as that is read. */ answer?: number };
+export type OpenQuestion = { seq: number; lane: string; question: string; detail?: string; options?: string[]; recommended?: string; to: string; toName: string; /** The message that answers it (a person's words, or ACode's "nobody will answer that"), once one came: the question goes as that is read. */ answer?: number };
 
 /** The agents' questions waiting on this person, oldest first. */
 export function questionsTo(s: SessionState, userId: string): OpenQuestion[] {
@@ -1000,10 +1000,10 @@ export function apply(s: SessionState, ev: SessionEvent): SessionState {
       // An open decision is answered by anything its person writes to that agent (decisions.ts); another agent's message isn't.
       // A yes or no to a command it asked to run later answers that, not the decision.
       if (s.decisions?.[lane] && ev.actor.kind === "human" && !b.approval && ev.seq > s.decisions[lane]!.seq) delete s.decisions[lane];
-      // A person writing to the agent has taken it from there: a wake Friday set by itself is no longer its next step.
+      // A person writing to the agent has taken it from there: a wake ACode set by itself is no longer its next step.
       if (ev.actor.kind === "human") for (const w of Object.values(s.wakes ?? {})) if (w.lane === lane && w.auto) delete s.wakes![w.id];
       noteUpload(s, b.attachments);
-      // What answers the question it asked: a person's words, or Friday's "nobody will answer that, decide it yourself" (Away, a room
+      // What answers the question it asked: a person's words, or ACode's "nobody will answer that, decide it yourself" (Away, a room
       // on its own). Not another agent's message, a routine or a carry-on, which used to clear it as they were read (crew review,
       // 2026-12-01).
       const q = s.openQuestions[lane];
@@ -1016,12 +1016,12 @@ export function apply(s: SessionState, ev: SessionEvent): SessionState {
         queue[at] = ev.seq;
         if (!s.withdrawn.includes(b.replaces!)) s.withdrawn.push(b.replaces!), keepLast(s.withdrawn);
       } else queue.push(ev.seq);
-      // Friday's own nudge to keep going is to the agent, not what the session is about: Home's "Right now" read "Keep going: your
+      // ACode's own nudge to keep going is to the agent, not what the session is about: Home's "Right now" read "Keep going: your
       // plan still has 1 step open. Nobody asked you to stop…" (2026-11-04 end-to-end check).
       if (!b.keepGoing) s.lastInstruction = { seq: ev.seq, text: b.text, by: ev.actor.name };
       // New work for the agent: a plan it stopped short of was for the work before. Kept, "Kit stopped at 4 of 5 · Continue" came
       // back after every later turn, and Needs you still asked to carry it on after Juno had moved to Codex (2026-11-04 end-to-end
-      // check). Friday's own nudge to keep going is about that plan, so it leaves it.
+      // check). ACode's own nudge to keep going is about that plan, so it leaves it.
       if (!b.keepGoing && s.planDone?.[lane]) delete s.planDone[lane];
       if (b.mesh) {
         const m = (s.mesh ??= { paused: null, asks: {}, msgs: [] });
@@ -1370,12 +1370,12 @@ export function apply(s: SessionState, ev: SessionEvent): SessionState {
     case "engine.detached":
       // A tool waiting mid-turn on an answer went with its connection; its card kept offering a yes nothing could act on.
       if (s.approvals[lane]?.live) delete s.approvals[lane];
-      // Handed back to Friday Code, which has its own thinking setting: the pinned effort goes with the tool.
+      // Handed back to ACode Code, which has its own thinking setting: the pinned effort goes with the tool.
       if (b.reason === "released" || b.reason === "removed") {
         delete s.engines[lane];
         if (s.efforts) delete s.efforts[lane];
         if (s.nextModels) delete s.nextModels[lane];
-        // Handed back to Friday Code: nothing of the tool's is open anywhere for this lane any more.
+        // Handed back to ACode Code: nothing of the tool's is open anywhere for this lane any more.
         if (s.terminals) delete s.terminals[lane];
         if (s.othersFull) delete s.othersFull[lane];
       } else if (s.engines[lane]) s.engines[lane] = { ...s.engines[lane]!, online: false, sinceSeq: ev.seq, offlineAt: ev.ts };
@@ -1400,7 +1400,7 @@ export function apply(s: SessionState, ev: SessionEvent): SessionState {
     case "agent.diff":
       s.diffs[lane] = { seq: ev.seq, base: b.base, files: b.files, ...(b.more?.length ? { more: b.more } : {}) };
       // A check's result is about the change set it ran on: one that moved since makes it out of date, whoever committed or edited
-      // (only Friday's own commit said so; an agent's own git commit or a later edit left "passed" on work it never saw).
+      // (only ACode's own commit said so; an agent's own git commit or a later edit left "passed" on work it never saw).
       {
         const now = diffPrint(b.files);
         for (const t of s.board?.tasks ?? []) if (t.lane === lane && t.checks && !t.checks.running && t.checks.on !== undefined && t.checks.on !== now) t.checks.stale = true;
@@ -1648,7 +1648,7 @@ export function apply(s: SessionState, ev: SessionEvent): SessionState {
         if (steps) (s.planDone ??= {})[lane] = steps;
       }
       {
-        // Only a coding tool's: Friday's own agents ask with ask_human. Whatever it says next, its last words decide.
+        // Only a coding tool's: ACode's own agents ask with ask_human. Whatever it says next, its last words decide.
         const questions = s.engines[lane] && !b.toolCalls.length && !b.interrupted ? parseAsks(b.text) : [];
         if (questions.length) s.asks[lane] = { seq: ev.seq, questions };
         else delete s.asks[lane];
@@ -1684,7 +1684,7 @@ export function openedPr(name: string, output: string, isError: boolean): string
 }
 
 type OpenedPr = { url: string; lane: string; ts: number; seq: number };
-/** The pull request an event opened, if it opened one: Friday's commit (folder.committed's prUrl) or an agent's own tool call. */
+/** The pull request an event opened, if it opened one: ACode's commit (folder.committed's prUrl) or an agent's own tool call. */
 function prOpenedBy(e: SessionEvent): OpenedPr | null {
   const b = e.body;
   const url = b.type === "folder.committed" ? (!b.error && b.prUrl) || "" : b.type === "tool.result" ? (openedPr(b.name, b.output, b.isError) ?? "") : "";
@@ -1692,9 +1692,9 @@ function prOpenedBy(e: SessionEvent): OpenedPr | null {
 }
 
 /**
- * The pull request the side panel shows and the chat ends on: the newest the session opened, whether by a commit Friday made or
+ * The pull request the side panel shows and the chat ends on: the newest the session opened, whether by a commit ACode made or
  * by an agent's own `gh pr create` (Arun, 2026-11-20: "i opened a pull request but it is stuck at the merged thing"), or, given
- * `url`, that one, if the session opened it. With the lane that opened it, to ask its computer. (state.pr stays the one Friday
+ * `url`, that one, if the session opened it. With the lane that opened it, to ask its computer. (state.pr stays the one ACode
  * opened, which seeing it through and the commit box go by.)
  */
 export function sessionPr(events: readonly SessionEvent[], url?: string): OpenedPr | null {
@@ -1705,7 +1705,7 @@ export function sessionPr(events: readonly SessionEvent[], url?: string): Opened
   return null;
 }
 
-/** Every pull request the session opened, newest first, each once (as of the last time it was opened or pushed to by Friday). */
+/** Every pull request the session opened, newest first, each once (as of the last time it was opened or pushed to by ACode). */
 export function sessionPrs(events: readonly SessionEvent[]): OpenedPr[] {
   const out: OpenedPr[] = [];
   for (let i = events.length - 1; i >= 0; i--) {

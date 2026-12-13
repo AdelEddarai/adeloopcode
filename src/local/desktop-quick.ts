@@ -35,7 +35,7 @@ const spotOn = (key: string, d: Electron.Display, w: number, h: number): { x: nu
 /**
  * The quick start (Arun, 2026-12-08, of the mock: "I like 5"): one key from anywhere on the computer, ⌘⇧Space (Ctrl+Shift+Space on
  * Windows and Linux), opens a small box over whatever is on screen. A line typed, and Enter starts it as a new thread in the
- * project, on a branch and with the coding tool Friday guessed, each a chip to change; ⌘↵ also opens it. Friday stays where it is
+ * project, on a branch and with the coding tool ACode guessed, each a chip to change; ⌘↵ also opens it. ACode stays where it is
  * on Enter: a notification says it started, and pressing it opens the thread. The box is the app's own page in a bare view
  * (?view=quickstart, QuickStart.tsx), kept hidden once made so the next press is instant.
  */
@@ -45,7 +45,7 @@ const WIDTH = 680;
 const MAX_HEIGHT = 560;
 
 export function registerQuickStart(deps: {
-  /** Friday's address, once it is running. */
+  /** ACode's address, once it is running. */
   origin: () => string | null;
   preload: string;
   /** Opens this thread in the main window, bringing it forward; on one agent of it when a lane is named. */
@@ -84,14 +84,14 @@ export function registerQuickStart(deps: {
       skipTaskbar: true,
       alwaysOnTop: true,
       hasShadow: true,
-      title: "Friday",
+      title: "ACode",
       backgroundColor: "#00000000",
       transparent: true,
       ...(process.platform === "darwin" ? { vibrancy: "popover" as const, visualEffectState: "active" as const, roundedCorners: true } : {}),
       webPreferences: { contextIsolation: true, sandbox: true, preload: deps.preload, backgroundThrottling: false },
     });
     w.setAlwaysOnTop(true, "floating");
-    // skipTransformProcessType: without it Electron makes the app menu-bar-only to do this, and Friday loses its Dock dot (desktop-tray.ts).
+    // skipTransformProcessType: without it Electron makes the app menu-bar-only to do this, and ACode loses its Dock dot (desktop-tray.ts).
     w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
     // Gone when it loses the eye: a box left open over another app is in the way.
     w.on("blur", () => {
@@ -116,17 +116,17 @@ export function registerQuickStart(deps: {
     if (box?.isVisible()) return box.hide();
     preset = null;
     const f = frontApp();
-    // Friday's own windows (the corner window included) are not "what you were on".
+    // ACode's own windows (the corner window included) are not "what you were on".
     front = f && f.pid !== process.pid && !/^(friday|electron)( \d+)?$/i.test(f.app) ? f : null;
     box ??= make();
     if (!box) return;
     place();
     box.show();
     box.focus();
-    box.webContents.send("friday:quickstart-shown", front ? { app: front.app } : null);
+    box.webContents.send("acode:quickstart-shown", front ? { app: front.app } : null);
   };
 
-  // Quiet: a kind you told Friday to just do (beside.ts habits). The box starts it out of sight; while you're typing in it, or when the
+  // Quiet: a kind you told ACode to just do (beside.ts habits). The box starts it out of sight; while you're typing in it, or when the
   // folder isn't one of your projects, it is offered in the corner window instead.
   const openWith = (o: { raw: SeenRaw; text: string; go: boolean; mode?: "plan"; quiet?: boolean }) => {
     if (o.quiet && box?.isVisible()) return deps.pill.unplaced();
@@ -140,11 +140,11 @@ export function registerQuickStart(deps: {
       b.show();
       b.focus();
     }
-    const say = () => b.webContents.send("friday:quickstart-shown", { app: o.raw.app, text: o.text.slice(0, 400), go: o.go, ...(o.mode ? { mode: o.mode } : {}), ...(o.quiet ? { quiet: true } : {}) });
+    const say = () => b.webContents.send("acode:quickstart-shown", { app: o.raw.app, text: o.text.slice(0, 400), go: o.go, ...(o.mode ? { mode: o.mode } : {}), ...(o.quiet ? { quiet: true } : {}) });
     if (b.webContents.isLoading()) b.webContents.once("did-finish-load", () => setTimeout(say, 300));
     else say();
   };
-  ipcMain.on("friday:quickstart-unplaced", (e) => {
+  ipcMain.on("acode:quickstart-unplaced", (e) => {
     if (fromBox(e)) deps.pill.unplaced();
   });
 
@@ -156,19 +156,19 @@ export function registerQuickStart(deps: {
   const fromBox = (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) => !!box && e.sender === box.webContents && deps.trusted(e);
 
   // What the app you were in shows, read only when the box asks (Beside you on) and never from an app on the never list.
-  ipcMain.handle("friday:quickstart-read", async (e, never: unknown) => {
+  ipcMain.handle("acode:quickstart-read", async (e, never: unknown) => {
     if (!fromBox(e) || !front) return null;
     if (preset) return preset;
     const list = Array.isArray(never) ? never.filter((x): x is string => typeof x === "string").slice(0, 100).map((x) => x.slice(0, 80)) : [];
     return readFront(front, list);
   });
   // "Add a picture": the front app's window, only when you press it (beside-shot.ts).
-  ipcMain.handle("friday:quickstart-shot", async (e) => (fromBox(e) ? shotOf(front) : { ok: false, error: "Not allowed." }));
-  ipcMain.on("friday:quickstart-screen-settings", (e) => {
+  ipcMain.handle("acode:quickstart-shot", async (e) => (fromBox(e) ? shotOf(front) : { ok: false, error: "Not allowed." }));
+  ipcMain.on("acode:quickstart-screen-settings", (e) => {
     if (fromBox(e)) openScreenSettings();
   });
   // A crew mate took it: the box goes, and its row in the corner window follows the mate's thread.
-  ipcMain.on("friday:quickstart-card", (e, what: unknown) => {
+  ipcMain.on("acode:quickstart-card", (e, what: unknown) => {
     if (!fromBox(e)) return;
     box?.hide();
     const w = (what ?? {}) as Record<string, unknown>;
@@ -184,7 +184,7 @@ export function registerQuickStart(deps: {
   });
 
   // As tall as what it shows, up to MAX_HEIGHT.
-  ipcMain.on("friday:quickstart-size", (e, h: unknown) => {
+  ipcMain.on("acode:quickstart-size", (e, h: unknown) => {
     if (!fromBox(e)) return;
     const next = Math.max(120, Math.min(MAX_HEIGHT, Math.round(Number(h) || 0)));
     if (next === height) return;
@@ -194,17 +194,17 @@ export function registerQuickStart(deps: {
       box.setBounds({ ...b, height: next });
     }
   });
-  ipcMain.on("friday:quickstart-hide", (e) => {
+  ipcMain.on("acode:quickstart-hide", (e) => {
     if (fromBox(e)) box?.hide();
   });
   // A thread in the main window: the box goes, the window comes forward on it.
-  ipcMain.on("friday:quickstart-open", (e, sid: unknown, invite: unknown) => {
+  ipcMain.on("acode:quickstart-open", (e, sid: unknown, invite: unknown) => {
     if (!fromBox(e) || typeof sid !== "string") return;
     box?.hide();
     deps.openSession(sid.slice(0, 80), typeof invite === "string" ? invite.slice(0, 2000) : undefined);
   });
   // Started and left to run: the box goes, and the computer's own notification says so; pressing it opens the thread.
-  ipcMain.on("friday:quickstart-started", (e, what: unknown) => {
+  ipcMain.on("acode:quickstart-started", (e, what: unknown) => {
     if (!fromBox(e)) return;
     box?.hide();
     const w = (what ?? {}) as { sid?: unknown; invite?: unknown; title?: unknown; where?: unknown };
@@ -219,7 +219,7 @@ export function registerQuickStart(deps: {
     n.show();
   });
   // A chip's choices as the system's own menu under it: drawn by the OS, so never cut to the box's height (desktop-tray.ts).
-  ipcMain.handle("friday:quickstart-menu", (e, items: unknown, at: unknown) => {
+  ipcMain.handle("acode:quickstart-menu", (e, items: unknown, at: unknown) => {
     if (!fromBox(e) || !box || !Array.isArray(items)) return null;
     const list = items.slice(0, 40).flatMap((it) => {
       const i = (it ?? {}) as { id?: unknown; label?: unknown; sub?: unknown; checked?: unknown };

@@ -14,7 +14,7 @@ import "./later.css";
 /**
  * "Run later" beside Send in Code's box (Arun, 2026-11-20: "Tonight from the IDE: queue a task from Code to run overnight (or at a
  * time), with the results waiting in the morning"): Tonight at 1 AM, In 1 hour, or a time picked. The words in the box, the folder, the
- * tool and what it may do are kept with the time (src/later.ts); Friday starts it then as a chat of Code's, if Friday is running, and
+ * tool and what it may do are kept with the time (src/later.ts); ACode starts it then as a chat of Code's, if ACode is running, and
  * says so here, plainly. Below the choices, the Later list: what waits, with Cancel, and what was missed, with Run now.
  */
 /** What the box holds that a task carries with it, as the box has it: the account picked (or the tool's preferred one), the effort, and an issue or pull request. */
@@ -39,7 +39,7 @@ export function RunLater({ identity, folder, goal, tool, mode, fullAccess, model
   const label = waiting ? `Run later, ${waiting} waiting` : "Run later";
   return (
     <>
-      <button ref={trig} type="button" className={`later-trig${open ? " on" : ""}${waiting || attention ? " has" : ""}`} aria-label={label} aria-haspopup="dialog" aria-expanded={open} title={waiting ? `Run later: ${waiting} task${waiting === 1 ? "" : "s"} waiting. Friday has to be open and this computer awake then.` : "Run later: tonight, or at a time. Friday has to be open and this computer awake then."} disabled={disabled} onClick={() => (setOpen((o) => !o), reload())}>
+      <button ref={trig} type="button" className={`later-trig${open ? " on" : ""}${waiting || attention ? " has" : ""}`} aria-label={label} aria-haspopup="dialog" aria-expanded={open} title={waiting ? `Run later: ${waiting} task${waiting === 1 ? "" : "s"} waiting. ACode has to be open and this computer awake then.` : "Run later: tonight, or at a time. ACode has to be open and this computer awake then."} disabled={disabled} onClick={() => (setOpen((o) => !o), reload())}>
         <Icon name="moon" size={16} />
         {(waiting > 0 || attention > 0) && <span className="later-dot" aria-hidden="true">{waiting || attention}</span>}
       </button>
@@ -119,7 +119,7 @@ function LaterPop({ trig, identity, folder, ask, tool, mode, fullAccess, model, 
   return createPortal(
     <div ref={pop} className="later-pop" role="dialog" aria-label="Run later" style={{ right: at.right, bottom: at.bottom }}>
       <h3>Run later</h3>
-      <p>Friday starts it then as a new chat, in this folder, with this tool. <b>Only if Friday is open and this computer awake at that time</b>: Friday keeps it from idle sleep, but a closed lid still sleeps it, and nothing runs while Friday is closed.</p>
+      <p>ACode starts it then as a new chat, in this folder, with this tool. <b>Only if ACode is open and this computer awake at that time</b>: ACode keeps it from idle sleep, but a closed lid still sleeps it, and nothing runs while ACode is closed.</p>
       <ul className="later-opts" aria-label="When">
         <li>
           <button type="button" className="later-opt" disabled={!!why || !!busy} onClick={() => void go(tonight)}>

@@ -17,7 +17,7 @@ import { estimateTokens, SseReader, textToolCalls, ThinkSplitter, toolsAsText } 
  *  - the stream is read whatever way it was cut (stream.ts), and a server that answered with one JSON body instead is read too;
  *  - thinking written as <think>…</think> is passed on as thinking, and tool calls written into the text are read as calls;
  *  - a server that refuses tools as a field gets them in the instructions instead, and one that refuses stream_options doesn't
- *    get it again; both remembered for as long as Friday runs;
+ *    get it again; both remembered for as long as ACode runs;
  *  - a server that sends no usage gets an estimate, marked as one.
  */
 export interface CompatibleOptions {
@@ -34,7 +34,7 @@ export interface CompatibleOptions {
   unreachableRetries?: number;
 }
 
-/** What a server was found to refuse, by endpoint and model, for as long as Friday runs. */
+/** What a server was found to refuse, by endpoint and model, for as long as ACode runs. */
 const quirks = new Map<string, { noStreamOptions?: boolean; toolsInText?: boolean }>();
 /** For tests: forget what servers were found to refuse. */
 export const forgetQuirks = () => quirks.clear();
@@ -50,11 +50,11 @@ export class CompatibleLLM implements LLM {
     const q = quirks.get(key) ?? {};
     quirks.set(key, q);
     const promptChars = req.system.length + JSON.stringify(req.messages).length + (req.tools.length ? JSON.stringify(req.tools).length : 0);
-    const firstWord = envMs("FRIDAY_OWN_MODEL_FIRST_WORD_MS") ?? this.o.firstWordMs ?? FIRST_WORD_MS;
+    const firstWord = envMs("ACODE_OWN_MODEL_FIRST_WORD_MS") ?? this.o.firstWordMs ?? FIRST_WORD_MS;
     // A local model reads its prompt before it writes: about 25 ms a token allowed on top (8k tokens, three and a half minutes),
     // up to nine minutes in all, inside the ten a call through the runner gets.
-    const firstLimit = Math.min(firstWord + estimateTokens(promptChars) * (envMs("FRIDAY_OWN_MODEL_PER_TOKEN_MS") ?? 25), 9 * 60_000);
-    const quietLimit = envMs("FRIDAY_OWN_MODEL_QUIET_MS") ?? this.o.quietMs ?? QUIET_MS;
+    const firstLimit = Math.min(firstWord + estimateTokens(promptChars) * (envMs("ACODE_OWN_MODEL_PER_TOKEN_MS") ?? 25), 9 * 60_000);
+    const quietLimit = envMs("ACODE_OWN_MODEL_QUIET_MS") ?? this.o.quietMs ?? QUIET_MS;
     let stalls = 0;
     let unreachable = 0;
     let failed = 0;
@@ -117,7 +117,7 @@ export class CompatibleLLM implements LLM {
         if (req.signal.aborted) throw new ProviderError(499, "Stopped.");
         if (e instanceof Quiet) {
           // Gone quiet: once more, then said plainly.
-          if (++stalls > STALL_RETRIES) throw new ProviderError(504, `The model didn't answer for ${Math.round((attempt === 0 ? firstLimit : quietLimit) / 1000)} seconds, so Friday stopped waiting after ${stalls} tries. Check that its server is still running and isn't busy with another request, then try again.`);
+          if (++stalls > STALL_RETRIES) throw new ProviderError(504, `The model didn't answer for ${Math.round((attempt === 0 ? firstLimit : quietLimit) / 1000)} seconds, so ACode stopped waiting after ${stalls} tries. Check that its server is still running and isn't busy with another request, then try again.`);
           continue;
         }
         if (e instanceof Unreachable) {
@@ -255,7 +255,7 @@ const envMs = (name: string) => {
   const v = Number(process.env[name]);
   return Number.isFinite(v) && v > 0 ? v : null;
 };
-const backoff = (n: number) => Math.min(FIRST_WAIT_MS * 2 ** (n - 1), MAX_WAIT_MS) * (envMs("FRIDAY_OWN_MODEL_BACKOFF_SCALE") ?? 1) + Math.random() * 250;
+const backoff = (n: number) => Math.min(FIRST_WAIT_MS * 2 ** (n - 1), MAX_WAIT_MS) * (envMs("ACODE_OWN_MODEL_BACKOFF_SCALE") ?? 1) + Math.random() * 250;
 
 const RETRYABLE = new Set([408, 429, 500, 502, 503, 504]);
 const RETRIES = 3;

@@ -1,6 +1,6 @@
 /**
- * What this computer's Friday says changed for its page (app.ts appChanged), over the one stream the page keeps open to it
- * (backdrop.tsx startBackdrops): "sessions" when a session's log grows, "offers" when a Friday nearby offers a link,
+ * What this computer's ACode says changed for its page (app.ts appChanged), over the one stream the page keeps open to it
+ * (backdrop.tsx startBackdrops): "sessions" when a session's log grows, "offers" when a ACode nearby offers a link,
  * "computers" when one links or goes.
  *
  * A list that asked every few seconds asks when it is told, and once a minute besides (spec 13, Arun 2026-11-24: "Go all out and

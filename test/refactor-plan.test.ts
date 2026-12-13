@@ -78,13 +78,13 @@ test("the closing line is read loosely, and failure wins", () => {
   assert.equal(parseDone(JSON.stringify({ files: "", checks: "passed" })), null);
 });
 
-test("the closing line says Friday's own count, and the checks only as fact when Friday saw them", () => {
+test("the closing line says ACode's own count, and the checks only as fact when ACode saw them", () => {
   const d = { files: 6, checks: "passed" as const, note: "" };
-  // Nothing Friday knows (no run around it): the agent's line as it said it.
+  // Nothing ACode knows (no run around it): the agent's line as it said it.
   assert.deepEqual(doneSummary(d), { title: "Done: 6 files, checks passed", claim: "" });
-  // Friday's count of changed files wins, and tests it saw pass are said as fact.
+  // ACode's count of changed files wins, and tests it saw pass are said as fact.
   assert.deepEqual(doneSummary(d, { files: 4, tests: "pass" }), { title: "Done: 4 files, checks passed", claim: "" });
-  // Tests Friday saw fail win over the agent's "passed".
+  // Tests ACode saw fail win over the agent's "passed".
   assert.equal(doneSummary(d, { files: 4, tests: "fail" }).title, "Done: 4 files, checks failed");
   // None seen: the checks are its claim underneath, not on the line (which sits beside "Done · unverified").
   const u = doneSummary(d, { files: 1, tests: null });
@@ -92,9 +92,9 @@ test("the closing line says Friday's own count, and the checks only as fact when
   assert.match(u.claim, /says its checks passed/);
   assert.match(doneSummary({ ...d, checks: "failed" }, { files: 1, tests: null }).claim, /says its checks failed/);
   assert.equal(doneSummary({ ...d, checks: "none" }, { files: 1, tests: null }).claim, "No checks run");
-  // The run still going: no claim yet, since Friday may yet see them pass.
+  // The run still going: no claim yet, since ACode may yet see them pass.
   assert.deepEqual(doneSummary(d, { files: null, tests: null, pending: true }), { title: "Done: 6 files", claim: "" });
-  // Friday saw no changed files: the agent's count stands.
+  // ACode saw no changed files: the agent's count stands.
   assert.equal(doneSummary(d, { files: 0, tests: null }).title, "Done: 6 files");
 });
 
@@ -170,11 +170,11 @@ function fake(word: string, typed: string | undefined, scheme = "file") {
   return { handlers, box, vscode };
 }
 
-test("Friday: Refactor across the codebase sends a restructure ask with the symbol", async () => {
+test("ACode: Refactor across the codebase sends a restructure ask with the symbol", async () => {
   const sent: Record<string, unknown>[] = [];
   const f = fake("PaymentIntent", "Rename PaymentIntent to Charge");
   refactorJs.register(f.vscode, { subscriptions: [] }, async (b: Record<string, unknown>) => void sent.push(b), () => "/w");
-  await f.handlers["friday.refactorAcross"]!();
+  await f.handlers["acode.refactorAcross"]!();
   assert.equal(f.box[0]!.value, "Rename PaymentIntent to ");
   assert.deepEqual(sent[0], { kind: "restructure", path: "/w/src/a.ts", from: 7, to: 7, text: "", root: "/w", problem: "Rename PaymentIntent to Charge", source: "the IDE", symbol: "PaymentIntent", symbolKind: "" });
 });
@@ -184,12 +184,12 @@ test("nothing is sent when the box is dismissed or left as offered, and a given 
   for (const typed of [undefined, "", "Rename PaymentIntent to "]) {
     const f = fake("PaymentIntent", typed);
     refactorJs.register(f.vscode, { subscriptions: [] }, async (b: Record<string, unknown>) => void sent.push(b), () => "/w");
-    await f.handlers["friday.refactorAcross"]!();
+    await f.handlers["acode.refactorAcross"]!();
   }
   assert.equal(sent.length, 0);
   const f = fake("", undefined);
   refactorJs.register(f.vscode, { subscriptions: [] }, async (b: Record<string, unknown>) => void sent.push(b), () => "/w");
-  await f.handlers["friday.refactorAcross"]!("move utils/date into lib/");
+  await f.handlers["acode.refactorAcross"]!("move utils/date into lib/");
   assert.equal(f.box.length, 0);
   assert.equal(sent.length, 1);
   assert.equal(sent[0]!.problem, "move utils/date into lib/");
@@ -201,7 +201,7 @@ test("a view that is not a file on disk sends no path", async () => {
     const sent: Record<string, unknown>[] = [];
     const f = fake("PaymentIntent", "Rename PaymentIntent to Charge", scheme);
     refactorJs.register(f.vscode, { subscriptions: [] }, async (b: Record<string, unknown>) => void sent.push(b), () => "/w");
-    await f.handlers["friday.refactorAcross"]!();
+    await f.handlers["acode.refactorAcross"]!();
     assert.equal(sent[0]!.path, "", scheme);
     assert.equal(sent[0]!.root, "/w", scheme);
   }

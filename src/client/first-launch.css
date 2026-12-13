@@ -1,4 +1,4 @@
-/* Friday's first launch (FirstLaunchPlay.tsx): on the app's own ground, above the welcome sheet it hands on to. */
+/* ACode's first launch (FirstLaunchPlay.tsx): on the app's own ground, above the welcome sheet it hands on to. */
 .fl { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: var(--bg); color: var(--ink); }
 /* The desktop window still drags by its top while this plays; nothing pressable sits there. */
 .fl-drag { position: absolute; top: 0; right: 0; left: 0; height: 40px; -webkit-app-region: drag; }

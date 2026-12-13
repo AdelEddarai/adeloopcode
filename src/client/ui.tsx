@@ -341,7 +341,7 @@ export type MenuItem =
   | { who: { name: string; id?: string; sub: string; /** A second line under the name, in smaller type. */ line?: string } }
   /** Anything that is not a choice: a chart, a note. Never highlighted and never closes the menu. */
   | { node: ReactNode; /** About how tall it is, so the menu is sized to hold it. */ height?: number }
-  | { label: string; /** A tooltip for the row, for what does not fit beside the name. */ title?: string; icon?: IconName; /** A mark of its own, for what no named icon can be: a company's logo. */ mark?: ReactNode; onSelect: () => void; danger?: boolean; checked?: boolean; /** Ticks that go together (several may be on): read as checkboxes, not a choice of one. */ multi?: boolean; disabled?: boolean; /** Greyed but still pressable: something offered that isn't part of what you have (Friday Code on Solo opens "Start a team"). */ dim?: boolean; hint?: string; /** A second line under the label, for what a choice means. */ sub?: string; /** A green dot after the label: something is happening here. */ live?: boolean; /** Just after the label's words, on its line: an agent's state as its small ring. */ after?: ReactNode; /** A button of its own at the row's end, for what can be done to the thing without choosing it: stopping a server. */ action?: MenuAction; /** Its choices one level in, opened beside it (its onSelect is not called): pointed at, pressed, Enter or →; ← or Escape comes back. */ submenu?: () => MenuItem[] }
+  | { label: string; /** A tooltip for the row, for what does not fit beside the name. */ title?: string; icon?: IconName; /** A mark of its own, for what no named icon can be: a company's logo. */ mark?: ReactNode; onSelect: () => void; danger?: boolean; checked?: boolean; /** Ticks that go together (several may be on): read as checkboxes, not a choice of one. */ multi?: boolean; disabled?: boolean; /** Greyed but still pressable: something offered that isn't part of what you have (ACode Code on Solo opens "Start a team"). */ dim?: boolean; hint?: string; /** A second line under the label, for what a choice means. */ sub?: string; /** A green dot after the label: something is happening here. */ live?: boolean; /** Just after the label's words, on its line: an agent's state as its small ring. */ after?: ReactNode; /** A button of its own at the row's end, for what can be done to the thing without choosing it: stopping a server. */ action?: MenuAction; /** Its choices one level in, opened beside it (its onSelect is not called): pointed at, pressed, Enter or →; ← or Escape comes back. */ submenu?: () => MenuItem[] }
   | false
   | null
   | undefined;
@@ -741,8 +741,8 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
 export type PickerOption<T extends string | number> = { value: T; label: string; /** A second line under it in the menu. */ sub?: string; mark?: ReactNode; disabled?: boolean; hint?: string; /** What the closed field says when it's the one picked, where its row's label alone would be unclear. */ text?: string };
 
 /**
- * Friday's own select (Arun, 2026-11-03: "i said to fix the native stuff please run a full app audit"): the choice on a field-like
- * button, Friday's menu under it, never the system's. `className` sizes it as the select it replaces did.
+ * ACode's own select (Arun, 2026-11-03: "i said to fix the native stuff please run a full app audit"): the choice on a field-like
+ * button, ACode's menu under it, never the system's. `className` sizes it as the select it replaces did.
  */
 export function Picker<T extends string | number>({ value, options, onChange, label, className = "", disabled, placeholder = "Choose…", heading, above, stack }: { value: T; options: PickerOption<T>[]; onChange: (v: T) => void; /** What it picks, for a screen reader and its tooltip. */ label: string; className?: string; disabled?: boolean; placeholder?: string; /** A line over the choices. */ heading?: string; /** Always open above the field. */ above?: boolean; /** Each hint on a line under its name, the menu a set width lined up with the field's end: for long hints in a narrow window (Arun, 2026-11-28: the Captain settings' menus ran out of the window). */ stack?: boolean }) {
   const cur = options.find((o) => o.value === value);
@@ -773,7 +773,7 @@ export function Picker<T extends string | number>({ value, options, onChange, la
   );
 }
 
-/** Friday's own checkbox: a button, so a <label> around it and its words still toggles it. */
+/** ACode's own checkbox: a button, so a <label> around it and its words still toggles it. */
 export function Check({ checked, onChange, label, title, disabled, className = "" }: { checked: boolean; onChange: (v: boolean) => void; /** Only where no words beside it say what it is. */ label?: string; title?: string; disabled?: boolean; className?: string }) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} aria-label={label} title={title} disabled={disabled} className={`fcheck ${checked ? "on" : ""} ${className}`} onClick={() => onChange(!checked)}>
@@ -1062,7 +1062,7 @@ let bandSeen = false;
  * has a band, never asks, and the window asks until the band is there; it stays for the life of the page once it is.
  */
 export function inBand(): boolean {
-  if (!bandSeen && (window.fridayDesktop || /\bElectron\//.test(navigator.userAgent))) {
+  if (!bandSeen && (window.acodeDesktop || /\bElectron\//.test(navigator.userAgent))) {
     bandSeen = getComputedStyle(document.documentElement).getPropertyValue("--band").trim() !== "";
   }
   return bandSeen;
@@ -1083,7 +1083,7 @@ export function onBand(then: () => void | (() => void)): () => void {
     undo = then();
   };
   run();
-  const timers = ran || !(window.fridayDesktop || /\bElectron\//.test(navigator.userAgent)) ? [] : [50, 150, 400, 1000, 2500, 5000].map((ms) => window.setTimeout(run, ms));
+  const timers = ran || !(window.acodeDesktop || /\bElectron\//.test(navigator.userAgent)) ? [] : [50, 150, 400, 1000, 2500, 5000].map((ms) => window.setTimeout(run, ms));
   return () => {
     timers.forEach(clearTimeout);
     undo?.();

@@ -117,7 +117,7 @@ test("a command a person approved runs on a Manual machine; without that, or on 
   const cmd = "node -v";
   assert.match(await readRepo(dir, { op: "shell", command: cmd, mode: "edits", approved: true }), /v\d+/);
   assert.match(await readRepo(dir, { op: "shell", command: cmd, mode: "edits" }), /can't be run|commands/i, "unasked, it is refused");
-  assert.match(await readRepo(dir, { op: "shell", command: cmd, mode: "edits", approved: true, isolate: true }), /can't be run|commands/i, "Friday's own server never takes this road");
+  assert.match(await readRepo(dir, { op: "shell", command: cmd, mode: "edits", approved: true, isolate: true }), /can't be run|commands/i, "ACode's own server never takes this road");
   assert.match(await readRepo(dir, { op: "shell", command: cmd, mode: "plan", approved: true }), /can't be (run|changed)/i, "plan mode runs nothing");
 });
 

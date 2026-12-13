@@ -20,10 +20,10 @@ test("Auto slots come from cores and memory; a cap you set wins; this computer k
   assert.equal(autoCap(facts({ cpus: 8, memGb: 16 })), 4);
   assert.equal(autoCap(facts({ cpus: 32, memGb: 64 })), 8, "at most 8 on Auto");
   assert.equal(autoCap(facts({ cpus: 2, memGb: 4 })), 1, "at least 1");
-  assert.equal(autoCap(null), 2, "an older Friday that says nothing");
+  assert.equal(autoCap(null), 2, "an older ACode that says nothing");
   assert.deepEqual(slotsOf(here(), on()), { cap: 4, set: false, used: 0, reserved: 1, free: 3 });
   assert.deepEqual(slotsOf(mini({ facts: facts({ agents: 3 }) }), on({ machines: { [MINI]: { allow: true, cap: 4 } } })), { cap: 4, set: true, used: 3, reserved: 0, free: 1 });
-  // Friday's own count of what it just sent there counts when the computer's facts are older.
+  // ACode's own count of what it just sent there counts when the computer's facts are older.
   assert.equal(slotsOf(mini({ running: 4 }), on()).free, 0);
   assert.equal(slotsWords(slotsOf(mini({ running: 4 }), on())), "Busy, 4 of 4");
   assert.equal(slotsWords(slotsOf(mini(), on())), "4 of 4 free");

@@ -1,11 +1,11 @@
 // What the new-session box calls each permission, and what each means: one set of words for the box's pill and the folder
-// card's, so the two never say it differently (Friday Teams' StartControls.tsx, whose words these are). Teams also keeps the
+// card's, so the two never say it differently (ACode Teams' StartControls.tsx, whose words these are). Teams also keeps the
 // box's controls themselves here, shared with a channel's Start a session sheet and a task's "Hand to ▾"; the open-source
 // edition has neither, so its controls stay in Code.tsx.
 import type { EngineMode } from "../types.js";
 
 /** The new-session box's last permission choice, on this computer. */
-export const MODE_KEY = "friday.newSession.mode";
+export const MODE_KEY = "acode.newSession.mode";
 /** How the choice is named on the button and in the list. */
 /**
  * Full access: everything unasked. A person's full mode is Full access: there is no Auto, held to the go-ahead list, between it and

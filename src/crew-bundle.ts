@@ -12,7 +12,7 @@ import type { Teammate } from "./teammates.js";
 /**
  * A crew in one file, to hand to someone else (Arun, 2026-11-28: "making a friday code ecosystem like users can collabrate with
  * each other", layer 1: share what you built, no server). Teammates, workflows and skills go out as `friday-crew.json`: committed to
- * a repo's `.friday/`, sent in a chat, or put in a gallery. The other person's Friday reads it, shows what it would add, and adds it
+ * a repo's `.friday/`, sent in a chat, or put in a gallery. The other person's ACode reads it, shows what it would add, and adds it
  * only when they say so.
  *
  * What leaves: what makes the crew the crew (names, roles, tools, models, how hard they think, fallbacks, faces, check-ins, the
@@ -228,9 +228,9 @@ export function readBundle(raw: unknown): CrewBundle | string {
   }
   const b = v as Record<string, unknown> | null;
   if (!b || typeof b !== "object" || b.friday !== BUNDLE_KIND)
-    return "That isn't a Friday crew file.";
+    return "That isn't a ACode crew file.";
   if (typeof b.version !== "number" || b.version > BUNDLE_VERSION)
-    return "That crew was made by a newer Friday. Update Friday to add it.";
+    return "That crew was made by a newer ACode. Update ACode to add it.";
   const teammates = list<Record<string, unknown>>(b.teammates, MAX.teammates)
     .filter(
       (t) =>
@@ -349,7 +349,7 @@ export function planImport(
     }
     if (!use) {
       if (!have.tools.includes(t.tool))
-        notes.push(`Runs on ${t.tool}, which Friday doesn't know here.`);
+        notes.push(`Runs on ${t.tool}, which ACode doesn't know here.`);
       notes.push(
         t.mode === "plan"
           ? "Read only."
@@ -407,7 +407,7 @@ export function planImport(
   };
 }
 
-/** The body Friday's own Add teammate takes, for a teammate from a bundle. */
+/** The body ACode's own Add teammate takes, for a teammate from a bundle. */
 export function mateBody(t: BundleMate): Record<string, unknown> {
   return {
     name: t.name,

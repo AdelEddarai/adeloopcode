@@ -63,7 +63,7 @@ test("a machine that predates this, or won't allow it, answers in a sentence and
   const r = await runBackground.run({ command: "x" }, old.ctx, "c1");
   assert.equal(r.output, "Unknown request.");
   assert.ok(r.isError);
-  const refuse = machine(() => JSON.stringify({ error: "Background commands aren't started on Friday's server. Connect a machine to this session to run them there." }));
+  const refuse = machine(() => JSON.stringify({ error: "Background commands aren't started on ACode's server. Connect a machine to this session to run them there." }));
   assert.match((await runBackground.run({ command: "x" }, refuse.ctx, "c1")).output, /Connect a machine/);
 });
 

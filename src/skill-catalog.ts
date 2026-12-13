@@ -1607,7 +1607,7 @@ export function catalogBrief(id: string): SkillBrief | null {
 /**
  * Every built-in brief, with this surface's own first.
  *
- * This is what Friday's own agent carries when nobody has picked a custom
+ * This is what ACode's own agent carries when nobody has picked a custom
  * agent: the default should handle whatever the room brings it, and the way it
  * does that is by recognising the job and reading the brief for it. A custom
  * agent gets only the skills its owner chose — narrowing it is the point of

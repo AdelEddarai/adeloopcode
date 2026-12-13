@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 export type RegistryRow = { id: string; name: string; version: string; description: string; how: "npm" | "download" | "uvx"; website?: string };
 
 /**
- * The ACP registry's agents, to pick one for "Other ACP agent": searched by name, installed with one press into Friday's own folder
+ * The ACP registry's agents, to pick one for "Other ACP agent": searched by name, installed with one press into ACode's own folder
  * on this computer (a download checked against its SHA-256, or an npm package), and set as the agent's command.
  */
 export function RegistryPicker({ registry }: { registry: { load: () => Promise<RegistryRow[]>; add: (id: string) => Promise<void> } }) {

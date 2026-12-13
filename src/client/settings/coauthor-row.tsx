@@ -1,4 +1,4 @@
-/** Settings › Agents › Git: Friday as a co-author on the commits made through it (../../coauthor.ts). */
+/** Settings › Agents › Git: ACode as a co-author on the commits made through it (../../coauthor.ts). */
 import { useEffect, useState } from "react";
 import { Switch } from "../settings-kit.js";
 import { SetRow } from "./kit.js";
@@ -20,8 +20,8 @@ export function CoauthorRow() {
       .catch(() => setOn(!v));
   };
   return (
-    <SetRow label="Add Friday as co-author" setting="coauthor" help="Commits made through Friday end with a Co-authored-by line, so Friday shows among the repo's contributors on GitHub.">
-      <Switch aria-label="Add Friday as co-author" checked={!!on} disabled={on === null} onCheckedChange={change} />
+    <SetRow label="Add ACode as co-author" setting="coauthor" help="Commits made through ACode end with a Co-authored-by line, so ACode shows among the repo's contributors on GitHub.">
+      <Switch aria-label="Add ACode as co-author" checked={!!on} disabled={on === null} onCheckedChange={change} />
     </SetRow>
   );
 }

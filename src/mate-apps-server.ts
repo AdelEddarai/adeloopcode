@@ -26,7 +26,7 @@ export async function appsLineFor(apps: MateApps | undefined): Promise<string> {
 }
 
 /**
- * For a mate on one of the person's own models, whose turn Friday Code runs (connection-tools.ts names its tools
+ * For a mate on one of the person's own models, whose turn ACode Code runs (connection-tools.ts names its tools
  * mcp__<server>__<tool>): whether it may call one, by the app's level. Null: every app, as before.
  */
 export async function appToolGate(apps: MateApps | undefined): Promise<((tool: string) => boolean) | null> {

@@ -166,8 +166,8 @@ export function CaptainChat({
   const [sending, setSending] = useState(false);
   const wide = panel === "open";
   // Its width, dragged by its edge and kept on this computer (Arun, 2026-11-27: "be able to drag and adjust").
-  const [width, setWidth] = useState(() => sizeAt("friday.captain.chatW", 380, 300, 720));
-  const dragW = (e: React.PointerEvent) => drag(e, "x", width, (v) => setWidth(Math.max(300, Math.min(720, v))), (v) => keepSize("friday.captain.chatW", v));
+  const [width, setWidth] = useState(() => sizeAt("acode.captain.chatW", 380, 300, 720));
+  const dragW = (e: React.PointerEvent) => drag(e, "x", width, (v) => setWidth(Math.max(300, Math.min(720, v))), (v) => keepSize("acode.captain.chatW", v));
   const scroller = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement | null>(null);
   // Its morning digest is for the phone and the sidebar, not the talk (the window left it out too).
@@ -212,7 +212,7 @@ export function CaptainChat({
     if (await a.say(m.id, t)) setMsg("");
     setSending(false);
   };
-  // An action on a plan that can't reach Friday (or is refused) says so under the box, never fails silently.
+  // An action on a plan that can't reach ACode (or is refused) says so under the box, never fails silently.
   const [actErr, setActErr] = useState("");
   const post = (path: string, body?: unknown) =>
     call<{ managers?: ManagerView[]; error?: string }>(a.identity, `/api/managers/${m.id}${path}`, {
@@ -220,7 +220,7 @@ export function CaptainChat({
       ...(body ? { body: JSON.stringify(body) } : {}),
     })
       .then((r) => (r?.error ? setActErr(r.error) : setActErr(""), a.read()))
-      .catch((e: Error) => setActErr(e.message || "Couldn't reach Friday. Try again in a moment."));
+      .catch((e: Error) => setActErr(e.message || "Couldn't reach ACode. Try again in a moment."));
   const onStart = (pid: string, tasks?: Pick<PlanTask, "id" | "text" | "role" | "after">[], what: TaskAct = "start") =>
     what.startsWith("cancel?")
       ? void post(`/plans/${pid}/cancel`, { [what.slice(7)]: true })
@@ -379,8 +379,8 @@ function NeedsYou({ m, a, open, inChat = false, onMerge }: { m: V2; a: ManagersA
       // took Esc from the page's own Esc (kit experiment).
       if (Number.isFinite(at)) (setAll(true), setAnswering(at), setText(""), setTimeout(() => setAnswering(null), 400));
     };
-    addEventListener("friday:captain-answer", on);
-    return () => removeEventListener("friday:captain-answer", on);
+    addEventListener("acode:captain-answer", on);
+    return () => removeEventListener("acode:captain-answer", on);
   }, []);
   const [opened, setOpened] = useState<number | null>(null);
   const n = asks.length + oks.length;
@@ -426,7 +426,7 @@ function NeedsYou({ m, a, open, inChat = false, onMerge }: { m: V2; a: ManagersA
           <div key={x.at} className="cch-need">
             <Icon name="gitMerge" size={13} />
             <span className="cch-need-t">{x.text}</span>
-            <button type="button" className="cch-btn" onClick={() => window.dispatchEvent(new CustomEvent("friday:captain-panel", { detail: "changes" }))}>
+            <button type="button" className="cch-btn" onClick={() => window.dispatchEvent(new CustomEvent("acode:captain-panel", { detail: "changes" }))}>
               Look first
             </button>
             <button type="button" className="cch-btn primary" onClick={() => onMerge!(x.hold!.pid)}>
@@ -846,7 +846,7 @@ function PlanCard({
             </span>
             <span className="cch-grow" />
             {/* From ready to looking it over (pre-release review: no way from "ready" to review): the crew's changes, file by file. */}
-            <button type="button" className="cch-btn primary" onClick={() => (window.dispatchEvent(new CustomEvent("friday:captain-panel", { detail: "changes" })), onStart(plan.id, undefined, "seen"))}>
+            <button type="button" className="cch-btn primary" onClick={() => (window.dispatchEvent(new CustomEvent("acode:captain-panel", { detail: "changes" })), onStart(plan.id, undefined, "seen"))}>
               Review changes
             </button>
           </>

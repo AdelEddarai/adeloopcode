@@ -1,19 +1,20 @@
 /**
- * What Friday on this computer keeps of what went wrong, and what a person can send when something breaks (spec 13, "What can
+ * What ACode on this computer keeps of what went wrong, and what a person can send when something breaks (spec 13, "What can
  * break" 9; Arun, 2026-11-24: "Go all out and fix these problems").
  *
  * The open-source desktop app runs its server, runner and store inside Electron's main process, where nothing was written down:
  * an error there showed Electron's own dialog with a stack, or nothing, and there was no file to send. So:
  *
- * - A log of its own at `<FRIDAY_HOME>/diagnostics/friday.log`, kept to three files of 5 MB. Not in `logs/`, which holds each
+ * - A log of its own at `<ACODE_HOME>/diagnostics/acode.log`, kept to three files of 5 MB. Not in `logs/`, which holds each
  *   session's history (local/kv.ts reads every `logs/<hash>.jsonl` there). Written behind the app, never in its way: a write
  *   that fails is dropped, never thrown into the code that logged it.
  * - The process's console.error and console.warn copied into it with the time, and its uncaught errors and unhandled rejections
  *   logged and carried on from, as the server and the runner do (server.ts, runner/cli.ts), instead of Electron's stack dialog.
- * - Copy diagnostics (Settings › Updates, the crash page): which Friday on which system, how it is doing, the last of the log
+ * - Copy diagnostics (Settings › Updates, the crash page): which ACode on which system, how it is doing, the last of the log
  *   and the recent errors, as text to paste into an issue. Redacted first: the home folder is `~`, and anything shaped like a
  *   token, key or secret is taken out. No file contents are ever in it.
  */
+import { acodeHome } from "./home-dir.js";
 import { appendFile, mkdir, open, readFile, rename, stat, statfs, unlink } from "node:fs/promises";
 import type http from "node:http";
 import os from "node:os";
@@ -23,10 +24,10 @@ import { format } from "node:util";
 import { osName } from "./feedback.js";
 import { ops } from "./ops.js";
 
-/** Where Friday keeps its data when nothing says otherwise: start.ts's own default. */
-export const defaultHome = (): string => path.resolve(process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday"));
+/** Where ACode keeps its data when nothing says otherwise: start.ts's own default. */
+export const defaultHome = (): string => path.resolve(process.env.ACODE_HOME || path.join(acodeHome()));
 export const logDir = (home: string): string => path.join(home, "diagnostics");
-export const logPath = (home: string): string => path.join(logDir(home), "friday.log");
+export const logPath = (home: string): string => path.join(logDir(home), "acode.log");
 
 // ── Redaction ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ export function redact(text: string, home: string = os.homedir()): string {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * A log file that keeps to a size: `friday.log`, then `friday.log.1` and `.2` behind it, the oldest dropped. Lines are queued
+ * A log file that keeps to a size: `acode.log`, then `acode.log.1` and `.2` behind it, the oldest dropped. Lines are queued
  * and written in the background, one write at a time and in order. Nothing here throws: a disk that can't be written loses the
  * lines, not the app.
  */
@@ -162,7 +163,7 @@ export class RotatingLog {
     }
   }
 
-  /** friday.log → .1 → .2, the last dropped. Windows can refuse a rename for a moment while something reads the file: tried again. */
+  /** acode.log → .1 → .2, the last dropped. Windows can refuse a rename for a moment while something reads the file: tried again. */
   private async rotate(): Promise<void> {
     const name = (i: number) => (i ? `${this.file}.${i}` : this.file);
     await unlink(name(this.keep - 1)).catch(() => {});
@@ -183,7 +184,7 @@ let installed: { log: RotatingLog; home: string } | null = null;
 export const processLog = (): RotatingLog | null => installed?.log ?? null;
 
 /**
- * This process's log at `<home>/diagnostics/friday.log`: its console.error and console.warn copied into it, and its uncaught
+ * This process's log at `<home>/diagnostics/acode.log`: its console.error and console.warn copied into it, and its uncaught
  * errors and unhandled rejections logged there and carried on from, as the server (server.ts) and the runner (runner/cli.ts) do.
  * In Electron's main process a listener here is also what keeps Electron from showing its own dialog with a stack. Once per
  * process; a second call returns the first log.
@@ -212,7 +213,7 @@ export function installProcessLog(home: string = defaultHome(), o: { what?: stri
     console.error("[friday] uncaught exception:", text(err));
     ops.error("process", `uncaught exception: ${err?.message ?? String(err)}`);
   });
-  log.line("info", `${o.what ?? "Friday"} started: ${fridayLine()}, pid ${process.pid}`);
+  log.line("info", `${o.what ?? "ACode"} started: ${fridayLine()}, pid ${process.pid}`);
   watchStalls(log);
   return log;
 }
@@ -276,7 +277,7 @@ function since(s: number): string {
 
 /** Which edition this is and how it runs, in words. */
 export function editionLine(env: NodeJS.ProcessEnv = process.env, versions: NodeJS.ProcessVersions = process.versions): string {
-  const edition = env.FRIDAY_EDITION === "local" ? (env.FRIDAY_MINE === "1" ? "open source, personal build" : "open source") : "hosted";
+  const edition = env.ACODE_EDITION === "local" ? (env.ACODE_MINE === "1" ? "open source, personal build" : "open source") : "hosted";
   return `${edition}, ${versions.electron ? "desktop app" : "from the command line"}`;
 }
 
@@ -312,9 +313,9 @@ export async function diagnostics(i: DiagnosticsInput): Promise<{ text: string; 
   const mem = process.memoryUsage();
   const errors = snap.errors.slice(0, 30);
   const text = [
-    "Friday diagnostics",
+    "ACode diagnostics",
     `Made: ${new Date().toISOString()}`,
-    `Friday ${i.version || "(version unknown)"} (${editionLine()})`,
+    `ACode ${i.version || "(version unknown)"} (${editionLine()})`,
     `System: ${fridayLine()}`,
     `Running for ${since(process.uptime())}; memory ${mb(mem.rss)} (heap ${mb(mem.heapUsed)}); computer ${gb(os.freemem())} free of ${gb(os.totalmem())}`,
     `Data folder: ${i.home}${dataBytes !== null ? `, ${gb(dataBytes)}` : ""}${free >= 0 ? `; ${gb(free)} free on its disk` : ""}`,
@@ -355,7 +356,7 @@ export async function diagnosticsHttp(i: DiagnosticsInput, req: http.IncomingMes
 // ── Health ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * How Friday on this computer is doing, for Settings › Updates › Health (spec 13 Wave 4; Arun, 2026-11-24: "Go all out and fix these
+ * How ACode on this computer is doing, for Settings › Updates › Health (spec 13 Wave 4; Arun, 2026-11-24: "Go all out and fix these
  * problems"): when it last saved and whether it can, the disk's free space, the data folder's size, the log's size and how many
  * errors it logged this week. Numbers only: the page says them, and what to do when one is off (client/health-line.ts).
  */
@@ -366,7 +367,7 @@ export interface Health {
   disk: { free: number; total: number } | null;
   /** The data folder, as Settings › Storage last measured it; `measuring` while a measurement is under way. */
   data: { bytes: number | null; at: number | null; measuring: boolean };
-  /** This log's files together (friday.log and the two kept behind it), and the most they are kept to. */
+  /** This log's files together (acode.log and the two kept behind it), and the most they are kept to. */
   log: { bytes: number; most: number };
   /** Errors logged in the last seven days, and when the newest was. */
   errors: { week: number; last: number | null };
@@ -462,7 +463,7 @@ export async function healthHttp(i: HealthInput, req: http.IncomingMessage, res:
     res.writeHead(405, { "Content-Type": "application/json", Allow: "GET" }).end(JSON.stringify({ error: "Only GET." }));
     return true;
   }
-  const body = await health(i).catch((e: Error) => ({ error: `Friday's health couldn't be read: ${redact(e.message)}` }));
+  const body = await health(i).catch((e: Error) => ({ error: `ACode's health couldn't be read: ${redact(e.message)}` }));
   res.writeHead("error" in body ? 500 : 200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
   return true;
 }

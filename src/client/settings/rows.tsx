@@ -14,12 +14,12 @@ import { SetRow } from "./kit.js";
  * kit comes only with Settings.
  */
 
-/** Coding tools › Keep them up to date: Friday updates a tool the way it was installed, never while it's working. */
+/** Coding tools › Keep them up to date: ACode updates a tool the way it was installed, never while it's working. */
 export function AutoUpdateRow({ identity }: { identity: Identity }) {
   const u = useAutoUpdate(identity);
   if (!u) return null;
   return (
-    <SetRow label="Keep them up to date" setting="tool-updates" meta={u.behind ? `${u.behind} behind` : undefined} help="Friday updates a coding tool when a newer version is out, the way it was installed, and never while it's working.">
+    <SetRow label="Keep them up to date" setting="tool-updates" meta={u.behind ? `${u.behind} behind` : undefined} help="ACode updates a coding tool when a newer version is out, the way it was installed, and never while it's working.">
       <AutoUpdateControl identity={identity} />
     </SetRow>
   );
@@ -38,8 +38,8 @@ export function UsageSharingRow() {
     <SetRow
       label="Share anonymous usage"
       setting="share-usage"
-      help="How often Friday is opened, sessions started, and which coding tools it finds, with a random id for this install. Never your code, prompts, files, paths or accounts."
-      sub={s?.offBy ? `Off: ${s.offBy} is set where Friday runs.` : error ? <span className="set-row-sub-bad">{error}</span> : undefined}
+      help="How often ACode is opened, sessions started, and which coding tools it finds, with a random id for this install. Never your code, prompts, files, paths or accounts."
+      sub={s?.offBy ? `Off: ${s.offBy} is set where ACode runs.` : error ? <span className="set-row-sub-bad">{error}</span> : undefined}
     >
       <button type="button" className="usage-what" onClick={() => void openOutside(WHAT)}>
         What's sent <Icon name="external" size={12} />

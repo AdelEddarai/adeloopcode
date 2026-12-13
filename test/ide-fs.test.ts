@@ -9,10 +9,10 @@ import { IDE_FS, movesIntoItself } from "../src/runner/ide.js";
 /** Code's files and search (src/runner/ide.ts): folder escapes, line endings, conflicts, the trash, git marks, search with and without ripgrep, replace. */
 const H = IDE_FS as Required<typeof IDE_FS>;
 
-// The trash goes to a temp Friday home, never the real one.
-const FRIDAY_HOME = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ide-fs-home-")));
-process.env.FRIDAY_HOME = FRIDAY_HOME;
-test.after(() => fs.rmSync(FRIDAY_HOME, { recursive: true, force: true }));
+// The trash goes to a temp ACode home, never the real one.
+const ACODE_HOME = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ide-fs-home-")));
+process.env.ACODE_HOME = ACODE_HOME;
+test.after(() => fs.rmSync(ACODE_HOME, { recursive: true, force: true }));
 
 function tmp(): string {
   return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ide-fs-")));
@@ -251,8 +251,8 @@ test("a case-only rename is not a move into itself, on Windows paths too", () =>
 test("delete moves to the trash folder and keeps the content", async () => {
   const root = tmp();
   const home = tmp();
-  const prev = process.env.FRIDAY_HOME;
-  process.env.FRIDAY_HOME = home;
+  const prev = process.env.ACODE_HOME;
+  process.env.ACODE_HOME = home;
   try {
     put(root, "gone.txt", "bye");
     put(root, "dir/sub/f.txt", "deep");
@@ -272,8 +272,8 @@ test("delete moves to the trash folder and keeps the content", async () => {
     await rejects(H.delete({ root, path: "" }), /path is needed/);
     await rejects(H.delete({ root, path: ".git" }), /git/);
   } finally {
-    if (prev === undefined) delete process.env.FRIDAY_HOME;
-    else process.env.FRIDAY_HOME = prev;
+    if (prev === undefined) delete process.env.ACODE_HOME;
+    else process.env.ACODE_HOME = prev;
   }
 });
 
@@ -314,14 +314,14 @@ test("stats: mtime and size, null for missing or outside", async () => {
 function suite(name: string, noRg: boolean) {
   const skip = !noRg && !rgOn ? "ripgrep is not installed" : false;
   const withEngine = async <T>(f: () => Promise<T>): Promise<T> => {
-    const prev = process.env.FRIDAY_IDE_NO_RG;
-    if (noRg) process.env.FRIDAY_IDE_NO_RG = "1";
-    else delete process.env.FRIDAY_IDE_NO_RG;
+    const prev = process.env.ACODE_IDE_NO_RG;
+    if (noRg) process.env.ACODE_IDE_NO_RG = "1";
+    else delete process.env.ACODE_IDE_NO_RG;
     try {
       return await f();
     } finally {
-      if (prev === undefined) delete process.env.FRIDAY_IDE_NO_RG;
-      else process.env.FRIDAY_IDE_NO_RG = prev;
+      if (prev === undefined) delete process.env.ACODE_IDE_NO_RG;
+      else process.env.ACODE_IDE_NO_RG = prev;
     }
   };
   const proj = () => {
@@ -433,7 +433,7 @@ function suite(name: string, noRg: boolean) {
   });
 }
 suite("search with ripgrep", false);
-suite("search without ripgrep (FRIDAY_IDE_NO_RG=1)", true);
+suite("search without ripgrep (ACODE_IDE_NO_RG=1)", true);
 
 // ── Review fixes ────────────────────────────────────────────────────────────────
 
@@ -513,9 +513,9 @@ test("a runaway regex is stopped at the deadline and the runner stays responsive
   const root = tmp();
   put(root, "a.txt", "ok line\n");
   put(root, "evil.txt", "a".repeat(40) + "!\n");
-  const prev = [process.env.FRIDAY_IDE_NO_RG, process.env.FRIDAY_IDE_SEARCH_MS];
-  process.env.FRIDAY_IDE_NO_RG = "1";
-  process.env.FRIDAY_IDE_SEARCH_MS = "800";
+  const prev = [process.env.ACODE_IDE_NO_RG, process.env.ACODE_IDE_SEARCH_MS];
+  process.env.ACODE_IDE_NO_RG = "1";
+  process.env.ACODE_IDE_SEARCH_MS = "800";
   try {
     let ticks = 0;
     const timer = setInterval(() => ticks++, 20);
@@ -529,7 +529,7 @@ test("a runaway regex is stopped at the deadline and the runner stays responsive
     assert.equal(rep.truncated, true);
     assert.equal(fs.readFileSync(path.join(root, "evil.txt"), "utf8").startsWith("aaaa"), true);
   } finally {
-    for (const [k, v] of [["FRIDAY_IDE_NO_RG", prev[0]], ["FRIDAY_IDE_SEARCH_MS", prev[1]]] as const) {
+    for (const [k, v] of [["ACODE_IDE_NO_RG", prev[0]], ["ACODE_IDE_SEARCH_MS", prev[1]]] as const) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }
@@ -540,9 +540,9 @@ test("a newer search of the same folder cancels the one still running", async ()
   const root = tmp();
   put(root, "evil.txt", "a".repeat(40) + "!\n");
   put(root, "b.txt", "needle\n");
-  const prev = [process.env.FRIDAY_IDE_NO_RG, process.env.FRIDAY_IDE_SEARCH_MS];
-  process.env.FRIDAY_IDE_NO_RG = "1";
-  process.env.FRIDAY_IDE_SEARCH_MS = "20000";
+  const prev = [process.env.ACODE_IDE_NO_RG, process.env.ACODE_IDE_SEARCH_MS];
+  process.env.ACODE_IDE_NO_RG = "1";
+  process.env.ACODE_IDE_SEARCH_MS = "20000";
   try {
     const slow = H.search({ root, query: "(a+)+$", regex: true });
     await new Promise((r) => setTimeout(r, 300));
@@ -553,7 +553,7 @@ test("a newer search of the same folder cancels the one still running", async ()
     assert.deepEqual(fast.files.map((f) => f.path), ["b.txt"]);
     assert.ok(Date.now() - t0 < 5000, "the newer search did not wait for the older one");
   } finally {
-    for (const [k, v] of [["FRIDAY_IDE_NO_RG", prev[0]], ["FRIDAY_IDE_SEARCH_MS", prev[1]]] as const) {
+    for (const [k, v] of [["ACODE_IDE_NO_RG", prev[0]], ["ACODE_IDE_SEARCH_MS", prev[1]]] as const) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }
@@ -568,7 +568,7 @@ test("replace: files with unsaved edits are skipped, and what changed is kept in
   assert.deepEqual([r.files, r.replaced], [1, 1]);
   assert.equal(fs.readFileSync(path.join(root, "b.txt"), "utf8"), "foo foo\n");
   assert.equal(fs.readFileSync(path.join(r.trashed!, "a.txt"), "utf8"), "foo\n");
-  assert.ok(r.trashed!.startsWith(FRIDAY_HOME));
+  assert.ok(r.trashed!.startsWith(ACODE_HOME));
 });
 
 test("replace: a file that can't be written is reported and the rest are still done", { skip: process.platform === "win32" || process.getuid?.() === 0 }, async () => {

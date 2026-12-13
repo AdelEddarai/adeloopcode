@@ -6,14 +6,14 @@ import test from "node:test";
 import { startLocal } from "../src/local/start.js";
 
 /**
- * The key the local Friday signs its links with (start.ts, `<home>/secret`). A file cut short (the computer went off as it was
+ * The key the local ACode signs its links with (start.ts, `<home>/secret`). A file cut short (the computer went off as it was
  * first written) was read as it was, and an empty key signed everything from then on.
  */
 for (const [what, kept] of [
   ["an empty", ""],
   ["a blank", "\n  \n"],
 ] as const) {
-  test(`${what} secret file is replaced with a new key as Friday starts`, async (t) => {
+  test(`${what} secret file is replaced with a new key as ACode starts`, async (t) => {
     const home = await mkdtemp(path.join(tmpdir(), "friday-secret-"));
     await writeFile(path.join(home, "secret"), kept);
     const friday = await startLocal({ home, port: 0 });

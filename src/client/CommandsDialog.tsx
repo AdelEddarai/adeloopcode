@@ -32,7 +32,7 @@ export function CommandsDialog({ commands, me, seed, onClose, onChanged }: { com
         return false;
       }
       onChanged();
-      window.dispatchEvent(new Event("friday:commands"));
+      window.dispatchEvent(new Event("acode:commands"));
       return true;
     } finally {
       setBusy(false);

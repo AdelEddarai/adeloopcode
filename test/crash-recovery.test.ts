@@ -42,7 +42,7 @@ test("a page that ended as asked isn't a crash, and Reload on the error page giv
 
 test("the error page says what happened plainly, offers its three buttons, and loads with nothing fetched", () => {
   const html = errorPage({ reason: "oom", times: 3 });
-  assert.match(html, /<h1>Friday's window ran out of memory<\/h1>/);
+  assert.match(html, /<h1>ACode's window ran out of memory<\/h1>/);
   assert.match(html, /reloaded 3 times in the last minute/);
   assert.match(html, /Your sessions and agents are still running/);
   for (const b of ["Reload", "Copy diagnostics", "Show log file"]) assert.match(html, new RegExp(`>${b}</button>`));

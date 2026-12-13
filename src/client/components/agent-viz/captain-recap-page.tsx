@@ -261,7 +261,7 @@ export default function CaptainRecapPage({ identity, m, a, open, onBack }: { ide
                   )}
                   {shipped.error && <em className="crp-ship-err"> {shipped.error}</em>}
                 </span>
-                <button type="button" className="cch-btn" onClick={() => dispatchEvent(new CustomEvent("friday:captain-panel", { detail: "changes" }))} title="Back to the crew with Changes open">
+                <button type="button" className="cch-btn" onClick={() => dispatchEvent(new CustomEvent("acode:captain-panel", { detail: "changes" }))} title="Back to the crew with Changes open">
                   See changes
                 </button>
               </section>
@@ -283,9 +283,9 @@ export default function CaptainRecapPage({ identity, m, a, open, onBack }: { ide
                       </span>
                       <span className="crp-crit-t">
                         {c.text}
-                        {/* With Friday's own run beside it, only the Captain's words (the badge says what Friday ran). */}
-                        {((p) => p && <em>{p}</em>)("friday" in c && c.friday ? (c.proof ?? "").replace(/^Friday ran `[^`]*` and it (?:passes|failed)(?:\. | \(the Captain said: )?/, "").replace(/\)$/, "") : c.proof)}
-                        {/* Friday's own run of its check (managers-run judged), its output's end on hover. */}
+                        {/* With ACode's own run beside it, only the Captain's words (the badge says what ACode ran). */}
+                        {((p) => p && <em>{p}</em>)("friday" in c && c.friday ? (c.proof ?? "").replace(/^ACode ran `[^`]*` and it (?:passes|failed)(?:\. | \(the Captain said: )?/, "").replace(/\)$/, "") : c.proof)}
+                        {/* ACode's own run of its check (managers-run judged), its output's end on hover. */}
                         {"friday" in c && c.friday && (
                           <span className={`crp-ran ${c.friday.ok ? "ok" : "bad"}`} title={c.friday.out ?? ""}>
                             <Icon name="terminal" size={11} />
@@ -327,7 +327,7 @@ export default function CaptainRecapPage({ identity, m, a, open, onBack }: { ide
                     </span>
                     <div>
                       <p className="crp-empty-t">No proof clip yet</p>
-                      <p className="crp-empty-s">When the crew changes a page, Friday records it from your dev server once the plan is done, with proof clips on in Settings. Or record it now.</p>
+                      <p className="crp-empty-s">When the crew changes a page, ACode records it from your dev server once the plan is done, with proof clips on in Settings. Or record it now.</p>
                     </div>
                     <button type="button" className="cch-btn primary" onClick={() => void record()} disabled={asking || plan.status === "running"} title={plan.status === "running" ? "Once the plan is done" : "Record the pages this plan changed"}>
                       <Icon name="play" size={12} />

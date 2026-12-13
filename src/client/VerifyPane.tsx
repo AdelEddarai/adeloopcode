@@ -36,7 +36,7 @@ export function VerifyPane({ sid, state, events, steer, pick, invite, onTab }: {
   const mark = useMemo(() => events.at(-1)?.seq ?? 0, [open?.lane, open?.run, open?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const run = open && open.view !== "list" ? followRun(events, open.lane, open.run, mark) : 0;
   const live = useMemo(() => (open && open.view !== "list" ? verdictOf(events, open.lane, run) : null), [events, open?.lane, run, open?.view]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A check under way is read again each minute too: one cut short (Friday restarted mid-check) turns to stopped, not Checking for good.
+  // A check under way is read again each minute too: one cut short (ACode restarted mid-check) turns to stopped, not Checking for good.
   const tick = useMinuteTick(live?.phase === "checking");
   const v = useMemo(() => (tick && live?.phase === "checking" && open && open.view !== "list" ? verdictOf(events, open.lane, run) : live), [tick, live]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open || !v) return <CheckList state={state} events={events} onOpen={(r) => pickVerify(sid, { lane: r.lane, run: r.run })} />;

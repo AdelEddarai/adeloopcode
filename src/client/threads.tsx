@@ -46,7 +46,7 @@ function saveClosed(v: string[]): void {
   }
 }
 
-const openSession = (sid: string, invite?: string) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
+const openSession = (sid: string, invite?: string) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, ...(invite ? { invite } : {}) } }));
 const labelOf = (r: RecentSession) => r.alias || r.title || "Untitled";
 
 /** Where a thread stands, as the sidebar's row has it (Sidebar.tsx ChatRow): the same ring, so a tab and its row never disagree. */
@@ -708,7 +708,7 @@ function NewThread({ trigger, d, project, name, identity, tool: first, busy, onC
       ) : picking ? null : (
       <div className="thr-where-block">
         <div className="thr-label" id="thr-where">Where it works</div>
-        {/* A track with the choice lifted off it, as Friday's segmented controls are. */}
+        {/* A track with the choice lifted off it, as ACode's segmented controls are. */}
         <div className="thr-where" role="radiogroup" aria-labelledby="thr-where">
           <button type="button" role="radio" aria-checked={where === "folder"} className="thr-opt" onClick={() => setWhere("folder")}>
             <span className="thr-opt-name">

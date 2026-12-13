@@ -6,11 +6,11 @@ import type { EventBody, SessionEvent } from "../src/types.js";
 /** What "tokens saved" is counted from: the work an agent was handed, as the log counted it. */
 
 const claude = { id: "engine:u", name: "Ada's Claude Code", kind: "agent" as const };
-const friday = { id: "agent", name: "Friday Code", kind: "agent" as const };
+const friday = { id: "agent", name: "ACode Code", kind: "agent" as const };
 const ev = (seq: number, actor: typeof claude, body: EventBody, lane?: string) => ({ seq, ts: seq, actor, body, ...(lane ? { lane } : {}) }) as SessionEvent;
 const usage = (n: number): EventBody => ({ type: "agent.usage", tool: "claude", input: n, cached: 99_999, output: 0 });
 
-test("a hand-off carries the work of the run it came from, counted from the tools' usage (not their cache reads) and Friday's steps, not the lane's whole past", () => {
+test("a hand-off carries the work of the run it came from, counted from the tools' usage (not their cache reads) and ACode's steps, not the lane's whole past", () => {
   const log = [
     ev(1, claude, { type: "run.started", causedBy: 0 }, "l1"),
     ev(2, claude, usage(5000), "l1"),
@@ -24,8 +24,8 @@ test("a hand-off carries the work of the run it came from, counted from the tool
   const from = lastRunStart(log, "l1", 8);
   assert.equal(from, 4, "the lane's latest run");
   assert.deepEqual(spentBefore(log, 8, (e) => e.seq > from && (e.lane ?? "main") === "l1"), { tokens: 2000, by: ["Ada's Claude Code"] });
-  // A catch-up: everything counted before it, Friday's own steps included.
-  assert.deepEqual(spentBefore(log, 8, () => true), { tokens: 16999, by: ["Ada's Claude Code", "Friday Code"] });
+  // A catch-up: everything counted before it, ACode's own steps included.
+  assert.deepEqual(spentBefore(log, 8, () => true), { tokens: 16999, by: ["Ada's Claude Code", "ACode Code"] });
 });
 
 test("token counts read as people say them, and text is about four characters a token", () => {

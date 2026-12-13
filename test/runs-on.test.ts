@@ -16,8 +16,8 @@ test("a connected computer says the coding tools signed in there", () => {
   assert.equal(computerLine({ connected: true, seen: Date.now(), tools: [] }), "No coding tool signed in");
 });
 
-test("another Friday there than here is said after its tools", () => {
-  assert.equal(computerLine({ connected: true, seen: Date.now(), tools, version: "0.2.16" }, "0.2.17"), "Claude Code, Codex · Friday 0.2.16 there");
+test("another ACode there than here is said after its tools", () => {
+  assert.equal(computerLine({ connected: true, seen: Date.now(), tools, version: "0.2.16" }, "0.2.17"), "Claude Code, Codex · ACode 0.2.16 there");
 });
 
 test("one not connected says since when, and a problem only pairing again fixes says that instead", () => {

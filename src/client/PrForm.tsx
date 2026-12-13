@@ -80,7 +80,7 @@ export function PrForm(p: FlowProps & { onClose: () => void }) {
     setError("");
     const ok = await act(f.a, "pr", { type: "folder.pr", title: title.trim(), body, base: stack !== NOTHING ? stack : into, ...(asDraft ? { draft: true } : {}) }, { title: "Pull request stopped", stage: "push" });
     if (ok) {
-      dispatchEvent(new CustomEvent("friday:notice", { detail: "Pull request opened." }));
+      dispatchEvent(new CustomEvent("acode:notice", { detail: "Pull request opened." }));
       p.onClose();
     }
   };

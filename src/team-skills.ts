@@ -285,7 +285,7 @@ export const SKILL_TOOLS: MeshToolDef[] = [
     annotations: { destructiveHint: false, openWorldHint: false },
   },
 ];
-/** The same tools as Friday Code's own, for a teammate on one of the person's own models (agent/runtime.ts laneOwn). */
+/** The same tools as ACode Code's own, for a teammate on one of the person's own models (agent/runtime.ts laneOwn). */
 const SKILL_AGENT_TOOLS: AgentTool[] = SKILL_TOOLS.map((t) => ({
   name: t.name,
   description: t.description,
@@ -423,7 +423,7 @@ export function skillTools(place: (sid: string, lane: string) => Promise<SkillPl
       return line ? { ...n, note: `${n.note}\n${line}` } : n;
     };
 
-  /** The same for a teammate on its own model, run by Friday Code (agent/runtime.ts laneOwn): the line, and the tools as its own. */
+  /** The same for a teammate on its own model, run by ACode Code (agent/runtime.ts laneOwn): the line, and the tools as its own. */
   const withOwn =
     (base: (sid: string, lane: string) => Promise<{ model: string; note: string; tools?: AgentTool[] } | null>) =>
     async (sid: string, lane: string) => {
@@ -504,7 +504,7 @@ export async function skillsHttp(scope: SkillsScope, method: string, path: strin
 
 // ── The open-source edition's crew: the person's own, on this computer ─────────────────────────────────────────────────────
 
-const FRIDAY = { id: "friday", name: "Friday", kind: "system" as const };
+const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
 
 /**
  * Skills in the open-source edition: kept beside the person's teammates (the local store's prefix), proposals posted in the Crew

@@ -3,15 +3,15 @@ import { ENGINE_NAMES, type EngineTool } from "./types.js";
 import { untrusted, UNTRUSTED_NOTE } from "./untrusted.js";
 
 /**
- * Ticket → PR (Arun, 2026-12-06: engineers and a security company's co-founder are trying Friday, and he picked "Ticket to pr and ci
+ * Ticket → PR (Arun, 2026-12-06: engineers and a security company's co-founder are trying ACode, and he picked "Ticket to pr and ci
  * fixer" as what helps people "build and ship faster"): one flow from an issue to a reviewed, proven pull request the person approves.
  *
  * A GitHub issue (a link, or owner/name#12) or, in Arun's own build, a Linear issue (a link or ENG-42) is read with its title, text,
- * labels and comments; Friday writes a short plan card from it (what, the files it names, Done when from its acceptance criteria);
- * on Start a session works it on friday/<issue>-<slug> in its own copy; the check Friday already runs after every run (the verdict,
+ * labels and comments; ACode writes a short plan card from it (what, the files it names, Done when from its acceptance criteria);
+ * on Start a session works it on friday/<issue>-<slug> in its own copy; the check ACode already runs after every run (the verdict,
  * its cross-tool review and the fix rounds it sends back) decides; a proven change opens a pull request through the person's own gh
  * with a body that says what changed, what was checked and who reviewed it, closing the issue; a comment goes back on the ticket. The
- * person merges, by pressing Merge: never Friday by itself.
+ * person merges, by pressing Merge: never ACode by itself.
  *
  * Pure here, with the store; ship-loop.ts runs it, runner/ship-gh.ts makes the GitHub calls through this computer's gh.
  */
@@ -171,14 +171,14 @@ export function ticketBrief(t: Ticket, plan: TicketPlan, o: { split?: number; ex
     [`${t.title}`, t.body.trim() || "(The issue has no description.)", ...t.comments.slice(0, 8).map((c) => `Comment by ${c.author || "someone"}:\n${c.body.trim()}`)].join("\n\n"),
   );
   const parts = [
-    `[Friday] Work this ticket into a pull request: ${t.key}${t.url ? ` (${t.url})` : ""}.`,
+    `[ACode] Work this ticket into a pull request: ${t.key}${t.url ? ` (${t.url})` : ""}.`,
     o.extra ? `What the person added: ${o.extra}` : "",
     said,
-    `The plan Friday read from it:\n- What: ${plan.what}${plan.files.length ? `\n- Files it names: ${plan.files.join(", ")}` : ""}\n- Done when:\n${plan.doneWhen.map((d) => `  - ${d}`).join("\n")}`,
+    `The plan ACode read from it:\n- What: ${plan.what}${plan.files.length ? `\n- Files it names: ${plan.files.join(", ")}` : ""}\n- Done when:\n${plan.doneWhen.map((d) => `  - ${d}`).join("\n")}`,
     o.split && plan.parts.length >= 2
       ? `It has ${Math.min(o.split, plan.parts.length)} independent parts. Post them on the session's task board, one task each, so ${Math.min(o.split, plan.parts.length)} agents work them side by side in their own copies, then bring their work together here before you finish:\n${plan.parts.map((p, i) => `${i + 1}. ${p}`).join("\n")}`
       : "",
-    "You're in a copy of the repository on the ticket's own branch. Make the change, keep it to what the ticket asks, add or update tests, and run them. Don't commit, push or open a pull request yourself: once Friday's check and a second agent's review pass, Friday commits, pushes and opens it for the person to merge. End with a short summary a reviewer can read: what you changed and anything to check.",
+    "You're in a copy of the repository on the ticket's own branch. Make the change, keep it to what the ticket asks, add or update tests, and run them. Don't commit, push or open a pull request yourself: once ACode's check and a second agent's review pass, ACode commits, pushes and opens it for the person to merge. End with a short summary a reviewer can read: what you changed and anything to check.",
     UNTRUSTED_NOTE,
   ];
   return parts.filter(Boolean).join("\n\n");
@@ -285,20 +285,20 @@ export function ticketPrBody(j: Pick<TicketJob, "ref" | "title" | "plan" | "repo
     out.push(`## What changed\n${rows.join("\n")}${p.files.length > 15 ? `\n- …and ${p.files.length - 15} more` : ""}`);
   }
   const checks = p.checks.length ? p.checks.map((c) => `- ${c.ok === true ? "✅" : c.ok === false ? "❌" : "➖"} ${c.name}${c.note ? ` · ${c.note}` : ""}`).join("\n") : "";
-  if (checks || j.verdict) out.push(`## Checks\n${j.verdict ? `Friday's check: **${j.verdict}**${checks ? "\n" : ""}` : ""}${checks}`);
+  if (checks || j.verdict) out.push(`## Checks\n${j.verdict ? `ACode's check: **${j.verdict}**${checks ? "\n" : ""}` : ""}${checks}`);
   if (p.review) out.push(`## Review\nReviewed by ${p.review.by}: ${p.review.verdict}${p.review.issues ? ` (${p.review.issues} finding${p.review.issues === 1 ? "" : "s"} fixed or left low)` : ""}.${p.review.summary ? `\n\n${clip(p.review.summary, 600)}` : ""}`);
   if (p.clip) out.push(`## Before and after\n${p.clip}`);
-  out.push(`---\nOpened by Friday from ${j.ref.key}${p.link ? ` · [the session](${p.link})` : ""}. Merging is yours.`);
+  out.push(`---\nOpened by ACode from ${j.ref.key}${p.link ? ` · [the session](${p.link})` : ""}. Merging is yours.`);
   return out.join("\n\n").slice(0, 30_000);
 }
 
 /** The comment back on the ticket, once its pull request is open. */
 export function ticketComment(j: Pick<TicketJob, "prUrl" | "prNumber" | "verdict" | "reviewedBy" | "tool">): string {
-  const by = j.tool ? ENGINE_NAMES[j.tool] : "Friday";
+  const by = j.tool ? ENGINE_NAMES[j.tool] : "ACode";
   const facts = [j.verdict ? `Check: ${j.verdict}` : "", j.reviewedBy ? `reviewed by ${j.reviewedBy}` : ""].filter(Boolean).join(" · ");
-  return `Pull request${j.prNumber ? ` #${j.prNumber}` : ""} is open for this: ${j.prUrl}${facts ? `\n\n${facts}.` : ""}\n\n${by} worked it in Friday. Nothing merges until a person merges it.\n\n${TICKET_MARK}`;
+  return `Pull request${j.prNumber ? ` #${j.prNumber}` : ""} is open for this: ${j.prUrl}${facts ? `\n\n${facts}.` : ""}\n\n${by} worked it in ACode. Nothing merges until a person merges it.\n\n${TICKET_MARK}`;
 }
-/** Hidden in Friday's comment on a ticket, so it is never read as an ask. */
+/** Hidden in ACode's comment on a ticket, so it is never read as an ask. */
 export const TICKET_MARK = "<!-- friday:ticket -->";
 
 export interface TicketSettings {

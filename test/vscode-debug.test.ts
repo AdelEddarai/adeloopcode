@@ -129,9 +129,9 @@ test("register watches stops: the item shows on stopped, hides on continued, and
     window: { createStatusBarItem: () => ({ show: () => shown.push(true), hide: () => shown.push(false), text: "", command: "" }), setStatusBarMessage: () => {}, showInformationMessage: () => {}, showInputBox: async () => "it fails" },
   };
   dbg.register(vscode, { subscriptions: [] }, async (b: Record<string, unknown>) => (posted.push(b), true), () => ["/p"]);
-  assert.ok(handlers["friday.debugAsk"] && handlers["friday.debugWithAgent"]);
+  assert.ok(handlers["acode.debugAsk"] && handlers["acode.debugWithAgent"]);
   // Nothing stopped: no ask.
-  await handlers["friday.debugAsk"]();
+  await handlers["acode.debugAsk"]();
   assert.equal(posted.length, 0);
   const t = factory!.createDebugAdapterTracker(session);
   t.onDidSendMessage({ type: "response", command: "next" });
@@ -139,14 +139,14 @@ test("register watches stops: the item shows on stopped, hides on continued, and
   t.onDidSendMessage({ type: "event", event: "stopped", body: { reason: "breakpoint", threadId: 1 } });
   assert.deepEqual(shown, [true]);
   assert.deepEqual(ctx, [true], "the context key is set for the editor-title action");
-  await handlers["friday.debugAsk"]();
+  await handlers["acode.debugAsk"]();
   assert.equal(posted.length, 1);
   assert.equal(posted[0].kind, "debug");
   assert.equal(posted[0].reason, "breakpoint");
   t.onDidSendMessage({ type: "event", event: "continued", body: {} });
   assert.deepEqual(shown, [true, false]);
   // No stop: "Debug this with an agent" asks for the person's words.
-  await handlers["friday.debugWithAgent"]();
+  await handlers["acode.debugWithAgent"]();
   assert.equal(posted[1].reproduce, true);
   assert.equal(posted[1].problem, "it fails");
 });
@@ -233,7 +233,7 @@ test("an adapter that never says continued: the request to continue or step ends
     assert.deepEqual(r.shown, [true]);
     t.onWillReceiveMessage({ type: "request", command });
     assert.deepEqual(r.shown, [true, false], command);
-    await r.handlers["friday.debugAsk"]();
+    await r.handlers["acode.debugAsk"]();
     assert.equal(r.posted.length, 0, "nothing is stopped, nothing is posted");
   }
   const r = rig(s);
@@ -265,7 +265,7 @@ test("two sessions: the stopped one is asked even when the other has the focus",
   const r = rig(parent);
   r.track(parent);
   r.track(child).onDidSendMessage(stopped());
-  await r.handlers["friday.debugAsk"]();
+  await r.handlers["acode.debugAsk"]();
   assert.equal(r.said.length, 0);
   assert.equal(r.posted.length, 1);
   assert.equal(r.posted[0].path, "/p/server.js");
@@ -275,12 +275,12 @@ test("two sessions: the stopped one is asked even when the other has the focus",
   const r2 = rig(child);
   r2.track(child).onDidSendMessage(stopped());
   r2.track(other).onDidSendMessage(stopped());
-  await r2.handlers["friday.debugAsk"]();
+  await r2.handlers["acode.debugAsk"]();
   assert.equal(r2.posted[0].path, "/p/server.js", "the focused one");
   const r3 = rig(parent);
   r3.track(child).onDidSendMessage(stopped());
   r3.track(other).onDidSendMessage(stopped());
-  await r3.handlers["friday.debugAsk"]();
+  await r3.handlers["acode.debugAsk"]();
   assert.equal(r3.posted[0].path, "/p/client.js", "the one that stopped last");
 });
 
@@ -288,13 +288,13 @@ test("a stop that cannot be read posts nothing and says so; one with only a stac
   const dead = fake({});
   const r = rig(dead);
   r.track(dead).onDidSendMessage(stopped());
-  await r.handlers["friday.debugAsk"]();
+  await r.handlers["acode.debugAsk"]();
   assert.equal(r.posted.length, 0);
   assert.match(r.said[0], /Couldn't read the stop/);
   const evalOnly = fake({ stackTrace: { stackFrames: [{ id: 1, name: "eval", line: 1, column: 1, source: { name: "VM12" } }] }, scopes: { scopes: [] } });
   const r2 = rig(evalOnly);
   r2.track(evalOnly).onDidSendMessage(stopped());
-  await r2.handlers["friday.debugAsk"]();
+  await r2.handlers["acode.debugAsk"]();
   assert.equal(r2.posted.length, 1);
   assert.equal(r2.posted[0].path, "");
   assert.equal((r2.posted[0].stack as unknown[]).length, 1);
@@ -309,7 +309,7 @@ test("the frame picked in Call Stack is the one read", async () => {
   const s = fake({ stackTrace: { stackFrames: [frame(1, "inner", "/p/a.js", 5), frame(2, "outer", "/p/b.js", 9)] }, scopes: { scopes: [] } }, calls);
   const r = rig(s, { activeStackItem: { session: s, threadId: 5, frameId: 2 } });
   r.track(s).onDidSendMessage(stopped(1));
-  await r.handlers["friday.debugAsk"]();
+  await r.handlers["acode.debugAsk"]();
   assert.equal(r.posted[0].path, "/p/b.js");
   assert.deepEqual(calls.find((c) => c.cmd === "stackTrace")!.args, { threadId: 5, startFrame: 0, levels: 15 });
   assert.deepEqual(calls.find((c) => c.cmd === "scopes")!.args, { frameId: 2 });

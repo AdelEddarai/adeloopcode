@@ -1,4 +1,4 @@
-// Crew: the teammates' faces, Friday's own (clouds, squares, pills, capsules, flowers, pebbles since 2026-11-15) (Arun, 2026-10-29: "those avatars should be purely circle based with
+// Crew: the teammates' faces, ACode's own (clouds, squares, pills, capsules, flowers, pebbles since 2026-11-15) (Arun, 2026-10-29: "those avatars should be purely circle based with
 // different morphed shapes").
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -17,7 +17,7 @@ test("a face is the same for the same seed, and a shuffled seed gives another", 
 
 test("every face is one smooth closed curve of its kind, its farthest point on the box's circle", () => {
   const kinds = new Set<string>();
-  for (const seed of ["Ines", "Theo", "Rafa", "Quinn", "Nova", "Kit", "Juno", "x", "", "Friday-k3x9q", "长名字", ...Array.from({ length: 40 }, (_, i) => `v2:s${i}`)]) {
+  for (const seed of ["Ines", "Theo", "Rafa", "Quinn", "Nova", "Kit", "Juno", "x", "", "ACode-k3x9q", "长名字", ...Array.from({ length: 40 }, (_, i) => `v2:s${i}`)]) {
     const d = shapeOf(seed).still;
     kinds.add(lookOf(seed).body);
     assert.match(d, /^M[^LHV]*Z$/, "curves only: no straight line segment");

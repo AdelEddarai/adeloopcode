@@ -60,7 +60,7 @@ export function LiveChange({ lane, draft, kind, body, size, toggle = true }: { l
 const CDNS = ["https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com", "https://unpkg.com", "https://cdn.tailwindcss.com", "https://esm.sh"];
 
 /**
- * The page a live frame writes (in Friday's frame page, page-csp.ts): a shell that is handed the page as it streams and draws it,
+ * The page a live frame writes (in ACode's frame page, page-csp.ts): a shell that is handed the page as it streams and draws it,
  * a quarter second apart. Safe while half-written: no script of the page's own runs, inline or as a handler (its rules allow only
  * the shell's own, by its nonce), and the page's `<script>`s are taken out; only its libraries from the public CDNs (Tailwind, a
  * font, a chart library) are loaded, once each, so it looks as it will. Its meta, base, frames and objects are dropped (a refresh

@@ -12,7 +12,7 @@ const listeners = new Set<(rows: Row[]) => void>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let last: Row[] | null = null;
 let looking: Promise<void> | null = null;
-/** Set when this Friday has no such list (the hosted one): not asked again by this page. */
+/** Set when this ACode has no such list (the hosted one): not asked again by this page. */
 let absent = false;
 
 export function feedRefresh(identity: Identity): Promise<void> {

@@ -85,7 +85,7 @@ async function current(): Promise<string | null> {
  * an app from before it could do this, reloads the page as it always did.
  */
 async function reloadAll() {
-  const d = window.fridayDesktop;
+  const d = window.acodeDesktop;
   try {
     const u = await d?.update?.state().catch(() => null);
     if (u?.stage === "ready" && (await d?.update?.install().catch(() => false))) return;
@@ -151,7 +151,7 @@ export function BuildWatch() {
   return (
     <div className="build-pill" role="status">
       <span className="build-pill-dot" aria-hidden />
-      Friday was updated
+      ACode was updated
       <button type="button" onClick={() => void reloadAll()}>
         Reload
       </button>

@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
  * There is no Connections page to send people to any more, and Solo is mostly people whose only GitHub login is the one
  * in their browser. So the button is here: press it, a code is copied and github.com opens, type the code, approve, done.
  * The login lands where git keeps its own (see runner/github.ts), so it works for every repo picker, clone, push and pull
- * request on this computer, and Friday's server never holds it.
+ * request on this computer, and ACode's server never holds it.
  */
 
 export interface GithubStatus {
@@ -30,25 +30,25 @@ export interface GithubStatus {
 
 /** A computer on an older desktop app doesn't know the newer requests yet; it says so in these words. */
 export const outdated = (e: unknown) => /Unknown request/.test(e instanceof Error ? e.message : String(e));
-export const OUTDATED = "Update the Friday desktop app to use this: it updates itself when it restarts.";
+export const OUTDATED = "Update the ACode desktop app to use this: it updates itself when it restarts.";
 export const machineError = (e: unknown) => (outdated(e) ? OUTDATED : e instanceof Error ? e.message : String(e));
 
 const SOURCE: Record<NonNullable<GithubStatus["source"]>, string> = {
   env: "from GITHUB_TOKEN",
   gh: "through the GitHub CLI",
   git: "through git's saved login",
-  friday: "connected in Friday",
+  friday: "connected in ACode",
 };
 /** The same, leading Settings › Computer's GitHub row. */
 const SIGNED_IN: Record<NonNullable<GithubStatus["source"]>, string> = {
   env: "Signed in from GITHUB_TOKEN",
   gh: "Signed in with the GitHub CLI",
   git: "Signed in with git's saved login",
-  friday: "Signed in from Friday",
+  friday: "Signed in from ACode",
 };
 
 /**
- * Signing out of a login the GitHub CLI holds: Friday can't take it off, so the button says how, with the command to copy, where
+ * Signing out of a login the GitHub CLI holds: ACode can't take it off, so the button says how, with the command to copy, where
  * the row used to end in "Sign out with gh auth logout" as words (Arun, 2026-11-04: "design this better").
  */
 function SignOutGh() {
@@ -151,7 +151,7 @@ export function GitHubConnect({ identity, onChange, compact, why, empty, bare, r
   const disconnect = () =>
     setConfirm({
       title: "Disconnect GitHub?",
-      body: "Friday's GitHub login comes off this computer, for git and gh too. Clones and pushes that used it will ask you to sign in again.",
+      body: "ACode's GitHub login comes off this computer, for git and gh too. Clones and pushes that used it will ask you to sign in again.",
       action: "Disconnect",
       onConfirm: async () => {
         setStatus(await hostApi<GithubStatus>(identity, "/api/runner/github.disconnect", { method: "POST", body: "{}" }));
@@ -193,7 +193,7 @@ export function GitHubConnect({ identity, onChange, compact, why, empty, bare, r
           ) : status.source === "gh" ? (
             <SignOutGh />
           ) : status.source === "git" ? (
-            <span className="text-[13px] text-[var(--text-muted)]" title="This login was set up outside Friday, so it's removed the same way">
+            <span className="text-[13px] text-[var(--text-muted)]" title="This login was set up outside ACode, so it's removed the same way">
               Managed by git
             </span>
           ) : null}
@@ -216,7 +216,7 @@ export function GitHubConnect({ identity, onChange, compact, why, empty, bare, r
             Disconnect
           </button>
         ) : (
-          <span className="muted small gh-note" title="This login was set up outside Friday, so it's removed the same way">
+          <span className="muted small gh-note" title="This login was set up outside ACode, so it's removed the same way">
             {status.source === "gh" ? "Sign out with gh auth logout" : status.source === "git" ? "Managed by git" : ""}
           </span>
         )}
@@ -282,8 +282,8 @@ export function GitHubConnect({ identity, onChange, compact, why, empty, bare, r
         <span className="int-empty-mark">
           <GitHubMark size={24} />
         </span>
-        <h2>{pending ? "Approve Friday on GitHub" : "Connect GitHub"}</h2>
-        <p>{pending ? "Enter this code on the page that opened, then approve. This finishes by itself." : `${why ?? "See your pull requests, open your repos and push from Friday."} The login stays on this computer, where git keeps its own.`}</p>
+        <h2>{pending ? "Approve ACode on GitHub" : "Connect GitHub"}</h2>
+        <p>{pending ? "Enter this code on the page that opened, then approve. This finishes by itself." : `${why ?? "See your pull requests, open your repos and push from ACode."} The login stays on this computer, where git keeps its own.`}</p>
         {code}
         {failed}
         <div className="int-empty-actions">{actions}</div>
@@ -296,7 +296,7 @@ export function GitHubConnect({ identity, onChange, compact, why, empty, bare, r
         <GitHubMark />
       </span>
       <div className="gh-body">
-        <div className="gh-title">{pending ? "Approve Friday on GitHub" : compact ? "Your GitHub repos" : "Connect GitHub"}</div>
+        <div className="gh-title">{pending ? "Approve ACode on GitHub" : compact ? "Your GitHub repos" : "Connect GitHub"}</div>
         {pending ? (
           <>
             <div className="gh-sub">Enter this code on the page that opened, then approve. This finishes by itself.</div>
@@ -306,7 +306,7 @@ export function GitHubConnect({ identity, onChange, compact, why, empty, bare, r
           // Compact (the folder picker): what it gives, in a line; where the login lives is the button's to say on hover (Arun,
           // 2026-11-01: "design better": four lines of small print squeezed beside two buttons).
           <div className="gh-sub" {...(compact ? { title: "The login stays on this computer, where git keeps its own." } : {})}>
-            {why ?? "See your pull requests, open your repos and push from Friday."}
+            {why ?? "See your pull requests, open your repos and push from ACode."}
             {compact ? "" : " The login stays on this computer, where git keeps its own."}
           </div>
         )}

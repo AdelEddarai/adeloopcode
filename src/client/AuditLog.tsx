@@ -141,7 +141,7 @@ export function AuditLog({ identity, sids, onClose }: { identity: Identity; sids
                       {r.checks.length
                         ? r.checks.map((c, i) => (
                             <span key={i} className="aud-cmd">
-                              <code>{c.command}</code> {c.ran ? `exit ${c.exit ?? (c.ok ? 0 : "?")}` : "didn't run"} · {c.by === "friday" ? "Friday" : r.agent}
+                              <code>{c.command}</code> {c.ran ? `exit ${c.exit ?? (c.ok ? 0 : "?")}` : "didn't run"} · {c.by === "friday" ? "ACode" : r.agent}
                             </span>
                           ))
                         : "None"}

@@ -108,7 +108,7 @@ test("a failed walk is said as its step and what never showed", () => {
 test("the moment goes back with the step, the time, expected and saw, the console, the network and the frame", () => {
   const spec = parseWalk(MOCK)!;
   const t = walkSendBack({ walk: failing(), spec, tryNext: 2, maxTries: 3 });
-  assert.match(t, /^\[Friday\] Friday walked “Checkout with a promo code” after your turn, at a laptop's width \(try 2 of 3\)\./);
+  assert.match(t, /^\[ACode\] ACode walked “Checkout with a promo code” after your turn, at a laptop's width \(try 2 of 3\)\./);
   assert.match(t, /Step 5 of 8 failed at 0:24: pressed Place order, expected “Order placed”, saw “Something went wrong”\./);
   assert.match(t, /Console: TypeError: Cannot read properties of undefined \(reading 'total'\) at Checkout\.tsx:88/);
   assert.match(t, /Network: POST \/api\/orders → 500 \{"error":"promo is not a number"\}/);
@@ -156,7 +156,7 @@ test("the facts line leads with the walk", () => {
 });
 
 test("Fix it on Needs you carries a failed walk's moment", () => {
-  const ev = (seq: number, body: unknown) => ({ seq, ts: seq, actor: { id: "friday", name: "Friday", kind: "system" }, body }) as unknown as SessionEvent;
+  const ev = (seq: number, body: unknown) => ({ seq, ts: seq, actor: { id: "friday", name: "ACode", kind: "system" }, body }) as unknown as SessionEvent;
   const st = checkStateOf([ev(10, { type: "run.ended", outcome: "done" }), ev(11, verdict({ phase: "needs", try: 3, why: "Step 5: “Order placed” never showed", checks: [passing], walks: [failing()] }))], "main", 10);
   assert.equal(st.phase, "failed");
   if (st.phase !== "failed") return;

@@ -51,7 +51,7 @@ import type { WorkspaceUsage } from "./workspace-types.js";
 import { isLocal, planLimits, planNow } from "./edition.js";
 import { TeamTip } from "./TeamTip.js";
 import type { SessionSummary } from "../board.js";
-import { EngineMark, FridayMark } from "./BrandMarks.js";
+import { EngineMark, ACodeMark } from "./BrandMarks.js";
 import { backAt, isRawError } from "../activity-line.js";
 import { agentLine, lowerWord } from "../agent-line.js";
 import { agentWord, CrewMark, CrewTools } from "./crew-marks.js";
@@ -182,15 +182,15 @@ export interface SidebarProps {
  */
 /**
  * Whether a session can be forked, as far as the list knows: in the open-source edition a fork carries its coding tools on, so a
- * session with none (Friday's own agent alone) can't be (app.ts forkTools). Unknown sessions keep the item; the server says why.
+ * session with none (ACode's own agent alone) can't be (app.ts forkTools). Unknown sessions keep the item; the server says why.
  */
 export function canFork(crew: Crew | null | undefined, local: boolean): boolean {
   return !local || !crew || crew.agents.some((a) => !!a.tool);
 }
 
 
-/** A line said in the app's own notice, not the browser's alert (App.tsx "friday:notice"). */
-export const sayNotice = (text: string) => void window.dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+/** A line said in the app's own notice, not the browser's alert (App.tsx "acode:notice"). */
+export const sayNotice = (text: string) => void window.dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 
 export function activates(e: { key: string; target: unknown; currentTarget: unknown; preventDefault(): void }): boolean {
   if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return false;
@@ -203,7 +203,7 @@ export function activates(e: { key: string; target: unknown; currentTarget: unkn
  * double-clicked back to where it starts (Arun, 2026-10-30: "redesign this so we can have a lot space for the side bar").
  * Everything laid out beside it follows --panel-w (drawPanelWidth).
  */
-const PANEL_KEY = "friday.panelWidth";
+const PANEL_KEY = "acode.panelWidth";
 /** The open-source build's rail (OssRail), part of the sidebar's width: its list keeps the room it had before the rail came. */
 const RAIL_W = isLocal() ? 52 : 0;
 const PANEL_MIN = 240 + RAIL_W;
@@ -538,7 +538,7 @@ export function CrewLine({ crew, now, lead }: { crew: Crew; now: number; /** Wha
       {/* Several at work: each one's coding tool, small, in place of a count (Arun, 2026-11-03: "add the icons off the agents
           working instead of 3 working, make the icons small but visible"). */}
       {working.length > 1 && <CrewTools agents={working.map((x) => ({ key: x.lane, tool: x.tool, face: x.face }))} names={working.map((x) => short(x.name, x.tool))} label={`${working.length} working: ${working.map((x) => short(x.name, x.tool)).join(", ")}`} />}
-      {/* The agent the line is about, in the face it wears everywhere (agent-face.ts): two of Friday's agents are told apart here too. */}
+      {/* The agent the line is about, in the face it wears everywhere (agent-face.ts): two of ACode's agents are told apart here too. */}
       {about && working.length <= 1 && <span className="sb-crew-mark" aria-hidden="true"><CrewMark x={about} /></span>}
       {/* The step under way shines as a reply's live line does (shine.tsx): working, said as working (spec 13). */}
       <Shine on={!failed.length && !held.length && working.length > 0} className={`truncate sb-crew-words${failed.length ? " failed" : held.some((x) => x.you) ? " needs" : held.length ? "" : working.length ? " working" : quiet.length ? " quiet" : early.some((x) => x.you) ? " needs" : ""}`}>{words}</Shine>
@@ -568,10 +568,10 @@ function Head({ p }: { p: SidebarProps }) {
         {/* No Search button (Arun, 2026-10-30: "get rid of the search icon in the side bar too"): ⌘⇧F and ⌘K find everything. */}
         {/* In a browser there is no window bar with the sidebar's button: one here folds it, as ⌘B does (2026-10-27 audit: the
             keyboard was the only way). The desktop app's window bar has its own. */}
-        {!window.fridayDesktop && (
+        {!window.acodeDesktop && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" className="dass-rail-btn sidebar-fold size-8" aria-label="Hide the sidebar" onClick={() => window.dispatchEvent(new Event("friday:fold-sidebar"))}>
+              <button type="button" className="dass-rail-btn sidebar-fold size-8" aria-label="Hide the sidebar" onClick={() => window.dispatchEvent(new Event("acode:fold-sidebar"))}>
                 <Icon name="sidebar" size={16} />
               </button>
             </TooltipTrigger>
@@ -583,8 +583,8 @@ function Head({ p }: { p: SidebarProps }) {
       </div>
       {/* Code or Crew, in both editions the same switch (Arun, 2026-11-04: "add this for production btw"): in the desktop app it
           is in the window's bar (WindowNav), in a browser here. */}
-      {!agents && !window.fridayDesktop && !isLocal() && <CodeCrewToggle className="in-sidebar" working={p.attention.working.keys()} needs={p.attention.needSids} />}
-      {/* Which Friday this window is, this computer's or a host's, and a press to another (HostSwitcher.tsx, spec 15). */}
+      {!agents && !window.acodeDesktop && !isLocal() && <CodeCrewToggle className="in-sidebar" working={p.attention.working.keys()} needs={p.attention.needSids} />}
+      {/* Which ACode this window is, this computer's or a host's, and a press to another (HostSwitcher.tsx, spec 15). */}
       {isLocal() && <HostSwitcher />}
       {/* Not in the Crew: its faces end with their own Add (Teammates.tsx, Sidebar B). */}
       {!crewTab && (
@@ -634,7 +634,7 @@ function ListFilter({ p }: { p: SidebarProps }) {
   );
 }
 
-const NEEDS_CLOSED_KEY = "friday.sidebar.needsClosed";
+const NEEDS_CLOSED_KEY = "acode.sidebar.needsClosed";
 
 // ── the foot: you, the theme, Settings ──────────────────────────────────────────────────────
 
@@ -974,7 +974,7 @@ const RailCustomize = lazy(() => import("./rail-customize.js").then((m) => ({ de
  */
 const CREW_ICON_SEEDS = ["v2:rail-a~c1", "v2:rail-b~c3", "v2:rail-c~c8"];
 /**
- * The Agents place's icon: three of the crew's faces in a small group, the first three of your own crew, made up from Friday's
+ * The Agents place's icon: three of the crew's faces in a small group, the first three of your own crew, made up from ACode's
  * when it has fewer (Arun, 2026-11-17: "use like the mascots like three of them grouped together as the button icon thing for the
  * agents button on the rail"). Two behind, one in front.
  */
@@ -1184,10 +1184,10 @@ function CrewList({ p }: { p: SidebarProps }) {
           </DropdownMenuContent>
         </DropdownMenu>
         {/* In a browser, the sidebar's own fold, as the Sessions side has it; the desktop app's window bar has its own. */}
-        {!window.fridayDesktop && (
+        {!window.acodeDesktop && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" className="dass-rail-btn sidebar-fold size-8" aria-label="Hide the sidebar" onClick={() => window.dispatchEvent(new Event("friday:fold-sidebar"))}>
+              <button type="button" className="dass-rail-btn sidebar-fold size-8" aria-label="Hide the sidebar" onClick={() => window.dispatchEvent(new Event("acode:fold-sidebar"))}>
                 <Icon name="sidebar" size={16} />
               </button>
             </TooltipTrigger>
@@ -1278,7 +1278,7 @@ function CrewList({ p }: { p: SidebarProps }) {
                   <span className="crew-face">
                     <Face seed={m.look ?? m.name} size={view.density === "compact" ? 22 : 26} status={m.status} lead={teamLead || t.lead === m.lane} />
                     <span className="crew-face-tool" aria-hidden="true">
-                      {m.tool === "friday" ? <FridayMark size={9} /> : <EngineMark tool={m.tool} size={9} />}
+                      {m.tool === "friday" ? <ACodeMark size={9} /> : <EngineMark tool={m.tool} size={9} />}
                     </span>
                   </span>
                   <span className="crew-one">
@@ -1473,7 +1473,7 @@ function CrewList({ p }: { p: SidebarProps }) {
  * count beside it already; this is the quiet dot while one finished something since you last looked at the Agents side.
  */
 /** The agents pinned to the top of the Agents side, by id, kept in this browser. */
-const CREW_PINS = "friday.crew.pins";
+const CREW_PINS = "acode.crew.pins";
 function useCrewPins(): [Set<string>, (s: Set<string>) => void] {
   const [pins, set] = useState<Set<string>>(() => {
     try {
@@ -1495,7 +1495,7 @@ function useCrewPins(): [Set<string>, (s: Set<string>) => void] {
 }
 /** How the Agents side's list looks: Cozy or Compact, who needs you first or by name. */
 type CrewView = { density: "cozy" | "compact"; sort: "attention" | "name"; /** Everyone in one list, teams aside. */ flat?: boolean };
-const CREW_VIEW = "friday.crew.view";
+const CREW_VIEW = "acode.crew.view";
 function useCrewView(): [CrewView, (v: CrewView) => void] {
   const [v, set] = useState<CrewView>(() => {
     try {
@@ -1516,7 +1516,7 @@ function useCrewView(): [CrewView, (v: CrewView) => void] {
   return [v, save];
 }
 
-const AGENTS_SEEN = "friday.agents.seen";
+const AGENTS_SEEN = "acode.agents.seen";
 function useAgentsDot(mates: { status: string; halted?: true; line?: string | null; lastAt?: number }[], looking: boolean): boolean {
   const seen = (() => {
     try {
@@ -1539,7 +1539,7 @@ function useAgentsDot(mates: { status: string; halted?: true; line?: string | nu
   return mates.some((m) => m.status === "idle" && !m.halted && !!m.line && (m.lastAt ?? 0) > seen);
 }
 
-/** With the rail, the foot's notices sit at the list's foot: the usage question once, then the word about Friday Team. */
+/** With the rail, the foot's notices sit at the list's foot: the usage question once, then the word about ACode Team. */
 function ListNotices({ p }: { p: SidebarProps }) {
   const usageNoticeUp = noticeDue(useUsageSharing());
   if (usageNoticeUp) return <div className="sb-list-foot"><UsageNotice /></div>;
@@ -1556,7 +1556,7 @@ function Foot({ p }: { p: SidebarProps }) {
     return () => mo.disconnect();
   }, []);
   const nextLook = look === "light" ? "dark" : "light";
-  // Light or dark here is Friday's own, as in Settings: a colour theme on (Dracula, one of yours) comes off, or the button only
+  // Light or dark here is ACode's own, as in Settings: a colour theme on (Dracula, one of yours) comes off, or the button only
   // flipped the class under it and left a mix nobody could read (2026-10-27 audit).
   const switchLook = () => {
     if (readTheme()) applyTheme(null);
@@ -1571,7 +1571,7 @@ function Foot({ p }: { p: SidebarProps }) {
     // Its line runs the sidebar's full width, edge to edge, level with the page's footer line beside it.
     <div className="dass-foot -mx-[10px] mt-auto flex shrink-0 flex-col justify-center gap-1 border-t border-sidebar-border px-[14px]">
       {/* The usage notice, once, takes the tip's place in the foot until it is answered. */}
-      {/* The word about Friday Team once someone has used Friday a while, not in their first minutes (2026-11-01, the first run). */}
+      {/* The word about ACode Team once someone has used ACode a while, not in their first minutes (2026-11-01, the first run). */}
       {isLocal() && (usageNoticeUp ? <UsageNotice /> : p.recents.filter((r) => !isTeamSid(r.sid)).length >= 3 ? <TeamTip className="in-foot" /> : null)}
       {/* One card at the foot (Arun, 2026-10-26: "integrate the profile thing, light and dark mode and settings button into the
           card where the agent board, code review and usage buttons are"): the places on top, who you are and the app's own
@@ -1786,8 +1786,8 @@ function SessionsList({ p }: { p: SidebarProps }) {
   // session side panel"; the New Captain sheet's folder list was the hard part). Asks before bringing work in; its page opens on
   // "What should it get done?".
   const [capAdding, setCapAdding] = useState<string | null>(null);
-  // A project's own folder for its Captain is capFolder (project-captain.ts): never Friday's worktree copy of it or a crew mate's
-  // home; a folder Friday made counts now (Arun, 2026-12-05: "Build it", projects + Captains mock). `key` is the card's, so only
+  // A project's own folder for its Captain is capFolder (project-captain.ts): never ACode's worktree copy of it or a crew mate's
+  // home; a folder ACode made counts now (Arun, 2026-12-05: "Build it", projects + Captains mock). `key` is the card's, so only
   // its rocket waits; `projectId` a project you made, so the Captain is that card's and no other's.
   const addCaptain = async (name: string, folder: string, key: string, projectId?: string) => {
     if (capAdding) return;
@@ -1799,7 +1799,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
     const got = ok ? await api<{ managers?: ManagerView[] }>(p.identityForApi, "/api/managers").catch(() => null) : null;
     setCapAdding(null);
     const made = got?.managers?.find((x) => (projectId ? x.project.projectId === projectId : !x.project.projectId) && normFolder(x.project.folder) === normFolder(folder));
-    if (made) dispatchEvent(new CustomEvent("friday:captain", { detail: made.id }));
+    if (made) dispatchEvent(new CustomEvent("acode:captain", { detail: made.id }));
   };
   // A project you made has no folder yet: its rocket asks where it lives first (the mock's "Where does Launch plan live?"), then
   // the folder is kept on the project and its Captain added there.
@@ -2217,7 +2217,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
       if (!isLocal()) return [];
       const m = captainOf(proj);
       return m
-        ? [{ label: "Open its Captain", icon: "rocket", onSelect: () => dispatchEvent(new CustomEvent("friday:captain", { detail: m.id })) }]
+        ? [{ label: "Open its Captain", icon: "rocket", onSelect: () => dispatchEvent(new CustomEvent("acode:captain", { detail: m.id })) }]
         : [{ label: "Add a Captain", icon: "rocket", onSelect: () => startCaptain(proj) }];
     })(),
     { heading: "" },
@@ -2250,7 +2250,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
     p.updateProject(proj.id, { folder });
     void addCaptain(proj.name, folder, proj.id, proj.id);
   };
-  /** "Where does it live?": a folder of yours, a new one in ~/Friday/Projects, or one of the folders you worked in lately. */
+  /** "Where does it live?": a folder of yours, a new one in ~/ACode/Projects, or one of the folders you worked in lately. */
   const whereMenu = (proj: Project): MenuItem[] => {
     const seen = new Set<string>();
     const recent: { name: string; folder: string }[] = [];
@@ -2262,7 +2262,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
     };
     for (const r of sorted) for (const u of r.repos ?? []) if (u.path) offer(u.name, u.path);
     for (const f of loadRecentFolders()) offer(baseWord(f), f);
-    const pick = window.fridayDesktop?.pickFolder;
+    const pick = window.acodeDesktop?.pickFolder;
     return [
       { heading: `Where does ${proj.name} live?` },
       pick && {
@@ -2273,7 +2273,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
       {
         label: "Make a new one",
         icon: "folderPlus",
-        after: <span className="sb-where-at">~/Friday/Projects</span>,
+        after: <span className="sb-where-at">~/ACode/Projects</span>,
         onSelect: () =>
           void hostApi<{ folder: string }>(p.identityForApi, "/api/runner/folder.new", { method: "POST", body: JSON.stringify({ name: proj.name }) }).then(
             (r) => liveIn(proj, r.folder),
@@ -2383,7 +2383,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
       g.chats.push(r);
       by.set(cardOf(u), g);
     }
-    // A folder Friday made for one session ("ask-clean-out-folder-2") is no group of its own: its session stays in Recent until a
+    // A folder ACode made for one session ("ask-clean-out-folder-2") is no group of its own: its session stays in Recent until a
     // second one works there (audit CODE-20 A, Arun 2026-11-04: one-session groups with letter tiles fragmented the list).
     // A repo whose only threads started elsewhere still has its card, holding their linked rows.
     for (const key of linkedBy.keys()) if (!by.has(key)) by.set(key, { key, name: keyName(key), chats: [] });
@@ -2392,7 +2392,7 @@ function SessionsList({ p }: { p: SidebarProps }) {
   const filed = new Set(repoGroups.flatMap((g) => g.chats.map((c) => c.sid)));
   // Each folder's project as its Manager reads it: where it is, how many threads run there, how many wait on you.
   // Every project with a thread, those whose threads all wait in Needs you included: they leave the project's card for Needs you,
-  // and the Captains bar said "Pick a project folder first" with none left (2026-11-28). A folder Friday made is a project too.
+  // and the Captains bar said "Pick a project folder first" with none left (2026-11-28). A folder ACode made is a project too.
   const mgrGroups = (() => {
     const by = new Map<string, { key: string; name: string; chats: RecentSession[] }>(repoGroups.map((g) => [g.key, { key: g.key, name: g.name, chats: [...g.chats] }]));
     for (const r of loose) {
@@ -2867,7 +2867,7 @@ function PickBar({ picked, projects, ask, onDone, update, remove, del, createPro
 
 /** What the Code list shows: everything, or only what needs you, works, or finished unseen. */
 type SbFilter = "all" | "needs" | "working" | "unread";
-const FILTER_KEY = "friday.sidebar.filter";
+const FILTER_KEY = "acode.sidebar.filter";
 /** The list's filter, set from the filter button beside New thread (Head) and read by the list, kept in this browser. */
 let sbFilterNow: SbFilter = (() => {
   try {
@@ -2983,7 +2983,7 @@ function ChatRowView({
   inCard?: boolean;
   /**
    * Shown on the card of a repo it also works in, not its own (Arun, 2026-11-30: "list the multi-repo thread under each project in
-   * the sidebar too", mock B in Friday Work HQ/product/designs/2026-11-30-sessions-plus/sidebar-repos.html): its home's name. A
+   * the sidebar too", mock B in ACode Work HQ/product/designs/2026-11-30-sessions-plus/sidebar-repos.html): its home's name. A
    * quieter row at the card's end: its live ring, dimmed, the home named at its end with a link; it opens the same thread, but the
    * row on its home card is the one marked open, carried or scrolled to.
    */

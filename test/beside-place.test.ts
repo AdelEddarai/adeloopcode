@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { defaultPlace, hasNotch, mateFor, placeBounds } from "../src/beside.js";
 
-// Friday beside you, phase 5: one Friday agent that gives the task to the right crew mate, and where it sits.
+// ACode beside you, phase 5: one ACode agent that gives the task to the right crew mate, and where it sits.
 
 const ivy = { id: "ivy", name: "Ivy", lane: "ops", apps: { gmail: {}, "google-calendar": {} } };
 const rex = { id: "rex", name: "Rex", lane: "growth", apps: { slack: {}, linear: {} } };

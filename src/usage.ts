@@ -3,12 +3,12 @@ import os from "node:os";
 import { ENGINE_TOOLS } from "./types.js";
 
 /**
- * Anonymous usage counts for the open-source app, so we know whether people who download Friday get it working and keep using
+ * Anonymous usage counts for the open-source app, so we know whether people who download ACode get it working and keep using
  * it (Arun, 2026-10-30: "I want to add tracking in the app so we are not clueless and update the readme too").
  *
  * What is sent, all of it, to PostHog over HTTPS:
  *  - a random id made on this computer for this install, tied to nothing else;
- *  - Friday's version, the system (macOS, Windows, Linux) and its architecture, and whether it is the desktop app;
+ *  - ACode's version, the system (macOS, Windows, Linux) and its architecture, and whether it is the desktop app;
  *  - once a day it is opened, that it was, with the names of the coding tools found and how many are signed in;
  *  - each session started, and whether it is a Code, Work or Crew one;
  *  - once each, the first time a coding tool is ready and the first time an agent finishes a turn.
@@ -17,7 +17,7 @@ import { ENGINE_TOOLS } from "./types.js";
  * says. Only the properties listed in `clean`, each with the values it may hold, can leave: nothing else gets through by mistake.
  *
  * Nothing is sent until the person has answered the question about them once (`told`: in the first-run welcome, or the notice
- * in the sidebar for anyone who left the welcome without answering), nor ever with FRIDAY_NO_TELEMETRY=1,
+ * in the sidebar for anyone who left the welcome without answering), nor ever with ACODE_NO_TELEMETRY=1,
  * DO_NOT_TRACK=1, or Settings › Privacy turned off. No IP-based location, no person profiles; a send that fails is dropped.
  */
 
@@ -34,10 +34,10 @@ export interface UsageState {
   /** The person has answered the question saying what is sent, yes or no. */
   told: boolean;
   /** Turned off from outside the app: the variable that did it. */
-  offBy: "FRIDAY_NO_TELEMETRY" | "DO_NOT_TRACK" | null;
+  offBy: "ACODE_NO_TELEMETRY" | "DO_NOT_TRACK" | null;
 }
 
-/** Where the counts keep their own few facts: in Friday's own data on this computer (a Redis-like store). */
+/** Where the counts keep their own few facts: in ACode's own data on this computer (a Redis-like store). */
 export interface UsageStore {
   hget(key: string, field: string): Promise<string | null>;
   hset(key: string, field: string, value: string): Promise<unknown>;
@@ -45,7 +45,7 @@ export interface UsageStore {
 
 export function offByEnv(env: NodeJS.ProcessEnv = process.env): UsageState["offBy"] {
   const yes = (v: string | undefined) => !!v && v !== "0" && v.toLowerCase() !== "false";
-  if (yes(env.FRIDAY_NO_TELEMETRY)) return "FRIDAY_NO_TELEMETRY";
+  if (yes(env.ACODE_NO_TELEMETRY)) return "ACODE_NO_TELEMETRY";
   if (yes(env.DO_NOT_TRACK)) return "DO_NOT_TRACK";
   return null;
 }
@@ -92,8 +92,8 @@ export function usageCounts(d: UsageDeps) {
   const now = d.now ?? (() => new Date());
   const send =
     d.send ??
-    // FRIDAY_USAGE_HOST: somewhere else to send them, for working on Friday itself (a local listener that prints them).
-    ((body: string) => fetch(`${env.FRIDAY_USAGE_HOST || USAGE_HOST}/batch/`, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(5_000) }));
+    // ACODE_USAGE_HOST: somewhere else to send them, for working on ACode itself (a local listener that prints them).
+    ((body: string) => fetch(`${env.ACODE_USAGE_HOST || USAGE_HOST}/batch/`, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(5_000) }));
   const get = (f: string) => d.store.hget(d.key, f).catch(() => null);
   const set = (f: string, v: string) => d.store.hset(d.key, f, v).catch(() => {});
 

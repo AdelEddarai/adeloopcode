@@ -4,26 +4,26 @@ import type http from "node:http";
 import path from "node:path";
 
 /**
- * This install's key: what every request to Friday on this computer must carry (app.ts, the open-source edition).
+ * This install's key: what every request to ACode on this computer must carry (app.ts, the open-source edition).
  *
- * Friday here has no sign-in, and what reaches it can start coding tools and open a terminal. It answers 127.0.0.1 only and
+ * ACode here has no sign-in, and what reaches it can start coding tools and open a terminal. It answers 127.0.0.1 only and
  * turns away other sites' pages (app.ts localOnly), but a program needs neither: anything on the computer could connect and say
- * it was Friday's own page. So another account on a shared computer, a container on the host's network, or an app kept in a
+ * it was ACode's own page. So another account on a shared computer, a container on the host's network, or an app kept in a
  * sandbox had a shell as this person (security audit 2026-11-27, server H2). Now each request carries this key, which is in a
  * file only this person's account can read (0600, as outside-mcp.ts keeps its token):
  *
- * - Friday's own window is given it as a cookie by the app itself (desktop.ts), never in an address.
+ * - ACode's own window is given it as a cookie by the app itself (desktop.ts), never in an address.
  * - A browser is let in by a link that works once and for a few minutes (`enterLink`), which the command opens and prints; the
  *   page it lands on trades it for the cookie. The link's pass is in the part of an address a browser never sends (after #), so
  *   it is in no request line and no log.
- * - Programs of Friday's own (its runners, the phone's listener, a computer linked to it) send it as a header.
+ * - Programs of ACode's own (its runners, the phone's listener, a computer linked to it) send it as a header.
  *
  * What it does not stop: a program running as this same person can read the file, as it can read everything else of theirs.
  */
 
 export const KEY_FILE = "local-key";
 export const KEY_HEADER = "x-friday-key";
-/** Cookies are kept by host and not by port, and two Fridays (another folder's, a host's through its tunnel) share 127.0.0.1: one each. */
+/** Cookies are kept by host and not by port, and two ACodes (another folder's, a host's through its tunnel) share 127.0.0.1: one each. */
 export const keyCookie = (port: number | string) => `friday_key_${port}`;
 
 /** This install's key, made the first time and kept to its owner alone. */
@@ -38,7 +38,7 @@ export function localKey(home: string): string {
   return readFileSync(file, "utf8").trim();
 }
 
-/** The key beside a Friday already running, for a second start that only opens it (start.ts `already`). "" when it has none. */
+/** The key beside a ACode already running, for a second start that only opens it (start.ts `already`). "" when it has none. */
 export function keptKey(home: string): string {
   try {
     return readFileSync(path.join(home, KEY_FILE), "utf8").trim();
@@ -73,7 +73,7 @@ const TICKET_MAX_MS = 15 * 60_000;
 const mac = (key: string, body: string) => createHmac("sha256", key).update(`friday-enter:${body}`).digest("base64url");
 
 /**
- * A pass into Friday for a browser: good once, for a few minutes, made by whoever can read the key (the command, the app).
+ * A pass into ACode for a browser: good once, for a few minutes, made by whoever can read the key (the command, the app).
  * It is not the key: seen after it was used, or after its time, it opens nothing.
  */
 export function mintTicket(key: string, ttlMs = 5 * 60_000, now = Date.now()): string {
@@ -104,7 +104,7 @@ export class Tickets {
 /**
  * What still answers without the key, each because it checks a credential of its own or holds nothing of the person's:
  * the app's own files (the same for everyone; a page's manifest and icons are asked for without cookies), whether this is
- * Friday and how a host is (start.ts, hosts.ts), an agent outside Friday (its token, outside-mcp.ts), a webhook (its key), an
+ * ACode and how a host is (start.ts, hosts.ts), an agent outside ACode (its token, outside-mcp.ts), a webhook (its key), an
  * MCP sign-in coming back from the person's browser (its one-time state; it arrives from another site, so without the cookie),
  * and what a frame with no origin of its own reads, which a browser sends no cookie for: a made page's pictures (their pass,
  * work-frame.ts) and a backdrop's files.
@@ -124,7 +124,7 @@ export function keylessRoute(method: string, pathname: string, query: URLSearchP
 export const enterLink = (url: string, key: string, ttlMs?: number) => `${url.replace(/\/+$/, "")}/#k=${mintTicket(key, ttlMs)}`;
 
 /**
- * What a browser without the key is shown instead of Friday. With a pass in its address it trades it for the cookie and goes
+ * What a browser without the key is shown instead of ACode. With a pass in its address it trades it for the cookie and goes
  * on to where it was headed; without one it says how to get in. Nothing of the person's is in it.
  */
 export function enterPage(): { html: string; headers: Record<string, string> } {
@@ -149,7 +149,7 @@ enter();`;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Friday</title>
+<title>ACode</title>
 <style nonce="${nonce}">
   html { color-scheme: light dark; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 15px/1.5 system-ui, sans-serif; background: #fafaf9; color: #1c1c1c; }
@@ -162,11 +162,11 @@ enter();`;
 </head>
 <body>
 <main>
-  <p id="wait">Opening Friday…</p>
+  <p id="wait">Opening ACode…</p>
   <div id="how" hidden>
-    <h1>This browser hasn't been let into Friday yet</h1>
-    <p>Friday runs on this computer and only opens for you. To use it here, start Friday again from a terminal with the command you used before. It finds the one already running and opens it here, let in.</p>
-    <p>If Friday is the desktop app, use its own window.</p>
+    <h1>This browser hasn't been let into ACode yet</h1>
+    <p>ACode runs on this computer and only opens for you. To use it here, start ACode again from a terminal with the command you used before. It finds the one already running and opens it here, let in.</p>
+    <p>If ACode is the desktop app, use its own window.</p>
   </div>
 </main>
 <script nonce="${nonce}">${script}</script>

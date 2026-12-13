@@ -7,7 +7,7 @@ import "./settings.css";
 /**
  * Settings' page pieces (Arun, 2026-12-04, approving the redesign mock): a heading over a card of rows, each row its label on the
  * left and its control on the right; a long explanation behind a "?" rather than grey text under every label; the rows most
- * people never change folded under More; one status badge. Built on the vendored affectUI kit (components/affect) in Friday's
+ * people never change folded under More; one status badge. Built on the vendored affectUI kit (components/affect) in ACode's
  * tokens, so both themes and frosted follow.
  */
 
@@ -97,7 +97,7 @@ export function SetRow({
   badge?: ReactNode;
   /** Quiet words beside the label: an account, "Nothing yet", "3 accounts". */
   meta?: ReactNode;
-  /** One short line under the label, only where it changes what you'd do ("Allow Friday in System Settings"). */
+  /** One short line under the label, only where it changes what you'd do ("Allow ACode in System Settings"). */
   sub?: ReactNode;
   /** A 32px tile before the label: a tool's mark, a service's icon. */
   icon?: ReactNode;

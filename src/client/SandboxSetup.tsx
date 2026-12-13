@@ -1,6 +1,6 @@
 /**
  * Sandbox › Set up (Arun, 2026-12-01: "how am i able to setup coding tools in the sandbox and stuff as well giving the users
- * options", then "Build it" from Friday Work HQ/product/designs/2026-11-30-sessions-plus/sandbox-setup.html). Tools: which coding
+ * options", then "Build it" from ACode Work HQ/product/designs/2026-11-30-sessions-plus/sandbox-setup.html). Tools: which coding
  * tools the sandbox's image has, and how each signs in there (a token, this computer's login, or signed in once inside). Setup for
  * the folder: what its image starts from, what else it installs, the command run first, the variables every sandbox gets, and
  * Colima's size. The runner's side is runner/sandbox-setup.ts and sandbox-manage.ts.
@@ -184,7 +184,7 @@ export default function SandboxSetup({ identity, folder, open, onClose, onChange
             <div className="sbs-label">Starts from</div>
             {(
               [
-                ["friday", "Friday's image", "Node 22, git, ripgrep, and the tools you picked", true],
+                ["friday", "ACode's image", "Node 22, git, ripgrep, and the tools you picked", true],
                 ["devcontainer", "This repo's dev container", v.found?.devcontainer ? `${v.found.devcontainer}, found in ${folderName(folder)}` : `None in ${folderName(folder)}`, !!v.found?.devcontainer],
                 ["dockerfile", "A Dockerfile", v.found?.dockerfile ? `${v.found.dockerfile}, found in ${folderName(folder)}` : ".friday/sandbox.Dockerfile in the folder", !!v.found?.dockerfile],
               ] as [Base, string, string, boolean][]

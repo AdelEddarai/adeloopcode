@@ -140,14 +140,14 @@ export function baseActions(p: {
   return [
     { id: "new", label: isLocal() ? "New thread" : "New session", hint: "↵", icon: "plus", group: "Session", run: p.newSession },
     ...(p.search ? [{ id: "search", label: "Search sessions and what was said", hint: shortcut("⌘⇧F"), icon: "search" as const, group: "Session", run: p.search }] : []),
-    ...(p.local ? [{ id: "from-ticket", label: "From a ticket", hint: "Issue → PR", icon: "flag" as const, group: "Session", run: () => void dispatchEvent(new Event("friday:from-ticket")) }] : []),
+    ...(p.local ? [{ id: "from-ticket", label: "From a ticket", hint: "Issue → PR", icon: "flag" as const, group: "Session", run: () => void dispatchEvent(new Event("acode:from-ticket")) }] : []),
     // Spec 26, for engineers in teams: each a sheet opened only when asked (eng/EngDesk.tsx).
     ...(p.local
       ? [
-          { id: "eng-standup", label: "Standup", hint: "Copy yesterday, today, blocked", icon: "clock" as const, group: "Session", run: () => void dispatchEvent(new CustomEvent("friday:eng", { detail: { sheet: "standup" } })) },
-          { id: "eng-review", label: "Review a pull request", hint: "#491", icon: "gitPullRequest" as const, group: "Session", run: () => void dispatchEvent(new CustomEvent("friday:eng", { detail: { sheet: "review" } })) },
-          { id: "eng-oncall", label: "On-call: paste an alert", hint: "Find the commit", icon: "flag" as const, group: "Session", run: () => void dispatchEvent(new CustomEvent("friday:eng", { detail: { sheet: "oncall" } })) },
-          { id: "eng-log", label: "What went out", hint: "Everything sent as you", icon: "shield" as const, group: "Go to", run: () => void dispatchEvent(new CustomEvent("friday:eng", { detail: { sheet: "log" } })) },
+          { id: "eng-standup", label: "Standup", hint: "Copy yesterday, today, blocked", icon: "clock" as const, group: "Session", run: () => void dispatchEvent(new CustomEvent("acode:eng", { detail: { sheet: "standup" } })) },
+          { id: "eng-review", label: "Review a pull request", hint: "#491", icon: "gitPullRequest" as const, group: "Session", run: () => void dispatchEvent(new CustomEvent("acode:eng", { detail: { sheet: "review" } })) },
+          { id: "eng-oncall", label: "On-call: paste an alert", hint: "Find the commit", icon: "flag" as const, group: "Session", run: () => void dispatchEvent(new CustomEvent("acode:eng", { detail: { sheet: "oncall" } })) },
+          { id: "eng-log", label: "What went out", hint: "Everything sent as you", icon: "shield" as const, group: "Go to", run: () => void dispatchEvent(new CustomEvent("acode:eng", { detail: { sheet: "log" } })) },
         ]
       : []),
     ...(p.newAgent ? [{ id: "new-agent", label: "New agent", icon: "agent" as const, group: "Create", run: p.newAgent }] : []),
@@ -162,7 +162,7 @@ export function baseActions(p: {
           { id: "mcp", label: "Plugins", hint: "Customize", icon: "sliders" as const, group: "Go to", run: () => p.goto("mcp") },
           { id: "skills", label: "Skills", hint: "Customize", icon: "sliders" as const, group: "Go to", run: () => p.goto("skills") },
           // Point at it (point-key.ts) for whoever hasn't learnt its key yet (Arun, 2026-12-02).
-          { id: "point", label: "Point at it", hint: shortcut("⌥⇧"), icon: "navPoint" as const, group: "Session", run: () => void dispatchEvent(new Event("friday:point-at-it")) },
+          { id: "point", label: "Point at it", hint: shortcut("⌥⇧"), icon: "navPoint" as const, group: "Session", run: () => void dispatchEvent(new Event("acode:point-at-it")) },
         ]
       : [{ id: "needs", label: "Needs you", icon: "hand" as const, group: "Go to", run: () => p.goto("needs") }]),
     // One list of automations, the coding tools' and the crew's workflows (the "Why Crew" plan, 2026-11-13): found by either name.
@@ -180,7 +180,7 @@ export function baseActions(p: {
         ]),
     { id: "settings", label: "Settings", icon: "settings", group: "Go to", run: () => p.goto("settings") },
     // Every Settings section by name, so "appearance" or "shortcuts" lands on its page without a second search.
-    ...SECTIONS.map((s) => ({ id: `settings-${s.id}`, label: `Settings · ${s.label}`, icon: "settings" as const, group: "Go to", run: () => dispatchEvent(new CustomEvent("friday:settings", { detail: { tab: s.id } })) })),
+    ...SECTIONS.map((s) => ({ id: `settings-${s.id}`, label: `Settings · ${s.label}`, icon: "settings" as const, group: "Go to", run: () => dispatchEvent(new CustomEvent("acode:settings", { detail: { tab: s.id } })) })),
     // The waiting cards come last in the Tab order (after the page); this goes straight to the first one.
     ...(typeof document !== "undefined" && document.querySelector(".sb-group-needs .dass-row")
       ? [{ id: "waiting", label: "Go to what is waiting on you", icon: "hand" as const, group: "Go to", run: () => requestAnimationFrame(() => document.querySelector<HTMLElement>(".sb-group-needs .dass-row")?.focus()) }]
@@ -230,7 +230,7 @@ export function Palette({ actions, onClose, onNew }: { actions: Action[]; onClos
     const g = paletteGroups(actions, q);
     // "review #491" (spec 26, item 6): that pull request read for you, first.
     const pr = isLocal() ? /^review\s+(#?\d{1,7}|[\w.-]+\/[\w.-]+#\d{1,7}|https:\/\/github\.com\/\S+\/pull\/\d+\S*)$/i.exec(q.trim()) : null;
-    if (pr) g.unshift({ group: "Review", items: [{ id: "eng-review-ref", label: `Review ${pr[1]}`, icon: "gitPullRequest", group: "Review", run: () => void dispatchEvent(new CustomEvent("friday:eng", { detail: { sheet: "review", ref: pr[1] } })) }] });
+    if (pr) g.unshift({ group: "Review", items: [{ id: "eng-review-ref", label: `Review ${pr[1]}`, icon: "gitPullRequest", group: "Review", run: () => void dispatchEvent(new CustomEvent("acode:eng", { detail: { sheet: "review", ref: pr[1] } })) }] });
     // ⌘K used to go straight to a new session: a task typed here still gets one, as the last row (the first when nothing else matches).
     if (onNew && q.trim().length >= 2) g.push({ group: "Start", items: [{ id: "new-with", label: `${isLocal() ? "New thread" : "New session"}: “${q.trim()}”`, icon: "plus", group: "Start", run: () => onNew(q.trim()) }] });
     return g;

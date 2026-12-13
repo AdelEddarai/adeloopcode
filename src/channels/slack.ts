@@ -3,9 +3,9 @@ import { WebSocket } from "ws";
 import { ENGINE_MODEL_INFO, ENGINE_TOOLS, type EngineMode, type EngineTool } from "../types.js";
 
 /**
- * Friday in Slack, from this computer (spec 08): Slack's side only. The person makes a Slack app of their own from the manifest
- * below (one link that fills in Slack's new-app form), installs it, and pastes its two tokens. Friday then holds a Socket Mode
- * connection: Slack sends mentions, thread replies, DMs, button presses, `/friday` and the "Send to Friday" shortcut down it, and
+ * ACode in Slack, from this computer (spec 08): Slack's side only. The person makes a Slack app of their own from the manifest
+ * below (one link that fills in Slack's new-app form), installs it, and pastes its two tokens. ACode then holds a Socket Mode
+ * connection: Slack sends mentions, thread replies, DMs, button presses, `/friday` and the "Send to ACode" shortcut down it, and
  * nothing has to reach this computer from outside. Replies go out with Slack's Web API.
  *
  * The hosted Team edition's Slack app (src/slack.ts) is a different thing: one app for many workspaces, over HTTP events.
@@ -25,14 +25,14 @@ export function slackBody(args: Record<string, unknown>, token: string): { heade
 }
 
 /** Slack's Web API, or a stand-in's (tests). */
-export const slackApiBase = (env: NodeJS.ProcessEnv = process.env) => env.FRIDAY_SLACK_URL?.replace(/\/+$/, "") || "https://slack.com/api";
+export const slackApiBase = (env: NodeJS.ProcessEnv = process.env) => env.ACODE_SLACK_URL?.replace(/\/+$/, "") || "https://slack.com/api";
 
 /**
- * Friday's Slack relay (src/slack-relay.ts, spec 11's Add to Slack): where this computer's connection for Friday's own Slack app
- * goes. Friday's hosted service, beside the reach relay, unless FRIDAY_SLACK_RELAY names another (wss://…) or FRIDAY_RELAY is off.
+ * ACode's Slack relay (src/slack-relay.ts, spec 11's Add to Slack): where this computer's connection for ACode's own Slack app
+ * goes. ACode's hosted service, beside the reach relay, unless ACODE_SLACK_RELAY names another (wss://…) or ACODE_RELAY is off.
  */
 export function slackRelayUrl(env: NodeJS.ProcessEnv = process.env): string | null {
-  // Friday's own Slack app and its relay are Arun's build's (Arun, 2026-12-09); the open-source edition uses an app of your own.
+  // ACode's own Slack app and its relay are Arun's build's (Arun, 2026-12-09); the open-source edition uses an app of your own.
   return null;
 }
 
@@ -43,13 +43,13 @@ export function relayCredentials(): { id: string; secret: string } {
 
 /**
  * What the app asks for: mentions and DMs, posting and editing its own messages, reading the threads it's in, and who people are;
- * spec 11 adds posting proof clips (files), the channels it's in (asks missed while Friday was closed), and reactions both ways
+ * spec 11 adds posting proof clips (files), the channels it's in (asks missed while ACode was closed), and reactions both ways
  * (👀 on an ask, 👎 on a reply as feedback).
  */
 export const SLACK_BOT_SCOPES = ["app_mentions:read", "chat:write", "channels:history", "groups:history", "im:history", "mpim:history", "im:write", "im:read", "channels:read", "groups:read", "users:read", "users:read.email", "commands", "reactions:write", "reactions:read", "files:write", "assistant:write"];
 
 /**
- * Friday in Slack's AI side pane (Slack's "Agents & AI apps": the app's own pane beside any channel, Arun 2026-12-09: "Close gaps
+ * ACode in Slack's AI side pane (Slack's "Agents & AI apps": the app's own pane beside any channel, Arun 2026-12-09: "Close gaps
  * too"): what it says it is there, and the asks it offers to start with.
  */
 export const ASSISTANT_DESCRIPTION = "Your coding tools and crew, on your own computer. Ask for a fix, a review or an answer.";
@@ -61,7 +61,7 @@ export const SUGGESTED_PROMPTS = [
 ];
 
 /** The app, as Slack's "From a manifest" form takes it. */
-export function slackManifest(name = "Friday") {
+export function slackManifest(name = "ACode") {
   return {
     display_information: { name, description: "Your coding agents, from Slack. Runs on your own computer.", background_color: "#141414" },
     features: {
@@ -69,7 +69,7 @@ export function slackManifest(name = "Friday") {
       app_home: { home_tab_enabled: false, messages_tab_enabled: true, messages_tab_read_only_enabled: false },
       assistant_view: { assistant_description: ASSISTANT_DESCRIPTION, suggested_prompts: SUGGESTED_PROMPTS },
       slash_commands: [{ command: "/friday", description: "Start work, or see what's running", usage_hint: "[what to do]", should_escape: false }],
-      shortcuts: [{ name: "Send to Friday", type: "message", callback_id: "send_to_friday", description: "Turn this message into work for Friday" }],
+      shortcuts: [{ name: "Send to ACode", type: "message", callback_id: "send_to_friday", description: "Turn this message into work for ACode" }],
     },
     oauth_config: { scopes: { bot: SLACK_BOT_SCOPES } },
     settings: {
@@ -82,7 +82,7 @@ export function slackManifest(name = "Friday") {
   };
 }
 
-/** Slack's new-app page with Friday's manifest filled in. */
+/** Slack's new-app page with ACode's manifest filled in. */
 export const slackNewAppUrl = () => `https://api.slack.com/apps?new_app=1&manifest_json=${encodeURIComponent(JSON.stringify(slackManifest()))}`;
 
 export class SlackError extends Error {
@@ -100,20 +100,20 @@ const SLACK_WORDS: Record<string, string> = {
   not_authed: "Slack didn't get a token.",
   account_inactive: "That Slack app was removed or its tokens revoked.",
   token_revoked: "That token was revoked in Slack.",
-  missing_scope: "The app is missing a permission. Create it again from Friday's link, which asks for all of them.",
-  not_in_channel: "Friday isn't in that channel. Invite it with /invite @Friday.",
-  channel_not_found: "Friday can't see that channel. Invite it with /invite @Friday.",
-  ratelimited: "Slack asked Friday to slow down. It tries again in a minute.",
-  timeout: "Slack didn't answer in time. Friday keeps trying.",
-  unreachable: "Friday can't reach Slack. Check the internet connection; Friday keeps trying.",
-  http_500: "Slack isn't answering right now. Friday keeps trying.",
-  http_502: "Slack isn't answering right now. Friday keeps trying.",
-  http_503: "Slack isn't answering right now. Friday keeps trying.",
-  http_504: "Slack isn't answering right now. Friday keeps trying.",
+  missing_scope: "The app is missing a permission. Create it again from ACode's link, which asks for all of them.",
+  not_in_channel: "ACode isn't in that channel. Invite it with /invite @ACode.",
+  channel_not_found: "ACode can't see that channel. Invite it with /invite @ACode.",
+  ratelimited: "Slack asked ACode to slow down. It tries again in a minute.",
+  timeout: "Slack didn't answer in time. ACode keeps trying.",
+  unreachable: "ACode can't reach Slack. Check the internet connection; ACode keeps trying.",
+  http_500: "Slack isn't answering right now. ACode keeps trying.",
+  http_502: "Slack isn't answering right now. ACode keeps trying.",
+  http_503: "Slack isn't answering right now. ACode keeps trying.",
+  http_504: "Slack isn't answering right now. ACode keeps trying.",
 };
 
 /** The longest Retry-After waited out in a call (seconds): longer is said rather than waited for. */
-const SLACK_RETRY_MAX_S = Number(process.env.FRIDAY_SLACK_RETRY_MAX_S) || 20;
+const SLACK_RETRY_MAX_S = Number(process.env.ACODE_SLACK_RETRY_MAX_S) || 20;
 
 const AUTH_CODES = new Set(["invalid_auth", "not_authed", "account_inactive", "token_revoked"]);
 
@@ -231,7 +231,7 @@ export class SlackApi {
   }
 
   /**
-   * The line under the message box in Friday's side pane ("is working…"), cleared with "" or by Friday's next message there. Only
+   * The line under the message box in ACode's side pane ("is working…"), cleared with "" or by ACode's next message there. Only
    * a side-pane thread has one; anywhere else Slack says no, which is fine, since the card says it too.
    */
   async paneStatus(channel: string, thread: string, status: string): Promise<void> {
@@ -296,11 +296,11 @@ export class SlackSocket {
     private onEnvelope: (e: SocketEnvelope) => void | Promise<void>,
     private env: NodeJS.ProcessEnv = process.env,
     private onState: (s: "off" | "connecting" | "on", error?: string) => void = () => {},
-    /** Where to connect instead of Slack's Socket Mode (Friday's relay, for its own app): the address and what to send with it. */
+    /** Where to connect instead of Slack's Socket Mode (ACode's relay, for its own app): the address and what to send with it. */
     private through: () => { url: string; headers: Record<string, string> } | null = () => null,
   ) {}
 
-  /** A message up the connection (to Friday's relay: asking for the Add to Slack link, forgetting this computer). */
+  /** A message up the connection (to ACode's relay: asking for the Add to Slack link, forgetting this computer). */
   send(o: Record<string, unknown>): boolean {
     if (this.ws?.readyState !== WebSocket.OPEN) return false;
     this.ws.send(JSON.stringify(o));
@@ -445,7 +445,7 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Who an ask names to do it: a coding tool ("with Codex", "have Claude Code do it", "Cursor: fix…") or a crew mate ("ask Ivy",
- * "Ivy, look at…"). A crew mate wins over a tool of the same name; nothing named is Friday's own pick (routing.ts).
+ * "Ivy, look at…"). A crew mate wins over a tool of the same name; nothing named is ACode's own pick (routing.ts).
  */
 export function askedOf(text: string, tools: { id: string; names: string[] }[], crew: { id: string; name: string }[]): { tool?: string; mate?: { id: string; name: string } } {
   const t = text.trim();
@@ -467,7 +467,7 @@ export function plainIntent(text: string): "mute" | "stop" | "status" | null {
 
 /**
  * A race, said in the ask (Arun, 2026-12-09: "Close gaps too"; the IDE's Race): "race it", "race this", "race Codex and Claude Code",
- * "Codex vs Cursor, race them". The tools it names, in the order named; fewer than two named means Friday picks the rest from those
+ * "Codex vs Cursor, race them". The tools it names, in the order named; fewer than two named means ACode picks the rest from those
  * ready. Null when it isn't a race ("fix the race condition" isn't).
  */
 export function raceAsk(text: string, tools: { id: string; names: string[] }[]): { tools: string[]; task: string } | null {
@@ -512,7 +512,7 @@ export function took(ms: number): string {
 // ── How it runs, said in the ask (Arun, 2026-11-24: "add more controls over the slack in the chat... like what coding tool to run
 // and stuff.... like be very advanced but simple with it") ────────────────────────────────────────────────────────────────
 
-/** The tool, model, way of working and folder an ask or a channel names; anything unnamed is Friday's own pick. */
+/** The tool, model, way of working and folder an ask or a channel names; anything unnamed is ACode's own pick. */
 export type RunPick = { tool?: EngineTool; model?: string; mode?: EngineMode; folder?: string };
 
 /** A way of working, as people say it. */

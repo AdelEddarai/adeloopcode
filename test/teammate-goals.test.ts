@@ -27,7 +27,7 @@ describe("cleanGoal", () => {
   });
   it("refuses one with no title, and drops a bad date, a bad time and a bad zone", () => {
     assert.equal(cleanGoal({ target: 5 }, "g"), null);
-    const g = cleanGoal({ title: "x", due: "Friday", at: "25:00", tz: "Mars/Base" }, "g")!;
+    const g = cleanGoal({ title: "x", due: "ACode", at: "25:00", tz: "Mars/Base" }, "g")!;
     assert.equal(g.due, undefined);
     assert.equal(g.at, "09:00");
     assert.equal(g.tz, "UTC");
@@ -108,7 +108,7 @@ describe("the goal check", () => {
     assert.ok(text.includes("[s1] Post the notes on X (waiting, needs the person's go)"), text);
     assert.ok(text.includes("Don't suggest these again"), text);
     assert.equal(checkWord(text), "daily check");
-    const ev = (seq: number, body: SessionEvent["body"], kind: "system" | "human" = "system") => ({ seq, ts: seq, lane: "l1", actor: { id: "friday", name: "Friday", kind }, body }) as SessionEvent;
+    const ev = (seq: number, body: SessionEvent["body"], kind: "system" | "human" = "system") => ({ seq, ts: seq, lane: "l1", actor: { id: "friday", name: "ACode", kind }, body }) as SessionEvent;
     const events = [ev(1, { type: "instruction", text, interrupt: false } as SessionEvent["body"]), ev(2, { type: "run.started", causedBy: 1 } as SessionEvent["body"]), ev(3, { type: "agent.message", text: "NO_UPDATE", toolCalls: [] } as unknown as SessionEvent["body"]), ev(4, { type: "run.ended", outcome: "done" } as SessionEvent["body"])];
     assert.deepEqual(whyRun(events, events[1]!), { kind: "goal", label: "Goal · daily check" });
     assert.deepEqual([...quietCheckIns(events).quiet].sort(), [1, 2, 3, 4]);

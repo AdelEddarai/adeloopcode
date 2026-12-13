@@ -5,7 +5,7 @@ import type { Identity } from "../storage.js";
 import { isFolderMissing, type IdeListParams, type IdeListResult } from "../../ide-contract.js";
 
 /**
- * Session restore (Arun, 2026-11-19, wave 4: "quit Friday mid-work and come back exactly where you were: the folder, open files and
+ * Session restore (Arun, 2026-11-19, wave 4: "quit ACode mid-work and come back exactly where you were: the folder, open files and
  * layout, the chat tabs, scroll positions, and agents that were running"). What comes back, and from where:
  *   - the folder: mode.ts keeps the last one in localStorage; checked here that it is still there;
  *   - the IDE's open files and layout: the IDE's own, kept per folder in its page's storage, which only survives a launch because
@@ -21,7 +21,7 @@ interface Place {
   off?: number;
   top: number;
 }
-const KEY = "friday.code.scroll";
+const KEY = "acode.code.scroll";
 const KEEP = 60;
 let places: Record<string, Place> | null = null;
 

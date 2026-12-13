@@ -83,7 +83,7 @@ function FileChip({ text, path, line, onOpen }: { text: string; path: string; li
     const said = (e.currentTarget as HTMLElement).closest?.<HTMLElement>("[data-lane]")?.dataset.lane;
     const lane = said && said !== "main" ? said : undefined;
     // The session view takes the event and says so; nobody taking it means there is no file view here.
-    const taken = !window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path, line, outside, ide: e.shiftKey, from: e.currentTarget as Element, ...(lane ? { lane } : {}) }, cancelable: true }));
+    const taken = !window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, line, outside, ide: e.shiftKey, from: e.currentTarget as Element, ...(lane ? { lane } : {}) }, cancelable: true }));
     if (!taken) copy();
   };
   const ranged = /^(.+?):(\d+(?:[-–]\d+)?)$/.exec(text);
@@ -101,7 +101,7 @@ function FileChip({ text, path, line, onOpen }: { text: string; path: string; li
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY, ...(lane ? { lane } : {}) });
       }}
-      title={copied ? "Path copied" : `Open ${path}${line ? ` at line ${line}` : ""}${ide ? " · Shift-click for the IDE" : ""}${window.fridayDesktop?.openIn ? ` · ${IS_MAC ? "⌘" : "Ctrl"}-click for your editor` : ""}`}
+      title={copied ? "Path copied" : `Open ${path}${line ? ` at line ${line}` : ""}${ide ? " · Shift-click for the IDE" : ""}${window.acodeDesktop?.openIn ? ` · ${IS_MAC ? "⌘" : "Ctrl"}-click for your editor` : ""}`}
       aria-label={`Open ${text}`}
     >
       <FileIcon path={path} size={14} />

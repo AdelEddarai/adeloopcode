@@ -112,7 +112,7 @@ export function projectFile(raw: string): string | null {
     // As it came.
   }
   if (/node_modules|^\/?@(vite|react-refresh|id)\b|\/_next\/static\/chunks\/|^\/?\.vite\//.test(p)) return null;
-  // A page served through Friday (a hosted Friday, a linked machine): its ticket's prefix isn't part of the project.
+  // A page served through ACode (a hosted ACode, a linked machine): its ticket's prefix isn't part of the project.
   p = p.replace(/^\/api\/preview\/[\w-]+(?=\/)/, "");
   p = p.replace(/^\/@fs\//, "/").replace(/^(\.\.?\/)+/, "").replace(/^\/+/, "");
   // A path from the root of the disk (Vite's /@fs/): from the first of the folders projects keep their code in.

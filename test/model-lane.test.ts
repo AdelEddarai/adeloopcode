@@ -17,7 +17,7 @@ import { laneOwnModel, ownLaneNote, ownLaneRun } from "../src/model-lane.js";
 import { initialState, type LaneEngine, type SessionState } from "../src/session/projection.js";
 import { MAIN_LANE, SESSION_LANES, type Lane } from "../src/types.js";
 
-process.env.FRIDAY_TEAMMATES_DRY = "1";
+process.env.ACODE_TEAMMATES_DRY = "1";
 
 const lane = (id: string, name: string, more: Partial<Lane> = {}): Lane => ({ id, name, agent: null, control: { kind: "open" }, controlMode: "ask", trigger: { kind: "manual" }, ...more });
 const engine = (more: Partial<LaneEngine> = {}): LaneEngine => ({ hostId: "local", hostName: "Me", cwd: "/code/shop", mode: "full", online: true, sinceSeq: 1, ...more }) as LaneEngine;
@@ -48,7 +48,7 @@ test("laneOwn: an agent on the owner's own model runs on it, told who it is and 
   // Somebody else's own model is never run in Me's session.
   assert.equal(ownLaneRun({ ...s, engines: { ...s.engines, lk: engine({ model: "own:bea:ab12cd34" }) } }, "lk"), null);
   assert.equal(ownLaneRun({ ...s, ownerId: "bea" }, "lk"), null);
-  assert.equal(ownLaneNote("Qwen", { title: "T", with: [] }).split("\n")[0], 'You are Qwen, an agent the person added to the coding session "T", running on one of their own models through Friday.');
+  assert.equal(ownLaneNote("Qwen", { title: "T", with: [] }).split("\n")[0], 'You are Qwen, an agent the person added to the coding session "T", running on one of their own models through ACode.');
 });
 
 const kimi: OwnChoice = { id: "ab12cd34", choice: "own:local:ab12cd34", name: "moonshotai/kimi-k3.1-pro", model: "moonshotai/kimi-k3.1-pro", baseUrl: "https://integrate.api.nvidia.com/v1", provider: "custom", hasKey: true, local: false, sees: false };
@@ -90,7 +90,7 @@ test("Add an agent: a Your models heading and a row per model, named and marked,
 async function fakeModel() {
   const asked: { model: string; system: string; last: string; tools: string[] }[] = [];
   const server = http.createServer((req, res) => {
-    // Only chat: Friday asking its model list for the window (runner/own-models.ts windowOf) is told there's none.
+    // Only chat: ACode asking its model list for the window (runner/own-models.ts windowOf) is told there's none.
     if (req.method !== "POST") return void res.writeHead(404).end();
     let body = "";
     req.on("data", (c) => (body += c));
@@ -115,7 +115,7 @@ test("on this computer: added on your own model, it joins in the session's folde
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
   const fake = await fakeModel();
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => {
     await app.close();
     await kv.close();
@@ -157,7 +157,7 @@ test("on this computer: added on your own model, it joins in the session's folde
   assert.equal(st.lanes.find((l) => l.id === ln)?.engine, true, "the person's own, which no plan limits");
   assert.deepEqual([st.engines[ln]!.tool, st.engines[ln]!.model, st.engines[ln]!.cwd, st.engines[ln]!.shared], [undefined, model, home, true]);
 
-  // A message to it is run by Friday Code on that model, told who it is, with the agents' tools; its answer is on its lane.
+  // A message to it is run by ACode Code on that model, told who it is, with the agents' tools; its answer is on its lane.
   const ran = async (l: string) => (await app.store.events(sid)).filter((e) => e.body.type === "run.ended" && e.lane === l);
   await app.core.handle(sid, me, { type: "instruct", text: "Say hello.", lane: ln });
   await until("its first run", async () => (await ran(ln)).length >= 1);

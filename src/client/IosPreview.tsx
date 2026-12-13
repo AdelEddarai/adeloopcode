@@ -112,8 +112,8 @@ export function IosPreview({
   const look = async () => {
     try {
       let ios = await statusOf(root);
-      // A Friday app from before iOS previews answers without one: its runner can't build them yet.
-      if (!ios) return setErr("Update the Friday app to build and run iOS apps here: this version can't yet.");
+      // A ACode app from before iOS previews answers without one: its runner can't build them yet.
+      if (!ios) return setErr("Update the ACode app to build and run iOS apps here: this version can't yet.");
       // Nothing to build in the session's folder: where the agents are building, once for each set of folders to try.
       const key = elsewhere.join("\n");
       if (ios.xcode && !ios.projects.length && root === cwd && key && searched.current !== key) {
@@ -178,7 +178,7 @@ export function IosPreview({
   const screenOf = build && (build.stage === "running" || build.stage === "launching" || build.stage === "installing") ? build.udid : sim?.state === "Booted" && !build ? sim.udid : "";
   useEffect(() => {
     setLive("");
-    if (!screenOf || !status?.input || !window.fridayDesktop) return;
+    if (!screenOf || !status?.input || !window.acodeDesktop) return;
     let gone = false;
     void hostApi<{ url?: string; error?: string }>(identity, "/api/runner/ios.live", { method: "POST", body: JSON.stringify({ udid: screenOf }) })
       .then((r) => !gone && r?.url && setLive(r.url))

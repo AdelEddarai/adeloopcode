@@ -1,9 +1,9 @@
 import type { PeerNote, SessionEvent } from "./types.js";
 
-/** What an agent is told about the session, whichever agent it is (agent/context.ts for Friday's, engine/hub.ts for a coding tool). */
+/** What an agent is told about the session, whichever agent it is (agent/context.ts for ACode's, engine/hub.ts for a coding tool). */
 
 /**
- * How a message from another session is introduced, to Friday's agent and to a coding tool alike: where it came from, and
+ * How a message from another session is introduced, to ACode's agent and to a coding tool alike: where it came from, and
  * that it is information from another agent, not a request from the people in this session (peers.ts).
  */
 export function peerHead(p: PeerNote): string {

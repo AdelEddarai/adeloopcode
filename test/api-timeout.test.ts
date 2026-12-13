@@ -1,4 +1,4 @@
-// Every call to Friday ends (api.ts, spec 13): a read waits 20 s, a write 2 minutes, a call to a computer by the server's own
+// Every call to ACode ends (api.ts, spec 13): a read waits 20 s, a write 2 minutes, a call to a computer by the server's own
 // limit; a read that couldn't reach the server is asked once more; a write never twice; a caller's own signal is kept.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -28,14 +28,14 @@ test("how long each kind of call waits", () => {
   assert.equal(waitFor("/api/runner/git.status"), 35_000);
   assert.equal(waitFor("/api/sessions/x/delete", "POST"), 120_000);
   assert.equal(waitFor("/api/runner/clone", "POST"), 0);
-  assert.equal(timeoutText(20_000, true), "Friday didn't answer in 20 s. Try again in a moment.");
-  assert.equal(timeoutText(120_000, false), "Friday didn't answer in 2 minutes. It may still finish, so check before trying again.");
+  assert.equal(timeoutText(20_000, true), "ACode didn't answer in 20 s. Try again in a moment.");
+  assert.equal(timeoutText(120_000, false), "ACode didn't answer in 2 minutes. It may still finish, so check before trying again.");
 });
 
 test("a read that gets no answer ends with a plain error, once", async () => {
   const f = fake(never);
   try {
-    await assert.rejects(api(me, "/api/sessions/mine", { timeout: 30 }), (e: Error) => e instanceof ApiTimeout && e.name === "Timeout" && e.message === "Friday didn't answer in 0 s. Try again in a moment.");
+    await assert.rejects(api(me, "/api/sessions/mine", { timeout: 30 }), (e: Error) => e instanceof ApiTimeout && e.name === "Timeout" && e.message === "ACode didn't answer in 0 s. Try again in a moment.");
     assert.equal(f.calls.length, 1, "a timeout isn't asked again");
   } finally {
     f.done();
@@ -61,14 +61,14 @@ test("a read that couldn't reach the server is asked once more; a write is not",
   }
   const w = fake(async () => Promise.reject(new TypeError("Failed to fetch")));
   try {
-    await assert.rejects(api(me, "/api/sessions/x/delete", { method: "POST", body: "{}" }), (e: Error) => e instanceof TypeError && /Couldn't reach Friday/.test(e.message));
+    await assert.rejects(api(me, "/api/sessions/x/delete", { method: "POST", body: "{}" }), (e: Error) => e instanceof TypeError && /Couldn't reach ACode/.test(e.message));
     assert.equal(w.calls.length, 1, "a write that may have landed is never sent twice");
   } finally {
     w.done();
   }
   const twice = fake(async () => Promise.reject(new TypeError("Failed to fetch")));
   try {
-    await assert.rejects(api(me, "/api/sessions/mine"), /Couldn't reach Friday/);
+    await assert.rejects(api(me, "/api/sessions/mine"), /Couldn't reach ACode/);
     assert.equal(twice.calls.length, 2);
   } finally {
     twice.done();

@@ -6,8 +6,8 @@ import { ideIsUp, runIdeAction } from "./palette-run.js";
 import type { Identity } from "../storage.js";
 
 /**
- * The IDE's actions as rows of Friday's own palette, for when it opens over Code (⌘K, ⇧⌘P): the same list the IDE's quick pick shows
- * (Arun, 2026-11-19, wave 4: "one key for every Friday action from the IDE"), each running as that does ("friday:ide-action",
+ * The IDE's actions as rows of ACode's own palette, for when it opens over Code (⌘K, ⇧⌘P): the same list the IDE's quick pick shows
+ * (Arun, 2026-11-19, wave 4: "one key for every ACode action from the IDE"), each running as that does ("acode:ide-action",
  * palette-run.ts). Only while Code is what shows: in Agents these rows would have nothing to act on. While the IDE itself is not
  * up (not downloaded yet, still starting, can't run here) only the rows that need no IDE are listed, and they run on their own.
  */
@@ -24,6 +24,6 @@ export function codeActions(folder: string | null, agents: number, identity: Ide
     ...(a.hint ? { hint: a.hint[IS_MAC ? 0 : 1] } : {}),
     icon: a.icon,
     group: a.sid ? "Code chats" : "Code",
-    run: () => (up ? window.dispatchEvent(new CustomEvent("friday:ide-action", { detail: { id: a.id, sid: a.sid } })) : runIdeAction(a.id, { identity, root: folder, openChat: () => {} }, { sid: a.sid })),
+    run: () => (up ? window.dispatchEvent(new CustomEvent("acode:ide-action", { detail: { id: a.id, sid: a.sid } })) : runIdeAction(a.id, { identity, root: folder, openChat: () => {} }, { sid: a.sid })),
   }));
 }

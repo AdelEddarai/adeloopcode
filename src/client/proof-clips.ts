@@ -1,9 +1,9 @@
 /**
  * Proof clips, on or off (Arun, 2026-11-21: "i want this proof clips to be very advanced.... and can be toggled on or off"). One setting
- * for the person, kept by Friday (GET/PUT /api/proof-clips) so the preview check's card and the clips Friday records by itself after
+ * for the person, kept by ACode (GET/PUT /api/proof-clips) so the preview check's card and the clips ACode records by itself after
  * Tonight's work both follow it:
  * - on: record a clip at all (off, the preview check still takes its pictures);
- * - auto: pre-approved, Friday makes proof by itself after work nobody watched; off (the default since 2026-11-22, Devin's way), it is
+ * - auto: pre-approved, ACode makes proof by itself after work nobody watched; off (the default since 2026-11-22, Devin's way), it is
  *   offered under finished work (Test it) and made when pressed;
  * - before: also record the page as it was, from a copy of the code before the change (a second dev server, so a minute longer);
  * - phone: also record it at a phone's width;
@@ -19,7 +19,7 @@ export interface ProofClips {
   before: boolean;
   phone: boolean;
   pr: boolean;
-  /** Friday checks every finished run that changed files by itself (verdict.ts): on until turned off (Arun, 2026-12-02). */
+  /** ACode checks every finished run that changed files by itself (verdict.ts): on until turned off (Arun, 2026-12-02). */
   verify: boolean;
   /** Who reviews a checked run (verdict.ts): "auto" (a different tool than the one that did it), a tool by name, or "off". */
   review: string;
@@ -57,7 +57,7 @@ export function useProofClips(identity: Identity): ProofClips | null {
   return p;
 }
 
-/** Change it: shown at once everywhere, kept by Friday behind it (put back as it was if Friday refuses). */
+/** Change it: shown at once everywhere, kept by ACode behind it (put back as it was if ACode refuses). */
 export async function setProofClips(identity: Identity, change: Partial<ProofClips>): Promise<void> {
   const was = current ?? PROOF_CLIPS_DEFAULT;
   current = { ...was, ...change };

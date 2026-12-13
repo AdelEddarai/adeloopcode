@@ -1,9 +1,9 @@
 "use strict";
 // Debug with the agent (Arun, 2026-11-19: "Debug with the agent: when you stop at a breakpoint or an exception, the agent sees the
 // stack and the variables and tells you what's wrong, or fixes it."). A tracker watches every debug session for a stop; while one
-// is stopped a status-bar item and an editor-title action offer "Ask Friday about this stop", and nothing pops up on its own. The ask
+// is stopped a status-bar item and an editor-title action offer "Ask ACode about this stop", and nothing pops up on its own. The ask
 // carries the stack, the variables of the frame, the exception and the code at the line, kept under about 20 KB.
-// "Friday: Debug this with an agent" is the same for when nothing is running yet: the person says what goes wrong and the agent
+// "ACode: Debug this with an agent" is the same for when nothing is running yet: the person says what goes wrong and the agent
 // reproduces it, using or adding a launch configuration.
 // Plain CommonJS; the vscode API is passed in so a test can hand it a stand-in.
 const fs = require("node:fs");
@@ -237,13 +237,13 @@ function register(vscode, context, postAsk, rootsOf) {
 
   const show = () => {
     const on = stops.size > 0;
-    if (vscode.commands && vscode.commands.executeCommand) void Promise.resolve(vscode.commands.executeCommand("setContext", "friday.debugStopped", on)).catch(() => {});
+    if (vscode.commands && vscode.commands.executeCommand) void Promise.resolve(vscode.commands.executeCommand("setContext", "acode.debugStopped", on)).catch(() => {});
     if (!vscode.window || !vscode.window.createStatusBarItem) return;
     if (on && !item) {
       item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment ? vscode.StatusBarAlignment.Left : 1, 90);
-      item.text = "✳ Ask Friday about this stop";
-      item.tooltip = "Friday's agent reads the stack and the variables of this frame (their values are sent) and says what is wrong";
-      item.command = "friday.debugAsk";
+      item.text = "✳ Ask ACode about this stop";
+      item.tooltip = "ACode's agent reads the stack and the variables of this frame (their values are sent) and says what is wrong";
+      item.command = "acode.debugAsk";
       context.subscriptions.push(item);
     }
     if (item) on ? item.show() : item.hide();
@@ -309,12 +309,12 @@ function register(vscode, context, postAsk, rootsOf) {
         if (pick.frameId !== undefined) stop.frameId = pick.frameId;
       }
       const read = () => gather(cur.session, stop, rootsOf());
-      const g = await (vscode.window.withProgress ? vscode.window.withProgress({ location: vscode.ProgressLocation ? vscode.ProgressLocation.Window : 10, title: "Friday: reading the stop…" }, read) : read());
+      const g = await (vscode.window.withProgress ? vscode.window.withProgress({ location: vscode.ProgressLocation ? vscode.ProgressLocation.Window : 10, title: "ACode: reading the stop…" }, read) : read());
       if (!g.stack.length && !g.problem) {
         vscode.window.showInformationMessage("Couldn't read the stop from the debugger. Try again, or step once first.");
         return;
       }
-      if (await postAsk(stopAsk(g, cur.session.name))) vscode.window.setStatusBarMessage("Sent to Friday's agent panel", 2500);
+      if (await postAsk(stopAsk(g, cur.session.name))) vscode.window.setStatusBarMessage("Sent to ACode's agent panel", 2500);
     } finally {
       busy = false;
     }
@@ -334,10 +334,10 @@ function register(vscode, context, postAsk, rootsOf) {
     const roots = rootsOf();
     const file = editor && editor.document ? editor.document.uri.fsPath : "";
     const root = roots.find((r) => isInside(r, file)) || roots[0] || "";
-    if (await postAsk(describeAsk(text.trim(), editor && editor.document, editor && editor.selection, root))) vscode.window.setStatusBarMessage("Sent to Friday's agent panel", 2500);
+    if (await postAsk(describeAsk(text.trim(), editor && editor.document, editor && editor.selection, root))) vscode.window.setStatusBarMessage("Sent to ACode's agent panel", 2500);
   };
 
-  context.subscriptions.push(vscode.commands.registerCommand("friday.debugAsk", askAboutStop), vscode.commands.registerCommand("friday.debugWithAgent", debugWithAgent));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.debugAsk", askAboutStop), vscode.commands.registerCommand("acode.debugWithAgent", debugWithAgent));
   return { stops, askAboutStop, debugWithAgent };
 }
 

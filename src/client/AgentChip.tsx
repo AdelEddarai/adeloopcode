@@ -47,12 +47,12 @@ export type MenuModelRow = {
 };
 
 export type MenuModel = {
-  /** Whose models: a coding tool's, or "" for Friday Code's (your own models). */
+  /** Whose models: a coding tool's, or "" for ACode Code's (your own models). */
   tool: string;
   rows: MenuModelRow[];
   /** "" is Default. */
   now: string;
-  /** Picked while it works: takes over from its next step (or, for Friday Code, once this run ends). */
+  /** Picked while it works: takes over from its next step (or, for ACode Code, once this run ends). */
   next?: string;
   nextWhen?: "step" | "run";
   /** What Default runs, as a label, when known. */
@@ -64,7 +64,7 @@ export type MenuModel = {
   locked?: string;
   /** The lane's log, for the checked model's tooltip: "In use since 2:14 pm · 41 steps today" (read only when it shows). */
   history?: { events: readonly SessionEvent[]; lane: string; since: number };
-  /** Your own models as saved (Friday Code's list): the menu groups them by where each runs. */
+  /** Your own models as saved (ACode Code's list): the menu groups them by where each runs. */
   own?: readonly OwnModelLike[];
   /** "Add a key or a local model": Settings › Your models. */
   onAdd?: () => void;

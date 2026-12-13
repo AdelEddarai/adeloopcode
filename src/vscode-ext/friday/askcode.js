@@ -1,6 +1,6 @@
 "use strict";
-// "Friday: Ask the codebase" (Arun, 2026-11-19, wave 2: "a question about how the code works, answered with the exact lines, from
-// inside the IDE"). A quick input; the question goes to Friday as an ask of kind "question", and Friday's column answers it in a
+// "ACode: Ask the codebase" (Arun, 2026-11-19, wave 2: "a question about how the code works, answered with the exact lines, from
+// inside the IDE"). A quick input; the question goes to ACode as an ask of kind "question", and ACode's column answers it in a
 // tab of its own (src/client/ide/ask-code.tsx) with the lines it cites as chips that open here. With code selected, the question
 // takes the selection as context ("Ask about this selection").
 const path = require("node:path");
@@ -47,13 +47,13 @@ function boxTitle(sel) {
   return `✳ Ask the codebase about ${lines} of ${path.basename(sel.file)}`;
 }
 
-/** The ask posted to Friday: the question, the selection as its lines, and the folder the question is about. */
+/** The ask posted to ACode: the question, the selection as its lines, and the folder the question is about. */
 function questionAsk(question, sel, root) {
   return { kind: "question", instruction: question, path: sel ? sel.file : "", from: sel ? sel.from : 1, to: sel ? sel.to : 1, text: sel ? sel.text : "", root };
 }
 
 /**
- * `postAsk` sends an ask to Friday (extension.js); `rootOf(uri)` is the workspace folder a file is in, `roots()` the folders open.
+ * `postAsk` sends an ask to ACode (extension.js); `rootOf(uri)` is the workspace folder a file is in, `roots()` the folders open.
  */
 function register(vscode, context, postAsk, rootOf, roots) {
   const run = async () => {
@@ -64,9 +64,9 @@ function register(vscode, context, postAsk, rootOf, roots) {
     if (!question) return;
     if (await postAsk(questionAsk(question, sel, root))) vscode.window.setStatusBarMessage("✳ Asking the codebase…", 3000);
   };
-  context.subscriptions.push(vscode.commands.registerCommand("friday.askCodebase", run));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.askCodebase", run));
   // The same box from the editor's menu when code is selected: its own title, as a menu entry's is its command's.
-  context.subscriptions.push(vscode.commands.registerCommand("friday.askCodebaseSelection", run));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.askCodebaseSelection", run));
 }
 
 module.exports = { register, selectionOf, boxTitle, questionAsk };

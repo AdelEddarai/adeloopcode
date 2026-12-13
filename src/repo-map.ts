@@ -3,7 +3,7 @@ import type { DiveSurvey } from "./deep-dive.js";
 /**
  * The repo map (M7 phase 2): the deterministic structure brief an agent gets
  * before it has read a single file — folder shape ranked by recent churn
- * (Aider's repo-map idea, from the dive survey Friday already collects),
+ * (Aider's repo-map idea, from the dive survey ACode already collects),
  * entry points, and the repo's own docs. No model call, always fresh from
  * the working tree, capped like every other brief section.
  */

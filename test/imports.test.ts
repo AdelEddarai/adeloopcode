@@ -134,7 +134,7 @@ test("a title is short enough to read in a list", async (t) => {
 });
 
 test("past sessions from each CLI are listed with what they were about, newest first", async () => {
-  // Asked for by name: Friday only offers Claude Code today, but the readers
+  // Asked for by name: ACode only offers Claude Code today, but the readers
   // for the other two are still here and still have to work.
   const { sessions } = await listCliSessions({ home, tools: ["claude", "codex", "cursor"] });
   assert.deepEqual(

@@ -12,7 +12,7 @@ const t0 = 1_700_000_000_000;
 function log(...rows: [EventBody, number, ("human" | "agent")?][]): SessionEvent[] {
   let seq = 0;
   const created = { type: "session.created", title: "Dark mode", ownerId: "Priya", ownerName: "Priya", workspaceId: "w", options: { webSearch: false, controlMode: "ask", mcp: true, model: "", agent: null } } as EventBody;
-  return [[created, 0] as [EventBody, number], ...rows].map(([body, dt, kind = "human"]) => ({ seq: ++seq, ts: t0 + dt, actor: kind === "human" ? { id: "Priya", name: "Priya", kind } : { id: "engine:x", name: "Friday Code", kind }, body }));
+  return [[created, 0] as [EventBody, number], ...rows].map(([body, dt, kind = "human"]) => ({ seq: ++seq, ts: t0 + dt, actor: kind === "human" ? { id: "Priya", name: "Priya", kind } : { id: "engine:x", name: "ACode Code", kind }, body }));
 }
 
 test("the line says who is doing what, then how much waits on you", () => {
@@ -21,7 +21,7 @@ test("the line says who is doing what, then how much waits on you", () => {
     [{ type: "run.started", causedBy: 2 }, 2000, "agent"],
     [{ type: "agent.message", text: "", toolCalls: [{ id: "c1", name: "edit_file", arguments: JSON.stringify({ path: "src/auth.ts", find: "a", content: "b" }) }] }, 3000, "agent"],
   );
-  assert.equal(stateLine(project("s", working), working, "Priya", t0 + 9000), "Friday Code is editing auth.ts");
+  assert.equal(stateLine(project("s", working), working, "Priya", t0 + 9000), "ACode Code is editing auth.ts");
 
   const asked = log(
     [{ type: "instruction", text: "Add the toggle.", interrupt: false }, 1000],
@@ -84,7 +84,7 @@ test("the Jump menu says what waits at each place: the command that failed, the 
       ["r", "Last finished run", "Done", 7],
       ["m", "My last message", "“Looks good.”", 9],
     ],
-    "in the order they matter; no question was asked, and Friday's own carry-on isn't yours",
+    "in the order they matter; no question was asked, and ACode's own carry-on isn't yours",
   );
   assert.deepEqual(jumpPlaces(log(), "Priya"), []);
 });

@@ -1,6 +1,6 @@
-// Agents outside Friday driving it over MCP (Arun, 2026-10-30: Friday becomes the place agents hand work to): Claude Code, Codex,
+// Agents outside ACode driving it over MCP (Arun, 2026-10-30: ACode becomes the place agents hand work to): Claude Code, Codex,
 // Cursor on this computer start sessions, steer them, read and wait on them, and answer what their agents ask, through the
-// script Friday writes beside its data (local/outside-mcp.ts), with the token only this person can read.
+// script ACode writes beside its data (local/outside-mcp.ts), with the token only this person can read.
 import assert from "node:assert/strict";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -17,8 +17,8 @@ import { outsideCommand, outsideSetup } from "../src/local/outside-mcp.js";
 const root = await mkdtemp(path.join(tmpdir(), "friday-outside-"));
 process.env.HOME = path.join(root, "home");
 process.env.USERPROFILE = process.env.HOME;
-process.env.FRIDAY_STATE_DIR = path.join(root, "state");
-process.env.FRIDAY_RUNNER_STATE = path.join(root, "runner-state.json");
+process.env.ACODE_STATE_DIR = path.join(root, "state");
+process.env.ACODE_RUNNER_STATE = path.join(root, "runner-state.json");
 await mkdir(process.env.HOME, { recursive: true });
 const fake = path.join(root, "fake-claude.mjs");
 await writeFile(
@@ -59,7 +59,7 @@ if (args.includes("--input-format")) {
 `,
 );
 await chmod(fake, 0o755);
-process.env.FRIDAY_CLAUDE_BIN = fake;
+process.env.ACODE_CLAUDE_BIN = fake;
 const { startLocal } = await import("../src/local/start.js");
 test.after(() => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 
@@ -108,8 +108,8 @@ test("names, titles and statuses as an outside agent reads them", () => {
   assert.match(lines.codex.toml, /^\[mcp_servers\.friday\]\ncommand = "\/usr\/local\/bin\/node"\nargs = \["\/Users\/a b\/\.friday\/outside-mcp\.mjs"\]\ntool_timeout_sec = 660$/);
   assert.deepEqual(JSON.parse(lines.cursor.json), { mcpServers: { friday: { command: "/usr/local/bin/node", args: ["/Users/a b/.friday/outside-mcp.mjs"] } } });
   // The desktop app is a Node only when told so.
-  const desk = outsideSetup(outsideCommand("/x/outside-mcp.mjs", "/Applications/Friday.app/Contents/MacOS/Friday", true));
-  assert.equal(desk.claude.line, "claude mcp add friday --scope user --env ELECTRON_RUN_AS_NODE=1 -- /Applications/Friday.app/Contents/MacOS/Friday /x/outside-mcp.mjs");
+  const desk = outsideSetup(outsideCommand("/x/outside-mcp.mjs", "/Applications/ACode.app/Contents/MacOS/ACode", true));
+  assert.equal(desk.claude.line, "claude mcp add friday --scope user --env ELECTRON_RUN_AS_NODE=1 -- /Applications/ACode.app/Contents/MacOS/ACode /x/outside-mcp.mjs");
   assert.match(desk.codex.toml, /env = \{ ELECTRON_RUN_AS_NODE = "1" \}/);
 });
 
@@ -128,7 +128,7 @@ test("only an agent on this computer with this install's token gets in: not a pa
   assert.equal((await call({})).status, 401, "no token");
   assert.equal((await call({ authorization: `Bearer ${"x".repeat(token.length)}` })).status, 401, "a wrong one");
   assert.equal((await call({ authorization: `Bearer ${token}`, origin: "https://evil.example" })).status, 403, "a page on another site");
-  assert.equal((await call({ authorization: `Bearer ${token}`, origin: friday.url })).status, 403, "even Friday's own page: only an agent");
+  assert.equal((await call({ authorization: `Bearer ${token}`, origin: friday.url })).status, 403, "even ACode's own page: only an agent");
   // fetch won't send a Host of its own choosing; a page that rebinds its name to 127.0.0.1 would.
   const rebound = await new Promise<number>((resolve, reject) => {
     const u = new URL(friday.url);
@@ -141,7 +141,7 @@ test("only an agent on this computer with this install's token gets in: not a pa
   assert.equal(ok.status, 200);
   assert.deepEqual(JSON.parse(JSON.parse((await ok.text()).trim()).output), { sessions: [] });
 
-  // Settings' lines, for Friday's own page.
+  // Settings' lines, for ACode's own page.
   const setup = (await (await fetch(`${friday.url}/api/outside/setup`, { headers: { "x-friday-local": "1", "x-friday-key": friday.key } })).json()) as { claude: { line: string }; codex: { toml: string }; shim: string };
   assert.equal(setup.shim, path.join(home, "outside-mcp.mjs"));
   assert.ok(setup.claude.line.startsWith("claude mcp add friday --scope user -- "), setup.claude.line);
@@ -150,7 +150,7 @@ test("only an agent on this computer with this install's token gets in: not a pa
   assert.equal(add.status, 400, "Cursor has no mcp add: its file only");
 });
 
-test("an outside agent starts a session, waits for it, steers it and reads it back, and Friday shows it came from that agent", async (t) => {
+test("an outside agent starts a session, waits for it, steers it and reads it back, and ACode shows it came from that agent", async (t) => {
   const home = path.join(root, "e2e");
   const folder = path.join(root, "project");
   await mkdir(folder, { recursive: true });
@@ -198,9 +198,9 @@ test("an outside agent starts a session, waits for it, steers it and reads it ba
   assert.match((await mcp.call("list_teammates")).text, /No Crew yet/);
   assert.ok((await mcp.call("read_session", { session: "no-such-session" })).isError);
 
-  // Friday closed: the agent is told so, and its tools still list.
+  // ACode closed: the agent is told so, and its tools still list.
   await friday.close();
-  assert.match((await mcp.call("list_sessions")).text, /Friday isn't running/);
+  assert.match((await mcp.call("list_sessions")).text, /ACode isn't running/);
   assert.equal((await mcp.rpc("tools/list", {})).result!.tools!.length, 8);
 });
 
@@ -212,8 +212,8 @@ test("an outside agent sees what waits on the person and answers it, and the ses
   const kv = await localKV(home);
   const token = "t".repeat(43);
   // Teammates said to start rather than started (app.ts teammateStarts), so no coding tool runs for the Crew here.
-  process.env.FRIDAY_TEAMMATES_DRY = "1";
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, outside: { token, shim: path.join(home, "outside-mcp.mjs") } }, teammatesHome: home });
+  process.env.ACODE_TEAMMATES_DRY = "1";
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, outside: { token, shim: path.join(home, "outside-mcp.mjs") } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
   const call = async (name: string, args: Record<string, unknown>, agent = "codex-mcp-client") => {
     const r = await fetch(`${app.url}/api/outside/call`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ name, arguments: args, agent }) });

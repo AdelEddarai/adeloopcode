@@ -28,7 +28,7 @@ const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 const STARTERS: { label: string; draft: Partial<Draft> }[] = [
   { label: "Reach a number", draft: { kind: "number", direction: "up", title: "Reach 1,500 downloads a week", target: "1500", unit: "downloads a week", metric: "GitHub release downloads, last 7 days" } },
   { label: "Keep a number under", draft: { kind: "number", direction: "down", title: "Keep the docs issue queue under 5", target: "5", unit: "open issues", metric: "Open GitHub issues labelled docs" } },
-  { label: "Get something done by a date", draft: { kind: "date", title: "Ship the landing page by Friday" } },
+  { label: "Get something done by a date", draft: { kind: "date", title: "Ship the landing page by ACode" } },
 ];
 const blank = (d: Partial<Draft> = {}): Draft => ({ title: "", kind: "number", direction: "up", target: "", unit: "", metric: "", due: "", every: "daily", at: "09:00", days: [1], ...d });
 const ofGoal = (g: Goal): Draft => ({ id: g.id, title: g.title, kind: g.target !== undefined ? "number" : "date", direction: g.direction ?? "up", target: g.target !== undefined ? String(g.target) : "", unit: g.unit ?? "", metric: g.metric ?? "", due: g.due ?? "", every: g.every === "weekdays" || g.every === "weekly" ? g.every : "daily", at: g.at, days: g.days.length ? g.days : [1] });

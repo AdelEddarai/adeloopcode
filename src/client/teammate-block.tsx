@@ -1,8 +1,8 @@
 /**
- * A teammate's face: a block of Friday's own mark, the hexagon of three faces round a hollow core, as on its app icon,
+ * A teammate's face: a block of ACode's own mark, the hexagon of three faces round a hollow core, as on its app icon,
  * in the teammate's colour (Arun, 2026-10-27: "can we have our own spin on this so it doesnt just look like a rip off of open
  * bot"). It replaces the round characters with eyes, which looked like OpenBot's and were AGPL besides. A room is the same mark
- * with each face in one of its members' colours: the team built into Friday.
+ * with each face in one of its members' colours: the team built into ACode.
  *
  * Each teammate's block is lit from its own side (which face is lightest, from its seed), so two in one colour still differ. How
  * it stands is told without moving: needing the person, its core lights; out of usage, red; working, the dot beside it.
@@ -71,13 +71,13 @@ const shade = (c: string) => `color-mix(in oklab, ${c} 80%, black)`;
 /** One teammate's block, lit from the side its seed gives it. The lead's core is solid: the one the others' work comes back to. */
 export const TeamBlock = memo(function TeamBlock({ seed, size, status, lead }: { seed: string; size: number; status?: Status; lead?: boolean }) {
   const c = teamColour(seed);
-  const turn = (hash(seed || "Friday") >>> 7) % 3;
+  const turn = (hash(seed || "ACode") >>> 7) % 3;
   const tones = [lit(c), c, shade(c)];
   const fills = [0, 1, 2].map((i) => tones[(i + turn) % 3]!) as [string, string, string];
   return <Block fills={fills} size={size} lead={!!lead} {...(status ? { status } : {})} />;
 });
 
-/** A room's mark: Friday's, each face in a member's colour (fewer than three take turns; none, the plain mark). */
+/** A room's mark: ACode's, each face in a member's colour (fewer than three take turns; none, the plain mark). */
 export const RoomBlock = memo(function RoomBlock({ seeds, size }: { seeds: string[]; size: number }) {
   const cs = seeds.length ? seeds.map(teamColour) : ["var(--text-muted)"];
   const fills = [0, 1, 2].map((i) => cs[i % cs.length]!) as [string, string, string];

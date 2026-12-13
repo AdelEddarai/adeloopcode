@@ -18,7 +18,7 @@ import { rankComputers, toolName, type MachineFacts, type PlaceAsk, type PlaceCa
  */
 
 export interface MachinePolicy {
-  /** Friday may send work there. Off: only what the person starts there by hand runs there. */
+  /** ACode may send work there. Off: only what the person starts there by hand runs there. */
   allow: boolean;
   /** Agents at once there; null or absent is Auto (autoCap). */
   cap?: number | null;
@@ -67,7 +67,7 @@ export const policyOf = (s: PoolSettings, id: string): MachinePolicy => s.machin
 
 /**
  * Agents a computer takes at once on Auto: one for every two cores and every 4 GB of memory, whichever is fewer, 1 to 8. Each agent is
- * a coding tool plus its worktree's dev server and tests; a laptop with 8 cores and 16 GB takes 4. Unknown (an older Friday): 2.
+ * a coding tool plus its worktree's dev server and tests; a laptop with 8 cores and 16 GB takes 4. Unknown (an older ACode): 2.
  */
 export function autoCap(f: MachineFacts | null | undefined): number {
   if (!f) return 2;
@@ -75,9 +75,9 @@ export function autoCap(f: MachineFacts | null | undefined): number {
 }
 
 export interface PoolMachine extends PlaceCandidate {
-  /** This computer, where Friday runs. */
+  /** This computer, where ACode runs. */
   here?: boolean;
-  /** Agents Friday knows it has running there now (its own count of lanes), when the computer's facts are older. */
+  /** Agents ACode knows it has running there now (its own count of lanes), when the computer's facts are older. */
   running?: number;
 }
 

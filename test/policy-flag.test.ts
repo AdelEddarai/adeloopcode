@@ -56,15 +56,15 @@ function run(engines: Record<string, LaneEngine>, error = FLAG) {
 
 const own = engine({ tool: undefined, model: "own:u-ada:q01" });
 
-test("a flagged task goes to the person's own model first, never to another Claude Code or Friday Code on Claude", async () => {
+test("a flagged task goes to the person's own model first, never to another Claude Code or ACode Code on Claude", async () => {
   const r = run({ lc: engine({}), lc2: engine({ tool: "claude" }), lq: own, main: engine({ tool: undefined }) });
   const all = limitTargets(r.state, r.events, "lc", NOW).map((t) => t.id);
   assert.ok(all.includes("lq"));
-  assert.deepEqual(offProvider(r.state, limitTargets(r.state, r.events, "lc", NOW)).map((t) => t.id), ["lq"], "Friday Code on the session's Claude model and the other Claude are left out");
+  assert.deepEqual(offProvider(r.state, limitTargets(r.state, r.events, "lc", NOW)).map((t) => t.id), ["lq"], "ACode Code on the session's Claude model and the other Claude are left out");
   await r.mesh.onLimit("s", "lc", NOW);
   assert.equal(r.handed.length, 1);
   assert.equal(r.handed[0]!.to, "lq");
-  assert.match(r.handed[0]!.reason, /was stopped by its provider's safeguards, so Friday handed it to lab-coder-27b/);
+  assert.match(r.handed[0]!.reason, /was stopped by its provider's safeguards, so ACode handed it to lab-coder-27b/);
   assert.match(r.handed[0]!.task, /its provider's safeguards stopped it/);
   assert.match(r.handed[0]!.task, /recall test/);
 });
@@ -92,8 +92,8 @@ test("in a crew's room: a flagged mate's task goes to a mate on another provider
     const mesh = new AgentMesh(store as never, null as never, async (_sid: string, _lane: string, h: { to: string; reason: string; task: string }) => (r.handed.push(h), { ok: true as const, toName: h.to }));
     return { ...r, team, mesh };
   };
-  // Each mate in its own folder (~/Friday/teammates/<name>): Kit on Codex takes it all the same.
-  const r = crew({ lc: engine({ cwd: "/home/ada/Friday/teammates/Nova" }), lc2: engine({ tool: "codex", cwd: "/home/ada/Friday/teammates/Kit" }) });
+  // Each mate in its own folder (~/ACode/teammates/<name>): Kit on Codex takes it all the same.
+  const r = crew({ lc: engine({ cwd: "/home/ada/ACode/teammates/Nova" }), lc2: engine({ tool: "codex", cwd: "/home/ada/ACode/teammates/Kit" }) });
   await r.mesh.onLimit("s", "lc", NOW);
   assert.equal(r.handed[0]?.to, "lc2");
   assert.match(r.handed[0]!.task, /recall test/);
@@ -104,7 +104,7 @@ test("in a crew's room: a flagged mate's task goes to a mate on another provider
   assert.equal(after.handedOn?.lc, 9);
   assert.ok(!attentionIn(driven(after), ada.id).some((a) => a.lane === "lc" && /safeguards/.test(a.text)));
   // Only Claude mates here: nothing handed on, and Needs you says why and what to do.
-  const none = crew({ lc: engine({ cwd: "/home/ada/Friday/teammates/Nova" }), lc2: engine({ tool: "claude", cwd: "/home/ada/Friday/teammates/Kit" }) });
+  const none = crew({ lc: engine({ cwd: "/home/ada/ACode/teammates/Nova" }), lc2: engine({ tool: "claude", cwd: "/home/ada/ACode/teammates/Kit" }) });
   await none.mesh.onLimit("s", "lc", NOW);
   assert.equal(none.handed.length, 0);
   const item = attentionIn(driven(project("s", none.events)), ada.id).find((a) => a.lane === "lc");

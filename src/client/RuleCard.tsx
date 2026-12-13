@@ -12,7 +12,7 @@ import "./rule-card.css";
  */
 type Mark = { saved: string } | { dismissed: true };
 // One small map per chat (the newest fifty messages' marks), not a key per message that nothing ever clears.
-const mapKey = (sid: string) => `friday.rules.${sid}`;
+const mapKey = (sid: string) => `acode.rules.${sid}`;
 const KEEP_MARKS = 50;
 const marks = (sid: string): Record<string, Mark> => {
   try {

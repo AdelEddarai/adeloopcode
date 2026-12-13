@@ -37,7 +37,7 @@ import type { Room, Teammate } from "./teammates.js";
  * BASICALLY 24/7 READY AGENTS"): on this computer, or on an always-on computer of the person's own reached over SSH (a host,
  * local/hosts.ts, spec 15), which runs it as a service so it survives reboots there and keeps going with the laptop shut.
  *
- * Both ends are this same Friday. The laptop asks the host what it has (its coding tools and whether they are signed in, the
+ * Both ends are this same ACode. The laptop asks the host what it has (its coding tools and whether they are signed in, the
  * folders the mates work in), stops its own crew, sends it (crew-move.ts), and the host takes it in and starts it; the laptop's
  * Crew page then opens the host's crew. Bringing it back is the same the other way: the host stops and hands it over first.
  * The crew runs only where its home says "here" (runsHere): never on both.
@@ -48,7 +48,7 @@ import type { Room, Teammate } from "./teammates.js";
 export interface CrewHomeDeps {
   redis: Redis;
   prefix: string;
-  /** Friday's data folder here (FRIDAY_HOME): where the crew's artifacts are. */
+  /** ACode's data folder here (ACODE_HOME): where the crew's artifacts are. */
   dataDir: string;
   /** The person's home folder here: what the mates' paths are said from. */
   userHome: string;
@@ -62,7 +62,7 @@ export interface CrewHomeDeps {
   stopAll(): Promise<unknown>;
   /** A session's lanes looked over: a tool that isn't running here any more said gone (EngineHub.reap). */
   reap(sid: string): Promise<unknown>;
-  /** Every mate's tool started here, in the Crew room and each room it's in, as Friday does when it opens (app.ts restored). */
+  /** Every mate's tool started here, in the Crew room and each room it's in, as ACode does when it opens (app.ts restored). */
   up?(): Promise<unknown>;
   crewNow(): Promise<CrewNow>;
   /** This computer's coding tools: installed (a path), signed in. */
@@ -110,7 +110,7 @@ export interface HomeView {
   job?: MoveJob | null;
   /** Hosts there are to move to, from Settings › Other computers. */
   hosts: { id: string; label: string; ssh: string; link: "up" | "connecting" | "down" }[];
-  /** Hosts can be added here (this computer's own Friday, not a host). */
+  /** Hosts can be added here (this computer's own ACode, not a host). */
   canHost: boolean;
 }
 
@@ -230,7 +230,7 @@ export class CrewHomeKeeper {
     } catch {
       j = null;
     }
-    if (!r.ok) throw new Error((j as { error?: string } | null)?.error ?? (r.status === 404 ? "The Friday there is older and can't take a crew. Update it from Settings › Devices › Other computers first." : `It answered ${r.status}.`));
+    if (!r.ok) throw new Error((j as { error?: string } | null)?.error ?? (r.status === 404 ? "The ACode there is older and can't take a crew. Update it from Settings › Devices › Other computers first." : `It answered ${r.status}.`));
     return j as T;
   }
 

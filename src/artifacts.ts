@@ -6,7 +6,7 @@ import type { AgentTool } from "./agent/tools.js";
 import { applyTableOps, ARTIFACT_KINDS, mergeEdit, placeOf, canvasOf, canvasWords, fromOldKind, kindOf as kindWord, tableOf, type ArtifactKind, type ArtifactMeta, type TableOps } from "./artifact-model.js";
 
 /**
- * Artifacts: what crew mates make for the person, kept by Friday rather than as Markdown files in a folder (Arun, 2026-11-30:
+ * Artifacts: what crew mates make for the person, kept by ACode rather than as Markdown files in a folder (Arun, 2026-11-30:
  * "instead of just boring and repeating MD files what if they are able to create artifacts instead", "crews can work together on
  * this"). Four kinds (artifact-model.ts): a Doc (write it: Markdown, shown as a Page, an Email or post, or Slides), a Table
  * (organise it: CSV, seen as a Grid, Board, Calendar, Chart or Form), a Canvas (sketch it: notes, shapes, steps and the lines
@@ -15,7 +15,7 @@ import { applyTableOps, ARTIFACT_KINDS, mergeEdit, placeOf, canvasOf, canvasWord
  * An artifact belongs to the session it was made in: the Crew room (each mate a lane) or one of its rooms, so everyone in that
  * room can read it and change it. Each change a mate makes is applied at once, so the next mate builds on it, and stays marked in
  * that mate's colour for a moment (CHANGE_MARK_MS); nothing waits on the person to keep it. A mate can pin a note to a passage; so can the person, or ask a mate
- * to change one (an "edit" note). Nothing here is a file in anybody's folder; it lives in `<FRIDAY_HOME>/artifacts/<session>/<id>.json`.
+ * to change one (an "edit" note). Nothing here is a file in anybody's folder; it lives in `<ACODE_HOME>/artifacts/<session>/<id>.json`.
  */
 
 export type { ArtifactKind, ArtifactMeta } from "./artifact-model.js";
@@ -612,7 +612,7 @@ ARTIFACT_TOOLS.push(ROOM_PLAN_TOOL);
 
 export const ARTIFACT_TOOL_NAMES = new Set(ARTIFACT_TOOLS.map((t) => t.name));
 
-/** The same tools as Friday Code's own, for a crew mate on one of the person's own models (agent/runtime.ts laneOwn). */
+/** The same tools as ACode Code's own, for a crew mate on one of the person's own models (agent/runtime.ts laneOwn). */
 export const ARTIFACT_AGENT_TOOLS: AgentTool[] = ARTIFACT_TOOLS.map((t) => ({
   name: t.name,
   description: t.description,

@@ -58,10 +58,10 @@ export function PrCommandsSettings({ identity }: { identity: Identity }) {
       <SetRow
         label="Answer /friday in PR comments"
         setting="pr-commands"
-        help="A comment on a pull request that starts /friday starts work here, on the pull request's branch, in a copy of your clone. Friday reacts 👀, replies once when it's done, and never merges."
+        help="A comment on a pull request that starts /friday starts work here, on the pull request's branch, in a copy of your clone. ACode reacts 👀, replies once when it's done, and never merges."
         sub={
           <span className="prc-status" data-trouble={trouble ? "" : undefined}>
-            {trouble ? trouble : s.on ? `Looks every 2 min while Friday runs on this computer${last ? ` · last look ${relTime(last)}` : ""}` : "Off"}
+            {trouble ? trouble : s.on ? `Looks every 2 min while ACode runs on this computer${last ? ` · last look ${relTime(last)}` : ""}` : "Off"}
           </span>
         }
       >

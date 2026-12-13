@@ -16,7 +16,7 @@ export function openArtifact(sid: string, id: string | null) {
 /** Ask the session in view to open an artifact in its Work panel, opening the panel itself (SessionView listens). */
 export function showArtifact(sid: string, id: string) {
   openArtifact(sid, id);
-  dispatchEvent(new CustomEvent("friday:open-artifact", { detail: { sid, id } }));
+  dispatchEvent(new CustomEvent("acode:open-artifact", { detail: { sid, id } }));
 }
 
 export function useOpenArtifact(sid: string): string | null {

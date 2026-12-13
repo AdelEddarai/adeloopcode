@@ -1,17 +1,18 @@
 /**
- * A coding tool run in a Docker sandbox (Arun, 2026-11-30, mock 1 in Friday Work HQ/product/designs/2026-11-30-sessions-plus, then
+ * A coding tool run in a Docker sandbox (Arun, 2026-11-30, mock 1 in ACode Work HQ/product/designs/2026-11-30-sessions-plus, then
  * "focus on the other 4 stuff"): its session's folders are mounted at the same paths, and nothing else of the computer is. Full
  * access inside a sandbox can't reach the rest of the computer, which makes it the safe way to leave a run alone.
  *
- * - The image: Friday's own (Node, git, ripgrep, Claude Code and Codex), built once from SANDBOX_DOCKERFILE the first time one starts.
- * - A home of its own per lane, under ~/.friday/sandbox/homes, mounted as the tool's home: its conversation is kept from one turn to
+ * - The image: ACode's own (Node, git, ripgrep, Claude Code and Codex), built once from SANDBOX_DOCKERFILE the first time one starts.
+ * - A home of its own per lane, under ~/.acode/sandbox/homes, mounted as the tool's home: its conversation is kept from one turn to
  *   the next (each turn is a container of its own, removed when it ends).
- * - Signing in: the tool's own token, never this computer's keychain. Values come from ~/.friday/sandbox.env (KEY=value lines, read
+ * - Signing in: the tool's own token, never this computer's keychain. Values come from ~/.acode/sandbox.env (KEY=value lines, read
  *   by Docker itself with --env-file, so no value is ever on a command line), or the tool's saved login file is copied into the
  *   lane's home (Codex's auth.json, Claude Code's .credentials.json where it keeps one).
- * - Not inside yet: Friday's own MCP server and the tool's hooks (they post to this runner on 127.0.0.1, which a container can't
+ * - Not inside yet: ACode's own MCP server and the tool's hooks (they post to this runner on 127.0.0.1, which a container can't
  *   reach), so a sandboxed agent doesn't talk to the session's other agents.
  */
+import { acodeHome } from "../home-dir.js";
 import { createHash } from "node:crypto";
 import { execFile, spawn } from "node:child_process";
 import { chmod, copyFile, cp, mkdir, readdir, stat } from "node:fs/promises";
@@ -31,18 +32,18 @@ ENV HOME=/home/friday
 RUN mkdir -p /home/friday && chmod 0777 /home/friday
 `;
 
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 /** Where a sandbox's own sign-in values are kept: KEY=value lines, only this person may read it. */
 export const sandboxEnvFile = () => path.join(stateDir(), "sandbox.env");
 /** A lane's own name in the sandbox's folders and its container's label: its key, hashed. */
 export const laneHash = (key: string) => createHash("sha256").update(key).digest("hex").slice(0, 16);
 const keyed = laneHash;
-/** Where Friday keeps its sandboxes' homes, files and notes. */
+/** Where ACode keeps its sandboxes' homes, files and notes. */
 export const sandboxStateDir = () => path.join(stateDir(), "sandbox");
 /** A lane's home inside its sandbox, kept on this computer between turns. */
 export const sandboxHome = (key: string) => path.join(stateDir(), "sandbox", "homes", keyed(key));
 /**
- * The files Friday hands a sandboxed lane's tool (its standing note when too long for a command line, a message's attachments), in a
+ * The files ACode hands a sandboxed lane's tool (its standing note when too long for a command line, a message's attachments), in a
  * folder of its own under the home folder and mounted read-only at the same path: Colima shares only the home folder with its
  * containers, not the temp folder (/var/folders on a Mac), so a file left there was missing inside (live check, 2026-11-30).
  */
@@ -85,7 +86,7 @@ export function sandboxLaunch(o: {
   label?: string;
   /** Its lane's hash (laneHash), so the page can stop it. */
   lane?: string;
-  /** The image (sandbox-setup.ts imagePlan's tag); Friday's first one when not said. */
+  /** The image (sandbox-setup.ts imagePlan's tag); ACode's first one when not said. */
   image?: string;
   /** The tool's command in the image (sandbox-setup.ts binOf). */
   bin?: string;
@@ -150,7 +151,7 @@ const lastWords = (out: string) => out.trim().split("\n").slice(-3).join(" ").sl
 
 /**
  * Docker running, and the image here (built now when it isn't: a few minutes the first time). `plan` is the folder's own image
- * (sandbox-setup.ts imagePlan), built on its base when it has one; Friday's first image without. Why not, when it can't be.
+ * (sandbox-setup.ts imagePlan), built on its base when it has one; ACode's first image without. Why not, when it can't be.
  */
 export async function sandboxReady(log: (l: string) => void, plan?: { tag: string; dockerfile: string; base?: { tag: string; dockerfile: string; context: string } | { image: string } }): Promise<string | null> {
   const info = await run(["info", "--format", "{{.ServerVersion}}"]);

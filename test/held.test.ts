@@ -51,7 +51,7 @@ test("on hold until a person says otherwise: to it, or to everyone", () => {
   assert.ok(heldByPerson(told, nih), "a stop to everyone reaches every agent, through the lead");
   assert.ok(!heldByPerson([...told, ask("everyone carry on", lead)], nih), "and a later word to everyone lifts it");
   assert.ok(!heldByPerson([...told, ask("go ahead with S5", nih)], nih), "or one to it");
-  // The Manager's loop: everyone told to stop, and nothing from a person since, so Friday leaves it.
+  // The Manager's loop: everyone told to stop, and nothing from a person since, so ACode leaves it.
   assert.ok(heldByPerson([ask("Run S4", lead), ask("everyone stop", MAIN_LANE), said("I'm still stopped because you asked everyone to stop.", lead)], lead));
   assert.ok(!heldByPerson([said("I'm still stopped because you asked everyone to stop.", lead), ask("resume the board", lead)], lead));
   assert.ok(!heldByPerson([ask("fix the checkout total")], MAIN_LANE));
@@ -76,12 +76,12 @@ test("a stop from the team's lead holds a teammate once it says it is holding as
   assert.ok(!heldByPerson([lead, juno, said("Stopped, as Juno asked.", kit)], kit));
 });
 
-test("on hold, what the other agents and Friday queue for it waits; a person's message goes, and takes it all with it", () => {
+test("on hold, what the other agents and ACode queue for it waits; a person's message goes, and takes it all with it", () => {
   const kit = "kit";
-  const friday = (text: string) => ({ seq: ++seq, ts: seq, lane: kit, actor: { id: "friday", name: "Friday", kind: "system" }, body: { type: "instruction", text, interrupt: false } }) as unknown as SessionEvent;
+  const friday = (text: string) => ({ seq: ++seq, ts: seq, lane: kit, actor: { id: "friday", name: "ACode", kind: "system" }, body: { type: "instruction", text, interrupt: false } }) as unknown as SessionEvent;
   const stop = ask("stop", kit);
   const note = friday("[Check-in] Stand-up");
-  assert.deepEqual(runnableQueue([stop, note], kit, [note.seq]), [], "held: Friday's check-in waits");
+  assert.deepEqual(runnableQueue([stop, note], kit, [note.seq]), [], "held: ACode's check-in waits");
   const go = ask("carry on", kit);
   assert.deepEqual(runnableQueue([stop, note, go], kit, [note.seq, go.seq]), [note.seq, go.seq], "the person's word goes, and the check-in with it");
   assert.deepEqual(runnableQueue([note], kit, [note.seq]), [note.seq], "not held: as before");

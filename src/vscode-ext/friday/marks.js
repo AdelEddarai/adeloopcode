@@ -15,7 +15,7 @@ const { hunksOf, shiftHunks, typedOutside, undoEdit, keepBase, splitLines } = re
 const MAC = process.platform === "darwin";
 const KEEP = MAC ? "Keep ⌘↵" : "Keep Ctrl+↵";
 const UNDO = MAC ? "Undo ⌘⌫" : "Undo Ctrl+⌫";
-/** A candidate (a change seen before Friday has said an agent is running) is dropped after this long unconfirmed. */
+/** A candidate (a change seen before ACode has said an agent is running) is dropped after this long unconfirmed. */
 const CANDIDATE_MS = 45000;
 /** An edit asked for and not yet answered is dropped after this long. */
 const PENDING_MS = 10 * 60 * 1000;
@@ -119,14 +119,14 @@ function createMarks(vscode, host) {
   }
   function updateContext() {
     if (!vscode.commands || !vscode.commands.executeCommand) return;
-    // The keys (⌘↵ keep, ⌘⌫ undo) are Friday's only on the block's first line, where its lens is: inside it they stay the editor's own
+    // The keys (⌘↵ keep, ⌘⌫ undo) are ACode's only on the block's first line, where its lens is: inside it they stay the editor's own
     // (delete to line start, a line below), so editing the agent's code never undoes it by accident.
     const at = blockAt(vscode.window.activeTextEditor);
     const on = !!at && vscode.window.activeTextEditor.selection.active.line === Math.min(at.h.b0, vscode.window.activeTextEditor.document.lineCount - 1);
     const ed = vscode.window.activeTextEditor;
     const file = !!(ed && sessions.get(key(ed.document.uri)) && live(sessions.get(key(ed.document.uri))) && sessions.get(key(ed.document.uri)).hunks.length);
-    Promise.resolve(vscode.commands.executeCommand("setContext", "friday.markAtCursor", on)).catch(() => {});
-    Promise.resolve(vscode.commands.executeCommand("setContext", "friday.fileHasMarks", file)).catch(() => {});
+    Promise.resolve(vscode.commands.executeCommand("setContext", "acode.markAtCursor", on)).catch(() => {});
+    Promise.resolve(vscode.commands.executeCommand("setContext", "acode.fileHasMarks", file)).catch(() => {});
   }
 
   /** A session over: the marks go, and the text the person settled on is remembered for the rest of the run. */
@@ -276,7 +276,7 @@ function createMarks(vscode, host) {
     const k = key(doc.uri);
     let s = sessions.get(k);
     // An earlier change that no run claimed: not this change's base. Either a run is known and began after it, or none has claimed it
-    // in the time a look at Friday takes.
+    // in the time a look at ACode takes.
     if (s && s.pending && !s.self && !host.agentRunning(k, s.at) && (host.agentRunning(k) || Date.now() - s.at > 5000)) {
       sessions.delete(k);
       s = undefined;
@@ -318,7 +318,7 @@ function createMarks(vscode, host) {
     if (!e.contentChanges.length) return;
     if (!doc.isDirty && e.reason !== 1 && e.reason !== 2 && before !== undefined && host.agentRunning && before !== doc.getText()) {
       // A file changed on disk with no marks yet. It might be an agent's write, or the person's own checkout, pull, formatter or
-      // revert: a candidate, from the text just before, shown only once a running task names this file (Friday's word comes on a
+      // revert: a candidate, from the text just before, shown only once a running task names this file (ACode's word comes on a
       // poll, and the next one after this change is the one that can say so).
       const c = begin(doc, { kind: "agent", tool: "", pending: true });
       c.base = before;
@@ -363,9 +363,9 @@ function createMarks(vscode, host) {
         const line = Math.min(h.b0, doc.lineCount - 1);
         const r = new vscode.Range(line, 0, line, 0);
         const arg = [doc.uri.fsPath, { a0: h.a0, a1: h.a1 }];
-        out.push(new vscode.CodeLens(r, { title: `✳ ${text}`, command: "friday.marks.about", arguments: [s.kind === "edit" ? s.label : who] }));
-        out.push(new vscode.CodeLens(r, { title: KEEP, command: "friday.marks.keep", arguments: arg, tooltip: "Keep this change" }));
-        out.push(new vscode.CodeLens(r, { title: UNDO, command: "friday.marks.undo", arguments: arg, tooltip: "Put this block back as it was" }));
+        out.push(new vscode.CodeLens(r, { title: `✳ ${text}`, command: "acode.marks.about", arguments: [s.kind === "edit" ? s.label : who] }));
+        out.push(new vscode.CodeLens(r, { title: KEEP, command: "acode.marks.keep", arguments: arg, tooltip: "Keep this change" }));
+        out.push(new vscode.CodeLens(r, { title: UNDO, command: "acode.marks.undo", arguments: arg, tooltip: "Put this block back as it was" }));
       });
       return out;
     },
@@ -406,20 +406,20 @@ function createMarks(vscode, host) {
       const b = blockAt(vscode.window.activeTextEditor);
       return b ? [b.s.uri.fsPath, { a0: b.h.a0, a1: b.h.a1 }] : null;
     };
-    R("friday.marks.keep", (p, h) => (typeof p === "string" ? keep(p, h) : (here() ? keep(...here()) : undefined)));
-    R("friday.marks.undo", (p, h) => (typeof p === "string" ? undo(p, h) : (here() ? undo(...here()) : undefined)));
+    R("acode.marks.keep", (p, h) => (typeof p === "string" ? keep(p, h) : (here() ? keep(...here()) : undefined)));
+    R("acode.marks.undo", (p, h) => (typeof p === "string" ? undo(p, h) : (here() ? undo(...here()) : undefined)));
     // From the editor's title the first argument is a Uri, not a path: only a string is taken as the file.
     const file = (p) => (typeof p === "string" ? p : vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.uri.fsPath);
-    R("friday.marks.keepAll", (p) => {
+    R("acode.marks.keepAll", (p) => {
       const f = file(p);
       if (f) keepAll(f);
     });
-    R("friday.marks.undoAll", (p) => {
+    R("acode.marks.undoAll", (p) => {
       const f = file(p);
       if (f) return undoAll(f);
     });
-    R("friday.marks.compare", (p) => compare(file(p)));
-    R("friday.marks.about", () => {});
+    R("acode.marks.compare", (p) => compare(file(p)));
+    R("acode.marks.about", () => {});
     if (vscode.languages) {
       if (vscode.languages.registerCodeLensProvider) context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: "file" }, lensProvider));
       if (vscode.languages.registerHoverProvider) context.subscriptions.push(vscode.languages.registerHoverProvider({ scheme: "file" }, hoverProvider));

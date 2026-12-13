@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { bootPage, bootPageUrl } from "../src/local/boot-page.js";
 
-// The desktop app's window while Friday starts (desktop.ts): the app's own ground and mark in the theme the page last had, no script,
-// the whole of it draggable, "Starting Friday…" only after two seconds (spec 13, Wave 2 · G).
-test("the page shown while Friday starts: the app's ground and mark in either theme, nothing to run, draggable", () => {
+// The desktop app's window while ACode starts (desktop.ts): the app's own ground and mark in the theme the page last had, no script,
+// the whole of it draggable, "Starting ACode…" only after two seconds (spec 13, Wave 2 · G).
+test("the page shown while ACode starts: the app's ground and mark in either theme, nothing to run, draggable", () => {
   const light = bootPage({ theme: "light" });
   const dark = bootPage({ theme: "dark" });
   assert.match(light, /background: #fafaf9/);

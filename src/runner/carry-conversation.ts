@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { mkdir, readFile, readdir, realpath, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -33,7 +34,7 @@ export interface Carried {
 }
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9-]{7,99}$/;
-const stateFile = () => process.env.FRIDAY_RUNNER_STATE ?? path.join(homedir(), ".friday", "runner-sessions.json");
+const stateFile = () => process.env.ACODE_RUNNER_STATE ?? path.join(acodeHome(), "runner-sessions.json");
 
 /** Claude Code's name for a project folder: every character but a letter or digit made a dash, case kept. */
 export const claudeProject = (p: string) => p.replace(/[^A-Za-z0-9]/g, "-");

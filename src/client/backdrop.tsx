@@ -4,8 +4,8 @@
  *
  * One backdrop fills the window behind everything, under a dim of the theme's own ground, with every surface on it frosted
  * (prefs.ts applyGlass, while html.backdrop is on), and light or dark as the backdrop is, not as the theme says (Arun, 2026-11-20:
- * "for the backdrop there should be no light or dark mode... that defeats the point"). Friday's own few are drawn here; yours are folders in ~/.friday/backdrops,
- * shown as they are saved: a picture, a muted looping video, or a page in a sandboxed frame (no network, no Friday). Not in Code,
+ * "for the backdrop there should be no light or dark mode... that defeats the point"). ACode's own few are drawn here; yours are folders in ~/.acode/backdrops,
+ * shown as they are saved: a picture, a muted looping video, or a page in a sandboxed frame (no network, no ACode). Not in Code,
  * the IDE (Arun: "Whether a backdrop also shows inside the IDE's window. nope"). Still when motion is turned down; nothing moves
  * while the window is hidden.
  */
@@ -34,7 +34,7 @@ export interface BackdropsView {
   backdrops: FolderBackdrop[];
   unfinished: { id: string; why: string }[];
 }
-/** Friday's own: drawn in CSS (backdrop.css .bd-b-<id>), so they cost nothing and need no folder. */
+/** ACode's own: drawn in CSS (backdrop.css .bd-b-<id>), so they cost nothing and need no folder. */
 export interface BuiltinBackdrop {
   id: string;
   name: string;
@@ -61,7 +61,7 @@ export interface Pick {
   /** Off: a video or a page holds one still frame. */
   motion: boolean;
 }
-const KEY = "friday.backdrop";
+const KEY = "acode.backdrop";
 const NONE: Pick = { id: "none", dim: 0, blur: 0, motion: true };
 /** Picks kept before 2026-11-20's livelier look carried a dim of their backdrop's asking: back to none once (Arun: "less dimmier"). */
 const REV = 2;
@@ -131,7 +131,7 @@ export function startBackdrops(): void {
     if (first) return void (first = false);
     void load();
   };
-  // The page's one stream from this computer's Friday: what else changed for it comes on it too (app-push.ts).
+  // The page's one stream from this computer's ACode: what else changed for it comes on it too (app-push.ts).
   es.onopen = () => pushOpen(true);
   es.onerror = () => pushOpen(false);
   es.addEventListener("changed", (e) => pushed(String((e as MessageEvent).data)));
@@ -244,7 +244,7 @@ export function BackdropView({ shown, still, thumb, onReady, style }: { shown: S
 }
 
 /** Kept so the next launch starts in the backdrop's light or dark, before the layer has loaded (local-main.tsx). */
-export const TONE_KEY = "friday.backdrop.tone";
+export const TONE_KEY = "acode.backdrop.tone";
 const measured = new Map<string, "light" | "dark">();
 /**
  * Whether a backdrop is light or dark: what its backdrop.json says, else, for a picture, measured from its own pixels; a page or a

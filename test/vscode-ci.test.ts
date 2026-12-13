@@ -182,7 +182,7 @@ test("the ask from the status item reaches the column as a chat named Fix CI, wi
 
 test("the extension declares the commands it registers", () => {
   const ids = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
-  for (const c of ["friday.ciChecks", "friday.ciFix", "friday.ciOpenCheck", "friday.ciRefresh"]) assert.ok(ids.has(c), c);
+  for (const c of ["acode.ciChecks", "acode.ciFix", "acode.ciOpenCheck", "acode.ciRefresh"]) assert.ok(ids.has(c), c);
 });
 
 // The server's side, against a stand-in gh (e2e/fixtures/fake-gh.mjs) on the path.

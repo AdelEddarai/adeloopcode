@@ -62,7 +62,7 @@ const statusOf = (ss: readonly Step[]): ToolCallStatus => (ss.some((x) => x.stat
  * the column of "Thought for 5s · Ran a command" rows). While the agent works the line says the step under way and changes in
  * place, the words shining across ("add that shimmer animation tho like how it goes across the text"), with a tick per step and
  * the clock. Done, it is one summary, "Worked 2m 40s · read 4 files, ran 5 commands", which opens to the steps grouped by kind
- * and what it said along the way. Ported to the open-source edition from Friday Teams 566e73d9.
+ * and what it said along the way. Ported to the open-source edition from ACode Teams 566e73d9.
  */
 
 type Block = { kind: "work"; id: string; steps: Step[] } | { kind: "think"; key: string; thought: string; secs: number } | { kind: string };
@@ -168,7 +168,7 @@ export function RunLine({ blocks, live, since, took, waiting = false, writing = 
   // Like its words, it beats a step that still looks under way: a model writing has had its steps back.
   // Between steps it says what it is going over, as the sidebar and side panel do (step-words.ts goingOver): "Going over README.md".
   // Its subagents out: said as that, where the line said "Getting started" for as long as they worked (subagents aren't steps, so a
-  // reply with only them had none; Arun's own Friday, 2026-11-30, two subagents). Anything in the reply at all is past starting.
+  // reply with only them had none; Arun's own ACode, 2026-11-30, two subagents). Anything in the reply at all is past starting.
   const subsOut = blocks.reduce((n, b) => n + (b.kind === "subs" && "rows" in b ? (b.rows as { state: string }[]).filter((r) => r.state === "working").length : 0), 0);
   const word = waiting ? "Waiting for an answer" : writing ? LIVE_WORDS.writing : drafting ? drafting : running ? plainNow.words : subsOut ? `Waiting on ${subsOut === 1 ? "a subagent" : `${subsOut} subagents`}` : blocks.length || steps.length ? (steps.length && blocks.at(-1)?.kind !== "think" && goingOver(plainNow.words)) || LIVE_WORDS.thinking : LIVE_WORDS.starting;
   // Nothing to open yet (a reply only writing): the line is its words and clock alone.

@@ -117,7 +117,7 @@ html.desktop .wn.ob { max-height: min(536px, calc(100dvh - 76px)); }
    rounded buttons and only stick the square ones ... FOLLOW MY DESIGN LANGUAGE"). Dots, faces, switches and counts stay round. */
 .ob-tools .mb-welcome .btn.small.mb-tool-go { border-radius: var(--r-md); }
 
-/* A release's own headline, "What's new in Friday" small over it (WhatsNew.tsx). */
+/* A release's own headline, "What's new in ACode" small over it (WhatsNew.tsx). */
 .wn-kicker { display: block; margin-bottom: 2px; color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500; }
 /* Star on GitHub, beside the notes, Got it alone on the right. */
 .wn-star { margin-left: 4px; margin-right: auto; }

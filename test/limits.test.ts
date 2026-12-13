@@ -27,9 +27,9 @@ test("Codex's limits are read from its own session log, newest line first", asyn
   process.env.USERPROFILE = home;
   // No real sign-in is read, on any platform: neither Claude Code's usage endpoint, Codex's app server nor Cursor is asked from a test.
   process.env.CLAUDE_CONFIG_DIR = home;
-  process.env.FRIDAY_CODEX_BIN = path.join(home, "no-codex");
+  process.env.ACODE_CODEX_BIN = path.join(home, "no-codex");
   // Nor is Claude Code asked for its usage (claude-usage.test.ts asks a stand-in).
-  process.env.FRIDAY_CLAUDE_BIN = path.join(home, "no-claude");
+  process.env.ACODE_CLAUDE_BIN = path.join(home, "no-claude");
   process.env.APPDATA = home;
   process.env.XDG_CONFIG_HOME = home;
   delete process.env.CODEX_HOME;

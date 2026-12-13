@@ -39,7 +39,7 @@ type QuickApi = {
   screenSettings?: () => void;
   card?: (what: { sid: string; invite: string; lane: string; mate: string; task: string; kind?: string; after?: string }) => void;
 };
-const quickApi = (): QuickApi | undefined => (window as unknown as { fridayDesktop?: { quickStart?: QuickApi } }).fridayDesktop?.quickStart;
+const quickApi = (): QuickApi | undefined => (window as unknown as { acodeDesktop?: { quickStart?: QuickApi } }).acodeDesktop?.quickStart;
 
 /** What the box was opened on: the app in front, and from Beside you's corner window (a failed command's Fix it or Why?) words
  *  to start with, whether to start them at once, and Plan for a look that changes nothing. */
@@ -145,7 +145,7 @@ function QuickStart({ identity }: { identity: Identity }) {
       .catch((e: Error) => setSaid(e.message))
       .finally(() => (setCloning(false), box.current?.focus()));
   };
-  // One Friday agent (phase 5): one line says who takes it and where; Change (or ⇥) brings the chips.
+  // One ACode agent (phase 5): one line says who takes it and where; Change (or ⇥) brings the chips.
   const decides = loadBeside().who === "friday";
   const [showChips, setShowChips] = useState(false);
   const openChips = () => {
@@ -201,7 +201,7 @@ function QuickStart({ identity }: { identity: Identity }) {
       setProjectPath("");
       setTool("");
       setRecents(loadRecents());
-      dispatchEvent(new Event("friday:attention"));
+      dispatchEvent(new Event("acode:attention"));
       void loadNeeds();
       requestAnimationFrame(() => box.current?.focus());
     });
@@ -286,7 +286,7 @@ function QuickStart({ identity }: { identity: Identity }) {
   };
 
   // Opened from the corner window with Fix it or Why?: started as soon as what you were on is read and it's in one of your projects
-  // (a command in a folder Friday doesn't know waits for you to pick one).
+  // (a command in a folder ACode doesn't know waits for you to pick one).
   const going = useRef<{ mode?: "plan"; quiet?: boolean } | null>(null);
   useEffect(() => {
     const g = going.current;
@@ -300,7 +300,7 @@ function QuickStart({ identity }: { identity: Identity }) {
     void start(false, g.mode);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A chip's choices: Friday's own panel inside the box, under the chips (Arun, 2026-12-08: "get rid of native control and design
+  // A chip's choices: ACode's own panel inside the box, under the chips (Arun, 2026-12-08: "get rid of native control and design
   // this nicer too"). The box grows to hold it; arrows move, Enter picks, Esc goes back to the chip.
   const [picker, setPicker] = useState<{ title: string; groups: PickGroup[]; onPick: (id: string) => void; from: HTMLElement } | null>(null);
   const pick = (el: HTMLElement, title: string, groups: PickGroup[], onPick: (id: string) => void) => {
@@ -325,7 +325,7 @@ function QuickStart({ identity }: { identity: Identity }) {
   };
   const mac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
   // While the computer is still being looked at, the box takes typing; only a look that found no tool says so.
-  const nothing = toMate ? "" : !projects.length ? "Open a project in Friday first" : !tools.length && machine.mode !== "checking" ? "Install a coding tool in Friday first" : "";
+  const nothing = toMate ? "" : !projects.length ? "Open a project in ACode first" : !tools.length && machine.mode !== "checking" ? "Install a coding tool in ACode first" : "";
   useEffect(() => {
     if (!nothing) box.current?.focus();
   }, [nothing]);
@@ -420,7 +420,7 @@ function QuickStart({ identity }: { identity: Identity }) {
       {!nothing && decides && !showChips && text.trim() && (
         <div className="qs-route" aria-live="polite">
           <span className="qs-route-t">
-            Friday gives it to{" "}
+            ACode gives it to{" "}
             {mate ? (
               <>
                 <b>

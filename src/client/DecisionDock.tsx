@@ -11,7 +11,7 @@ import "./decision-dock.css";
 
 /**
  * Decisions pinned over the box (Arun, 2026-12-02: "with the chat moving so fast and the agents working almost all of the time...
- * the decisions for you get hidden and you have to go search for it"; the approved mock in Friday Work HQ/product/designs/
+ * the decisions for you get hidden and you have to go search for it"; the approved mock in ACode Work HQ/product/designs/
  * decisions-pinned). Everything in the session on screen waiting on you lifts out of the feed into one dock directly over the
  * message box and stays there until it is answered: a command to run, an agent's question, a coding tool's question card, and an
  * open decision an agent ended its turn on in prose (decisions.ts). Where each was, the feed keeps one thin line (PinnedLine).

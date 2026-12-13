@@ -48,5 +48,5 @@ export function readyTool(tools: readonly { tool: string; path?: string | null; 
 
 /** A session opened in the main window, as the menu bar's panel opens one. */
 export function openSession(sid: string, invite: string): void {
-  dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid, invite } }));
+  dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid, invite } }));
 }

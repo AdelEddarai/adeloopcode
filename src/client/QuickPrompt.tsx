@@ -3,14 +3,14 @@ import { Icon } from "./icons.js";
 
 /**
  * The quick prompt's page (desktop/quick.ts): what the floating window shows. A line for the task, a Snapshot of the screen
- * to go with it, Enter to send it to the session Friday has open (or a new one) and bring Friday forward, Esc to put the box
+ * to go with it, Enter to send it to the session ACode has open (or a new one) and bring ACode forward, Esc to put the box
  * away. Bare: no shell, no sidebar; the window is the box.
  */
 
 type Snapshot = { data: string; mimeType: string; width: number; height: number };
 type Quick = { send: (text: string, snapshot?: Snapshot) => Promise<boolean>; snapshot: () => Promise<Snapshot | { error: string }>; close: () => Promise<boolean>; onShown: (fn: () => void) => () => void };
 
-const quickApi = (): Quick | undefined => (window as unknown as { fridayDesktop?: { quick?: Quick } }).fridayDesktop?.quick;
+const quickApi = (): Quick | undefined => (window as unknown as { acodeDesktop?: { quick?: Quick } }).acodeDesktop?.quick;
 
 export function QuickPrompt() {
   const [text, setText] = useState("");
@@ -44,7 +44,7 @@ export function QuickPrompt() {
     setBusy("send");
     const ok = await q.send(text.trim(), shot ?? undefined);
     setBusy("");
-    if (!ok) setErr("Friday's window isn't open to take it.");
+    if (!ok) setErr("ACode's window isn't open to take it.");
     else {
       setText("");
       setShot(null);

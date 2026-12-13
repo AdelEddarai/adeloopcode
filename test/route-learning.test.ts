@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { Redis } from "ioredis";
 import { gradeOf, learnedSuccess, lessonOf, missedLast, PRIOR_RUNS, ranOn, RouteStats } from "../src/route-learning.js";
-import { fitModels, pickFit, routeFriday } from "../src/routing.js";
+import { fitModels, pickFit, routeACode } from "../src/routing.js";
 import { MAIN_LANE, type EventBody, type SessionEvent } from "../src/types.js";
 
 let seq = 0;

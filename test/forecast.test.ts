@@ -154,7 +154,7 @@ test("a tool heading for its limit has its next queued task planned for the agen
   assert.equal(plan.seq, 7);
   assert.equal(plan.task, "Then add tests for the invoice endpoint.");
   assert.match(plan.reason, /^Claude Code is heading for its 5h limit/);
-  // Codex first (its own subscription, and free); Friday Code, borrowing the machine, after it.
+  // Codex first (its own subscription, and free); ACode Code, borrowing the machine, after it.
   assert.deepEqual(plan.targets.map((t) => t.id), ["lx", MAIN_LANE]);
 });
 
@@ -173,7 +173,7 @@ test("nothing moves with room left, with nothing queued, or for a message meant 
 test("never to the same tool on another account, never to someone else's own plan, never to one about to run out too", () => {
   const engines = {
     lc: engine({}),
-    // Maya's second Claude account: the same tool, so switching to it is her call, not Friday's.
+    // Maya's second Claude account: the same tool, so switching to it is her call, not ACode's.
     lx: engine({ tool: "claude", account: { id: "work", label: "Work" } } as Partial<LaneEngine>),
   };
   const [s1, e1] = session([next], { engines });
@@ -185,7 +185,7 @@ test("never to the same tool on another account, never to someone else's own pla
   // Every other tool low too: nobody to take it, so it stays queued.
   const [s3, e3] = session([next]);
   notLx(planAhead(s3, e3, "lc", { now: NOW, records: [], perPct: null, burnOf: burnOf({ lc: soon, lx: { window: "5h", used: 97, perMin: 0, at: null } }) }));
-  // and with no machine for Friday Code either, nobody: the task stays queued.
+  // and with no machine for ACode Code either, nobody: the task stays queued.
   const [s4, e4] = session([next]);
   const noMain = { ...s4, engines: { lc: engine({}), lx: engine({ tool: "codex", online: false }) } } as SessionState;
   assert.deepEqual(planAhead(noMain, e4, "lc", { now: NOW, records: [], perPct: null, burnOf: burnOf({ lc: soon }) })!.targets.filter((t) => t.id !== MAIN_LANE), []);
@@ -213,7 +213,7 @@ test("moving: the queued message is taken back and handed on with one line sayin
   assert.equal(handed.length, 1);
   assert.equal(handed[0]!.to, "lx", "by its lane's id: names needn't be unique");
   assert.equal(handed[0]!.task, "Then add tests for the invoice endpoint.");
-  assert.match(handed[0]!.reason, /^Claude Code is heading for its 5h limit in about 20 min, before its next task would be done, so Friday gave it to Codex ahead of time: Codex is free\.$/);
+  assert.match(handed[0]!.reason, /^Claude Code is heading for its 5h limit in about 20 min, before its next task would be done, so ACode gave it to Codex ahead of time: Codex is free\.$/);
   assert.ok(!appended.some((a) => a.body.type === "run.pause" || a.body.type === "run.cancel"));
   // Once per queued message.
   assert.equal(await moveAhead(deps, "s", "lc", NOW), false);

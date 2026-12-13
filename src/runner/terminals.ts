@@ -9,13 +9,13 @@ import { own, processTree, type Owned } from "./owned.js";
 /**
  * Real shells on a linked machine, for a browser to draw (the Terminal panel, without the desktop app).
  *
- * The desktop app opens its terminals itself (desktop/terminal.ts). A browser can't, so it asks Friday, Friday asks the
+ * The desktop app opens its terminals itself (desktop/terminal.ts). A browser can't, so it asks ACode, ACode asks the
  * machine's runner, and the runner opens them here, the same way: a pty, so the prompt redraws, colours work, and
  * something interactive can hold the screen. Each shell belongs to the page connection that opened it (`owner`) and dies
  * with it.
  *
  * The pty module is native. The desktop app ships it beside its runner; a runner downloaded on its own (an always-on
- * machine, a computer connected from a browser) installs it once into ~/.friday-runner with the npm that came with its
+ * machine, a computer connected from a browser) installs it once into ~/.acode-runner with the npm that came with its
  * Node. Where that can't be done, a shell over pipes stands in, with the line editing the pty would otherwise do.
  */
 
@@ -42,7 +42,7 @@ export type PtySpawn = (file: string, args: string[], opts: Record<string, unkno
 
 interface Shell {
   pty: Pty;
-  /** It and what runs in it, ended as Friday quits (owned.ts). */
+  /** It and what runs in it, ended as ACode quits (owned.ts). */
   tree?: { all: Owned; off: () => void };
   owner: string;
   cwd: string;
@@ -66,8 +66,8 @@ function usable(dir: string): string | null {
 
 /** The shell a person expects on this platform, or the one they configured: the same as the desktop app's. */
 function defaultShell(): { file: string; args: string[] } {
-  if (process.platform === "win32") return { file: process.env.FRIDAY_SHELL || "powershell.exe", args: [] };
-  return { file: process.env.FRIDAY_SHELL || process.env.SHELL || "/bin/bash", args: ["-l"] };
+  if (process.platform === "win32") return { file: process.env.ACODE_SHELL || "powershell.exe", args: [] };
+  return { file: process.env.ACODE_SHELL || process.env.SHELL || "/bin/bash", args: ["-l"] };
 }
 
 /** The pty module: beside this runner (the desktop app), installed for it before, or installed now. Null when it can't be. */
@@ -81,9 +81,9 @@ export function loadPty(say: (text: string) => void): Promise<PtySpawn | null> {
         return null;
       }
     };
-    // FRIDAY_PTY_BASE: the desktop app's own runner.mjs, beside the node-pty it ships, when this is a runner it downloaded
+    // ACODE_PTY_BASE: the desktop app's own runner.mjs, beside the node-pty it ships, when this is a runner it downloaded
     // and keeps in its data folder instead (docs/runner-updates.md).
-    const shipped = process.env.FRIDAY_PTY_BASE;
+    const shipped = process.env.ACODE_PTY_BASE;
     const here = from(import.meta.url) ?? (shipped ? from(shipped) : null) ?? from(path.join(OWN_MODULES, "package.json"));
     if (here) return here;
     say("\r\nSetting up this machine's terminal (once, about half a minute)…\r\n");
@@ -148,7 +148,7 @@ function pipeShell(cwd: string): Pty {
   };
 }
 
-/** A shell and what runs in it, listed to be ended as Friday quits (owned.ts). */
+/** A shell and what runs in it, listed to be ended as ACode quits (owned.ts). */
 export function watched(pid: number, kill: () => void): { all: Owned; off: () => void } {
   const all = processTree(pid, kill);
   return { all, off: own(all) };
@@ -156,7 +156,7 @@ export function watched(pid: number, kill: () => void): { all: Owned; off: () =>
 
 /**
  * A shell being closed: what runs in it is told so too (a hangup, as a terminal window closing does), and it stays listed until
- * all of it is gone, so Friday quitting ends a job that ignored the hangup. Seen now, while the shell is still its parent.
+ * all of it is gone, so ACode quitting ends a job that ignored the hangup. Seen now, while the shell is still its parent.
  */
 export function ending(tree: { all: Owned; off: () => void } | undefined): void {
   if (!tree) return;

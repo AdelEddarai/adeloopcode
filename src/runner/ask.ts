@@ -23,10 +23,10 @@ export interface AskInput {
   timeoutMs?: number;
   /**
    * The folder it answers in, when the question is about one (Deep Dive's pages and questions, deep-dive.ts): still plan mode,
-   * so it reads and changes nothing. Without it, a scratch folder of Friday's own, as the agent builder needs nothing more.
+   * so it reads and changes nothing. Without it, a scratch folder of ACode's own, as the agent builder needs nothing more.
    */
   cwd?: string;
-  /** Answered from its prompt alone: no tools, no MCP servers, Friday's words as its whole system prompt (TurnSpec.lean). */
+  /** Answered from its prompt alone: no tools, no MCP servers, ACode's words as its whole system prompt (TurnSpec.lean). */
   lean?: boolean;
   /**
    * Folders it may read besides its cwd (a pull request's copy, pr-ide.ts): given as the tool's own extra-folder flag, and named in

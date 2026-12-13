@@ -3,7 +3,7 @@
  * categories basically"; of the mockup's three ways, "Folders I make"): folders you name, each holding crew mates and rooms, shown
  * as folding groups in the Agents sidebar. Nothing goes into one by itself; what is in no folder is listed under "Not in a folder".
  *
- * Kept as one record on this computer's Friday, so the app and a browser on it show the same folders. A crew mate or a room is
+ * Kept as one record on this computer's ACode, so the app and a browser on it show the same folders. A crew mate or a room is
  * named in `place` by its kind and id ("mate:3f…", "room:a9…"); one removed simply stops being listed, and a folder removed lets
  * what was in it out, never removes it.
  */

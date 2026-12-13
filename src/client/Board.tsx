@@ -4,7 +4,7 @@ import type { BoardCard, BoardColumn, WeekStats } from "../board.js";
 import type { Need, NeedMark } from "../needs-rank.js";
 import { NEEDS_CHANGED, withCode } from "./Attention.js";
 import { api } from "./api.js";
-import { EngineMark, FridayMark } from "./BrandMarks.js";
+import { EngineMark, ACodeMark } from "./BrandMarks.js";
 import { Avatar, Icon } from "./icons.js";
 import { teamCards, teamFace } from "./Teammates.js";
 import { PresenceRing, useNow, type Presence, tickEvery } from "./presence.js";
@@ -127,9 +127,9 @@ function useBoard(identity: Identity, recents: RecentSession[], extra: string[] 
         if (live) (setCards(got.cards), setWeek(got.week ?? null), setFailed(""), setAt(Date.now()));
         return true;
       } catch (e) {
-        // Never reached Friday: that sentence says it all. Anything else is the server's few words, so say what failed first.
+        // Never reached ACode: that sentence says it all. Anything else is the server's few words, so say what failed first.
         const said = (e as Error).message || "";
-        if (live) setFailed(e instanceof TypeError ? said || "Couldn't reach Friday. Check your connection and try again." : `Couldn't load the board.${said ? ` ${said}` : ""}`);
+        if (live) setFailed(e instanceof TypeError ? said || "Couldn't reach ACode. Check your connection and try again." : `Couldn't load the board.${said ? ` ${said}` : ""}`);
         return false;
       }
     };
@@ -145,13 +145,13 @@ function useBoard(identity: Identity, recents: RecentSession[], extra: string[] 
     document.addEventListener("visibilitychange", wake);
     // Answered, asked or put off anywhere: read again now, as the badge is.
     const now = () => void ask();
-    addEventListener("friday:attention", now);
+    addEventListener("acode:attention", now);
     addEventListener(NEEDS_CHANGED, now);
     return () => {
       live = false;
       clearInterval(t);
       document.removeEventListener("visibilitychange", wake);
-      removeEventListener("friday:attention", now);
+      removeEventListener("acode:attention", now);
       removeEventListener(NEEDS_CHANGED, now);
     };
   }, [identity.id, sids]);
@@ -176,7 +176,7 @@ export function Mark({ card }: { card: BoardCard }) {
   return (
     <span className="board-mark">
       <PresenceRing state={PRESENCE[card.column]} size={24} square>
-        <span className="sb-mark-disc">{card.tool ? <EngineMark tool={card.tool} size={13} /> : card.agent === "Friday Code" ? <FridayMark size={13} /> : <Icon name="agent" size={13} />}</span>
+        <span className="sb-mark-disc">{card.tool ? <EngineMark tool={card.tool} size={13} /> : card.agent === "ACode Code" ? <ACodeMark size={13} /> : <Icon name="agent" size={13} />}</span>
       </PresenceRing>
     </span>
   );
@@ -393,19 +393,19 @@ export function useNeedItems(identity: Identity, recents: RecentSession[]) {
       const got = await api<{ items: Need[] }>(identity, "/api/needs-you", { method: "POST", body: JSON.stringify({ sids: sids ? sids.split(",") : [] }) });
       setItems(got.items);
     } catch {
-      // The board's own reading says when Friday can't be reached; the strip keeps what it had.
+      // The board's own reading says when ACode can't be reached; the strip keeps what it had.
     }
   }, [identity, sids]);
   useEffect(() => {
     void load();
     const t = setInterval(() => void load(), POLL_MS);
     const now = () => void load();
-    addEventListener("friday:attention", now);
+    addEventListener("acode:attention", now);
     addEventListener(NEEDS_CHANGED, now);
     document.addEventListener("visibilitychange", now);
     return () => {
       clearInterval(t);
-      removeEventListener("friday:attention", now);
+      removeEventListener("acode:attention", now);
       removeEventListener(NEEDS_CHANGED, now);
       document.removeEventListener("visibilitychange", now);
     };
@@ -416,7 +416,7 @@ export function useNeedItems(identity: Identity, recents: RecentSession[]) {
 /**
  * The answer a card puts first: for a command or a change, letting it, at the end of the row as the thread's permission card has
  * it (the redesign of 2026-11-27: Run it is the main answer whatever the command, its risk chip doing the warning); otherwise the
- * one Friday or the asker suggests.
+ * one ACode or the asker suggests.
  */
 export function firstChoice(n: Need): string | null {
   if (n.kind === "approval" || n.kind === "plan") return n.choices.find((c) => c.value === "yes")?.value ?? null;
@@ -535,7 +535,7 @@ export function NeedCard({ need, card, busy, error, solo, onAnswer, onOpen, onDi
         <p className="bd-need-note">{note}</p>
       ) : suggested && need.suggestion && !(need.kind === "decision" && choices.some((c) => c.value === need.suggestion!.answer)) ? (
         <p className="bd-need-why">
-          {need.suggestion.by === "asker" ? `${agent} recommends` : "Friday suggests"} <b>{suggested}</b>
+          {need.suggestion.by === "asker" ? `${agent} recommends` : "ACode suggests"} <b>{suggested}</b>
           {need.suggestion.reason && need.suggestion.by !== "asker" ? `: ${need.suggestion.reason}` : ""}
         </p>
       ) : null}
@@ -680,7 +680,7 @@ export function Board({ identity, recents, projects, onOpen: openAgents, onNew, 
       setGone((g) => (g.delete(n.id), new Set(g)));
       setNeedError({ id: n.id, text: "Couldn't dismiss it. Try again." });
     }
-    dispatchEvent(new Event("friday:attention"));
+    dispatchEvent(new Event("acode:attention"));
     void loadNeeds();
   };
   const answer = async (n: Need, value: string, edited = false, always = false) => {
@@ -691,7 +691,7 @@ export function Board({ identity, recents, projects, onOpen: openAgents, onNew, 
       const r = await api<{ said: string }>(identity, "/api/needs-you/answer", { method: "POST", body: JSON.stringify({ id: n.id, answer: value, edited, ...(always ? { always: true } : {}) }) });
       setSaid(`${r.said}: sent to ${n.who}`);
       setGone((g) => new Set(g).add(n.id));
-      dispatchEvent(new Event("friday:attention"));
+      dispatchEvent(new Event("acode:attention"));
       void loadNeeds();
     } catch (e) {
       const text = (e as Error).message;
@@ -845,7 +845,7 @@ export function Board({ identity, recents, projects, onOpen: openAgents, onNew, 
             danger: false,
             onConfirm: async () => {
               await hostApi(identity, "/api/runner/pr.act", { method: "POST", body: JSON.stringify({ url: c.pr!.url, action: "merge", method: "squash" }) });
-              dispatchEvent(new Event("friday:attention"));
+              dispatchEvent(new Event("acode:attention"));
             },
           }),
       };

@@ -53,7 +53,7 @@ function context(c: TermContext): string {
   return lines.join("\n");
 }
 
-/** "Friday: Write a command": the request in plain words, to be answered with one command and one line about it. */
+/** "ACode: Write a command": the request in plain words, to be answered with one command and one line about it. */
 export function writePrompt(request: string, c: TermContext): string {
   return [
     "Write one shell command for this request.",

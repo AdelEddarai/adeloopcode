@@ -79,7 +79,7 @@ test("browse lists subfolders with repos first", async () => {
 test("clone makes a working copy, and cloning again reuses it", async () => {
   const origin = path.join(home, "origin.git");
   execFileSync("git", ["clone", "-q", "--bare", path.join(home, "code", "api"), origin]);
-  const parent = path.join(home, "Friday");
+  const parent = path.join(home, "ACode");
   const first = await cloneRepo(`file://${origin}`, parent);
   assert.equal(first.reused, false);
   assert.equal(first.path, path.join(parent, "origin"));
@@ -108,7 +108,7 @@ test("a CLI started from inside a Claude app session doesn't inherit that sessio
   assert.equal(env.CLAUDE_CODE_USE_BEDROCK, "1");
   // Outside a host session, a person's own proxy setting is theirs to keep.
   assert.equal(childEnv({ PATH: "/usr/bin", ANTHROPIC_BASE_URL: "http://localhost:8080" }).ANTHROPIC_BASE_URL, "http://localhost:8080");
-  // Security L10: Friday's own server's secrets are not an agent's to read; a model's key is.
+  // Security L10: ACode's own server's secrets are not an agent's to read; a model's key is.
   const local = childEnv({ PATH: "/usr/bin", SESSION_SECRET: "signs-every-session", TOKEN_ENCRYPTION_KEY: "seals-tokens", OPENROUTER_API_KEY: "or-key" });
   assert.equal(local.SESSION_SECRET, undefined);
   assert.equal(local.TOKEN_ENCRYPTION_KEY, undefined);

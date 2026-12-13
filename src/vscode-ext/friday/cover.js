@@ -1,9 +1,9 @@
 "use strict";
-// Tests where coverage is missing (Arun, wave 2: "Test generation from coverage: Friday reads your coverage report and writes tests
+// Tests where coverage is missing (Arun, wave 2: "Test generation from coverage: ACode reads your coverage report and writes tests
 // for what isn't covered, starting with what changed."): the report found in the folder (cover-parse.js), the lines it says never
 // ran marked quietly in the gutter, "✳ Test 7 uncovered lines" above each function that has some, a Coverage view and a status bar
-// figure, and two asks to Friday: tests for one function, or for what changed against the base ("cover" asks, written up by the
-// page's cover-text.ts). All of it follows friday.coverage, off until the person turns it on ("Friday: Show coverage"); the view and
+// figure, and two asks to ACode: tests for one function, or for what changed against the base ("cover" asks, written up by the
+// page's cover-text.ts). All of it follows acode.coverage, off until the person turns it on ("ACode: Show coverage"); the view and
 // its buttons work either way. Plain CommonJS; the vscode API is passed in so a test can hand it a stand-in.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -55,14 +55,14 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
   const paint = () => {
     if (!vscode.window.createTextEditorDecorationType || !vscode.window.visibleTextEditors) return;
     if (!deco) {
-      // One bar per theme, in the colours friday.uncoveredLine declares (a ThemeColor can't tint an icon file).
+      // One bar per theme, in the colours acode.uncoveredLine declares (a ThemeColor can't tint an icon file).
       const icon = (name) => vscode.Uri.file(path.join(context.extensionPath || __dirname, "media", name));
       deco = vscode.window.createTextEditorDecorationType({
         gutterIconPath: icon("uncovered.svg"),
         light: { gutterIconPath: icon("uncovered-light.svg") },
         dark: { gutterIconPath: icon("uncovered.svg") },
         gutterIconSize: "contain",
-        overviewRulerColor: new vscode.ThemeColor("friday.uncoveredLine"),
+        overviewRulerColor: new vscode.ThemeColor("acode.uncoveredLine"),
         overviewRulerLane: vscode.OverviewRulerLane ? vscode.OverviewRulerLane.Left : undefined,
       });
       context.subscriptions.push(deco);
@@ -81,7 +81,7 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
     if (!cov) return bar && bar.hide();
     if (!bar) {
       bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment ? vscode.StatusBarAlignment.Left : 1, 40);
-      bar.command = "friday.coverage.focus";
+      bar.command = "acode.coverage.focus";
       context.subscriptions.push(bar);
     }
     bar.text = `$(beaker) ${cov.pct}%`;
@@ -92,7 +92,7 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
   // Reading a report is the slow part (a big lcov or coverage-final.json): only when a report file changed (sig), never per save.
   let loadedSig = null;
   const repaint = () => {
-    if (vscode.commands.executeCommand) void Promise.resolve(vscode.commands.executeCommand("setContext", "friday.hasCoverage", !!cov)).catch(() => {});
+    if (vscode.commands.executeCommand) void Promise.resolve(vscode.commands.executeCommand("setContext", "acode.hasCoverage", !!cov)).catch(() => {});
     paint();
     drawBar();
     if (changed) changed.fire();
@@ -124,7 +124,7 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
   };
   const testLink = (document, s) => {
     const mine = uncoveredIn(document, s);
-    return mine.length ? { title: `Test ${plural(mine.length, "uncovered line", "uncovered lines")}`, tooltip: "Write tests for the lines of this function that no test runs, with Friday", command: "friday.coverFunction", arguments: [document.uri, s.name, s.kind, s.range, mine] } : null;
+    return mine.length ? { title: `Test ${plural(mine.length, "uncovered line", "uncovered lines")}`, tooltip: "Write tests for the lines of this function that no test runs, with ACode", command: "acode.coverFunction", arguments: [document.uri, s.name, s.kind, s.range, mine] } : null;
   };
   // With the function actions on, the Test link of a function's row carries the count (one row of four, not a fifth link).
   if (lensApi) {
@@ -173,7 +173,7 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
     last = { key, at: Date.now() };
     return false;
   };
-  reg("friday.coverFunction", (uri, name, kind, range, lines) => {
+  reg("acode.coverFunction", (uri, name, kind, range, lines) => {
     if (repeat(`fn|${uri.toString()}|${name}`)) return;
     const doc = vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri.toString());
     const text = doc ? doc.getText(range).slice(0, MAX_TEXT) : "";
@@ -191,11 +191,11 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
   });
 
   const needReport = async (what) => {
-    const pick = await vscode.window.showInformationMessage(`There is no coverage report in this folder yet, so there is nothing to ${what}. Ask Friday to run the project's coverage?`, "Run coverage");
-    if (pick) await vscode.commands.executeCommand("friday.runCoverage");
+    const pick = await vscode.window.showInformationMessage(`There is no coverage report in this folder yet, so there is nothing to ${what}. Ask ACode to run the project's coverage?`, "Run coverage");
+    if (pick) await vscode.commands.executeCommand("acode.runCoverage");
   };
   let busy = false;
-  reg("friday.coverChanged", async () => {
+  reg("acode.coverChanged", async () => {
     if (busy || repeat("changed")) return;
     busy = true;
     try {
@@ -239,17 +239,17 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
         problem: "changed",
         source: `${said.join("; ")}. Coverage is ${cov.pct}% (${cov.report}).`,
       });
-      if (ok && vscode.window.setStatusBarMessage) vscode.window.setStatusBarMessage("Sent to Friday's agent panel", 2500);
+      if (ok && vscode.window.setStatusBarMessage) vscode.window.setStatusBarMessage("Sent to ACode's agent panel", 2500);
     } finally {
       busy = false;
     }
   });
-  reg("friday.runCoverage", async () => {
+  reg("acode.runCoverage", async () => {
     if (repeat("run")) return;
     const ok = await postAsk({ kind: "cover", path: "", from: 1, to: 1, text: "", root: roots()[0] || "", problem: "run", source: cov ? `Coverage was ${cov.pct}% (${cov.report}).` : "" });
-    if (ok && vscode.window.setStatusBarMessage) vscode.window.setStatusBarMessage("Sent to Friday's agent panel", 2500);
+    if (ok && vscode.window.setStatusBarMessage) vscode.window.setStatusBarMessage("Sent to ACode's agent panel", 2500);
   });
-  reg("friday.showCoverage", async () => {
+  reg("acode.showCoverage", async () => {
     // A switch: the same command turns it off again.
     const next = !on();
     // Written where the value is set now (a folder's or the workspace's own setting would otherwise win over the user's).
@@ -259,7 +259,7 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
     await cfg().update("coverage", next, target);
     if (next && !cov) await needReport("show");
   });
-  reg("friday.refreshCoverage", () => refresh(true));
+  reg("acode.refreshCoverage", () => refresh(true));
 
   // ---- the Coverage view: the figure, the two buttons, the switch, and the files with the most lines never run.
   if (vscode.window.createTreeView && treeChanged) {
@@ -285,9 +285,9 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
           .map((x) => ({ leaf: x }));
         return [
           { row: item(`${cov.pct}% of lines covered`, { description: cov.report, tooltip: `${plural(cov.hit, "line", "lines")} of ${cov.found} run in the tests (${cov.report}).`, icon: "beaker" }) },
-          { row: item("Write tests for what changed", { description: "against the base branch", icon: "sparkle", command: "friday.coverChanged", tooltip: "Friday writes tests for the changed lines no test runs, runs them, and runs coverage again" }) },
-          { row: item("Run coverage", { icon: "play", command: "friday.runCoverage", tooltip: "Friday finds the project's coverage command, runs it and refreshes this report" }) },
-          { row: item("Show coverage in the editors", { description: on() ? "on" : "off", icon: on() ? "eye" : "eye-closed", command: "friday.showCoverage", tooltip: "Mark the lines no test runs, and add Test above each function that has some" }) },
+          { row: item("Write tests for what changed", { description: "against the base branch", icon: "sparkle", command: "acode.coverChanged", tooltip: "ACode writes tests for the changed lines no test runs, runs them, and runs coverage again" }) },
+          { row: item("Run coverage", { icon: "play", command: "acode.runCoverage", tooltip: "ACode finds the project's coverage command, runs it and refreshes this report" }) },
+          { row: item("Show coverage in the editors", { description: on() ? "on" : "off", icon: on() ? "eye" : "eye-closed", command: "acode.showCoverage", tooltip: "Mark the lines no test runs, and add Test above each function that has some" }) },
           ...(worst.length ? [{ row: item("Least covered", { children: true }), files: worst }] : []),
         ];
       },
@@ -297,12 +297,12 @@ function register(vscode, context, { postAsk, roots, rootOf, relative, lens: len
         return item(path.basename(f.file), { description: `${bad} not run · ${Math.round(((all - bad) / all) * 100)}%`, tooltip: f.file, icon: "file", command: "vscode.open", args: [vscode.Uri.file(f.file)] });
       },
     };
-    const view = vscode.window.createTreeView("friday.coverage", { treeDataProvider: provider, showCollapseAll: false });
+    const view = vscode.window.createTreeView("acode.coverage", { treeDataProvider: provider, showCollapseAll: false });
     context.subscriptions.push(view);
   }
 
   // ---- following the report, the settings and the editors.
-  if (vscode.workspace.onDidChangeConfiguration) context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => (e.affectsConfiguration("friday.coverage") || e.affectsConfiguration("friday.functionActions")) && repaint()));
+  if (vscode.workspace.onDidChangeConfiguration) context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => (e.affectsConfiguration("acode.coverage") || e.affectsConfiguration("acode.functionActions")) && repaint()));
   if (vscode.window.onDidChangeVisibleTextEditors) context.subscriptions.push(vscode.window.onDidChangeVisibleTextEditors(paint));
   // A save moves lines: the file's marks go until a new report (stale), without waiting for one. Only repainted: the report is
   // not read again unless a report file changed.

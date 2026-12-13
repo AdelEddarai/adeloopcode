@@ -34,7 +34,7 @@ export interface DumpRow {
   px?: number;
 }
 
-/** A file of the crew's: under the home folder, under Friday's data folder, or anywhere else (by its full path). */
+/** A file of the crew's: under the home folder, under ACode's data folder, or anywhere else (by its full path). */
 export interface MoveFile {
   root: "home" | "data" | "abs";
   path: string;
@@ -298,8 +298,8 @@ export const packSnapshot = (s: CrewSnapshot): Buffer => gzipSync(Buffer.from(JS
 export function unpackSnapshot(buf: Buffer): CrewSnapshot {
   const raw = buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf, { maxOutputLength: 2 * 1024 * 1024 * 1024 }) : buf;
   const s = JSON.parse(raw.toString("utf8")) as CrewSnapshot;
-  if (s?.friday !== MOVE_KIND || typeof s.version !== "number" || !Array.isArray(s.keys) || !Array.isArray(s.files)) throw new Error("That isn't a crew Friday sent.");
-  if (s.version > MOVE_VERSION) throw new Error("That crew comes from a newer Friday. Update Friday here first.");
+  if (s?.friday !== MOVE_KIND || typeof s.version !== "number" || !Array.isArray(s.keys) || !Array.isArray(s.files)) throw new Error("That isn't a crew ACode sent.");
+  if (s.version > MOVE_VERSION) throw new Error("That crew comes from a newer ACode. Update ACode here first.");
   return s;
 }
 
@@ -344,7 +344,7 @@ export interface MovePlan {
 /**
  * What stands in the way of a move, from what the other computer said: each coding tool the mates use (their own, not their
  * backups) installed and signed in there, said with the command to fix it; each folder they work in there, or one to map or skip.
- * Mates on their own model run on the model Friday is given there, so they need no tool.
+ * Mates on their own model run on the model ACode is given there, so they need no tool.
  */
 export function movePlan(s: MoveSummary, host: HostCheck, o: { ssh: string; fromHome: string }): MovePlan {
   const tools: MovePlan["tools"] = [];

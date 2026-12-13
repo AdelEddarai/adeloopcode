@@ -186,7 +186,7 @@ const GROUPS: [string, MadeItem["kind"][]][] = [
 ];
 const iconOf = (k: MadeItem["kind"]) => (k === "page" || k === "preview" ? <GlobeIcon size={12} /> : k === "diagram" ? <NetworkIcon size={12} /> : k === "data" ? <TableIcon size={12} /> : k === "test" ? <FlagIcon size={12} /> : k === "log" ? <SquareTerminalIcon size={12} /> : <FileIcon size={12} />);
 
-/** A page an agent wrote, drawn sandboxed: no network but the CDNs fences may use, never Friday's own origin. */
+/** A page an agent wrote, drawn sandboxed: no network but the CDNs fences may use, never ACode's own origin. */
 const PAGE_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://esm.sh; style-src 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; img-src data: blob:; font-src data:; connect-src 'none'">`;
 
 function Shelf({ sid, invite, pick, state, events, send }: { sid: string; invite: string; pick?: string | undefined; state: SessionState; events: SessionEvent[]; send: Send }) {
@@ -262,7 +262,7 @@ function Shelf({ sid, invite, pick, state, events, send }: { sid: string; invite
               ) : null}
               {item.kind === "data" && ((t) => (t ? <><LineChart t={t} /><DataTableView t={t} /></> : null))(tableIn(callIn(events, item.lane, item.id.split(":")[1]!).call?.output ?? ""))}
               {item.kind === "preview" && <iframe title={item.title} src={item.source} sandbox="allow-scripts allow-forms allow-same-origin" />}
-              {item.kind === "file" && <button type="button" className="ab line" onClick={() => dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: item.facts }, cancelable: true }))}><FileIcon />Open {item.title}</button>}
+              {item.kind === "file" && <button type="button" className="ab line" onClick={() => dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: item.facts }, cancelable: true }))}><FileIcon />Open {item.title}</button>}
             </div>
             <div className="doc-f">
               {editable ? (

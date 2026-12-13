@@ -21,7 +21,7 @@ export interface KnowledgeDeps {
   lock: <T>(id: string, fn: () => Promise<T>) => Promise<T>;
   /** The mate on a lane of the crew's sessions (the Crew room, a room, a coding session it was brought into). */
   mateOn: (sid: string, lane: string) => Promise<Teammate | null>;
-  /** Said in a session, as Friday, on a lane. */
+  /** Said in a session, as ACode, on a lane. */
   say: (sid: string, lane: string, body: EventBody) => Promise<{ seq: number } | void>;
   /** The lane an event was said on, for an undo from its line. */
   laneOf: (sid: string, seq: number) => Promise<string | null>;

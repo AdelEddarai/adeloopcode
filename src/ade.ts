@@ -1,7 +1,7 @@
 /**
  * The agentic session's cards, read from what the agents already do (ADE redesign, Arun 2026-12-06: "I want the coding sessions to feel
  * so agentic and basically an ADE, agents can build and display or whatever in the chats like this needs to be beautifully designed and
- * close any gaps"). Design: Friday Work HQ/product/designs/ade-session (gaps.md, notes.md, frames 1-10).
+ * close any gaps"). Design: ACode Work HQ/product/designs/ade-session (gaps.md, notes.md, frames 1-10).
  *
  * The audit's key finding: since Dec 1 agents made no show or show_ui calls at all (Claude Code keeps MCP tools behind ToolSearch), so
  * every card here comes from the calls an agent makes anyway, with no cooperation asked of it: a plan tool becomes the plan card, reads
@@ -69,7 +69,7 @@ export interface PlanCard {
   from: "todo" | "update_plan" | "text";
 }
 
-/** A plan tool's call, whatever the tool named it: Claude Code's TodoWrite (as Friday's "todo"), Codex's update_plan, Friday's own. */
+/** A plan tool's call, whatever the tool named it: Claude Code's TodoWrite (as ACode's "todo"), Codex's update_plan, ACode's own. */
 export const PLAN_CALL = /^(todo|todowrite|todo_write|update_plan)$/i;
 
 /** Steps that wait on a person before they start: opening a pull request, pushing, deploying, publishing, sending, merging. */
@@ -660,7 +660,7 @@ export const isDataCommand = (cmd: string) => SQL_CMD.test(cmd);
 
 /**
  * Whether a query only reads: SELECT, WITH, EXPLAIN (without ANALYZE of a write), SHOW, PRAGMA, sqlite's dot commands and `-readonly`,
- * never INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, GRANT, a COPY into a table or a VACUUM. Friday re-runs only these.
+ * never INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, GRANT, a COPY into a table or a VACUUM. ACode re-runs only these.
  */
 export function readOnlyQuery(cmd: string): boolean {
   const c = cmd.replace(/--[^\n]*/g, " ");
@@ -815,7 +815,7 @@ export interface GraphSpec {
   title?: string;
   nodes: GraphNode[];
   edges: { from: string; to: string; label?: string }[];
-  /** "from: src/checkout": the graph is drawn from that folder's imports by Friday. */
+  /** "from: src/checkout": the graph is drawn from that folder's imports by ACode. */
   from?: string;
 }
 

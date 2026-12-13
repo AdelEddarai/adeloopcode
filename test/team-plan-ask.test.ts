@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { taskAsk } from "../src/client/TeamPlan.js";
 
-// A plan card's ask is the task, not Friday's instructions to the teammate (Arun, 2026-11-11: "sometimes its too long").
-test("a workflow step's card says the step, with its workflow as a fact, and none of Friday's instructions", () => {
+// A plan card's ask is the task, not ACode's instructions to the teammate (Arun, 2026-11-11: "sometimes its too long").
+test("a workflow step's card says the step, with its workflow as a fact, and none of ACode's instructions", () => {
   const detail = [
     '[Workflow "Weekday Bug Sweep", step 1 of 5] Run the tests and list every bug you find, with how to reproduce each one.',
     "What started this run:\nIt's 2026-11-03 14:00 UTC.",
@@ -30,7 +30,7 @@ test("a teammate's memory over a page is read from its newest part, with a word 
   const long = Array.from({ length: 400 }, (_, i) => `- fact ${i}: ${"x".repeat(20)}`).join("\n");
   const read = memoryText(long);
   assert.ok(read.length <= MEMORY_MAX, "never over a page");
-  assert.match(read, /^\[Friday\] Your memory \(MEMORY\.md\) is [\d,]+ characters, over a page/);
+  assert.match(read, /^\[ACode\] Your memory \(MEMORY\.md\) is [\d,]+ characters, over a page/);
   assert.ok(read.includes("- fact 399:"), "the newest kept");
   assert.ok(!read.includes("- fact 0:"), "the oldest left out");
   assert.match(read.split("\n\n")[1]!, /^- fact \d+:/, "from a line's start");

@@ -10,7 +10,7 @@ export type OpenTarget = { id: string; label: string; editor: boolean };
 let known: Promise<OpenTarget[]> | null = null;
 /** What this computer can open things in, asked of the app once. */
 export function openTargets(): Promise<OpenTarget[]> {
-  const d = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const d = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   if (!d?.openIn || !d.openTargets) return Promise.resolve([]);
   known ??= d.openTargets().catch(() => []);
   return known;
@@ -31,8 +31,8 @@ export async function preferredEditor(): Promise<OpenTarget | null> {
 
 /** Open it; what went wrong, in a sentence, or null. */
 export async function openIn(target: OpenTarget, path: string, line?: number): Promise<string | null> {
-  const d = window.fridayDesktop;
-  if (!d?.openIn) return "Opening in other apps needs the Friday desktop app.";
+  const d = window.acodeDesktop;
+  if (!d?.openIn) return "Opening in other apps needs the ACode desktop app.";
   if (target.editor)
     try {
       localStorage.setItem(EDITOR_KEY, target.id);

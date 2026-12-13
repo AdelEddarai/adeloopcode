@@ -21,8 +21,8 @@ import { forValue } from "../routing.js";
 import "./model-picker.css";
 
 /**
- * Friday Code's own side of the picker: its models, the person's own models it can run on, and how hard it reasons. The hosted
- * Friday's; in the local edition only the person's own models, so Friday Code is offered once they have set one up.
+ * ACode Code's own side of the picker: its models, the person's own models it can run on, and how hard it reasons. The hosted
+ * ACode's; in the local edition only the person's own models, so ACode Code is offered once they have set one up.
  */
 const fridaySide: {
   useOwnModels: (identity?: Identity) => { choice: string; name: string; model: string; local?: boolean; launch?: string }[];
@@ -30,7 +30,7 @@ const fridaySide: {
   thinkingLabel: (t: Thinking) => string;
   label: (id: string) => string;
   isOwn: (id: string) => boolean;
-  /** Friday's catalogue rows besides the person's own (Default, Auto and each frontier model). */
+  /** ACode's catalogue rows besides the person's own (Default, Auto and each frontier model). */
   catalogSize: number;
   /** The plan a model needs, said on its row when this plan can't run it. */
   proName: string;
@@ -38,7 +38,7 @@ const fridaySide: {
 Object.assign(fridaySide, { useOwnModels, label: (id: string) => (isOwnModel(id) ? ownName(id) : id || "Default"), isOwn: isOwnModel });
 
 /** One of your own models as the picker shows it: the exact model, where it runs and on whose key. */
-type OwnRow = { choice: string; name: string; model: string; local?: boolean; provider?: string; baseUrl?: string; /** A model file Friday starts itself (runner/local-launch.ts). */ launch?: string };
+type OwnRow = { choice: string; name: string; model: string; local?: boolean; provider?: string; baseUrl?: string; /** A model file ACode starts itself (runner/local-launch.ts). */ launch?: string };
 const SOURCE: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", google: "Google Gemini", gemini: "Google Gemini", groq: "Groq", deepseek: "DeepSeek", mistral: "Mistral", xai: "xAI", together: "Together", ollama: "Ollama", lmstudio: "LM Studio", llamacpp: "llama.cpp", vllm: "vLLM" };
 /**
  * Where one of your own models runs, in the words you'd use for it (Arun, 2026-11-18: "properly displaying the mdoels from the keys
@@ -57,7 +57,7 @@ export function sourceOf(m: Pick<OwnRow, "provider" | "baseUrl" | "local" | "nam
 const whereOf = (m: OwnRow) => `${sourceOf(m)} · ${m.local ? "this computer" : "your key"}`;
 
 /** Your starred models, as "tool|model" ("" for your own keys and local models), kept in this browser. */
-const FAVS = "friday.model.favs";
+const FAVS = "acode.model.favs";
 function loadFavs(): Set<string> {
   try {
     const v = JSON.parse(localStorage.getItem(FAVS) ?? "[]") as unknown;
@@ -120,7 +120,7 @@ export interface AccountChoice {
 /**
  * Who does the work, and on which model: one control, because they are one decision.
  *
- * The model list belongs to the agent. Friday Code runs Friday's models (Default, and the frontier ones a plan unlocks); Claude
+ * The model list belongs to the agent. ACode Code runs ACode's models (Default, and the frontier ones a plan unlocks); Claude
  * Code, Codex and Cursor each run their own CLI's models. So the agents are the left column and the models of whichever one is
  * chosen are the right, and picking an agent swaps the list beside it and puts the model back to Default, as it always did.
  *
@@ -133,7 +133,7 @@ export function AgentModelPicker({
   model,
   onModel,
   fridayModelId,
-  onFridayModel,
+  onACodeModel,
   fridayName,
   plan,
   identity,
@@ -162,16 +162,16 @@ export function AgentModelPicker({
   /** The CLI's model, when a CLI is the agent. */
   model: string;
   onModel: (id: string) => void;
-  /** Friday's model, when Friday Code is the agent. */
+  /** ACode's model, when ACode Code is the agent. */
   fridayModelId: string;
-  onFridayModel: (id: string) => void;
-  /** What Friday's own entry is called (a saved agent keeps its name here). */
+  onACodeModel: (id: string) => void;
+  /** What ACode's own entry is called (a saved agent keeps its name here). */
   fridayName: string;
   plan: Plan;
   identity?: Identity;
   toolState: (t: EngineTool) => ToolState;
   machineName?: string;
-  /** Given together, Friday Code's models also carry how hard it thinks: a third column, and a word on the pill. */
+  /** Given together, ACode Code's models also carry how hard it thinks: a third column, and a word on the pill. */
   thinking?: Thinking;
   onThinking?: (t: Thinking) => void;
   /** What suits the task being typed (useRouteHint): drawn on the rows, a bar of room left on each tool and Best on the pick. */
@@ -181,8 +181,8 @@ export function AgentModelPicker({
   /** Given for a coding tool that takes an effort level: a column of its own beside the models, and a word on the pill. */
   effort?: EffortChoice | null;
   /**
-   * Friday Code only ever on the person's own models, and offered whether or not they have set one up, saying so when they
-   * haven't: a teammate's picker (Teammates.tsx), where Friday's own models never run.
+   * ACode Code only ever on the person's own models, and offered whether or not they have set one up, saying so when they
+   * haven't: a teammate's picker (Teammates.tsx), where ACode's own models never run.
    */
   ownOnly?: boolean;
   /** The own models to offer, read from the computer the agent runs on, when that isn't this browser's (a teammate's). */
@@ -197,7 +197,7 @@ export function AgentModelPicker({
   panel.current = Panel;
   const [PickerPanel] = useState(() => () => panel.current());
   const cliModels = useEngineModelInfo(engine || "claude", identity);
-  // Models this person set up on their computer (Settings › Your models): any plan, and on Solo what Friday Code runs on.
+  // Models this person set up on their computer (Settings › Your models): any plan, and on Solo what ACode Code runs on.
   const ownHere = fridaySide.useOwnModels(identity);
   const own = ownGiven ?? ownHere;
   // Ready models from ACode Cloud (a linked desktop's catalogue, local/cloud-link.ts): empty unless linked.
@@ -208,10 +208,10 @@ export function AgentModelPicker({
       .catch(() => {});
   }, [identity]);
 
-  // One of your own models: the pill says the model and where it runs ("Ollama · llama3.1:8b"), never Friday Code (Arun, 2026-11-18:
+  // One of your own models: the pill says the model and where it runs ("Ollama · llama3.1:8b"), never ACode Code (Arun, 2026-11-18:
   // "NO FRIDAY CODE BS").
   const ownNow = !engine ? own.find((m) => m.choice === fridayModelId) : undefined;
-  // Where Friday's own models don't run (the open-source edition, a teammate's picker), the key side is only your own models.
+  // Where ACode's own models don't run (the open-source edition, a teammate's picker), the key side is only your own models.
   const solo0 = planLimits(plan).fridayAgent === "none" || !!ownOnly;
   const agentName = engine ? ENGINE_NAMES[engine] : ownNow ? sourceOf(ownNow) : solo0 ? "Your keys and local models" : fridayName;
   const cliKnown = cliModels.find((m) => m.id === model);
@@ -318,7 +318,7 @@ export function AgentModelPicker({
     }, [acctOpen]);
     // What the rail shows (Favourites, your keys and local models, or the chosen tool's models) and your starred models.
     const [browse, setBrowse] = useState<"fav" | "own" | "more" | EngineTool | "">(engine);
-    // Local models Friday starts itself: which are running, while the picker is open ("Start and use" on the rest).
+    // Local models ACode starts itself: which are running, while the picker is open ("Start and use" on the rest).
     const localNow = useLocalRunning(identity, own.some((m) => !!m.launch));
     const [favs, setFavs] = useState<Set<string>>(loadFavs);
     // A model of another tool picked (a favourite, a search hit): set once that tool is the agent.
@@ -383,7 +383,7 @@ export function AgentModelPicker({
       place.left = Math.min(Math.max(place.left, box.left / z + 8), box.right / z - 8 - place.width);
     }
     const choose = (id: string) => {
-      (engine ? onModel : onFridayModel)(id);
+      (engine ? onModel : onACodeModel)(id);
       setOpen(false);
     };
     /** Up and down walk the model rows (and the search box above them); Home and End jump to the ends. */
@@ -406,17 +406,17 @@ export function AgentModelPicker({
       else rows[next]!.focus();
     };
 
-    // Friday's own agent is Team's: on Solo its row says so, and choosing it offers a team instead. Unless the
-    // person has a model of their own, which Friday Code then runs on.
+    // ACode's own agent is Team's: on Solo its row says so, and choosing it offers a team instead. Unless the
+    // person has a model of their own, which ACode Code then runs on.
     const solo = planLimits(plan).fridayAgent === "none" || !!ownOnly;
     const locked = solo && !own.length && !ownOnly && !cloudModels.length;
-    const pickFriday = () => {
+    const pickACode = () => {
       if (locked) return setOpen(false), startTeam();
       onEngine("");
       // With none set up yet (ownOnly), the column says so and how to add one, rather than picking nothing.
       if (solo && !fridaySide.isOwn(fridayModelId) && !cloudModels.some((m) => m.id === fridayModelId)) {
         const firstPick = own[0]?.choice ?? cloudModels[0]?.id;
-        if (firstPick) onFridayModel(firstPick);
+        if (firstPick) onACodeModel(firstPick);
       }
     };
 
@@ -428,7 +428,7 @@ export function AgentModelPicker({
       const ready = !!state && !off && state.ready !== undefined;
       const room = fit && !fit.out ? fit.room : undefined;
       // A row already called "Your model" says how many are set up, not its own name again.
-      const word = key === "friday" ? (locked ? "Team" : solo ? (label === "Your model" ? (own.length ? `${own.length} set up` : "None set up") : "Your model") : "Friday's models") : state?.disabled || state?.absent ? "Not installed" : state?.ready === false ? "Not set up" : ready ? "Ready" : (state?.hint ?? "");
+      const word = key === "friday" ? (locked ? "Team" : solo ? (label === "Your model" ? (own.length ? `${own.length} set up` : "None set up") : "Your model") : "ACode's models") : state?.disabled || state?.absent ? "Not installed" : state?.ready === false ? "Not set up" : ready ? "Ready" : (state?.hint ?? "");
       const tip = [label, state?.hint, fit?.out ?? (fit && fit.success !== null ? `${Math.round(fit.success * 100)}% likely for this task` : ""), typeof room === "number" ? `${Math.round(room * 100)}% of its limits left` : "", route?.forecasts[key as EngineTool] ?? ""].filter(Boolean).join(" · ");
       return (
         <button
@@ -515,10 +515,10 @@ export function AgentModelPicker({
     };
 
     const cliMark = engine ? <EngineMark tool={engine} size={14} /> : null;
-    const friday = toolRow("friday", fridayName, <EngineMark tool="" size={16} />, locked ? { disabled: false, hint: "Team" } : solo ? { disabled: false, hint: "Your model" } : null, !engine, () => (pickFriday(), setRow("model")));
+    const friday = toolRow("friday", fridayName, <EngineMark tool="" size={16} />, locked ? { disabled: false, hint: "Team" } : solo ? { disabled: false, hint: "Your model" } : null, !engine, () => (pickACode(), setRow("model")));
     const modelCount = engine ? cliModels.length + 1 : own.length + cloudModels.length + (solo ? 0 : fridaySide.catalogSize);
 
-    // How hard it works: Friday Code's reasoning, or a coding tool's effort, as a meter dragged along its levels (Arun,
+    // How hard it works: ACode Code's reasoning, or a coding tool's effort, as a meter dragged along its levels (Arun,
     // 2026-11-05: "make this into a draggable meter thing").
     const power =
       efforts ? (
@@ -538,7 +538,7 @@ export function AgentModelPicker({
 
     // Smart routing as a switch of its own, for a tool that has it (Arun, 2026-11-06: "make sure you can toggle on and off the smart
     // routing too"): the model list is the tool's own models only (2026-11-05), so it had no way back on once a model was picked.
-    // On, Friday picks the model for each message; off, the tool's own default until a model is picked, which turns it off too.
+    // On, ACode picks the model for each message; off, the tool's own default until a model is picked, which turns it off too.
     // At the foot, where the line repeating the choices was ("move the smart routing to the bottom… and get rid of text").
     const smart = engine ? cliModels.find((m) => m.id === "auto") : undefined;
     const routing = smart ? (
@@ -551,7 +551,7 @@ export function AgentModelPicker({
     const pickTool = (t: EngineTool) => (onEngine(t), setRow("model"), setBrowse(t));
 
     // How hard it works, as one row of its levels (the compact picker, Arun 2026-11-18: "a bit more comapct and easy to use and
-    // understand"): Friday Code's reasoning, or a coding tool's effort, a level locked to this person saying why when pressed.
+    // understand"): ACode Code's reasoning, or a coding tool's effort, a level locked to this person saying why when pressed.
     const levels: { label: string; title?: string; locked?: boolean }[] | null =
       efforts ? [{ label: "Auto", title: "The tool's own default." }, ...efforts.options.map((o) => ({ label: o.label, title: o.title, ...(o.locked ? { locked: true } : {}) }))] : null;
     const levelAt =
@@ -564,7 +564,7 @@ export function AgentModelPicker({
       else efforts.set(o.value);
     };
 
-    // What the rail is showing: Favourites, a coding tool (its subscription), or your own keys and local models (Friday Code on
+    // What the rail is showing: Favourites, a coding tool (its subscription), or your own keys and local models (ACode Code on
     // them). A tool shown is the tool chosen, as the Tool row did; your keys are shown before they are chosen, so one not set up yet
     // says how to add one rather than switching to nothing (Arun, 2026-11-18: "make it easy to swtich between subcriptions and
     // keys/local models too").
@@ -582,11 +582,11 @@ export function AgentModelPicker({
     /** A model of any tool, or one of your own: chosen now, or once its tool is (a favourite of another tool, a search hit). */
     const take = (t: string, id: string) => {
       if (t === "") {
-        // A local model Friday runs, stopped: started now ("Start and use"); a message sent meanwhile waits for it.
+        // A local model ACode runs, stopped: started now ("Start and use"); a message sent meanwhile waits for it.
         const m = own.find((x) => x.choice === id);
         if (m?.launch && identity && localNow.get(m.launch)?.phase !== "running" && localNow.get(m.launch)?.phase !== "starting") startForUse(identity, m.launch, m.name);
-        if (engine) pickFriday();
-        return void (onFridayModel(id), setOpen(false));
+        if (engine) pickACode();
+        return void (onACodeModel(id), setOpen(false));
       }
       if (t === engine) return choose(id);
       pending.current = { t: t as EngineTool, id };
@@ -675,7 +675,7 @@ export function AgentModelPicker({
       return line(t, id, nameOf(t, id), t === "" ? ((m) => (m ? sourceOf(m) : ""))(own.find((m) => m.choice === id)) : wordOf(blurbOf(t, id), id), t === "" ? ownOn(id) : cliOn(t as EngineTool, id), modelOnly ? null : markOf(t), `${t} ${nameOf(t, id)} ${id}`);
     });
     const addOwn = (
-      <button type="button" data-row className="mpc-row mpc-add" onClick={() => (setOpen(false), window.dispatchEvent(new CustomEvent("friday:settings", { detail: { tab: "own-models" } })))}>
+      <button type="button" data-row className="mpc-row mpc-add" onClick={() => (setOpen(false), window.dispatchEvent(new CustomEvent("acode:settings", { detail: { tab: "own-models" } })))}>
         <span className="mpc-mark" aria-hidden><Icon name="plus" size={13} /></span>
         <span className="mpc-name">Add a key or local model…</span>
       </button>
@@ -717,8 +717,8 @@ export function AgentModelPicker({
               {/* Connected first, then your keys and local models, then the tools not connected (Arun, 2026-11-18: "place the local
                   models and subscriptions selector thing above the coding tools that are not connected"). */}
               {here.filter(connected).map((t) => railItem(t, ENGINE_NAMES[t], <EngineMark tool={t} size={16} />, shownKey === t, () => pickTool(t), toolState(t)))}
-              {/* Your own keys and local models, a click from a subscription: Friday Code runs on them. */}
-              {railItem("own", "Your keys and local models", <Icon name="key" size={15} />, shownKey === "own", () => (setBrowse("own"), (own.length > 0 || ownOnly || !solo) && engine && pickFriday()))}
+              {/* Your own keys and local models, a click from a subscription: ACode Code runs on them. */}
+              {railItem("own", "Your keys and local models", <Icon name="key" size={15} />, shownKey === "own", () => (setBrowse("own"), (own.length > 0 || ownOnly || !solo) && engine && pickACode()))}
               {here.some((t) => !connected(t)) && <span className="mpc-rail-sep" aria-hidden />}
               {here.filter((t) => !connected(t)).map((t) => railItem(t, ENGINE_NAMES[t], <EngineMark tool={t} size={16} />, shownKey === t, () => pickTool(t), toolState(t)))}
               {/* The tools not on this computer, by name in the list rather than a rail too long to read. */}
@@ -795,7 +795,7 @@ export function AgentModelPicker({
                   );
                 })}
                 {(accounts.disabled || accounts.note) && <p className="mpc-amenu-note">{accounts.disabled || accounts.note}</p>}
-                <button type="button" className="mpc-arow mpc-arow-add" onClick={() => (setAcctOpen(false), setOpen(false), dispatchEvent(new Event("friday:usage")))}>
+                <button type="button" className="mpc-arow mpc-arow-add" onClick={() => (setAcctOpen(false), setOpen(false), dispatchEvent(new Event("acode:usage")))}>
                   <Icon name="plus" size={13} />
                   Add or manage accounts
                 </button>

@@ -22,13 +22,13 @@ test("a tool not attached is offline only when its computer isn't linked", () =>
   assert.equal(crewOf(state)!.agents[0]!.state, "offline");
 });
 
-// Home's "Right now" read Friday's own nudge to the agent: "Keep going: your plan still has 1 step open…".
-test("a session's preview is what a person said, never Friday's nudge to keep going", async () => {
+// Home's "Right now" read ACode's own nudge to the agent: "Keep going: your plan still has 1 step open…".
+test("a session's preview is what a person said, never ACode's nudge to keep going", async () => {
   const { project } = await import("../src/session/projection.js");
   const { previewOf } = await import("../src/attention.js");
   const at = (seq: number, actor: { id: string; name: string; kind: string }, body: Record<string, unknown>) => ({ seq, ts: seq, actor, body }) as never;
   const me = { id: "u1", name: "Maya", kind: "human" };
-  const friday = { id: "friday", name: "Friday", kind: "system" };
+  const friday = { id: "friday", name: "ACode", kind: "system" };
   const s = project("s1", [
     at(1, me, { type: "session.created", title: "Export", ownerName: "Maya" }),
     at(2, me, { type: "instruction", text: "Build the export screen" }),
@@ -38,11 +38,11 @@ test("a session's preview is what a person said, never Friday's nudge to keep go
 });
 
 // "Kit stopped at 4 of 5 · Continue" came back after every later turn, and Needs you asked to carry on a plan from long before.
-test("a plan stopped short is for the work it was made for: new work clears it, Friday's keep-going nudge doesn't", async () => {
+test("a plan stopped short is for the work it was made for: new work clears it, ACode's keep-going nudge doesn't", async () => {
   const { project } = await import("../src/session/projection.js");
   const at = (seq: number, actor: { id: string; name: string; kind: string }, body: Record<string, unknown>) => ({ seq, ts: seq, actor, body }) as never;
   const me = { id: "u1", name: "Maya", kind: "human" };
-  const friday = { id: "friday", name: "Friday", kind: "system" };
+  const friday = { id: "friday", name: "ACode", kind: "system" };
   const agent = { id: "a", name: "Claude Code", kind: "agent" };
   const plan = JSON.stringify({ plan: [1, 2, 3, 4, 5].map((n) => ({ step: `Step ${n}`, status: n <= 4 ? "completed" : "pending" })) });
   const log = [

@@ -160,7 +160,7 @@ function statusText(s: SessionState): string {
 
 /** An agent by the name the session shows it under. */
 function laneName(s: SessionState, lane: string): string {
-  if (lane === MAIN_LANE) return s.mainName?.trim() || "Friday";
+  if (lane === MAIN_LANE) return s.mainName?.trim() || "ACode";
   return s.lanes.find((l) => l.id === lane)?.name ?? "An agent";
 }
 

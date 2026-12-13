@@ -143,7 +143,7 @@ async function repo(): Promise<string> {
   const r = await realpath(await mkdtemp(path.join(tmpdir(), "friday-rules-repo-")));
   const g = (...a: string[]) => execFileSync("git", a, { cwd: r, stdio: "ignore" });
   g("init", "-q");
-  // CI machines have no global identity, and Friday's own Commit runs plain git: the repo carries one.
+  // CI machines have no global identity, and ACode's own Commit runs plain git: the repo carries one.
   g("config", "user.email", "t@t");
   g("config", "user.name", "t");
   await writeFile(path.join(r, "a.txt"), "hi\n");
@@ -201,13 +201,13 @@ test("the home folder is never where rules live, and a rule there doesn't reach 
   assert.equal(rulesRoot(path.join(r)), r);
 });
 
-test("Friday's own Commit carries rules.md and nothing else from .friday/", async () => {
+test("ACode's own Commit carries rules.md and nothing else from .friday/", async () => {
   const r = await repo();
   await writeRules(r, { op: "add", text: "Use pnpm, never npm" });
   await writeFile(path.join(r, ".friday", "environment.json"), "{}");
   const seen = (await diffSince(r, "HEAD")).map((f) => f.path);
   assert.ok(seen.includes(".friday/rules.md"), "the changes list shows the rules file");
-  assert.ok(!seen.some((f) => f.includes("environment.json")), "and not Friday's own files");
+  assert.ok(!seen.some((f) => f.includes("environment.json")), "and not ACode's own files");
   await commitAll(r, "Add a rule");
   const tracked = execFileSync("git", ["ls-files"], { cwd: r }).toString();
   assert.match(tracked, /\.friday\/rules\.md/);

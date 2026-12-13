@@ -459,11 +459,11 @@ test("name-status and log output are parsed", () => {
 
 test("the package puts the action in the commit box, the title and the palette", () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday", "package.json"), "utf8"));
-  const cmd = pkg.contributes.commands.find((c: { command: string }) => c.command === "friday.writeCommitMessage");
+  const cmd = pkg.contributes.commands.find((c: { command: string }) => c.command === "acode.writeCommitMessage");
   assert.equal(cmd.title, "✳ Write message");
   assert.ok(!/VS Code/i.test(cmd.title));
-  assert.ok(pkg.contributes.menus["scm/inputBox"].some((m: { command: string }) => m.command === "friday.writeCommitMessage"));
-  assert.ok(pkg.contributes.menus["scm/title"].some((m: { command: string }) => m.command === "friday.writeCommitMessage"));
+  assert.ok(pkg.contributes.menus["scm/inputBox"].some((m: { command: string }) => m.command === "acode.writeCommitMessage"));
+  assert.ok(pkg.contributes.menus["scm/title"].some((m: { command: string }) => m.command === "acode.writeCommitMessage"));
 });
 
 test("one or two commits are not a voice: the usual habits stand", () => {

@@ -4,18 +4,18 @@ import type { SessionEvent } from "../types.js";
 import { useAttention } from "./Attention.js";
 import { api } from "./api.js";
 import { loadBeside, saveBeside, type BesideSettings } from "./beside-settings.js";
-import { FridayMark, Icon } from "./icons.js";
+import { ACodeMark, Icon } from "./icons.js";
 import { md } from "./markdown.js";
 import { loadRecents, type Identity, type RecentSession } from "./storage.js";
 import { Face, useTeam } from "./Teammates.js";
 import "./quick-start.css";
 
 /**
- * Friday beside you's corner window (spec 23, phase 2; desktop-beside.ts): what is worth seeing while you work in another app,
+ * ACode beside you's corner window (spec 23, phase 2; desktop-beside.ts): what is worth seeing while you work in another app,
  * newest on top, each its own small card. A crew mate's task from the ⌘⇧Space box, working and then its answer, with a reply line
  * (Arun, 2026-12-08: "the responses… can happen in the side card thing… but also with the option to open in friday"); a thread that
  * finished or needs you, with Open; a command that failed in Terminal or iTerm, with Fix it and Why?. Its page stays loaded while
- * Friday runs: it reads how threads stand (useAttention, quiet here), tells the window what finished or waits, and keeps the menu
+ * ACode runs: it reads how threads stand (useAttention, quiet here), tells the window what finished or waits, and keeps the menu
  * bar's mark and count right (the menu bar's own panel is gone: Arun, 2026-12-08, "we should get rid of this then").
  */
 
@@ -46,7 +46,7 @@ type PillApi = {
 /** Where the window sits (desktop-beside.ts): the corner, or an island at the notch or above the Dock or taskbar, open or at rest. */
 type Mode = { place: "notch" | "dock" | "corner"; open: boolean; band: number; gap: boolean; platform: string; stage: boolean; align: "center" | "left" | "right"; pad: number };
 const CORNER: Mode = { place: "corner", open: true, band: 0, gap: false, platform: "", stage: false, align: "center", pad: 0 };
-const pillApi = (): PillApi | undefined => (window as unknown as { fridayDesktop?: { beside?: PillApi } }).fridayDesktop?.beside;
+const pillApi = (): PillApi | undefined => (window as unknown as { acodeDesktop?: { beside?: PillApi } }).acodeDesktop?.beside;
 
 /** Settings › Beside you as the window needs them. */
 const configOf = (b: BesideSettings) => ({ on: b.on, notice: b.notice, clip: b.clip, never: b.never, habits: b.habits, ...(b.quiet ? { quiet: b.quiet } : {}), ...(b.pausedUntil ? { pausedUntil: b.pausedUntil } : {}), ...(b.place ? { place: b.place } : {}) });
@@ -91,7 +91,7 @@ function BesidePill({ identity }: { identity: Identity }) {
       p?.config(configOf(b));
     };
     say();
-    const on = (e: StorageEvent) => e.key === "friday.beside" && say();
+    const on = (e: StorageEvent) => e.key === "acode.beside" && say();
     addEventListener("storage", on);
     // Paused or resumed from the menu bar: kept with the other settings, so Settings › Beside you says it too.
     const off = p?.onPause((until) => {
@@ -176,7 +176,7 @@ function BesidePill({ identity }: { identity: Identity }) {
         ) : it.kind === "habit" ? (
           <section key={it.id} className="bc bp-row bp-ask" aria-label={it.title}>
             <span className="bp-mark" aria-hidden="true">
-              <FridayMark size={14} />
+              <ACodeMark size={14} />
             </span>
             <div className="bp-text">
               <b>{it.title}</b>
@@ -192,7 +192,7 @@ function BesidePill({ identity }: { identity: Identity }) {
         ) : it.kind === "thread" ? (
           <section key={it.id} className="bc bp-row" aria-label={it.title}>
             <span className={`bp-mark ${it.state}`} aria-hidden="true">
-              <FridayMark size={14} />
+              <ACodeMark size={14} />
             </span>
             <div className="bp-text">
               <b>{it.title}</b>
@@ -243,17 +243,17 @@ function BesidePill({ identity }: { identity: Identity }) {
       );
   if (!isle)
     return (
-      <div ref={root} className="bp" aria-label="Friday beside you">
+      <div ref={root} className="bp" aria-label="ACode beside you">
         {rows}
       </div>
     );
-  // The island: at rest, Friday's face and how things stand; open, the same at its top and the rows under it.
+  // The island: at rest, ACode's face and how things stand; open, the same at its top and the rows under it.
   // In the menu bar (a Mac): the head is the menu bar's height; with a real notch the face and counts sit either side of it.
   const notch = mode.place === "notch" && mode.band > 0;
   const gap = notch && mode.gap;
   const face = (
-    <button type="button" className="isle-face" aria-label="Ask Friday (⌘⇧Space)" title="Ask Friday" onClick={() => p?.box?.()}>
-      <FridayMark size={notch ? 14 : 17} />
+    <button type="button" className="isle-face" aria-label="Ask ACode (⌘⇧Space)" title="Ask ACode" onClick={() => p?.box?.()}>
+      <ACodeMark size={notch ? 14 : 17} />
     </button>
   );
   // At rest, a dot in the colour of the newest thing waiting in it (failed, needs you, done), so it says there's something to see.
@@ -266,9 +266,9 @@ function BesidePill({ identity }: { identity: Identity }) {
         rows
       ) : (
         <div className="isle-empty">
-          <span>{paused ? "Paused. What comes in waits for you." : needs ? `${needs === 1 ? "A thread needs" : `${needs} threads need`} you in Friday.` : working ? `${working === 1 ? "One thread is" : `${working} threads are`} working.` : "Nothing needs you."}</span>
+          <span>{paused ? "Paused. What comes in waits for you." : needs ? `${needs === 1 ? "A thread needs" : `${needs} threads need`} you in ACode.` : working ? `${working === 1 ? "One thread is" : `${working} threads are`} working.` : "Nothing needs you."}</span>
           <button type="button" className="bc-open" onClick={() => p?.box?.()}>
-            Ask Friday <kbd>{mode.platform === "darwin" ? "⌘⇧Space" : "Ctrl+Shift+Space"}</kbd>
+            Ask ACode <kbd>{mode.platform === "darwin" ? "⌘⇧Space" : "Ctrl+Shift+Space"}</kbd>
           </button>
         </div>
       )}
@@ -285,7 +285,7 @@ function BesidePill({ identity }: { identity: Identity }) {
     const h = mode.open ? Math.max(restH, Math.min(openH || restH, maxH)) : restH;
     return (
       <div ref={root} className={`isle-stage at-${mode.place} align-${mode.align}`} style={{ "--pad": `${mode.pad}px`, "--band": `${mode.band}px`, "--rest-w": `${restW}px`, "--rest-h": `${restH}px`, "--open-head": `${notch ? Math.max(mode.band, 32) : 40}px`, "--max-h": `${maxH}px` } as React.CSSProperties}>
-        <div className={`bp ${cls}`} style={{ width: w, height: h }} aria-label="Friday beside you" onMouseEnter={enter} onMouseLeave={leave}>
+        <div className={`bp ${cls}`} style={{ width: w, height: h }} aria-label="ACode beside you" onMouseEnter={enter} onMouseLeave={leave}>
           <div className="isle-layer isle-rest-l" aria-hidden={mode.open} inert={mode.open || undefined}>
             <div className="isle-head">
               {face}
@@ -296,10 +296,10 @@ function BesidePill({ identity }: { identity: Identity }) {
           </div>
           <div ref={openLayer} className="isle-layer isle-open-l" aria-hidden={!mode.open} inert={!mode.open || undefined}>
             <div className="isle-head">
-              <button type="button" className="isle-face" aria-label="Ask Friday (⌘⇧Space)" title="Ask Friday" tabIndex={mode.open ? 0 : -1} onClick={() => p?.box?.()}>
-                <FridayMark size={notch ? 14 : 17} />
+              <button type="button" className="isle-face" aria-label="Ask ACode (⌘⇧Space)" title="Ask ACode" tabIndex={mode.open ? 0 : -1} onClick={() => p?.box?.()}>
+                <ACodeMark size={notch ? 14 : 17} />
               </button>
-              {gap ? <span className="isle-gap" aria-hidden="true" /> : <b className="isle-name">Friday</b>}
+              {gap ? <span className="isle-gap" aria-hidden="true" /> : <b className="isle-name">ACode</b>}
               <IsleCounts working={working} needs={needs} paused={paused} news="" waiting={items.length} />
             </div>
             {body}
@@ -313,13 +313,13 @@ function BesidePill({ identity }: { identity: Identity }) {
       ref={root}
       className={`bp ${cls}`}
       style={notch ? ({ "--band": `${mode.band}px` } as React.CSSProperties) : undefined}
-      aria-label="Friday beside you"
+      aria-label="ACode beside you"
       onMouseEnter={() => p?.hover?.(true)}
       onMouseLeave={leave}
     >
       <div className="isle-head">
         {face}
-        {mode.open && !gap && <b className="isle-name">Friday</b>}
+        {mode.open && !gap && <b className="isle-name">ACode</b>}
         {/* The notch itself: nothing can show under it. */}
         {gap && <span className="isle-gap" aria-hidden="true" />}
         {!gap && !mode.open && <IsleLine items={items} working={working} needs={needs} paused={paused} />}
@@ -361,11 +361,11 @@ function IsleCounts({ working, needs, paused, news, waiting }: { working: number
 /** Above the Dock or taskbar at rest: one line, the newest thing, so the island says something without opening. */
 function IsleLine({ items, working, needs, paused }: { items: Item[]; working: number; needs: number; paused: boolean }) {
   const top = items[0];
-  const text = top ? (top.kind === "mate" ? `${top.mate}: ${top.task}` : top.title) : paused ? "Paused" : needs ? "Needs you" : working ? "Working" : "Friday";
+  const text = top ? (top.kind === "mate" ? `${top.mate}: ${top.task}` : top.title) : paused ? "Paused" : needs ? "Needs you" : working ? "Working" : "ACode";
   return <span className="isle-line">{text}</span>;
 }
 
-/** A crew mate's task: its step while it works, then its answer, with a reply line and Open in Friday. */
+/** A crew mate's task: its step while it works, then its answer, with a reply line and Open in ACode. */
 function MateRow({ identity, item, api: p, onDismiss }: { identity: Identity; item: Extract<Item, { kind: "mate" }>; api?: PillApi; onDismiss: () => void }) {
   const { sid, invite, lane } = item;
   const [after, setAfter] = useState(item.after);
@@ -444,7 +444,7 @@ function MateRow({ identity, item, api: p, onDismiss }: { identity: Identity; it
           }}
         />
         <button type="button" className="bc-open" onClick={open}>
-          Open in Friday
+          Open in ACode
         </button>
       </div>
       {err && (

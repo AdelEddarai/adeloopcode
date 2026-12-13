@@ -7,7 +7,7 @@ import type { SessionEvent } from "../src/types.js";
 
 // Kept a few minutes ago: a check older than STALE_MS with no word reads as stopped (verdict-read.ts settled).
 const T0 = Date.now() - 5 * 60_000;
-const ev = (seq: number, body: unknown, lane?: string): SessionEvent => ({ seq, ts: T0 + seq * 1000, actor: { id: "friday", name: "Friday", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
+const ev = (seq: number, body: unknown, lane?: string): SessionEvent => ({ seq, ts: T0 + seq * 1000, actor: { id: "friday", name: "ACode", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
 const call = (seq: number, id: string, command: string) => ev(seq, { type: "agent.message", text: "", toolCalls: [{ id, name: "shell", arguments: JSON.stringify({ command }) }] });
 const result = (seq: number, id: string, output: string, isError = false) => ev(seq, { type: "tool.result", callId: id, name: "shell", output, isError });
 const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "friday", ok: true, ran: true, tail: "", ...o });
@@ -61,16 +61,16 @@ test("decide: verified, failed and sent back, a claim nothing backed, and Needs 
   const unbacked = decide({ claims: [claim], agent: [], friday: [check({ passed: 12 })], tries: 1 });
   assert.deepEqual(unbacked, { phase: "unproven", why: "it said the tests pass, but no test ran", send: true });
   assert.equal(decide({ claims: [claim], agent: [check({ by: "agent" })], friday: [], tries: 1 }).phase, "verified");
-  assert.deepEqual(decide({ claims: [], agent: [], friday: [], tries: 1 }), { phase: "unproven", why: "this project has no tests Friday knows", send: false });
+  assert.deepEqual(decide({ claims: [], agent: [], friday: [], tries: 1 }), { phase: "unproven", why: "this project has no tests ACode knows", send: false });
   assert.equal(decide({ claims: [], agent: [], friday: [check({ ran: false, ok: false, why: "it isn't installed here" })], tries: 1 }).why, "npm test couldn't run: it isn't installed here");
 });
 
 test("sendBackText says the failure, or the claim, and the try", () => {
   const t = sendBackText({ why: "1 test failed", check: check({ ok: false, tail: "not ok 1 - rounds\nexpected 10, got 10.004", failing: ["rounds"] }), tryNext: 2 });
-  assert.match(t, /^\[Friday\] Friday checked your last turn \(try 2 of 3\)\. `npm test` failed, first at "rounds"\./);
+  assert.match(t, /^\[ACode\] ACode checked your last turn \(try 2 of 3\)\. `npm test` failed, first at "rounds"\./);
   assert.match(t, /Don't skip or disable anything/);
   const c = sendBackText({ why: "", claim: { kind: "tests", words: "All tests pass." }, check: check({ passed: 12 }), tryNext: 2 });
-  assert.match(c, /You said the tests pass, but no test ran in your turn\. Friday ran `npm test` after you: 12 passed\./);
+  assert.match(c, /You said the tests pass, but no test ran in your turn\. ACode ran `npm test` after you: 12 passed\./);
 });
 
 test("verdict words, title and facts", () => {
@@ -227,11 +227,11 @@ test("the card's tries line and the Check panel's try agree: a run's own try is 
     assert.doesNotMatch(triesWords(v, ladderOf(events, "main", v).length, "Claude Code"), /\bTry \d/i);
   }
   // Try 2, sent back: said as that, not as "Try 3 of 3" (the panel says "try 2 of 3" for it).
-  assert.equal(triesWords(verdictOf(events, "main", 20)!, 1, "Claude Code"), "Friday sent it back to Claude Code with the failure");
+  assert.equal(triesWords(verdictOf(events, "main", 20)!, 1, "Claude Code"), "ACode sent it back to Claude Code with the failure");
   // The last try, after two went back.
   const last = verdictOf(events, "main", 30)!;
-  assert.equal(triesWords(last, ladderOf(events, "main", last).length, "Claude Code"), "Friday sent it back twice with the failures");
+  assert.equal(triesWords(last, ladderOf(events, "main", last).length, "Claude Code"), "ACode sent it back twice with the failures");
   assert.equal(triesWords(verdict({}), 0, "Claude Code"), "");
   // Said as what went back: the same failures each time, or the review each time.
-  assert.equal(triesWords(last, ladderOf(events, "main", last).map((x) => x.v), "Claude Code"), "Friday sent it back twice with the failures");
+  assert.equal(triesWords(last, ladderOf(events, "main", last).map((x) => x.v), "Claude Code"), "ACode sent it back twice with the failures");
 });

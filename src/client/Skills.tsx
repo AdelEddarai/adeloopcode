@@ -23,11 +23,11 @@ import "./skills-page.css";
  * either their coding tools or from github", then "rework the UI and logic for these skills too... better navigation logic and UX
  * logic too along with a better new skill modal").
  *
- * Your skills are folders with a SKILL.md in ~/.agents/skills (runner/skill-library.ts): every coding tool Friday runs and every
+ * Your skills are folders with a SKILL.md in ~/.agents/skills (runner/skill-library.ts): every coding tool ACode runs and every
  * crew mate can use them. The page is a list and the skill open beside it: what to look at down the left (yours, each coding
  * tool's, your projects'), the skills as rows, and the one picked read in full on the right (its instructions as they render, its
  * files), changed there in place. The skill open is in the address, so back closes it; ↑ and ↓ go through the list, / searches and
- * N starts a new one. A new skill starts from a sentence a coding tool drafts it from, one of Friday's templates, a blank page, a
+ * N starts a new one. A new skill starts from a sentence a coding tool drafts it from, one of ACode's templates, a blank page, a
  * GitHub repository, or a coding tool's own.
  */
 
@@ -148,10 +148,10 @@ export function SkillsPage({ identity, onUse, onTab }: { identity: Identity; /**
   // everywhere unless narrowed to the place picked, the filters say what kind, the sort says in what order; all remembered here.
   const needle = q.trim().toLowerCase();
   const [narrow, setNarrow] = useState(false);
-  const [filters, setFilters] = useState<Set<SkillFilter>>(() => new Set(remembered<SkillFilter[]>("friday.skills.filters", [])));
-  const [sort, setSort] = useState<SkillSort>(() => remembered<SkillSort>("friday.skills.sort", "name"));
-  useEffect(() => keep("friday.skills.filters", [...filters]), [filters]);
-  useEffect(() => keep("friday.skills.sort", sort), [sort]);
+  const [filters, setFilters] = useState<Set<SkillFilter>>(() => new Set(remembered<SkillFilter[]>("acode.skills.filters", [])));
+  const [sort, setSort] = useState<SkillSort>(() => remembered<SkillSort>("acode.skills.sort", "name"));
+  useEffect(() => keep("acode.skills.filters", [...filters]), [filters]);
+  useEffect(() => keep("acode.skills.sort", sort), [sort]);
   const flip = (f: SkillFilter) => setFilters((s) => (s.has(f) ? (s.delete(f), new Set(s)) : new Set(s).add(f)));
   const mine = lib?.mine ?? [];
   const shelves = lib?.shelves ?? [];
@@ -248,7 +248,7 @@ export function SkillsPage({ identity, onUse, onTab }: { identity: Identity; /**
   const total = mine.filter((s) => matches(s, null)).length + shelves.reduce((n, s) => n + s.skills.filter((x) => matches(x, s)).length, 0);
   const empty = view === "mine" && !mine.length && !needle && !!lib;
   // Where skills come from, under small labels (the approved mock, 2026-11-27): each coding tool's, each plugin set's, each
-  // project's. Friday's own sit after All: they're no coding tool's.
+  // project's. ACode's own sit after All: they're no coding tool's.
   const RAIL: { label: string; kinds: Shelf["kind"][] }[] = [
     { label: "Coding tools", kinds: ["tool"] },
     { label: "Plugins", kinds: ["plugins"] },
@@ -570,7 +570,7 @@ function SkillDetail({ identity, item, have, onBack, onOpenMine, onChanged, onUs
   const brief = `Use the ${name} skill (${item.row.dir}/SKILL.md): `;
   // A tool's own or a project's (Arun, 2026-11-20: "also allow for deleting of skills too"); not one that comes with its tool, a
   // plugin's, a synced set's or a managed one, which are theirs (skill-library.ts removeAt).
-  // Nor one Friday writes (skill-library.ts FRIDAY_WRITES): it would be back the next time Friday starts.
+  // Nor one ACode writes (skill-library.ts ACODE_WRITES): it would be back the next time ACode starts.
   const ours = item.shelf?.kind === "friday";
   const deletable = !mine && !!item.shelf && item.shelf.kind !== "plugins" && !ours && !item.row.from;
   return (
@@ -637,7 +637,7 @@ function SkillDetail({ identity, item, have, onBack, onOpenMine, onChanged, onUs
                     { label: "Remove", icon: "trash" as const, danger: true, onSelect: () => setAsking(true) },
                   ]
                 : deletable
-                  ? [{ label: "Delete", sub: "Moves its folder to Friday's trash", icon: "trash" as const, danger: true, onSelect: () => setAsking(true) }]
+                  ? [{ label: "Delete", sub: "Moves its folder to ACode's trash", icon: "trash" as const, danger: true, onSelect: () => setAsking(true) }]
                   : []),
             ]}
           />
@@ -661,10 +661,10 @@ function SkillDetail({ identity, item, have, onBack, onOpenMine, onChanged, onUs
             </b>
             <span>
               {mine
-                ? "No agent will use it after this. Its folder moves to Friday's trash folder, so it can be put back."
+                ? "No agent will use it after this. Its folder moves to ACode's trash folder, so it can be put back."
                 : item.shelf?.kind === "project"
-                  ? `Agents working in ${item.shelf.label} won't load it after this. Its folder moves out of the repository into Friday's trash, so git will show it as deleted until you commit or put it back.`
-                  : `${item.shelf?.label ?? "Its tool"} won't load it after this. Its folder moves to Friday's trash folder, so it can be put back.`}
+                  ? `Agents working in ${item.shelf.label} won't load it after this. Its folder moves out of the repository into ACode's trash, so git will show it as deleted until you commit or put it back.`
+                  : `${item.shelf?.label ?? "Its tool"} won't load it after this. Its folder moves to ACode's trash folder, so it can be put back.`}
             </span>
           </span>
           <span className="mdir-confirm-acts">
@@ -680,7 +680,7 @@ function SkillDetail({ identity, item, have, onBack, onOpenMine, onChanged, onUs
                 void act(async () => {
                   if (mine) await call(identity, "skills.remove", { folder: item.row.folder });
                   else await call(identity, "skills.removeAt", { dir: item.row.dir });
-                  await onChanged(null, `${item.row.name} was ${mine ? "removed" : "deleted"}. It's in Friday's trash folder if you want it back.`);
+                  await onChanged(null, `${item.row.name} was ${mine ? "removed" : "deleted"}. It's in ACode's trash folder if you want it back.`);
                 })
               }
             >
@@ -701,10 +701,10 @@ function SkillDetail({ identity, item, have, onBack, onOpenMine, onChanged, onUs
       {item.shelf && !have && (
         <p className="mdir-note skl-tool-note">
           {ours
-            ? "Friday writes it and keeps it up to date, and every coding tool reads it."
+            ? "ACode writes it and keeps it up to date, and every coding tool reads it."
             : item.shelf.kind === "project"
             ? `Every coding tool working in ${item.shelf.label} reads it. Copy it to your skills to use it everywhere.`
-            : `${item.shelf.label} loads it by itself, and Friday tells the other coding tools it's here. Copy it to your skills to change it.`}
+            : `${item.shelf.label} loads it by itself, and ACode tells the other coding tools it's here. Copy it to your skills to change it.`}
         </p>
       )}
       {err && (
@@ -940,7 +940,7 @@ export function fromDraft(text: string): { name: string; description: string; bo
 }
 
 /**
- * A new skill. First where it starts from: a sentence a coding tool on this computer drafts it from, one of Friday's templates, a
+ * A new skill. First where it starts from: a sentence a coding tool on this computer drafts it from, one of ACode's templates, a
  * blank page, a GitHub repository, or a coding tool's own skill. Then it's written in the same editor as any skill.
  */
 function NewSkill({ identity, shelves, onClose, onImport, onShelf, onSaved }: { identity: Identity; shelves: Shelf[]; onClose: () => void; onImport: () => void; onShelf: (id: string) => void; onSaved: (folder: string, said: string) => void }) {

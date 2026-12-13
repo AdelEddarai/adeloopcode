@@ -38,7 +38,7 @@ test("the day read: its turns, its words oldest first, routines with nothing new
 });
 
 test("the model's answer: JSON wherever it is, six learned lines at most, plain words", () => {
-  assert.match(rolloverAsk("Ivy", "Person: hi", "").prompt, /^\[Friday rollover\] Ivy's day\./);
+  assert.match(rolloverAsk("Ivy", "Person: hi", "").prompt, /^\[ACode rollover\] Ivy's day\./);
   const a = parseRollover('Here: {"learned":{"About you":["**Arun** likes short replies"],"Facts":["a","b","c","d","e","f","g"]},"summary":"Filed invoices.","open":["Chase Acme"]}')!;
   assert.deepEqual(a.learned["About you"], ["Arun likes short replies"]);
   assert.equal(a.learned.Facts!.length, 5, "six in all");
@@ -61,7 +61,7 @@ test("the memory merged: under its sections, nothing twice, within its cap, the 
 
 test("the new day's brief and its conversation's mark", () => {
   const b = dayBrief({ name: "Ivy", day: "2026-12-08", summary: "Filed invoices.", open: ["Chase Acme"], goals: ["Inbox zero"] });
-  assert.match(b, /^\[Friday\] A new day: this is a fresh conversation/);
+  assert.match(b, /^\[ACode\] A new day: this is a fresh conversation/);
   assert.match(b, /Still open:\n- Chase Acme/);
   assert.match(b, /Your goals:\n- Inbox zero/);
   assert.equal(homeKeep("t1"), "t1");

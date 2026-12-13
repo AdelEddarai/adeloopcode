@@ -119,7 +119,7 @@ test("a Windows folder filled into a gate's line reaches the program whole throu
   assert.equal(linePath("/tmp/friday-release-ab12", "darwin"), "/tmp/friday-release-ab12");
 });
 
-test("without a checklist: Friday's default, or Arun's for Friday's own repository; a broken one says why", async () => {
+test("without a checklist: ACode's default, or Arun's for ACode's own repository; a broken one says why", async () => {
   const plain = path.join(scratch, "plain");
   execFileSync("git", ["init", "-q", plain]);
   await writeFile(path.join(plain, "package.json"), JSON.stringify({ version: "0.1.0" }));
@@ -136,5 +136,5 @@ test("without a checklist: Friday's default, or Arun's for Friday's own reposito
   assert.match(l.error!, /\.friday\/release\.json: "x" is a command gate with nothing to run/);
   // Approvals and commands only for the gates of that kind.
   await assert.rejects(releaseOp("release.approve", { root: plain, id: "tests" }), /isn't one you approve/);
-  await assert.rejects(releaseOp("release.run", { root: plain, id: "publish" }), /isn't one Friday checks/);
+  await assert.rejects(releaseOp("release.run", { root: plain, id: "publish" }), /isn't one ACode checks/);
 });

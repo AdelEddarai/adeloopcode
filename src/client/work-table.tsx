@@ -52,7 +52,7 @@ export function TableKind(p: KindProps) {
   };
   const back = (from: string, to: string) => {
     const into = mergeEdit(from, to, p.edit.body);
-    if (into === null) return (dispatchEvent(new CustomEvent("friday:notice", { detail: "Can't undo that: a mate has changed it since" })), false);
+    if (into === null) return (dispatchEvent(new CustomEvent("acode:notice", { detail: "Can't undo that: a mate has changed it since" })), false);
     p.edit.change(into, { now: true });
     return true;
   };

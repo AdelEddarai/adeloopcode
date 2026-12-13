@@ -35,7 +35,7 @@ const look = (events: SessionEvent[], fresh: SessionEvent[], over: Partial<Param
     pickedAt: 0,
     now: Date.now(),
     mayWrite: () => true,
-    name: (l) => (l === MAIN_LANE ? "Friday Code" : l === "codex" ? "Codex" : "Kiro"),
+    name: (l) => (l === MAIN_LANE ? "ACode Code" : l === "codex" ? "Codex" : "Kiro"),
     ...over,
   });
 
@@ -73,7 +73,7 @@ test("not to an agent you can't write to, and not for work that moved between tw
   assert.equal(look(events, [handoff()], { mayWrite: (l) => l !== "kiro" }), null);
   const byMaya = handoff();
   byMaya.actor = { id: "maya", name: "Maya", kind: "human" };
-  assert.equal(look(events, [byMaya], { target: MAIN_LANE }), null, "Maya passing Codex's work to Kiro while you write to Friday Code: not yours to follow");
+  assert.equal(look(events, [byMaya], { target: MAIN_LANE }), null, "Maya passing Codex's work to Kiro while you write to ACode Code: not yours to follow");
   assert.equal(look(events, [handoff()], { target: MAIN_LANE })?.lane, "kiro", "one you sent yourself is");
 });
 

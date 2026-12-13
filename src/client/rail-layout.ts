@@ -26,7 +26,7 @@ const PLACES: RailPlace[] = ["sessions", "agents", "automations", "review", "boa
 export const RAIL_DEFAULT: RailLayout = { order: [...PLACES], hidden: [] };
 /** The layout's version: 2 since the ⋯ went. */
 const V = 2;
-const KEY = "friday.rail.layout";
+const KEY = "acode.rail.layout";
 
 const isPlace = (s: unknown): s is RailPlace => PLACES.includes(s as RailPlace);
 

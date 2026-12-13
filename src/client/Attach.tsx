@@ -295,7 +295,7 @@ export function pasteAttach(files: Attached[], onChange: (f: Attached[]) => void
  * about".
  */
 /** Asks the composer's attach button for its folder picker (Code.tsx's "Choose folder"). */
-export const PICK_FOLDER = "friday:pick-folder";
+export const PICK_FOLDER = "acode:pick-folder";
 
 export function AttachButton({
   files,
@@ -324,7 +324,7 @@ export function AttachButton({
   // opens at once — and because it is a real folder on a real machine, the
   // agent can run it and the Preview panel can show it. Uploading is for a
   // browser, which can only hand a folder over as copies of its files.
-  const desktop = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desktop = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   const inPlace = !!desktop?.pickFolder && !!workspace && !workspace.onNeedsMachine;
   const pickInPlace = async () => {
     try {
@@ -364,7 +364,7 @@ export function AttachButton({
         }}
       />
       {/* webkitdirectory is the only way a browser hands over a folder; it is
-          supported everywhere Friday runs, and ignored where it isn't. */}
+          supported everywhere ACode runs, and ignored where it isn't. */}
       <input
         ref={folderPicker}
         type="file"

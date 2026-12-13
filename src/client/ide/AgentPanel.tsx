@@ -78,7 +78,7 @@ function TicketPick({ identity, folder, onPick }: { identity: Identity | null; f
 }
 
 /**
- * Friday's tasks in a line on the footer's right (Arun, 2026-11-19: "make sure this button footer thing is using the space on the
+ * ACode's tasks in a line on the footer's right (Arun, 2026-11-19: "make sure this button footer thing is using the space on the
  * right as well"): waiting on you, running, PRs ready, as the IDE's task board has them (/api/vscode/tasks). A press opens the
  * board. Nothing when there is nothing to say.
  */
@@ -115,7 +115,7 @@ function TaskLine({ identity }: { identity: Identity | null }) {
   return (
     <>
       {(n.waiting > 0 || n.running > 0 || n.pr > 0) && (
-        <button type="button" className="ia-foot-line" title="Friday's tasks" onClick={() => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "showTasks" }))}>
+        <button type="button" className="ia-foot-line" title="ACode's tasks" onClick={() => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "showTasks" }))}>
           {n.waiting > 0 && <span><i className="w" />{n.waiting} waiting on you</span>}
           {n.running > 0 && <span><i className="r" />{n.running} running</span>}
           {n.pr > 0 && <span><i className="p" />{n.pr} PR{n.pr === 1 ? "" : "s"} ready</span>}
@@ -161,7 +161,7 @@ const STARTERS: { label: string; text: string; icon: "book" | "wrench" | "check"
   { label: "Explain this codebase", text: "Explain how this codebase is laid out: the main parts, how they fit together, and where to start reading.", icon: "book" },
   { label: "Find and fix a bug", text: "Find a bug in this code and fix it. Tell me what it was and how you checked the fix.", icon: "wrench" },
   { label: "Add tests", text: "Add tests for the parts of this code that have none, and run them.", icon: "check" },
-  // (Arun, 2026-11-19, wave 2: "tell Friday what broke; an agent runs git bisect") The box is filled, and ends on a "What broke:" line with the
+  // (Arun, 2026-11-19, wave 2: "tell ACode what broke; an agent runs git bisect") The box is filled, and ends on a "What broke:" line with the
   // caret after it: one phrase and Enter.
   { label: "Find what broke", text: `${bisectText()}\nWhat broke: `, icon: "gitBranch" },
   // Plans every file first and waits for a go-ahead (refactor-plan.ts; Arun, 2026-11-19: "the agent plans every file first, you approve").
@@ -176,7 +176,7 @@ export interface AskedAbout {
   text: string;
   /** Changes with every ask, so asking about the same lines twice fills the box twice. */
   nonce: number;
-  /** A problem from the IDE ("Fix with Friday", a failed command): a new chat is started for it, not the box filled. */
+  /** A problem from the IDE ("Fix with ACode", a failed command): a new chat is started for it, not the box filled. */
   kind?: "fix" | "explain" | "test" | "refactor" | "edit" | "debug" | "bisect" | "cover" | "restructure" | "restack" | "todo" | "question" | "ci";
   problem?: string;
   source?: string;
@@ -232,8 +232,8 @@ ${a.text.replace(/\n$/, "")}
 }
 
 /**
- * "Fix with Friday" on the status bar's checks (Arun, 2026-11-19, wave 3: "a failure opens at the failing line with the log, and Fix with
- * Friday"): the failed checks as the server worded them for the agent (pr-checks.ts checksText), under a first line that names the chat's tab.
+ * "Fix with ACode" on the status bar's checks (Arun, 2026-11-19, wave 3: "a failure opens at the failing line with the log, and Fix with
+ * ACode"): the failed checks as the server worded them for the agent (pr-checks.ts checksText), under a first line that names the chat's tab.
  */
 export function ciFromAsk(a: AskedAbout): string {
   const p = (a.problem ?? "").trim();
@@ -318,8 +318,8 @@ export function AgentPanel({
       const f = (e as CustomEvent<{ folder?: string }>).detail?.folder;
       if (!f || !root || sameFolder(f, root)) (setMovedOn(null), setAskOn(null));
     };
-    window.addEventListener("friday:code-shown", on);
-    return () => window.removeEventListener("friday:code-shown", on);
+    window.addEventListener("acode:code-shown", on);
+    return () => window.removeEventListener("acode:code-shown", on);
   }, [root]);
   useEffect(() => setMovedOn(null), [asked?.nonce, root]);
   // A question from the IDE's Ask the codebase box: its answer opens in a tab of its own, never in a chat (Arun, 2026-11-19: "a
@@ -356,19 +356,19 @@ export function AgentPanel({
       (e: Error) => {
         sending.current.delete(at.sid);
         setAway(null);
-        window.dispatchEvent(new CustomEvent("friday:notice", { detail: e.message || "Couldn't send it to Agents." }));
+        window.dispatchEvent(new CustomEvent("acode:notice", { detail: e.message || "Couldn't send it to Agents." }));
       },
     );
   };
-  // Friday's palette in the IDE asks for the same thing as the menu item (palette-run.ts): this chat, through the same guard.
+  // ACode's palette in the IDE asks for the same thing as the menu item (palette-run.ts): this chat, through the same guard.
   const sendNow = useRef(sendAway);
   sendNow.current = sendAway;
   useEffect(() => {
     const on = (e: Event) => {
       if ((e as CustomEvent<string>).detail === nowOn.current.sid) sendNow.current();
     };
-    window.addEventListener("friday:send-away", on);
-    return () => window.removeEventListener("friday:send-away", on);
+    window.addEventListener("acode:send-away", on);
+    return () => window.removeEventListener("acode:send-away", on);
   }, []);
   // Self-review: the agent reviews its own diff before the pull request (Arun, 2026-11-19: "The agent reviews its own diff the way a
   // senior engineer would… and fixes what it finds before you see it"). To this chat's session only, and what came of it said.
@@ -377,7 +377,7 @@ export function AgentPanel({
     setReviewing(true);
     setReviewNote("");
     const ask: AskLane = { lane: MAIN_LANE, sid, text: SELF_REVIEW_ASK, reply: (r) => { setReviewing(false); setReviewNote(r.ok ? "" : r.error || "That didn't send"); } };
-    window.dispatchEvent(new CustomEvent("friday:ask-lane", { detail: ask }));
+    window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));
     if (!ask.handled) { setReviewing(false); setReviewNote("Open the chat to send that"); }
   };
   const selfReviewRef = useRef(selfReview);
@@ -387,13 +387,13 @@ export function AgentPanel({
     const on = (e: Event) => {
       if ((e as CustomEvent<string>).detail === nowOn.current.sid) selfReviewRef.current();
     };
-    window.addEventListener("friday:self-review", on);
-    return () => window.removeEventListener("friday:self-review", on);
+    window.addEventListener("acode:self-review", on);
+    return () => window.removeEventListener("acode:self-review", on);
   }, []);
   const chatActs = (): MenuItem[] =>
     sid && !over
       ? [
-          { label: "Review changes", sub: "This branch's changes, in the IDE", icon: "columns", onSelect: () => window.dispatchEvent(new CustomEvent("friday:vsc-command", { detail: "reviewChanges" })) },
+          { label: "Review changes", sub: "This branch's changes, in the IDE", icon: "columns", onSelect: () => window.dispatchEvent(new CustomEvent("acode:vsc-command", { detail: "reviewChanges" })) },
           { label: "Self-review", sub: reviewNote || "It reviews its own diff before the pull request", icon: "shield", disabled: reviewing, onSelect: selfReview },
           { heading: "" },
         ]
@@ -411,7 +411,7 @@ export function AgentPanel({
       (e: Error) => {
         sending.current.delete(at.sid);
         setAway(null);
-        window.dispatchEvent(new CustomEvent("friday:notice", { detail: e.message || `Couldn't hand it to ${mate.name}.` }));
+        window.dispatchEvent(new CustomEvent("acode:notice", { detail: e.message || `Couldn't hand it to ${mate.name}.` }));
       },
     );
   };
@@ -436,8 +436,8 @@ export function AgentPanel({
       e.stopImmediatePropagation();
       open.current(rel, d.line);
     };
-    window.addEventListener("friday:open-file", on, true);
-    return () => window.removeEventListener("friday:open-file", on, true);
+    window.addEventListener("acode:open-file", on, true);
+    return () => window.removeEventListener("acode:open-file", on, true);
   }, [sid, root]);
 
   // A problem to fix or explain, from the IDE: a new chat, in a tab of its own, started at once with the problem in it (Arun,
@@ -570,7 +570,7 @@ export function AgentPanel({
           <button type="button" className="ia-link" onClick={dismissMissedFolder}>Dismiss</button>
         </p>
       )}
-      <button type="button" className="ia-btn" onClick={() => window.dispatchEvent(new Event("friday:ide-open-folder"))}>
+      <button type="button" className="ia-btn" onClick={() => window.dispatchEvent(new Event("acode:ide-open-folder"))}>
         <Icon name="folder" size={13} /> Open Folder
       </button>
     </div>
@@ -698,7 +698,7 @@ export function AgentPanel({
         </div>
       )}
       {reviewNote && <div className="ia-review-note" role="status">Self-review: {reviewNote}</div>}
-      {/* A tool cut off by Friday closing: carry on or leave it (ide/RestoreBar.tsx; Arun, 2026-11-19: "agents that were running"). */}
+      {/* A tool cut off by ACode closing: carry on or leave it (ide/RestoreBar.tsx; Arun, 2026-11-19: "agents that were running"). */}
       {root && app && !over && <RestoreBar identity={app.identity} tabs={tabs} shown={sid ?? undefined} toolOf={toolOf} />}
       {/* A tool heading for its usage limit: hand on now or later; or it ran out and the work went on (ide/limit-bar.tsx; Arun, 2026-11-20). */}
       {sid && app && !over && <Suspense fallback={null}><LimitBar identity={app.identity} sid={sid} /></Suspense>}

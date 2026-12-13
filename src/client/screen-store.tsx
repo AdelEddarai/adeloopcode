@@ -53,7 +53,7 @@ const changed = () => {
 const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f));
 
 /** Whether this window can draw mates' screens: the desktop app, new enough. */
-export const screensOn = (): boolean => typeof window !== "undefined" && typeof window.fridayDesktop?.browser?.screen === "function";
+export const screensOn = (): boolean => typeof window !== "undefined" && typeof window.acodeDesktop?.browser?.screen === "function";
 
 /**
  * Screens the person put away with the × on their tab (Arun, 2026-12-01: "be able to close these or something"): out of the panel, the
@@ -131,7 +131,7 @@ let wired = false;
 function wire(): void {
   if (wired || !screensOn()) return;
   wired = true;
-  const b = window.fridayDesktop!.browser!;
+  const b = window.acodeDesktop!.browser!;
   b.onScreen?.((ask) => opened(ask.sid, ask.lane, ask.url));
   b.onScreenAct?.(acted);
 }

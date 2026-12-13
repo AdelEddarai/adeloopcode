@@ -1,6 +1,6 @@
 /**
  * Work found for you (Arun, 2026-11-21: "1. Speed baseline, Today with Tonight, and proof clips.", spec 10 A; the 11-19 mock 2, "Work
- * found for you"). Friday waited to be handed work; now it looks through the repos you've been working in and finds the small things worth
+ * found for you"). ACode waited to be handed work; now it looks through the repos you've been working in and finds the small things worth
  * an agent's time: an issue assigned to you, CI on the main branch that is broken or fails now and then, a package with a known
  * vulnerability that has a safe fix, and a TODO you wrote weeks ago. Each is one row on Today with Start now or Tonight.
  *

@@ -2,27 +2,27 @@ import { awayFromApp } from "../prefs.js";
 import { createHold, type Held } from "./quiet-queue.js";
 
 /**
- * Friday's pings that respect focus (Arun, 2026-11-19, wave 4: "while you're typing in the editor, Friday holds its pings; they
+ * ACode's pings that respect focus (Arun, 2026-11-19, wave 4: "while you're typing in the editor, ACode holds its pings; they
  * arrive as a quiet summary when you pause"). The IDE's skin says each key pressed in an editor (vscode-skin.ts), the extension its
  * setting (friday.quietWhileTyping); Attention.tsx asks `hold` before a chime, a toast or a system notification. Held ones come back
  * as ONE toast (DoneToasts.tsx, press it to open) and a soft sound once the editor has been left alone for 20 seconds.
  *
  * Scope: Attention.tsx's pings (a run finished, something waits on you), the ones that land while you are in the IDE. The other
- * system notifications (team workflow, PR watch, tool limits, the daily brief) only fire while you are away from Friday's window,
+ * system notifications (team workflow, PR watch, tool limits, the daily brief) only fire while you are away from ACode's window,
  * where nobody types in its editor, so they are left as they are. Nothing is held while the window is away: the system notification
  * is then the only way you would hear, and a held one would be lost.
  */
 // A test or a person who wants a shorter pause can set it; the default is the 20 seconds Arun asked for.
 const quietMs = () => {
   try {
-    const n = Number(localStorage.getItem("friday.quietMs"));
+    const n = Number(localStorage.getItem("acode.quietMs"));
     if (n >= 500) return n;
   } catch {}
   return undefined;
 };
 const hold = createHold(quietMs());
 // Turned off in the IDE's settings, it stays off across loads of this page (a per-person convenience; the IDE says it again when it changes).
-const OFF = "friday.quiet.off";
+const OFF = "acode.quiet.off";
 let enabled = (() => {
   try {
     return localStorage.getItem(OFF) !== "1";

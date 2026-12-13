@@ -29,7 +29,7 @@ test("Always in this project lets a go-ahead through in every session in the fol
   const shop = path.join(root, "shop");
   await mkdir(shop, { recursive: true });
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
   const h = { "content-type": "application/json", "x-friday-local": "1" };
   const session = async (title: string) => ((await (await fetch(`${app.url}/api/sessions`, { method: "POST", headers: h, body: JSON.stringify({ title }) })).json()) as { sessionId: string }).sessionId;

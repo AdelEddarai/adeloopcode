@@ -1,5 +1,5 @@
 // Your other computers (local/computers.ts, local/join.ts, local/phone.ts): the link a computer pairs with, what it may reach,
-// and a link to this one's Friday from anything that isn't a paired computer.
+// and a link to this one's ACode from anything that isn't a paired computer.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
@@ -9,20 +9,20 @@ import { LocalLinks } from "../src/local/computers.js";
 
 const FP = "c38d7ba5c746ae731600a41ef637316756ff17587f4fe6934c94fd5c75bb559f";
 
-test("a computer's pairing link says where the other Friday is and which certificate it must show", () => {
-  const got = parseComputerLink(`friday://computer?h=192.168.1.180,100.88.1.2&p=55214&c=7WYNQBCA&s=https&n=Maya%E2%80%99s+MacBook+Pro&f=${FP}`);
+test("a computer's pairing link says where the other ACode is and which certificate it must show", () => {
+  const got = parseComputerLink(`acode://computer?h=192.168.1.180,100.88.1.2&p=55214&c=7WYNQBCA&s=https&n=Maya%E2%80%99s+MacBook+Pro&f=${FP}`);
   assert.deepEqual(got, { hub: { name: "Maya’s MacBook Pro", addresses: ["192.168.1.180", "100.88.1.2"], port: 55214, scheme: "https", fingerprint: FP }, code: "7WYNQBCA" });
   // A phone's link, a secure link with no certificate to pin, and an address a shell or URL would read as more are refused.
-  assert.equal(parseComputerLink(`friday://pair?h=192.168.1.180&p=55214&c=7WYNQBCA&s=https&f=${FP}`), null);
-  assert.equal(parseComputerLink("friday://computer?h=192.168.1.180&p=55214&c=7WYNQBCA&s=https"), null);
-  assert.equal(parseComputerLink(`friday://computer?h=evil.com/x?y&p=55214&c=7WYNQBCA&s=https&f=${FP}`), null);
+  assert.equal(parseComputerLink(`acode://pair?h=192.168.1.180&p=55214&c=7WYNQBCA&s=https&f=${FP}`), null);
+  assert.equal(parseComputerLink("acode://computer?h=192.168.1.180&p=55214&c=7WYNQBCA&s=https"), null);
+  assert.equal(parseComputerLink(`acode://computer?h=evil.com/x?y&p=55214&c=7WYNQBCA&s=https&f=${FP}`), null);
   assert.equal(parseComputerLink("not a link"), null);
   // Tailscale-only: plain http, which Tailscale encrypts itself.
-  assert.equal(parseComputerLink("friday://computer?h=100.88.1.2&p=4390&c=7WYNQBCA&s=http")?.hub.scheme, "http");
+  assert.equal(parseComputerLink("acode://computer?h=100.88.1.2&p=4390&c=7WYNQBCA&s=http")?.hub.scheme, "http");
   // Plain HTTP only where Tailscale already encrypts: a Wi-Fi address or a .local name would send the code and token in the clear.
-  assert.equal(parseComputerLink("friday://computer?h=192.168.1.180&p=4390&c=7WYNQBCA&s=http"), null);
-  assert.equal(parseComputerLink("friday://computer?h=100.63.1.2,100.128.0.1,studio.local,evil.com&p=4390&c=7WYNQBCA&s=http"), null);
-  assert.deepEqual(parseComputerLink("friday://computer?h=192.168.1.180,100.88.1.2,studio.local,studio.tail1234.ts.net,fd7a:115c:a1e0::1&p=4390&c=7WYNQBCA&s=http")?.hub.addresses, ["100.88.1.2", "studio.tail1234.ts.net", "fd7a:115c:a1e0::1"]);
+  assert.equal(parseComputerLink("acode://computer?h=192.168.1.180&p=4390&c=7WYNQBCA&s=http"), null);
+  assert.equal(parseComputerLink("acode://computer?h=100.63.1.2,100.128.0.1,studio.local,evil.com&p=4390&c=7WYNQBCA&s=http"), null);
+  assert.deepEqual(parseComputerLink("acode://computer?h=192.168.1.180,100.88.1.2,studio.local,studio.tail1234.ts.net,fd7a:115c:a1e0::1&p=4390&c=7WYNQBCA&s=http")?.hub.addresses, ["100.88.1.2", "studio.tail1234.ts.net", "fd7a:115c:a1e0::1"]);
 });
 
 test("another computer reaches its link, its agents' runners and a turn's files: nothing a phone or a page reaches", () => {

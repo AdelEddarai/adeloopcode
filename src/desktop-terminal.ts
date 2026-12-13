@@ -4,7 +4,7 @@
  * The terminal panel can otherwise only ask an agent to run one command and
  * wait for it. These are ptys: the prompt redraws, colours work, and something
  * interactive can hold the screen. The page draws them — the window shows a
- * Friday that may be hosted, and only the main process can open a shell here.
+ * ACode that may be hosted, and only the main process can open a shell here.
  *
  * Shells are keyed by an id the page chooses, not by window, because one panel
  * holds several at once. Each belongs to the window that asked for it and dies
@@ -21,7 +21,7 @@ import { ending, watched } from "./runner/terminals.js";
 
 interface Shell {
   pty: IPty;
-  /** It and what runs in it, ended as Friday quits (runner/owned.ts). */
+  /** It and what runs in it, ended as ACode quits (runner/owned.ts). */
   tree: { all: Owned; off: () => void };
   cwd: string;
   /** The window that owns it: only that window may drive or be told about it. */
@@ -47,8 +47,8 @@ function usable(dir: string): string | null {
 
 /** The shell a person expects on this platform, or the one they configured. */
 function defaultShell(): { file: string; args: string[] } {
-  if (process.platform === "win32") return { file: process.env.FRIDAY_SHELL || "powershell.exe", args: [] };
-  const file = process.env.FRIDAY_SHELL || process.env.SHELL || "/bin/bash";
+  if (process.platform === "win32") return { file: process.env.ACODE_SHELL || "powershell.exe", args: [] };
+  const file = process.env.ACODE_SHELL || process.env.SHELL || "/bin/bash";
   // A login shell, so the PATH is the one the person's own terminal has —
   // which is where nvm, homebrew and every coding CLI actually live.
   return { file, args: ["-l"] };
@@ -82,12 +82,12 @@ function bindToWindow(w: BrowserWindow): void {
 }
 
 /**
- * `fromApp`: whether a request comes from Friday's own page (main.ts), never another site the window was sent to.
+ * `fromApp`: whether a request comes from ACode's own page (main.ts), never another site the window was sent to.
  * `allow`: where the page is a website (the product app), the person's own yes to a shell, asked in a dialog of the app's
- * (desktop/consent.ts): a script on the page that isn't Friday's can ask for a shell too.
+ * (desktop/consent.ts): a script on the page that isn't ACode's can ask for a shell too.
  */
 export function registerTerminal(fromApp: (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) => boolean = () => false, allow?: (e: Electron.IpcMainInvokeEvent) => Promise<boolean>): void {
-  ipcMain.handle("friday:pty-start", async (e, opts: { id?: unknown; cols?: unknown; rows?: unknown; cwd?: unknown }) => {
+  ipcMain.handle("acode:pty-start", async (e, opts: { id?: unknown; cols?: unknown; rows?: unknown; cwd?: unknown }) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     if (!w || !fromApp(e)) return { ok: false as const, error: "No window." };
     // Before anything is looked up, so nothing below runs in two halves: two asks for one id can't both start a shell.
@@ -139,7 +139,7 @@ export function registerTerminal(fromApp: (e: Electron.IpcMainInvokeEvent | Elec
       bindToWindow(w);
       pty.onData((data) => {
         shell.out = shell.out.length + data.length > KEEP ? (shell.out + data).slice(-KEEP) : shell.out + data;
-        if (!w.isDestroyed()) w.webContents.send("friday:pty-data", id, data);
+        if (!w.isDestroyed()) w.webContents.send("acode:pty-data", id, data);
       });
       pty.onExit(({ exitCode }) => {
         // Only if it is still this id's shell: one we replaced on purpose has
@@ -148,7 +148,7 @@ export function registerTerminal(fromApp: (e: Electron.IpcMainInvokeEvent | Elec
         // Exited by itself (`exit`): what it left running, the person left running.
         shell.tree.off();
         shells.delete(id);
-        if (!w.isDestroyed()) w.webContents.send("friday:pty-exit", id, exitCode);
+        if (!w.isDestroyed()) w.webContents.send("acode:pty-exit", id, exitCode);
       });
       return { ok: true as const, shell: path.basename(file), cwd };
     } catch (err) {
@@ -156,13 +156,13 @@ export function registerTerminal(fromApp: (e: Electron.IpcMainInvokeEvent | Elec
     }
   });
 
-  // Typing into, sizing and closing a shell are checked too: a shell outlives a page, so a page that isn't Friday's must not
-  // reach one Friday's page opened (Security AUDIT RUN-1).
-  ipcMain.on("friday:pty-write", (e, id: unknown, data: unknown) => {
+  // Typing into, sizing and closing a shell are checked too: a shell outlives a page, so a page that isn't ACode's must not
+  // reach one ACode's page opened (Security AUDIT RUN-1).
+  ipcMain.on("acode:pty-write", (e, id: unknown, data: unknown) => {
     if (typeof data === "string" && fromApp(e)) mine(e, id)?.pty.write(data);
   });
 
-  ipcMain.on("friday:pty-resize", (e, id: unknown, size: { cols?: unknown; rows?: unknown }) => {
+  ipcMain.on("acode:pty-resize", (e, id: unknown, size: { cols?: unknown; rows?: unknown }) => {
     const shell = fromApp(e) ? mine(e, id) : undefined;
     if (!shell) return;
     try {
@@ -172,7 +172,7 @@ export function registerTerminal(fromApp: (e: Electron.IpcMainInvokeEvent | Elec
     }
   });
 
-  ipcMain.on("friday:pty-kill", (e, id: unknown) => {
+  ipcMain.on("acode:pty-kill", (e, id: unknown) => {
     if (fromApp(e) && mine(e, id)) killShell(String(id));
   });
 }

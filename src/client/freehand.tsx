@@ -1,6 +1,6 @@
 /**
  * Freehand (experimental; ../freehand.ts; Arun, 2026-12-06: "no benchmark but make it a mode or something (experimental)"): the
- * person's default, kept by Friday (GET/PUT /api/freehand) since every lane's turn reads it, and the words and tag every place that
+ * person's default, kept by ACode (GET/PUT /api/freehand) since every lane's turn reads it, and the words and tag every place that
  * shows it uses: Settings › Agents › Experimental (settings/freehand-row.tsx), the model menu's Access (AgentMenu.tsx) and the
  * hosted edition's access pill (Activity.tsx ReachPill). Light: the session screen loads it.
  */
@@ -9,7 +9,7 @@ import { api } from "./api.js";
 import type { Identity } from "./storage.js";
 import "./freehand.css";
 
-export const FREEHAND_HELP = "Your coding tool works on its own: Friday adds no instructions, tools or nudges inside its turn.";
+export const FREEHAND_HELP = "Your coding tool works on its own: ACode adds no instructions, tools or nudges inside its turn.";
 
 let current: boolean | null = null;
 const listeners = new Set<(on: boolean) => void>();
@@ -32,7 +32,7 @@ export function useFreehandDefault(identity: Identity): boolean | null {
   return on;
 }
 
-/** Change it: shown at once, kept by Friday behind it (put back as it was if Friday refuses). */
+/** Change it: shown at once, kept by ACode behind it (put back as it was if ACode refuses). */
 export async function setFreehandDefault(identity: Identity, on: boolean): Promise<void> {
   const was = current ?? false;
   current = on;

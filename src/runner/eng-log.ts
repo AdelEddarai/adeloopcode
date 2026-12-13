@@ -1,14 +1,15 @@
 /**
- * Safe at work (spec 26, item 12; Arun, 2026-12-09): a plain log of everything that went out of this computer through Friday as the
+ * Safe at work (spec 26, item 12; Arun, 2026-12-09): a plain log of everything that went out of this computer through ACode as the
  * person (a push, a pull request, a comment, a review, a merge) and everything held for them (a protected path an agent would have
- * pushed), with who pressed it. Kept in ~/.friday/eng-log.jsonl (FRIDAY_HOME honoured), newest last, the last 2,000 lines; and the
- * person's own additions to the protected paths in ~/.friday/eng.json.
+ * pushed), with who pressed it. Kept in ~/.acode/eng-log.jsonl (ACODE_HOME honoured), newest last, the last 2,000 lines; and the
+ * person's own additions to the protected paths in ~/.acode/eng.json.
  */
+import { acodeHome } from "../home-dir.js";
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
-export const engHome = (): string => process.env.FRIDAY_HOME || path.join(homedir(), ".friday");
+export const engHome = (): string => process.env.ACODE_HOME || path.join(acodeHome());
 const logFile = () => path.join(engHome(), "eng-log.jsonl");
 const prefsFile = () => path.join(engHome(), "eng.json");
 
@@ -20,7 +21,7 @@ export interface OutEntry {
   what: string;
   detail?: string;
   url?: string;
-  /** "you" for a press, "Friday" for what it did on its own (a push the person turned on, a held one). */
+  /** "you" for a press, "ACode" for what it did on its own (a push the person turned on, a held one). */
   by?: string;
 }
 

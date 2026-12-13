@@ -21,7 +21,7 @@ test("red: re-run the failed jobs once first; green after it is flaky and nothin
   assert.deepEqual(ciNext(watch(), green(), S, NOW, 0), { kind: "green" });
 });
 
-test("a fix pushed: green is fixed; red again on Friday's own push is not re-run, it is the next try, then the person", () => {
+test("a fix pushed: green is fixed; red again on ACode's own push is not re-run, it is the next try, then the person", () => {
   const pushed = watch({ state: "pushed", stateAt: NOW, pushed: "b2", reran: ["a1", "b2"], tries: 1, attempts: [NOW] });
   assert.deepEqual(ciNext(pushed, green("b2"), S, NOW + 1, 0), { kind: "fixed" });
   assert.deepEqual(ciNext(pushed, red("b2"), S, NOW + 1, 0), { kind: "fix", try: 2 });
@@ -42,7 +42,7 @@ test("the day's cap: fixes a pull request a day, at most", () => {
   assert.match((capped as { why: string }).why, /4 fixes on this pull request today/);
 });
 
-test("guardrails: never main or the default branch, never a fork, only Friday's own pull requests unless the person's are turned on", () => {
+test("guardrails: never main or the default branch, never a fork, only ACode's own pull requests unless the person's are turned on", () => {
   assert.deepEqual(mayTouch({ branch: "friday/42-csv", base: "main" }, "friday", { scope: "friday" }, ""), { ok: true });
   assert.equal(mayTouch({ branch: "main", base: "develop" }, "friday", { scope: "friday" }, "").ok, false);
   assert.equal(mayTouch({ branch: "trunk", base: "x" }, "friday", { scope: "mine" }, "").ok, false, "named like a mainline");
@@ -94,14 +94,14 @@ test("the brief, the agent's re-run line, and the comments", () => {
   assert.equal(localRerun("Fixed the encoder.\n\nLocal re-run: `npm test` → passed (12 tests)"), "npm test → passed (12 tests)");
   assert.equal(localRerun("Fixed it."), "");
   const c = ciFixComment({ failing: ["test"], error: "✕ encodes commas", why: "The encoder didn't quote fields with quotes.", files: [{ path: "src/csv.ts", add: 3, del: 1 }], sha: "b2c3d4e5f6", rerun: "npm test → passed", tool: "claude", tries: 1 });
-  assert.match(c, /^\*\*CI was red here; Friday pushed a fix \(b2c3d4e\)\.\*\*/);
+  assert.match(c, /^\*\*CI was red here; ACode pushed a fix \(b2c3d4e\)\.\*\*/);
   assert.match(c, /\*\*What failed:\*\* `test` · ✕ encodes commas/);
   assert.match(c, /\*\*Why:\*\* The encoder didn't quote/);
   assert.match(c, /\*\*What changed:\*\* `src\/csv\.ts` \(\+3 −1\)/);
   assert.match(c, /\*\*Local re-run:\*\* npm test → passed/);
   assert.ok(c.endsWith(CI_MARK));
   const g = ciGiveUpComment({ failing: ["test"], why: "CI is still red after 2 fixes.", log: "✕ boom ```", tries: 2 });
-  assert.match(g, /^\*\*Friday couldn't fix the failing CI here after 2 tries\.\*\* CI is still red after 2 fixes\./);
+  assert.match(g, /^\*\*ACode couldn't fix the failing CI here after 2 tries\.\*\* CI is still red after 2 fixes\./);
   assert.match(g, /<details><summary>The failing log<\/summary>/);
   assert.equal(g.split("```").length - 1, 2, "the log can't close its own fence");
   assert.match(g, /✕ boom ʼʼʼ/);

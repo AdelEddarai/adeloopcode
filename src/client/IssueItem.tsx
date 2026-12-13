@@ -25,7 +25,7 @@ export function FileChip({ path, line, lane }: { path: string; line?: number | u
         aria-label={`Open ${path}${line ? ` at line ${line}` : ""}`}
         onClick={(e) => {
           e.stopPropagation();
-          const ev = new CustomEvent("friday:open-file", { detail: { path, ...(line ? { line } : {}), ...(lane !== MAIN_LANE ? { lane } : {}), from: e.currentTarget }, cancelable: true });
+          const ev = new CustomEvent("acode:open-file", { detail: { path, ...(line ? { line } : {}), ...(lane !== MAIN_LANE ? { lane } : {}), from: e.currentTarget }, cancelable: true });
           // Nothing here to open it in (a window with no folder): the path is copied instead.
           if (dispatchEvent(ev))
             void navigator.clipboard?.writeText(path).then(

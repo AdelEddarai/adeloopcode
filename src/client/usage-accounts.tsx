@@ -35,7 +35,7 @@ function ToolAccounts({ identity, tool, read, onChanged }: { identity: Identity;
       <>
         {confirming && (
           <p className="acct-confirm">
-            <span className="acct-confirm-text">{row.id === "default" ? `Signs ${a.name} out on this computer, for everything that uses it, not just Friday.` : `Signs ${row.label} out and takes it off this computer. Its conversations stay.`}</span>
+            <span className="acct-confirm-text">{row.id === "default" ? `Signs ${a.name} out on this computer, for everything that uses it, not just ACode.` : `Signs ${row.label} out and takes it off this computer. Its conversations stay.`}</span>
             <span className="acct-confirm-acts">
               <button type="button" className="btn ghost small" onClick={() => a.setConfirm("")}>
                 Keep
@@ -136,7 +136,7 @@ export function UsageAccounts({ identity, read }: { identity: Identity; read: Re
     <section className="acg-page" aria-label="Accounts">
       <div className="lh-section-head">
         {/* Its promise on hover, not a line under the heading (Arun, 2026-12-07: "Reduce secondary text"). */}
-        <h3 className="m-0 text-[13px] font-semibold text-[var(--ink)]" title="Friday never moves an agent between them by itself.">
+        <h3 className="m-0 text-[13px] font-semibold text-[var(--ink)]" title="ACode never moves an agent between them by itself.">
           Accounts
         </h3>
       </div>

@@ -1,7 +1,7 @@
-// Addresses a coding tool says, and how one is opened through Friday when the page can't reach the machine (previewBus.ts).
+// Addresses a coding tool says, and how one is opened through ACode when the page can't reach the machine (previewBus.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { localUrlsIn, throughFriday } from "../src/client/previewBus.js";
+import { localUrlsIn, throughACode } from "../src/client/previewBus.js";
 
 test("the local addresses in what a coding tool printed or said, one per port, with their path", () => {
   const next = "   ▲ Next.js 15.3\n   - Local:        http://localhost:3000\n   - Network:      http://192.168.1.5:3000\n ✓ Ready in 1.2s";
@@ -15,9 +15,9 @@ test("the local addresses in what a coding tool printed or said, one per port, w
   assert.deepEqual(localUrlsIn("Ran the tests: 12 passed"), []);
 });
 
-test("through Friday, the ticket's address keeps the page's path and query", () => {
-  assert.equal(throughFriday("http://localhost:3000/", "/api/preview/abc123/"), "/api/preview/abc123/");
-  assert.equal(throughFriday("http://localhost:3000/admin?tab=users#top", "/api/preview/abc123/"), "/api/preview/abc123/admin?tab=users#top");
+test("through ACode, the ticket's address keeps the page's path and query", () => {
+  assert.equal(throughACode("http://localhost:3000/", "/api/preview/abc123/"), "/api/preview/abc123/");
+  assert.equal(throughACode("http://localhost:3000/admin?tab=users#top", "/api/preview/abc123/"), "/api/preview/abc123/admin?tab=users#top");
 });
 
 import { NOT_LISTENING, fetchPreview, previewLocation, previewTrouble } from "../src/runner/preview.js";

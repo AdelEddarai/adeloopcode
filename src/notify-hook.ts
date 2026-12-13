@@ -106,7 +106,7 @@ function request(url: string, payload: object): RequestInit {
   if (isNtfy(url) && typeof p.said === "string") {
     // Header values must be Latin-1: anything else in a session's name would make fetch refuse the whole post.
     const latin = (v: string) => v.replace(/[^\x20-\x7e\xa0-\xff]/g, "").slice(0, 200);
-    const headers: Record<string, string> = { "content-type": "text/plain; charset=utf-8", title: latin(`${p.session ?? "Friday"}: ${p.why ?? ""}`) };
+    const headers: Record<string, string> = { "content-type": "text/plain; charset=utf-8", title: latin(`${p.session ?? "ACode"}: ${p.why ?? ""}`) };
     if (p.link) headers.click = p.link;
     return { method: "POST", headers, body: p.said };
   }

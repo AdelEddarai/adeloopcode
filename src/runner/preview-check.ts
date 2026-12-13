@@ -12,7 +12,7 @@ import { previewStatusLive, previewTrouble, startPreview, stopPreview } from "./
 import { canClipViaDesktop, canScreenshot, capture, clipViaDesktop } from "./screenshot.js";
 
 /**
- * Preview checks, the runner's half (Arun, 2026-11-19, wave 3: "after a change, Friday opens the app's preview, clicks through what
+ * Preview checks, the runner's half (Arun, 2026-11-19, wave 3: "after a change, ACode opens the app's preview, clicks through what
  * changed and shows you screenshots before you look."): `plan` says which pages a run's files are and where the project's dev server
  * answers (starting it when nothing does, the same way the Preview's own start does), and `look` takes one page at a laptop's width and
  * a phone's with what it logged as errors. The page calls them in turn, so each call is short enough for a linked computer's 30 seconds.
@@ -86,13 +86,13 @@ async function existing(base: string, pages: string[]): Promise<string[]> {
   return kept.length ? kept : ["/"];
 }
 
-/** Friday's own running preview of the folder, else a server of this project that serves a page, else a start of the preview. */
+/** ACode's own running preview of the folder, else a server of this project that serves a page, else a start of the preview. */
 export async function planCheck(cwd: string, files: string[]): Promise<CheckPlan> {
   const guessed = pagesFor(files.slice(0, 500), await layoutOf(cwd));
   let info = await previewStatusLive(cwd);
   if (info?.ready) return { pages: await existing(info.url, guessed), url: info.url };
   if (!info) {
-    // The server Friday keeps for this folder (dev-servers.ts), up or on its way back up, is the one to look at: no second one is started
+    // The server ACode keeps for this folder (dev-servers.ts), up or on its way back up, is the one to look at: no second one is started
     // (Arun, 2026-11-19, wave 4: "When an agent's run wants a server… reuse the running one instead of starting another").
     const kept = await reusableServer(cwd, 15_000);
     if (kept && (await servesHtml(kept.port))) return { pages: await existing(kept.url, guessed), url: kept.url };
@@ -187,7 +187,7 @@ async function withBrowser(url: string): Promise<Look> {
   try {
     pw = (await import(name)) as Pw;
   } catch {
-    return { shots: [], errors: [], consoleChecked: false, how: "browser", error: "Screenshots are taken by the Friday desktop app. Open this folder there to check the preview." };
+    return { shots: [], errors: [], consoleChecked: false, how: "browser", error: "Screenshots are taken by the ACode desktop app. Open this folder there to check the preview." };
   }
   let browser: PwBrowser | null = null;
   try {
@@ -318,7 +318,7 @@ async function clipWithBrowser(url: string, width: number, height: number, walk:
   try {
     pw = (await import(name)) as Pw;
   } catch {
-    return { error: "Clips are recorded by the Friday desktop app. Open this folder there to record one." };
+    return { error: "Clips are recorded by the ACode desktop app. Open this folder there to record one." };
   }
   let browser: PwBrowser | null = null;
   try {
@@ -377,7 +377,7 @@ async function record(url: string, width: "laptop" | "phone", walk: { targets: C
     return { data: d.data, mimeType: d.mimeType || "video/webm", width: d.width ?? v.width, height: d.height ?? v.height, durationMs: d.durationMs ?? 0, marks: d.marks ?? [], errors: d.errors ?? [], stops: d.stops ?? [], ...(d.gif ? { gif: d.gif } : {}), ...(d.mp4 ? { mp4: d.mp4 } : {}) };
   }
   // A desktop app too old to record clips takes the screenshots but can't make one; a runner from source has Chrome.
-  if (canScreenshot()) return { error: "Clips are recorded by a newer Friday desktop app. Update it to record one." };
+  if (canScreenshot()) return { error: "Clips are recorded by a newer ACode desktop app. Update it to record one." };
   return clipWithBrowser(url, v.width, v.height, walk);
 }
 

@@ -7,8 +7,8 @@ import { feedSubscribe } from "./later-feed.js";
  * The chats Run later started (src/later.ts), taken into Code's history once each, marked "Ran overnight" (Arun, 2026-11-20: "Tonight
  * from the IDE: ... with the results waiting in the morning"). A chat is added in the
  * background, so it doesn't take over what a folder shows, and one that reached Agents' list first leaves it again (App hears
- * "friday:code-moved"). One removed from the history, or sent to Agents, is not taken in again. App starts it on load (watchLater), in
- * either mode, so a night with Friday sitting in Agents is taken in just as well.
+ * "acode:code-moved"). One removed from the history, or sent to Agents, is not taken in again. App starts it on load (watchLater), in
+ * either mode, so a night with ACode sitting in Agents is taken in just as well.
  *
  * On its own, with nothing shared with the box's Run later (ide/later.ts), so the two lazy chunks stay apart.
  */
@@ -24,7 +24,7 @@ interface Started {
   startedAt?: number;
 }
 
-const ADOPTED = "friday.later.adopted";
+const ADOPTED = "acode.later.adopted";
 const adopted = (): Set<string> => {
   try {
     return new Set((JSON.parse(localStorage.getItem(ADOPTED) || "[]") as unknown[]).filter((x): x is string => typeof x === "string"));
@@ -46,7 +46,7 @@ export function adoptStarted(tasks: Started[]): void {
     // "Ran overnight" only when it began in the night on this clock; a task for an hour on reads "Ran later".
     addCodeChat({ sid: t.sid, invite: t.invite, folder: t.folder, title: t.title, at, tool: t.tool, overnight: at, ran: isNightAt(at, zone()) ? "Ran overnight" : "Ran later" }, { background: true });
     // Already in Agents' list (a reload came first): it is Code's now.
-    window.dispatchEvent(new CustomEvent("friday:code-moved", { detail: { sid: t.sid } }));
+    window.dispatchEvent(new CustomEvent("acode:code-moved", { detail: { sid: t.sid } }));
   }
   if (!any) return;
   try {

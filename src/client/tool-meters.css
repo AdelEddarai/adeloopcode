@@ -1,4 +1,4 @@
-/* Settings › Coding tools, design A (Arun, 2026-12-02; mockup in Friday Work HQ/product/designs/2026-12-02-coding-tools): three
+/* Settings › Coding tools, design A (Arun, 2026-12-02; mockup in ACode Work HQ/product/designs/2026-12-02-coding-tools): three
    cards over the list, a card per tool with several accounts, one card of the other tools signed in, and tiles to install. */
 :root .settings-page .cdt-page { display: flex; flex-direction: column; container-type: inline-size; padding: 0; }
 :root .settings-page .cdt-page .mb-inline { gap: 0; padding: 0; }

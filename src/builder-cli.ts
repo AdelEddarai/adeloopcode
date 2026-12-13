@@ -3,7 +3,7 @@ import type { Completion, CompletionRequest, LLM } from "./agent/llm.js";
 /**
  * The agent builder on somebody's own CLI.
  *
- * The builder talks to a model through one interface. Friday's model answers it from the server; a person's Claude Code,
+ * The builder talks to a model through one interface. ACode's model answers it from the server; a person's Claude Code,
  * Codex or Cursor answers it from their machine, one question at a time, on their own account and their own allowance.
  * This is the shim between the two: the builder's conversation flattened into one prompt, and the CLI's answer handed
  * back as a completion with nothing else in it.

@@ -67,7 +67,7 @@ export function clientBuildOptions(outdir: string, write: boolean): BuildOptions
   return {
     plugins: [clientAlias, cssModules],
     // replay.js: a recording or watch link's page on its own, a fraction of app.js and its chunks (src/fast-load.ts, shellRoute).
-    // The open-source edition (FRIDAY_EDITION=local, src/local/main.ts) is the app alone, from its own entry.
+    // The open-source edition (ACODE_EDITION=local, src/local/main.ts) is the app alone, from its own entry.
     entryPoints:
       // And voice input's worker (voice-worker.ts): Whisper on this computer, loaded only when the mic is first pressed.
       { app: path.join(here, "client", "local-main.tsx"), "voice-worker": path.join(here, "client", "voice-worker.ts") },
@@ -91,7 +91,7 @@ export function clientBuildOptions(outdir: string, write: boolean): BuildOptions
     // The open-source edition's scripts each get a map beside them, never loaded by the page (no sourceMappingURL comment): Point
     // at it reads one only when someone points, to name the component and the file and line it is defined at (point-source.ts;
     // Arun, 2026-12-02). Nothing is added to the scripts themselves, so no first load grows. The hosted client builds none.
-    ...(process.env.FRIDAY_EDITION === "local" ? { sourcemap: "external" as const, sourcesContent: false } : {}),
+    ...(process.env.ACODE_EDITION === "local" ? { sourcemap: "external" as const, sourcesContent: false } : {}),
     write,
     logLevel: "error",
   };

@@ -83,7 +83,7 @@ html :is(.popover, [data-slot="popover-content"], [data-slot="hover-card-content
 html :is([data-slot="popover-content"], [data-slot="hover-card-content"])[data-state="open"] { animation: ch-pop-in .2s var(--ch-expo) both; }
 @keyframes ch-pop-in { from { opacity: 0; transform: translateY(4px) scale(.98); } }
 
-/* ── Tooltips (Tooltips.tsx's .tip, ui.tsx Hint's bubble, Radix's): the kit's Tooltip as Friday themes it (components/affect,
+/* ── Tooltips (Tooltips.tsx's .tip, ui.tsx Hint's bubble, Radix's): the kit's Tooltip as ACode themes it (components/affect,
    LICENSE.md: the same material as its menus, where affectUI inverts it). A small label at radius 6, 4px 8px, 12/500/16 on the
    popover surface and ring, its shortcut a step quieter beside it; it drifts 2px in from its trigger in 140ms. */
 html :is(.tip, [data-slot="tooltip-content"]) {
@@ -202,7 +202,7 @@ html .sk-row { border-bottom-color: var(--border); }
   html :is(.sk-lines, .sk-cards, .sk-rows, .sk-code) { animation: none; }
 }
 
-/* ── A newer Friday (AppUpdate.tsx UpdateRailButton's card, in a menu): the kit's notice. A 28px tile at radius 7 on the card's ring,
+/* ── A newer ACode (AppUpdate.tsx UpdateRailButton's card, in a menu): the kit's notice. A 28px tile at radius 7 on the card's ring,
    the title 13/500/20 over the versions 12/16 muted, a 4px progress bar at radius 2 that glides on the SHEET curve, the one button
    28px, and the notes as a quiet link. */
 html .upd-card { gap: 12px; padding: 8px 8px 6px; }

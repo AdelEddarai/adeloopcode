@@ -14,7 +14,7 @@ import { stackFor } from "./stack.js";
  * A coding session can start the project's own dev server on the machine the
  * agent works on, and show it. Two rules keep this from being "run anything you
  * like on someone's laptop": the command can only be a script the project
- * already declares in its package.json, or Friday's own static file server for
+ * already declares in its package.json, or ACode's own static file server for
  * a folder of HTML. Nothing typed by whoever is driving is ever run.
  */
 
@@ -45,7 +45,7 @@ interface Running {
 const running = new Map<string, Running>();
 /**
  * A dev server that stopped by itself, kept until it is started again or stopped (the browser side panel's crash card, frame 7:
- * "Stopped · exit 1", its log's tail, Restart). Stopping it from Friday is not a crash and keeps nothing.
+ * "Stopped · exit 1", its log's tail, Restart). Stopping it from ACode is not a crash and keeps nothing.
  */
 const ended = new Map<string, PreviewInfo>();
 const LOG_LINES = 60;
@@ -165,8 +165,8 @@ async function serveStatic(cwd: string, port: number): Promise<http.Server> {
 /**
  * @param envBase What the dev server's environment is built from. Defaults to
  * this process's, which is right on somebody's own machine and wrong on
- * Friday's server — an uploaded project's dev server has no business seeing
- * Friday's keys, so the caller passes a built environment there instead.
+ * ACode's server — an uploaded project's dev server has no business seeing
+ * ACode's keys, so the caller passes a built environment there instead.
  */
 /** Nothing listening on `port` here. */
 const portFree = (port: number) =>
@@ -425,7 +425,7 @@ export function stopAllPreviews(): void {
 }
 
 /**
- * Fetch one thing from a running preview, for a Friday that isn't on this
+ * Fetch one thing from a running preview, for a ACode that isn't on this
  * machine: it can't reach 127.0.0.1 here, so the bytes travel over the link.
  */
 export async function fetchPreview(port: number, urlPath: string, asked?: unknown): Promise<{ status: number; type: string; body: string; location?: string }> {
@@ -433,7 +433,7 @@ export async function fetchPreview(port: number, urlPath: string, asked?: unknow
   // The dev server may be on IPv4 or only on IPv6; ask whichever answers. Neither: say so now, not when the wait runs out.
   const host = await reachableAt(port);
   if (!host) throw new Error(NOT_LISTENING);
-  // Under the two minutes Friday waits for it, so the answer is this one's and not a bare timeout.
+  // Under the two minutes ACode waits for it, so the answer is this one's and not a bare timeout.
   const res = await fetch(`http://${host === "::1" ? "[::1]" : host}:${port}${p}`, { redirect: "manual", signal: AbortSignal.timeout(110_000), headers: previewHeadersFrom(asked) });
   const buf = Buffer.from(await res.arrayBuffer());
   const location = res.headers.get("location");
@@ -459,7 +459,7 @@ export function previewHeadersFrom(asked: unknown): Record<string, string> {
 
 export const NOT_LISTENING = "Nothing is listening on that port.";
 
-/** How long Friday waits for one page of a preview on a linked machine. */
+/** How long ACode waits for one page of a preview on a linked machine. */
 export const PREVIEW_FETCH_MS = 120_000;
 
 /** A dev server's redirect, pointed back inside the preview's prefix when it is to the same server. */

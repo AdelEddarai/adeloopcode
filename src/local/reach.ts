@@ -3,9 +3,9 @@ import net from "node:net";
 import { WebSocket, type RawData } from "ws";
 
 /**
- * This computer, reachable from anywhere through Friday's relay (reach-relay.ts; Arun, 2026-11-12, phase 2): on whenever phone access
+ * This computer, reachable from anywhere through ACode's relay (reach-relay.ts; Arun, 2026-11-12, phase 2): on whenever phone access
  * is, with no switch of its own (Arun, 2026-11-24: "get rid of anything saying reach from anywhere ... by default it can be access
- * anywhere and over wifi too"). Only FRIDAY_RELAY=off (test servers, or someone who wants none) keeps it closed.
+ * anywhere and over wifi too"). Only ACODE_RELAY=off (test servers, or someone who wants none) keeps it closed.
  *
  * On, it keeps one outbound connection to the relay, with an id and a secret made here once (no account), and for each phone that
  * reaches it opens a fresh stream back and pipes it into this computer's own phone listener (phone.ts) on 127.0.0.1. The phone runs
@@ -28,15 +28,15 @@ export interface ReachState {
   error?: string;
 }
 
-const KEY = (p: string) => `friday:reach:${p}`;
+const KEY = (p: string) => `acode:reach:${p}`;
 
 /** The local ports of the connections relay streams made to the phone listener here, so it can tell them from this computer's own (phone.ts). */
 export const relayedPorts = new Set<number>();
 
-/** Friday's relay, unless FRIDAY_RELAY names another (wss://…/api/relay) or says "off". */
+/** ACode's relay, unless ACODE_RELAY names another (wss://…/api/relay) or says "off". */
 export const DEFAULT_RELAY = "wss://www.app.tryfridaywork.com/api/relay";
 export const relayBase = (env: NodeJS.ProcessEnv): string | null => {
-  const v = env.FRIDAY_RELAY?.trim();
+  const v = env.ACODE_RELAY?.trim();
   if (v === "off" || v === "0") return null;
   return (v || DEFAULT_RELAY).replace(/\/+$/, "");
 };
@@ -80,7 +80,7 @@ export class ReachHome {
 
   async state(): Promise<ReachState> {
     const on = await this.on();
-    if (!on || !this.o.relay) return { on: on && !!this.o.relay, connected: false, ...(!this.o.relay && on ? { error: "The relay is turned off here (FRIDAY_RELAY=off)." } : {}) };
+    if (!on || !this.o.relay) return { on: on && !!this.o.relay, connected: false, ...(!this.o.relay && on ? { error: "The relay is turned off here (ACODE_RELAY=off)." } : {}) };
     const { id } = await this.identity();
     return { on, connected: this.connected, id, relay: this.o.relay, ...(this.error && !this.connected ? { error: this.error } : {}) };
   }
@@ -92,7 +92,7 @@ export class ReachHome {
     return this.state();
   }
 
-  /** Back on as Friday starts, if it was on. */
+  /** Back on as ACode starts, if it was on. */
   async resume(): Promise<void> {
     if (await this.on()) await this.start();
   }

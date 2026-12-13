@@ -70,7 +70,7 @@ export function parseChoices(text: string): { prompt: string; options: Choice[] 
  * Claude Code, Codex and the rest have no ask_human: when they need a decision
  * they end the turn and ask in prose, "[1] What's the goal? a. … b. …", and the
  * person has to type "1=b" back. Read off the end of the answer, those become
- * the same choices Friday's own questions get.
+ * the same choices ACode's own questions get.
  *
  * This runs on every answer a coding tool gives, so it is meant to say nothing
  * far more often than not: only the last thing in the answer counts, a

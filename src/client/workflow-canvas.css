@@ -1,4 +1,4 @@
-/* The workflow canvas in affectUI's Workflow Builder style, rebuilt in Friday's tokens (TeamWorkflows.tsx Canvas,
+/* The workflow canvas in affectUI's Workflow Builder style, rebuilt in ACode's tokens (TeamWorkflows.tsx Canvas,
    workflow-canvas-bits.tsx; Arun, 2026-11-30: "can we use like actual UI components like affectUI for the canvas stuff", then
    "Rebuild in their style"). A dotted ground that pans and zooms with the drawing; nodes with a small coloured caps tag over their
    top edge, a head with a status pill, an inset monospace strip and chips; thin curves with hollow ports, forking and joining at the

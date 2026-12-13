@@ -33,9 +33,9 @@ export function openSideBySide(sid: string, url: string, version?: number): void
 }
 
 /**
- * The same, asked by event, for a card that would rather not import this: `friday:open-side-by-side` with { sid, url, version? }.
+ * The same, asked by event, for a card that would rather not import this: `acode:open-side-by-side` with { sid, url, version? }.
  */
-export const OPEN_SIDE_BY_SIDE = "friday:open-side-by-side";
+export const OPEN_SIDE_BY_SIDE = "acode:open-side-by-side";
 if (typeof addEventListener === "function")
   addEventListener(OPEN_SIDE_BY_SIDE, (e) => {
     const d = (e as CustomEvent<{ sid?: unknown; url?: unknown; version?: unknown }>).detail ?? {};

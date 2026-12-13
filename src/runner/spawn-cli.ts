@@ -60,8 +60,8 @@ class NotStarted extends EventEmitter {
   }
 }
 
-// Every CLI started here is listed until it exits, to be ended as Friday quits (owned.ts): stopping one sends Ctrl-C, then
-// SIGTERM at 4 s and SIGKILL at 8 s (runner.ts interrupt), and Friday quitting doesn't wait that long.
+// Every CLI started here is listed until it exits, to be ended as ACode quits (owned.ts): stopping one sends Ctrl-C, then
+// SIGTERM at 4 s and SIGKILL at 8 s (runner.ts interrupt), and ACode quitting doesn't wait that long.
 export { endTools, killTools } from "./owned.js";
 
 /** Start a CLI. Its output, exit and errors arrive as a child process's do, a failure to start included: it never throws. */
@@ -482,7 +482,7 @@ export class WarmClaude {
       if (this.proc !== proc) return;
       this.spoke = true;
       if (l.includes('"system"')) noteBackground(background, parse(l));
-      // The answer to a control request Friday sent (its commands): Friday's, not the turn's.
+      // The answer to a control request ACode sent (its commands): ACode's, not the turn's.
       if (l.includes('"control_response"')) {
         const r = parse(l)?.response;
         const answer = typeof r?.request_id === "string" ? this.asks.get(r.request_id) : undefined;
@@ -503,7 +503,7 @@ export class WarmClaude {
         else if (m?.subtype === "task_notification" && typeof m.task_id === "string" && !mine.started.has(m.task_id)) mine.notice = true;
       }
       if ((l.includes('"assistant"') || l.includes('"text_delta"') || l.includes('"thinking_delta"') || l.includes('"input_json_delta"')) && !l.includes('"parent_tool_use_id":"')) mine.said = true;
-      // What it read, said back (--replay-user-messages): Friday's own words, not the turn's output. One sent mid-turn is read now.
+      // What it read, said back (--replay-user-messages): ACode's own words, not the turn's output. One sent mid-turn is read now.
       if (l.includes('"type":"user"')) {
         const m = parse(l);
         if (m?.type === "user" && typeof m.message?.content === "string") {
@@ -859,7 +859,7 @@ export class WarmAcp {
         heardCodexVersion(init.result);
         proc.stdin!.write(`${JSON.stringify({ method: "initialized", params: {} })}\n`);
         const kept: AcpKept = { caps: {} };
-        // A new conversation is the turn's to start, with Friday's note as its developer instructions (adapters.ts openThread),
+        // A new conversation is the turn's to start, with ACode's note as its developer instructions (adapters.ts openThread),
         // which isn't known here: started here, without it, the note led the first message and named the conversation.
         if (!how.resumeId) return kept;
         const cwd = how.opts.cwd ?? process.cwd();

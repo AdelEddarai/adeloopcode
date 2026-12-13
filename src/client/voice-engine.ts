@@ -282,7 +282,7 @@ export function voiceEngine(host: VoiceHost): VoiceEngine {
     } catch (e) {
       end(r);
       const name = (e as { name?: string }).name ?? "";
-      const text = name === "NotAllowedError" || name === "SecurityError" ? micRefusedLine(navigator.platform, !!window.fridayDesktop) : name === "NotFoundError" ? "No microphone found. Connect one and try again." : `The microphone didn't start: ${(e as Error).message}`;
+      const text = name === "NotAllowedError" || name === "SecurityError" ? micRefusedLine(navigator.platform, !!window.acodeDesktop) : name === "NotFoundError" ? "No microphone found. Connect one and try again." : `The microphone didn't start: ${(e as Error).message}`;
       return h.show({ kind: "note", text, bad: true });
     }
     if (r.over) return void r.rec.close();

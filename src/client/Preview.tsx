@@ -10,7 +10,7 @@ import { hostApi, linkToken, useMachine } from "./local.js";
 import { addToComposer, describePick, POINT_CANCEL, POINT_SCRIPT, type Pick } from "./point.js";
 import { isLocal } from "./edition.js";
 import { openOutside } from "./openOutside.js";
-import { isLocalUrl, takeIosAsk, takePendingPreview, throughFriday, type PreviewTarget } from "./previewBus.js";
+import { isLocalUrl, takeIosAsk, takePendingPreview, throughACode, type PreviewTarget } from "./previewBus.js";
 import type { Identity } from "./storage.js";
 import { MenuButton, type MenuItem } from "./ui.js";
 import { IosPreview } from "./IosPreview.js";
@@ -65,12 +65,12 @@ function moved(tab: Tab, url: string, follows: string): Tab {
   return { id: tab.id, url, ...(past?.length ? { past } : {}) };
 }
 
-/** The title of the page Friday sends back when a previewed server doesn't answer (see /api/preview in app.ts). */
+/** The title of the page ACode sends back when a previewed server doesn't answer (see /api/preview in app.ts). */
 const NOTHING_ANSWERED = "Nothing answered";
 
 type Heard = { source: unknown; origin: string; data: unknown };
 
-/** The origin of a preview served through Friday (a ticket's address), or "" for anything else. */
+/** The origin of a preview served through ACode (a ticket's address), or "" for anything else. */
 function previewOriginOf(src: string, here: string): string {
   try {
     const u = new URL(src, here);
@@ -90,7 +90,7 @@ export function fromPreview(e: Heard, frame: Window | null | undefined, src: str
   return ok ? (e.data as Record<string, unknown>) : null;
 }
 
-/** Friday's "Nothing answered" page saying so from a preview on its own site. */
+/** ACode's "Nothing answered" page saying so from a preview on its own site. */
 export function nothingAnswered(e: Heard, frame: Window | null | undefined, src: string, here: string): boolean {
   const d = fromPreview(e, frame, src, here);
   return d?.type === "friday-preview" && d.state === "nothing-answered";
@@ -130,7 +130,7 @@ function hostOf(url: string): string {
 }
 
 /**
- * Friday's own address, which this panel never opens (the desktop app refuses it: a page there would be Friday's own origin,
+ * ACode's own address, which this panel never opens (the desktop app refuses it: a page there would be ACode's own origin,
  * trusted with its whole API). Typed in the bar it is said so, where it used to be dropped without a word.
  */
 export function ownAddress(url: string, here: string): boolean {
@@ -152,7 +152,7 @@ const nextId = () => `p${(seq += 1)}`;
  * session and in this browser only, as the Terminal keeps its tabs. Coming back to the session (or reloading) opens the same
  * pages again; a tab still following the project is kept as "" and goes on following it.
  */
-const PREVIEW = (sid: string) => `friday.preview.${sid}`;
+const PREVIEW = (sid: string) => `acode.preview.${sid}`;
 export function savedPreview(sid: string): { tabs: string[]; at: number; took: number } | null {
   try {
     const v = JSON.parse(localStorage.getItem(PREVIEW(sid)) ?? "null") as { tabs?: unknown; at?: unknown; took?: unknown } | null;
@@ -187,14 +187,14 @@ function siteLabel(url: string): string {
 }
 
 /**
- * Whether the preview can open the dev server itself rather than through Friday.
+ * Whether the preview can open the dev server itself rather than through ACode.
  *
  * A browser on the same machine as the server can, over plain http. The desktop
  * app can whenever the machine it linked is the one it runs on — its window is
- * not a page on Friday's origin, so there is nothing to block and nothing to
- * proxy. Anything else has to go through Friday.
+ * not a page on ACode's origin, so there is nothing to block and nothing to
+ * proxy. Anything else has to go through ACode.
  */
-export function loadsDirectly(o: { mode: string; protocol: string; desktop: boolean; ownMachine: boolean; /** A host, looked at from another computer (local/hosts.ts): its localhost isn't the viewer's, so always through Friday. */ remote?: boolean }): boolean {
+export function loadsDirectly(o: { mode: string; protocol: string; desktop: boolean; ownMachine: boolean; /** A host, looked at from another computer (local/hosts.ts): its localhost isn't the viewer's, so always through ACode. */ remote?: boolean }): boolean {
   if (o.remote) return false;
   if (o.mode === "local" && o.protocol === "http:") return true;
   return o.mode === "linked" && o.desktop && o.ownMachine;
@@ -300,7 +300,7 @@ function PreviewPanelDrawn({
   /**
    * The session, when its code is a folder somebody uploaded.
    *
-   * Then the dev server runs on Friday rather than on anybody's machine —
+   * Then the dev server runs on ACode rather than on anybody's machine —
    * which is the only way a session with nothing linked gets a preview at
    * all, and that is exactly the session where a folder was uploaded.
    */
@@ -322,7 +322,7 @@ function PreviewPanelDrawn({
   const [src, setSrc] = useState("");
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
-  /** Friday's own address, typed in the bar and not opened (ownAddress): said under the bar until the next address. */
+  /** ACode's own address, typed in the bar and not opened (ownAddress): said under the bar until the next address. */
   const [refused, setRefused] = useState("");
   const frame = useRef<HTMLIFrameElement | null>(null);
   /** Every tab's iframe, so a page saying nothing answered is matched to its own tab. */
@@ -331,19 +331,19 @@ function PreviewPanelDrawn({
   // On this machine the browser can reach the dev server itself, which is the
   // honest version: modules, websockets, hot reload, everything.
   //
-  // The desktop app is that case too, even when it is showing Friday on the web:
+  // The desktop app is that case too, even when it is showing ACode on the web:
   // the machine it linked is the one it is running on, so its window can open
-  // the dev server itself. Going through Friday instead breaks a site that asks
+  // the dev server itself. Going through ACode instead breaks a site that asks
   // for "/src/main.jsx" from the root of its own address — it arrives as a blank
   // page, which is exactly what a Vite project did.
   const [ownMachine, setOwnMachine] = useState(false);
   useEffect(() => {
-    const ask = window.fridayDesktop?.linkedToken;
+    const ask = window.acodeDesktop?.linkedToken;
     if (!ask) return;
     let live = true;
     // The app links its own runner with this page's token, so a link is this computer's unless the app names a different
     // one. Asking for an exact match made a wiped link file read as somebody else's machine, and every localhost page then
-    // went through Friday, where a Next or Vite site breaks.
+    // went through ACode, where a Next or Vite site breaks.
     void ask(location.origin).then(
       (t) => live && setOwnMachine(!t || t === linkToken()),
       () => {},
@@ -353,14 +353,14 @@ function PreviewPanelDrawn({
     };
   }, [machine.mode]);
   const direct =
-    loadsDirectly({ mode: machine.mode, protocol: location.protocol, desktop: !!window.fridayDesktop, ownMachine, remote: !!machine.remote || !!(window.fridayDesktop as { remoteHost?: boolean } | undefined)?.remoteHost }) &&
-    // A test's way to see the page as a hosted Friday or a linked machine does, through Friday with its bridge (e2e local-browser-panel).
+    loadsDirectly({ mode: machine.mode, protocol: location.protocol, desktop: !!window.acodeDesktop, ownMachine, remote: !!machine.remote || !!(window.acodeDesktop as { remoteHost?: boolean } | undefined)?.remoteHost }) &&
+    // A test's way to see the page as a hosted ACode or a linked machine does, through ACode with its bridge (e2e local-browser-panel).
     !(window as { fridayPreviewThrough?: boolean }).fridayPreviewThrough;
   // An iOS app too, on a Mac in the desktop app whose own machine has this folder: built with Xcode and run in a simulator
   // (IosPreview). Which side was showing is kept per session.
-  const mac = (window.fridayDesktop?.platform ?? "") === "darwin" || (!!window.fridayDesktop && /mac/i.test(navigator.userAgent));
+  const mac = (window.acodeDesktop?.platform ?? "") === "darwin" || (!!window.acodeDesktop && /mac/i.test(navigator.userAgent));
   const iosHere = mac && !!cwd && (machine.mode === "local" || (machine.mode === "linked" && ownMachine));
-  const kindKey = `friday.preview.kind.${sid ?? cwd ?? ""}`;
+  const kindKey = `acode.preview.kind.${sid ?? cwd ?? ""}`;
   const [kind, setKind] = useState<"web" | "ios">(() => {
     try {
       return localStorage.getItem(kindKey) === "ios" ? "ios" : "web";
@@ -376,14 +376,14 @@ function PreviewPanelDrawn({
       /* kept for this visit only */
     }
   };
-  // An agent said "Preview: ios" (or Friday Code asked for it): the iOS side, built and run now.
+  // An agent said "Preview: ios" (or ACode Code asked for it): the iOS side, built and run now.
   const [iosAsk, setIosAsk] = useState(0);
   useEffect(() => {
     const take = () => {
       const a = sid ? takeIosAsk(sid) : null;
       if (!a) return;
       showKind("ios");
-      // Friday Code builds through its own tool (the runner already has it going); a coding tool's line asks the panel to.
+      // ACode Code builds through its own tool (the runner already has it going); a coding tool's line asks the panel to.
       if (a.run) setIosAsk(a.at);
     };
     // Asked before this panel was there (it opened for the ask), then as it is asked.
@@ -393,8 +393,8 @@ function PreviewPanelDrawn({
       if (d.sid && d.sid !== sid) return;
       take();
     };
-    addEventListener("friday:preview-ios", h);
-    return () => removeEventListener("friday:preview-ios", h);
+    addEventListener("acode:preview-ios", h);
+    return () => removeEventListener("acode:preview-ios", h);
   }, [sid]); // eslint-disable-line react-hooks/exhaustive-deps
   // Here, not on a machine: no cwd to name, because the server knows which
   // folder this session's is.
@@ -429,8 +429,8 @@ function PreviewPanelDrawn({
   // The agent started it: look now, not at the next poll.
   useEffect(() => {
     const again = () => void look();
-    addEventListener("friday:preview-started", again);
-    return () => removeEventListener("friday:preview-started", again);
+    addEventListener("acode:preview-started", again);
+    return () => removeEventListener("acode:preview-started", again);
   }, [look]);
 
   // While it's coming up, keep asking: dev servers take a few seconds.
@@ -442,7 +442,7 @@ function PreviewPanelDrawn({
   }, [onScreen, info, look]);
 
   /**
-   * A ticket for a port on the machine doing the work, so its pages come back through Friday (see /api/preview in app.ts).
+   * A ticket for a port on the machine doing the work, so its pages come back through ACode (see /api/preview in app.ts).
    * Each ticket's prefix is remembered with the address it stands for, so the bar says "localhost:3000", not the ticket.
    */
   const through = useRef(new Map<string, string>());
@@ -454,7 +454,7 @@ function PreviewPanelDrawn({
     return r;
   };
   const addressOf = (url: string): string => addressThrough(url, through.current);
-  // Point the frame at it: straight there, or through Friday for a linked machine.
+  // Point the frame at it: straight there, or through ACode for a linked machine.
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -507,7 +507,7 @@ function PreviewPanelDrawn({
    * one starts, and follows the dev server when that comes up.
    */
   const [saved] = useState(() => (sid && !page ? savedPreview(sid) : null));
-  // A tab sent somewhere starts empty and goes there (below), through Friday where it has to.
+  // A tab sent somewhere starts empty and goes there (below), through ACode where it has to.
   const [tabs, setTabs] = useState<Tab[]>(() => (page ? [{ id: page.id, url: page.ask ? "" : (page.url ?? "") }] : saved ? saved.tabs.map((url) => ({ id: nextId(), url })) : [{ id: nextId(), url: "" }]));
   const [at, setAt] = useState(saved?.at ?? 0);
   // The `at` of the last address from the conversation this panel opened (previewBus), kept with the tabs.
@@ -517,10 +517,10 @@ function PreviewPanelDrawn({
   const active = tabs[Math.min(at, tabs.length - 1)];
   // The tab showing, which an agent's browser works in when it hasn't one of its own yet; and none once the panel goes.
   // A browser tab of its own says so while it is in sight: there are several, and the one in front is the one the agent sees.
-  useEffect(() => void (sid && active && (!page || onScreen) && window.fridayDesktop?.browser?.active(sid, active.id)), [sid, active?.id, onScreen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => void (sid && active && (!page || onScreen) && window.acodeDesktop?.browser?.active(sid, active.id)), [sid, active?.id, onScreen]); // eslint-disable-line react-hooks/exhaustive-deps
   // Closed, a browser tab takes its own page out, never the other tabs' (gone is every page of the session).
-  useEffect(() => () => void (sid && (page ? window.fridayDesktop?.browser?.tab(sid, page.id, 0) : window.fridayDesktop?.browser?.gone(sid))), [sid]); // eslint-disable-line react-hooks/exhaustive-deps
-  const desktopView = typeof window !== "undefined" && !!window.fridayDesktop;
+  useEffect(() => () => void (sid && (page ? window.acodeDesktop?.browser?.tab(sid, page.id, 0) : window.acodeDesktop?.browser?.gone(sid))), [sid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const desktopView = typeof window !== "undefined" && !!window.acodeDesktop;
 
   // The first tab follows the project until somebody sends it somewhere else.
   useEffect(() => {
@@ -556,7 +556,7 @@ function PreviewPanelDrawn({
 
   /**
    * Following a page in the desktop's webview: where it navigated to, for the bar, and whether it came at all. A refused
-   * connection fails the load; a server that didn't answer through Friday comes back as Friday's "Nothing answered" page.
+   * connection fails the load; a server that didn't answer through ACode comes back as ACode's "Nothing answered" page.
    */
   const wired = useRef(new WeakSet<Element>());
   const wire = (id: string, el: WebviewEl) => {
@@ -567,7 +567,7 @@ function PreviewPanelDrawn({
     el.addEventListener("page-title-updated", (e: ViewEvent) => (e.title === NOTHING_ANSWERED ? patch(id, { down: true }) : patch(id, { title: e.title ?? "" })));
     // -3 is a load given up for another one, which is not the page failing.
     el.addEventListener("did-fail-load", (e: ViewEvent) => e.isMainFrame && e.errorCode !== -3 && patch(id, { seen: e.validatedURL, down: true }));
-    el.addEventListener("dom-ready", () => sid && window.fridayDesktop?.browser?.tab(sid, id, (el as WebviewEl & { getWebContentsId(): number }).getWebContentsId())); // which webview is this session's tab, for the agents' browser tool (local/desktop-browser.ts)
+    el.addEventListener("dom-ready", () => sid && window.acodeDesktop?.browser?.tab(sid, id, (el as WebviewEl & { getWebContentsId(): number }).getWebContentsId())); // which webview is this session's tab, for the agents' browser tool (local/desktop-browser.ts)
     // The page's console, for the Console drawer and its count (the rework, 2026-12-06); started again with each new document.
     el.addEventListener("console-message", (e: ViewEvent & { level?: number; message?: string; line?: number; sourceId?: string }) =>
       hooks.current.consoleIn(id, { level: levelOf(e.level), text: e.message ?? "", ...(e.sourceId ? { source: e.sourceId } : {}), ...(e.line ? { line: e.line } : {}) }),
@@ -633,16 +633,16 @@ function PreviewPanelDrawn({
     try {
       const url = new URL(guess).toString();
       setTyped("");
-      // Friday's own address is never opened here: said so, rather than the bar showing it over the page it stayed on (2026-10-28
+      // ACode's own address is never opened here: said so, rather than the bar showing it over the page it stayed on (2026-10-28
       // QA in the desktop app; Arun: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL").
       if (ownAddress(url, location.href)) return setRefused(hostOf(url));
       setRefused("");
-      // An address on the machine doing the work that this page can't reach itself (a hosted Friday showing a linked machine, a
-      // folder running here) goes through Friday: a coding tool's "it's up at localhost:3000" has to open all the same.
+      // An address on the machine doing the work that this page can't reach itself (a hosted ACode showing a linked machine, a
+      // folder running here) goes through ACode: a coding tool's "it's up at localhost:3000" has to open all the same.
       if (isLocalUrl(url) && !direct) {
         const port = Number(new URL(url).port) || 80;
         void ticketFor(port).then(
-          (r) => place(throughFriday(url, r.url), target),
+          (r) => place(throughACode(url, r.url), target),
           (e) => setErr((e as Error).message),
         );
         return;
@@ -674,8 +674,8 @@ function PreviewPanelDrawn({
       goRef.current(p.url, p.tab ?? "auto");
     };
     show();
-    addEventListener("friday:preview-open", show);
-    return () => removeEventListener("friday:preview-open", show);
+    addEventListener("acode:preview-open", show);
+    return () => removeEventListener("acode:preview-open", show);
   }, []);
 
   // A browser tab sent to an address (tab-layout.ts openPage): there, as an address typed in its bar is. Before it is drawn, so a tab
@@ -721,7 +721,7 @@ function PreviewPanelDrawn({
       if (!win?.eval) throw new Error("no frame");
       return Promise.resolve(win.eval(code));
     } catch {
-      // A preview on a site of its own carries Friday's point bridge (pointBridge in point.ts): ask it by message instead.
+      // A preview on a site of its own carries ACode's point bridge (pointBridge in point.ts): ask it by message instead.
       const to = el ? previewOriginOf(el.src, location.href) : "";
       if (!win || !to || (code !== POINT_SCRIPT && code !== POINT_CANCEL)) return Promise.reject(new Error("cross-origin"));
       const cancel = code === POINT_CANCEL;
@@ -761,7 +761,7 @@ function PreviewPanelDrawn({
       else if (got && isLocal()) {
         // Point at it's card (point-it.tsx; Arun, 2026-12-02): a picture of it from the tab's own page, a note, and who gets it.
         const v = view() as { getWebContentsId?: () => number } | undefined;
-        const cap = (window as { fridayDesktop?: { pointCapture?: (r: { x: number; y: number; width: number; height: number }, wc?: number) => Promise<string | null> } }).fridayDesktop?.pointCapture;
+        const cap = (window as { acodeDesktop?: { pointCapture?: (r: { x: number; y: number; width: number; height: number }, wc?: number) => Promise<string | null> } }).acodeDesktop?.pointCapture;
         const pad = 8;
         const shot = cap && v?.getWebContentsId && got.x !== undefined && got.y !== undefined ? await cap({ x: Math.max(0, got.x - pad), y: Math.max(0, got.y - pad), width: got.width + pad * 2, height: got.height + pad * 2 }, v.getWebContentsId()).catch(() => null) : null;
         (await import("./point-it.js")).showPointCard(got, shot);
@@ -770,7 +770,7 @@ function PreviewPanelDrawn({
         setPointNote("Added to your message.");
       }
     } catch {
-      setPointNote("Friday couldn't reach into this page to point at it. Wait for it to finish loading and try again, or use the desktop app.");
+      setPointNote("ACode couldn't reach into this page to point at it. Wait for it to finish loading and try again, or use the desktop app.");
     } finally {
       setPointing(false);
     }
@@ -841,9 +841,9 @@ function PreviewPanelDrawn({
   const servers = localServers(info, tasks, found);
   const ours = servers.filter((x) => !x.elsewhere);
   const others = servers.filter((x) => x.elsewhere);
-  // Stopping one from its row: the preview's own stop, Friday's background task, or (runner/ports.ts) what listens on the port. What
+  // Stopping one from its row: the preview's own stop, ACode's background task, or (runner/ports.ts) what listens on the port. What
   // went wrong is a note under the page, not the browser's whole place: a stop that failed left only red words and a Try again
-  // that couldn't bring the browser back (Arun, 2026-11-24: "fix this bug", "Nothing Friday knows of is serving localhost:5173 any
+  // that couldn't bring the browser back (Arun, 2026-11-24: "fix this bug", "Nothing ACode knows of is serving localhost:5173 any
   // more."). A server gone before Stop reached it is stopped, which is what Stop was for: nothing to say.
   const stopServer = async (s: LocalServer) => {
     setFlash("");
@@ -856,7 +856,7 @@ function PreviewPanelDrawn({
       }
     } catch (e) {
       // A runner from before the stop button: it can list servers but not stop them.
-      setFlash(/not found|unknown|404/i.test((e as Error).message) ? "Update Friday to stop servers from here." : (e as Error).message);
+      setFlash(/not found|unknown|404/i.test((e as Error).message) ? "Update ACode to stop servers from here." : (e as Error).message);
     }
   };
   const serverItem = (s: LocalServer): MenuItem => {
@@ -891,8 +891,8 @@ function PreviewPanelDrawn({
           ]
         : []),
   ];
-  // The page in the person's own browser: the address on the machine when the page can reach it, else the one through Friday.
-  // On this computer the machine's own address ("localhost:5173") is one the person's browser reaches too; through Friday the
+  // The page in the person's own browser: the address on the machine when the page can reach it, else the one through ACode.
+  // On this computer the machine's own address ("localhost:5173") is one the person's browser reaches too; through ACode the
   // page is a ticket's path, which only means something whole, with this page's origin in front of it.
   // Where the page is now, not where the tab started: a link followed inside the preview is the page that opens.
   const openShown = () => {
@@ -956,14 +956,14 @@ function PreviewPanelDrawn({
 
   // The desktop app's page tools (desktop-devtools.ts): look, slow network, cache, site data, the network list.
   type PageToolApi = { pageTool?: (wc: number, t: unknown) => Promise<{ ok: boolean; error?: string }>; onPageNet?: (fn: (wc: number, row: unknown) => void) => () => void };
-  const tools = (window.fridayDesktop ?? {}) as PageToolApi;
+  const tools = (window.acodeDesktop ?? {}) as PageToolApi;
   const wcOf = (id: string) => (views.current.get(id) as (WebviewEl & { getWebContentsId?: () => number }) | undefined)?.getWebContentsId?.();
   const [pageLook, setPageLook] = useState<"auto" | "light" | "dark">("auto");
   const [slow, setSlow] = useState(false);
   const [noCache, setNoCache] = useState(false);
   const pageTool = async (t: Record<string, unknown>) => {
     const wc = active ? wcOf(active.id) : undefined;
-    if (!tools.pageTool || !wc) return void setFlash("That works in the Friday desktop app.");
+    if (!tools.pageTool || !wc) return void setFlash("That works in the ACode desktop app.");
     const r = await tools.pageTool(wc, t).catch((e: Error) => ({ ok: false, error: e.message }));
     if (!r.ok) setFlash(r.error ?? "That didn't work on this page.");
     return r.ok;
@@ -1098,7 +1098,7 @@ function PreviewPanelDrawn({
     mappers.current.set(id, (m = new SourceMapper(fetchText)));
     return m;
   };
-  /** A file and line opened in Friday, as a file named in the chat opens. */
+  /** A file and line opened in ACode, as a file named in the chat opens. */
   const openPlace = (p: Place) => {
     if (sid && openSideTab({ sid, spec: { kind: "file", key: p.file, ...(p.line ? { line: p.line } : {}) }, where: "focus" })) return;
     setPointNote(`${p.file}:${p.line}`);
@@ -1164,7 +1164,7 @@ function PreviewPanelDrawn({
     if (shots.length) await tell(`The page at ${RESPONSIVE_WIDTHS.join(", ")} px wide (pictures attached, narrowest first).`, shots);
   };
 
-  // Record a test (frame 11): Friday walks the flow the change's check planned again, on video (check-audit's POST …/proof/record);
+  // Record a test (frame 11): ACode walks the flow the change's check planned again, on video (check-audit's POST …/proof/record);
   // the clip lands in the chat and on the check, as a check's recording does.
   const [rec, setRec] = useState<RecordState | null>(null);
   const clipsAtStart = useRef(0);
@@ -1179,7 +1179,7 @@ function PreviewPanelDrawn({
     setRec({ phase: "asking", startedAt: Date.now(), errors: 0 });
     try {
       const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/proof/record?${new URLSearchParams({ invite })}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lane: proof.lane, run: proof.run }) });
-      if (r.status === 404) return setRec((x) => (x ? { ...x, phase: "failed", note: "Record a test isn't in this build of Friday yet." } : x));
+      if (r.status === 404) return setRec((x) => (x ? { ...x, phase: "failed", note: "Record a test isn't in this build of ACode yet." } : x));
       const j = (await r.json().catch(() => ({}))) as { error?: string };
       if (!r.ok) return setRec((x) => (x ? { ...x, phase: "failed", note: j.error ?? "That couldn't be recorded." } : x));
       setRec((x) => (x ? { ...x, phase: "recording" } : x));
@@ -1197,8 +1197,8 @@ function PreviewPanelDrawn({
     const pad = 8;
     const rect = { x: Math.max(0, (got.x ?? 0) - pad), y: Math.max(0, (got.y ?? 0) - pad), width: got.width + pad * 2, height: got.height + pad * 2 };
     const wc = wcOf(id);
-    const cap = (window as { fridayDesktop?: { pointCapture?: (r: typeof rect, wc?: number) => Promise<string | null> }; fridayPointCapture?: (r: typeof rect) => Promise<string | null> });
-    const shot = (wc && cap.fridayDesktop?.pointCapture ? await cap.fridayDesktop.pointCapture(rect, wc).catch(() => null) : await cap.fridayPointCapture?.(rect).catch(() => null)) ?? null;
+    const cap = (window as { acodeDesktop?: { pointCapture?: (r: typeof rect, wc?: number) => Promise<string | null> }; fridayPointCapture?: (r: typeof rect) => Promise<string | null> });
+    const shot = (wc && cap.acodeDesktop?.pointCapture ? await cap.acodeDesktop.pointCapture(rect, wc).catch(() => null) : await cap.fridayPointCapture?.(rect).catch(() => null)) ?? null;
     // Anchored under the part, in the frame as drawn (a device's scale, a zoom), kept inside the panel.
     const el = (views.current.get(id) ?? frames.current.get(id)) as HTMLElement | undefined;
     const fr = el?.getBoundingClientRect();
@@ -1281,8 +1281,8 @@ function PreviewPanelDrawn({
   useEffect(() => {
     // Asked again for a page this tab already shows: the tab comes forward with no new address, so look here too.
     const again = () => setTimeout(() => wantVersion.current(), 0);
-    addEventListener("friday:preview-open", again);
-    return () => removeEventListener("friday:preview-open", again);
+    addEventListener("acode:preview-open", again);
+    return () => removeEventListener("acode:preview-open", again);
   }, []);
 
   /** Everything else, under ··· (frame 10). */
@@ -1309,7 +1309,7 @@ function PreviewPanelDrawn({
     },
     {
       node: (
-        <div className="bp-mrow" title={desktopTools ? "" : "In the Friday desktop app"}>
+        <div className="bp-mrow" title={desktopTools ? "" : "In the ACode desktop app"}>
           <span>Page look</span>
           <span className="bp-sp" />
           <span className="bp-seg2" role="radiogroup" aria-label="Page look">
@@ -1353,8 +1353,8 @@ function PreviewPanelDrawn({
         ]
       : []),
   ];
-  const consoleNote = !desktopView && active && !frames.current.get(active.id)?.src.includes("/api/preview/") ? "The page's console shows here in the Friday desktop app: this page is on a site of its own, which a browser can't listen to." : null;
-  const netNote = desktopTools ? null : "The network list is in the Friday desktop app.";
+  const consoleNote = !desktopView && active && !frames.current.get(active.id)?.src.includes("/api/preview/") ? "The page's console shows here in the ACode desktop app: this page is on a site of its own, which a browser can't listen to." : null;
+  const netNote = desktopTools ? null : "The network list is in the ACode desktop app.";
   const reloadedWords = reloadedAt && Date.now() - reloadedAt < 6500 ? `Reloaded ${Math.max(1, Math.round((Date.now() - reloadedAt) / 1000))}s ago` : null;
   const guess = startGuess(options);
   useEffect(() => {
@@ -1456,7 +1456,7 @@ function PreviewPanelDrawn({
                   className={place}
                   {...(rework && frameStyle && i === at ? { style: frameStyle } : {})}
                   src={t.url || src}
-                  // Its own cookie jar, never Friday's, even when the preview is on Friday's address (desktop/main.ts holds every webview to it).
+                  // Its own cookie jar, never ACode's, even when the preview is on ACode's address (desktop/main.ts holds every webview to it).
                   partition="persist:preview"
                 />
               ) : (
@@ -1473,7 +1473,7 @@ function PreviewPanelDrawn({
                   title="Preview"
                   sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
                   onLoad={(e) => {
-                    // Friday's own "Nothing answered" page on this origin can be read; on a preview site of its own it says so once
+                    // ACode's own "Nothing answered" page on this origin can be read; on a preview site of its own it says so once
                     // loaded (the listener above), after this has cleared it.
                     try {
                       const title = e.currentTarget.contentDocument?.title ?? "";
@@ -1491,7 +1491,7 @@ function PreviewPanelDrawn({
                 <p className="preview-down-title">Nothing is running at {hostOf(addressOf(active.seen ?? (active.url || src)))}</p>
                 <p className="muted small">
                   A dev server a coding tool starts can stop when the tool's command ends.{" "}
-                  {options?.scripts.length || options?.static ? "Start it here and Friday keeps it running." : "Start it again, then reload."}
+                  {options?.scripts.length || options?.static ? "Start it here and ACode keeps it running." : "Start it again, then reload."}
                 </p>
                 <div className="preview-starts">
                   <button type="button" className="btn ghost small" onClick={reload}>
@@ -1661,7 +1661,7 @@ function PreviewPanelDrawn({
                       ref={(el) => void (el && respViews.current.set(w, el))}
                       onLoad={(e) => {
                         const el = e.currentTarget;
-                        // The bridge in a page through Friday answers once its own scripts ran.
+                        // The bridge in a page through ACode answers once its own scripts ran.
                         setTimeout(() => void checkWidth(w, el), 400);
                       }}
                     />
@@ -1708,7 +1708,7 @@ function PreviewPanelDrawn({
             )}
             {(pointNote || flash || refused) && !drawer && !mode && (
               <p className={`bp-note ${flash ? "err" : ""}`} role="status">
-                {flash || (refused ? `${refused} is Friday itself, so it doesn't open in this browser: Friday's own pages are in its sidebar.` : pointNote)}
+                {flash || (refused ? `${refused} is ACode itself, so it doesn't open in this browser: ACode's own pages are in its sidebar.` : pointNote)}
               </p>
             )}
           </div>
@@ -1856,7 +1856,7 @@ function PreviewPanelDrawn({
             )}
             {refused && (
               <p className="bw-note muted small" role="status">
-                {refused} is Friday itself, so it doesn't open in this browser: Friday's own pages are in its sidebar.
+                {refused} is ACode itself, so it doesn't open in this browser: ACode's own pages are in its sidebar.
               </p>
             )}
             {/* A site of somebody else's, in the web build's frame: many refuse to be shown inside another page, and the browser then
@@ -1949,7 +1949,7 @@ function PreviewPanelDrawn({
         )}
       </div>
 
-      {!direct && src && <p className="preview-foot muted small">Served through Friday from {machine.machine?.name ?? "that machine"}. A dev server with live reload works best opened there directly.</p>}
+      {!direct && src && <p className="preview-foot muted small">Served through ACode from {machine.machine?.name ?? "that machine"}. A dev server with live reload works best opened there directly.</p>}
     </>
   );
 

@@ -19,7 +19,7 @@ export type CheckState = (
   | { phase: "couldnt"; why: string }
   | { phase: "clip" }
 ) & {
-  /** The run's verdict (verdict.ts), when Friday checked it by itself: every place says it in its words. */
+  /** The run's verdict (verdict.ts), when ACode checked it by itself: every place says it in its words. */
   v?: VerdictBody;
 };
 
@@ -68,7 +68,7 @@ export function checkStateOf(events: readonly SessionEvent[], lane: string, endS
   const last = mine.at(-1)?.body as ProofEv | undefined;
   if (!last) return { phase: "none" };
   if (last.type === "proof.clip") return { phase: "clip" };
-  if (last.type === "proof.status" && last.stage === "failed") return { phase: "couldnt", why: last.why ?? "Friday couldn't run a check here." };
+  if (last.type === "proof.status" && last.stage === "failed") return { phase: "couldnt", why: last.why ?? "ACode couldn't run a check here." };
   return { phase: "checking", ...(last.type === "proof.status" && last.command ? { command: last.command } : {}) };
 }
 

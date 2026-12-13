@@ -66,7 +66,7 @@
 
 .tm-mark-img { display: block; user-select: none; }
 
-/* A room: Friday's mark, each face in one of its members' colours (teammate-block.tsx RoomBlock). */
+/* A room: ACode's mark, each face in one of its members' colours (teammate-block.tsx RoomBlock). */
 .tm-room-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; }
 
 
@@ -1046,7 +1046,7 @@ html .tm-row[data-active="true"] { background: var(--sel-bg, var(--hover-strong)
 .tt-body > .tt-more { align-self: flex-start; }
 
 
-/* Budget and hours (TeammateBudget.tsx): a label column wide enough never to wrap, Friday's own controls on one line each. */
+/* Budget and hours (TeammateBudget.tsx): a label column wide enough never to wrap, ACode's own controls on one line each. */
 .tm-budget .tb-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: center; padding: 6px 0; }
 .tm-budget .tb-label { color: var(--ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .tm-budget .tb-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
@@ -1398,7 +1398,7 @@ html.dark .tm-budget .tb-seg button.on { background: color-mix(in srgb, var(--in
 .msd { display: flex; flex-direction: column; gap: 12px; }
 .msd-card { overflow: visible; }
 .msd-card .tp-card-head { align-items: center; }
-/* What a category is set to now, one quiet line under its name (the plan card's own, TeamPlan in Friday Teams). */
+/* What a category is set to now, one quiet line under its name (the plan card's own, TeamPlan in ACode Teams). */
 .tp-now { overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 17px; text-overflow: ellipsis; white-space: nowrap; }
 .msd-card .tp-now { white-space: nowrap; }
 /* Just "Back", its highlight its own size (Arun, 2026-11-13: "the hover highlight shouldnt be full width ... say back"). */
@@ -1600,7 +1600,7 @@ button.mt-tab { padding: 0 10px; border: 0; background: none; cursor: pointer; }
 .mfb-pick { flex: 1; min-width: 0; }
 .mfb-list li { min-height: 44px; }
 
-/* A crew mate's routines (MateRoutines.tsx): cards that turn on and off where they stand, and an editor on Friday's own controls. */
+/* A crew mate's routines (MateRoutines.tsx): cards that turn on and off where they stand, and an editor on ACode's own controls. */
 .rt { display: flex; flex-direction: column; gap: 14px; }
 .rt-head { display: flex; align-items: center; gap: 10px; }
 .rt-head p { flex: 1; margin: 0; color: var(--ink-2); font-size: 13px; line-height: 19px; }
@@ -1691,7 +1691,7 @@ button.mt-tab { padding: 0 10px; border: 0; background: none; cursor: pointer; }
 .mfb-own > svg, .mfb-own > img { flex: none; opacity: 0.8; }
 .msd-row-now-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* New agent, as Arun's reference had it in Friday's own words (2026-11-15): a slim header with Cancel, Create alone under the form. */
+/* New agent, as Arun's reference had it in ACode's own words (2026-11-15): a slim header with Cancel, Create alone under the form. */
 /* The New agent page's head, as the Agents page's (agents-page.css .ap-head): 52px, edge to edge, the crumb back to Agents, the title,
    what the page is for, and Cancel as a button. */
 .page.nag-page { padding-top: 0; }
@@ -1911,7 +1911,7 @@ button.mt-tab { padding: 0 10px; border: 0; background: none; cursor: pointer; }
 .rt-when-next b { color: var(--ink); font-weight: 500; }
 .rt-when-tz { margin-left: auto; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 
-/* A time on Friday's own field: hour and minutes as cells that open a grid, AM or PM beside (MateRoutines.tsx TimeField). */
+/* A time on ACode's own field: hour and minutes as cells that open a grid, AM or PM beside (MateRoutines.tsx TimeField). */
 .rt-tf { position: relative; display: inline-flex; align-items: center; gap: 8px; justify-self: start; }
 .rt-tf-box { display: inline-flex; align-items: center; height: 32px; padding: 0 3px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); }
 .rt-tf-box:focus-within { border-color: var(--border-strong); }
@@ -1928,7 +1928,7 @@ button.mt-tab { padding: 0 10px; border: 0; background: none; cursor: pointer; }
 .rt-tf-opt:focus-visible { outline: 2px solid var(--ink-2); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .rt-tf-pop { animation: none; } }
 
-/* Away's card (TeamControls.tsx AwaySwitch) and Run on its own's end time, on Friday's own time field. */
+/* Away's card (TeamControls.tsx AwaySwitch) and Run on its own's end time, on ACode's own time field. */
 .tm-away-card .rt-when-rows { padding-top: 14px; }
 .tm-away-card .rt-when-row { grid-template-columns: 52px minmax(0, 1fr); }
 .tm-selfrun-ends { display: grid; gap: 4px; color: var(--text-muted); font-size: 12px; }

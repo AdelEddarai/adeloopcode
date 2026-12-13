@@ -25,7 +25,7 @@ export function choosePlace(p: "code" | "team"): void {
  * so one the server no longer has (gone with a restart) is still told apart and stays out of Code's list (the 2026-10-28
  * critique: Code's list showed "Open-source launch posts").
  */
-const SIDS_KEY = "friday.work.sids";
+const SIDS_KEY = "acode.work.sids";
 const workSids = new Set<string>(
   (() => {
     try {
@@ -50,7 +50,7 @@ export const isWorkSid = (sid: string) => workSids.has(sid);
 export function markWorkSession(sid: string): void {
   workSids.add(sid);
   keepSids();
-  dispatchEvent(new Event("friday:work-sessions"));
+  dispatchEvent(new Event("acode:work-sessions"));
 }
 
 export function useWorkSessions(identity: Identity): Set<string> {
@@ -68,24 +68,24 @@ export function useWorkSessions(identity: Identity): Set<string> {
           bump((n) => n + 1);
           // Told to the rest of the page too, as markWorkSession tells it: the folded rail reads the same list (useWorkSids).
           if (workSids.size !== had) keepSids();
-          if (workSids.size !== had || first) dispatchEvent(new Event("friday:work-sessions"));
+          if (workSids.size !== had || first) dispatchEvent(new Event("acode:work-sessions"));
         })
         // Unreadable, the lists show as they are rather than empty for good.
         .catch(() => void ((listed = true), bump((n) => n + 1)));
     // Asked when a session's log grows (a new one among them; app-push.ts), not every 30 seconds; as before where nothing tells it.
     const stop = pollWhileShown(look, { every: 30_000, on: ["sessions"] });
     const heard = () => bump((n) => n + 1);
-    addEventListener("friday:work-sessions", heard);
+    addEventListener("acode:work-sessions", heard);
     return () => {
       gone = true;
       stop();
-      removeEventListener("friday:work-sessions", heard);
+      removeEventListener("acode:work-sessions", heard);
     };
   }, [identity.id]);
   return workSids;
 }
 
-/** The Work sessions as the sidebar knows them, re-read whenever that list grows (`friday:work-sessions`). */
+/** The Work sessions as the sidebar knows them, re-read whenever that list grows (`acode:work-sessions`). */
 /**
  * The place follows the session that is open: a Crew room opened from a notification turns to Crew, a coding one to Code (2026-10-27
  * audit: the rail and the tabs said Code while a Crew room was open). Only when the open session changes, so turning to the other
@@ -129,8 +129,8 @@ export function useWorkSids(): ReadonlySet<string> {
   const [, bump] = useState(0);
   useEffect(() => {
     const heard = () => bump((n) => n + 1);
-    addEventListener("friday:work-sessions", heard);
-    return () => removeEventListener("friday:work-sessions", heard);
+    addEventListener("acode:work-sessions", heard);
+    return () => removeEventListener("acode:work-sessions", heard);
   }, []);
   return workSids;
 }

@@ -28,5 +28,5 @@ export function installPointKey(): void {
   );
   addEventListener("keyup", cancel, true);
   addEventListener("blur", cancel);
-  addEventListener("friday:point-at-it", start);
+  addEventListener("acode:point-at-it", start);
 }

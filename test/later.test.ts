@@ -78,7 +78,7 @@ test("laterDue: only a queued task, from its moment, until the grace passes", ()
   assert.equal(laterDue({ status: "queued", at }, at - 1), null);
   assert.equal(laterDue({ status: "queued", at }, at), "run");
   assert.equal(laterDue({ status: "queued", at }, at + LATE_GRACE_MS), "run");
-  // Friday was closed through its time: missed, never started hours late.
+  // ACode was closed through its time: missed, never started hours late.
   assert.equal(laterDue({ status: "queued", at }, at + LATE_GRACE_MS + 1), "missed");
   for (const status of ["starting", "running", "missed", "failed"] as const) assert.equal(laterDue({ status, at }, at + 5), null);
 });

@@ -1,20 +1,20 @@
 "use strict";
-// Dev servers managed (Arun, 2026-11-19, wave 4: "Dev servers managed: Friday starts your app's server, keeps it running across agent
+// Dev servers managed (Arun, 2026-11-19, wave 4: "Dev servers managed: ACode starts your app's server, keeps it running across agent
 // runs, shows its port and logs, and restarts it when it crashes."): a "Servers" status item ("● :3000 web" / "○ no server") and a list
-// in the Friday container of the folder's servers, each with Start, Stop, Restart, Open in the browser and Show logs (an Output channel
-// per server, fed from Friday). Friday's runner owns the processes (runner/dev-servers.ts), so reloading the IDE or an agent's run
+// in the ACode container of the folder's servers, each with Start, Stop, Restart, Open in the browser and Show logs (an Output channel
+// per server, fed from ACode). ACode's runner owns the processes (runner/dev-servers.ts), so reloading the IDE or an agent's run
 // leaves them going; this file only asks, and shows. The pure parts are servers-parse.js.
 const { describe, iconFor, statusWords, signature, notices, nextDelay, logText, isUp } = require("./servers-parse.js");
 
 function register(vscode, context, { roots }) {
   const reg = (id, fn) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
-  const ids = ["friday.servers.start", "friday.servers.stop", "friday.servers.restart", "friday.servers.open", "friday.servers.openInIde", "friday.servers.logs", "friday.servers.refresh", "friday.servers.menu", "friday.showServers"];
+  const ids = ["acode.servers.start", "acode.servers.stop", "acode.servers.restart", "acode.servers.open", "acode.servers.openInIde", "acode.servers.logs", "acode.servers.refresh", "acode.servers.menu", "acode.showServers"];
   if (!vscode.window || !vscode.window.createStatusBarItem || !vscode.window.createTreeView || !vscode.EventEmitter) {
     for (const id of ids) reg(id, () => vscode.window && vscode.window.showInformationMessage("The Servers view isn't available in this window."));
     return null;
   }
-  const base = () => (process.env.FRIDAY_URL || "").replace(/\/+$/, "");
-  const token = () => process.env.FRIDAY_VSCODE_TOKEN || "";
+  const base = () => (process.env.ACODE_URL || "").replace(/\/+$/, "");
+  const token = () => process.env.ACODE_VSCODE_TOKEN || "";
   // Every folder of the window, not only the first: a server is listed under its own folder.
   const folders = () => [...new Set(roots())].slice(0, 6);
   const base0 = (r) => String(r).split(/[\\/]/).filter(Boolean).pop() || r;
@@ -44,14 +44,14 @@ function register(vscode, context, { roots }) {
       const res = await fetch(`${base()}/api/vscode/servers${path}`, { method, headers: { "x-friday-vscode": token(), ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
       return res.ok ? await res.json() : null;
     } catch {
-      // Friday is away a moment: the list keeps what it had.
+      // ACode is away a moment: the list keeps what it had.
       return null;
     }
   }
 
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 7);
-  item.name = "Friday: servers";
-  item.command = "friday.servers.menu";
+  item.name = "ACode: servers";
+  item.command = "acode.servers.menu";
   context.subscriptions.push(item, changed);
 
   function paint() {
@@ -97,12 +97,12 @@ function register(vscode, context, { roots }) {
       }
       // The list is redrawn on every look: notes and counts change without the status bar's words doing so.
       changed.fire();
-      // Shown in Friday's side bar only when the folder has a server to show (Arun, 2026-11-20: a side bar of empty views is clutter).
+      // Shown in ACode's side bar only when the folder has a server to show (Arun, 2026-11-20: a side bar of empty views is clutter).
       // Said only when it changes: the IDE redraws the side bar's views on each, and a redraw mid-fold of another view trips it.
       const has = servers.length + external.length > 0;
       if (has !== hasShown) {
         hasShown = has;
-        void Promise.resolve(vscode.commands.executeCommand("setContext", "friday.hasServers", has)).catch(() => {});
+        void Promise.resolve(vscode.commands.executeCommand("setContext", "acode.hasServers", has)).catch(() => {});
       }
       if (view) view.message = lastError || (!servers.length && !external.length ? "No server found. A dev, start or serve script in package.json, a Procfile or a compose file shows up here." : undefined);
     }
@@ -112,7 +112,7 @@ function register(vscode, context, { roots }) {
     timer = setTimeout(() => void look(), nextDelay(servers) * (focused ? 1 : 3));
   }
 
-  // Output channels, one per server, fed by a cursor into the log Friday keeps.
+  // Output channels, one per server, fed by a cursor into the log ACode keeps.
   const channels = new Map();
   let feed;
   let pumping = null;
@@ -144,7 +144,7 @@ function register(vscode, context, { roots }) {
     if (!s) return;
     let c = channels.get(bkey(s));
     if (!c) {
-      const channel = vscode.window.createOutputChannel(`Friday: ${label(s)}`);
+      const channel = vscode.window.createOutputChannel(`ACode: ${label(s)}`);
       context.subscriptions.push(channel);
       c = { channel, cursor: 0, root: s.root, id: s.id };
       channels.set(bkey(s), c);
@@ -163,7 +163,7 @@ function register(vscode, context, { roots }) {
     const run = () => call("POST", "", { op, root: s.root, id: s.id });
     try {
       const r = vscode.window.withProgress && vscode.ProgressLocation ? await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: `${word} ${s.name}…` }, run) : await run();
-      if (!r) void vscode.window.showErrorMessage("Couldn't reach Friday to do that.");
+      if (!r) void vscode.window.showErrorMessage("Couldn't reach ACode to do that.");
       else if (r.error) void vscode.window.showErrorMessage(r.error);
       // A server just started gets its log open, the way a terminal would show what it prints.
       else if (op !== "stop") void showLogs({ ...s, managed: true, lines: 1 });
@@ -211,22 +211,22 @@ function register(vscode, context, { roots }) {
       const working = busy.has(bkey(s));
       t.description = working ? "working…" : s.external ? `${s.command || "started elsewhere"}` : describe(s);
       // While something is in flight no row action matches, so none is offered twice.
-      t.contextValue = working ? "friday.server.busy" : s.external ? "friday.server.external" : isUp(s) ? "friday.server.up" : "friday.server.down";
+      t.contextValue = working ? "acode.server.busy" : s.external ? "acode.server.external" : isUp(s) ? "acode.server.up" : "acode.server.down";
       const icon = iconFor(s);
       if (vscode.ThemeIcon) t.iconPath = icon.color && vscode.ThemeColor ? new vscode.ThemeIcon(icon.id, new vscode.ThemeColor(icon.color)) : new vscode.ThemeIcon(icon.id);
-      const lines = [s.external ? `Started outside Friday: ${s.command}` : s.command, s.port && isUp(s) ? `http://localhost:${s.port}` : "", s.note].filter(Boolean);
+      const lines = [s.external ? `Started outside ACode: ${s.command}` : s.command, s.port && isUp(s) ? `http://localhost:${s.port}` : "", s.note].filter(Boolean);
       t.tooltip = lines.join("\n");
-      if (!s.external) t.command = { command: "friday.servers.logs", title: "Show logs", arguments: [el] };
+      if (!s.external) t.command = { command: "acode.servers.logs", title: "Show logs", arguments: [el] };
       return t;
     },
   };
-  view = vscode.window.createTreeView("friday.servers", { treeDataProvider: provider, showCollapseAll: false });
+  view = vscode.window.createTreeView("acode.servers", { treeDataProvider: provider, showCollapseAll: false });
   view.title = "Servers";
   context.subscriptions.push(view);
 
   const pick = (arg) => (arg && arg.s ? arg.s : arg && arg.id ? arg : null);
-  reg("friday.servers.start", (el) => act("start", pick(el)));
-  reg("friday.servers.stop", async (el) => {
+  reg("acode.servers.start", (el) => act("start", pick(el)));
+  reg("acode.servers.stop", async (el) => {
     const s = pick(el);
     if (s && s.external) {
       const r = await call("POST", "", { op: "stop-port", root: s.root, port: s.port });
@@ -235,22 +235,22 @@ function register(vscode, context, { roots }) {
     }
     return act("stop", s);
   });
-  reg("friday.servers.restart", (el) => act("restart", pick(el)));
-  reg("friday.servers.open", (el) => openOutside(pick(el)));
-  reg("friday.servers.openInIde", (el) => openInside(pick(el)));
-  reg("friday.servers.logs", (el) => showLogs(pick(el)));
-  reg("friday.servers.refresh", () => void look());
-  reg("friday.showServers", async () => {
+  reg("acode.servers.restart", (el) => act("restart", pick(el)));
+  reg("acode.servers.open", (el) => openOutside(pick(el)));
+  reg("acode.servers.openInIde", (el) => openInside(pick(el)));
+  reg("acode.servers.logs", (el) => showLogs(pick(el)));
+  reg("acode.servers.refresh", () => void look());
+  reg("acode.showServers", async () => {
     await vscode.commands.executeCommand("workbench.view.extension.friday");
-    await vscode.commands.executeCommand("friday.servers.focus");
+    await vscode.commands.executeCommand("acode.servers.focus");
     void look();
   });
   // The status item's click: one list of every server with what each can do next.
-  reg("friday.servers.menu", async () => {
+  reg("acode.servers.menu", async () => {
     menuAt = Date.now();
     void look();
     const all = rows().map((r) => r.s);
-    if (!all.length) return void vscode.commands.executeCommand("friday.showServers");
+    if (!all.length) return void vscode.commands.executeCommand("acode.showServers");
     const sep = vscode.QuickPickItemKind ? vscode.QuickPickItemKind.Separator : undefined;
     const items = [];
     for (const s of all) {
@@ -266,7 +266,7 @@ function register(vscode, context, { roots }) {
     }
     const p = await vscode.window.showQuickPick(items, { title: "Servers", placeHolder: "Pick a server" });
     if (!p || !p.s) return;
-    const cmd = { open: "friday.servers.open", start: "friday.servers.start", restart: "friday.servers.restart", stop: "friday.servers.stop", logs: "friday.servers.logs" }[p.act];
+    const cmd = { open: "acode.servers.open", start: "acode.servers.start", restart: "acode.servers.restart", stop: "acode.servers.stop", logs: "acode.servers.logs" }[p.act];
     if (cmd) await vscode.commands.executeCommand(cmd, p.s);
   });
 

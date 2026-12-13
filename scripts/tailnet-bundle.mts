@@ -1,10 +1,10 @@
 /**
- * Friday's own Tailscale (tailnet/main.go; spec 21), built for the app being packaged into build/tailnet/<os>-<arch>, which
+ * ACode's own Tailscale (tailnet/main.go; spec 21), built for the app being packaged into build/tailnet/<os>-<arch>, which
  * electron-builder puts in the app as Resources/tailnet (extraResources in scripts/oss-export.mts). With Tailscale's licence beside it
- * (BSD-3-Clause; Friday stays MIT).
+ * (BSD-3-Clause; ACode stays MIT).
  *
  *   npx tsx scripts/tailnet-bundle.mts                 this computer's system and chip
- *   FRIDAY_TAILNET_TARGETS=mac-arm64,mac-x64,win-x64,linux-x64 npx tsx scripts/tailnet-bundle.mts
+ *   ACODE_TAILNET_TARGETS=mac-arm64,mac-x64,win-x64,linux-x64 npx tsx scripts/tailnet-bundle.mts
  *
  * Without Go it skips, saying so: that app then uses an installed Tailscale only (local/tailnet-builtin.ts builtinBin finds none).
  */
@@ -19,7 +19,7 @@ const src = path.join(root, "tailnet");
 const goos: Record<string, string> = { mac: "darwin", win: "windows", linux: "linux" };
 const goarch: Record<string, string> = { x64: "amd64", arm64: "arm64" };
 const here = `${process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : "linux"}-${os.arch()}`;
-const targets = (process.env.FRIDAY_TAILNET_TARGETS || here).split(",").map((t) => t.trim()).filter(Boolean);
+const targets = (process.env.ACODE_TAILNET_TARGETS || here).split(",").map((t) => t.trim()).filter(Boolean);
 
 let go = "go";
 try {

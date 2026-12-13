@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -6,14 +7,14 @@ import { pathToFileURL } from "node:url";
 import { OUTSIDE_INSTRUCTIONS, OUTSIDE_TOOLS } from "../outside-agents.js";
 
 /**
- * Friday's MCP server for agents outside it (outside-agents.ts): Claude Code, Codex, Cursor and anything else that speaks MCP,
+ * ACode's MCP server for agents outside it (outside-agents.ts): Claude Code, Codex, Cursor and anything else that speaks MCP,
  * on this computer, started by that agent as a stdio server (Arun, 2026-10-30).
  *
- * Like the server Friday hands the agents inside it (runner/friday-mcp.ts SHIM), it is a small script with no dependencies,
- * written beside Friday's data, that any Node runs (the desktop app's own, with ELECTRON_RUN_AS_NODE). It knows the tools, so
- * they list while Friday is closed, and nothing else: each call goes to the Friday running on this folder (running.json), at
+ * Like the server ACode hands the agents inside it (runner/friday-mcp.ts SHIM), it is a small script with no dependencies,
+ * written beside ACode's data, that any Node runs (the desktop app's own, with ELECTRON_RUN_AS_NODE). It knows the tools, so
+ * they list while ACode is closed, and nothing else: each call goes to the ACode running on this folder (running.json), at
  * 127.0.0.1 only, with the token in `outside-token` beside it. That file is this person's alone (0600): another account on the
- * computer can't read it, and a web page can't reach either (app.ts localOnly turns away any page but Friday's own, and the
+ * computer can't read it, and a web page can't reach either (app.ts localOnly turns away any page but ACode's own, and the
  * route any request that comes from a page at all). Nothing secret goes into the agent's own config: the script reads the token
  * when it calls, so `claude mcp add` and the rest only ever hold a path.
  */
@@ -32,10 +33,10 @@ export function outsideToken(home: string): string {
 }
 
 /**
- * The script. Its folder is Friday's (the file is written there), so a second Friday on another folder (FRIDAY_HOME) has its own,
- * and the one an agent was given talks to that Friday only. FRIDAY_AGENT_NAME names the agent when its client doesn't say.
+ * The script. Its folder is ACode's (the file is written there), so a second ACode on another folder (ACODE_HOME) has its own,
+ * and the one an agent was given talks to that ACode only. ACODE_AGENT_NAME names the agent when its client doesn't say.
  */
-export const outsideShim = () => `// Friday's MCP server for agents outside Friday (Claude Code, Codex, Cursor...). Written by Friday; safe to delete, Friday writes it again.
+export const outsideShim = () => `// ACode's MCP server for agents outside ACode (Claude Code, Codex, Cursor...). Written by ACode; safe to delete, ACode writes it again.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -46,8 +47,8 @@ const INSTRUCTIONS = ${JSON.stringify(OUTSIDE_INSTRUCTIONS)};
 const out = (m) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...m }) + "\\n");
 const text = (t, isError) => ({ content: [{ type: "text", text: String(t ?? "") }], ...(isError ? { isError: true } : {}) });
 const live = new Map();
-let agent = process.env.FRIDAY_AGENT_NAME || "";
-// Where Friday is now: read each call, since it may have started, stopped or moved port since. Only ever this computer.
+let agent = process.env.ACODE_AGENT_NAME || "";
+// Where ACode is now: read each call, since it may have started, stopped or moved port since. Only ever this computer.
 function friday() {
   let url = "", token = "";
   try { url = JSON.parse(readFileSync(join(home, "running.json"), "utf8")).url || ""; } catch {}
@@ -56,18 +57,18 @@ function friday() {
 }
 async function call(name, args, signal) {
   const f = friday();
-  if (!f) return text("Friday isn't running on this computer. Open Friday, then try again.", true);
+  if (!f) return text("ACode isn't running on this computer. Open ACode, then try again.", true);
   let r;
   try {
     r = await fetch(f.url + "/api/outside/call", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + f.token }, body: JSON.stringify({ name, arguments: args || {}, agent }), signal });
   } catch (e) {
     if (signal.aborted) throw e;
-    return text("Friday isn't answering on this computer. Open Friday, then try again.", true);
+    return text("ACode isn't answering on this computer. Open ACode, then try again.", true);
   }
   const body = (await r.text()).trim();
   let j = {};
   try { j = JSON.parse(body || "{}"); } catch {}
-  if (!r.ok) return text(j.error || j.output || "Friday answered " + r.status, true);
+  if (!r.ok) return text(j.error || j.output || "ACode answered " + r.status, true);
   return text(j.output, j.isError);
 }
 createInterface({ input: process.stdin }).on("line", async (line) => {
@@ -79,7 +80,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
   try {
     if (method === "initialize") {
       agent ||= params?.clientInfo?.title || params?.clientInfo?.name || "";
-      return out({ id, result: { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "friday", title: "Friday", version: "1" }, instructions: INSTRUCTIONS } });
+      return out({ id, result: { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "friday", title: "ACode", version: "1" }, instructions: INSTRUCTIONS } });
     }
     if (method === "ping") return out({ id, result: {} });
     if (method === "tools/list") return out({ id, result: { tools: TOOLS } });
@@ -92,14 +93,14 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
         live.delete(id);
       }
     }
-    out({ id, error: { code: -32601, message: "Friday's server doesn't offer " + method } });
+    out({ id, error: { code: -32601, message: "ACode's server doesn't offer " + method } });
   } catch (e) {
-    out({ id, result: text("Friday couldn't do that: " + (e && e.message), true) });
+    out({ id, result: text("ACode couldn't do that: " + (e && e.message), true) });
   }
 });
 `;
 
-/** The script on disk beside Friday's data, written when it is missing or this Friday's is newer. Its path. */
+/** The script on disk beside ACode's data, written when it is missing or this ACode's is newer. Its path. */
 export function writeOutsideShim(home: string): string {
   const file = path.join(home, SHIM_FILE);
   const want = outsideShim();
@@ -152,8 +153,8 @@ export function outsideSetup(c: OutsideCommand): { claude: { line: string; argv:
 
 /**
  * `friday mcp`: the server on this terminal's stdin and stdout, for an agent pointed at the command rather than the script. The
- * script is written beside Friday's data (FRIDAY_HOME, else ~/.friday) and run here, so both ways are the same server.
+ * script is written beside ACode's data (ACODE_HOME, else ~/.acode) and run here, so both ways are the same server.
  */
-export async function serveOutsideMcp(home = path.resolve(process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday"))): Promise<void> {
+export async function serveOutsideMcp(home = path.resolve(process.env.ACODE_HOME || path.join(acodeHome()))): Promise<void> {
   await import(pathToFileURL(writeOutsideShim(home)).href);
 }

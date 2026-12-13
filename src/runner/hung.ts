@@ -10,8 +10,8 @@ import { execFile } from "node:child_process";
  * somebody noticed (Arun, 2026-10-23: "look into codex", "and other coding tools too, for like this error/bug").
  */
 
-/** How long a tool may say nothing before the room is told; it is still left to run. FRIDAY_QUIET_MS is for tests. */
-export const quietMs = (): number => Number(process.env.FRIDAY_QUIET_MS) || 10 * 60_000;
+/** How long a tool may say nothing before the room is told; it is still left to run. ACODE_QUIET_MS is for tests. */
+export const quietMs = (): number => Number(process.env.ACODE_QUIET_MS) || 10 * 60_000;
 /** Silent this long, and idle all the while, is hung: two of the room's notes, twenty minutes. */
 export const hungMs = (): number => 2 * quietMs();
 /** The most CPU, in seconds, a hung tree uses over the last of those windows: an idle Codex uses about a second an hour. */
@@ -63,9 +63,9 @@ export function treeCpu(pid: number | undefined): Promise<number | null> {
  * How long a turn may go without a single word from its tool. A working tool says something within seconds of being handed a
  * turn (Claude Code its first event, Codex that the turn started), whatever it then goes on to run, so one with nothing at all
  * after this long, its processes idle the whole time, never got going: Codex sat on a review this way while the room waited the
- * full twenty minutes (Arun, 2026-10-24). FRIDAY_FIRST_WORD_MS is for tests.
+ * full twenty minutes (Arun, 2026-10-24). ACODE_FIRST_WORD_MS is for tests.
  */
-export const firstWordMs = (): number => Number(process.env.FRIDAY_FIRST_WORD_MS) || 5 * 60_000;
+export const firstWordMs = (): number => Number(process.env.ACODE_FIRST_WORD_MS) || 5 * 60_000;
 
 /** Whether a turn that has said nothing since it began `silent` ms ago, with its tree at `start` CPU seconds then and `now` now, never started. */
 export function neverStarted(silent: number, start: number | null, now: number | null): boolean {

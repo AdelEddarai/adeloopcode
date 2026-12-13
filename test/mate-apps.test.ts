@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 // Apps per crew mate, at Read, Draft or Act (Arun, 2026-11-30; mate-apps.ts). Never the person's own ~/.friday or ~/.codex.
-process.env.FRIDAY_STATE_DIR = await mkdtemp(path.join(tmpdir(), "friday-mate-apps-"));
+process.env.ACODE_STATE_DIR = await mkdtemp(path.join(tmpdir(), "friday-mate-apps-"));
 process.env.CODEX_HOME = await mkdtemp(path.join(tmpdir(), "friday-mate-apps-codex-"));
 const A = await import("../src/mate-apps.js");
 const C = await import("../src/runner/connections.js");
@@ -90,7 +90,7 @@ test("a mate's servers: only those given, each held to its level; the person's o
 test("Claude Code for a mate: only its servers in the file, and deny rules for the rest, on its command line", async () => {
   const { servers, held } = C.mateServers([gmail, slack], { g1: { level: "read" }, s1: { level: "act" } });
   const deny = C.claudeDenied(held, ["notion", "slack", "friday"]);
-  assert.deepEqual(deny, ["mcp__gmail__create_draft", "mcp__gmail__send_message", "mcp__notion"], "the person's own Notion denied; Slack given; Friday's own never");
+  assert.deepEqual(deny, ["mcp__gmail__create_draft", "mcp__gmail__send_message", "mcp__notion"], "the person's own Notion denied; Slack given; ACode's own never");
   const file = await C.claudeMountFile(servers, "mate-1");
   assert.deepEqual(Object.keys(JSON.parse(await readFile(file!, "utf8")).mcpServers).sort(), ["gmail", "slack"]);
   const { ADAPTERS } = await import("../src/runner/adapters.js");
@@ -116,7 +116,7 @@ test("Codex for a mate: its allow list below Act, and the person's own Codex ser
 });
 
 test("a server's hints kept with its test, for its tools' levels", async () => {
-  const f = path.join(process.env.FRIDAY_STATE_DIR!, "hinted.mjs");
+  const f = path.join(process.env.ACODE_STATE_DIR!, "hinted.mjs");
   await writeFile(
     f,
     `import { createInterface } from "node:readline";

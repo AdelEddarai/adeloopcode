@@ -99,7 +99,7 @@ export async function listSimulators(): Promise<IosSimulator[]> {
   return out.sort((a, b) => (a.state === "Booted" ? -1 : 0) - (b.state === "Booted" ? -1 : 0) || (ver(b)[0]! - ver(a)[0]! || ver(b)[1]! - ver(a)[1]!) || (/iPhone/.test(b.name) ? 1 : 0) - (/iPhone/.test(a.name) ? 1 : 0) || a.name.localeCompare(b.name));
 }
 
-const SKIP = new Set(["node_modules", "Pods", "DerivedData", ".build", ".git", "build", "Carthage", ".friday"]);
+const SKIP = new Set(["node_modules", "Pods", "DerivedData", ".build", ".git", "build", "Carthage", ".acode"]);
 
 /** The Xcode workspaces and projects in a folder, two levels down at most: a workspace is what CocoaPods and SwiftPM apps open. */
 async function findProjects(cwd: string): Promise<{ path: string; kind: "workspace" | "project" }[]> {
@@ -161,7 +161,7 @@ const push = (info: IosBuild, text: string) => {
 };
 
 /** Where a folder's builds go: one place per folder, outside it, so the project isn't filled with build products. */
-const derivedData = (cwd: string) => path.join(homedir(), "Friday", "ios-build", createHash("sha1").update(cwd).digest("hex").slice(0, 12));
+const derivedData = (cwd: string) => path.join(homedir(), "ACode", "ios-build", createHash("sha1").update(cwd).digest("hex").slice(0, 12));
 
 /**
  * Build the scheme for the simulator, install it and launch it. Returns at once: the build goes on in the background, and
@@ -297,9 +297,9 @@ export type IosInput =
   /** A finger put down, moved and lifted as it happens, so a drag scrolls with it (the live view, ios-live.ts). */
   | { kind: "down" | "move" | "up"; x: number; y: number };
 
-/** Where AXe is: the copy inside the Mac app (FRIDAY_AXE, from desktop/main.ts), then the PATH, then where Homebrew puts it. */
+/** Where AXe is: the copy inside the Mac app (ACODE_AXE, from desktop/main.ts), then the PATH, then where Homebrew puts it. */
 export function axePath(): string | null {
-  const bundled = process.env.FRIDAY_AXE;
+  const bundled = process.env.ACODE_AXE;
   if (bundled && existsSync(bundled)) return bundled;
   for (const dir of [...childPath().split(path.delimiter), "/opt/homebrew/bin", "/usr/local/bin"]) {
     if (dir && existsSync(path.join(dir, "axe"))) return path.join(dir, "axe");

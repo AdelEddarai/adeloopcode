@@ -2,9 +2,9 @@ import { chmod, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * A stand-in for Claude Code, for tests that run a whole local Friday (Slack and Linear, spec 08): it writes a finished plan
+ * A stand-in for Claude Code, for tests that run a whole local ACode (Slack and Linear, spec 08): it writes a finished plan
  * (TodoWrite), then says "Got MARKER-x" for the last marker it was given. MARKER-slow (and each MARKER-slow… of its own) takes twenty seconds the first time, for
- * a stop to land in. Set as FRIDAY_CLAUDE_BIN.
+ * a stop to land in. Set as ACODE_CLAUDE_BIN.
  */
 export async function writeFakeClaude(root: string): Promise<string> {
   const fake = path.join(root, "fake-claude.mjs");

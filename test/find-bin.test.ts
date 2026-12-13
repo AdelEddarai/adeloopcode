@@ -12,11 +12,11 @@ import { findBin, loginStatusCached } from "../src/runner/adapters.js";
 test("the earlier folder on PATH wins when two have the same program, and a missing one is null", async (t) => {
   const a = await mkdtemp(path.join(tmpdir(), "friday-bin-a-"));
   const b = await mkdtemp(path.join(tmpdir(), "friday-bin-b-"));
-  const was = { PATH: process.env.PATH, bin: process.env.FRIDAY_CODEX_BIN };
+  const was = { PATH: process.env.PATH, bin: process.env.ACODE_CODEX_BIN };
   t.after(async () => {
     process.env.PATH = was.PATH;
-    if (was.bin === undefined) delete process.env.FRIDAY_CODEX_BIN;
-    else process.env.FRIDAY_CODEX_BIN = was.bin;
+    if (was.bin === undefined) delete process.env.ACODE_CODEX_BIN;
+    else process.env.ACODE_CODEX_BIN = was.bin;
     await rm(a, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     await rm(b, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   });
@@ -25,7 +25,7 @@ test("the earlier folder on PATH wins when two have the same program, and a miss
     await writeFile(path.join(d, name), "");
     await chmod(path.join(d, name), 0o755);
   }
-  delete process.env.FRIDAY_CODEX_BIN;
+  delete process.env.ACODE_CODEX_BIN;
   process.env.PATH = [a, b, was.PATH].join(path.delimiter);
   const first = await findBin("codex");
   // Another install of codex further along the real PATH must not be what's chosen over ours.
@@ -57,7 +57,7 @@ test("signed in is answered at once, and looked at again behind that answer once
   const ask = () => loginStatusCached("claude", bin);
 
   assert.equal(await ask(), true);
-  await writeFile(signedIn, "false"); // signed out in a terminal, not through Friday
+  await writeFile(signedIn, "false"); // signed out in a terminal, not through ACode
   assert.equal(await ask(), true, "for ten minutes it isn't looked at again");
   assert.equal(await looked(), 1);
 

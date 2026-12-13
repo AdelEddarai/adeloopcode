@@ -9,7 +9,7 @@ import { previewCommand, previewStatusLive, startPreview } from "./preview.js";
 import { iosCommand, iosRun, iosStatus } from "./ios.js";
 import { describeEnvironment, folderVars } from "./environment.js";
 import { killTree, NON_INTERACTIVE, readBackground, shellLine, startBackground, stopBackground } from "./background.js";
-import { withFridayTrailer } from "../coauthor.js";
+import { withACodeTrailer } from "../coauthor.js";
 import { applyPatch, baseCopy, toplevel, treeOf, branchesOf, checkpoint, commitAll, compareOf, diffTrees, discardFiles, gitDiffOf, logOf, prDetailJson, prFailures, prFeedback, prStatusJson, publish, pullOf, renameBranchOf, remoteOf, restore, showOf, stageFiles, switchTo, unstageFiles, dropBaseCopy } from "./git.js";
 import { templatedBody } from "./pr-template-read.js";
 import { protectedInPush } from "./eng.js";
@@ -23,7 +23,7 @@ import { prProof, type PrProofResult } from "./pr-proof.js";
 /**
  * Reading the folder a coding agent is working in, for everyone else.
  *
- * The CLI on someone's machine can see the repo. Friday's own agent cannot —
+ * The CLI on someone's machine can see the repo. ACode's own agent cannot —
  * it runs on a server that has never seen those files — so asking it to write
  * anything *about* the code produced a polite request for the code. The runner
  * is already connected and already has the folder open, so it answers these
@@ -36,7 +36,7 @@ import { prProof, type PrProofResult } from "./pr-proof.js";
  * the host granted -- not more because it asked from a different direction.
  */
 
-const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".venv", "venv", "__pycache__", "target", ".turbo", ".cache", "coverage", "vendor", ".friday"]);
+const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".venv", "venv", "__pycache__", "target", ".turbo", ".cache", "coverage", "vendor", ".acode"]);
 const MAX_FILES = 600;
 const MAX_BYTES = 120_000;
 const MAX_MATCHES = 80;
@@ -55,24 +55,24 @@ const readable = (name: string) => TEXT.test(name) || NAMED.test(name);
 function within(root: string, rel: string): string | null {
   const full = path.resolve(root, rel || ".");
   if (!contains(root, full)) return null;
-  // Friday's own state on this computer (your models and their keys among it) is never an agent's to read, even in a
+  // ACode's own state on this computer (your models and their keys among it) is never an agent's to read, even in a
   // home folder, whatever case it is spelled in and whatever link leads to it.
   const segs = [...path.relative(root, full).split(path.sep), ...folderKey(full).slice(folderKey(root).length).split("/")];
-  if (segs.some((s) => s.toLowerCase() === ".friday")) return null;
+  if (segs.some((s) => s.toLowerCase() === ".acode")) return null;
   return full;
 }
 
 /**
  * Whether a path is in git's own folder (`.git`, as a folder or a worktree's file), by the name asked for and where it really
  * is. Never written: git runs what its config and hooks say (core.fsmonitor, a pre-commit hook), so a write there turned a
- * machine that only lets files change into one that runs any command at Friday's next git call (2026-11-04 security review).
+ * machine that only lets files change into one that runs any command at ACode's next git call (2026-11-04 security review).
  * Windows drops a name's trailing dots and spaces, so `.git.` is `.git` there.
  */
 function inGitDir(root: string, full: string): boolean {
   const segs = [...path.relative(root, full).split(path.sep), ...folderKey(full).slice(folderKey(root).length).split("/")];
   return segs.some((s) => s.toLowerCase().replace(/[. ]+$/, "") === ".git");
 }
-const GIT_DIR = "That's git's own folder: Friday's agent changes the project's files, never git's settings or hooks.";
+const GIT_DIR = "That's git's own folder: ACode's agent changes the project's files, never git's settings or hooks.";
 
 /**
  * Secrets stay secret by default. A `.env` shows which variables it sets,
@@ -82,7 +82,7 @@ const GIT_DIR = "That's git's own folder: Friday's agent changes the project's f
 const ENV = /^\.env(\..+)?$/i;
 const ENV_SAMPLE = /^\.env\.(example|sample|template)$/i;
 const CREDS = /(\.pem|\.key)$|^id_rsa|^id_ed25519|^\.(npmrc|pypirc|netrc)$/i;
-const CREDS_WORDS = "That file holds credentials, so Friday's agent doesn't read it.";
+const CREDS_WORDS = "That file holds credentials, so ACode's agent doesn't read it.";
 /** By the name asked for and the name it really has, so a link called notes.txt doesn't open the .env behind it. */
 const names = (file: string) => [path.basename(file), path.basename(folderKey(file))];
 const secretEnv = (file: string) => names(file).some((n) => ENV.test(n) && !ENV_SAMPLE.test(n));
@@ -121,8 +121,8 @@ export interface RepoRequest extends RepoCall {
    *
    * On a linked machine a command should see the environment its owner has,
    * because that is the point — their toolchain, their PATH, their tokens.
-   * An uploaded folder runs on Friday's server, where the environment holds
-   * Friday's own secrets, and `env` is a one-line command. So that case gets
+   * An uploaded folder runs on ACode's server, where the environment holds
+   * ACode's own secrets, and `env` is a one-line command. So that case gets
    * a built environment rather than this process's.
    */
   isolate?: boolean;
@@ -132,7 +132,7 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
   const base = path.resolve(root);
   const mode = req.mode ?? "plan";
   // A command a person approved on a Manual machine runs there, and so does a push they pressed for: "Commit and push" is
-  // the same yes as a permission card. An uploaded folder, which is Friday's own server, never takes that road.
+  // the same yes as a permission card. An uploaded folder, which is ACode's own server, never takes that road.
   // A preview is asked about first (below), so on a Manual machine it is let as far as the question.
   const need = ((req.op === "shell" || req.op === "bgstart" || req.op === "publish" || req.op === "push" || req.op === "fetch" || req.op === "sync") && req.approved) || req.op === "preview" || req.op === "ios" ? (req.isolate ? NEEDS[req.op] : "edits") : NEEDS[req.op];
   if (need === undefined) return "Unknown request.";
@@ -167,7 +167,7 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
         const would = await previewCommand(base, req.query || undefined);
         if (would && !(req.approved && req.command === would)) return JSON.stringify({ needsApproval: would });
       }
-      // On Friday's own server (an uploaded folder) nothing the project declares
+      // On ACode's own server (an uploaded folder) nothing the project declares
       // is run: files are served, and that is all.
       // Installing and booting can take minutes. Answer within a few seconds
       // either way: with the server, or with "still starting", which the
@@ -188,7 +188,7 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
   }
   // The session's environment, as its Environment button shows it (environment.ts): the machine, the toolchain, variable names.
   if (req.op === "environment") {
-    if (req.isolate) return JSON.stringify({ error: "This session works in a folder uploaded to Friday, not on a computer of its own." });
+    if (req.isolate) return JSON.stringify({ error: "This session works in a folder uploaded to ACode, not on a computer of its own." });
     return JSON.stringify({ environment: await describeEnvironment(base) });
   }
   if (req.op === "ios") {
@@ -218,8 +218,8 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
     }
   }
   if (req.op === "bgstart" || req.op === "bgread" || req.op === "bgstop") {
-    // Commands that outlive their request are for the person's own machine. Friday's server is shared, and a process left running on it is nobody's to hand out.
-    if (req.isolate) return JSON.stringify({ error: "Background commands aren't started on Friday's server. Connect a machine to this session to run them there." });
+    // Commands that outlive their request are for the person's own machine. ACode's server is shared, and a process left running on it is nobody's to hand out.
+    if (req.isolate) return JSON.stringify({ error: "Background commands aren't started on ACode's server. Connect a machine to this session to run them there." });
     try {
       if (req.op === "bgstart") return JSON.stringify({ background: await startBackground(base, req.command ?? "") });
       const info = req.op === "bgread" ? readBackground(base, req.query ?? "", req.offset || 80) : await stopBackground(base, req.query ?? "");
@@ -270,7 +270,7 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
       if (req.op === "push") {
         const pushed = await pushOf(base, !!req.force);
         // In the log of what went out (spec 26, item 12).
-        await logOut({ kind: "push", what: `${req.force ? "Force-pushed" : "Pushed"} ${pushed.branch || "a branch"}`, by: req.auto ? "Friday" : "you" });
+        await logOut({ kind: "push", what: `${req.force ? "Force-pushed" : "Pushed"} ${pushed.branch || "a branch"}`, by: req.auto ? "ACode" : "you" });
         return JSON.stringify(pushed);
       }
       if (req.op === "fetch") return JSON.stringify(await fetchOf(base));
@@ -288,10 +288,10 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
       if (req.op === "restore") return JSON.stringify(await restore(base, req.ref ?? "", req.until));
       if (req.op === "switch") return JSON.stringify(await switchTo(base, req.branch ?? "", !!req.create));
       // What is staged, as it is staged, when the Changes tab asks for that (Arun, 2026-12-05: "commit what's staged").
-      if (req.op === "commit" && req.staged) return JSON.stringify(await commitStaged(base, withFridayTrailer(req.message ?? "")));
+      if (req.op === "commit" && req.staged) return JSON.stringify(await commitStaged(base, withACodeTrailer(req.message ?? "")));
       if (req.op === "commit") {
         try {
-          return JSON.stringify(await commitAll(base, withFridayTrailer(req.message ?? ""), req.branch || undefined, req.only));
+          return JSON.stringify(await commitAll(base, withACodeTrailer(req.message ?? ""), req.branch || undefined, req.only));
         } catch (e) {
           const out = (e as Error & { output?: string }).output;
           if (!out) return JSON.stringify({ error: (e as Error).message });
@@ -300,20 +300,20 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
         }
       }
       const [title, ...rest] = (req.message ?? "").split("\n");
-      // A push Friday makes on its own waits for the person when it touches a protected path (spec 26, item 12; Arun, 2026-12-09:
+      // A push ACode makes on its own waits for the person when it touches a protected path (spec 26, item 12; Arun, 2026-12-09:
       // "protected paths wait for you"): migrations, infra, CI, CODEOWNERS and the repo's own .friday/protected.
       if (req.auto) {
         const held = await protectedInPush(base).catch(() => []);
         if (held.length) {
           const names = held.slice(0, 3).map((h) => h.path).join(", ");
-          await logOut({ kind: "held", what: `Held a push for you: ${names}`, detail: title ?? "", by: "Friday" });
+          await logOut({ kind: "held", what: `Held a push for you: ${names}`, detail: title ?? "", by: "ACode" });
           return JSON.stringify({ error: `It changes ${names}, a protected path, so it waits for you: push it from the Changes tab when it reads right.`, held: held.map((h) => h.path) });
         }
       }
       const published = await publish(base, { pr: !!req.pr, title: title ?? "", body: req.pr ? await templatedBody(base, rest.join("\n").trim(), req.prParts) : rest.join("\n").trim(), ...(req.base ? { base: req.base } : {}), ...(req.pr && req.draft === true ? { draft: true } : {}) });
       // The session's proof clip in the description it was just opened with (Arun, 2026-11-21: "add clips to PRs"): its GIFs onto
       // friday-proof and the proof block added. A clip that can't go in says why beside a pull request that opened all the same.
-      await logOut(published.prCreated ? { kind: "pr", what: `Opened a pull request: ${title ?? ""}`.slice(0, 200), url: published.prUrl ?? "", by: req.auto ? "Friday" : "you" } : { kind: "push", what: `Pushed ${published.branch}`, detail: title ?? "", by: req.auto ? "Friday" : "you" });
+      await logOut(published.prCreated ? { kind: "pr", what: `Opened a pull request: ${title ?? ""}`.slice(0, 200), url: published.prUrl ?? "", by: req.auto ? "ACode" : "you" } : { kind: "push", what: `Pushed ${published.branch}`, detail: title ?? "", by: req.auto ? "ACode" : "you" });
       const proof = req.pr && req.proof && published.prCreated && published.prUrl ? await publishedProof(base, published.prUrl, req.proof) : undefined;
       return JSON.stringify({ ...published, ...(proof ? { proof } : {}) });
     } catch (e) {
@@ -380,7 +380,7 @@ async function read(base: string, rel: string, offset: number, raw = false, pers
   if (credentials(file)) return CREDS_WORDS;
   if (secretEnv(file) && !person) {
     const vars = envNames(await readFile(file, "utf8").catch(() => ""));
-    return `${rel} sets these variables (values are hidden from Friday's agent):\n${vars || "(none)"}`;
+    return `${rel} sets these variables (values are hidden from ACode's agent):\n${vars || "(none)"}`;
   }
   if (!readable(path.basename(file))) return `${rel} isn't a text file, so there's nothing useful to read.`;
   const text = await readFile(file, "utf8").catch(() => "");
@@ -513,7 +513,7 @@ const MAX_WRITE = 400_000;
 
 /** Why the agent may not change an existing .env: it can't see the values, so any change would be blind. */
 const envHands = (rel: string) =>
-  `Friday's agent can't see the values in ${rel}, so it doesn't change that file. Ask a person in the room to make the change on the host's machine.`;
+  `ACode's agent can't see the values in ${rel}, so it doesn't change that file. Ask a person in the room to make the change on the host's machine.`;
 
 async function write(base: string, rel: string, content: string): Promise<string> {
   const file = within(base, rel);
@@ -625,7 +625,7 @@ process.once("exit", () => {
  */
 async function shell(base: string, command: string, isolate = false, timeoutSec?: number): Promise<string> {
   if (!command.trim()) return "Give a command to run.";
-  // Friday's own server keeps the plain two minutes, whatever is asked.
+  // ACode's own server keeps the plain two minutes, whatever is asked.
   const secs = isolate ? SHELL_SECONDS : shellSeconds(timeoutSec);
   const { bin, args } = shellLine(command);
   return new Promise((resolve) => {
@@ -635,7 +635,7 @@ async function shell(base: string, command: string, isolate = false, timeoutSec?
       // Its own process group, so the time limit stops what it started too.
       detached: process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe"],
-      // On someone's own machine, the folder's own variables too (Environment); never on Friday's server.
+      // On someone's own machine, the folder's own variables too (Environment); never on ACode's server.
       env: { ...(isolate ? isolatedEnv(base) : { ...childEnv(), ...folderVars(base) }), ...NON_INTERACTIVE, NO_COLOR: "1", CI: "1" },
     });
     live.add(child);

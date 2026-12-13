@@ -4,7 +4,7 @@ import { parseChoices } from "./ask-parse.js";
  * An open decision: an agent ending its turn on something only the person can settle, in prose (Arun, 2026-12-02: "also handle
  * support for open decisions as well like this or ones that were sent by the agent after a turn or something").
  *
- * A coding tool's questions with lettered choices are read by ask-parse.ts and Friday's own agents ask with ask_human; this is
+ * A coding tool's questions with lettered choices are read by ask-parse.ts and ACode's own agents ask with ask_human; this is
  * the rest: a section headed "Decision for you" with a recommendation and "the choice is whether to X, or to Y", a closing
  * "Should I …?", "Option A / Option B". Read off the agent's last message when its turn ends, in the projection, so every
  * window and the sidebar's count agree; cheap and deterministic, no model.

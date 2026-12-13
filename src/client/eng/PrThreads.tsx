@@ -1,7 +1,7 @@
 /**
  * Review comments handled (spec 26, item 5; review-replies.ts): on your own pull request in Code Review, each teammate's comment that
  * waits on you is one row: Fix hands it to an agent (the session that made the pull request, or a new one), and Reply opens the reply
- * Friday drafted ("Done in a1b2c3d: …" once the fix is pushed) for you to change and Send. Nothing is posted until you press Send.
+ * ACode drafted ("Done in a1b2c3d: …" once the fix is pushed) for you to change and Send. Nothing is posted until you press Send.
  * Nothing shows when nothing waits.
  */
 import { useEffect, useState } from "react";

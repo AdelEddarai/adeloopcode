@@ -33,7 +33,7 @@ import "./branch-race.css";
 export { RACE_PREFIX };
 
 type Racer = "friday" | EngineTool;
-const label = (r: Racer) => (r === "friday" ? "Friday Code" : ENGINE_NAMES[r]);
+const label = (r: Racer) => (r === "friday" ? "ACode Code" : ENGINE_NAMES[r]);
 /** The most agents in one race: each is a copy of the folder and a tool running, and five columns is what a screen reads. */
 export const MAX_RACERS = 5;
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -55,12 +55,12 @@ export function raceBase(state: SessionState, me: Member) {
   return e?.online && e.hostId === me.id && e.branch ? e : null;
 }
 
-export function RaceDialog({ state, me, identity, sid, invite, send, onClose, solo = false }: { state: SessionState; me: Member; identity: Identity; sid: string; invite: string; send: Send; onClose: () => void; /** Solo: Friday Code isn't one of the racers. */ solo?: boolean }) {
+export function RaceDialog({ state, me, identity, sid, invite, send, onClose, solo = false }: { state: SessionState; me: Member; identity: Identity; sid: string; invite: string; send: Send; onClose: () => void; /** Solo: ACode Code isn't one of the racers. */ solo?: boolean }) {
   const ref = useRef<HTMLFormElement>(null);
   useDismiss(ref, onClose);
   const { state: machine } = useMachine(identity);
   const base = raceBase(state, me);
-  // On Solo Friday's agent is Team's, so it isn't offered: picked by default for the second racer, half the race was refused.
+  // On Solo ACode's agent is Team's, so it isn't offered: picked by default for the second racer, half the race was refused.
   const tools = machine.tools.filter((t) => t.path && t.loggedIn !== false).map((t) => t.tool);
   const options: Racer[] = solo ? tools : ["friday", ...tools];
   const [racers, setRacers] = useState<Pick[]>(() => [

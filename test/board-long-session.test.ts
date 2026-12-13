@@ -17,7 +17,7 @@ test("a review that won't pass it fails, even when it quotes someone else's all 
 });
 
 test("held up is the agent saying so of itself, not the word anywhere in its report", () => {
-  assert.equal(saysBlocked("I've corrected my t1 findings. I also tried to message Codex and Chat directly, but Friday blocked both."), false);
+  assert.equal(saysBlocked("I've corrected my t1 findings. I also tried to message Codex and Chat directly, but ACode blocked both."), false);
   assert.equal(saysBlocked("The firewall blocked the scan, which is why there were zero events."), false);
   assert.equal(saysBlocked("I'm blocked on the API key: it isn't in the vault."), true);
   assert.equal(saysBlocked("Blocked: needs a decision on the schema."), true);
@@ -45,7 +45,7 @@ test("a turn that ended after its task was given, with the board hearing nothing
   ]);
   assert.equal(!!unheardEnd(lost, "t2", "l2"), true);
   // Settled: nothing more to do.
-  assert.equal(!!unheardEnd([...lost, { seq: 5, ts: 2000, actor: { id: "f", name: "Friday", kind: "system" }, lane: "l2", body: { type: "board.finished", id: "t2", lane: "l2", name: "Chat with me", status: "done", report: "r" } } as SessionEvent], "t2", "l2"), false);
+  assert.equal(!!unheardEnd([...lost, { seq: 5, ts: 2000, actor: { id: "f", name: "ACode", kind: "system" }, lane: "l2", body: { type: "board.finished", id: "t2", lane: "l2", name: "Chat with me", status: "done", report: "r" } } as SessionEvent], "t2", "l2"), false);
   // Its turn still to end, cut off by a lost connection (it carries on), or waiting on a person: not yet.
   assert.equal(!!unheardEnd(lost.slice(0, 3), "t2", "l2"), false);
   assert.equal(!!unheardEnd(at([[{ type: "board.claimed", id: "t2", lane: "l2", name: "c" } as EventBody, "l2"], [{ type: "run.ended", outcome: "done", cut: true } as EventBody, "l2"]]), "t2", "l2"), false);

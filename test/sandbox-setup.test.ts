@@ -1,5 +1,5 @@
 // How a sandbox is set up (runner/sandbox-setup.ts; Arun, 2026-12-01: "setup coding tools in the sandbox ... giving the users
-// options"): the image holds the tools picked, built from Friday's, the repo's dev container or a Dockerfile, with packages on top,
+// options"): the image holds the tools picked, built from ACode's, the repo's dev container or a Dockerfile, with packages on top,
 // named by what it's built from; a folder's lockfile suggests its first command; a setup that isn't safe to build is refused.
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";

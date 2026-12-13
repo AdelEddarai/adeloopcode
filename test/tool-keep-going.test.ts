@@ -11,7 +11,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "../
 
 const human: ActorRef = { id: "u-ada", name: "Ada", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 
 function log(rows: [ActorRef, EventBody, string?][]): SessionEvent[] {
   return rows.map(([actor, body, lane], i) => ({ seq: i + 1, ts: Date.now(), actor, body, ...(lane && lane !== MAIN_LANE ? { lane } : {}) }) as SessionEvent);

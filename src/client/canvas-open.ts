@@ -27,7 +27,7 @@ const ping = () => subs.forEach((f) => f());
 export function showCanvas(sid: string, entry: CanvasEntry): void {
   opened.set(sid, entry);
   ping();
-  dispatchEvent(new CustomEvent("friday:open-canvas", { detail: { sid } }));
+  dispatchEvent(new CustomEvent("acode:open-canvas", { detail: { sid } }));
 }
 
 /** Changes which item of what is open shows, without opening anything. */

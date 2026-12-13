@@ -6,7 +6,7 @@ import { MenuButton } from "./ui.js";
 const hereName = (): string => (/Mac/i.test(navigator.platform) ? "This Mac" : /Win/i.test(navigator.platform) ? "This PC" : "This computer");
 
 /**
- * Which Friday this window is, at the top of the sidebar, and a press to another (spec 15, the host switcher): this computer's and
+ * Which ACode this window is, at the top of the sidebar, and a press to another (spec 15, the host switcher): this computer's and
  * each host's, with what runs there; a host's window says so here, so it's never unclear which one you're working in. Shown once
  * there is a host, or in a host's own window.
  */
@@ -19,11 +19,11 @@ export function HostSwitcher() {
   return (
     <MenuButton
       className={`sb-host${now ? " on-host" : ""}`}
-      label={`Which Friday: ${now ? now.label : hereName()}. Switch to another`}
+      label={`Which ACode: ${now ? now.label : hereName()}. Switch to another`}
       width={260}
       items={() => [
         { heading: "Open" },
-        { label: hereName(), icon: "columns", sub: "Your own Friday, on this computer", checked: !now, onSelect: () => !!now && openHost("here") },
+        { label: hereName(), icon: "columns", sub: "Your own ACode, on this computer", checked: !now, onSelect: () => !!now && openHost("here") },
         ...hosts.map((h) => ({
           label: h.label,
           icon: "server" as const,

@@ -107,7 +107,7 @@ test("the runner's own exit 1 beside a summary of 0 failed is not proven, not a 
     const d = decide({ claims: [], agent: [c], friday: [], tries: 1 });
     assert.equal(d.phase, "unproven", runner);
     assert.doesNotMatch(d.why ?? "", /test failed/, runner);
-    // Friday's own run of it says the same.
+    // ACode's own run of it says the same.
     const f = fridayCheck("tests", runner, `$ ${runner}\n(exited 1)\n${out}`, 100);
     assert.equal(f.ran, false, runner);
     assert.equal(f.unsure, true, runner);
@@ -115,14 +115,14 @@ test("the runner's own exit 1 beside a summary of 0 failed is not proven, not a 
   }
 });
 
-test("a status that was another command's, with no summary to read, proves nothing: Friday runs the project's own", () => {
+test("a status that was another command's, with no summary to read, proves nothing: ACode runs the project's own", () => {
   const [c] = agentChecks(ran("npm test > /tmp/t.log 2>&1; grep -q ok /tmp/t.log", "Exit code 1", true), "main", 1, 10);
   assert.ok(c);
   assert.equal(c.ran, false);
   assert.equal(c.unsure, true);
   assert.match(c.why ?? "", /grep -q ok \/tmp\/t\.log.* exited 1 after it/);
   assert.match(checkCounts(c), /^not proven: /);
-  // Friday's run of the project's tests then decides it.
+  // ACode's run of the project's tests then decides it.
   const f = fridayCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 12\nℹ fail 0", 100);
   assert.equal(decide({ claims: [], agent: [c], friday: [f], tries: 1 }).phase, "verified");
 });

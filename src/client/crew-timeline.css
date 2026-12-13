@@ -15,7 +15,7 @@
 .ctl-title[data-tone="done"] { color: var(--green); }
 :is(.ctl-title, .ctl-line)[data-tone="needs"] { color: var(--amber); }
 :is(.ctl-title, .ctl-line)[data-tone="failed"] { color: var(--red); }
-/* Held for the plan's limit: said in the accent, as Friday's own word on what it is doing. */
+/* Held for the plan's limit: said in the accent, as ACode's own word on what it is doing. */
 .ctl-line[data-held] { color: var(--t-blue); }
 .ctl-act { display: flex; justify-content: flex-end; }
 .ctl-empty { margin: 0; padding: 24px 2px; color: var(--text-muted); font-size: 13px; }

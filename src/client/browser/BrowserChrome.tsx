@@ -214,7 +214,7 @@ export function Foot(p: FootProps) {
   );
 }
 
-/** A file:line that opens the file in Friday at that line. */
+/** A file:line that opens the file in ACode at that line. */
 export function SourceLink({ label, onOpen, className = "" }: { label: string; onOpen: () => void; className?: string }) {
   return (
     <button type="button" className={`bp-src ${className}`} title={`Open ${label}`} onClick={onOpen}>

@@ -237,7 +237,7 @@ npm start
 | 設定 | 預設值 | 用途 |
 | --- | --- | --- |
 | `PORT` | `4321` | Friday 監聽的埠，只限本機。 |
-| `FRIDAY_HOME` | `~/.friday` | 存放你的工作階段和設定的位置。 |
+| `ACODE_HOME` | `~/.friday` | 存放你的工作階段和設定的位置。 |
 | `--no-open` | | 啟動時不開啟瀏覽器。 |
 </details>
 
@@ -254,9 +254,9 @@ Friday 只監聽 `127.0.0.1`，所以你網路上的其他裝置都無法連到�
 - 每次開始工作階段，以及它是 Code 還是 Crew 工作階段。
 - 各記錄一次：第一次有程式工具準備就緒，以及第一次有代理完成一輪工作。
 
-絕不傳送：提示詞、程式碼、檔名或路徑、儲存庫名稱、電子郵件地址、帳號或登入資訊，以及工具寫出的任何內容。Friday 第一次開啟時會在歡迎畫面詢問你是否同意這些統計（如果你略過歡迎畫面，則在側邊欄以提示詢問），在你回答之前不會傳送任何東西。要關閉統計，可以使用 Settings › Data & backup › Share anonymous usage，或在執行 Friday 的環境中設定 `FRIDAY_NO_TELEMETRY=1` 或 `DO_NOT_TRACK=1`。
+絕不傳送：提示詞、程式碼、檔名或路徑、儲存庫名稱、電子郵件地址、帳號或登入資訊，以及工具寫出的任何內容。Friday 第一次開啟時會在歡迎畫面詢問你是否同意這些統計（如果你略過歡迎畫面，則在側邊欄以提示詢問），在你回答之前不會傳送任何東西。要關閉統計，可以使用 Settings › Data & backup › Share anonymous usage，或在執行 Friday 的環境中設定 `ACODE_NO_TELEMETRY=1` 或 `DO_NOT_TRACK=1`。
 
-當你詢問 pull request、issue 和技能時，它會與 GitHub 溝通。每個工具的剩餘額度盡可能從工具本身取得：Claude Code 的來自它執行時的回報（絕不讀取它的登入資訊），Codex 的來自它自己的 app server，Copilot 的透過你的 GitHub CLI 取得。Cursor 不在你的電腦上保存這些資訊，所以 Friday 會發出與 Cursor 自己的 CLI 相同的請求，只傳到 Cursor 的伺服器，不會傳到別處。對於其他在你電腦上保存登入資訊的工具（Kilo、OpenCode、Grok、Factory Droid、Antigravity、Cline、Amp 等），Friday 只在本機讀取登入資訊，用來向該工具自己的伺服器查詢你還剩多少額度。這些資訊不會傳到別處，絕不會傳給我們，也絕不會進入使用統計。Friday 絕不切換工具所登入的帳號。你在 Settings › Your models 中加入的模型從你的電腦直接呼叫，它的金鑰保存在本機，只傳給該模型自己的伺服器。桌面 App 在開啟期間也會向 GitHub 查詢新版本（啟動時、你切回 App 時，以及每十分鐘一次），從 GitHub 下載，並在你重新啟動時安裝（設定 `FRIDAY_NO_UPDATE_CHECK=1` 可關閉）。
+當你詢問 pull request、issue 和技能時，它會與 GitHub 溝通。每個工具的剩餘額度盡可能從工具本身取得：Claude Code 的來自它執行時的回報（絕不讀取它的登入資訊），Codex 的來自它自己的 app server，Copilot 的透過你的 GitHub CLI 取得。Cursor 不在你的電腦上保存這些資訊，所以 Friday 會發出與 Cursor 自己的 CLI 相同的請求，只傳到 Cursor 的伺服器，不會傳到別處。對於其他在你電腦上保存登入資訊的工具（Kilo、OpenCode、Grok、Factory Droid、Antigravity、Cline、Amp 等），Friday 只在本機讀取登入資訊，用來向該工具自己的伺服器查詢你還剩多少額度。這些資訊不會傳到別處，絕不會傳給我們，也絕不會進入使用統計。Friday 絕不切換工具所登入的帳號。你在 Settings › Your models 中加入的模型從你的電腦直接呼叫，它的金鑰保存在本機，只傳給該模型自己的伺服器。桌面 App 在開啟期間也會向 GitHub 查詢新版本（啟動時、你切回 App 時，以及每十分鐘一次），從 GitHub 下載，並在你重新啟動時安裝（設定 `ACODE_NO_UPDATE_CHECK=1` 可關閉）。
 
 </details>
 

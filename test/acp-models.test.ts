@@ -1,5 +1,5 @@
 // A tool spoken to over ACP that lists its models the older way: `models` beside the conversation it opened (availableModels,
-// currentModelId), one taken by `session/set_model`. T3 Code and Orca read both shapes; Friday read only the `model` option, so
+// currentModelId), one taken by `session/set_model`. T3 Code and Orca read both shapes; ACode read only the `model` option, so
 // such a tool's picker stayed empty and a picked model was never sent.
 import assert from "node:assert/strict";
 import test from "node:test";

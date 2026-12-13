@@ -62,7 +62,7 @@ test("a coding tool's rewind stands until the next message, and can be redone un
   assert.equal(rewoundNow([...log, said(10, "try again")]), null);
 });
 
-test("Friday's own agent's rewind is said but offers no redo", () => {
+test("ACode's own agent's rewind is said but offers no redo", () => {
   const log = [...twoTurns(), ev(9, { type: "folder.restored", sha: sha("b"), undo: sha("c"), restored: 1, removed: 0, rewoundTo: 5 })];
   assert.deepEqual(rewoundNow(log), { seq: 9, lane: "main", files: 1 });
   assert.deepEqual(turnsOf(log).map((t) => t.seq), [1], "what it set aside is not offered again");
@@ -161,7 +161,7 @@ test("a message queued while a run goes is the next run's turn, not the run that
   assert.deepEqual(filesFrom(log, 3), ["B.md"], "A.md was the first run's");
 });
 
-test("the extension tells Friday which files are unsaved, when that changes", async () => {
+test("the extension tells ACode which files are unsaved, when that changes", async () => {
   const dirty = require("../src/vscode-ext/friday/dirty.js");
   const docs: { isDirty: boolean; uri: { scheme: string; fsPath: string } }[] = [
     { isDirty: true, uri: { scheme: "file", fsPath: "/p/README.md" } },

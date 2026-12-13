@@ -2,13 +2,13 @@ import { createCipheriv, createHash, randomBytes } from "node:crypto";
 import type { Attention } from "../attention.js";
 
 /**
- * Notifications on your phone from the Friday on this computer (Arun, 2026-11-12, the phone app's phase 1: "tell me when I'm
+ * Notifications on your phone from the ACode on this computer (Arun, 2026-11-12, the phone app's phase 1: "tell me when I'm
  * needed", product/specs/07-mobile-app.md).
  *
  * Apple delivers a push only when it is signed with the app maker's key, and that key can't ship in open-source code. So this
  * computer seals what it has to say with a key the phone gave it as it paired (AES-256-GCM), and hands the sealed bytes to
- * Friday's push service, which asks Apple to deliver "Friday" plus them. On the phone the app's notification extension opens
- * them and shows the real words. Apple and the push service only ever see "Friday" and bytes they can't read.
+ * ACode's push service, which asks Apple to deliver "ACode" plus them. On the phone the app's notification extension opens
+ * them and shows the real words. Apple and the push service only ever see "ACode" and bytes they can't read.
  *
  * Only what needs the person is sent (an approval, a question, a stopped run, a run done), each once, and only while nobody is
  * looking at that session here: someone at the computer sees it already.
@@ -42,11 +42,11 @@ export interface PhonePushKV {
 /** Sends one sealed push to the service; resolves to its status (0 when it didn't answer). Replaced in tests. */
 export type RelaySend = (url: string, body: Record<string, unknown>) => Promise<number>;
 
-/** Friday's push service, unless FRIDAY_PUSH_RELAY names another (one you run yourself) or says "off". */
+/** ACode's push service, unless ACODE_PUSH_RELAY names another (one you run yourself) or says "off". */
 export const DEFAULT_RELAY = "https://www.app.tryfridaywork.com/api/push/relay";
 
 export const relayFromEnv = (env: NodeJS.ProcessEnv): string | null => {
-  const v = env.FRIDAY_PUSH_RELAY?.trim();
+  const v = env.ACODE_PUSH_RELAY?.trim();
   if (v === "off" || v === "0") return null;
   return v || DEFAULT_RELAY;
 };
@@ -79,7 +79,7 @@ export function noteFor(item: Attention): PushNote {
     mention: "",
   };
   return {
-    title: (item.title || "Friday").slice(0, 120),
+    title: (item.title || "ACode").slice(0, 120),
     body: `${lead[item.kind]}${item.text}`.slice(0, 240),
     sid: item.sid,
     kind: item.kind,
@@ -88,7 +88,7 @@ export function noteFor(item: Attention): PushNote {
   };
 }
 
-const SENT = "friday:phone:pushed";
+const SENT = "acode:phone:pushed";
 /** How long "sent already" is remembered: past that, an item still open a week later may push once more. */
 const KEEP_MS = 7 * 86_400_000;
 
@@ -160,7 +160,7 @@ export class PhonePush {
     const key = t && pushKey(t.key);
     if (!t || !key || Date.now() - (this.lastTest.get(id) ?? 0) < 10_000) return 0;
     this.lastTest.set(id, Date.now());
-    const note: PushNote = { title: "Friday", body: `Notifications from ${computer} reach this phone.`, sid: "", kind: "test" };
+    const note: PushNote = { title: "ACode", body: `Notifications from ${computer} reach this phone.`, sid: "", kind: "test" };
     const status = await (this.o.send ?? post)(this.o.relay, { token: t.token, env: t.env, sealed: seal(key, note), level: "active", thread: "" }).catch(() => 0);
     if (status === 410) await this.o.gone(t.id);
     return status;

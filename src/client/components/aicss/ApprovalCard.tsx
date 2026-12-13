@@ -243,7 +243,7 @@ export function ApprovalCard({
   className,
   mark,
 }: ApprovalCardProps) {
-  // The asker's recommended choice starts picked, so Enter takes it: most answers are that one (Friday's goal is speed).
+  // The asker's recommended choice starts picked, so Enter takes it: most answers are that one (ACode's goal is speed).
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(questions.filter((q) => q.recommended && q.options.includes(q.recommended)).map((q) => [q.id, q.recommended!])),
   );

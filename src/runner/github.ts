@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { execFile } from "node:child_process";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -11,21 +12,21 @@ import { childPath } from "./adapters.js";
  * somebody who has neither (the usual case on Solo, where there is no Connections page to send them to), Connect runs
  * GitHub's device flow: a code to type on github.com, approved in the browser, nothing pasted. The token goes where git
  * keeps its own logins (Git Credential Manager, the keychain), so a clone or push from a terminal uses it too, and to `gh`
- * when it is installed and signed out. Only when git has no credential store does it stay in a file of Friday's, readable
+ * when it is installed and signed out. Only when git has no credential store does it stay in a file of ACode's, readable
  * by this user alone. It is sent to GitHub and nowhere else.
  */
 
 const HOST = "github.com";
 /** What the connected login may do: read and write the repos and pull requests it can see, and tell which teams it's in. */
 const SCOPES = "repo read:org workflow";
-const RECORD = () => path.join(homedir(), ".friday", "github.json");
+const RECORD = () => path.join(acodeHome(), "github.json");
 
 export type TokenSource = "env" | "gh" | "git" | "friday";
 interface Found {
   token: string;
   source: TokenSource;
 }
-/** What Friday saved, so it can say the login is its own and take it back out. Holds the token only when git couldn't. */
+/** What ACode saved, so it can say the login is its own and take it back out. Holds the token only when git couldn't. */
 interface Saved {
   login: string;
   git?: boolean;
@@ -38,7 +39,7 @@ export interface GithubStatus {
   login?: string;
   avatar?: string;
   source?: TokenSource;
-  /** Friday put this login here, so Disconnect can take it out again. */
+  /** ACode put this login here, so Disconnect can take it out again. */
   managed?: boolean;
   ghInstalled: boolean;
   /** A connect waiting on the person: the code to type and where. */
@@ -124,7 +125,7 @@ export function machineToken(): Promise<Found | null> {
   return v;
 }
 /**
- * The environment that lets git and gh use the login Friday keeps itself, on a machine where neither git nor gh could
+ * The environment that lets git and gh use the login ACode keeps itself, on a machine where neither git nor gh could
  * keep it: a credential helper that answers from the environment (the token never goes on a command line, where any
  * process could read it) and GH_TOKEN for gh. Empty where git or gh hold a login of their own, so theirs is the one
  * that pushes. Set by name, so it stacks with whatever `-c` options a call already passes.
@@ -133,11 +134,11 @@ export async function authEnv(): Promise<Record<string, string>> {
   const found = await machineToken();
   if (!found || found.source !== "friday") return {};
   return {
-    FRIDAY_GH_TOKEN: found.token,
+    ACODE_GH_TOKEN: found.token,
     GH_TOKEN: found.token,
     GIT_CONFIG_COUNT: "1",
     GIT_CONFIG_KEY_0: `credential.https://${HOST}.helper`,
-    GIT_CONFIG_VALUE_0: `!f() { test "$1" = get && printf 'username=x-access-token\\npassword=%s\\n' "$FRIDAY_GH_TOKEN"; }; f`,
+    GIT_CONFIG_VALUE_0: `!f() { test "$1" = get && printf 'username=x-access-token\\npassword=%s\\n' "$ACODE_GH_TOKEN"; }; f`,
   };
 }
 
@@ -147,8 +148,8 @@ export function forgetToken(): void {
   who = null;
 }
 
-// FRIDAY_GITHUB_API: a stand-in GitHub for the end-to-end tests (e2e/local-eng-a.spec.ts), never set in use.
-const apiBase = () => process.env.FRIDAY_GITHUB_API || "https://api.github.com";
+// ACODE_GITHUB_API: a stand-in GitHub for the end-to-end tests (e2e/local-eng-a.spec.ts), never set in use.
+const apiBase = () => process.env.ACODE_GITHUB_API || "https://api.github.com";
 const headers = (token: string) => ({ Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "friday" });
 
 let who: { token: string; at: number; login: string; avatar: string } | null = null;
@@ -188,9 +189,9 @@ async function post(url: string, body: Record<string, string>): Promise<Record<s
 }
 
 const FLOW_ERRORS: Record<string, string> = {
-  device_flow_disabled: "GitHub sign-in by code isn't switched on for Friday's GitHub app yet.",
-  incorrect_client_credentials: "Friday's GitHub app isn't set up on this server.",
-  unauthorized_client: "Friday's GitHub app isn't set up on this server.",
+  device_flow_disabled: "GitHub sign-in by code isn't switched on for ACode's GitHub app yet.",
+  incorrect_client_credentials: "ACode's GitHub app isn't set up on this server.",
+  unauthorized_client: "ACode's GitHub app isn't set up on this server.",
   access_denied: "The sign-in was cancelled on GitHub.",
   expired_token: "The code expired before it was used. Start again.",
 };
@@ -200,7 +201,7 @@ const FLOW_ERRORS: Record<string, string> = {
  * The waiting carries on here after this returns; `githubStatus` says when it's done.
  */
 export async function githubConnect(clientId: string): Promise<GithubStatus> {
-  if (!/^[\w.-]{8,64}$/.test(clientId)) throw new Error("Connecting GitHub isn't set up on this Friday server yet.");
+  if (!/^[\w.-]{8,64}$/.test(clientId)) throw new Error("Connecting GitHub isn't set up on this ACode server yet.");
   if (pending && pending.expiresAt > Date.now()) return githubStatus();
   lastError = "";
   const code = await post(`https://${HOST}/login/device/code`, { client_id: clientId, scope: SCOPES });
@@ -248,7 +249,7 @@ async function wait(clientId: string, device: string, interval: number, flow: No
   if (!flow.cancelled) done(FLOW_ERRORS.expired_token);
 }
 
-/** Put a new token where this computer's tools will find it: git's credential store, gh, or Friday's own file. */
+/** Put a new token where this computer's tools will find it: git's credential store, gh, or ACode's own file. */
 async function keep(token: string): Promise<void> {
   const me = await whoAmI(token);
   if ("status" in me) throw new Error("GitHub gave a login it then didn't accept. Try again.");
@@ -274,11 +275,11 @@ export async function githubKeepToken(token: string): Promise<GithubStatus> {
   return githubStatus();
 }
 
-/** Take out the login Friday put here. One somebody set up themselves (gh, their own git login) is theirs to remove. */
+/** Take out the login ACode put here. One somebody set up themselves (gh, their own git login) is theirs to remove. */
 export async function githubDisconnect(): Promise<GithubStatus> {
   githubCancel();
   const saved = await readSaved();
-  if (!saved) throw new Error("This GitHub login wasn't added by Friday. Sign out with `gh auth logout` or your git credential manager.");
+  if (!saved) throw new Error("This GitHub login wasn't added by ACode. Sign out with `gh auth logout` or your git credential manager.");
   if (saved.git) await exec("git", ["credential", "reject"], credential(`username=${saved.login}\n`), 10_000);
   const gh = await ghBin();
   if (saved.gh && gh) await exec(gh, ["auth", "logout", "--hostname", HOST, "--user", saved.login], undefined, 15_000);

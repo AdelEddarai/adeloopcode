@@ -82,7 +82,7 @@ export function boardLanes(state: SessionState, events: readonly SessionEvent[])
   const wait = new Map<string, Open>();
   // A run's end by its event, for an end that a later one corrects (run.ended `replaces`).
   const endedAt = new Map<number, Open>();
-  // What each lane was last asked, as its card's task has it: Friday's own nudges and a yes to a command are not a task.
+  // What each lane was last asked, as its card's task has it: ACode's own nudges and a yes to a command are not a task.
   const lastAsk = new Map<string, string>();
   const asks = new Map<number, string>();
   const prs = new Map<string, string>();
@@ -116,7 +116,7 @@ export function boardLanes(state: SessionState, events: readonly SessionEvent[])
     const lane = e.lane ?? MAIN_LANE;
     const b = e.body;
     if (b.type === "hub.task.started") {
-      // Friday starts a parallel run's tasks for whoever planned it: drawn from the session's lead, or its main agent.
+      // ACode starts a parallel run's tasks for whoever planned it: drawn from the session's lead, or its main agent.
       hand(idOf(state.lead && known.has(state.lead) ? state.lead : MAIN_LANE), idOf(b.lane), e.ts, "task");
       continue;
     }

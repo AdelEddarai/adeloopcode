@@ -3,7 +3,7 @@
 // where you can drag around and stuff to seee everything instead of thread tabs... and make it a page within the window").
 // A page: every thread of the project at once as its own tree (the thread, its agents side by side under it, each agent's
 // subagents hanging below), laid out on a map you drag and zoom, with a minimap. Rebuilt by hand from the kit's previews, in
-// Friday's tokens: grey connectors (colour is for state), time instead of dollars.
+// ACode's tokens: grey connectors (colour is for state), time instead of dollars.
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { HubAgent } from "../agents-hub.js";
@@ -127,9 +127,9 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   // How the map is laid out: a field of threads, or columns by where they stand (Needs you, Working, Done, Quiet).
-  const [layout, setLayout] = useState<"grid" | "state">(() => (readPref("friday.overview.layout") === "state" ? "state" : "grid"));
+  const [layout, setLayout] = useState<"grid" | "state">(() => (readPref("acode.overview.layout") === "state" ? "state" : "grid"));
   // Follow: the map goes to a thread as it starts working or comes to need you.
-  const [follow, setFollow] = useState(() => readPref("friday.overview.follow") === "1");
+  const [follow, setFollow] = useState(() => readPref("acode.overview.follow") === "1");
   // The thread picked with J and K (or a press on its ground), which Enter opens.
   const [sel, setSel] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
@@ -194,7 +194,7 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
   const go = useCallback(
     (t: Thread, lane?: string) => {
       const invite = project.threads.find((r) => r.sid === t.sid)?.invite;
-      dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: t.sid, ...(invite ? { invite } : {}) } }));
+      dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: t.sid, ...(invite ? { invite } : {}) } }));
       if (lane) focusAgent(t.sid, lane);
     },
     [project],
@@ -230,7 +230,7 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
   }, [measure, order.length]);
   // Where you left this project's map, for the window's life: back from a thread, it is as it was. Else fitted, so the first look
   // shows the whole project.
-  const viewKey = `friday.overview.view:${project.name}`;
+  const viewKey = `acode.overview.view:${project.name}`;
   useLayoutEffect(() => {
     if (fitted.current || !order.length || !size.ww) return;
     fitted.current = true;
@@ -310,8 +310,8 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
         const t = order.find((x) => x.sid === sel);
         if (t) return (e.preventDefault(), go(t));
       }
-      if (e.key === "l") return (e.preventDefault(), setLayout((v) => (writePref("friday.overview.layout", v === "grid" ? "state" : "grid"), v === "grid" ? "state" : "grid")));
-      if (e.key === "f") return (e.preventDefault(), setFollow((v) => (writePref("friday.overview.follow", v ? "0" : "1"), !v)));
+      if (e.key === "l") return (e.preventDefault(), setLayout((v) => (writePref("acode.overview.layout", v === "grid" ? "state" : "grid"), v === "grid" ? "state" : "grid")));
+      if (e.key === "f") return (e.preventDefault(), setFollow((v) => (writePref("acode.overview.follow", v ? "0" : "1"), !v)));
       if (e.key === "n" && onNew) return (e.preventDefault(), onNew(project.id));
       const step = 80;
       const arrows: Record<string, [number, number]> = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
@@ -572,7 +572,7 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
         <div className="pov-status-r">
           {/* Land it and Release for the project's folder (LandPage.tsx, ReleasePage.tsx; Arun's workflow boost, 2026-12-02). */}
           {(["land", "release"] as const).map((kind) => (
-            <button key={kind} type="button" className="pov-tog" onClick={() => dispatchEvent(new CustomEvent("friday:land-page", { detail: { kind, root: project.threads.flatMap((t) => t.repos ?? []).find((u) => u.path && !u.made)?.path } }))} title={kind === "land" ? "Merge the project's finished branches into your build, tested" : "The project's release checklist as gates"}>
+            <button key={kind} type="button" className="pov-tog" onClick={() => dispatchEvent(new CustomEvent("acode:land-page", { detail: { kind, root: project.threads.flatMap((t) => t.repos ?? []).find((u) => u.path && !u.made)?.path } }))} title={kind === "land" ? "Merge the project's finished branches into your build, tested" : "The project's release checklist as gates"}>
               <Icon name={kind === "land" ? "gitMerge" : "flag"} size={13} />
               {kind === "land" ? "Land it" : "Release"}
             </button>
@@ -581,7 +581,7 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
             <Icon name="list" size={13} />
             Audit
           </button>
-          <button type="button" className="pov-tog" aria-pressed={follow} onClick={() => setFollow((v) => (writePref("friday.overview.follow", v ? "0" : "1"), !v))} title="Go to a thread as it starts working or comes to need you · F">
+          <button type="button" className="pov-tog" aria-pressed={follow} onClick={() => setFollow((v) => (writePref("acode.overview.follow", v ? "0" : "1"), !v))} title="Go to a thread as it starts working or comes to need you · F">
             <i className={follow ? "on" : ""} aria-hidden />
             Follow
           </button>
@@ -592,7 +592,7 @@ export default function ProjectOverview({ identity, sid, recents, projects, onBa
                 ["state", "By state"],
               ] as const
             ).map(([k, label]) => (
-              <button key={k} type="button" className={layout === k ? "on" : ""} aria-pressed={layout === k} onClick={() => (writePref("friday.overview.layout", k), setLayout(k))} title="L">
+              <button key={k} type="button" className={layout === k ? "on" : ""} aria-pressed={layout === k} onClick={() => (writePref("acode.overview.layout", k), setLayout(k))} title="L">
                 {label}
               </button>
             ))}

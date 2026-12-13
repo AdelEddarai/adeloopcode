@@ -5,9 +5,9 @@ import { ENGINE_MODEL_INFO, type EngineEffort, type EngineTool, type RouteTier }
 /**
  * Picking a model from the task.
  *
- * Nothing used to: Friday's agent ran the session's one model on every step, and a coding tool ran the model its lane was
+ * Nothing used to: ACode's agent ran the session's one model on every step, and a coding tool ran the model its lane was
  * started with. Here a task is read for how hard it is (a few words count: a refactor across the codebase is not a typo), and
- * that, with what the run is doing and how much allowance is left, picks the model: Friday for the everyday steps, Friday Pro
+ * that, with what the run is doing and how much allowance is left, picks the model: ACode for the everyday steps, ACode Pro
  * for the hard parts while its window has room. Every pick comes with why, said in a line and shown at a glance (RouteWhy).
  *
  * Pure: the same task and state always pick the same, so a pick can be explained and tested. Sessions on Auto run what it picks;
@@ -17,10 +17,10 @@ import { ENGINE_MODEL_INFO, type EngineEffort, type EngineTool, type RouteTier }
 /** The router itself only ever picks low, medium or high; the higher two are a person's pin (`lane.effort`). */
 export type Effort = EngineEffort;
 
-/** The model a session picks to have Friday choose for it. */
+/** The model a session picks to have ACode choose for it. */
 export const AUTO_MODEL = "auto";
 export const isAuto = (id: string | undefined | null): boolean => id === AUTO_MODEL;
-/** Friday Pro: the frontier model Auto reaches for. The hosted Friday's; the open-source edition has no Friday models. */
+/** ACode Pro: the frontier model Auto reaches for. The hosted ACode's; the open-source edition has no ACode models. */
 export let FRONTIER_MODEL = "";
 
 /**
@@ -166,7 +166,7 @@ export interface ModelFit {
   trial?: boolean;
 }
 
-/** Each model a tool can be routed to, by its id in the tool, weighed for the task. Empty for a tool Friday has no figures for. */
+/** Each model a tool can be routed to, by its id in the tool, weighed for the task. Empty for a tool ACode has no figures for. */
 const ROUTABLE: Partial<Record<EngineTool, string[]>> = {
   claude: ["opus", "sonnet", "haiku", "fable"],
   // 6.2 Astra in 6 Astra's place (as able, for less); both Sols, so its figures decide between them (2026-11-19).
@@ -269,12 +269,12 @@ export const forValue = (pick: { success: number }, all: { success: number }[]) 
 
 const pctOf = (p: number) => `${Math.round(p * 100)}%`;
 
-// ── Friday's own agent ──────────────────────────────────────────────
+// ── ACode's own agent ──────────────────────────────────────────────
 
 /** How full a window may get before Auto stops reaching for it by itself: the rest is left for picking it by hand. */
 const KEEP_BACK = 0.9;
 
-export interface FridayStep {
+export interface ACodeStep {
   tier: RouteTier;
   /** Why the task reads as its tier (taskTier). */
   tierWhy: string;
@@ -282,7 +282,7 @@ export interface FridayStep {
   exploring: number;
   /** Steps in a row whose tools failed. */
   failing: number;
-  /** Friday Pro's allowance in this window: whether the plan has it at all, how much of it is spent, and when it starts over. */
+  /** ACode Pro's allowance in this window: whether the plan has it at all, how much of it is spent, and when it starts over. */
   frontier: { allowed: boolean; used: number; limit: number; resetsAt?: number | null };
   /** What runs here have shown (route-learning.ts). */
   learned?: Learned;
@@ -290,42 +290,42 @@ export interface FridayStep {
   repo?: string;
 }
 
-/** What Auto runs for one step of Friday's agent. `model` "" is Friday's own. */
-export interface FridayPick {
+/** What Auto runs for one step of ACode's agent. `model` "" is ACode's own. */
+export interface ACodePick {
   model: string;
   effort: Effort;
   why: string;
-  /** Friday Pro's share of its window still free, 0 to 1, for the glance; null without it on the plan. */
+  /** ACode Pro's share of its window still free, 0 to 1, for the glance; null without it on the plan. */
   frontierLeft: number | null;
 }
 
 const EFFORT: Record<RouteTier, Effort> = { light: "low", standard: "medium", heavy: "high" };
 
 /**
- * One step of Friday's agent. Friday Pro gets hard work right far more often than Friday's own model, and costs a window that is
+ * One step of ACode's agent. ACode Pro gets hard work right far more often than ACode's own model, and costs a window that is
  * small, so it goes where it changes the result: hard work, a run that keeps failing, and everyday work while the window has room
  * to spare (an allowance left unused when the window starts over is worth nothing). Reading the code, and light work, stay on
- * Friday's own. The last tenth of the window is left for picking Pro by hand.
+ * ACode's own. The last tenth of the window is left for picking Pro by hand.
  */
-export function routeFriday(s: FridayStep): FridayPick {
+export function routeACode(s: ACodeStep): ACodePick {
   const { allowed, used, limit } = s.frontier;
   const frontierLeft = !allowed ? null : limit >= Number.MAX_SAFE_INTEGER ? 1 : limit > 0 ? Math.max(0, 1 - used / limit) : 0;
   const roomy = frontierLeft !== null && frontierLeft > 1 - KEEP_BACK;
   // Plenty left, or about to start over with some left: spending it now costs nothing later.
   const soon = !!s.frontier.resetsAt && s.frontier.resetsAt - Date.now() < 30 * 60_000;
   const spare = frontierLeft !== null && (frontierLeft >= 0.5 || (soon && frontierLeft >= 0.15));
-  const base = BENCH["friday:base"]!;
-  const pro = BENCH["friday:pro"]!;
+  const base = BENCH["acode:base"]!;
+  const pro = BENCH["acode:pro"]!;
   const likely = (model: string, b: Bench) => {
-    const { seen, local } = seenOf(s.learned ?? {}, `friday:${model}:${s.tier}`, s.repo);
+    const { seen, local } = seenOf(s.learned ?? {}, `acode:${model}:${s.tier}`, s.repo);
     return learnedSuccess(successFor(b.solve, s.tier), seen, local);
   };
   const odds = (model: string, b: Bench) => pctOf(likely(model, b));
-  const onBase = (why: string, effort: Effort = EFFORT[s.tier]): FridayPick => ({ model: "", effort, why, frontierLeft });
-  const onPro = (why: string, effort: Effort): FridayPick => ({ model: FRONTIER_MODEL, effort, why, frontierLeft });
+  const onBase = (why: string, effort: Effort = EFFORT[s.tier]): ACodePick => ({ model: "", effort, why, frontierLeft });
+  const onPro = (why: string, effort: Effort): ACodePick => ({ model: FRONTIER_MODEL, effort, why, frontierLeft });
   if (s.failing >= 2) return roomy ? onPro("its last steps failed", "high") : onBase(allowed ? "its last steps failed; Pro's window is nearly spent" : "its last steps failed", "high");
   if (s.exploring >= 2) return onBase("reading the code", s.tier === "heavy" ? "medium" : EFFORT[s.tier]);
-  // Friday's own is enough for hard work only once runs here have shown it is, as good as Pro or above the floor.
+  // ACode's own is enough for hard work only once runs here have shown it is, as good as Pro or above the floor.
   const baseOk = likely("base", base) >= Math.min(FLOOR[s.tier], likely("pro", pro) - SLACK[s.tier]);
   if ((s.tier === "heavy" && !baseOk) || (!baseOk && s.tier === "standard" && spare)) {
     if (roomy) return onPro(`${s.tierWhy} · Pro ${odds("pro", pro)} vs ${odds("base", base)}`, "medium");
@@ -376,7 +376,7 @@ const nameOf = (tool: EngineTool, m: string) => ENGINE_MODEL_INFO[tool].find((x)
 /**
  * The model a coding tool would run a task on: the cheapest correct result among its models good enough for the work (pickFit), and
  * the words of why. After a miss, one model up from the one that missed, whatever the tier reads; on the strongest already, it
- * thinks harder instead where the tool takes an effort. Null for a tool Friday has no figures for: it picks its own.
+ * thinks harder instead where the tool takes an effort. Null for a tool ACode has no figures for: it picks its own.
  */
 export function routeTool(tool: EngineTool, tier: RouteTier, tierWhy: string, windows: ToolWindow[] = [], learned: Learned = {}, o: RouteOpts = {}): { model: string; effort?: Effort; why: string; fit: ModelFit } | null {
   const fits = fitModels(tool, tier, windows, learned, { ...(o.repo ? { repo: o.repo } : {}), ...(o.kind ? { kind: o.kind } : {}) });
@@ -462,7 +462,7 @@ export interface ToolRank {
   value?: boolean;
   /** The model it would run the task on (routeTool); null for a tool that picks its own. */
   model: string | null;
-  /** How likely that model is to get it right; null for a tool Friday has no figures for. */
+  /** How likely that model is to get it right; null for a tool ACode has no figures for. */
   success: number | null;
   /** 0 to 1: how much of its fullest limit is free; null when it doesn't say. */
   room: number | null;
@@ -483,7 +483,7 @@ function roomOf(o: ToolOption, now: number): number | null {
  * The coding tools in order of fit for a task, each with the model it would take it on. Tools that can't run it come last. Among
  * the rest, those whose model is good enough (as pickFit judges, across tools) come first, ordered by the cost of a correct result,
  * made dearer as a tool's limits fill: a window nearly spent is worth more than one with room, unless it starts over soon. Then
- * tools Friday has no figures for, by room left. A suggestion only: the person picks.
+ * tools ACode has no figures for, by room left. A suggestion only: the person picks.
  */
 export function rankTools(tier: RouteTier, options: ToolOption[], tierWhy = "", learned: Learned = {}, o: { repo?: string; kind?: string | null; attended?: boolean; now?: number } = {}): ToolRank[] {
   const now = o.now ?? Date.now();

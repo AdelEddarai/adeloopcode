@@ -10,7 +10,7 @@ function rig(env: NodeJS.ProcessEnv = {}, tools = [{ tool: "claude", ready: true
   let day = "2026-10-30T09:00:00Z";
   const u = usageCounts({
     store: { hget: async (_k, f) => kept.get(f) ?? null, hset: async (_k, f, v) => void kept.set(f, v) },
-    key: "friday:usage",
+    key: "acode:usage",
     version: async () => "0.2.1",
     tools: async () => tools,
     desktop: true,
@@ -52,13 +52,13 @@ test("usage counts: nothing is sent until the notice has been shown, and then on
   assert.ok(USAGE_HOST.startsWith("https://"));
 });
 
-test("usage counts: turned off in Settings, by FRIDAY_NO_TELEMETRY or by DO_NOT_TRACK, nothing goes", async () => {
+test("usage counts: turned off in Settings, by ACODE_NO_TELEMETRY or by DO_NOT_TRACK, nothing goes", async () => {
   const off = rig();
   await off.u.set({ told: true, on: false });
   await off.u.tick();
   await off.u.sessionStarted("crew");
   assert.equal(off.sent.length, 0);
-  for (const env of [{ FRIDAY_NO_TELEMETRY: "1" }, { DO_NOT_TRACK: "1" }, { DO_NOT_TRACK: "true" }]) {
+  for (const env of [{ ACODE_NO_TELEMETRY: "1" }, { DO_NOT_TRACK: "1" }, { DO_NOT_TRACK: "true" }]) {
     const r = rig(env);
     await r.u.set({ told: true });
     await r.u.tick();

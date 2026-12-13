@@ -5,9 +5,9 @@ import path from "node:path";
 import { worktreeRoot } from "./git.js";
 
 /**
- * The web servers running on this computer, read from the system rather than from what Friday started (Arun, 2026-10-18:
- * "the dev servers not appearing in the environment and in the preview servers button"). Both lists only knew Friday's own
- * preview and the commands Friday's background tool started in exactly the session's folder, so a dev server Claude Code or
+ * The web servers running on this computer, read from the system rather than from what ACode started (Arun, 2026-10-18:
+ * "the dev servers not appearing in the environment and in the preview servers button"). Both lists only knew ACode's own
+ * preview and the commands ACode's background tool started in exactly the session's folder, so a dev server Claude Code or
  * Codex started from its own shell, one started in a terminal, or one an agent ran in its separate copy of the folder was
  * never listed, though it was right there on localhost.
  *
@@ -35,7 +35,7 @@ const run = (cmd: string, args: string[], timeout = 4000) =>
 /** Local addresses only: something listening on every interface is reachable here too; one bound to another address isn't. */
 const LOCAL = /^(?:\*|0\.0\.0\.0|127\.\d+\.\d+\.\d+|localhost|\[?::1?\]?|\[?::ffff:127\.\d+\.\d+\.\d+\]?)$/i;
 
-/** What a dev server's command looks like, for one running outside the project: Friday lists those, not every app with a port. */
+/** What a dev server's command looks like, for one running outside the project: ACode lists those, not every app with a port. */
 const DEV = /\b(?:node|bun|deno|npm|npx|pnpm|yarn|vite|next|nuxt|astro|remix|webpack|parcel|esbuild|turbo|nx|expo|metro|react-scripts|vue-cli-service|ng|svelte-kit|storybook|python\d*(?:\.\d+)?|uvicorn|gunicorn|flask|django|manage\.py|rails|puma|ruby|php|artisan|java|gradle|mvn|spring|dotnet|go|air|cargo|trunk|hugo|jekyll|eleventy|http-server|serve|live-server|wrangler|vercel|netlify|firebase|supabase)\b/i;
 
 /** Apps that serve HTTP on localhost but aren't anyone's project: a model server, a database's console, an editor's helper. */
@@ -148,7 +148,7 @@ export function shortCommand(cmd: string): string {
 /** Does the port answer HTTP? Any answer counts, a 404 included: only something that isn't a web server stays silent. */
 function answersHttp(host: string, port: number, ms = 600): Promise<boolean> {
   return new Promise((resolve) => {
-    const req = http.get({ host, port, path: "/", timeout: ms, headers: { "User-Agent": "Friday-port-check" } }, (res) => {
+    const req = http.get({ host, port, path: "/", timeout: ms, headers: { "User-Agent": "ACode-port-check" } }, (res) => {
       res.resume();
       resolve(true);
     });
@@ -224,7 +224,7 @@ async function belongs(dir: string | null, command: string, folder: string): Pro
   return !!a && a === b;
 }
 
-/** Set by dev-servers.ts: a server Friday keeps is stopped through its keeper, so it is not started again. Answers whether it was one. */
+/** Set by dev-servers.ts: a server ACode keeps is stopped through its keeper, so it is not started again. Answers whether it was one. */
 let managedStop: ((pid: number, port: number) => Promise<boolean>) | null = null;
 export const onStopServer = (fn: (pid: number, port: number) => Promise<boolean>) => void (managedStop = fn);
 
@@ -242,7 +242,7 @@ export function listServers(folder: string): Promise<LocalServer[]> {
 async function scan(folder: string): Promise<LocalServer[]> {
   const win = process.platform === "win32";
   const raw = win ? parseNetstat(await run("netstat", NETSTAT_ARGS)) : parseLsof(await run("lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"]));
-  // Friday's own ports (this runner's local API, its live views) aren't the person's servers.
+  // ACode's own ports (this runner's local API, its live views) aren't the person's servers.
   const rows = raw.filter((r) => r.pid !== process.pid);
   const byPort = new Map<number, Raw>();
   for (const r of rows) if (!byPort.has(r.port)) byPort.set(r.port, r);
@@ -269,8 +269,8 @@ async function scan(folder: string): Promise<LocalServer[]> {
 export async function stopServer(folder: string, port: number): Promise<{ stopped: boolean; error?: string }> {
   cache = null;
   const s = (await listServers(folder)).find((x) => x.port === port);
-  if (!s) return { stopped: false, error: `Nothing Friday knows of is serving localhost:${port} any more.` };
-  if (s.pid === process.pid || s.pid === process.ppid) return { stopped: false, error: "That's Friday itself." };
+  if (!s) return { stopped: false, error: `Nothing ACode knows of is serving localhost:${port} any more.` };
+  if (s.pid === process.pid || s.pid === process.ppid) return { stopped: false, error: "That's ACode itself." };
   if (managedStop && (await managedStop(s.pid, s.port))) return (cache = null), { stopped: true };
   const alive = () => {
     try {

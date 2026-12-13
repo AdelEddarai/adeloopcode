@@ -10,7 +10,7 @@ let pending: PageIntent | null = null;
 
 export function askPage(intent: PageIntent): void {
   pending = intent;
-  dispatchEvent(new CustomEvent("friday:intent", { detail: intent }));
+  dispatchEvent(new CustomEvent("acode:intent", { detail: intent }));
 }
 
 /** Takes the intent if it is this one: true once, then it's gone. */
@@ -26,7 +26,7 @@ export function useIntent(intent: PageIntent, run: () => void): void {
   useEffect(() => {
     if (takeIntent(intent)) latest.current();
     const on = () => takeIntent(intent) && latest.current();
-    addEventListener("friday:intent", on);
-    return () => removeEventListener("friday:intent", on);
+    addEventListener("acode:intent", on);
+    return () => removeEventListener("acode:intent", on);
   }, [intent]);
 }

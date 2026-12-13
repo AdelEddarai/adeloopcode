@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { copyFile, lstat, mkdir, readdir, readFile, realpath, rename, rm, rmdir, stat, symlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -13,7 +14,7 @@ import { NO_WRITE, objectShape, readJson, updateJson } from "../safe-file.js";
  *   folder's SHA-256 (read from 2.1.307 itself), so two sign-ins sit side by side and neither signs the other out;
  * - Codex, CODEX_HOME: its auth.json is in there.
  * The tool's own folder (~/.claude, ~/.codex, or whatever the person set) is always the account "default". Each one added gets
- * ~/.friday/accounts/<tool>/<id>, linked back to the default folder for everything that isn't the sign-in or the tool's runtime
+ * ~/.acode/accounts/<tool>/<id>, linked back to the default folder for everything that isn't the sign-in or the tool's runtime
  * state: settings, skills, plugins, hooks and, above all, the conversations, so one account carries on a conversation another
  * started (SHARED). Claude Code's `.claude.json` (MCP servers, trusted folders) is merged in, less the sign-in's fields
  * (mergeClaudeState). Done as T3 Code and Orca do it: never HOME, which would hide the keychain sign-in.
@@ -46,7 +47,7 @@ type Store = Partial<Record<AccountTool, ToolAccount[]>> & {
   preferred?: Partial<Record<AccountTool, string>>;
 };
 
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const storeFile = () => path.join(stateDir(), "accounts.json");
 export const accountsRoot = () => path.join(stateDir(), "accounts");
 

@@ -4,7 +4,7 @@ import type { SessionEvent } from "./types.js";
 
 /**
  * Why a run started (Arun, 2026-11-15, after "too many agents, no way to tell why each one is active"): a person asked, a crew mate
- * handed it over or asked, a routine came round, a wake it set went off, Friday checked or nudged it, another session or an app
+ * handed it over or asked, a routine came round, a wake it set went off, ACode checked or nudged it, another session or an app
  * wrote. Read from what caused its run.started; the same words on the run in its chat and in its Spend.
  */
 export type WhyKind = "asked" | "mate" | "routine" | "goal" | "wake" | "friday" | "session" | "app";
@@ -20,7 +20,7 @@ const first = (name: string) => name.split(/\s+/)[0] || name;
 
 /** Why the run that `started` (its run.started) began, from the log; `me` is the person reading, said as "You". */
 export function whyRun(events: readonly SessionEvent[], started: SessionEvent, me?: string): Why {
-  if (started.body.type !== "run.started") return { kind: "friday", label: "Friday started it" };
+  if (started.body.type !== "run.started") return { kind: "friday", label: "ACode started it" };
   const causedBy = started.body.causedBy;
   // The log is in seq order: the cause is found by halving rather than walked to.
   let lo = 0;
@@ -31,7 +31,7 @@ export function whyRun(events: readonly SessionEvent[], started: SessionEvent, m
     else hi = mid;
   }
   const cause = events[lo]?.seq === causedBy ? events[lo]! : undefined;
-  if (!cause || cause.body.type !== "instruction") return { kind: "friday", label: "Friday started it" };
+  if (!cause || cause.body.type !== "instruction") return { kind: "friday", label: "ACode started it" };
   const b = cause.body;
   if (b.peer) return { kind: "session", label: "From another session" };
   if (b.via === "api") return { kind: "app", label: "From an app" };
@@ -58,10 +58,10 @@ export function whyRun(events: readonly SessionEvent[], started: SessionEvent, m
   if (/^\[Workflow/i.test(text)) return { kind: "routine", label: "Workflow step" };
   if (b.check) return { kind: "friday", label: "A check failed" };
   if (b.keepGoing) return { kind: "friday", label: "Carrying on" };
-  if (/^\[Friday\] You said /.test(text)) return { kind: "friday", label: "Friday checked a claim" };
-  if (/^\[Friday\] Nothing has happened/.test(text)) return { kind: "friday", label: "Friday nudged it" };
-  if (/^\[Friday\] .*(ran out of usage|usage)/.test(text)) return { kind: "friday", label: "On its fallback" };
-  return { kind: "friday", label: "Friday asked" };
+  if (/^\[ACode\] You said /.test(text)) return { kind: "friday", label: "ACode checked a claim" };
+  if (/^\[ACode\] Nothing has happened/.test(text)) return { kind: "friday", label: "ACode nudged it" };
+  if (/^\[ACode\] .*(ran out of usage|usage)/.test(text)) return { kind: "friday", label: "On its fallback" };
+  return { kind: "friday", label: "ACode asked" };
 }
 
 /** The run.started of the run on `lane` that a block from `seq` on belongs to: the last one at or before it. */

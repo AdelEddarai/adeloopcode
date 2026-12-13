@@ -5,8 +5,8 @@ import type { Icon } from "./icons.js";
  * palette), kept apart from the page itself so that loads only when Settings opens (Settings.tsx, lazy in App).
  *
  * Eight pages where there were 21 (Arun, 2026-12-04, approving the redesign mock: "your mockups of settings ... is good"): what
- * Friday looks like and tells you (General), the coding tools and models (Coding tools), what agents remember and may do
- * (Agents), what happens after a run (Checks & review), the services Friday talks to (Connections), this computer, your phone and
+ * ACode looks like and tells you (General), the coding tools and models (Coding tools), what agents remember and may do
+ * (Agents), what happens after a run (Checks & review), the services ACode talks to (Connections), this computer, your phone and
  * your other computers (Devices), what is kept and what leaves (Storage & data), and About, set apart. The hosted edition adds
  * its team pages under Workspace. Search finds single settings (settings/registry.tsx), not pages.
  */

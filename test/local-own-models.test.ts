@@ -10,8 +10,8 @@ import { startLocal } from "../src/local/start.js";
 
 /**
  * Your own models in the open-source edition (Arun, 2026-10-26: "for open source let people also run their own models and stuff
- * too like we have for production"): a key, or a model on this computer, added in Settings › Your models, and Friday Code runs
- * on it. Friday's own models stay out, so a session on anything else waits for a coding tool as before.
+ * too like we have for production"): a key, or a model on this computer, added in Settings › Your models, and ACode Code runs
+ * on it. ACode's own models stay out, so a session on anything else waits for a coding tool as before.
  */
 
 type Seen = { auth?: string; model?: string; text: string };
@@ -56,7 +56,7 @@ test("an OpenAI-format server's answer streams back with its tool calls; a key g
   await assert.rejects(c.search(), ProviderError, "it has no web search");
 });
 
-test("on this computer, a session on your own model runs Friday Code on it, and any other waits for a coding tool", async (t) => {
+test("on this computer, a session on your own model runs ACode Code on it, and any other waits for a coding tool", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-own-"));
   // runner/own-models.ts keeps them in ~/.friday/models.json: this test's, never the real one.
   // USERPROFILE too: Windows finds the home folder there, and another test's models were read from the CI machine's own.
@@ -96,11 +96,11 @@ test("on this computer, a session on your own model runs Friday Code on it, and 
   for (const end = Date.now() + 20_000; Date.now() < end && !ev.some((e) => e.body.type === "run.ended"); await new Promise((r) => setTimeout(r, 100))) ev = await events(own);
   const ended = ev.findLast((e) => e.body.type === "run.ended");
   assert.equal(ended?.body.outcome, "done", ended?.body.error);
-  assert.equal(ev.find((e) => e.body.type === "agent.message")?.body.text, REPLY, "Friday Code's answer is the model's");
+  assert.equal(ev.find((e) => e.body.type === "agent.message")?.body.text, REPLY, "ACode Code's answer is the model's");
   assert.equal(fake.seen.length - before, 1);
   assert.match(fake.seen.at(-1)!.text, /Say hello, please\./, "with what was asked");
 
-  // Anything else: no Friday agent here to run it, and not an error either. Somebody else's own model can't be chosen.
+  // Anything else: no ACode agent here to run it, and not an error either. Somebody else's own model can't be chosen.
   const none = await call<Made>("/api/sessions", { title: "None", goal: "Do something." });
   const theirs = await call<Made>("/api/sessions", { title: "Theirs", model: "own:someone:abcd1234" });
   await instruct(theirs, "Hi");

@@ -8,12 +8,12 @@ import { MAIN_LANE, type EventBody, type SessionEvent } from "../src/types.js";
 
 const ada = { id: "ada", name: "Ada", kind: "human" as const };
 const kit = { id: "agent:kit", name: "Kit", kind: "agent" as const };
-const friday = { id: "friday", name: "Friday", kind: "system" as const };
+const friday = { id: "friday", name: "ACode", kind: "system" as const };
 let seq = 0;
 const ev = (actor: SessionEvent["actor"], body: EventBody, lane = MAIN_LANE): SessionEvent => ({ seq: ++seq, ts: seq, actor, body, ...(lane !== MAIN_LANE ? { lane } : {}) }) as SessionEvent;
 const say = (actor: SessionEvent["actor"], text: string, more: Record<string, unknown> = {}) => ev(actor, { type: "instruction", text, interrupt: false, attachments: [], ...more } as EventBody);
 
-test("one of a person's tasks a turn, with the other agents' and Friday's messages around the first", () => {
+test("one of a person's tasks a turn, with the other agents' and ACode's messages around the first", () => {
   seq = 0;
   const a = say(ada, "fix the cart");
   const m = say(kit, "fyi the tests are flaky");
@@ -42,10 +42,10 @@ test("what a person slipped into a turn is owed until it is checked on; one the 
   const back = ev(friday, { type: "instructions.requeued", seqs: [c.seq], steer: true } as EventBody);
   let events = [a, started, d0, b, db, m, dm, c, dc, back];
   assert.deepEqual(steeredOwed(events, MAIN_LANE), [b.seq], "the person's, taken, not the agent's, not the one put back");
-  // A teammate's message slipped into a turn that then failed goes back too (agents), never Friday's own.
+  // A teammate's message slipped into a turn that then failed goes back too (agents), never ACode's own.
   const km = say(kit, "can you check the flaky test?", { mesh: { id: "k1", kind: "ask", fromLane: "lk", fromName: "Kit", toName: "Ada", hop: 1, by: null } });
   const dk = ev(friday, { type: "instructions.delivered", seqs: [km.seq], steer: true } as EventBody);
-  const fm = say({ id: "agent", name: "Friday", kind: "agent" }, "The board is stuck", { mesh: { id: "f1", kind: "tell", fromLane: "x", fromName: "Friday", toName: "Ada", hop: 1, by: null } });
+  const fm = say({ id: "agent", name: "ACode", kind: "agent" }, "The board is stuck", { mesh: { id: "f1", kind: "tell", fromLane: "x", fromName: "ACode", toName: "Ada", hop: 1, by: null } });
   const df = ev(friday, { type: "instructions.delivered", seqs: [fm.seq], steer: true } as EventBody);
   assert.deepEqual(steeredOwed([...events, km, dk, fm, df], MAIN_LANE, true), [b.seq, km.seq]);
   assert.deepEqual(steeredOwed([...events, km, dk, fm, df], MAIN_LANE), [b.seq], "the check at a run's end asks only after the person's");

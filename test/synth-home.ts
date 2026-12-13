@@ -1,12 +1,12 @@
 /**
- * A Friday home with a long history, made up: for measuring how Friday starts and how much memory it holds with one (spec 13,
+ * A ACode home with a long history, made up: for measuring how ACode starts and how much memory it holds with one (spec 13,
  * Wave 2 · G), and for Wave 4's speed check (test/speed-budget.test.ts; Arun 2026-11-24: "Go all out and fix these problems").
  * Never a copy of anyone's data. The command is scripts/synth-home.mts.
  *
  * Writes `<home>/data.json` and `<home>/logs/*.jsonl` the way the open-source edition keeps them (src/local/kv.ts): every session
  * in the local person's list, its log in a file of its own. One session is big (`bigEvents` events, about `bigMb` MB, the size of
  * the longest real one seen); the rest share what is left of `mb`, some long, most short. `live: N` leaves the N newest sessions
- * as a restart would find them: a coding tool attached and its run going, from a Friday that is gone. Seeded, so the same options
+ * as a restart would find them: a coding tool attached and its run going, from a ACode that is gone. Seeded, so the same options
  * make the same home. Here, not in scripts/, so the tests that ship with the open-source edition can use it.
  */
 import { createHash } from "node:crypto";
@@ -37,7 +37,7 @@ export function synthHome(home: string, o: SynthOptions = {}): SynthHome {
   const BIG_MB = o.bigMb ?? 30;
   const LIVE = o.live ?? 0;
   if (existsSync(path.join(home, "data.json"))) throw new Error(`${home} already has a data.json: pick an empty folder.`);
-  const PREFIX = "friday:";
+  const PREFIX = "acode:";
   const ME = { id: "local", name: "You", kind: "human" as const };
   const VOCAB = "the a to of and in is it that for on with as this file test run src const function return error build agent session lane fix add change line import export value null await async type string number user server client page event log state".split(" ");
   let seed = 13;
@@ -115,7 +115,7 @@ export function synthHome(home: string, o: SynthOptions = {}): SynthHome {
     written += Buffer.byteLength(text);
     events += lines.length;
     rows.push({ k, t: "list", v: [], file: logFile(k), n: lines.length, b: Buffer.byteLength(text) });
-    // Read for secrets already, as a log Friday wrote itself is.
+    // Read for secrets already, as a log ACode wrote itself is.
     rows.push({ k: `${PREFIX}{${sid}}:shielded`, t: "string", v: String(lines.length) });
     rows.push({ k: `${PREFIX}{${sid}}:seen`, t: "hash", v: { [ME.id]: String(lines.length) } });
     mine.push(String(at), sid);
@@ -123,7 +123,7 @@ export function synthHome(home: string, o: SynthOptions = {}): SynthHome {
   const zset: string[] = [];
   for (let i = 0; i < mine.length; i += 2) zset.push(mine[i + 1]!, mine[i]!);
   rows.push({ k: `${PREFIX}mine:${ME.id}`, t: "zset", v: zset });
-  // Set up already: the welcome done, as on a computer that has used Friday for a while.
+  // Set up already: the welcome done, as on a computer that has used ACode for a while.
   writeFileSync(path.join(home, "data.json"), JSON.stringify(rows), { mode: 0o600 });
   return { home, sessions: SESSIONS, events, mb: Math.round(written / 1048576), live: LIVE };
 }

@@ -70,7 +70,7 @@ import {
  * The server side of "bring your own coding agent".
  *
  * A runner on someone's machine connects here and takes a lane. From then on
- * this hub does for that lane what the agent runtime does for Friday's own
+ * this hub does for that lane what the agent runtime does for ACode's own
  * agent — pick up queued instructions, mark them delivered, run a turn, end the
  * run — except the turn happens in the host's own CLI, not a model call.
  *
@@ -80,7 +80,7 @@ import {
  */
 
 export const SYSTEM_NOTE = [
-  "You are working inside a Friday session: several people watch your work live, and one of them, the driver, steers you.",
+  "You are working inside a ACode session: several people watch your work live, and one of them, the driver, steers you.",
   "Each message starts with the name of the person who sent it. Treat them as one team giving you one task.",
   // Plan, then work: the room reads the plan before the first file changes, and a wrong turn is caught there, not in a diff.
   "Plan before you change anything: read what the task points at, then say in a few short steps what you will change and in which files (use your todo list or plan tool if you have one), and only then start.",
@@ -98,11 +98,11 @@ export const SYSTEM_NOTE = [
   "When a request is done, finish with a short summary of what you changed and anything the team should check.",
   // Answers in the chat, not in files (Arun, 2026-11-18, as Claude Code, OpenBot and DuskBot keep it).
   "Answer in the chat. Don't create documentation, report, notes, summary or plan files (*.md, README) unless someone asked for that file: findings, plans and reviews go in your reply.",
-  "When something is clearer shown than said (numbers over time, how parts connect, a comparison, a before-and-after, a small tool to try), show it in your reply: ```mermaid for a diagram, ```svg for a drawing, or ```html for a page such as a chart, a dashboard or a small interactive tool. These render live in the session's chat. The page already has Friday's look, so build on it rather than styling from scratch: the variables --fg, --muted, --surface, --border, --accent, --good, --bad and --series-1 to --series-8, and the parts .card, .grid, .stat (with .label, .value and .delta.up or .delta.down), tables with .num cells, .badge and button.primary. Chart.js from cdn.jsdelivr.net is themed automatically: put each chart's canvas in a div with class chart, and leave its colours to the theme. Label series directly rather than relying on colour alone. Other libraries load from cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com or esm.sh (D3, three.js, p5.js, Leaflet with its map tiles, and the like), so it can be more than a chart: a 3D scene, a simulation, a map, an animated explainer, a small game or tool to try. It runs sandboxed with no network access beyond loading those, so put the data in the page. The people watching can copy it, download it (a page as an .html file, a drawing or diagram as an .svg) or open it full screen, so make it work at any size. Show when it helps someone understand, not as decoration.",
-  "The session has a Preview panel beside the chat. When someone asks to see, preview or load up the app or a page: start its dev server in the background (never in the foreground, where it blocks you), wait until it is serving, then call the friday show_preview tool with its address (or, without that tool, write the address on a line of its own as `Preview: http://localhost:PORT`), and Friday opens it in the Preview panel, where the people watching see it. To see a page yourself (to check your work after a change), call the friday preview_screenshot tool: Friday takes the picture on this computer without opening anything. Never launch Chrome or another browser, headless or not, or install one, to look: each opens an app on the person's computer. For an iOS app on a Mac, write `Preview: ios` on a line of its own instead: Friday builds the folder's Xcode project, runs it in an iOS simulator and shows its screen there.",
+  "When something is clearer shown than said (numbers over time, how parts connect, a comparison, a before-and-after, a small tool to try), show it in your reply: ```mermaid for a diagram, ```svg for a drawing, or ```html for a page such as a chart, a dashboard or a small interactive tool. These render live in the session's chat. The page already has ACode's look, so build on it rather than styling from scratch: the variables --fg, --muted, --surface, --border, --accent, --good, --bad and --series-1 to --series-8, and the parts .card, .grid, .stat (with .label, .value and .delta.up or .delta.down), tables with .num cells, .badge and button.primary. Chart.js from cdn.jsdelivr.net is themed automatically: put each chart's canvas in a div with class chart, and leave its colours to the theme. Label series directly rather than relying on colour alone. Other libraries load from cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com or esm.sh (D3, three.js, p5.js, Leaflet with its map tiles, and the like), so it can be more than a chart: a 3D scene, a simulation, a map, an animated explainer, a small game or tool to try. It runs sandboxed with no network access beyond loading those, so put the data in the page. The people watching can copy it, download it (a page as an .html file, a drawing or diagram as an .svg) or open it full screen, so make it work at any size. Show when it helps someone understand, not as decoration.",
+  "The session has a Preview panel beside the chat. When someone asks to see, preview or load up the app or a page: start its dev server in the background (never in the foreground, where it blocks you), wait until it is serving, then call the friday show_preview tool with its address (or, without that tool, write the address on a line of its own as `Preview: http://localhost:PORT`), and ACode opens it in the Preview panel, where the people watching see it. To see a page yourself (to check your work after a change), call the friday preview_screenshot tool: ACode takes the picture on this computer without opening anything. Never launch Chrome or another browser, headless or not, or install one, to look: each opens an app on the person's computer. For an iOS app on a Mac, write `Preview: ios` on a line of its own instead: ACode builds the folder's Xcode project, runs it in an iOS simulator and shows its screen there.",
   // The ADE redesign (Arun, 2026-12-06): agents made no show or show_ui calls since Dec 1, because Claude Code keeps MCP tools behind
   // ToolSearch where nothing names them. Named here, as the fences are, so an agent can load and call them directly.
-  "For a diagram of how the code fits together, write ```friday-graph: a line per part, `node id \"Label\" path/to/file.ts#symbol` (add `outside` for a service that isn't in the code), and `a -> b \"what it does\"` per link, or just `from: src/folder` to draw that folder from its imports. Friday draws it with each part opening its file, and marks what changed. If you have Friday's tools, two are worth calling directly (with ToolSearch they are `select:mcp__friday__show,mcp__friday__show_ui`): show puts a file or localhost page you made in the chat as itself, and show_ui draws a card (choices, a form, a table, a chart, stats). Test runs, edits, long outputs, dev servers and queries are drawn as cards by Friday from what you run, so you never need to show those.",
+  "For a diagram of how the code fits together, write ```friday-graph: a line per part, `node id \"Label\" path/to/file.ts#symbol` (add `outside` for a service that isn't in the code), and `a -> b \"what it does\"` per link, or just `from: src/folder` to draw that folder from its imports. ACode draws it with each part opening its file, and marks what changed. If you have ACode's tools, two are worth calling directly (with ToolSearch they are `select:mcp__friday__show,mcp__friday__show_ui`): show puts a file or localhost page you made in the chat as itself, and show_ui draws a card (choices, a form, a table, a chart, stats). Test runs, edits, long outputs, dev servers and queries are drawn as cards by ACode from what you run, so you never need to show those.",
   "The chat also draws Markdown tables (figures right-aligned), numbered plans, callouts (> [!NOTE], > [!WARNING], or a line starting \"Note:\" or \"Warning:\") and file paths in backticks (`src/app.ts:42`, which open the file), so prefer them to long prose when they fit. Maths is typeset from LaTeX: \\( … \\) inline, \\[ … \\] or $$ … $$ on their own lines for an equation (a single $ stays a dollar sign).",
 ].join(" ");
 
@@ -112,16 +112,16 @@ const MODES: EngineMode[] = ["plan", "edits", "full"];
 const STEER_ANSWER_MS = 15_000;
 /** Said with a person's message that reaches a coding tool mid-task. */
 /** Said with what a person sent with Send now: they cut in on purpose, so it comes before the step the agent was going to take next. */
-export const SEND_NOW_NOTE = "[Friday] The person pressed Send now while you were working: they want this taken in now, before you go on. Read it, act on it first, then carry on with your task from where you are, without starting over.";
-export const STEER_NOTE = "[Friday] The person wrote this while you were working. If it is a question, answer it in one line; if it changes what you are doing, take it in; then carry on from where you are, without starting over. If it is a new task, finish what you are on first, then do it: tasks go in the order they were sent, and none is left out.";
+export const SEND_NOW_NOTE = "[ACode] The person pressed Send now while you were working: they want this taken in now, before you go on. Read it, act on it first, then carry on with your task from where you are, without starting over.";
+export const STEER_NOTE = "[ACode] The person wrote this while you were working. If it is a question, answer it in one line; if it changes what you are doing, take it in; then carry on from where you are, without starting over. If it is a new task, finish what you are on first, then do it: tasks go in the order they were sent, and none is left out.";
 
-/** How Friday's check at the end of a run begins, the one asking after what a person wrote mid-turn (owedNote): found again by it. */
-export const OWED_HEAD = "[Friday] Before you finish:";
+/** How ACode's check at the end of a run begins, the one asking after what a person wrote mid-turn (owedNote): found again by it. */
+export const OWED_HEAD = "[ACode] Before you finish:";
 
 /**
  * A person's tasks, one a turn, in the order they were sent (Arun, 2026-11-16: "if i stack a bunch of tasks for the coding tool in
  * the coding session or even the agents like it will work in order of what was said to be worked on and nothing gets skipped"):
- * the queue up to its second message from a person, with the other agents' and Friday's messages around the first. Several of a
+ * the queue up to its second message from a person, with the other agents' and ACode's messages around the first. Several of a
  * person's tasks in one turn were one prompt the tool took as one job, did part of, and the rest was marked delivered and gone.
  * Work another agent handed over (assign_task, a board task) counts as a task too, each with a turn and a report of its own.
  */
@@ -150,8 +150,8 @@ export function steeredOwed(events: readonly SessionEvent[], lane: string, agent
     for (const q of e.body.seqs) {
       const m = bySeq.get(q);
       // Another agent's message too, when the turn it was slipped into failed or was stopped (agents): it was lost with the turn, and
-      // a teammate's question went unanswered (crew review, 2026-12-01). Never Friday's own notes or a carry-on.
-      const fromAgent = agents && m?.actor.kind === "agent" && m.actor.name !== "Friday" && m.body.type === "instruction" && !!m.body.mesh && !m.body.keepGoing;
+      // a teammate's question went unanswered (crew review, 2026-12-01). Never ACode's own notes or a carry-on.
+      const fromAgent = agents && m?.actor.kind === "agent" && m.actor.name !== "ACode" && m.body.type === "instruction" && !!m.body.mesh && !m.body.keepGoing;
       if ((m?.actor.kind !== "human" && !fromAgent) || m?.body.type !== "instruction" || m.body.approval) continue;
       if (run.slice(j + 1).some((x) => x.body.type === "instructions.requeued" && x.body.seqs.includes(q))) continue;
       if (!out.includes(q)) out.push(q);
@@ -171,7 +171,7 @@ export function owedNote(events: readonly SessionEvent[], seqs: readonly number[
 
 /**
  * A message that can be read mid-turn: words to the agent, from a person, another agent or another session's. Not a Stop or
- * a cut-short (they end the turn), a yes to what it asked, Friday's carry-on, files to read, one of the tool's own `/`
+ * a cut-short (they end the turn), a yes to what it asked, ACode's carry-on, files to read, one of the tool's own `/`
  * commands, an edit of one still queued, a hand-off, whose brief starts a turn of its own, or one that asks for a turn of its own
  * (ownTurn), whose answer is read from that turn (2026-10-27 audit).
  */
@@ -197,7 +197,7 @@ export function othersCap(handMode: EngineMode | undefined, othersFull: boolean)
   return handMode === "plan" ? "plan" : "edits";
 }
 /** Speaks for the session itself when a rule somebody set answers a question. */
-const FRIDAY: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const FRIDAY: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 const MAX_TEXT = 20_000;
 /** Enough of a past conversation to work from, without swamping every later prompt. */
 const MAX_IMPORT_TURNS = 60;
@@ -393,23 +393,23 @@ export function cutTurnOf(events: SessionEvent[], lane: string): { seqs: number[
 }
 
 /**
- * How big a coding tool's conversation may grow before Friday has it compacted between turns (its own /compact). Every step of
+ * How big a coding tool's conversation may grow before ACode has it compacted between turns (its own /compact). Every step of
  * a turn reads the whole conversation again: on record, Claude Code's lanes ended turns at 427k tokens on average and read
  * 3M cached tokens a turn, because a lane keeps one conversation going for days and the tool only compacts itself near its
- * window's end (Arun, 2026-10-24: "look into optimizing token spends"). FRIDAY_COMPACT_AT sets it; 0 turns it off.
+ * window's end (Arun, 2026-10-24: "look into optimizing token spends"). ACODE_COMPACT_AT sets it; 0 turns it off.
  *
- * A teammate's at half that (FRIDAY_TEAM_COMPACT_AT): its conversations run for days and most of its turns start on their own
+ * A teammate's at half that (ACODE_TEAM_COMPACT_AT): its conversations run for days and most of its turns start on their own
  * (messages, tasks, check-ins), each re-reading the lot, and what it must keep is in the board, its notes and its memory, which
  * every turn after a compaction is told again (Arun, 2026-10-31: "i am burning through my claude code usage pretty fast").
  */
 export const compactAt = (window?: number, team = false): number => {
-  const set = Number((team ? process.env.FRIDAY_TEAM_COMPACT_AT : undefined) ?? process.env.FRIDAY_COMPACT_AT ?? (team ? 100_000 : 200_000));
+  const set = Number((team ? process.env.ACODE_TEAM_COMPACT_AT : undefined) ?? process.env.ACODE_COMPACT_AT ?? (team ? 100_000 : 200_000));
   if (!set) return Infinity;
   // A small window: at half of it, so there is always room left for the turn itself.
   return window ? Math.min(set, Math.round(window / 2)) : set;
 };
 
-/** The tools whose own /compact Friday runs headless: Claude Code as typed, Codex over its app-server (runner.ts ownCommand). */
+/** The tools whose own /compact ACode runs headless: Claude Code as typed, Codex over its app-server (runner.ts ownCommand). */
 const COMPACTS = new Set<EngineTool>(["claude", "codex"]);
 
 /**
@@ -447,10 +447,10 @@ const laneLabel = (state: SessionState, lane: string) => (lane === MAIN_LANE ? "
 /** How long a server's claim on its runners outlives its last renewal. */
 const NODE_LEASE_S = 30;
 /** How long a runner that dropped has to come back before its lane is shown offline and its run ended. */
-const offlineGraceMs = () => Number(process.env.FRIDAY_OFFLINE_GRACE_MS ?? 20_000);
+const offlineGraceMs = () => Number(process.env.ACODE_OFFLINE_GRACE_MS ?? 20_000);
 /** Ways a runner leaves that cut a turn short without anybody choosing to: its instructions are put back (LaneHost.leave). */
 const DROPPED = new Set(["disconnected", "shutdown", "replaced"]);
-/** How recently a Friday run cut off by a restart may have been working for it to carry on by itself when the session is opened. */
+/** How recently a ACode run cut off by a restart may have been working for it to carry on by itself when the session is opened. */
 const CARRY_ON_MS = 30 * 60_000;
 
 
@@ -498,7 +498,7 @@ export class EngineHub {
   /** Set by the app: whether the person is Away (teammates.ts), when a coding tool's own question is theirs to answer. */
   personAway: (() => Promise<boolean>) | null = null;
   /**
-   * Set by the app (spec 25 items 2 and 5): at a turn's end with nothing queued and no keep-going reason of its own, what Friday says
+   * Set by the app (spec 25 items 2 and 5): at a turn's end with nothing queued and no keep-going reason of its own, what ACode says
    * to keep the run going (the task's done condition not met yet, or a question answered while the person is away), or null.
    */
   turnEnd: ((sid: string, lane: string) => Promise<string | null>) | null = null;
@@ -519,13 +519,13 @@ export class EngineHub {
     this.leaseTimer = setInterval(renew, (NODE_LEASE_S / 3) * 1000);
     this.leaseTimer.unref?.();
     // A wake for a coding tool's lane (a team's re-pump: Pause lifted, a usage limit or a budget's hold over) reaches the lane
-    // held here too, which decides again what it may run; before, a wake reached Friday's own agent alone.
+    // held here too, which decides again what it may run; before, a wake reached ACode's own agent alone.
     this.bus.onWake?.((sid, lane) => void this.hosts.get(`${sid}|${lane}`)?.pump());
   }
 
   /**
    * The only server there is (the open-source edition, on your own computer): another server's lanes are a previous run of this
-   * app, gone however recently its lease was renewed, since that lease is kept in Friday's own data and outlives a restart. Read
+   * app, gone however recently its lease was renewed, since that lease is kept in ACode's own data and outlives a restart. Read
    * as alive, they stayed "online" with no runner after a restart, so neither the boot's reattach nor the page's quiet reconnect
    * brought them back (Arun, 2026-10-30: "fix the app not connecting to computer after restart").
    */
@@ -546,7 +546,7 @@ export class EngineHub {
    * middle of, and with nothing left to deliver that run was logged as done.
    */
   async reap(sid: string, recheck = true, reattach?: { lane: string; hostId: string }): Promise<void> {
-    // One at a time per session: Friday bringing back what it had as it starts, and a page opening the same session meanwhile,
+    // One at a time per session: ACode bringing back what it had as it starts, and a page opening the same session meanwhile,
     // each read it still attached and each said it was gone, twice in the log.
     const before = this.reaping.get(sid);
     const p = (before ?? Promise.resolve()).catch(() => {}).then(() => this.reapNow(sid, recheck, reattach));
@@ -599,7 +599,7 @@ export class EngineHub {
         await this.store.append(sid, agent, { type: "run.ended", outcome: "error", error: `${agent.name} lost its connection when the server restarted. It carries on from where it was when it reconnects.`, cut: true }, { lane });
       }
     }
-    // Friday's own agent, cut off the same way: a server going down stops its run without ending it, and a run marked running
+    // ACode's own agent, cut off the same way: a server going down stops its run without ending it, and a run marked running
     // with nobody holding its lease blocked switching, committing, undoing and the shepherd for good. Woken, it carries on
     // from the log; a wake that finds the lane already running somewhere is a no-op, so this can't start it twice.
     // Only one cut off lately, though: opened days later, a run carrying on by itself would be spending on work nobody is
@@ -620,10 +620,10 @@ export class EngineHub {
 
   /**
    * The folder a session's coding agents are working in, read on behalf of
-   * whoever asked — Friday's own agent, usually, which has never seen it.
+   * whoever asked — ACode's own agent, usually, which has never seen it.
    *
    * A session can have several engines; the one named is used, otherwise the
-   * first connected one this lane may borrow (mayBorrow), in the session's own order: the one Friday's
+   * first connected one this lane may borrow (mayBorrow), in the session's own order: the one ACode's
    * agent describes in its prompt and asks a Manual machine's approval for.
    * The order connections happened to arrive in here is not that order (a
    * reconnect moves a machine to the end), and following it ran a command on
@@ -675,7 +675,7 @@ export class EngineHub {
     // A person who isn't the host, on a computer whose host hasn't raised others' reach (lane.othersFull, Security R2): a command,
     // push, preview or background job they press for goes no further than a message of theirs to that tool would. It went
     // straight to the machine at the host's own mode (2026-11-04 security review).
-    // `forPerson`: whose turn an agent's own call is part of (Friday's agent working for somebody), held the same way; null is a
+    // `forPerson`: whose turn an agent's own call is part of (ACode's agent working for somebody), held the same way; null is a
     // turn nobody is behind, which isn't the host's either. It decides only this, never which machine may be borrowed (`by`).
     const asker = by ?? (forPerson === undefined ? undefined : (forPerson ?? ""));
     if (asker !== undefined && asker !== host.info.hostId && !call.approved) {
@@ -731,7 +731,7 @@ export class EngineHub {
       if (other) return `${other[1].hostName}'s agent is already editing that folder on ${laneLabel(state, other[0])}.`;
       const run = runOf(state, lane);
       if (run.status !== "running" && run.status !== "paused") return null;
-      const name = (by && state.members[by]?.name) || (lane === MAIN_LANE ? state.driver : state.laneDrivers[lane])?.name || "Friday";
+      const name = (by && state.members[by]?.name) || (lane === MAIN_LANE ? state.driver : state.laneDrivers[lane])?.name || "ACode";
       const key = pathKey(root, os);
       const pen: Pen = { lane, machine, key, name, at: state.lastSeq, until: Date.now() + PEN_TTL_S * 1000, via };
       await this.store.redis.multi().hset(this.writersKey(sid), `${machine}|${key}`, JSON.stringify(pen)).expire(this.writersKey(sid), PEN_TTL_S).exec();
@@ -801,9 +801,9 @@ export class EngineHub {
       // Said as well as closed with: the hosted server's proxy drops a close's code and reason (see closeSaying).
       closeSaying(ws, code, why);
     };
-    // No tool at all is a folder lent to the session: Friday's own agent works
+    // No tool at all is a folder lent to the session: ACode's own agent works
     // in it through this same bridge. A tool we don't run is still a mistake.
-    if (p.tool && !ENGINE_TOOLS.includes(p.tool as EngineTool)) return reject(4000, `Friday doesn't run ${p.tool}. Connect ${toolList()} instead.`);
+    if (p.tool && !ENGINE_TOOLS.includes(p.tool as EngineTool)) return reject(4000, `ACode doesn't run ${p.tool}. Connect ${toolList()} instead.`);
     const tool = (p.tool as EngineTool) || undefined;
     // A conversation from another tool (a Claude Code session continued in Codex, say) cannot be resumed by this one: its transcript is
     // not in this tool's store. It comes in as history instead, which every agent in the room can read.
@@ -822,13 +822,13 @@ export class EngineHub {
     let lane = p.lane || MAIN_LANE;
     // On Solo only a session's owner brings an agent into it: a teammate's agent working beside them is Team.
     if (roleOf(state, p.me.id) !== "owner" && !(await this.core.collaborates(state))) return reject(4003, "This workspace is on Solo: only the session's owner can bring an agent. Working together needs Team.");
-    // An agent on one of the person's own models, Friday Code on it in this folder (model-lane.ts): the session owner's own model, added
+    // An agent on one of the person's own models, ACode Code on it in this folder (model-lane.ts): the session owner's own model, added
     // by them, as the runtime runs no other. Like a coding tool's, its lane is the person's own and no plan limits it.
     const ownModel = !tool && isOwnModel(p.model) ? p.model : "";
     if (ownModel && (p.me.id !== state.ownerId || ownModelParts(ownModel)?.owner !== p.me.id)) return reject(4003, "Only the session's owner can add an agent on their own model.");
     // Who is already editing this folder, on any lane but `skip`: see "One writer per folder" below.
     // Compared by machine and the repository the folder is in, links resolved on that machine (two subfolders of one
-    // checkout share its files and its git index), and counting a Friday lane writing through a lent folder there too.
+    // checkout share its files and its git index), and counting a ACode lane writing through a lent folder there too.
     const os = p.os || platformOf(p.cwd);
     const machine = p.machine || p.me.id;
     const root = p.root || p.real || p.cwd;
@@ -857,7 +857,7 @@ export class EngineHub {
       const first = await editing();
       if (first) return clashWith(first);
       const laneName = owner ? p.newLane.slice(0, 40) : `${p.me.name.split(" ")[0]}'s ${p.newLane}`.slice(0, 40);
-      // A coding tool's lane is the person's own, any number of them; a folder lent with no tool is a lane for Friday's agent,
+      // A coding tool's lane is the person's own, any number of them; a folder lent with no tool is a lane for ACode's agent,
       // which the plan limits like any other (it used to be counted as a tool, and went past the plan's limit).
       const r = await this.core.handle(p.sid, p.me, { type: "lane.add", name: laneName, control: { kind: "open" }, engine: !!tool || !!ownModel, ...(owner ? {} : { own: true }) });
       if (!r.ok) return reject(4000, r.error);
@@ -988,7 +988,7 @@ export class EngineHub {
     // A crew mate's apps, so the CLI kept warm for its first turn is started with only those (mate-apps.ts).
     if (host.mateApps) attached.apps = host.mateApps;
     if (host.mateCrew) attached.crew = true;
-    // Freehand: its CLI kept warm for the first turn is started without Friday's MCP server (runner.ts spec).
+    // Freehand: its CLI kept warm for the first turn is started without ACode's MCP server (runner.ts spec).
     if (host.freehand) attached.freehand = true;
     // Somebody there to answer the tool's own questions (live-question.ts): its CLI kept warm is started offering them.
     if (host.person) attached.person = true;
@@ -1077,9 +1077,9 @@ class LaneHost {
   private inFlight: number[] | null = null;
   /** Its turn's instructions were put back: the run is left going for the runner that comes back, not ended with an error. */
   private requeued = false;
-  /** Friday quit with this lane's turn under way, its instructions put back: the run's end is written as cut off (close). */
+  /** ACode quit with this lane's turn under way, its instructions put back: the run's end is written as cut off (close). */
   private cutByShutdown = false;
-  /** Why Friday ended the turn under way for going too long with nothing to show (run.stuck): its end is that error. */
+  /** Why ACode ended the turn under way for going too long with nothing to show (run.stuck): its end is that error. */
   private stuckWhy: string | null = null;
   /** Its tool's /compact failed on this connection (an older version, say): not tried again before every turn. */
   private compactFailed = false;
@@ -1101,7 +1101,7 @@ class LaneHost {
   steers = false;
   /** The person's Freehand default (Settings › Agents › Freehand), by host: set by the hub from the app's. */
   freehandDefault: ((hostId: string) => Promise<boolean>) | null = null;
-  /** Freehand (freehand.ts), as the session stood when last read: Friday adds nothing inside this lane's turns. */
+  /** Freehand (freehand.ts), as the session stood when last read: ACode adds nothing inside this lane's turns. */
   freehand = false;
   /** Whether the session runs freehand now, kept for what reads it between turns (onBus). */
   async freehandIn(state: SessionState): Promise<boolean> {
@@ -1172,12 +1172,12 @@ class LaneHost {
     return out.length ? `${out.join("\n\n")}\n\n` : "";
   }
   /**
-   * Whether this team lane's queue waits rather than starting a turn, when what is queued is all the agents' and Friday's: the
+   * Whether this team lane's queue waits rather than starting a turn, when what is queued is all the agents' and ACode's: the
    * person paused the team, or its tool is out of usage until its limit lifts (a message then woke it only to fail at once). The
    * app's re-pump starts it once that is over (Arun, 2026-10-28: "we need to ensure teams can work basically while you are away").
    */
   private async teamWaits(events: SessionEvent[], pending: number[], running = false): Promise<boolean> {
-    // An agent outside Friday speaking through its MCP (`via`) is no person here: it doesn't get past Pause or a budget (2026-11-02 review).
+    // An agent outside ACode speaking through its MCP (`via`) is no person here: it doesn't get past Pause or a budget (2026-11-02 review).
     const people = pending.flatMap((q) => ((a) => (a?.kind === "human" && !a.via ? [a.id] : []))(events.find((e) => e.seq === q)?.actor));
     // The app says whether a person's own message goes through, and whether a run ends here rather than taking the next turn.
     if (await this.teamPaused?.(people, running).catch(() => false)) return true;
@@ -1199,7 +1199,7 @@ class LaneHost {
     return !events.some((e) => e.seq > end.seq && (e.lane ?? MAIN_LANE) === this.lane && e.body.type === "engine.attached");
   }
   /**
-   * A coding session's tool out of usage: what was queued behind its turn (its own turn put back, the other agents' and Friday's
+   * A coding session's tool out of usage: what was queued behind its turn (its own turn put back, the other agents' and ACode's
    * words) waits for the limit to lift, as a crew mate's does (teamWaits), rather than going in at once to fail the same way. Seven
    * times in Arun's sessions (2026-12-02, 12-04) the turn after a limit started in the same millisecond, failed in two seconds and
    * took what it was handed with it (Arun, 2026-12-09: "make the agentic behaviour solid ... nothing lost"). A person's message sent
@@ -1249,7 +1249,7 @@ class LaneHost {
   acks = false;
   /** Whether others' messages here may go as far as the host's own mode (SessionCore.othersRaised, set by the hub as it attaches). */
   othersRaised: (state: SessionState) => Promise<boolean> = async (state) => state.othersFull?.[this.lane] === true;
-  /** Whether the turn running now is a compaction Friday asked for, not the instructions it carries (see drain). */
+  /** Whether the turn running now is a compaction ACode asked for, not the instructions it carries (see drain). */
   private compacting = false;
 
   get actorName(): string {
@@ -1376,7 +1376,7 @@ class LaneHost {
     // Its host taken out of the session or its workspace (core.releaseWheels): closed for good, so the runner doesn't come back.
     if (b.type === "engine.detached" && b.reason === "removed") return void this.close("removed", 4003);
     if (b.type === "engine.attached" && ev.seq > this.attachedSeq) return void this.close("replaced", 4009);
-    // Freehand: Friday's, a Captain's, a check's or another agent's message never reaches the tool, mid-turn or after, nor cuts its
+    // Freehand: ACode's, a Captain's, a check's or another agent's message never reaches the tool, mid-turn or after, nor cuts its
     // turn short; said where it would have run (freehand.ts). A turn going long is the tool's own business there too.
     if (this.freehand && b.type === "instruction" && freehandBlocks(ev)) return void this.freehandRefuse([ev.seq]).catch((e) => console.error("[engine] freehand:", e));
     if (this.freehand && b.type === "run.stuck") return;
@@ -1389,12 +1389,12 @@ class LaneHost {
         return void this.answerLive(ev.seq, { id: q, approve: true }, undefined, b.text);
       }
     }
-    // Same preemption rules as Friday Code. A CLI can't take new input
+    // Same preemption rules as ACode Code. A CLI can't take new input
     // mid-turn, so an interrupt stops the turn and the next one carries it.
     let why = "";
     if (b.type === "run.pause") why = `${ev.actor.name} stopped this task`;
     else if (b.type === "run.stuck" && this.turn) {
-      why = `It went ${b.minutes} minutes with nothing to show for it, so Friday ended the turn; it is tried again in a couple of minutes.`;
+      why = `It went ${b.minutes} minutes with nothing to show for it, so ACode ended the turn; it is tried again in a couple of minutes.`;
       this.stuckWhy = why;
     }
     else if (b.type === "run.cancel") why = `${ev.actor.name} cancelled the run`;
@@ -1543,12 +1543,12 @@ class LaneHost {
     if (now) this.stopTurn("Send now: the queued instructions go in a new turn");
     // A person's own message to a tool that can't take one mid-turn at all (one run a turn): the turn stops and the next starts
     // with it, in the same conversation, rather than the message waiting the whole turn out (T3 Code's fallback; Arun,
-    // 2026-12-07). Other agents' and Friday's messages still wait their turn.
+    // 2026-12-07). Other agents' and ACode's messages still wait their turn.
     else if (never && this.turn && (await this.peopleOnly(seqs))) this.stopTurn("A new message: the turn starts again with it");
     void this.pump();
   }
 
-  /** Every one of these is a person's own message (not another agent's, Friday's, a hand-off or another session's). */
+  /** Every one of these is a person's own message (not another agent's, ACode's, a hand-off or another session's). */
   private async peopleOnly(seqs: number[]): Promise<boolean> {
     if (!seqs.length) return false;
     const events = await this.store.events(this.sid);
@@ -1625,7 +1625,7 @@ class LaneHost {
       const mine = state.engines[this.lane];
       if (!mine || mine.hostId !== this.info.hostId) return;
       // A folder lent with no CLI has nothing to hand a turn to: this link is
-      // a bridge for reads, edits and commands, and Friday's own agent is the
+      // a bridge for reads, edits and commands, and ACode's own agent is the
       // one taking instructions on the lane.
       if (!this.info.tool) return;
       const run = runOf(state, this.lane);
@@ -1633,7 +1633,7 @@ class LaneHost {
       // Open in its host's terminal (lane.terminal): the conversation is theirs there, and two writers would split it. What is
       // queued waits, and runs once it is back.
       if (state.terminals?.[this.lane]) return;
-      // On hold as a person said (held.ts): the other agents' messages and Friday's wait in the queue for the next turn a person
+      // On hold as a person said (held.ts): the other agents' messages and ACode's wait in the queue for the next turn a person
       // starts, and never start one themselves.
       let pending = runnableQueue(events, this.lane, pendingFor(state, this.lane));
       const guard: AppendGuard = { expectEpoch: epoch };
@@ -1687,7 +1687,7 @@ class LaneHost {
       if (!pending.length) {
         if (run.status !== "running") return;
         // Its turn ended short of its task (its plan still open, a "next I'll…" left hanging, a board task unfinished): told to
-        // carry on, as Friday Code is, and the run goes on with that as its next turn (keep-going.ts). Then what the app says
+        // carry on, as ACode Code is, and the run goes on with that as its next turn (keep-going.ts). Then what the app says
         // (spec 25): the task's done condition not met yet, or a question answered while the person is away.
         const more = free ? null : (keepGoingNote(state, events, this.lane) ?? (this.turnEnd ? await this.turnEnd().catch(() => null) : null));
         if (more && (await this.store.append(this.sid, FRIDAY, { type: "instruction", text: more, interrupt: false, keepGoing: true }, { ...guard, lane: this.lane })).ok) continue;
@@ -1734,7 +1734,7 @@ class LaneHost {
       }
 
       const updates = unreadPosts(state, this.lane);
-      // A coding tool without Friday's MCP server (Aider, Pi) can't post a board or assign tasks, so it isn't told it leads with them.
+      // A coding tool without ACode's MCP server (Aider, Pi) can't post a board or assign tasks, so it isn't told it leads with them.
       const agentTools = !(this.info.tool && NO_AGENT_TOOLS.has(this.info.tool));
       // Freehand: the people's words alone (freehandPrompt), none of what follows here is added to them.
       const turn = free ? freehandPrompt(events, pending) : promptFor(events, pending, updates, agentTools ? leadBrief(state, this.lane) : "", [backNote(state, events, this.lane), newNotes(events, this.lane), baseNote(events, this.lane)].filter(Boolean).join("\n\n"), agentTools);
@@ -1775,7 +1775,7 @@ class LaneHost {
       const answered = pending.map((q) => events.find((e) => e.seq === q)?.body).findLast((b) => b?.type === "instruction" && b.approval);
       const approval = answered && answered.type === "instruction" ? answered.approval : undefined;
       // With what was asked, from the log: the runner that asked may have reconnected since, and a new one has no memory
-      // of it. Only this engine's own ask, on this lane and with this tool: a yes to Friday Code or to another tool stays words.
+      // of it. Only this engine's own ask, on this lane and with this tool: a yes to ACode Code or to another tool stays words.
       const ask = approval
         ? events.findLast((e) => e.body.type === "engine.approval" && e.body.id === approval.id && (e.lane ?? MAIN_LANE) === this.lane && e.actor.id === this.actor.id && e.body.tool === this.info.tool)
         : undefined;
@@ -1796,7 +1796,7 @@ class LaneHost {
       const effort = laneEffort(state, this.lane, this.info.tool, routed?.effort);
       /**
        * A mode chosen automatically from the host's message is for the host's own turn. A turn carrying anyone else's
-       * instruction (a teammate driving, a hand-off, another agent, Friday) runs no further than the mode the host picked by
+       * instruction (a teammate driving, a hand-off, another agent, ACode) runs no further than the mode the host picked by
        * hand: the runner holds it to the lower of the two. A runner older than this ignores it and runs in its own mode.
        * The host's yes to an ask carries on the turn that asked: one yes to one command in a
        * teammate's capped turn must not let the rest of their work run in the automatic mode.
@@ -1805,7 +1805,7 @@ class LaneHost {
         seqs.some((q) => {
           const e = events.find((x) => x.seq === q);
           if (e?.body.type !== "instruction") return false;
-          // Friday's carry-on is the run's own work going on: whose it is is whoever gave the run its task.
+          // ACode's carry-on is the run's own work going on: whose it is is whoever gave the run its task.
           if (e.body.keepGoing) {
             if (depth > 8) return false;
             const before = events.filter((x) => x.seq > run.sinceSeq && x.seq < q && x.body.type === "instructions.delivered" && (x.lane ?? MAIN_LANE) === this.lane);
@@ -1880,7 +1880,7 @@ class LaneHost {
       // The mode this turn really runs in, and why when it is held below the lane's (mode-note.ts): said whenever it differs from
       // the last said here, this connection's first turn included, so the agent never asks for an Auto it already has.
       const said0 = this.info.tool && !command && !free ? modeLine(this.info.mode, { cap, host: this.info.hostName, ...(cap ? { why: capReason(events, pending, this.info.hostName, (e) => this.othersMessage(e, state)) } : {}), ...(this.info.handMode ? { hand: this.info.handMode } : {}) }) : "";
-      // Friday as co-author on the commits it makes (coauthor.ts): told with the mode, so once per connection, not every turn.
+      // ACode as co-author on the commits it makes (coauthor.ts): told with the mode, so once per connection, not every turn.
       const said = said0 && this.info.mode !== "plan" ? `${said0}${coauthorNote()}` : said0;
       if (said && said !== this.modeSaid) {
         prompt = `${said}\n\n${prompt}`;
@@ -1932,7 +1932,7 @@ class LaneHost {
         await new Promise<void>((r) => void setTimeout(r, 4000 * (i + 1)).unref?.());
         end = await this.runTurn(prompt, [...(attachments ?? [])], note, approval && { ...approval, ...asked }, command, model, effort, cap, this.owesCheckpoint, false, turnId);
       }
-      // Ended by Friday for going too long with nothing to show (run.stuck): an error, which the crew's retry tries again later.
+      // Ended by ACode for going too long with nothing to show (run.stuck): an error, which the crew's retry tries again later.
       if (this.stuckWhy) {
         end = { outcome: "error", error: this.stuckWhy };
         this.stuckWhy = null;
@@ -1967,7 +1967,7 @@ class LaneHost {
   /**
    * This agent was handed what others already did instead of starting from nothing: say how much, for "tokens saved". A
    * hand-off carries the work of the run it came from; a catch-up, everything the other agents did before this one joined.
-   * Only work that was counted (Friday's steps, a tool's turns since it reported usage), and only when there was some.
+   * Only work that was counted (ACode's steps, a tool's turns since it reported usage), and only when there was some.
    */
   private async noteCarried(state: SessionState, events: SessionEvent[], pending: number[], catchUp: string, prompt: string): Promise<void> {
     const first = Math.min(...pending);
@@ -2001,7 +2001,7 @@ class LaneHost {
   work = false;
   /** A crew mate's apps (MateNote.apps), as its note said when last made: sent with each turn to the runner. Undefined: every app. */
   mateApps: MateApps | undefined;
-  /** A crew mate in the Crew room or a room: its Claude Code started without Claude in Chrome (it has Friday's chrome tool). */
+  /** A crew mate in the Crew room or a room: its Claude Code started without Claude in Chrome (it has ACode's chrome tool). */
   mateCrew = false;
 
   /**
@@ -2029,8 +2029,8 @@ class LaneHost {
   }
 
   /**
-   * An agent built in Friday and put on this lane runs on the person's coding tool too: its instructions are added to what the
-   * tool is told, so one saved agent works the same on Friday Code, Claude Code, Codex and Cursor.
+   * An agent built in ACode and put on this lane runs on the person's coding tool too: its instructions are added to what the
+   * tool is told, so one saved agent works the same on ACode Code, Claude Code, Codex and Cursor.
    */
   private async withAgent(system: string): Promise<string> {
     const state = await this.store.state(this.sid);
@@ -2042,8 +2042,8 @@ class LaneHost {
     // (its rooms, its memory since, being away) leads the turn's prompt instead (preambleNow).
     // Or a crew mate brought into a coding session as one of its lanes (crew-code.ts; Code and Crew, connected): never its main lane.
     const mate = state.options.team || this.lane !== MAIN_LANE ? await this.teammate?.().catch(() => null) : null;
-    // A crew mate in the Crew room or a room has the person's Chrome through Friday's own chrome tool; anyone else, Claude in Chrome.
-    if (process.env.FRIDAY_MINE === "1") system = [system, "", mate && state.options.team ? CREW_BROWSER_NOTE : BROWSER_NOTE].join("\n");
+    // A crew mate in the Crew room or a room has the person's Chrome through ACode's own chrome tool; anyone else, Claude in Chrome.
+    if (process.env.ACODE_MINE === "1") system = [system, "", mate && state.options.team ? CREW_BROWSER_NOTE : BROWSER_NOTE].join("\n");
     this.matePreamble = mate?.preamble ?? [];
     this.mateApps = mate?.apps;
     this.mateCrew = !!mate && !!state.options.team;
@@ -2068,7 +2068,7 @@ class LaneHost {
       if (this.work || (this.turnWork && command === undefined)) msg.work = true;
       if (this.mateApps) msg.apps = this.mateApps;
       if (this.mateCrew) msg.crew = true;
-      // Freehand: the runner hands its tool no standing note and no Friday MCP server (runner.ts spec).
+      // Freehand: the runner hands its tool no standing note and no ACode MCP server (runner.ts spec).
       if (this.freehand) msg.freehand = true;
       // A turn a restart cut short, whose conversation holds it already: what the runner says if it resumes that conversation.
       if (again && this.cutShort) msg.cutShort = CONTINUE_RESTART;
@@ -2281,7 +2281,7 @@ class LaneHost {
       // Outside a turn only a diff is accepted: a lent folder has no turns of
       // its own, and an undo happens between turns, but either way the files
       // panel has to show what is in the folder now.
-      // Friday's own /compact before a turn logged its line already (above, with what it was compacted from).
+      // ACode's own /compact before a turn logged its line already (above, with what it was compacted from).
       if (body?.type === "context.compacted" && this.compacting) return;
       if (body && (this.turn || body.type === "agent.diff")) void this.record(body).catch((e) => console.error("[engine] append:", e));
     } else if (m.kind === "steer.result" && typeof m.id === "string") {
@@ -2352,7 +2352,7 @@ class LaneHost {
   private async onImported(m: { sourceId?: unknown; title?: unknown; turns?: unknown; total?: unknown; partial?: unknown; cwd?: unknown; branch?: unknown }): Promise<void> {
     const sourceId = String(m.sourceId ?? "").slice(0, 100);
     // Only the conversation this runner was started from, and only once. It may be from another tool than this lane's own, and a folder
-    // lent to Friday Code can bring one too: what matters is that the host chose it, not which agent reads it.
+    // lent to ACode Code can bring one too: what matters is that the host chose it, not which agent reads it.
     const origin = this.importFrom;
     if (!sourceId || !origin || sourceId !== origin.id) return;
     const turns = (Array.isArray(m.turns) ? m.turns : [])
@@ -2452,7 +2452,7 @@ class LaneHost {
       const turn = this.turn && !this.compacting ? { turn: this.turn.id } : {};
       await this.append({ type: "instructions.requeued", seqs: cut, ...turn }).catch((e) => console.error("[engine] requeue:", e));
       this.requeued = reason !== "shutdown";
-      // Friday quitting with a turn under way: its end is written, as cut off and carried on at the next start, never a failure of
+      // ACode quitting with a turn under way: its end is written, as cut off and carried on at the next start, never a failure of
       // the work, which made a board task "stopped on an error" while its put-back turn ran again after the restart (crew review,
       // 2026-12-01).
       if (reason === "shutdown") this.cutByShutdown = true;
@@ -2487,7 +2487,7 @@ class LaneHost {
          * A CLI going away ends the run it was in the middle of — it was
          * doing the work, and nothing here can finish its turn.
          *
-         * A lent folder going away is not that. Friday's own agent is doing
+         * A lent folder going away is not that. ACode's own agent is doing
          * the work and is still running; it has just lost the files. Ending
          * its run would be this connection killing somebody else's turn, and
          * the agent can say "the machine went offline" perfectly well itself
@@ -2516,10 +2516,10 @@ function threadOn(root: SessionEvent | undefined): string {
 
 /** A message asked as a task board: split first, onto the shared board, then work through it. */
 const BOARD_ASK = (who: string) =>
-  `[Friday] ${who} asked for this as a task board. Before anything else, split it into self-contained tasks and post them all at once with the friday post_tasks tool: a one-line title each, what done looks like, the files each owns, which wait on which, and a check (the command that proves it). Don't ask first and don't start editing before the board is posted. Free agents here take ready tasks at once; work through the rest yourself, marking each done as you go.`;
+  `[ACode] ${who} asked for this as a task board. Before anything else, split it into self-contained tasks and post them all at once with the friday post_tasks tool: a one-line title each, what done looks like, the files each owns, which wait on which, and a check (the command that proves it). Don't ask first and don't start editing before the board is posted. Free agents here take ready tasks at once; work through the rest yourself, marking each done as you go.`;
 
 /**
- * `agentTools`: false for a coding tool without Friday's MCP server (types.ts NO_AGENT_TOOLS), whose messages from other agents and
+ * `agentTools`: false for a coding tool without ACode's MCP server (types.ts NO_AGENT_TOOLS), whose messages from other agents and
  * board asks are said without naming tools it doesn't have.
  */
 export function promptFor(events: SessionEvent[], seqs: number[], updates: MeshPost[] = [], lead = "", back = "", agentTools = true): { prompt: string; attachments: Attachment[] } {
@@ -2532,7 +2532,7 @@ export function promptFor(events: SessionEvent[], seqs: number[], updates: MeshP
   // Leading the others (lead.set): said with a person's instruction, which is what it splits up and hands out.
   if (lead && seqs.some((q) => bySeq.get(q)?.actor.kind === "human")) parts.push(lead);
   // The team's updates since this agent last read them (post_update): the open line between agents, carried with its next turn.
-  if (updates.length) parts.push(`[Friday] Updates from the other agents here since you last looked:\n${updates.map((u) => `- ${u.fromName}: ${u.text}`).join("\n")}`);
+  if (updates.length) parts.push(`[ACode] Updates from the other agents here since you last looked:\n${updates.map((u) => `- ${u.fromName}: ${u.text}`).join("\n")}`);
   for (const seq of seqs) {
     const ev = bySeq.get(seq);
     if (!ev || ev.body.type !== "instruction") continue;
@@ -2549,9 +2549,9 @@ export function promptFor(events: SessionEvent[], seqs: number[], updates: MeshP
     const cut = !!h && cutOffBefore(events, h.fromLane, seq);
     parts.push(
       h
-        ? `${h.fromName} handed this to you. Why: ${h.reason}${h.carried.length ? `\nAlready established:\n${h.carried.map((c) => `- ${c}`).join("\n")}` : ""}${cut ? `\n\n[Friday] ${CUT_OFF_CHECK}` : ""}${brief ? `\n\n[Friday] What ${h.fromName} already did, from the session's record. ${cut ? "Read it for what was tried and found, then trust the code and the tests over it" : "Treat it as done and known: don't re-read files or re-run commands to rediscover it; check something only where you are about to rely on it or change it"}.\n\n${brief}` : ""}\n\nThe task: ${b.text}${files}`
+        ? `${h.fromName} handed this to you. Why: ${h.reason}${h.carried.length ? `\nAlready established:\n${h.carried.map((c) => `- ${c}`).join("\n")}` : ""}${cut ? `\n\n[ACode] ${CUT_OFF_CHECK}` : ""}${brief ? `\n\n[ACode] What ${h.fromName} already did, from the session's record. ${cut ? "Read it for what was tried and found, then trust the code and the tests over it" : "Treat it as done and known: don't re-read files or re-run commands to rediscover it; check something only where you are about to rely on it or change it"}.\n\n${brief}` : ""}\n\nThe task: ${b.text}${files}`
         : b.peer
-          ? `[Friday] ${peerHead(b.peer)}\n\n${b.text}`
+          ? `[ACode] ${peerHead(b.peer)}\n\n${b.text}`
           : b.mesh
             ? `${meshHead(b.mesh, agentTools)}\n\n${b.text}`
           : b.thread
@@ -2563,15 +2563,15 @@ export function promptFor(events: SessionEvent[], seqs: number[], updates: MeshP
   // the edits it made, so without this it builds on files that are gone.
   const lastDelivered = events.findLast((e) => e.body.type === "instructions.delivered")?.seq ?? 0;
   const undone = events.filter((e) => e.seq > lastDelivered && e.body.type === "folder.restored");
-  if (undone.length) parts.unshift(`[Friday] ${undone.at(-1)!.actor.name} put the folder back to how it was before an earlier run, so changes you made then may no longer be there. Check the files before building on them.`);
+  if (undone.length) parts.unshift(`[ACode] ${undone.at(-1)!.actor.name} put the folder back to how it was before an earlier run, so changes you made then may no longer be there. Check the files before building on them.`);
   // Handed back after a drop cut it off (a deploy, a network drop): carried on, not done again from the start.
   const again = seqs.some((q) => events.some((e) => dropped(e) && e.body.type === "instructions.requeued" && e.body.seqs.includes(q)));
-  if (again) parts.unshift("[Friday] Your connection to Friday dropped while you were on this, so it comes to you again. Carry on from where you got to: look at what you already changed (git status and git diff) before doing any of it again, finish or undo an edit the drop cut off, and run the tests before you go on.");
+  if (again) parts.unshift("[ACode] Your connection to ACode dropped while you were on this, so it comes to you again. Carry on from where you got to: look at what you already changed (git status and git diff) before doing any of it again, finish or undo an edit the drop cut off, and run the tests before you go on.");
   return { prompt: parts.join("\n\n"), attachments };
 }
 
 /**
- * The longest command a runner's approval question carries whole: the same bound as Friday's own (runtime MAX_ASKED).
+ * The longest command a runner's approval question carries whole: the same bound as ACode's own (runtime MAX_ASKED).
  * The runner grants the whole command on a yes, so a longer one says on the card that the rest isn't shown, and a
  * delegated editor can't approve it (the line saying so is a command of no kind they may approve).
  */
@@ -2633,7 +2633,7 @@ function cleanBody(raw: unknown): EventBody | null {
     if (typeof b.callId !== "string") return null;
     // Pictures by where they are on the runner's computer: whole paths to an image file only, a few (runner/tool-pictures.ts).
     const pictures = (Array.isArray(b.pictures) ? b.pictures : []).slice(0, 6).filter((p): p is string => typeof p === "string" && p.length <= 1000 && /^(\/|[A-Za-z]:[\\/])/.test(p) && /\.(png|jpe?g|gif|webp|svg)$/i.test(p) && !p.includes("\0"));
-    // The whole of a long output, as a file the runner kept in Friday's outputs folder (runner/output-keep.ts): a whole path to a .log
+    // The whole of a long output, as a file the runner kept in ACode's outputs folder (runner/output-keep.ts): a whole path to a .log
     // file named out-<hash>, and its size and lines. Served to the chat only from that folder (app.ts /output).
     const f = b.full as { file?: unknown; bytes?: unknown; lines?: unknown } | undefined;
     const full = f && typeof f.file === "string" && f.file.length <= 1000 && /^(\/|[A-Za-z]:[\\/])/.test(f.file) && /[\\/]out-[0-9a-f]{20}\.log$/.test(f.file) && !f.file.includes("\0") && Number.isFinite(f.bytes) && Number.isFinite(f.lines) ? { file: f.file, bytes: Math.max(0, Number(f.bytes)), lines: Math.max(0, Math.floor(Number(f.lines))) } : null;

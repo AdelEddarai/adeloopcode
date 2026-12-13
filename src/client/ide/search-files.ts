@@ -2,7 +2,7 @@ import { ide } from "./api.js";
 import type { Identity } from "../storage.js";
 
 /**
- * The folder's file list for Friday's one search, kept per folder so the window opens with it already there (Arun, 2026-11-20:
+ * The folder's file list for ACode's one search, kept per folder so the window opens with it already there (Arun, 2026-11-20:
  * "results within ~50 ms for files on a 20k-file repo (cache the listing per folder, refresh on focus)"). The runner's list is
  * git's files and untracked ones not ignored (ide.files); it is asked once when Code shows a folder, again when the window gets
  * focus back (files change while you were elsewhere) and each time the search opens if it is a while old.

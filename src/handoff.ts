@@ -33,7 +33,7 @@ export function describeLane(state: SessionState, id: string): string {
   if (engine?.tool) return `${engineName(engine.tool)} on ${engine.hostName}'s machine`;
   const said = (agent?.instructions ?? "").replace(/\s+/g, " ").trim();
   if (said) return said.length > 90 ? `${said.slice(0, 89)}…` : said;
-  return id === MAIN_LANE ? "Friday Code" : "an agent";
+  return id === MAIN_LANE ? "ACode Code" : "an agent";
 }
 
 const WORDS = /[a-z][a-z0-9+#.-]{2,}/g;

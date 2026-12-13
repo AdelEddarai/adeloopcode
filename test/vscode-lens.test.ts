@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { actionText } from "../src/client/ide/action-text.js";
 import { askFromVscode } from "../src/client/ide/vscode-util.js";
-import { FRIDAY_SKIN_CSS, FRIDAY_SKIN_JS } from "../src/runner/vscode-skin.js";
+import { ACODE_SKIN_CSS, ACODE_SKIN_JS } from "../src/runner/vscode-skin.js";
 
 const require = createRequire(import.meta.url);
 const lens = require(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday", "lens.js"));
@@ -48,7 +48,7 @@ test("the provider gives four lenses per symbol, none when the setting is off", 
   lens.register(vscode, { subscriptions: subs }, async (b: Record<string, unknown>) => (posted.push(b), true), () => "/p");
   const lenses = await provider!.provideCodeLenses(doc);
   assert.deepEqual(lenses.map((l) => l.command.title), ["✳ Explain", "Test", "Fix", "Refactor"]);
-  await handlers["friday.lensAction"](...lenses[1].command.arguments);
+  await handlers["acode.lensAction"](...lenses[1].command.arguments);
   assert.deepEqual(posted[0], { kind: "test", path: "/p/src/refunds.ts", from: 16, to: 19, text: "function partialRefund() {}", root: "/p", symbol: "partialRefund", symbolKind: "function" });
   enabled = false;
   assert.deepEqual(await provider!.provideCodeLenses(doc), []);
@@ -67,8 +67,8 @@ test("the page takes a lens ask as a chat named for the action and the function"
 });
 
 test("the skin styles a merge conflict by class, not by link count, and tags both rows", () => {
-  assert.ok(!FRIDAY_SKIN_CSS.includes("nth-of-type(4))"));
-  assert.ok(FRIDAY_SKIN_CSS.includes(".codelens-decoration.fr-conflict"));
-  assert.ok(FRIDAY_SKIN_CSS.includes(".codelens-decoration.fr-lens"));
-  assert.ok(FRIDAY_SKIN_JS.includes('"fr-conflict"') && FRIDAY_SKIN_JS.includes('"fr-lens"'));
+  assert.ok(!ACODE_SKIN_CSS.includes("nth-of-type(4))"));
+  assert.ok(ACODE_SKIN_CSS.includes(".codelens-decoration.fr-conflict"));
+  assert.ok(ACODE_SKIN_CSS.includes(".codelens-decoration.fr-lens"));
+  assert.ok(ACODE_SKIN_JS.includes('"fr-conflict"') && ACODE_SKIN_JS.includes('"fr-lens"'));
 });

@@ -1,12 +1,12 @@
 "use strict";
-// Friday's palette in the IDE (Arun, 2026-11-19, wave 4: "Friday command palette: one key for every Friday action from the IDE: new
+// ACode's palette in the IDE (Arun, 2026-11-19, wave 4: "ACode command palette: one key for every ACode action from the IDE: new
 // chat, hand off, review, race, switch tool, open a session, search"). One quick pick, opened by a key or the ✳ in the status bar,
-// listing what Friday can do from here. An action is an IDE command (run here) or a key "action" sent to Friday's page, which
+// listing what ACode can do from here. An action is an IDE command (run here) or a key "action" sent to ACode's page, which
 // runs it as its own button would (src/client/ide/palette-run.ts). Plain CommonJS, no dependencies beyond node built-ins and vscode.
 const crypto = require("node:crypto");
 const { ownTasks } = require("./board-label.js");
 
-/** The actions Friday's page knows by id: held equal to src/vscode-palette.ts PAGE_ACTIONS by test/vscode-palette.test.ts. */
+/** The actions ACode's page knows by id: held equal to src/vscode-palette.ts PAGE_ACTIONS by test/vscode-palette.test.ts. */
 const PAGE_ACTIONS = ["new-chat", "race", "self-review", "send-to-agents", "hand-to-mate", "switch-tool", "search", "settings", "open-session", "open-folder"];
 
 // The chords the IDE already has for some of them, as [Mac, elsewhere]: said beside the action, as the page's palette says them.
@@ -30,26 +30,26 @@ const NEEDS = {
   agents: (s) => (s.agents || []).length > 0,
 };
 
-// In the order they are listed. `command` runs in the IDE; `page` is sent to Friday; `pick` opens a second list.
+// In the order they are listed. `command` runs in the IDE; `page` is sent to ACode; `pick` opens a second list.
 const DEFS = [
   { id: "new-chat", label: "New chat", icon: "add", detail: "A fresh chat in the column", need: ["folder"], page: "new-chat" },
-  { id: "ask-codebase", label: "Ask the codebase", icon: "search", key: "askCodebase", need: ["folder"], command: "friday.askCodebase" },
-  { id: "ask-agent", label: "Ask an agent about this code", icon: "comment", key: "askAgent", need: ["folder", "editor"], command: "friday.askAgent" },
+  { id: "ask-codebase", label: "Ask the codebase", icon: "search", key: "askCodebase", need: ["folder"], command: "acode.askCodebase" },
+  { id: "ask-agent", label: "Ask an agent about this code", icon: "comment", key: "askAgent", need: ["folder", "editor"], command: "acode.askAgent" },
   { id: "race", label: "Race this ask", icon: "run-all", detail: "The same ask to two or three coding tools", need: ["folder"], page: "race" },
-  { id: "review", label: "Review changes", icon: "diff", detail: "This branch, in the IDE's own diff", need: ["folder", "changes"], command: "friday.reviewChanges" },
+  { id: "review", label: "Review changes", icon: "diff", detail: "This branch, in the IDE's own diff", need: ["folder", "changes"], command: "acode.reviewChanges" },
   { id: "self-review", label: "Self-review", icon: "shield", detail: "The agent reviews its own diff", need: ["folder", "chat", "changes"], page: "self-review" },
   { id: "send-to-agents", label: "Send this chat to Agents", icon: "export", detail: "A big job: carries on in Agents", need: ["folder", "chat"], page: "send-to-agents" },
   { id: "hand-to-mate", label: "Hand to a teammate…", icon: "organization", detail: "A Crew teammate carries it on", need: ["folder", "chat"], page: "hand-to-mate" },
-  { id: "find-break", label: "Find what broke", icon: "history", detail: "The commit that broke it", need: ["folder"], command: "friday.findBreak" },
-  { id: "refactor", label: "Refactor across the codebase…", icon: "symbol-structure", detail: "Plan every file first", need: ["folder"], command: "friday.refactorAcross" },
+  { id: "find-break", label: "Find what broke", icon: "history", detail: "The commit that broke it", need: ["folder"], command: "acode.findBreak" },
+  { id: "refactor", label: "Refactor across the codebase…", icon: "symbol-structure", detail: "Plan every file first", need: ["folder"], command: "acode.refactorAcross" },
   { id: "switch-tool", label: "Switch coding tool", icon: "sync", detail: "For the new chat's box", need: ["folder"], page: "switch-tool" },
   { id: "open-chat", label: "Open a Code chat…", icon: "comment-discussion", need: ["codeChats"], pick: "chats" },
   { id: "open-session", label: "Open an Agents session…", icon: "link-external", need: ["agents"], pick: "agents" },
   { id: "open-folder", label: "Open a folder", icon: "folder-opened", need: ["noFolder"], page: "open-folder" },
-  { id: "search", label: "Search chats and sessions", icon: "search-view-icon", detail: "What was said, anywhere in Friday", need: [], page: "search" },
-  { id: "agents", label: "Go to Agents", icon: "home", key: "mode", need: [], command: "friday.switchMode" },
-  { id: "toggle-chat", label: "Show or hide the chat column", icon: "layout-sidebar-right", key: "agent", need: [], command: "friday.toggleAgent" },
-  { id: "settings", label: "Friday settings", icon: "gear", need: [], page: "settings" },
+  { id: "search", label: "Search chats and sessions", icon: "search-view-icon", detail: "What was said, anywhere in ACode", need: [], page: "search" },
+  { id: "agents", label: "Go to Agents", icon: "home", key: "mode", need: [], command: "acode.switchMode" },
+  { id: "toggle-chat", label: "Show or hide the chat column", icon: "layout-sidebar-right", key: "agent", need: [], command: "acode.toggleAgent" },
+  { id: "settings", label: "ACode settings", icon: "gear", need: [], page: "settings" },
 ];
 
 /**
@@ -93,9 +93,9 @@ function rootKey(root) {
 const sameFolder = (a, b) => !!a && !!b && rootKey(a) === rootKey(b);
 const folderName = (f) => String(f || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || String(f || "");
 
-/** A look at Friday's pages for this window: a short wait, so a Friday that is away never holds the palette up. */
+/** A look at ACode's pages for this window: a short wait, so a ACode that is away never holds the palette up. */
 async function fetchJson(route, token, ms) {
-  const base = (process.env.FRIDAY_URL || "").replace(/\/+$/, "");
+  const base = (process.env.ACODE_URL || "").replace(/\/+$/, "");
   if (!base || !token) return null;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), ms);
@@ -126,7 +126,7 @@ async function gitLook(vscode, root) {
 /** The state `actionList` takes, read now. */
 async function gather(vscode, host) {
   const root = host.roots()[0] || "";
-  const token = process.env.FRIDAY_VSCODE_TOKEN || "";
+  const token = process.env.ACODE_VSCODE_TOKEN || "";
   const [board, feed, git] = await Promise.all([fetchJson("/api/vscode/tasks", token, 1500), fetchJson("/api/vscode/palette", token, 1500), gitLook(vscode, root)]);
   // The board also lists Agents sessions of this folder: they are not Code chats (the palette has its own Agents list).
   const tasks = ownTasks(board && board.tasks);
@@ -175,14 +175,14 @@ function register(vscode, context, host) {
     if (opening) return;
     opening = true;
     try {
-      const placeHolder = "Friday: what do you want to do?";
+      const placeHolder = "ACode: what do you want to do?";
       if (!vscode.window.createQuickPick) {
         const state = await gather(vscode, host);
         const got = await vscode.window.showQuickPick(rowsFor(state), { placeHolder, matchOnDescription: true });
         if (got) await pick(got.action, state);
         return;
       }
-      // Shown at once, busy while Friday is asked what it holds (a slow or away Friday must not make the key look dead).
+      // Shown at once, busy while ACode is asked what it holds (a slow or away ACode must not make the key look dead).
       const qp = vscode.window.createQuickPick();
       qp.placeholder = placeHolder;
       qp.matchOnDescription = true;
@@ -215,15 +215,15 @@ function register(vscode, context, host) {
       opening = false;
     }
   }
-  context.subscriptions.push(vscode.commands.registerCommand("friday.palette", () => void open()));
+  context.subscriptions.push(vscode.commands.registerCommand("acode.palette", () => void open()));
 
   // The ✳ in the status bar, beside the key.
   if (vscode.window.createStatusBarItem) {
     const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment ? vscode.StatusBarAlignment.Left : 1, 1000);
-    item.name = "Friday: everything Friday can do here";
+    item.name = "ACode: everything ACode can do here";
     item.text = "$(sparkle)";
-    item.tooltip = `Everything Friday can do here (${KEYS.palette[mac ? 0 : 1]})`;
-    item.command = "friday.palette";
+    item.tooltip = `Everything ACode can do here (${KEYS.palette[mac ? 0 : 1]})`;
+    item.command = "acode.palette";
     item.show();
     context.subscriptions.push(item);
   }

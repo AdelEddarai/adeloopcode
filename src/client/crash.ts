@@ -16,7 +16,7 @@ export function showCrash(error: unknown): void {
 }
 
 /** Set as Reload is pressed, so the page it opens knows it came from this screen. */
-const RELOADED = "friday.crash.reloaded";
+const RELOADED = "acode.crash.reloaded";
 /** Failing again this soon after a Reload from this screen is a loop. */
 const LOOP_MS = 10_000;
 
@@ -68,7 +68,7 @@ function draw(error: unknown): void {
   tile.style.cssText = "display:grid;place-items:center;width:42px;height:42px;border-radius:11px;margin-bottom:16px;background:color-mix(in srgb, var(--red, #ef5b5b) 12%, transparent);color:var(--red, #ef5b5b)";
   tile.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>';
   const title = document.createElement("div");
-  title.textContent = loop ? "Friday couldn't draw this screen again" : "Friday couldn't draw this screen";
+  title.textContent = loop ? "ACode couldn't draw this screen again" : "ACode couldn't draw this screen";
   title.style.cssText = "font-size:15px;line-height:24px;font-weight:500;text-wrap:balance";
   const what = document.createElement("div");
   what.textContent = loop ? "It stopped again right after reloading. Go home to start from a clean page; your sessions are safe." : e.message || "Something went wrong.";

@@ -29,7 +29,7 @@ const tell = () => (version++, subs.forEach((f) => f()));
 async function call<T = { skills: Skill[] }>(path: string, method = "GET", body?: unknown): Promise<T> {
   const r = await fetch(`/api/teammates/skills${path}`, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   const got = (await r.json().catch(() => ({}))) as T & { error?: string; skills?: Skill[] };
-  if (!r.ok) throw new Error(got.error ?? "Couldn't reach Friday. Try again in a moment.");
+  if (!r.ok) throw new Error(got.error ?? "Couldn't reach ACode. Try again in a moment.");
   if (got.skills) (skills = got.skills), tell();
   return got;
 }

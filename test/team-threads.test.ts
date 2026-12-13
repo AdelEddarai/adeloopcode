@@ -35,20 +35,20 @@ test("a side thread: the reply and the teammate's answer to it sit under the mes
   assert.match(prompt, /stays in the thread/);
 });
 
-test("the room keeps results and the person's words; the agents' talk folds to a line, Friday's notes leave it (OpenBot's channels)", async () => {
+test("the room keeps results and the person's words; the agents' talk folds to a line, ACode's notes leave it (OpenBot's channels)", async () => {
   const { foldTeamTalk, teamEventKind } = await import("../src/client/Teammates.js");
   const nova = { id: "agent", name: "Nova", kind: "agent" };
-  const fri = { id: "friday", name: "Friday", kind: "agent" };
+  const fri = { id: "friday", name: "ACode", kind: "agent" };
   const say = ev("n", me, { type: "instruction", text: "Plan launch week", interrupt: false });
   const task = ev("k", nova, { type: "instruction", text: "Do the landing page", interrupt: false, mesh: { id: "m1", kind: "task", fromLane: "n", fromName: "Nova", toName: "Kit", hop: 1, by: null } });
   const post = ev("n", nova, { type: "mesh.posted", id: "p1", fromLane: "n", fromName: "Nova", text: "Split the work" });
-  const note = ev("n", fri, { type: "instruction", text: "[Friday] The board task is done (Kit).", interrupt: false });
+  const note = ev("n", fri, { type: "instruction", text: "[ACode] The board task is done (Kit).", interrupt: false });
   const held = ev("k", kit, { type: "files.held", paths: ["a.ts"] });
   const answer = ev("n", nova, { type: "agent.message", text: "Done: the plan is in plan.md.", toolCalls: [] });
   assert.equal(teamEventKind(say, true), "show");
   assert.equal(teamEventKind(task, true), "talk");
   assert.equal(teamEventKind(post, true), "talk");
-  assert.equal(teamEventKind(note, true), "hide", "Friday's note to an agent stays out of the room");
+  assert.equal(teamEventKind(note, true), "hide", "ACode's note to an agent stays out of the room");
   assert.equal(teamEventKind(held, true), "hide", "and so does coordination");
   assert.equal(teamEventKind(note, false), "talk", "in a teammate's own chat it folds with the talk instead");
   const items = [say, task, post, note, held, answer];

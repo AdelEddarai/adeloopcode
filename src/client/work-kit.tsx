@@ -502,7 +502,7 @@ export function download(name: string, text: string, type = "text/plain") {
 // Letters of any language kept ("Café" stays café, "企画書" stays itself); only what a file name can't hold goes.
 /** Copied, and said so; or why not (a browser can refuse the clipboard). */
 export function copyText(text: string, what = "Copied") {
-  const say = (detail: string) => dispatchEvent(new CustomEvent("friday:notice", { detail }));
+  const say = (detail: string) => dispatchEvent(new CustomEvent("acode:notice", { detail }));
   if (!navigator.clipboard) return say("Couldn't copy: this window has no clipboard");
   navigator.clipboard.writeText(text).then(
     () => say(what),

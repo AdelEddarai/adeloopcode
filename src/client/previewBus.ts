@@ -148,8 +148,8 @@ export function pageFor(url: string): Promise<string | null> {
   return p;
 }
 
-/** An address on a machine the page can't reach itself, sent through Friday instead: the ticket's address, then the page's path. */
-export function throughFriday(url: string, ticketUrl: string): string {
+/** An address on a machine the page can't reach itself, sent through ACode instead: the ticket's address, then the page's path. */
+export function throughACode(url: string, ticketUrl: string): string {
   const u = new URL(url);
   return `${ticketUrl.replace(/\/$/, "")}${u.pathname}${u.search}${u.hash}`;
 }
@@ -162,7 +162,7 @@ export function openInPreview(url: string, sid: string, tab?: PreviewTarget): vo
   // Strictly later each time, even twice in one millisecond, so a panel can tell a new ask from one it has had.
   stamp = Math.max(stamp + 1, Date.now());
   pending.set(sid, { url, at: stamp, ...(tab ? { tab } : {}) });
-  dispatchEvent(new CustomEvent("friday:preview-open", { detail: url }));
+  dispatchEvent(new CustomEvent("acode:preview-open", { detail: url }));
 }
 
 /**
@@ -178,13 +178,13 @@ export function takePendingPreview(sid: string, since = 0): { url: string; at: n
 /**
  * An agent asked for the iOS app in session `sid`'s Preview (Activity.tsx): kept until that session's panel takes it, since the
  * panel is often only opening as the ask is made. `run`: build and run it from the panel (a coding tool's "Preview: ios");
- * Friday Code's own tool has the build going already.
+ * ACode Code's own tool has the build going already.
  */
 const iosAsks = new Map<string, { run: boolean; at: number }>();
 export function askIosPreview(sid: string, run: boolean): void {
   stamp = Math.max(stamp + 1, Date.now());
   iosAsks.set(sid, { run, at: stamp });
-  dispatchEvent(new CustomEvent("friday:preview-ios", { detail: { sid, run } }));
+  dispatchEvent(new CustomEvent("acode:preview-ios", { detail: { sid, run } }));
 }
 /** The iOS ask for `sid` not yet taken, once: the panel that takes it shows it. */
 export function takeIosAsk(sid: string): { run: boolean; at: number } | null {

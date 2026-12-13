@@ -28,7 +28,7 @@ export function loadOwnModels(identity: Identity, force = false): Promise<void> 
   inflight ??= hostApi<{ models: OwnModelView[] }>(identity, "/api/runner/models.own.list")
     .then(
       (r) => set({ models: r.models.map((m) => ({ ...m, choice: ownModelId(identity.id, m.id) })), loaded: true }),
-      // No computer, or one on an older Friday: no own models to offer, which is an answer.
+      // No computer, or one on an older ACode: no own models to offer, which is an answer.
       () => set({ models: user === identity.id ? state.models : [], loaded: true }),
     )
     .finally(() => {

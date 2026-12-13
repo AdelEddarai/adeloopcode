@@ -1,9 +1,9 @@
 /**
- * The Captains page's numbers, read from what Friday already keeps (Arun, 2026-12-04: "I think goal and captains should moved into
+ * The Captains page's numbers, read from what ACode already keeps (Arun, 2026-12-04: "I think goal and captains should moved into
  * one page... and someway integrate agent board as well", "maximum visibility"): each Captain's row on All (its goal, what is
  * happening now, proof, what waits on you, about how long is left), a goal's agents as lanes on one time axis, one task's steps
  * as a trail, the asks for the Review sheet, the activity stream, and the insights. Pure: no React, no requests, so the tests
- * read it as the page does (test/captains-model.test.ts). Design: Friday Work HQ/product/designs/captains-goals (v5).
+ * read it as the page does (test/captains-model.test.ts). Design: ACode Work HQ/product/designs/captains-goals (v5).
  *
  * What the backend doesn't keep is either worked out here from what it does (estimates: the median time this Captain's finished
  * tasks took, per coding tool) or left out (a task's owned files, agent-to-agent hand-offs at a usage limit, Undo).

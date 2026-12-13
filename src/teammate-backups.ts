@@ -42,7 +42,7 @@ export const fallbackFor = (t: Has, tool: EngineTool): Fallback | undefined => f
 export const MAX_BACKUPS = 4;
 
 /**
- * A fallback list as the page sent it, checked: tools Friday knows, each once, never its own or Friday's own models, at most
+ * A fallback list as the page sent it, checked: tools ACode knows, each once, never its own or ACode's own models, at most
  * MAX_BACKUPS; a model kept only if that tool has it, an effort only if that tool takes it.
  */
 export function cleanBackups(v: unknown, own: string, tools: readonly string[] = ENGINE_TOOLS): Fallback[] {

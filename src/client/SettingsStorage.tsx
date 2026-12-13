@@ -10,7 +10,7 @@ import "./settings-storage.css";
 
 /**
  * Settings › Storage (Arun, 2026-11-19: "we need to have proper storage management so it doesnt pile up and take so much disk
- * storage too"): what Friday keeps on this computer by kind, how much, and a clean-up now. The rules are runner/storage.ts's: a
+ * storage too"): what ACode keeps on this computer by kind, how much, and a clean-up now. The rules are runner/storage.ts's: a
  * branch is never deleted, uncommitted work waits a week in the trash, nothing an agent works in now is touched.
  */
 type Measured = { piles: Pile[]; total: number; home: string; /** When it was measured (the server keeps the last one). */ at?: number; /** What Clean up now would clear this moment, and what goes by itself once it is a day old (storage.ts measure). Left out by an older runner. */ due?: number; soon?: number };
@@ -21,16 +21,16 @@ const DOING: Record<Act, string> = { tidy: "Cleaning up…", trash: "Emptying…
 const WORDS: Record<PileId, { label: string; hint: (n?: number, p?: Pile) => string; tone: string }> = {
   copies: { label: "Agents' copies of your folders", hint: (n, p) => `${count(n, "folder")} for your sessions. One idle two hours with nothing uncommitted is put away, its branch kept, and comes back when you open its session.${p?.parked ? ` ${p.parked} put away, ${bytes(p.freed ?? 0)} freed.` : ""}`, tone: "#5b8def" },
   leftover: { label: "Copies no session uses", hint: (n) => `${count(n, "folder")} from deleted sessions, removed agents or test runs. Clean up clears them; uncommitted work goes to the trash.`, tone: "#e0884a" },
-  older: { label: "Older copies", hint: (n) => `${count(n, "folder")} no session here names, untouched for three days or more: made before Friday marked its copies, or by another Friday on this computer. Moved to the trash only when you say.`, tone: "#c97b3c" },
+  older: { label: "Older copies", hint: (n) => `${count(n, "folder")} no session here names, untouched for three days or more: made before ACode marked its copies, or by another ACode on this computer. Moved to the trash only when you say.`, tone: "#c97b3c" },
   spares: { label: "Spare copies", hint: (n) => `${count(n, "folder")} made ahead, so a new agent starts at once. Ones a closed app left are cleared.`, tone: "#9b7bd8" },
-  transcripts: { label: "Conversations of removed copies", hint: (n) => `${count(n, "folder")} Claude Code kept for copies Friday has removed, which can't be picked up again. Clean up moves them to the trash.`, tone: "#d0a05a" },
+  transcripts: { label: "Conversations of removed copies", hint: (n) => `${count(n, "folder")} Claude Code kept for copies ACode has removed, which can't be picked up again. Clean up moves them to the trash.`, tone: "#d0a05a" },
   trash: { label: "Trash", hint: () => "Copies that had uncommitted work, and conversations of removed copies. Each waits a week, then is deleted.", tone: "#d85b6a" },
   cache: { label: "Browser cache", hint: () => "The Preview's pages and the app's own, held to 256 MB each.", tone: "#3fae8c" },
-  index: { label: "Change tracking", hint: () => "What Friday reads to show an agent's changes. A folder's goes after two weeks unused.", tone: "#c2a03a" },
+  index: { label: "Change tracking", hint: () => "What ACode reads to show an agent's changes. A folder's goes after two weeks unused.", tone: "#c2a03a" },
   shots: { label: "Screenshots", hint: () => "Pictures agents took in the browser. They go with their session.", tone: "#4fb0c6" },
   logs: { label: "Session history", hint: () => "Every session's conversation. Deleting a session deletes its history.", tone: "#8a8f98" },
   models: { label: "Voice models", hint: () => "The speech-to-text models voice input downloaded.", tone: "#b07a5a" },
-  other: { label: "Settings and everything else", hint: () => "Your settings, uploads and keys, and any folder Friday didn't make in its copies folder (never touched).", tone: "#6b7280" },
+  other: { label: "Settings and everything else", hint: () => "Your settings, uploads and keys, and any folder ACode didn't make in its copies folder (never touched).", tone: "#6b7280" },
 };
 const ORDER: PileId[] = ["copies", "leftover", "older", "spares", "transcripts", "trash", "cache", "index", "shots", "logs", "models", "other"];
 
@@ -97,8 +97,8 @@ export function StorageSection({ identity }: { identity: Identity }) {
       if (live.current) setBusy("");
     }
   };
-  // Friday's folder in Finder (the system's file manager elsewhere), from the desktop app.
-  const desk = (window as { fridayDesktop?: { openIn?(target: string, path: string): Promise<{ ok: boolean; error?: string }> } }).fridayDesktop;
+  // ACode's folder in Finder (the system's file manager elsewhere), from the desktop app.
+  const desk = (window as { acodeDesktop?: { openIn?(target: string, path: string): Promise<{ ok: boolean; error?: string }> } }).acodeDesktop;
   const showFolder = async () => {
     if (!m || !desk?.openIn) return;
     const r = await desk.openIn("files", m.home).catch((e: Error) => ({ ok: false, error: e.message }));
@@ -136,7 +136,7 @@ export function StorageSection({ identity }: { identity: Identity }) {
                   </span>
                 </>
               ) : (
-                "Adding up what Friday keeps on this computer…"
+                "Adding up what ACode keeps on this computer…"
               )}
             </span>
           </div>
@@ -230,7 +230,7 @@ export function StorageSection({ identity }: { identity: Identity }) {
             )}
           </SetRow>
         ))}
-        <SetRow label="Cleaning up" help="Friday also cleans up by itself a few minutes after it starts and every six hours. Branches are never deleted, and uncommitted work waits a week in the trash." />
+        <SetRow label="Cleaning up" help="ACode also cleans up by itself a few minutes after it starts and every six hours. Branches are never deleted, and uncommitted work waits a week in the trash." />
       </SetMore>
       {confirmUI}
     </div>

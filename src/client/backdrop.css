@@ -107,7 +107,7 @@ html.backdrop.glass .sb-panel-inner.sb-rail-on > .sb-list::before {
   -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
 }
 
-/* ── Friday's own ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
+/* ── ACode's own ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 .bd-b-dusk {
   background:
     radial-gradient(90% 60% at 72% 112%, rgb(214 122 90 / .5), transparent 62%),

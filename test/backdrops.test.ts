@@ -9,7 +9,7 @@ import { BackdropStore, GUIDE_MARK, backdropsHttp, readBackdrop, slug, type Back
 
 /**
  * Backdrops (backdrops.ts; Arun, 2026-11-20: "app backdrop customization... users can ask their agent or whatever to create a
- * custom UI backdrop for the app"): each a folder of ~/.friday/backdrops, read for what it shows, served walled off from Friday,
+ * custom UI backdrop for the app"): each a folder of ~/.friday/backdrops, read for what it shows, served walled off from ACode,
  * added to from Settings, put in the trash, and told to the page as it changes.
  */
 async function rig() {
@@ -93,7 +93,7 @@ test("a backdrop's files are served walled off: sandboxed, no network, only its 
     assert.match(csp, /^sandbox allow-scripts;/, "a page runs in a sandbox of its own, whatever opens it");
     assert.match(csp, /connect-src 'none'/, "with no network");
     assert.match(csp, new RegExp(`script-src [^;]*${r.base.replace(/[.:/]/g, "\\$&")}/api/local/backdrops/f/glow/`), "its own folder's scripts");
-    assert.doesNotMatch(csp, /'self'/, "never all of Friday");
+    assert.doesNotMatch(csp, /'self'/, "never all of ACode");
     assert.equal(page.headers.get("x-content-type-options"), "nosniff");
     const js = await fetch(`${r.base}/api/local/backdrops/f/glow/js/a.js`);
     assert.equal(await js.text(), "draw()");
@@ -114,7 +114,7 @@ test("a backdrop's files are served walled off: sandboxed, no network, only its 
   }
 });
 
-test("a picture added becomes a backdrop of its own, named after it; one taken out goes to Friday's trash", async () => {
+test("a picture added becomes a backdrop of its own, named after it; one taken out goes to ACode's trash", async () => {
   const r = await rig();
   try {
     const add = (name: string, type: string, body: Uint8Array | string) => fetch(`${r.base}/api/local/backdrops?name=${encodeURIComponent(name)}`, { method: "POST", headers: { "content-type": type }, body: typeof body === "string" ? body : new Blob([new Uint8Array(body)]) });
@@ -175,7 +175,7 @@ test("the page is told when the folder changes", async () => {
   }
 });
 
-test("closed before its start has finished, a backdrop store makes no watcher (a Friday closed at once hung Windows CI, v0.4.1)", async () => {
+test("closed before its start has finished, a backdrop store makes no watcher (a ACode closed at once hung Windows CI, v0.4.1)", async () => {
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { default: path } = await import("node:path");

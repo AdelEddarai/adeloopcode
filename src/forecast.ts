@@ -5,7 +5,7 @@ import type { RouteTier } from "./types.js";
 
 /**
  * How long a task will take, and how much of a coding tool's usage window it will spend, said before it starts; and when a tool
- * will run out at the rate it is going (Arun, 2026-10-31: Friday as the intelligence layer that plans and routes the work).
+ * will run out at the rate it is going (Arun, 2026-10-31: ACode as the intelligence layer that plans and routes the work).
  *
  * Every run that ends leaves a record: what ran it (tool, model), how hard the task read and what kind it was, the repo, how long
  * it took, its tokens (input + output) and how it went (route-learning.ts grades it, and revises the grade when an undo, a review

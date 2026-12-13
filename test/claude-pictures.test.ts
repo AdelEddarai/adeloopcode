@@ -6,7 +6,7 @@ import test from "node:test";
 import { claudePictures, pdfPages } from "../src/runner/adapters.js";
 import { WarmClaude } from "../src/runner/spawn-cli.js";
 
-// Pictures attached in Friday reach Claude Code as pictures, as one pasted at its own prompt does (Arun, 2026-10-25: "allow
+// Pictures attached in ACode reach Claude Code as pictures, as one pasted at its own prompt does (Arun, 2026-10-25: "allow
 // for screenshots and images to be read and viewed by the coding tools like how claude does it here").
 
 /** A Claude Code that says back what each message it was handed held: its words and the kinds of its blocks. */

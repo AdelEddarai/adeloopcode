@@ -214,7 +214,7 @@
 .activity-main[data-crew] .feed-item:has(> .tm-rsp.rsp-chat > .rsp-main > .rsp-head:only-child:not([data-keep])) + .feed-item[data-cont] .tm-rsp > .rsp-avatar { visibility: visible; height: auto; }
 .activity-main[data-crew] .feed-item:has(> .tm-rsp.rsp-chat > .rsp-main > .rsp-head:only-child:not([data-keep])) + .feed-item[data-cont] .tm-rsp .rsp-head { display: flex; }
 
-/* Quiet lines (Friday's notices, what was allowed, a stop): one line each at the message column, the time on hover. */
+/* Quiet lines (ACode's notices, what was allowed, a stop): one line each at the message column, the time on hover. */
 .activity-main[data-crew] .feed-item > .cp-notice,
 .activity-main[data-crew] .feed-item > .allowed-one > .cp-notice,
 .activity-main[data-crew] .feed-item > .notes-line { margin-left: 44px; }

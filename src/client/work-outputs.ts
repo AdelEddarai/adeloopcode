@@ -140,7 +140,7 @@ const serverName = (s: string) => {
 
 /**
  * The MCP servers the agents called this session (both tools log a call as mcp__<server>__<tool>), most used first: how often,
- * which of their tools, by whom, and when last. Friday's own server and Claude in Chrome have rows of their own.
+ * which of their tools, by whom, and when last. ACode's own server and Claude in Chrome have rows of their own.
  */
 export function mcpUsed(events: SessionEvent[], names: Map<string, string>): { server: string; name: string; calls: number; tools: string[]; by: string[]; at: number }[] {
   const seen = new Map<string, { calls: number; tools: Set<string>; by: Set<string>; at: number }>();
@@ -602,11 +602,11 @@ export function shownIn(events: SessionEvent[]): Shown[] {
  * reads "Launch week content calendar" in a Work session (AnswerParts FileChip); one not read yet, by its name as words.
  *
  * Kept for each session, in this browser too, and said to the chips as they change: a chip drawn before the rail had read the
- * folder kept the file's name for good, so README.md's chip read "Friday Studio" live and "README" after a reload, and a chip
+ * folder kept the file's name for good, so README.md's chip read "ACode Studio" live and "README" after a reload, and a chip
  * never matched the rail's title (Arun, 2026-10-28: "iron everything and ensure we are good"). After a reload it reads what it
  * read before at once, then whatever the folder says now.
  */
-const TITLES_KEY = "friday.work.titles";
+const TITLES_KEY = "acode.work.titles";
 /** Session id, then path, then title. */
 let titles: Record<string, Record<string, string>> = (() => {
   try {

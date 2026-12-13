@@ -7,7 +7,7 @@ import type { Identity, RecentSession } from "./storage.js";
  * Issues that start threads by themselves (Arun, 2026-11-16, "Do 2": as Devin takes work from a ticket; tickets since 2026-12-06, ship-loop.ts): a project turned on
  * from its thread card has every open GitHub issue carrying its label (`friday` unless changed) started as a thread of its own,
  * the issue its brief, in a worktree on friday/<number>-<title>, with the coding tool chosen when it was turned on. Read through
- * the gh this computer is signed in with (runner repo.items), every two minutes while Friday is open. Each issue starts once:
+ * the gh this computer is signed in with (runner repo.items), every two minutes while ACode is open. Each issue starts once:
  * taking it off the label and putting it back doesn't start it again. Three at most a round, so a label put on twenty
  * issues at once doesn't start twenty agents in a minute.
  */
@@ -19,8 +19,8 @@ export interface Intake {
   name: string;
 }
 
-const KEY = "friday.intake";
-const DONE_KEY = "friday.intake.done";
+const KEY = "acode.intake";
+const DONE_KEY = "acode.intake.done";
 const EVERY_MS = 120_000;
 const AT_ONCE = 3;
 
@@ -52,7 +52,7 @@ export function setIntake(path: string, v: Intake | null) {
   intakes = next;
   write(KEY, intakes);
   for (const f of subs) f();
-  if (v) dispatchEvent(new Event("friday:intake-now"));
+  if (v) dispatchEvent(new Event("acode:intake-now"));
 }
 
 /** Taken: written down before it starts, so a second window or a slow start never starts it twice. */
@@ -67,7 +67,7 @@ export function toStart(issues: readonly Item[], label: string, done: ReadonlySe
   return issues.filter((i) => i.labels?.some((l) => l.toLowerCase() === want) && !done.has(i.url)).reverse();
 }
 
-/** Every two minutes while Friday is open, and as soon as a project is turned on: its labelled issues, each started once. Stops when called back. */
+/** Every two minutes while ACode is open, and as soon as a project is turned on: its labelled issues, each started once. Stops when called back. */
 export function startIntake(identity: Identity, remember: () => (r: RecentSession) => void): () => void {
   let gone = false;
   let running = false;
@@ -101,12 +101,12 @@ export function startIntake(identity: Identity, remember: () => (r: RecentSessio
   };
   const t = setInterval(() => void round(), EVERY_MS);
   const now = () => void round();
-  addEventListener("friday:intake-now", now);
+  addEventListener("acode:intake-now", now);
   const first = setTimeout(now, 8_000);
   return () => {
     gone = true;
     clearInterval(t);
     clearTimeout(first);
-    removeEventListener("friday:intake-now", now);
+    removeEventListener("acode:intake-now", now);
   };
 }

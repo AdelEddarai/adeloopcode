@@ -133,10 +133,10 @@ export function fixedBy(events: readonly SessionEvent[], lane: string, endSeq: n
   return null;
 }
 
-/** Under the reply's one card: how many times Friday sent this chain back, in words (verdict.ts triesWords), never a try's number. */
+/** Under the reply's one card: how many times ACode sent this chain back, in words (verdict.ts triesWords), never a try's number. */
 export function TriesLine({ v, events, lane, agent }: { v: VerdictBody; events: readonly SessionEvent[]; lane: string; agent: string }) {
   const ladder = useMemo(() => ladderOf(events, lane, v).map((x) => x.v), [events, lane, v]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Sent back by a person's Fix it, not Friday: the card says that too, as it lands.
+  // Sent back by a person's Fix it, not ACode: the card says that too, as it lands.
   const by = useMemo(() => fixedBy(events, lane, v.run), [events, lane, v]); // eslint-disable-line react-hooks/exhaustive-deps
   const t = triesWords(v, ladder, agent, by);
   return t ? (

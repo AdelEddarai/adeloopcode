@@ -4,7 +4,7 @@
 // - the paired port is kept when it is taken at a restart, rather than a random one saved;
 // - why it can't link is sorted and said, with when it last tried;
 // - the same computer paired again replaces its row, keeping the name it was given; Stop there forgets it here;
-// - the Friday version is said both ways, and a call the other can't answer says so plainly;
+// - the ACode version is said both ways, and a call the other can't answer says so plainly;
 // - setup over SSH comes in two parts, and its script finds git and Node as they really are.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -54,7 +54,7 @@ test("why a link can't be had is sorted: removed, a new certificate, refused, or
 });
 
 test("a link from a new code is a new pairing; the one it was set up with is the pairing it keeps; two resumes hold one link", async (t) => {
-  // Something at the paired address that takes the connection and drops it: Friday there not letting other computers in.
+  // Something at the paired address that takes the connection and drops it: ACode there not letting other computers in.
   const tries: number[] = [];
   const there = net.createServer((s) => (tries.push(Date.now()), s.destroy()));
   await new Promise<void>((r) => there.listen(0, "127.0.0.1", () => r()));
@@ -66,8 +66,8 @@ test("a link from a new code is a new pairing; the one it was set up with is the
   // As a pairing saved by join(), from the code ABCDEFGH (a hash of it, never the code).
   const { createHash } = await import("node:crypto");
   const paired = createHash("sha256").update("friday-join:ABCDEFGH").digest("hex").slice(0, 32);
-  await kv.set("friday:join:hub", JSON.stringify({ name: "Studio", addresses: ["127.0.0.1"], port, scheme: "http", token: "t", paired }));
-  const link = (code: string) => `friday://computer?h=127.0.0.1&p=${port}&c=${code}&s=http&n=Studio`;
+  await kv.set("acode:join:hub", JSON.stringify({ name: "Studio", addresses: ["127.0.0.1"], port, scheme: "http", token: "t", paired }));
+  const link = (code: string) => `acode://computer?h=127.0.0.1&p=${port}&c=${code}&s=http&n=Studio`;
   assert.equal(await join.pairedWith(link("ABCDEFGH")), true, "the service restarting with the link it was set up with");
   assert.equal(await join.pairedWith(link("ZZZZZZZZ")), false, "added again by SSH or a command: a new code, paired anew");
 
@@ -90,7 +90,7 @@ test("a link from a new code is a new pairing; the one it was set up with is the
 
 test("removed there, a restart says so and stops, rather than trying a listener that has closed and saying it refused", async () => {
   const kv = memKV();
-  await kv.set("friday:join:hub", JSON.stringify({ name: "Studio", addresses: ["127.0.0.1"], port: 1, scheme: "http", token: "t", removed: true }));
+  await kv.set("acode:join:hub", JSON.stringify({ name: "Studio", addresses: ["127.0.0.1"], port: 1, scheme: "http", token: "t", removed: true }));
   let gone = 0;
   const join = new JoinHub({ kv, name: "mini", onGone: () => void gone++ });
   await join.resume();
@@ -101,7 +101,7 @@ test("removed there, a restart says so and stops, rather than trying a listener 
   join.stop();
 });
 
-/** A PhoneAccess with a stand-in Friday behind it, and requests to it as another computer makes them. */
+/** A PhoneAccess with a stand-in ACode behind it, and requests to it as another computer makes them. */
 async function listener(t: test.TestContext, o: { kv?: PhoneKV; names?: string[]; version?: string; portRetryMs?: number } = {}) {
   const home = await mkdtemp(path.join(tmpdir(), "relink-"));
   const app = http.createServer((req, res) => res.end(JSON.stringify({ path: req.url })));
@@ -137,7 +137,7 @@ test("the same computer paired again takes its old row's place, keeps the name i
   const M = "a".repeat(32);
   const first = await l.pair(M);
   await l.phone.rename(first.device, "Build box");
-  // Another install of Friday is another computer: a row of its own.
+  // Another install of ACode is another computer: a row of its own.
   await l.pair("b".repeat(32), "Mac mini");
   const again = await l.pair(M, "Mac mini");
   const rows = (await l.phone.state()).devices.filter((d) => d.kind === "computer");
@@ -154,7 +154,7 @@ test("the same computer paired again takes its old row's place, keeps the name i
   const link = new URL(((await l.phone.pairCode("computer")) as { link: string }).link);
   assert.deepEqual(link.searchParams.get("h")?.split(","), ["127.0.0.1", "studio.local", "studio.tail1234.ts.net"]);
 
-  // Linked: it says which Friday it runs and hears this one's, and where this computer is now.
+  // Linked: it says which ACode it runs and hears this one's, and where this computer is now.
   const heard: string[] = [];
   l.phone.hooks.heard = (_id, v) => void heard.push(v);
   const hello = await l.call("POST", "/phone/hello", { token: back.token, body: { version: "0.2.10" } });
@@ -179,7 +179,7 @@ test("the port paired computers know is kept when another program has it at a re
   await first.pair("c".repeat(32));
   const port = (await first.phone.state()).computers!.port!;
   await first.phone.stop();
-  // Another program takes the port while Friday is closed.
+  // Another program takes the port while ACode is closed.
   const squatter = net.createServer();
   await new Promise<void>((r) => squatter.listen(port, "0.0.0.0", () => r()));
   t.after(() => squatter.close());
@@ -209,7 +209,7 @@ class FakeWs extends EventEmitter {
   }
 }
 
-test("two computers of the same name are told apart; a call an older Friday can't answer says both versions; linking again is no removal", async () => {
+test("two computers of the same name are told apart; a call an older ACode can't answer says both versions; linking again is no removal", async () => {
   const links = new LocalLinks({ id: "local", name: "Maya" });
   const ID = "0123456789abcdef";
   const first = new FakeWs();
@@ -221,7 +221,7 @@ test("two computers of the same name are told apart; a call an older Friday can'
   const asked = links.call(ID, "termOpen", {});
   const c = first.sent.find((m) => m.kind === "call")!;
   first.emit("message", JSON.stringify({ kind: "result", id: c.id, ok: false, error: "Unknown request termOpen" }));
-  await assert.rejects(asked, /runs Friday 0\.2\.10, which can't do that yet\. Update Friday there/);
+  await assert.rejects(asked, /runs ACode 0\.2\.10, which can't do that yet\. Update ACode there/);
   // The same computer linking again: the old link closes with its own code, not "removed".
   const second = new FakeWs();
   links.accept(second as never, { headers: { "x-friday-via": "computer", "x-friday-device": ID, "x-friday-device-name": "Mac" } } as never);
@@ -242,17 +242,17 @@ test("two computers of the same name are told apart; a call an older Friday can'
 });
 
 test("setup over SSH installs first and pairs after, checks git itself, finds Node from fnm, volta and mise, and tells a new host from a changed one", () => {
-  const LINK = "friday://computer?h=192.168.1.5&p=4390&c=ABCDEFGH&s=https&f=" + "0".repeat(64);
+  const LINK = "acode://computer?h=192.168.1.5&p=4390&c=ABCDEFGH&s=https&f=" + "0".repeat(64);
   const install = joinScript("", "mini", "install");
   const service = joinScript(LINK, "mini", "service");
-  assert.ok(!install.includes("friday://"), "the install carries no code, so a slow one can't outlive it");
+  assert.ok(!install.includes("acode://"), "the install carries no code, so a slow one can't outlive it");
   assert.match(install, /"\$NPM" install --prefix/);
-  assert.match(install, /^FRIDAY_INSTALLED|say "FRIDAY_INSTALLED"/m);
-  assert.match(install, /git --version >\/dev\/null 2>&1 \|\| \{ say "FRIDAY_ERROR no-git"/);
+  assert.match(install, /^ACODE_INSTALLED|say "ACODE_INSTALLED"/m);
+  assert.match(install, /git --version >\/dev\/null 2>&1 \|\| \{ say "ACODE_ERROR no-git"/);
   assert.ok(!/command -v git/.test(install), "macOS's placeholder git passes command -v");
   for (const where of [".local/share/fnm/node-versions", ".volta/bin/node", ".local/share/mise/installs/node"]) assert.ok(install.includes(where), where);
   assert.ok(service.includes(LINK) && !/"\$NPM" install/.test(service), "the service part pairs, and installs nothing");
-  assert.ok(joinScript(LINK, "mini").includes("FRIDAY_INSTALLED") && joinScript(LINK, "mini").includes("FRIDAY_DONE"), "both at once still");
+  assert.ok(joinScript(LINK, "mini").includes("ACODE_INSTALLED") && joinScript(LINK, "mini").includes("ACODE_DONE"), "both at once still");
   const fresh = joinSshResult(255, "No ED25519 host key is known for newbox and you have requested strict checking.\r\nHost key verification failed.\r\n", "newbox");
   assert.ok(!fresh.ok && /haven't connected to newbox over SSH before/.test(fresh.error) && !/changed/.test(fresh.error), JSON.stringify(fresh));
   const changed = joinSshResult(255, "@@@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @@@\nHost key verification failed.", "oldbox");

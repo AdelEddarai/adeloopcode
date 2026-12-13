@@ -8,14 +8,14 @@ import { WebSocket, WebSocketServer, type RawData } from "ws";
 /**
  * Reach your computer from anywhere (Arun, 2026-11-12, phase 2 of the phone plan; docs/plans/remote-anywhere.md): the relay.
  *
- * The Friday on your computer keeps one connection here (`/home`), with an id and a secret it made itself: no account. Your phone,
+ * The ACode on your computer keeps one connection here (`/home`), with an id and a secret it made itself: no account. Your phone,
  * away from your Wi-Fi, connects to `/reach/<id>`; the relay tells the computer, the computer opens a fresh stream back
  * (`/stream/<n>`) and pipes it into its own phone listener, and the relay joins the two. Inside runs the same TLS as on your Wi-Fi,
  * with the certificate your phone pinned as it paired, so the relay forwards ciphertext and never holds a key: it can't read
  * anything, and can't stand in for your computer. Pairing, device tokens, the listener's list of what a phone may ask, and removal
  * all work exactly as on Wi-Fi, because the listener decides as it always does.
  *
- * Open source with the edition; Friday's hosted service runs it, and anyone can run their own (docs/push-relay.md).
+ * Open source with the edition; ACode's hosted service runs it, and anyone can run their own (docs/push-relay.md).
  */
 
 /** What a computer's claim on its id is kept as: the hash of its secret. Memory on a relay of its own, Redis on the hosted one. */

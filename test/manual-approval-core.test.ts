@@ -22,7 +22,7 @@ async function room(t: { after: (f: () => Promise<void>) => void }) {
 
 test("only a request that is waiting can be answered, and the answer is recorded with it", async (t) => {
   const { core, store } = await room(t);
-  await store.append("s1", { id: "agent:friday", name: "Friday Code", kind: "agent" }, { type: "engine.approval", id: "k1", scope: "commands", items: ["npm test"] });
+  await store.append("s1", { id: "agent:friday", name: "ACode Code", kind: "agent" }, { type: "engine.approval", id: "k1", scope: "commands", items: ["npm test"] });
   assert.equal((await store.state("s1")).approvals.main?.id, "k1");
 
   const stale = await core.handle("s1", ada, { type: "instruct", text: "Yes.", approval: { id: "nope", approve: true } });

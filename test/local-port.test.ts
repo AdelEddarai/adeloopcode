@@ -4,8 +4,8 @@ import test from "node:test";
 import { freePort } from "../src/local/start.js";
 
 /**
- * The port the local Friday listens on (start.ts freePort). Its default, 4321, is also Astro's dev server's, which listens on
- * "localhost": ::1 on a Mac. Binding 127.0.0.1 there still works, so Friday took the same port, and its previews at
+ * The port the local ACode listens on (start.ts freePort). Its default, 4321, is also Astro's dev server's, which listens on
+ * "localhost": ::1 on a Mac. Binding 127.0.0.1 there still works, so ACode took the same port, and its previews at
  * http://localhost:4321 went to the other server.
  */
 async function holder(host: string): Promise<{ port: number; close: () => Promise<void> }> {

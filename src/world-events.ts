@@ -108,7 +108,7 @@ export interface LinearNews {
  * made since, in a team if named.
  */
 export function linearQuery(event: "assigned" | "comment" | "new", team?: string, person?: string): string {
-  // Signed in as Friday's Linear app, "me" is the app: the person is named by their id (LinearConfig.me) instead.
+  // Signed in as ACode's Linear app, "me" is the app: the person is named by their id (LinearConfig.me) instead.
   const mine = person && /^[\w-]{1,64}$/.test(person) ? `{ id: { eq: "${person}" } }` : "{ isMe: { eq: true } }";
   const teamFilter = team ? `, team: { key: { eq: "${team.replace(/[^A-Z0-9]/g, "")}" } }` : "";
   const issue = "id identifier title url description createdAt updatedAt assignee { id name } creator { name } team { key }";
@@ -145,7 +145,7 @@ export interface SlackMessage {
   user_name?: string;
 }
 
-/** A channel's messages since the last look, oldest first: people's own words only (no joins, edits or bots, Friday's own included). */
+/** A channel's messages since the last look, oldest first: people's own words only (no joins, edits or bots, ACode's own included). */
 export function slackItems(messages: readonly SlackMessage[], channel: string, names: (id: string) => string = (id) => id): WorldItem[] {
   return messages
     .filter((m) => m.ts && !m.bot_id && (!m.subtype || m.subtype === "thread_broadcast") && (m.text ?? "").trim())

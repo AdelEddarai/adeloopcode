@@ -5,15 +5,15 @@ Bundled with Friday (not downloaded) and installed into Friday's own VS Code by 
 - Color themes: Friday Dark, Friday Light (follow Friday's light/dark setting).
 - Friday: Ask an agent about this (Cmd/Ctrl+L): sends the selection, or the current line, to Friday's agent panel.
 - Cmd/Ctrl+E (Agents or Code) and Cmd/Ctrl+Alt+B (agent column) are forwarded to Friday, as the frame keeps them from the page.
-- Opens the files Friday asks for (`$FRIDAY_VSCODE_BRIDGE/open.json`).
+- Opens the files Friday asks for (`$ACODE_VSCODE_BRIDGE/open.json`).
 
-Environment (set by Friday): `FRIDAY_URL`, `FRIDAY_VSCODE_TOKEN`, `FRIDAY_VSCODE_BRIDGE`.
+Environment (set by Friday): `ACODE_URL`, `ACODE_VSCODE_TOKEN`, `ACODE_VSCODE_BRIDGE`.
 Plain CommonJS, no build step, no dependencies.
 
 Keep / Undo on what an agent writes (marks.js, diff.js, edits.js):
 - Cmd/Ctrl+K with code selected: say what to change; an agent edits only those lines, and the change shows in place with Keep / Undo. With nothing selected, Cmd/Ctrl+K stays VS Code's own chord key. With a selection it is Friday's: the chords that start with it and need a selection (Cmd+K Cmd+C comment, Cmd+K Cmd+F format selection) are reached from the command palette or the right-click menu instead.
 - While a task of Code's runs, each file it changes shows its blocks against git HEAD (or the text just before the change) with Keep / Undo, "is editing" in the status bar, and Keep all / Undo all / Compare in the editor title. Cmd/Ctrl+Enter keeps and Cmd/Ctrl+Backspace undoes the block, only with the cursor on its first line (where the lens is); anywhere else in the block they stay the editor's own. Undoing a block you have typed in asks first.
-- `friday.followAgent` (off by default): open each file the agent edits beside the editor, without taking focus.
+- `acode.followAgent` (off by default): open each file the agent edits beside the editor, without taking focus.
 - A file with unsaved typing is never saved over; Undo there changes the buffer only.
 
 Review a teammate's pull request (pr-review.js; Code Review's and Needs you's "Review in the IDE"):

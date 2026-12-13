@@ -22,8 +22,8 @@ export function reposOf(state: SessionState | null | undefined): RepoUse[] {
     const name = base.replace(/-[0-9a-f]{8}$/, "");
     const had = by.get(name);
     // The main lane's branch is the one to show; a lane's own worktree branch is a detail of that lane.
-    // Made by Friday for the session, when nobody picked a folder: ~/Friday/Projects/<what was asked> (audit CODE-20).
-    const made = /[\\/]Friday[\\/]Projects[\\/][^\\/]+[\\/]?$/.test(e.cwd);
+    // Made by ACode for the session, when nobody picked a folder: ~/ACode/Projects/<what was asked> (audit CODE-20).
+    const made = /[\\/]ACode[\\/]Projects[\\/][^\\/]+[\\/]?$/.test(e.cwd);
     // The folder itself, so a new thread in the project can start there; the main lane's when it has one.
     const path = lane === MAIN_LANE || !had?.path ? (e.home || e.copyOf || e.cwd) : had.path;
     const worktree = lane === MAIN_LANE || !had ? !!e.copyOf || !!e.home : !!had.worktree;
@@ -39,7 +39,7 @@ export function reposOf(state: SessionState | null | undefined): RepoUse[] {
     if (e.guarded) continue;
     for (const dir of e.dirs ?? []) {
       const name = dir.split(/[\\/]/).filter(Boolean).pop();
-      if (!name || by.has(name) || /[\\/]Friday[\\/]Projects[\\/]/.test(dir)) continue;
+      if (!name || by.has(name) || /[\\/]ACode[\\/]Projects[\\/]/.test(dir)) continue;
       by.set(name, { name, live: e.online, path: dir });
     }
   }

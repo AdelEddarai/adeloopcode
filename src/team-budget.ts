@@ -16,7 +16,7 @@ import { MAIN_LANE, PRICES, type SessionEvent, type TeamBrief } from "./types.js
  * the brief records it, and it carries on at the next window or the next day (the re-pump wakes it). A message from the person
  * still runs: they asked for it.
  *
- * Tokens are counted as everywhere else in Friday: read fresh and written, not cache reads (tool-usage.ts, ca454705).
+ * Tokens are counted as everywhere else in ACode: read fresh and written, not cache reads (tool-usage.ts, ca454705).
  *
  * No Node in here: the page reads the rules and the lines too (TeammateBudget.tsx, team-status.ts).
  */
@@ -177,7 +177,7 @@ function hoursOpen(b: MateBudget, now: number): number | null {
 // ── What it spent ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Read fresh and written on `lane` from `from` (ms) on: what its tools said (agent.usage), and Friday's own steps' tokens. What a
+ * Read fresh and written on `lane` from `from` (ms) on: what its tools said (agent.usage), and ACode's own steps' tokens. What a
  * turn read back from its cache counts at a tenth, as it is priced: on a long conversation it is most of what a plan's usage
  * goes on, and left out, a budget let through far more than it said (2026-10-31: usage).
  */
@@ -334,7 +334,7 @@ export class CrewBudget {
       windows?: (sid: string, lane: string) => readonly PlanWindow[];
       /** Claims a key once (Redis SET NX, a couple of days): false when it was already claimed. */
       claim: (key: string) => Promise<boolean>;
-      /** Writes the line in the room, as Friday. */
+      /** Writes the line in the room, as ACode. */
       say: (sid: string, body: BudgetEvent) => Promise<unknown>;
     },
   ) {}

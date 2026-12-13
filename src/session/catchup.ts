@@ -5,7 +5,7 @@ import type { SessionState } from "./projection.js";
 /**
  * Where a session stands, for an agent that has just joined it.
  *
- * Friday's own agent replays the whole log on every turn, so it always knows
+ * ACode's own agent replays the whole log on every turn, so it always knows
  * what happened. A coding CLI does not: each turn it is handed only the new
  * instruction, so a Claude connected from a second laptop — or one taking over
  * a lane after its first owner left — starts from a blank page in the middle
@@ -75,7 +75,7 @@ export function buildCatchUp(state: SessionState, events: SessionEvent[], pendin
   const agent = (id: string) => {
     const e = state.engines[id];
     if (e?.tool) return `${e.hostName}'s ${ENGINE_NAMES[e.tool]}`;
-    return (id === MAIN_LANE ? state.options.agent?.name : state.lanes.find((l) => l.id === id)?.agent?.name) ?? "Friday Code";
+    return (id === MAIN_LANE ? state.options.agent?.name : state.lanes.find((l) => l.id === id)?.agent?.name) ?? "ACode Code";
   };
 
   // What people asked, in order, by whom — before this turn, not including it.
@@ -122,7 +122,7 @@ export function buildCatchUp(state: SessionState, events: SessionEvent[], pendin
     return kept;
   };
   const header = [
-    `[Friday] You are joining "${cut(state.title || "this session", 80)}" partway through. This is where it stands, so you do not start from nothing.`,
+    `[ACode] You are joining "${cut(state.title || "this session", 80)}" partway through. This is where it stands, so you do not start from nothing.`,
     "It is background, not a list of things to do: treat it as work already done unless the new message below says otherwise.",
     "The agents named in it are others, not you: anything they said they still have running is theirs, and you cannot see it or collect its results.",
     "",
@@ -145,7 +145,7 @@ export function decidedSince(state: Pick<SessionState, "memory">, events: readon
   const standing = new Map(state.memory.filter((m) => m.key.startsWith("decision:") && m.text).map((m) => [m.key, m.text]));
   const keys = [...new Set(events.filter((e) => e.seq > last.seq && e.body.type === "memory.saved" && e.body.key.startsWith("decision:") && e.body.text).map((e) => (e.body as { key: string }).key))].filter((k) => standing.has(k));
   if (!keys.length) return "";
-  return `[Friday] Decided in this session since your last turn. It stands: if you're asked to go against it, say so and ask before you act.\n${keys.map((k) => `- ${cut(standing.get(k)!, 300)}`).join("\n")}\n\n`;
+  return `[ACode] Decided in this session since your last turn. It stands: if you're asked to go against it, say so and ask before you act.\n${keys.map((k) => `- ${cut(standing.get(k)!, 300)}`).join("\n")}\n\n`;
 }
 
 /** One run another agent finished since this lane's last turn: who, its last words, the files it changed. */
@@ -200,5 +200,5 @@ export function missedText(missed: readonly Missed[]): string {
     const files = m.files.length ? ` Changed: ${m.files.slice(0, 8).join(", ")}${m.files.length > 8 ? ` and ${m.files.length - 8} more` : ""}.` : "";
     return `- ${m.name}: ${said}${files}`;
   });
-  return `[Friday] Since your last turn, the other agents in this session did this. Read those files before you change them, and build on their work rather than redoing it.\n${lines.join("\n")}\n\n`;
+  return `[ACode] Since your last turn, the other agents in this session did this. Read those files before you change them, and build on their work rather than redoing it.\n${lines.join("\n")}\n\n`;
 }

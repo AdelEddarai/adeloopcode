@@ -20,7 +20,7 @@ export function cloneFailure(name: string, raw: string): string {
   if (/could not resolve host|unable to access|failed to connect|timed out|network is unreachable|connection (reset|refused)/.test(m)) {
     hint = "It couldn't reach GitHub: check the connection and try again.";
   } else if (/executable file not found|is not recognized|command not found|enoent/.test(m)) {
-    hint = "git isn't installed here, or isn't on the PATH Friday sees. Install git from git-scm.com.";
+    hint = "git isn't installed here, or isn't on the PATH ACode sees. Install git from git-scm.com.";
   } else if (/authentication failed|could not read username|terminal prompts disabled|bad credentials|requires authentication|http 401/.test(m)) {
     hint = "GitHub didn't accept this computer's login. Run `gh auth login` (or sign in once with git) and try again.";
   } else if (/repository not found|http 404|not found/.test(m)) {

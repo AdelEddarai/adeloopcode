@@ -21,7 +21,7 @@ import { useNow } from "./presence.js";
  * Read from the log. Coding tools (Claude Code, Codex, OpenCode…) say what each turn used (agent.usage), so every agent has its
  * tokens here, on whatever plan it runs; one that says nothing is named as being on its own plan instead of "not counted" down a
  * whole column. In the open-source edition this is each agent's share of the session (Arun, 2026-11-03: "Per-agent cost"),
- * with no Friday allowance above it.
+ * with no ACode allowance above it.
  */
 
 const ago = agoWords;
@@ -29,7 +29,7 @@ const ago = agoWords;
 /** A run that has been "going" for days was cut off, not working: show no length for it rather than a number nobody believes. */
 const believable = (run: RunUsage) => run.outcome !== "running" && run.seconds > 0 && run.seconds < 6 * 3600;
 
-/** `solo`: everything here is yours and runs on your own plans, so there is no Friday allowance to show and no "Arun's" on names. */
+/** `solo`: everything here is yours and runs on your own plans, so there is no ACode allowance to show and no "Arun's" on names. */
 export function UsagePanel({ state, events, identity, solo = false }: { state: SessionState; events: SessionEvent[]; identity: Identity; solo?: boolean }) {
   // "Last ran 4m ago" and each run's time move as time does, not only when the session's log does.
   useNow(30_000);
@@ -92,7 +92,7 @@ export function UsagePanel({ state, events, identity, solo = false }: { state: S
                       <span>{r.tokens > 0 ? `${Math.round((x.tokens / r.tokens) * 100)}%` : ""}</span>
                     </>
                   ) : tools(x.key) ? (
-                    <span className="uz-own" title="Runs on its owner's own plan, so Friday doesn't count it">
+                    <span className="uz-own" title="Runs on its owner's own plan, so ACode doesn't count it">
                       Own plan
                     </span>
                   ) : (
@@ -106,7 +106,7 @@ export function UsagePanel({ state, events, identity, solo = false }: { state: S
         {counted && onOwnPlan.length > 0 && (
           <p className="uz-foot">
             {solo
-              ? "Your coding tools run on your own plans, so Friday never meters them."
+              ? "Your coding tools run on your own plans, so ACode never meters them."
               : `${onOwnPlan.map((x) => x.label).join(", ")} ${onOwnPlan.length === 1 ? "runs" : "run"} on ${onOwnPlan.length === 1 ? "its owner's" : "their owners'"} own plan${onOwnPlan.length === 1 ? "" : "s"}.`}
           </p>
         )}

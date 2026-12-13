@@ -163,7 +163,7 @@ export function buildContext(allEvents: SessionEvent[], opts: ContextOptions = {
         if (b.options.webSearch !== undefined) note(`[session] Web search is now ${b.options.webSearch ? "on" : "off"}.`);
         if (b.options.thinking !== undefined) note(`[session] Thinking mode is now ${b.options.thinking}.`);
         if (b.options.mcp !== undefined) note(`[session] Connected-service (MCP) tools are now ${b.options.mcp ? "available" : "off"}.`);
-        if (b.options.agent !== undefined) note(`[session] The session now runs as ${b.options.agent ? `the "${b.options.agent.name}" agent` : "Friday's coding agent"}.`);
+        if (b.options.agent !== undefined) note(`[session] The session now runs as ${b.options.agent ? `the "${b.options.agent.name}" agent` : "ACode's coding agent"}.`);
         break;
       // Stop: the task under way was ended, and the agent is free. It doesn't pick it back up unless the next message says so.
       case "run.pause":
@@ -175,7 +175,7 @@ export function buildContext(allEvents: SessionEvent[], opts: ContextOptions = {
       case "run.cancel":
         note(`[session] ${ev.actor.name} cancelled the task in progress. Stop that work; wait for the next instruction.`);
         break;
-      // Made the lead of the others, or no longer: said where it happened, so Friday Code knows from then on.
+      // Made the lead of the others, or no longer: said where it happened, so ACode Code knows from then on.
       case "lead.set":
         if (b.lane === (opts.lane ?? MAIN_LANE)) note(`[session] ${ev.actor.name} made you the lead of the agents in this session. For work bigger than one step, split it into self-contained pieces, give each to the agent best suited with assign_task (name the files each owns), keep what only you can do, follow with wait_for_agent, then check the pieces fit together and report.`);
         else note(`[session] ${ev.actor.name} ${b.lane ? "made another agent the lead" : "stopped any agent leading"}: ${b.lane ? "take work it assigns you as a request, and report back at the end" : "you take instructions from the people here as before"}.`);
@@ -237,7 +237,7 @@ export function buildContext(allEvents: SessionEvent[], opts: ContextOptions = {
   }
 
   const trimmed = trim(out, opts.budget ?? DEFAULT_BUDGET);
-  // Friday Code meets the shield's placeholder too (a typed key, a `cat .env`): told once what it is.
+  // ACode Code meets the shield's placeholder too (a typed key, a `cat .env`): told once what it is.
   if (JSON.stringify(trimmed).includes(HIDDEN)) trimmed.push({ role: "user", content: SHIELD_NOTE });
 
   /**

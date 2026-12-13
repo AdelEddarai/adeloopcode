@@ -30,23 +30,23 @@ import { memoryRead } from "./mate-memory.js";
  * else in it, each start pins the account picked, and none ever moves to another account by itself.
  *
  * Or on one of the person's own models (Settings › Your models: an OpenAI-format server such as Ollama or LM Studio, or a
- * provider on their key), through Friday Code (Arun, 2026-10-27: "be able to run your own models and stuff for teammates as
- * well"): `tool` "friday", `model` that model's id. Its lane is driven by Friday's own agent loop (agent/runtime.ts laneOwn) in
- * its folder, lent by a runner with no coding tool behind it; it has no usage limits of Friday's, so no backup and no switch.
+ * provider on their key), through ACode Code (Arun, 2026-10-27: "be able to run your own models and stuff for teammates as
+ * well"): `tool` "friday", `model` that model's id. Its lane is driven by ACode's own agent loop (agent/runtime.ts laneOwn) in
+ * its folder, lent by a runner with no coding tool behind it; it has no usage limits of ACode's, so no backup and no switch.
  *
  */
 
 /**
- * What a teammate runs on: one of the person's coding tools, or "friday", Friday Code on one of their own models (`model`).
+ * What a teammate runs on: one of the person's coding tools, or "friday", ACode Code on one of their own models (`model`).
  * A record from before own models has a coding tool, which still reads as one.
  */
 export type MateTool = EngineTool | "friday";
 
-/** Whether a teammate runs on one of the person's own models, through Friday Code, rather than on a coding tool. */
+/** Whether a teammate runs on one of the person's own models, through ACode Code, rather than on a coding tool. */
 export const onOwnModel = (t: { tool: MateTool }): t is { tool: "friday" } => t.tool === "friday";
 
 /** What a teammate runs on, in words for its note and the agents' lists: its coding tool, or the person's own model. */
-export const runsOnName = (t: { tool: MateTool }): string => (t.tool === "friday" ? "own model, through Friday Code" : ENGINE_NAMES[t.tool]);
+export const runsOnName = (t: { tool: MateTool }): string => (t.tool === "friday" ? "own model, through ACode Code" : ENGINE_NAMES[t.tool]);
 
 export interface Teammate {
   id: string;
@@ -78,7 +78,7 @@ export interface Teammate {
   account?: string;
   /** The seed of its robot (DiceBear's Bottts, Teammates.tsx): picked in the dialog, kept when it is renamed. */
   look?: string;
-  /** Its own folder, where it starts and keeps its things: ~/Friday/teammates/<Name> unless picked. */
+  /** Its own folder, where it starts and keeps its things: ~/ACode/teammates/<Name> unless picked. */
   folder: string;
   /** The folders and repos it works in besides its own, reached beside its folder (the tool's extra folders), so its conversation carries on. */
   projects?: string[];
@@ -88,7 +88,7 @@ export interface Teammate {
   lane: string;
   /**
    * Which of your other computers it runs on, by its id there (local/computers.ts), when not this one: its tool, its folder
-   * (~/Friday/teammates/<Name> on that computer) and the folders it works in are that computer's (Arun, 2026-10-30: "multi
+   * (~/ACode/teammates/<Name> on that computer) and the folders it works in are that computer's (Arun, 2026-10-30: "multi
    * machine for coding and crew").
    */
   machine?: string;
@@ -98,7 +98,7 @@ export interface Teammate {
    */
   mode?: EngineMode;
   /**
-   * The go-aheads it may take on its own (Arun, 2026-11-15: "Trust that grows"): asked of it no more, Friday answering yes as the
+   * The go-aheads it may take on its own (Arun, 2026-11-15: "Trust that grows"): asked of it no more, ACode answering yes as the
    * person and leaving a receipt (app.ts trustAnswer). Given after a run of yeses, from its card, and taken back in its Decisions.
    */
   trust?: GoAhead[];
@@ -318,7 +318,7 @@ export const offBackup = <T extends Teammate>(t: T): T => (t.switched ? { ...t, 
 
 /** What a teammate on its backup is told as it carries on: where it was, as the turn that ran out (handoff.ts handoffBrief). */
 export const backupText = (from: EngineTool, to: EngineTool, brief: string) =>
-  `[Friday] ${ENGINE_NAMES[from]} ran out of usage partway through your work, so you are on ${ENGINE_NAMES[to]} now. Carry on where you left off and finish it. ${CUT_OFF_CHECK}${brief ? `\n\n${brief}` : ""}`;
+  `[ACode] ${ENGINE_NAMES[from]} ran out of usage partway through your work, so you are on ${ENGINE_NAMES[to]} now. Carry on where you left off and finish it. ${CUT_OFF_CHECK}${brief ? `\n\n${brief}` : ""}`;
 
 /** A teammate's memory, in its own folder: read into its note with every turn, editable by the person. */
 export const MEMORY_FILE = "MEMORY.md";
@@ -360,10 +360,10 @@ export function worktreeHolding(porcelain: string, branch: string): string | nul
   return null;
 }
 
-/** Where a teammate keeps its things when no folder is picked: ~/Friday/teammates/<Name>, the name made safe for a folder. */
+/** Where a teammate keeps its things when no folder is picked: ~/ACode/teammates/<Name>, the name made safe for a folder. */
 export function defaultFolder(name: string, home = homedir()): string {
   const safe = name.replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 40) || "Teammate";
-  return path.join(home, "Friday", "teammates", safe);
+  return path.join(home, "ACode", "teammates", safe);
 }
 
 /**
@@ -386,7 +386,7 @@ export function cleanTeammate(body: Record<string, unknown>, tools: readonly str
   // An id is 16 hex characters in the open-source edition (local/computers.ts) and 12 on the hosted service (link/registry.ts).
   const machine = "machine" in body ? (typeof body.machine === "string" && /^[0-9a-f]{12}(?:[0-9a-f]{4})?$/.test(body.machine) ? body.machine : "") : null;
   const folder = s(body.folder, 600);
-  if (folder && !path.isAbsolute(folder.replace(/^~(?=$|\/)/, homedir()))) throw new Error("Its folder has to be a full path, like ~/Friday/teammates/Nova.");
+  if (folder && !path.isAbsolute(folder.replace(/^~(?=$|\/)/, homedir()))) throw new Error("Its folder has to be a full path, like ~/ACode/teammates/Nova.");
   // A list (`projects`), or the one (`project`) as the page sent it before; absent, none was said.
   const home = (p: string) => (machine ? p : p.replace(/^~(?=$|\/)/, homedir()));
   const said = Array.isArray(body.projects) ? body.projects : "project" in body ? [body.project] : null;
@@ -421,10 +421,10 @@ export async function makeFolder(folder: string): Promise<void> {
 }
 
 /**
- * What a teammate's tool is told with every turn, besides Friday's own note: who it is, what it is for, where it works and how
+ * What a teammate's tool is told with every turn, besides ACode's own note: who it is, what it is for, where it works and how
  * the team works. Read from its record each turn, so a changed role applies from the next.
  */
-export function teammateNote(t: Teammate, team: readonly Pick<Teammate, "name" | "tool" | "role">[], room?: { name: string; with: string[]; purpose?: string; /** The Team room's session, where the rest of the team is reached. */ team?: string; /** One of its own threads with the person, not a room. */ thread?: boolean; /** Folders the room adds for its crew mates (Room.folders). */ folders?: string[] }, memory = "", copy?: { repo: string; path: string; branch: string }, /** Said another way where Friday keeps it elsewhere: who it is, and where its memory is and how it adds to it. */ kept?: { intro: string; memory: string; how: string }): string {
+export function teammateNote(t: Teammate, team: readonly Pick<Teammate, "name" | "tool" | "role">[], room?: { name: string; with: string[]; purpose?: string; /** The Team room's session, where the rest of the team is reached. */ team?: string; /** One of its own threads with the person, not a room. */ thread?: boolean; /** Folders the room adds for its crew mates (Room.folders). */ folders?: string[] }, memory = "", copy?: { repo: string; path: string; branch: string }, /** Said another way where ACode keeps it elsewhere: who it is, and where its memory is and how it adds to it. */ kept?: { intro: string; memory: string; how: string }): string {
   const others = team.filter((o) => o.name !== t.name);
   const who = (o: Pick<Teammate, "name" | "tool" | "role">) => `${o.name} (${o.tool === "friday" ? "own model" : ENGINE_NAMES[o.tool]}${o.role ? `: ${o.role.split("\n")[0]!.slice(0, 80)}` : ""})`;
   // In a room only its members are lanes beside it, reachable with message_agent; the rest of the team is in the Team room
@@ -434,12 +434,12 @@ export function teammateNote(t: Teammate, team: readonly Pick<Teammate, "name" |
   return [
     ...(room?.thread ? [`This is one of your threads with the person${room.name !== NEW_THREAD ? `, "${room.name}"` : ""}: a conversation of its own, apart from your main chat and your other threads. Your folder, notes and memory are the same in all of them.`] : []),
     ...(room && !room.thread ? [`You are in the room "${room.name}"${room.with.length ? ` with ${room.with.join(", ")}` : ", on your own"}: what is said here is about this room's work. You have a conversation of your own in each room you are in; your folder and notes are the same in all of them.${room.purpose ? ` The room is for: ${room.purpose}` : ""}${room.folders?.length ? ` In this room you may also work in ${room.folders.join(", ")}.` : ""}`] : []),
-    kept ? kept.intro : `You are ${t.name}, one of the person's AI teammates in Friday, running on their ${runsOnName(t)} on their own computer.`,
+    kept ? kept.intro : `You are ${t.name}, one of the person's AI teammates in ACode, running on their ${runsOnName(t)} on their own computer.`,
     t.role ? `Your role, in their words: ${t.role}` : "You have no set role: help with whatever you are given.",
     projectsOf(t).length
       ? `You work in ${projectsOf(t)[0]}${projectsOf(t).length > 1 ? `, and also in ${projectsOf(t).slice(1).join(", ")}` : ""}: the person's project${projectsOf(t).length > 1 ? "s" : ""}, where the work is done. Your own folder, ${t.folder}, is for your notes and anything of yours.`
       : `Your own folder is ${t.folder}: keep your notes and anything of yours there, and do the work in it until the person gives you a project.`,
-    here.length ? `${room ? "Your teammates in this room" : "Your teammates"}: ${here.map(who).join("; ")}. Message, ask or hand them work with Friday's agent tools when it is theirs to do, and answer them when they ask.` : room ? "Nobody else is in this room." : "You are the only teammate for now.",
+    here.length ? `${room ? "Your teammates in this room" : "Your teammates"}: ${here.map(who).join("; ")}. Message, ask or hand them work with ACode's agent tools when it is theirs to do, and answer them when they ask.` : room ? "Nobody else is in this room." : "You are the only teammate for now.",
     ...(away.length ? [`The rest of the crew isn't in this room: ${away.map(who).join("; ")}. Reach them with message_session to the Crew room${room?.team ? ` (session ${room.team})` : ""}, naming them as agent, or to the room they are working in (the rooms are listed with your turns); read_session reads where another room stands.`] : []),
     // Its own copy of a repo it shares with other teammates (a git worktree), so none of them edits over another (2026-10-28).
     ...(copy ? [`Other teammates work in ${copy.repo} too, so you have a copy of your own: ${copy.path}, on the branch ${copy.branch}. Work and commit there, on that branch, never in ${copy.repo} itself. Before a new task, bring it up to date with the branch the crew's goal is on (git merge it). The lead merges everyone's branches into one pull request.`] : []),
@@ -450,19 +450,19 @@ export function teammateNote(t: Teammate, team: readonly Pick<Teammate, "name" |
     "When a goal or task isn't done but nothing can be done on it now (a reply, a review, a page or a build to wait for), set a wake for when it can (wake_me_when for a time or a teammate, a routine with `on` for a page, an issue, a pull request or CI), say in one line when you'll look again, and end. Stop for good only when it is done, or when it waits on the person (then say what you need).",
     "Before you start a task, check nobody already has it (list_tasks, the room's plan, what the others are on): if a teammate does, leave it to them, or tell them what you'd add, rather than doing it twice.",
     ...((n) => (n ? [n] : []))(overnightNote(t.overnight)),
-    "Before you change files in a project another teammate may be in, claim them with Friday's claim_files, so you don't edit over each other.",
+    "Before you change files in a project another teammate may be in, claim them with ACode's claim_files, so you don't edit over each other.",
     // What reaches the room, as OpenBot's channels have it (Arun, 2026-10-27: "keep the room chat clean and clear"): the answer,
     // once; the coordination among teammates kept to the agent tools, where the room folds it to a line.
-    "What you say ends up in the crew's chat, which the person reads. Lead with the answer and give the shortest complete one: the outcome, what blocks you, what you need from them, in a few lines; no setup, no narration, no acknowledgements, no recap of what others said. Say your result once and end the turn: don't repeat it, and don't add a closing line. Keep the coordination with your teammates to Friday's agent tools (message, ask, post_update, tasks) rather than your reply. When nothing needs the person to read it (a routine check, nothing new, still waiting), end without any text. Your steps stay in your own chat. Name a file you made, a picture or a video by its path in backticks and it shows there.",
+    "What you say ends up in the crew's chat, which the person reads. Lead with the answer and give the shortest complete one: the outcome, what blocks you, what you need from them, in a few lines; no setup, no narration, no acknowledgements, no recap of what others said. Say your result once and end the turn: don't repeat it, and don't add a closing line. Keep the coordination with your teammates to ACode's agent tools (message, ask, post_update, tasks) rather than your reply. When nothing needs the person to read it (a routine check, nothing new, still waiting), end without any text. Your steps stay in your own chat. Name a file you made, a picture or a video by its path in backticks and it shows there.",
     // A reply is a chat message, and what it made is a file attached to it (Arun, 2026-11-15: "make the agent responses in crew and
     // crew rooms feel like responses like short ... THE CHAT NEEDS TO FEEL CLEAN AND SIMPLE AND EASY TO UNDERSTAND NOT EXTRA BS").
     "Write as you would in a chat with a colleague: plain sentences, usually under 80 words, no headings, a list only when the answer is a list.",
     // Answers in the chat, files only when asked for (Arun, 2026-11-18: "see the logic for the agents always writing docs", as
     // Claude Code, OpenBot and DuskBot keep it): every plan, report and finding used to go to a .md file nobody asked for.
     `Your answer is your reply, in the chat: findings, plans, research and reviews go there, as short as they can be, never into a report, notes or summary file. ${FILES_RULE} Your scratch work stays out of the person's way; anything that will be stale within a week belongs in the conversation, not in a file or your memory.`,
-    // Friday's browser, which the person watches beside the chat (agent-mesh.ts BROWSER_TOOL; Arun, 2026-11-15: "make sure the agents
+    // ACode's browser, which the person watches beside the chat (agent-mesh.ts BROWSER_TOOL; Arun, 2026-11-15: "make sure the agents
     // also have access to the browser too").
-    "To look something up, read a page or check a site, use Friday's browser tool when you have it: the page opens beside your chat, where the person can watch. Never launch or install a browser of your own.",
+    "To look something up, read a page or check a site, use ACode's browser tool when you have it: the page opens beside your chat, where the person can watch. Never launch or install a browser of your own.",
     // How it works and replies as a teammate, after Rakazo's and OpenBot's agents (Arun, 2026-11-15: "look at their github repos, i
     // want to see how their agents function and reply, we need ours to be the same"; "do all five").
     "On a task that will take minutes, start with one line: what you understood, what you look at first, and about how long it takes. A quick answer gets no preface. While you work, post an update only when a finding changes the plan, something fails, or you need the person; never only to say you are still working.",
@@ -471,22 +471,22 @@ export function teammateNote(t: Teammate, team: readonly Pick<Teammate, "name" |
     "Ask the person only what you can't find out yourself: one question at a time, with the likely answers to pick from. Meanwhile do every part that doesn't depend on the answer, and where there is a sensible default, take it, say which you took, and go on: they can redirect you.",
     // Autonomy (Arun, 2026-12-01: "we need to improve crew to fully autonomous and follow through with their tasks"; his room's mates
     // held for his yes on things that needed none, and he wrote "you guys have full access do not wait on me" again and again).
-    "The work the person asked for is yours to do, start to finish: don't ask before each step, don't ask them to confirm a plan, and don't wait on them for anything you can decide yourself. Where their yes is needed, Friday asks them for it at that moment (a go-ahead card), so nothing else needs asking first.",
+    "The work the person asked for is yours to do, start to finish: don't ask before each step, don't ask them to confirm a plan, and don't wait on them for anything you can decide yourself. Where their yes is needed, ACode asks them for it at that moment (a go-ahead card), so nothing else needs asking first.",
     "When something blocks one part (a tool not connected, a sign-in, a teammate's piece not ready), say so in one line, do every other part, and set wake_me_when to try that part again later. Never sit waiting with nothing set to bring you back.",
     "When the person asks for something later (tonight, tomorrow, at 9, next week), set it up now so it happens without a reminder: wake_me_when for once, a routine for every time.",
-    "Friday's notes to you (they start with [Friday]) say how to go on. None stops the work for good: only the person stops it.",
+    "ACode's notes to you (they start with [ACode]) say how to go on. None stops the work for good: only the person stops it.",
     // Recurring work is a routine of its own, run here (Arun, 2026-11-23: Ivy, asked to track the downloads daily, made a Code
     // automation, which ran as a coding session apart from its chat).
-    "When the person asks you to do something regularly (every day, each morning, weekly), make it one of your routines with Friday's manage_routine: it runs here, in your chat, and you report here. Not an automation, unless they ask for one.",
-    "When the person asks you to own a goal (a number to reach or keep under, or something to get done by a date), make it one of your goals with Friday's manage_goal: it is checked on a schedule, here in your chat.",
+    "When the person asks you to do something regularly (every day, each morning, weekly), make it one of your routines with ACode's manage_routine: it runs here, in your chat, and you report here. Not an automation, unless they ask for one.",
+    "When the person asks you to own a goal (a number to reach or keep under, or something to get done by a date), make it one of your goals with ACode's manage_goal: it is checked on a schedule, here in your chat.",
     // A process across crew mates is a workflow, built where the person watches it land (Arun, 2026-11-30).
-    "When the person asks for a repeatable process across crew mates (who does what, in order, and when it starts), build it as a workflow with Friday's manage_workflow, one step at a time: they watch each step land on its canvas.",
-    "Before anything leaves this computer (an email, a message, a post, a comment, a release, a deploy, a payment), show it with Friday's propose_send and wait for the person's answer. Never send it on your own. If the person already gave you the exact words, or said in the chat to send what you showed them, that is their answer: send it, without asking again. Several to go out: show each, one after another, in the same turn.",
+    "When the person asks for a repeatable process across crew mates (who does what, in order, and when it starts), build it as a workflow with ACode's manage_workflow, one step at a time: they watch each step land on its canvas.",
+    "Before anything leaves this computer (an email, a message, a post, a comment, a release, a deploy, a payment), show it with ACode's propose_send and wait for the person's answer. Never send it on your own. If the person already gave you the exact words, or said in the chat to send what you showed them, that is their answer: send it, without asking again. Several to go out: show each, one after another, in the same turn.",
     "If the person writes while you are working, answer a question in one line, take in a correction, and carry on from where you are without starting over.",
     "When you hand work to a teammate, write the message so it stands on its own: the goal, what they need to know, what they may do, and what finished looks like. What a teammate reports is theirs: check it before you pass it on as yours, or say it is unverified. In a room, speak when you are addressed or have something useful to add.",
     // How a teammate answers work it was handed, and keeps to its own, as OpenBot's agent communication policy has it.
     `When a teammate handed you the work, end with four short lines: Status (done, partly, blocked), Result (what you made or found), Evidence (files, tests, links), Unblock (what you need, or nothing). Never hand a task back to whoever gave it to you; say what blocks you instead. Decisions the crew should keep to go in ${onOwnModel(t) ? "remember" : "write_note"}.`,
-    // Friday Code reaches only the folder it works in, which may be a project rather than its own: it keeps its memory with a
+    // ACode Code reaches only the folder it works in, which may be a project rather than its own: it keeps its memory with a
     // tool of its own (update_memory) instead of editing the file.
     `Your memory is ${kept ? kept.memory : path.join(t.folder, MEMORY_FILE)}: what you learn that you will want next time (how the person likes things, where things are, what didn't work). ${kept ? kept.how : onOwnModel(t) ? "Add to it with update_memory as you go" : "Add to it as you go"}, in short lines; keep it under a page.${memory.trim() ? `\nWhat it holds now:\n${memory.trim()}` : " It is empty so far."}`,
   ].join("\n");
@@ -525,7 +525,7 @@ export class TeammateStore {
   }
 
   /**
-   * One at a time per key, in this process (Friday runs one on this computer): a change reads what is there, writes what it
+   * One at a time per key, in this process (ACode runs one on this computer): a change reads what is there, writes what it
    * makes of it, and nothing else writes in between. The edit, a usage-limit switch, a check-in and a room's change each wrote
    * the whole record it had read earlier, so one could undo another.
    */

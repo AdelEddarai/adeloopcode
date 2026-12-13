@@ -11,8 +11,8 @@ import { localKV } from "../src/local/kv.js";
 import { NO_MODELS } from "../src/local/no-models.js";
 import { NEW_THREAD, threadTitle } from "../src/teammates.js";
 
-process.env.FRIDAY_TEAMMATES_DRY = "1";
-process.env.FRIDAY_EDITION = "local";
+process.env.ACODE_TEAMMATES_DRY = "1";
+process.env.ACODE_EDITION = "local";
 
 test("a thread is named by the first line of the person's first message, cut at a word", () => {
   assert.equal(threadTitle("Find what five competitors charge per seat"), "Find what five competitors charge per seat");
@@ -25,7 +25,7 @@ test("a thread is named by the first line of the person's first message, cut at 
 test("a crew mate's threads are rooms of its own, named by what you first say, kept apart from the rooms, and go with it", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-crew-threads-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const headers = { "Content-Type": "application/json", "x-friday-local": "1" };
   const call = async (url: string, method = "GET", body?: unknown) => {
@@ -59,7 +59,7 @@ test("a crew mate's threads are rooms of its own, named by what you first say, k
 test("a crew mate's home chat deleted starts over: New thread again, a fresh conversation for its tool, never mid-turn", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "friday-crew-home-"));
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const headers = { "Content-Type": "application/json", "x-friday-local": "1" };
   const call = async (url: string, method = "GET", body?: unknown) => {

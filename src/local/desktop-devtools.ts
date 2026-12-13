@@ -4,7 +4,7 @@ import { ipcMain, webContents, type WebContents } from "electron";
  * The browser side panel's page tools that only Chromium's own protocol has (the rework, 2026-12-06; designs/browser-panel frame 10):
  * the page's light or dark look, a slow network, the cache turned off, the site's data cleared, and its network requests for the
  * Console drawer's Network list. Each only on a <webview> drawn in the window that asks (hostWebContents is that window), so a page
- * can never be reached from another window or by anything but Friday's own page.
+ * can never be reached from another window or by anything but ACode's own page.
  *
  * The debugger is attached when a tool needs it and left attached for that page; a page whose DevTools are open already has it,
  * and says so.
@@ -46,7 +46,7 @@ async function debuggerOf(wc: WebContents): Promise<Electron.Debugger> {
 }
 
 export function registerPageTools(trusted: (e: Electron.IpcMainInvokeEvent) => boolean): void {
-  ipcMain.handle("friday:page-tool", async (e, wcId: unknown, raw: unknown): Promise<{ ok: boolean; error?: string }> => {
+  ipcMain.handle("acode:page-tool", async (e, wcId: unknown, raw: unknown): Promise<{ ok: boolean; error?: string }> => {
     if (!trusted(e) || typeof wcId !== "number") return { ok: false, error: "Not allowed." };
     const wc = webContents.fromId(wcId);
     if (!wc || wc.isDestroyed() || wc.hostWebContents !== e.sender || wc.getType() !== "webview") return { ok: false, error: "That page isn't in this window." };
@@ -83,7 +83,7 @@ export function registerPageTools(trusted: (e: Electron.IpcMainInvokeEvent) => b
           const tell = (row: NetRow) => {
             // At most 500 rows a page load, so a page polling in a loop can't flood the window.
             if (sent++ > 500 || host.isDestroyed()) return;
-            host.send("friday:page-net", wcId, row);
+            host.send("acode:page-net", wcId, row);
           };
           d.on("message", (_ev, method, params: Record<string, unknown>) => {
             const id = String(params.requestId ?? "");

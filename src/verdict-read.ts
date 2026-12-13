@@ -9,11 +9,11 @@ type VerdictBody = Extract<SessionEvent["body"], { type: "proof.verdict" }>;
 /**
  * How long a check may go without a word before it is taken as stopped: every stage keeps the verdict as it starts and as it ends,
  * and the longest a stage runs is a check command's ten minutes (agent-mesh.ts CHECK_SECONDS). A verdict left on Checking longer
- * than this was cut short (Friday quit or restarted mid-check, a walk that never answered): the check audit, 2026-12-06, found
+ * than this was cut short (ACode quit or restarted mid-check, a walk that never answered): the check audit, 2026-12-06, found
  * three left on "Walking the home page" for good, and the panel went on saying "Checking" with a clock.
  */
 export const STALE_MS = 15 * 60_000;
-export const STOPPED_WHY = "the check stopped before it finished (Friday was closed or restarted)";
+export const STOPPED_WHY = "the check stopped before it finished (ACode was closed or restarted)";
 
 /**
  * A verdict as it reads now: one still Checking past STALE_MS since its last word reads as stopped, Not proven, its stages under
@@ -25,7 +25,7 @@ export function settled(v: VerdictBody, at: number, now = Date.now()): VerdictBo
 }
 
 /**
- * A verdict kept by an older Friday, made whole where it can be read safely (the check audit, 2026-12-06): lists it never had are
+ * A verdict kept by an older ACode, made whole where it can be read safely (the check audit, 2026-12-06): lists it never had are
  * empty, numbers it never had are the run's own. Changes the event in place and returns it; any other event as it is.
  */
 export function tolerateVerdict<E extends { body: { type: string } }>(e: E): E {

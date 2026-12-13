@@ -21,13 +21,13 @@ export function WindowNav({ open, onToggle, what = "sessions", working, needs, c
   const [mode, setMode] = useMode();
   const swap = mac ? "⌘E" : "Ctrl+E";
   const parts = useIdeParts(!!code);
-  // With real VS Code showing, the sidebar, quick-open and panel buttons would drive Friday's own editor, which is not there: left off.
-  // Code is VS Code now (Friday's own editor is gone): its sidebar, quick-open and panel buttons would drive nothing.
+  // With real VS Code showing, the sidebar, quick-open and panel buttons would drive ACode's own editor, which is not there: left off.
+  // Code is VS Code now (ACode's own editor is gone): its sidebar, quick-open and panel buttons would drive nothing.
   const vsc = !!code;
   const folder = code?.folder?.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? "";
   const navRef = useRef<HTMLDivElement>(null);
   // Code or Crew in the bar (hosted, in the app, the sidebar open): the session header after it starts further right (style.css).
-  const place = !!window.fridayDesktop && open && !isLocal();
+  const place = !!window.acodeDesktop && open && !isLocal();
   useClearBand(navRef);
   const k = mac ? { p: "⌘P", j: "⌘J", chat: "⌘⌥B" } : { p: "Ctrl+P", j: "Ctrl+J", chat: "Ctrl+Alt+B" };
   return (
@@ -46,7 +46,7 @@ export function WindowNav({ open, onToggle, what = "sessions", working, needs, c
       )}
       {/* Search beside the sidebar's button (Arun, 2026-10-24: "place this next to the side bar close and open button"), where
           it is in reach with the sidebar shut too; the sidebar's own is hidden in the app (style.css .sidebar-search). */}
-      <button type="button" aria-label="Search" title={`Search (${find})`} onClick={() => window.dispatchEvent(new Event("friday:search"))}>
+      <button type="button" aria-label="Search" title={`Search (${find})`} onClick={() => window.dispatchEvent(new Event("acode:search"))}>
         <Icon name="search" size={16} />
       </button>
       {/* Agents or Code, after Search, whether or not the sidebar is open (Arun, 2026-11-19: "a toggle for switching back and forth
@@ -71,10 +71,10 @@ export function WindowNav({ open, onToggle, what = "sessions", working, needs, c
         </MenuButton>
         </span>
       )}
-      {/* VS Code's File menu, in Friday's bar (Arun, 2026-11-19: "make it very easy to use these commands", with VS Code's own
+      {/* VS Code's File menu, in ACode's bar (Arun, 2026-11-19: "make it very easy to use these commands", with VS Code's own
           File menu as the list): new, open, the folders opened lately, save, close. Its commands run in VS Code (vscCommand). */}
       {/* Not in the Mac app, whose menu bar has VS Code's own menus in Code (desktop.ts setMenus). */}
-      {vsc && !(window.fridayDesktop?.setCodeMenu && window.fridayDesktop.platform === "darwin") && (
+      {vsc && !(window.acodeDesktop?.setCodeMenu && window.acodeDesktop.platform === "darwin") && (
         <MenuButton
           className="win-nav-mode win-nav-file"
           label="File"
@@ -95,7 +95,7 @@ export function WindowNav({ open, onToggle, what = "sessions", working, needs, c
       <>
         {/* The folder's search: VS Code's own Go to File, opened in the frame (Arun, 2026-11-19: "the search bar at the top of the
             page needs to be designed and fixed and works properly"). VsCodeView runs it (vscCommand). */}
-        <button type="button" className="win-code-find" aria-label={`Search ${folder || "the folder"}, chats and sessions`} title={vsc ? "Search files, chats and sessions" : `Search (${k.p})`} onClick={() => (vsc ? window.dispatchEvent(new Event("friday:code-search")) : ideKey("KeyP"))}>
+        <button type="button" className="win-code-find" aria-label={`Search ${folder || "the folder"}, chats and sessions`} title={vsc ? "Search files, chats and sessions" : `Search (${k.p})`} onClick={() => (vsc ? window.dispatchEvent(new Event("acode:code-search")) : ideKey("KeyP"))}>
           <Icon name="search" size={13} />
           <span className="wcf-name">{folder ? <>Search <b>{folder}</b></> : "Search files"}</span>
           {!vsc && <kbd>{k.p}</kbd>}
@@ -130,7 +130,7 @@ function fileMenu(folder: string | null, recent: string[], mac: boolean): MenuIt
     { label: "New Text File", icon: "file", hint: k("⌘N", "Ctrl+N"), disabled: !open, onSelect: () => vscCommand("newTextFile") },
     { label: "New File…", icon: "plus", disabled: !open, onSelect: () => vscCommand("newFile") },
     { label: "Open File…", icon: "file", disabled: !open, onSelect: () => vscCommand("openFile") },
-    { label: "Open Folder…", icon: "folder", hint: k("⌘O", "Ctrl+O"), onSelect: () => window.dispatchEvent(new Event("friday:ide-open-folder")) },
+    { label: "Open Folder…", icon: "folder", hint: k("⌘O", "Ctrl+O"), onSelect: () => window.dispatchEvent(new Event("acode:ide-open-folder")) },
     others.length > 0 && { heading: "Open Recent" },
     ...others.map((p): MenuItem => ({ label: name(p), title: p, icon: "folder", onSelect: () => setIdeRoot(p) })),
     open && { heading: "Save" },
@@ -149,7 +149,7 @@ let warmed = false;
 function warmCode() {
   if (warmed) return;
   warmed = true;
-  window.dispatchEvent(new Event("friday:code-warm"));
+  window.dispatchEvent(new Event("acode:code-warm"));
   // Once a while: App lets a warm Code go after a quarter of an hour unused, and a later point should warm it again.
   window.setTimeout(() => (warmed = false), 60_000);
 }
@@ -157,7 +157,7 @@ function warmCode() {
 /** A layout button or the search pill, for VS Code: VsCodeView, which has the frame and the runner, runs it (vscode.command). */
 export type VsCodeCommand = "quickOpen" | "commandCenter" | "reviewChanges" | "openCommit" | "showTasks" | "showStack" | "chatOpen" | "chatClose" | "sidebar" | "panel" | "newTextFile" | "newFile" | "openFile" | "save" | "saveAs" | "saveAll" | "revert" | "autoSave" | "closeEditor" | "askCodebase" | "findBreak" | "refactorAcross" | "searchSymbols" | "searchText";
 function vscCommand(name: VsCodeCommand) {
-  window.dispatchEvent(new CustomEvent<VsCodeCommand>("friday:vsc-command", { detail: name }));
+  window.dispatchEvent(new CustomEvent<VsCodeCommand>("acode:vsc-command", { detail: name }));
 }
 
 /** Which parts of Code are showing, for the bar's buttons: Code keeps its layout to itself, so this reads the page, a few times a second. */

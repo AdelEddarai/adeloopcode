@@ -235,7 +235,7 @@ export function toolsAsText(tools: readonly { function: { name: string; descript
 }
 
 /**
- * A request's tokens when the server doesn't say (it sent no usage): its characters over the ratio Friday has learned for the
+ * A request's tokens when the server doesn't say (it sent no usage): its characters over the ratio ACode has learned for the
  * model, else 3.5, a little under English prose with code in it, so the estimate errs on the full side.
  */
 export const estimateTokens = (chars: number, ratio = 3.5) => Math.ceil(chars / ratio);

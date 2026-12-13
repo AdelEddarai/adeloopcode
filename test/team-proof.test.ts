@@ -76,7 +76,7 @@ test("a backend task handed in with proof: its checks, only the files it changed
   assert.equal(p.page, undefined);
   assert.deepEqual(p.missing, []);
   assert.equal(missingLine(p), "");
-  // Its own run, said as its own: Friday ran nothing here (Arun, 2026-11-13).
+  // Its own run, said as its own: ACode ran nothing here (Arun, 2026-11-13).
   assert.equal(proofSummary(p), "Its own checks pass · 1 file +40 −2 · self-reviewed");
 
   // Writer is asked to review it, and reads the proof before the task and the report.
@@ -125,18 +125,18 @@ test("handed in without proof: it is told to post it, and the proof says what it
   assert.deepEqual(p.missing, ["a self-review", "checks"]);
   assert.equal(missingLine(p), "Handed in without a self-review or checks.");
   assert.equal(proofSummary(p), "No checks run · No files changed · no self-review");
-  // Friday's check couldn't run there (a Manual machine): no checks still.
+  // ACode's check couldn't run there (a Manual machine): no checks still.
   await m.add({ type: "board.checked", id: "a", lane: "lb", command: "npm run typecheck", ok: true, output: "Manual mode", skipped: true }, "lb");
   p = taskProof(m.events, "a")!;
   assert.deepEqual(p.checks, [{ command: "npm run typecheck", ok: true, by: "friday", skipped: true }]);
   assert.deepEqual(p.missing, ["a self-review", "checks"]);
-  // Posted late, still before anyone took it again: it counts. Friday's failed check leads, with what it printed.
+  // Posted late, still before anyone took it again: it counts. ACode's failed check leads, with what it printed.
   await m.mesh.call("s", "lb", "post_proof", { id: "a", done: "Fixed the copy.", checked: "Read it.", unsure: "Nothing" });
   await m.add({ type: "board.checked", id: "a", lane: "lb", command: "npm run typecheck", ok: false, output: "src/a.ts(3,1): error TS2304" }, "lb");
   p = taskProof(m.events, "a")!;
   assert.deepEqual(p.missing, []);
   assert.deepEqual(p.checks, [{ command: "npm run typecheck", ok: false, by: "friday", output: "src/a.ts(3,1): error TS2304" }]);
-  assert.match(proofSummary(p), /^Friday's check failed/);
+  assert.match(proofSummary(p), /^ACode's check failed/);
 });
 
 test("a task id used again on a new board is a task of its own; a lead's goal run carries proof too", async () => {

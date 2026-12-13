@@ -13,7 +13,7 @@ const ev = (actor: SessionEvent["actor"], body: EventBody, lane?: string): Sessi
 const snap = (id: string, name: string, instructions: string) => ({ id, name, icon: "agent", color: "indigo", instructions, tools: { webSearch: false, askHuman: false, connections: "none" as const }, version: 1, ownerName: "Ada" });
 const laneOf = (id: string, name: string, instructions: string) => ({ id, name, agent: snap(`a-${id}`, name, instructions), control: { kind: "open" as const }, controlMode: "ask" as const, trigger: { kind: "manual" as const } });
 
-/** A session with Friday Code, Maya's Claude Code, a Reviewer and a Test Writer. */
+/** A session with ACode Code, Maya's Claude Code, a Reviewer and a Test Writer. */
 function room(extra: SessionEvent[] = []) {
   seq = 0;
   const events = [
@@ -71,7 +71,7 @@ test("a refusal says what each choice is for", () => {
 
 test("what the log knows goes along even when the agent leaves it out", () => {
   const { state } = room([
-    ev(agent("Friday Code"), { type: "agent.diff", base: "a", files: [{ path: "src/a.ts", status: "modified", additions: 4, deletions: 1, patch: "" }, { path: "src/b.ts", status: "added", additions: 9, deletions: 0, patch: "" }] }),
+    ev(agent("ACode Code"), { type: "agent.diff", base: "a", files: [{ path: "src/a.ts", status: "modified", additions: 4, deletions: 1, patch: "" }, { path: "src/b.ts", status: "added", additions: 9, deletions: 0, patch: "" }] }),
   ]);
   const carried = carriedFor(state, "main", ["The merge is right"]);
   assert.equal(carried[0], "The merge is right", "the agent's own lines come first");
@@ -81,7 +81,7 @@ test("what the log knows goes along even when the agent leaves it out", () => {
 });
 
 test("an open question goes along too, and the total stays short", () => {
-  const { state } = room([ev(agent("Friday Code"), { type: "agent.question", callId: "q", question: "Merge or replace?", to: "Ada", toName: "Ada" })]);
+  const { state } = room([ev(agent("ACode Code"), { type: "agent.question", callId: "q", question: "Merge or replace?", to: "Ada", toName: "Ada" })]);
   const carried = carriedFor(state, "main", Array.from({ length: 12 }, (_, i) => `line ${i}`));
   assert.equal(carried.length, 8);
   const few = carriedFor(state, "main", ["one"]);
@@ -97,7 +97,7 @@ test("work passed back and forth between two agents is counted, and stops at a l
   assert.ok(MAX_BOUNCES >= 3, "a round trip or two is normal; that is not a loop");
 });
 
-test("a hand-off's card shows the task, not the brief Friday wrapped it in (Arun, 2026-10-28: \"iron everything\")", async () => {
+test("a hand-off's card shows the task, not the brief ACode wrapped it in (Arun, 2026-10-28: \"iron everything\")", async () => {
   const { handoffTaskText } = await import("../src/client/handoff-ui.js");
   const brief = "Carry on with this task, which Claude Code was partway through when it ran out of usage. Don't start over: what it already did is in the record with this, so build on it, then finish the task.\n\nThe task:\nArun: Please write a two-line intro";
   assert.equal(handoffTaskText(brief), "Arun: Please write a two-line intro");

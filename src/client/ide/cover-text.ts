@@ -1,4 +1,4 @@
-// What a "cover" ask says to the agent (Arun, wave 2: "Test generation from coverage: Friday reads your coverage report and writes
+// What a "cover" ask says to the agent (Arun, wave 2: "Test generation from coverage: ACode reads your coverage report and writes
 // tests for what isn't covered, starting with what changed."). Three kinds, told apart by what the extension (cover.js) sent:
 //   a function (symbol): its uncovered lines, in `source`, and its code in `text`;
 //   "changed": the uncovered lines inside the git diff, one "file: 3-5, 9" line each in `text`;
@@ -23,7 +23,7 @@ export function coverText(a: Cover): string {
   if (a.problem === "run") {
     return `Run coverage
 
-${a.source ? `${a.source} ` : "There is no coverage report in this folder yet. "}Find how this project measures test coverage (a script in package.json such as "coverage" or "test:coverage", or its test runner's own flag: jest or vitest with --coverage, pytest with --cov, go test with -coverprofile) and run it. Write the report where Friday reads it: coverage/lcov.info, coverage/coverage-final.json or coverage.xml in the project's folder (lcov, istanbul json or cobertura xml). If the tool needs a setting to write one of those, add it to the project's own config and say so. Only measure it for now, tests come next. Say the overall percentage and the three files with the most lines no test runs.
+${a.source ? `${a.source} ` : "There is no coverage report in this folder yet. "}Find how this project measures test coverage (a script in package.json such as "coverage" or "test:coverage", or its test runner's own flag: jest or vitest with --coverage, pytest with --cov, go test with -coverprofile) and run it. Write the report where ACode reads it: coverage/lcov.info, coverage/coverage-final.json or coverage.xml in the project's folder (lcov, istanbul json or cobertura xml). If the tool needs a setting to write one of those, add it to the project's own config and say so. Only measure it for now, tests come next. Say the overall percentage and the three files with the most lines no test runs.
 `;
   }
   if (a.problem === "changed") {

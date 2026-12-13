@@ -147,7 +147,7 @@ test("Claude Code: a compacted session brings its own summary of everything befo
   assert.match(t.turns.at(-1)!.text, /step 40/);
 });
 
-test("every tool's imported conversation reaches Friday's agent under that tool's own name", () => {
+test("every tool's imported conversation reaches ACode's agent under that tool's own name", () => {
   const HOST: ActorRef = { id: "u1", name: "Ada", kind: "human" };
   let seq = 0;
   const ev = (body: EventBody, actor: ActorRef = HOST): SessionEvent => ({ seq: ++seq, ts: Date.now(), actor, body });

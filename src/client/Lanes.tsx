@@ -94,7 +94,7 @@ export function Lanes({
   send: Send;
   onConnect: (tool?: EngineTool) => void;
   onRace?: () => void;
-  /** Solo: Friday's own agents are Team's, so what is added here is your coding tools, and your agents on them. */
+  /** Solo: ACode's own agents are Team's, so what is added here is your coding tools, and your agents on them. */
   solo?: boolean;
 }) {
   const [managing, setManaging] = useState(false);
@@ -119,7 +119,7 @@ export function Lanes({
       // wants to add, and it used to be reachable only through "Custom agent…" and a three-step form.
       // Each one becomes a lane of its own, so it works at the same time as whatever else is running.
       const here = new Set(lanes.map((l) => l.agent?.id).filter((id): id is string => !!id));
-      // On Solo a saved agent runs on your coding tool, which the next row does; as a Friday lane of its own it would be refused.
+      // On Solo a saved agent runs on your coding tool, which the next row does; as a ACode lane of its own it would be refused.
       if (agents.length && !solo) {
         rows.push({ heading: "Your agents" });
         for (const a of agents) {
@@ -130,19 +130,19 @@ export function Lanes({
             disabled: here.has(a.id) || lanes.length >= MAX_LANES,
             onSelect: () => {
               // Tell the composer to point at the new lane once it exists, so the next message goes to it.
-              window.dispatchEvent(new CustomEvent("friday:use-agent", { detail: { agentId: a.id } }));
+              window.dispatchEvent(new CustomEvent("acode:use-agent", { detail: { agentId: a.id } }));
               send({ type: "lane.add", name: a.name, agentId: a.id, control: { kind: "open" }, trigger: { kind: "manual" } });
             },
           });
         }
       }
       rows.push({ heading: "Add" });
-      // The two things people actually add, without a form in between: Friday's
-      // own agent beside a coding CLI, or someone's CLI beside Friday.
+      // The two things people actually add, without a form in between: ACode's
+      // own agent beside a coding CLI, or someone's CLI beside ACode.
       const friday: MenuItem = solo
-        ? { label: "Friday Code · Team", icon: "agent", dim: true, onSelect: () => startTeam() }
-        : { label: "Friday Code", icon: "agent", onSelect: () => send({ type: "lane.add", name: "Friday", control: { kind: "open" }, trigger: { kind: "manual" } }) };
-      // On Solo your coding tools come first, and Friday Code sits under them, greyed: it is Team's.
+        ? { label: "ACode Code · Team", icon: "agent", dim: true, onSelect: () => startTeam() }
+        : { label: "ACode Code", icon: "agent", onSelect: () => send({ type: "lane.add", name: "ACode", control: { kind: "open" }, trigger: { kind: "manual" } }) };
+      // On Solo your coding tools come first, and ACode Code sits under them, greyed: it is Team's.
       if (!solo) rows.push(friday);
       // Full, it says so here rather than in a setup that opens only to be refused.
       const full = lanes.length >= MAX_LANES;
@@ -154,7 +154,7 @@ export function Lanes({
         onRace && raceBase(state, me) ? { label: "Race agents", icon: "zap" as const, onSelect: onRace } : null,
         agents.length ? { label: "Run a saved agent…", icon: "agent" as const, onSelect: () => setOnTool(true) } : null,
         solo ? friday : null,
-        // A custom agent is a Friday lane; on Solo there is only managing the ones already here.
+        // A custom agent is a ACode lane; on Solo there is only managing the ones already here.
         lanes.length || !solo ? { label: lanes.length ? "Manage agents" : "Custom agent", icon: "settings" as const, onSelect: () => setManaging(true) } : null,
       ].filter(Boolean);
       if (more.length) rows.push({ heading: "More" }, ...more);
@@ -171,7 +171,7 @@ export function Lanes({
             hint: hereAgents.has(a.id) ? "in this session" : lanes.length >= MAX_LANES ? `${MAX_LANES} is the most` : a.access === "shared" ? "shared with you" : undefined,
             disabled: hereAgents.has(a.id) || lanes.length >= MAX_LANES,
             onSelect: () => {
-              window.dispatchEvent(new CustomEvent("friday:use-agent", { detail: { agentId: a.id } }));
+              window.dispatchEvent(new CustomEvent("acode:use-agent", { detail: { agentId: a.id } }));
               send({ type: "lane.add", name: a.name, agentId: a.id, own: true, control: { kind: "open" }, trigger: { kind: "manual" } });
             },
           });
@@ -295,7 +295,7 @@ function ManageLanes({
               const engine = state.engines[c.id];
               const running = run.status === "running";
               const sub = auto ? "Nobody drives it" : driver ? `${driver.name} driving` : lane ? CONTROL_LABEL[lane.control.kind] : "Anyone who can steer";
-              // A lane in a copy of its own: another folder than the main lane's, on a branch Friday cut for it.
+              // A lane in a copy of its own: another folder than the main lane's, on a branch ACode cut for it.
               const own = engine?.branch?.startsWith("friday/") && engine.cwd !== state.engines[MAIN_LANE]?.cwd ? engine : null;
               const what = engine ? `${engineName(engine.tool)}${engine.account ? ` (${engine.account.label})` : ""}${engine.machine ? ` on ${engine.machine}` : ""}` : (lane?.agent?.name ?? look.label);
               return (
@@ -356,7 +356,7 @@ function ManageLanes({
               );
             })}
           </div>
-          {state.lanes.length === 0 && <p className="lanes-empty">Just Friday Code so far. Add one below and it works beside it.</p>}
+          {state.lanes.length === 0 && <p className="lanes-empty">Just ACode Code so far. Add one below and it works beside it.</p>}
         </section>
             <button type="button" className="btn primary lanes-add" onClick={() => setStep(0)}>
               <Icon name="plus" size={14} /> Add an agent
@@ -386,7 +386,7 @@ function ManageLanes({
                 <button type="button" className={`add-tile ${solo ? "team-only" : ""}`}
                   onClick={() => {
                     if (solo) return startTeam();
-                    send({ type: "lane.add", name: "Friday", control: { kind: "open" }, trigger: { kind: "manual" } });
+                    send({ type: "lane.add", name: "ACode", control: { kind: "open" }, trigger: { kind: "manual" } });
                     setStep(null);
                   }}
                 >
@@ -394,7 +394,7 @@ function ManageLanes({
                     <EngineMark tool="" size={18} />
                   </span>
                   <span className="add-text">
-                    <span className="add-name">Friday Code</span>
+                    <span className="add-name">ACode Code</span>
                     <span className="add-blurb">Reads the session and works beside whoever else is here.</span>
                   </span>
                   <span className={`add-pill ${solo ? "" : "ok"}`}>{solo ? "Team" : "Always ready"}</span>
@@ -417,7 +417,7 @@ function ManageLanes({
                       </span>
                       <span className="add-text">
                         <span className="add-name">{ENGINE_NAMES[t]}</span>
-                        <span className="add-blurb">Runs on your computer, signed in as you. Friday never sees a key.</span>
+                        <span className="add-blurb">Runs on your computer, signed in as you. ACode never sees a key.</span>
                       </span>
                       <span className={`add-pill ${pill.tone}`}>{pill.text}</span>
                     </button>
@@ -546,7 +546,7 @@ export function StartingLaneTab({ tool, name, on = false, onClick }: { tool: Eng
 /**
  * One of your agents, on your own Claude Code, Codex or Cursor.
  *
- * The lane is made for the agent first (marked as a coding-tool lane, so it is not counted against a plan's Friday agents), then
+ * The lane is made for the agent first (marked as a coding-tool lane, so it is not counted against a plan's ACode agents), then
  * the connect step opens for that lane and tool. The tool runs the agent's instructions.
  */
 function AgentOnTool({ state, agents, send, own, onClose }: { state: SessionState; agents: AgentView[]; send: Send; /** A teammate rather than an owner: the lane is theirs alone to drive. */ own: boolean; onClose: () => void }) {
@@ -561,7 +561,7 @@ function AgentOnTool({ state, agents, send, own, onClose }: { state: SessionStat
     if (!wait) return;
     const fresh = state.lanes.find((l) => !wait.before.has(l.id) && l.agent?.id === wait.agentId);
     if (fresh) {
-      window.dispatchEvent(new CustomEvent("friday:connect-lane", { detail: { lane: fresh.id, tool: wait.tool } }));
+      window.dispatchEvent(new CustomEvent("acode:connect-lane", { detail: { lane: fresh.id, tool: wait.tool } }));
       onClose();
     }
   }, [state.lanes, wait]); // eslint-disable-line react-hooks/exhaustive-deps

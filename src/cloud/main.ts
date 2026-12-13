@@ -1,5 +1,5 @@
 /**
- * ACode Cloud brain (M2): the hosted composition of Friday's server.
+ * ACode Cloud brain (M2): the hosted composition of ACode's server.
  *
  * Run it (after `npm install` at the repo root), with the env below set:
  *   npx tsx src/cloud/main.ts
@@ -22,7 +22,7 @@
  *                        `pg` + DATABASE_URL + archive-schema.sql tables)
  *   ACODE_MODEL_API_KEY  hosted model for signed-in users (model-gateway.ts;
  *                        OpenAI-compatible; default base Gemini free tier).
- *                        Unset: Friday's own lane says models aren't in this
+ *                        Unset: ACode's own lane says models aren't in this
  *                        deployment. ACODE_MODEL_BASE_URL / ACODE_MODEL_NAME
  *                        override the endpoint/model.
  *   VAPID_*              web push keys (push.ts); unset: push off.
@@ -40,6 +40,10 @@ import { CloudLinks } from "./links.js";
 import { dbTokenVerifier } from "./db-token-verifier.js";
 import { proxyIdentity } from "./proxy-auth.js";
 import { fileTokenVerifier } from "./token-verifier.js";
+import { adoptLegacyEnv } from "../home-dir.js";
+
+// Env written by an older install (FRIDAY_* &c.) still counts, under its new names.
+adoptLegacyEnv();
 
 function need(name: string): string {
   const v = process.env[name]?.trim();

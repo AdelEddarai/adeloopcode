@@ -114,8 +114,8 @@ export function appsNote(apps: MateApps | undefined, named: (id: string) => stri
   });
   const how = "Read only looks; Draft also prepares things the person sends; Act does it all, still asking before it speaks for them, ships or spends.";
   return given.length
-    ? `Your apps: ${given.join(", ")}. ${how} Keep to the scope given. For an app you don't have, or a higher level, ask with Friday's request_app and end your turn.`
-    : "You have no apps (MCP servers) yet. When you need one (their email, calendar, Slack, GitHub…), ask with Friday's request_app and end your turn.";
+    ? `Your apps: ${given.join(", ")}. ${how} Keep to the scope given. For an app you don't have, or a higher level, ask with ACode's request_app and end your turn.`
+    : "You have no apps (MCP servers) yet. When you need one (their email, calendar, Slack, GitHub…), ask with ACode's request_app and end your turn.";
 }
 
 /** A connection matched to what a mate asked for by name: its own name, its directory entry's name or id, or one that starts so. */

@@ -1,5 +1,5 @@
 // One agent's state, worked out once for every view and every person (agent-state.ts; audit B-14, B-18, B-19, B-35), the
-// sidebar's per-person rows and Needs you built on it (attention.ts), and each Friday agent's own face (agent-face.ts).
+// sidebar's per-person rows and Needs you built on it (attention.ts), and each ACode agent's own face (agent-face.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { agentLine, agentState, heldOn, phaseRing, plainError, saysItAll, waitingWord } from "../src/agent-state.js";
@@ -132,11 +132,11 @@ test("the sidebar's rows and Needs you are per person: only Ada's says needs you
   assert.equal(crewOf(failed, undefined, CY)!.agents[0]!.plain, "too many requests, try again in a minute");
 });
 
-test("each Friday agent wears a face of its own, the same everywhere and kept when others join (B-20)", () => {
+test("each ACode agent wears a face of its own, the same everywhere and kept when others join (B-20)", () => {
   const lanes = (ids: string[]) => ({ lanes: ids.map((id) => ({ id })) }) as never;
-  assert.equal(faceIndex(lanes([]), "main"), 0, "the session's own agent is Friday's");
+  assert.equal(faceIndex(lanes([]), "main"), 0, "the session's own agent is ACode's");
   const two = lanes(["juno"]);
-  assert.notEqual(faceIndex(two, "juno"), 0, "Juno doesn't look like Friday Code");
+  assert.notEqual(faceIndex(two, "juno"), 0, "Juno doesn't look like ACode Code");
   const many = lanes(["juno", "rio", "kit", "max"]);
   const faces = ["main", "juno", "rio", "kit", "max"].map((l) => faceIndex(many, l));
   assert.equal(new Set(faces).size, faces.length, "no two alike while there are faces to go round");

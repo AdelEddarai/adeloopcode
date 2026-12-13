@@ -35,7 +35,7 @@ test("several agents ready the same, and more than four end in +N", () => {
   // Up to four tiles, then how many more (e3bf324e; Arun: "show like 3-4 coding tool icons ... at all side bar sizes").
   assert.equal(html.match(/<span title="/g)?.length, 4);
   assert.match(html, /class="sb-crew-more">\+3</);
-  assert.match(line([agent("main", "Friday Code", undefined, "done"), agent("c", "Codex", "codex", "done")]), /class="mascot still agent-face"/, "Friday's own agent wears its face");
+  assert.match(line([agent("main", "ACode Code", undefined, "done"), agent("c", "Codex", "codex", "done")]), /class="mascot still agent-face"/, "ACode's own agent wears its face");
 });
 
 test("the other cases keep their words: one agent, several working, one failed, one held", () => {

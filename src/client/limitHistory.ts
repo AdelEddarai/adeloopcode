@@ -4,7 +4,7 @@ import type { EngineTool } from "../types.js";
 /**
  * The coding tools' limits over time, kept on this computer, and what they say about the next few hours.
  *
- * Friday reads each tool's limits every couple of minutes while something shows them (toolLimits.ts). Each reading is kept
+ * ACode reads each tool's limits every couple of minutes while something shows them (toolLimits.ts). Each reading is kept
  * here, a week of them, so the Usage hub can say how fast a window is being used, when it would run out at that pace, how
  * the week will likely end, and which five-hour windows ran hot. Only percentages and reset times are kept: nothing about
  * what the work was.
@@ -317,7 +317,7 @@ export function dailyPeaks(samples: Sample[], days: number, now = Date.now()): {
 
 /**
  * A week of a five-hour window as a heatmap: seven rows of days (today last), twenty-four hours each, every cell the highest
- * the window stood at in that hour (null when Friday wasn't reading). Local time, as people think of their days.
+ * the window stood at in that hour (null when ACode wasn't reading). Local time, as people think of their days.
  */
 export function weekGrid(samples: Sample[], now = Date.now()): { days: { label: string; hours: (number | null)[] }[]; hits: number; busiest: { day: string; hour: number; used: number } | null } {
   const today = new Date(now);

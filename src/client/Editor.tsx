@@ -84,7 +84,7 @@ export function CodeReader({ path, value, line }: { path: string; value: string;
  * Editing a file: CodeMirror (Arun, 2026-10-25: a real editor, as every tool of this kind has one). Syntax colour for the
  * language the file is in, loaded as it is needed; line numbers, folding, bracket matching, auto-indent, closing brackets,
  * find and replace (⌘F), several cursors (⌥-click), undo. The same props as the textarea it replaces, so the Files panel is
- * untouched. Colours follow Friday's light and dark looks, and change with them.
+ * untouched. Colours follow ACode's light and dark looks, and change with them.
  */
 /** A browser, as against the tests' stand-in DOM, which has no layout for CodeMirror to measure: there a plain box stands in. */
 const REAL_DOM = typeof HTMLElement === "function" && typeof requestAnimationFrame === "function";
@@ -106,7 +106,7 @@ function CodeEditorDrawn(props: {
     </Suspense>
   );
 }
-/** CodeMirror and Friday's editor on it (mirror-editor.tsx), asked for when a file is shown or edited. */
+/** CodeMirror and ACode's editor on it (mirror-editor.tsx), asked for when a file is shown or edited. */
 export const loadMirror = () => import("./mirror-editor.js");
 const MirrorEditor = lazy(loadMirror);
 

@@ -1,4 +1,4 @@
-/* Usage-aware routing in Code (Arun, 2026-11-20, wave 5): Auto in the tool picker and the bar over a running chat. Friday's own
+/* Usage-aware routing in Code (Arun, 2026-11-20, wave 5): Auto in the tool picker and the bar over a running chat. ACode's own
    variables, so both themes follow. The bar itself wears restore.css's .rb. */
 .rt-auto-line { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0 14px 9px; color: var(--text-muted); font: 400 12px/1.35 var(--font); }
 .rt-auto-line svg { flex: none; }

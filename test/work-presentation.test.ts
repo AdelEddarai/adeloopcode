@@ -12,7 +12,7 @@ const file = (p: string, more: Partial<WorkFile> = {}): WorkFile => ({ root: 0, 
 
 test("a piece is called by its title wherever a person reads it, else its file's name as words", () => {
   assert.equal(pieceTitle(file("outputs/launch-week-calendar.html", { title: "Launch week content calendar" })), "Launch week content calendar");
-  assert.equal(pieceTitle(file("outputs/friday-video-research.md", { title: "Friday: **organic** video research" })), "Friday: organic video research", "its marks off");
+  assert.equal(pieceTitle(file("outputs/friday-video-research.md", { title: "ACode: **organic** video research" })), "ACode: organic video research", "its marks off");
   assert.equal(pieceTitle(file("outputs/launch-cover.png")), "Launch cover", "a picture by its name as words");
   assert.equal(fileTitle("drafts/02_art_direction.md"), "Art direction", "its number and separators off");
   assert.equal(fileTitle("shot-plan.csv"), "Shot plan");
@@ -37,14 +37,14 @@ test("what an agent last said reads as words: no heading marks, stars, backticks
 
 test("a collection's card says what it is: its description, else its first plain paragraph, never an agent's working notes", () => {
   const lines = (t: string) => t.split("\n");
-  const home = `# Friday Studio
+  const home = `# ACode Studio
 
 Status: foundation draft. The user has now authorized production of the handoff pilot; see the brief.
 
-Purpose: establish an original, repeatable animated series for Friday before producing more episodes.
+Purpose: establish an original, repeatable animated series for ACode before producing more episodes.
 
 ## Start here`;
-  assert.equal(blurbOf(lines(home), "# Friday Studio"), "Establish an original, repeatable animated series for Friday before producing more episodes.");
+  assert.equal(blurbOf(lines(home), "# ACode Studio"), "Establish an original, repeatable animated series for ACode before producing more episodes.");
   assert.equal(blurbOf(lines("# X\n\nThe user asked for a thread.\nStill notes.\n\nA week of launch posts."), "# X"), "A week of launch posts.", "a paragraph that opens as a note goes whole");
   assert.equal(blurbOf(lines("# X\n\n**Note:** internal.\n\nSummary: the launch, in posts."), "# X"), "The launch, in posts.");
   assert.equal(blurbOf(lines("# X\n\nFirst words."), "# X", "title: X\ndescription: \"Everything for the launch.\""), "Everything for the launch.", "its own description first");
@@ -67,7 +67,7 @@ test("sources are the pages a search turned up and the pages read, numbered as f
     said(1, [call("s1", "web_search", { query: "intl number format" })]),
     result("s1", 'Results:\n[{"title":"Intl.NumberFormat - MDN","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat"},{"title":"ECMA-402","url":"https://tc39.es/ecma402/"}]'),
     said(2, [call("f1", "web_fetch", { url: "https://tc39.es/ecma402/#top" }), call("f2", "WebFetch", { url: "https://news.ycombinator.com/item?id=1" })]),
-    result("f2", "Title: Show HN: Friday\n\nSome page text"),
+    result("f2", "Title: Show HN: ACode\n\nSome page text"),
   ] as never;
   const found = sourcesIn(events, { lanes: [] } as never);
   assert.deepEqual(
@@ -76,7 +76,7 @@ test("sources are the pages a search turned up and the pages read, numbered as f
       ["search", null, "intl number format", null],
       ["page", 1, "Intl.NumberFormat - MDN", "intl number format"],
       ["page", 2, "ECMA-402", "intl number format"],
-      ["page", 3, "Show HN: Friday", null],
+      ["page", 3, "Show HN: ACode", null],
     ],
     "the page fetched again after its search is the same page, numbered once",
   );

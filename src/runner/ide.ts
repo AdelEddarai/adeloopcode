@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { spawn, execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import * as fs from "node:fs/promises";
@@ -29,7 +30,7 @@ import { IDE_FOLDER_GONE, IDE_FOLDER_MISSING } from "../ide-contract.js";
  * contract, so each path is checked as text (no "..", no absolute or drive paths) and again on disk (a symlink that leads
  * out of the folder is refused).
  *
- * Search uses ripgrep when it is installed. Setting FRIDAY_IDE_NO_RG=1 forces the built-in Node search instead (the tests
+ * Search uses ripgrep when it is installed. Setting ACODE_IDE_NO_RG=1 forces the built-in Node search instead (the tests
  * run both, and it is the way to find out whether a difference comes from ripgrep).
  */
 
@@ -40,9 +41,9 @@ const DEFAULT_MAX_MATCHES = 2000;
 const MAX_LINE = 400;
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next"]);
 const GIT_TIMEOUT = 20_000;
-/** Time limits for a search and a replace; the tests shorten them with FRIDAY_IDE_SEARCH_MS. */
-const searchLimit = () => Number(process.env.FRIDAY_IDE_SEARCH_MS) || 30_000;
-const replaceLimit = () => Number(process.env.FRIDAY_IDE_SEARCH_MS) || 120_000;
+/** Time limits for a search and a replace; the tests shorten them with ACODE_IDE_SEARCH_MS. */
+const searchLimit = () => Number(process.env.ACODE_IDE_SEARCH_MS) || 30_000;
+const replaceLimit = () => Number(process.env.ACODE_IDE_SEARCH_MS) || 120_000;
 /** How long a trashed batch is kept before the next trashing sweeps it. */
 const TRASH_KEEP_MS = 30 * 24 * 3600 * 1000;
 
@@ -439,9 +440,9 @@ async function rename(p: { root: string; from: string; to: string }) {
   return { ok: true as const };
 }
 
-/** Friday's trash for the IDE: where deleted, discarded and replaced-over things wait. Honours FRIDAY_HOME, as the rest of Friday does. */
+/** ACode's trash for the IDE: where deleted, discarded and replaced-over things wait. Honours ACODE_HOME, as the rest of ACode does. */
 export function trashFolder(): string {
-  const home = process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday");
+  const home = process.env.ACODE_HOME || path.join(acodeHome());
   return path.join(home, "trash", "ide");
 }
 
@@ -594,7 +595,7 @@ function globTester(list: string[]): ((rel: string) => boolean) | null {
 
 let rgProbe: Promise<boolean> | null = null;
 function hasRg(): Promise<boolean> {
-  if (process.env.FRIDAY_IDE_NO_RG) return Promise.resolve(false);
+  if (process.env.ACODE_IDE_NO_RG) return Promise.resolve(false);
   rgProbe ??= run("rg", ["--version"], { cwd: os.tmpdir(), timeout: 5000 }).then((r) => r.code === 0);
   return rgProbe;
 }

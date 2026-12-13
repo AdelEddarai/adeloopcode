@@ -165,8 +165,8 @@ function DiffViewDrawn({
       setFlash(true);
       setTimeout(() => setFlash(false), 2000);
     };
-    window.addEventListener("friday:show-diff", on);
-    return () => window.removeEventListener("friday:show-diff", on);
+    window.addEventListener("acode:show-diff", on);
+    return () => window.removeEventListener("acode:show-diff", on);
   }, [path]);
   // Hidden or gone, this diff says nothing about where this person is: the tree's file shows again, or nowhere.
   useEffect(() => says.gone, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -312,7 +312,7 @@ function DiffViewDrawn({
         <span className="dv-actions">
           {change !== "deleted" && (
             <Tip label="Open in the tree">
-              <button type="button" className="icon-btn tiny rsp-path-copy" aria-label={`Open ${path} in the tree`} onClick={() => window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path } }))}>
+              <button type="button" className="icon-btn tiny rsp-path-copy" aria-label={`Open ${path} in the tree`} onClick={() => window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path } }))}>
                 <Icon name="folderOpen" size={12} />
               </button>
             </Tip>

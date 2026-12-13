@@ -218,7 +218,7 @@ export const toggleRight = (s: IdeLayout): IdeLayout => ({ ...s, right: { ...s.r
 
 // ── Remembering it ──────────────────────────────────────────────────────────────
 
-const KEY = (root: string) => `friday.ide.layout.${root}`;
+const KEY = (root: string) => `acode.ide.layout.${root}`;
 
 const isStr = (x: unknown): x is string => typeof x === "string";
 
@@ -284,7 +284,7 @@ export function saveLayout(root: string, s: IdeLayout): void {
 }
 
 /** The folders opened by hand (the path box), for the empty state, newest first. */
-const FOLDERS = "friday.ide.folders";
+const FOLDERS = "acode.ide.folders";
 export function loadFolders(): { path: string; name: string }[] {
   try {
     const v = JSON.parse(localStorage.getItem(FOLDERS) ?? "[]") as unknown;

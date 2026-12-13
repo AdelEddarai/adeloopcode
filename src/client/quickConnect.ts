@@ -13,8 +13,8 @@ export const sameRepo = (a: string, b: string) => {
   return key(a) === key(b);
 };
 
-/** A "no folder" agent's scratch space (~/Friday/sessions/<sid>/<lane>), which is not the session's code. */
-export const isScratch = (p: string) => /[\\/]Friday[\\/]sessions[\\/]/.test(p);
+/** A "no folder" agent's scratch space (~/ACode/sessions/<sid>/<lane>), which is not the session's code. */
+export const isScratch = (p: string) => /[\\/]ACode[\\/]sessions[\\/]/.test(p);
 
 /**
  * The folder an agent here already works in, when this computer has it.
@@ -202,7 +202,7 @@ async function connect(o: Options): Promise<Result> {
   const { folder, elsewhere } = where;
   const norm = (p: string) => p.replace(/[\\/]+$/, "");
   const taken = Object.values(o.state.engines).some((e) => e.online && e.mode !== "plan" && norm(e.cwd) === norm(folder.path));
-  // Another agent editing it already: this one shares the folder with it rather than Friday making a copy nobody asked for
+  // Another agent editing it already: this one shares the folder with it rather than ACode making a copy nobody asked for
   // (Arun, 2026-10-24: copies only when asked). A copy of its own is a choice in the add dialog.
   const imp = o.events.findLast((e) => e.body.type === "session.imported")?.body;
   const resume = imp?.type === "session.imported" && !imp.fork && imp.tool === o.tool ? imp : null;

@@ -94,7 +94,7 @@ export function craftRows(i: {
 /** Whether the pull request goes up ready for review: only when the repo's own checks have passed (or it has none). */
 export const readyForReview = (hasChecks: boolean, checks: CheckRun[] | null): boolean => !hasChecks || (!!checks && checks.every((c) => c.ok !== false) && checks.length > 0);
 
-/** A description in Friday's plain shape, for a repo with no template and a body that tells none of the story. */
+/** A description in ACode's plain shape, for a repo with no template and a body that tells none of the story. */
 export function plainBody(p: { why?: string; changes: string[]; tested: CheckRun[]; pictures?: string[] }): string {
   return [
     "## Why",

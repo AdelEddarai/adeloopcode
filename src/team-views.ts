@@ -199,7 +199,7 @@ export class TeamLooks {
         }),
       )
     ).filter(Boolean);
-    return lines.length ? ["[Friday] Your work elsewhere right now (each place keeps its own conversation; read_session reads one):", ...lines].join("\n") : "";
+    return lines.length ? ["[ACode] Your work elsewhere right now (each place keeps its own conversation; read_session reads one):", ...lines].join("\n") : "";
   }
 }
 

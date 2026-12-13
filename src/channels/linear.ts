@@ -2,19 +2,19 @@ import { createHash, randomBytes } from "node:crypto";
 import { UNTRUSTED_NOTE, untrusted } from "../untrusted.js";
 
 /**
- * Friday as a Linear agent (Arun, 2026-11-18: "allowing friday to be within slack and linear too... make it very advanced";
- * spec: Friday Work HQ/product/specs/08-slack-and-linear.md). The person makes a Linear app of their own and installs it as
- * itself (`actor=app`), so Friday shows in Linear as a teammate issues are delegated to and @mentioned. Nothing calls this
- * computer: Friday reads its agent sessions and their activities from Linear's API while it is open, and writes back what it
+ * ACode as a Linear agent (Arun, 2026-11-18: "allowing friday to be within slack and linear too... make it very advanced";
+ * spec: ACode Work HQ/product/specs/08-slack-and-linear.md). The person makes a Linear app of their own and installs it as
+ * itself (`actor=app`), so ACode shows in Linear as a teammate issues are delegated to and @mentioned. Nothing calls this
+ * computer: ACode reads its agent sessions and their activities from Linear's API while it is open, and writes back what it
  * does as activities (thoughts, steps, questions, the answer), the session's plan, and the PR as a link.
  *
- * This file is Linear's side only: its API, sign-in, and the pure helpers that turn sessions and activities into Friday's words
- * and Friday's into Linear's. The bridge (bridge.ts) ties them to Friday's threads.
+ * This file is Linear's side only: its API, sign-in, and the pure helpers that turn sessions and activities into ACode's words
+ * and ACode's into Linear's. The bridge (bridge.ts) ties them to ACode's threads.
  */
 
-/** Linear's API and sign-in, or a stand-in's (tests): FRIDAY_LINEAR_URL is the base the three paths hang from. */
+/** Linear's API and sign-in, or a stand-in's (tests): ACODE_LINEAR_URL is the base the three paths hang from. */
 export function linearUrls(env: NodeJS.ProcessEnv = process.env) {
-  const base = env.FRIDAY_LINEAR_URL?.replace(/\/+$/, "");
+  const base = env.ACODE_LINEAR_URL?.replace(/\/+$/, "");
   return {
     api: base ? `${base}/graphql` : "https://api.linear.app/graphql",
     token: base ? `${base}/oauth/token` : "https://api.linear.app/oauth/token",
@@ -23,18 +23,18 @@ export function linearUrls(env: NodeJS.ProcessEnv = process.env) {
 }
 
 /**
- * Friday's Linear wake-up relay (src/linear-relay.ts): where this computer keeps a connection, and the webhook URL Linear is given
- * for it. Friday's hosted service, beside the reach relay, unless FRIDAY_LINEAR_RELAY names another (wss://…) or it's off.
+ * ACode's Linear wake-up relay (src/linear-relay.ts): where this computer keeps a connection, and the webhook URL Linear is given
+ * for it. ACode's hosted service, beside the reach relay, unless ACODE_LINEAR_RELAY names another (wss://…) or it's off.
  */
 export function linearRelayUrls(id: string, env: NodeJS.ProcessEnv = process.env): { home: string; hook: string; shared: string } | null {
-  // Friday's hosted wake-up relay is Arun's build's (Arun, 2026-12-09); the open-source edition reads Linear by polling alone.
+  // ACode's hosted wake-up relay is Arun's build's (Arun, 2026-12-09); the open-source edition reads Linear by polling alone.
   return null;
 }
 
-/** What Friday asks Linear for: read and write, to be delegated issues, and to be @mentioned. */
+/** What ACode asks Linear for: read and write, to be delegated issues, and to be @mentioned. */
 export const LINEAR_SCOPES = ["read", "write", "app:assignable", "app:mentionable"];
 
-/** Where Linear sends the person back after Install: a port of Friday's own, open only while signing in. */
+/** Where Linear sends the person back after Install: a port of ACode's own, open only while signing in. */
 export const LINEAR_CALLBACK_PORT = 47841;
 export const linearCallback = (port = LINEAR_CALLBACK_PORT) => `http://localhost:${port}/linear/callback`;
 
@@ -70,7 +70,7 @@ async function tokenCall(body: Record<string, string>, env: NodeJS.ProcessEnv): 
   const r = await fetch(linearUrls(env).token, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body), signal: AbortSignal.timeout(15_000) });
   const j = (await r.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; error?: string; error_description?: string };
   // A refresh Linear refuses (revoked, the app uninstalled) is a sign-out: polling waits for a new sign-in rather than trying again.
-  if (!r.ok || !j.access_token) throw new LinearError(j.error === "invalid_grant" || r.status === 401 ? "Linear signed Friday out. Connect it again." : j.error_description || j.error || `Linear said ${r.status}`, j.error === "invalid_grant" || r.status === 401);
+  if (!r.ok || !j.access_token) throw new LinearError(j.error === "invalid_grant" || r.status === 401 ? "Linear signed ACode out. Connect it again." : j.error_description || j.error || `Linear said ${r.status}`, j.error === "invalid_grant" || r.status === 401);
   return { access: j.access_token, ...(j.refresh_token ? { refresh: j.refresh_token } : {}), ...(j.expires_in ? { expires: Date.now() + j.expires_in * 1000 } : {}) };
 }
 
@@ -83,7 +83,7 @@ export function refreshTokens(o: { clientId: string; clientSecret?: string; refr
   return tokenCall({ grant_type: "refresh_token", client_id: o.clientId, refresh_token: o.refresh, ...(o.clientSecret ? { client_secret: o.clientSecret } : {}) }, env);
 }
 
-// ── Linear's shapes, as much of them as Friday reads ──────────────────────────────────────────────────────────────────
+// ── Linear's shapes, as much of them as ACode reads ──────────────────────────────────────────────────────────────────
 
 export interface LinearUser {
   id: string;
@@ -150,14 +150,14 @@ export class LinearApi {
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(20_000),
     }).catch((e: Error) => {
-      throw new LinearError(e.name === "TimeoutError" ? "Linear didn't answer in time. Friday keeps trying." : "Friday can't reach Linear. Check the internet connection; Friday keeps trying.");
+      throw new LinearError(e.name === "TimeoutError" ? "Linear didn't answer in time. ACode keeps trying." : "ACode can't reach Linear. Check the internet connection; ACode keeps trying.");
     });
     const j = (await r.json().catch(() => ({}))) as { data?: T; errors?: { message?: string; extensions?: { code?: string } }[] };
     const authErr = r.status === 401 || !!j.errors?.some((e) => /AUTHENTICATION|UNAUTHENTICATED|FORBIDDEN/i.test(e.extensions?.code ?? ""));
     // Linear's rate limit comes as a 429, or a 400 whose error says RATELIMITED.
     const limited = r.status === 429 || !!j.errors?.some((e) => /RATELIMITED/i.test(e.extensions?.code ?? "") || /rate ?limit/i.test(e.message ?? ""));
-    if (limited) throw new LinearError("Linear asked Friday to slow down. It's reading less often for a while.", false, true);
-    if (r.status >= 500) throw new LinearError(`Linear isn't answering right now (${r.status}). Friday keeps trying.`);
+    if (limited) throw new LinearError("Linear asked ACode to slow down. It's reading less often for a while.", false, true);
+    if (r.status >= 500) throw new LinearError(`Linear isn't answering right now (${r.status}). ACode keeps trying.`);
     if (!r.ok || j.errors?.length || !j.data) throw new LinearError(j.errors?.map((e) => e.message).filter(Boolean).join("; ") || `Linear said ${r.status}`, authErr);
     return j.data;
   }
@@ -205,7 +205,7 @@ export class LinearApi {
     await this.gql(`mutation($id: String!, $input: AgentSessionUpdateInput!) { agentSessionUpdate(id: $id, input: $input) { success } }`, { id, input: { ...(input.plan ? { plan: { entries: input.plan } } : {}), ...(input.addedExternalUrls ? { addedExternalUrls: input.addedExternalUrls } : {}) } });
   }
 
-  /** A session of Friday's own on an issue: "Start work" in Friday shows on the issue too. */
+  /** A session of ACode's own on an issue: "Start work" in ACode shows on the issue too. */
   async sessionOnIssue(issueId: string): Promise<string | null> {
     const d = await this.gql<{ agentSessionCreateOnIssue: { agentSession?: { id: string } | null } }>(`mutation($issueId: String!) { agentSessionCreateOnIssue(input: { issueId: $issueId }) { agentSession { id } } }`, { issueId });
     return d.agentSessionCreateOnIssue.agentSession?.id ?? null;
@@ -243,10 +243,10 @@ export class LinearApi {
   }
 }
 
-// ── Linear's words into Friday's, and back ─────────────────────────────────────────────────────────────────────────────
+// ── Linear's words into ACode's, and back ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The task a new session gives Friday: the issue, what was asked of the agent, and how to report back. The issue's words are
+ * The task a new session gives ACode: the issue, what was asked of the agent, and how to report back. The issue's words are
  * fenced as someone else's (untrusted.ts), and so is the ask when it isn't the person at this computer's.
  */
 export function sessionTask(s: LinearSession, asked: string, mine = true): string {

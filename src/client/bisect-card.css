@@ -1,4 +1,4 @@
-/* Find what broke, as a card: quiet and flush, in Friday's own variables, both themes (BisectCard.tsx). */
+/* Find what broke, as a card: quiet and flush, in ACode's own variables, both themes (BisectCard.tsx). */
 .bsc-card { margin: 10px 0; padding: 4px 14px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); font: 400 13px/1.45 var(--font); }
 .bsc-head { display: flex; align-items: center; gap: 8px; padding: 10px 0 8px; min-width: 0; }
 .bsc-head b { font-weight: 600; font-size: 14px; }

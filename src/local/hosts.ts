@@ -1,22 +1,22 @@
 /**
- * Hosts: a Friday of yours running on another machine, as a service, that this one opens in a window of its own (Arun,
- * 2026-11-26: "Next is remote machines, we need proper infrastructure and setup for this to work"; spec 15, Friday Work HQ
+ * Hosts: a ACode of yours running on another machine, as a service, that this one opens in a window of its own (Arun,
+ * 2026-11-26: "Next is remote machines, we need proper infrastructure and setup for this to work"; spec 15, ACode Work HQ
  * product/specs/15-remote-hosts.md).
  *
- * A linked computer (join.ts) works for this Friday: its agents dial in here, so they stop a few minutes after this computer sleeps.
- * A host is a whole Friday of its own on the box: its sessions, Captains, crew, automations and sign-ins live there and keep
+ * A linked computer (join.ts) works for this ACode: its agents dial in here, so they stop a few minutes after this computer sleeps.
+ * A host is a whole ACode of its own on the box: its sessions, Captains, crew, automations and sign-ins live there and keep
  * going with this laptop shut. This computer is only a window onto it, over SSH:
  *
- * - Added over SSH (this computer's own ssh: ~/.ssh/config, keys, agent): the same Friday as this one is carried there and
- *   installed into ~/.friday-host (no sudo), then run as a service (systemd user unit with linger, a launchd agent, or in the
+ * - Added over SSH (this computer's own ssh: ~/.ssh/config, keys, agent): the same ACode as this one is carried there and
+ *   installed into ~/.acode-host (no sudo), then run as a service (systemd user unit with linger, a launchd agent, or in the
  *   background), headless, answering only 127.0.0.1 on a port picked free on both ends.
  * - Reached through `ssh -N -L P:127.0.0.1:P`: the same port number here as there, so to the box's server the page is its own
  *   (its address, its checks of Origin, its previews at localhost:P) and nothing about it is open to the network. Kept up,
  *   reconnecting with backoff, and asked every so often how it is (/api/host/status).
  * - Removed: its service stopped and its program taken off; its data (sessions, settings) stays on the box, said so.
  *
- * Nothing goes through Friday's servers, and no sign-in is copied: Claude Code and the rest are signed in to on the box itself,
- * from its own Friday (account safety: a login stays with the machine it was made on).
+ * Nothing goes through ACode's servers, and no sign-in is copied: Claude Code and the rest are signed in to on the box itself,
+ * from its own ACode (account safety: a login stays with the machine it was made on).
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -36,7 +36,7 @@ export interface HostRecord {
   label: string;
   /** What `ssh` is given: an alias from ~/.ssh/config, a name, or user@host. */
   ssh: string;
-  /** The port its Friday answers on there, and the tunnel's here: the same number at both ends. */
+  /** The port its ACode answers on there, and the tunnel's here: the same number at both ends. */
   port: number;
   addedAt: number;
   /** How its service runs there. */
@@ -50,17 +50,17 @@ export interface HostRecord {
 export type HostLink = "connecting" | "up" | "down";
 
 export interface HostView extends HostRecord {
-  /** The address its Friday is opened at here, through the tunnel. */
+  /** The address its ACode is opened at here, through the tunnel. */
   url: string;
   link: HostLink;
   /** Why it isn't up, in words for the person. */
   error?: string;
-  /** What its Friday said last time it was asked. */
+  /** What its ACode said last time it was asked. */
   version?: string;
   name?: string;
   running?: number;
   lastSeen?: number;
-  /** What its Friday said of its crew last time it was asked (spec 24): where it lives there and what it has in hand. */
+  /** What its ACode said of its crew last time it was asked (spec 24): where it lives there and what it has in hand. */
   crew?: HostCrew;
 }
 
@@ -92,25 +92,28 @@ export interface AddJob {
 type Store = { hosts?: HostRecord[] };
 
 const ID = /^[0-9a-f]{12}$/;
-/** Ports a host is offered on, in turn from one picked by its id: clear of Friday's own 4321 and of common dev servers. */
+/** Ports a host is offered on, in turn from one picked by its id: clear of ACode's own 4321 and of common dev servers. */
 const PORT_BASE = 4400;
 const PORT_SPAN = 400;
 
-/** The lines a host's setup prints, read by addResult: FRIDAY_STEP, FRIDAY_OS, FRIDAY_INSTALLED, FRIDAY_UP, FRIDAY_DONE, FRIDAY_ERROR. */
+/** The lines a host's setup prints, read by addResult: ACODE_STEP, ACODE_OS, ACODE_INSTALLED, ACODE_UP, ACODE_DONE, ACODE_ERROR. */
 export function hostScript(o: { part: "install" | "service" | "remove"; pkg?: string; ports?: number[]; label?: string; env?: Record<string, string> }): string {
   const label = (o.label ?? "").replace(/[^\w .-]/g, "").slice(0, 40) || "a host";
   const head = `set -e
 say() { printf '%s\\n' "$*"; }
-${FIND_NODE}DIR="$HOME/.friday-host"
+${FIND_NODE}DIR="$HOME/.acode-host"
+[ -d "$DIR" ] || [ ! -d "$HOME/.friday-host" ] || mv "$HOME/.friday-host" "$DIR"
 BIN="$DIR/node_modules/.bin/acode"
-say "FRIDAY_OS $(uname -srm)"
+say "ACODE_OS $(uname -srm)"
 `;
   // Its service stopped wherever it runs: systemd, launchd, or the background (its pid in running.json). Before a new install (a
   // host added again, or updated) and on removal.
   const stop = `if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+  systemctl --user disable --now acode-host.service >/dev/null 2>&1 || true
   systemctl --user disable --now friday-host.service >/dev/null 2>&1 || true
 fi
 if [ "$(uname -s)" = "Darwin" ]; then
+  launchctl bootout "gui/$(id -u)/com.acode.host" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.acode.host.plist" >/dev/null 2>&1 || true
   launchctl bootout "gui/$(id -u)/com.tryfriday.host" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.tryfriday.host.plist" >/dev/null 2>&1 || true
 fi
 if [ -f "$DIR/data/running.json" ]; then
@@ -120,61 +123,61 @@ if [ -f "$DIR/data/running.json" ]; then
 fi
 `;
   if (o.part === "remove")
-    return `${head}${stop}rm -f "$HOME/.config/systemd/user/friday-host.service" "$HOME/Library/LaunchAgents/com.tryfriday.host.plist"
+    return `${head}${stop}rm -f "$HOME/.config/systemd/user/acode-host.service" "$HOME/Library/LaunchAgents/com.acode.host.plist" "$HOME/.config/systemd/user/friday-host.service" "$HOME/Library/LaunchAgents/com.tryfriday.host.plist"
 command -v systemctl >/dev/null 2>&1 && systemctl --user daemon-reload >/dev/null 2>&1 || true
-rm -rf "$DIR/node_modules" "$DIR/package.json" "$DIR/package-lock.json" "$DIR/friday.tgz"
-say "FRIDAY_REMOVED"
+rm -rf "$DIR/node_modules" "$DIR/package.json" "$DIR/package-lock.json" "$DIR/acode.tgz"
+say "ACODE_REMOVED"
 `;
   if (o.part === "install") {
-    // The same Friday as this computer's, carried there as a package (friday.tgz, sent before this runs), else the public one.
+    // The same ACode as this computer's, carried there as a package (acode.tgz, sent before this runs), else the public one.
     const pkg = o.pkg && /^[\w./~-]+$/.test(o.pkg) ? o.pkg : PACKAGE;
-    return `${head}git --version >/dev/null 2>&1 || { say "FRIDAY_ERROR no-git"; exit 24; }
+    return `${head}git --version >/dev/null 2>&1 || { say "ACODE_ERROR no-git"; exit 24; }
 mkdir -p "$DIR"
 chmod 700 "$DIR"
-say "FRIDAY_STEP install"
+say "ACODE_STEP install"
 ${stop}PKG="${pkg}"
 case "$PKG" in ./*) PKG="$DIR/\${PKG#./}" ;; esac
-PATH="$(dirname "$NODE"):$PATH" "$NPM" install --prefix "$DIR" --no-audit --no-fund --loglevel=error "$PKG" >"$DIR/install.log" 2>&1 || { tail -n 20 "$DIR/install.log"; say "FRIDAY_ERROR install"; exit 25; }
-[ -e "$BIN" ] || { say "FRIDAY_ERROR install"; exit 25; }
-say "FRIDAY_INSTALLED $("$NODE" -p 'require(process.argv[1]).version' "$DIR/node_modules/acode-work/package.json" 2>/dev/null || echo '?')"
+PATH="$(dirname "$NODE"):$PATH" "$NPM" install --prefix "$DIR" --no-audit --no-fund --loglevel=error "$PKG" >"$DIR/install.log" 2>&1 || { tail -n 20 "$DIR/install.log"; say "ACODE_ERROR install"; exit 25; }
+[ -e "$BIN" ] || { say "ACODE_ERROR install"; exit 25; }
+say "ACODE_INSTALLED $("$NODE" -p 'require(process.argv[1]).version' "$DIR/node_modules/acode-work/package.json" 2>/dev/null || echo '?')"
 `;
   }
-  // The service: a port free there from the ones offered (free here too), then Friday run headless on it, and waited for.
+  // The service: a port free there from the ones offered (free here too), then ACode run headless on it, and waited for.
   const ports = (o.ports ?? []).filter((p) => Number.isInteger(p) && p > 1024 && p < 65536).join(" ");
   const extra = Object.entries(o.env ?? {})
     .filter(([k, v]) => /^[A-Z_][A-Z0-9_]*$/.test(k) && /^[\w.:/-]*$/.test(v))
     .map(([k, v]) => `${k}=${v}`);
-  const envs = [`FRIDAY_HOME=$DIR/data`, `PORT=$PORT`, "FRIDAY_SERVICE=1", "FRIDAY_NO_OPEN=1", "FRIDAY_HOST=1", ...extra];
-  return `${head}[ -e "$BIN" ] || { say "FRIDAY_ERROR install"; exit 25; }
-say "FRIDAY_STEP service"
+  const envs = [`ACODE_HOME=$DIR/data`, `PORT=$PORT`, "ACODE_SERVICE=1", "ACODE_NO_OPEN=1", "ACODE_HOST=1", ...extra];
+  return `${head}[ -e "$BIN" ] || { say "ACODE_ERROR install"; exit 25; }
+say "ACODE_STEP service"
 ${stop}PORT=$("$NODE" -e '
 const net = require("net");
 const free = (p, h) => new Promise((r) => { const s = net.createServer(); s.once("error", () => r(false)); s.listen(p, h, () => s.close(() => r(true))); });
 (async () => { for (const p of process.argv.slice(1).map(Number)) if ((await free(p, "127.0.0.1")) && (await free(p, "::1").catch(() => true))) { process.stdout.write(String(p)); return; } process.exit(1); })();
-' ${ports}) || { say "FRIDAY_ERROR no-port"; exit 26; }
+' ${ports}) || { say "ACODE_ERROR no-port"; exit 26; }
 mkdir -p "$DIR/data"
 rm -f "$DIR/data/running.json"
-LOG="$DIR/friday.log"
+LOG="$DIR/acode.log"
 if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
-  UNIT="$HOME/.config/systemd/user/friday-host.service"
+  UNIT="$HOME/.config/systemd/user/acode-host.service"
   mkdir -p "$(dirname "$UNIT")"
   {
-    printf '[Unit]\\nDescription=Friday, as a host for %s\\nAfter=network-online.target\\n\\n' '${label}'
+    printf '[Unit]\\nDescription=ACode, as a host for %s\\nAfter=network-online.target\\n\\n' '${label}'
     printf '[Service]\\nEnvironment="PATH=%s"' "$(dirname "$NODE"):$PATH"
     for e in ${envs.map((e) => `"${e}"`).join(" ")}; do printf ' "%s"' "$e"; done
     printf '\\nWorkingDirectory=%s\\nExecStart="%s" "%s" --no-open\\nRestart=on-failure\\nRestartSec=5\\nStandardOutput=append:%s\\nStandardError=append:%s\\n\\n[Install]\\nWantedBy=default.target\\n' "$HOME" "$NODE" "$BIN" "$LOG" "$LOG"
   } > "$UNIT"
   chmod 600 "$UNIT"
   systemctl --user daemon-reload
-  systemctl --user enable --now friday-host.service >/dev/null 2>&1
-  loginctl enable-linger "$(id -un)" >/dev/null 2>&1 || say "FRIDAY_WARN linger"
+  systemctl --user enable --now acode-host.service >/dev/null 2>&1
+  loginctl enable-linger "$(id -un)" >/dev/null 2>&1 || say "ACODE_WARN linger"
   HOW=systemd
 elif [ "$(uname -s)" = "Darwin" ]; then
-  PLIST="$HOME/Library/LaunchAgents/com.tryfriday.host.plist"
+  PLIST="$HOME/Library/LaunchAgents/com.acode.host.plist"
   mkdir -p "$(dirname "$PLIST")"
   {
     printf '<?xml version="1.0" encoding="UTF-8"?>\\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\\n'
-    printf '<plist version="1.0"><dict>\\n<key>Label</key><string>com.tryfriday.host</string>\\n'
+    printf '<plist version="1.0"><dict>\\n<key>Label</key><string>com.acode.host</string>\\n'
     printf '<key>ProgramArguments</key><array><string>%s</string><string>%s</string><string>--no-open</string></array>\\n' "$NODE" "$BIN"
     printf '<key>EnvironmentVariables</key><dict><key>PATH</key><string>%s</string>' "$(dirname "$NODE"):$PATH"
     for e in ${envs.map((e) => `"${e}"`).join(" ")}; do printf '<key>%s</key><string>%s</string>' "\${e%%=*}" "\${e#*=}"; done
@@ -193,7 +196,7 @@ else
   env ${envs.join(" ")} nohup "$NODE" "$BIN" --no-open >> "$LOG" 2>&1 &
   HOW=background
 fi
-# Up when its own running.json says where it answers and that address says it's Friday: its first start builds its page.
+# Up when its own running.json says where it answers and that address says it's ACode: its first start builds its page.
 UP=""
 i=0
 while [ $i -lt 240 ]; do
@@ -207,45 +210,45 @@ fetch(url + "/api/host/status", { signal: AbortSignal.timeout(3000) }).then((r) 
   i=$((i + 1))
   sleep 1
 done
-[ -n "$UP" ] || { tail -n 15 "$LOG" 2>/dev/null; say "FRIDAY_ERROR not-up"; exit 27; }
-say "FRIDAY_UP $UP"
-say "FRIDAY_DONE $HOW"
+[ -n "$UP" ] || { tail -n 15 "$LOG" 2>/dev/null; say "ACODE_ERROR not-up"; exit 27; }
+say "ACODE_UP $UP"
+say "ACODE_DONE $HOW"
 `;
 }
 
 /** What a host's setup said, in words for the person: the port it came up on and how it runs, or why it didn't. */
 export function hostResult(out: string, ssh: string): { ok: true; port: number; version: string; how: "systemd" | "launchd" | "background"; os?: string; warn?: string } | { ok: false; error: string } {
-  const os = out.match(/^FRIDAY_OS (.+)$/m)?.[1]?.trim();
-  const up = out.match(/^FRIDAY_UP (\d+) (\S+)$/m);
-  const done = out.match(/^FRIDAY_DONE (systemd|launchd|background)$/m);
+  const os = out.match(/^ACODE_OS (.+)$/m)?.[1]?.trim();
+  const up = out.match(/^ACODE_UP (\d+) (\S+)$/m);
+  const done = out.match(/^ACODE_DONE (systemd|launchd|background)$/m);
   if (up && done) {
     const how = done[1] as "systemd" | "launchd" | "background";
-    const warn = /^FRIDAY_WARN linger$/m.test(out)
+    const warn = /^ACODE_WARN linger$/m.test(out)
       ? `It stops when you log out of ${ssh}, unless someone with admin rights there runs: sudo loginctl enable-linger $USER`
       : how === "background"
         ? `It runs in the background on ${ssh}, but won't come back by itself after the machine restarts. Update it from here after one.`
         : undefined;
     return { ok: true, port: Number(up[1]), version: up[2]!, how, ...(os ? { os } : {}), ...(warn ? { warn } : {}) };
   }
-  if (/^FRIDAY_ERROR no-port$/m.test(out)) return { ok: false, error: `None of the ports Friday offered is free on ${ssh}.` };
-  if (/^FRIDAY_ERROR not-up$/m.test(out)) {
-    const tail = out.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("FRIDAY_") && !/Warning|--trace-/.test(l)).slice(-2).join(" / ").slice(0, 300);
-    return { ok: false, error: `Friday was installed on ${ssh} but didn't start within four minutes.${tail ? ` Its log: ${tail}` : ""}` };
+  if (/^ACODE_ERROR no-port$/m.test(out)) return { ok: false, error: `None of the ports ACode offered is free on ${ssh}.` };
+  if (/^ACODE_ERROR not-up$/m.test(out)) {
+    const tail = out.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("ACODE_") && !/Warning|--trace-/.test(l)).slice(-2).join(" / ").slice(0, 300);
+    return { ok: false, error: `ACode was installed on ${ssh} but didn't start within four minutes.${tail ? ` Its log: ${tail}` : ""}` };
   }
   // The rest is the same as setting up a linked computer: Node, npm, git, keys, names, a refused host key.
-  const old = out.match(/^FRIDAY_ERROR old-node (\d+)$/m);
-  if (old) return { ok: false, error: `${ssh} has Node ${old[1]}. Friday needs Node 22 or newer there: update it, then try again.` };
-  if (/^FRIDAY_ERROR no-node$/m.test(out)) return { ok: false, error: `${ssh} doesn't have Node. Install Node 22 or newer there, then try again.` };
-  if (/^FRIDAY_ERROR no-npm$/m.test(out)) return { ok: false, error: `${ssh} has Node but no npm beside it. Install Node from nodejs.org there, then try again.` };
-  if (/^FRIDAY_ERROR no-git$/m.test(out)) return { ok: false, error: `${ssh} doesn't have git, which Friday needs. Install it there, then try again.` };
-  if (/^FRIDAY_ERROR install$/m.test(out)) return { ok: false, error: `Friday couldn't be installed on ${ssh}: ${out.split("\n").filter((l) => l.trim() && !/^FRIDAY_/.test(l)).slice(-2).join(" ").slice(0, 300) || "npm said no"}` };
+  const old = out.match(/^ACODE_ERROR old-node (\d+)$/m);
+  if (old) return { ok: false, error: `${ssh} has Node ${old[1]}. ACode needs Node 22 or newer there: update it, then try again.` };
+  if (/^ACODE_ERROR no-node$/m.test(out)) return { ok: false, error: `${ssh} doesn't have Node. Install Node 22 or newer there, then try again.` };
+  if (/^ACODE_ERROR no-npm$/m.test(out)) return { ok: false, error: `${ssh} has Node but no npm beside it. Install Node from nodejs.org there, then try again.` };
+  if (/^ACODE_ERROR no-git$/m.test(out)) return { ok: false, error: `${ssh} doesn't have git, which ACode needs. Install it there, then try again.` };
+  if (/^ACODE_ERROR install$/m.test(out)) return { ok: false, error: `ACode couldn't be installed on ${ssh}: ${out.split("\n").filter((l) => l.trim() && !/^ACODE_/.test(l)).slice(-2).join(" ").slice(0, 300) || "npm said no"}` };
   if (/Permission denied|publickey/i.test(out)) return { ok: false, error: `${ssh} didn't accept your key. If your key has a passphrase, run ssh-add once so it's remembered, then try again. Check you can run ssh ${ssh} in a terminal.` };
   if (/Could not resolve hostname|Name or service not known/i.test(out)) return { ok: false, error: `Couldn't find ${ssh}. Check the name, or add it to your ~/.ssh/config.` };
-  if (/REMOTE HOST IDENTIFICATION HAS CHANGED/i.test(out)) return { ok: false, error: `${ssh}'s identity has changed since you last connected, so Friday stopped. If you expected that, update ~/.ssh/known_hosts, then try again.` };
+  if (/REMOTE HOST IDENTIFICATION HAS CHANGED/i.test(out)) return { ok: false, error: `${ssh}'s identity has changed since you last connected, so ACode stopped. If you expected that, update ~/.ssh/known_hosts, then try again.` };
   if (/Host key verification failed/i.test(out)) return { ok: false, error: `${ssh}'s key couldn't be checked. Run ssh ${ssh} once in a terminal and accept its key, then try again.` };
   if (/timed out|Connection refused|No route to host/i.test(out)) return { ok: false, error: `Couldn't reach ${ssh}. Check it's on and that SSH is open, then try again.` };
   if (/'sh' is not recognized|is not recognized as an internal or external command/i.test(out)) return { ok: false, error: `${ssh} looks like a Windows machine. Hosts run on macOS and Linux.` };
-  const last = out.trim().split(/\r?\n/).filter((l) => !l.startsWith("FRIDAY_")).slice(-3).join(" ").slice(0, 300);
+  const last = out.trim().split(/\r?\n/).filter((l) => !l.startsWith("ACODE_")).slice(-3).join(" ").slice(0, 300);
   return { ok: false, error: `Setting up ${ssh} didn't finish${last ? `: ${last}` : "."}` };
 }
 
@@ -254,7 +257,7 @@ export function tunnelError(said: string, ssh: string, port: number): string {
   if (/Address already in use|cannot listen to port|bind.*failed/i.test(said)) return `Port ${port} is taken on this computer by something else, so ${ssh} can't be opened here. Quit what's using it, or update the host to move it.`;
   if (/Permission denied|publickey/i.test(said)) return `${ssh} didn't accept your key. If it has a passphrase, run ssh-add once, then reconnect.`;
   if (/Could not resolve hostname|Name or service not known/i.test(said)) return `Couldn't find ${ssh}. Is this computer online?`;
-  if (/REMOTE HOST IDENTIFICATION HAS CHANGED|Host key verification failed/i.test(said)) return `${ssh}'s identity has changed since it was added, so Friday won't connect. If you expected that, update ~/.ssh/known_hosts.`;
+  if (/REMOTE HOST IDENTIFICATION HAS CHANGED|Host key verification failed/i.test(said)) return `${ssh}'s identity has changed since it was added, so ACode won't connect. If you expected that, update ~/.ssh/known_hosts.`;
   if (/timed out|Connection refused|No route to host|Network is unreachable/i.test(said)) return `Can't reach ${ssh} right now. It may be off or this computer offline.`;
   const last = said.trim().split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 200);
   return last ? `The connection to ${ssh} closed: ${last}` : `The connection to ${ssh} closed.`;
@@ -271,16 +274,16 @@ async function freeHere(port: number): Promise<boolean> {
   return (await one("127.0.0.1")) && (await one("::1"));
 }
 
-/** The package carried to a host: the same Friday as this one, never the hosted product's code. */
+/** The package carried to a host: the same ACode as this one, never the hosted product's code. */
 export async function hostPackage(): Promise<{ file: string } | { spec: string }> {
-  const given = process.env.FRIDAY_HOST_PACKAGE;
+  const given = process.env.ACODE_HOST_PACKAGE;
   // "public": the published package by name, whatever this copy is (the tests, so a clone of the public repo, which would pack
   // itself, runs them the same as this one; 2026-11-27, v0.4.5's public suite).
   if (given === "public") return { spec: PACKAGE };
   if (given && existsSync(given)) return { file: given };
   // The desktop app carries it beside itself (scripts/build-local-desktop.mts).
   const res = (process as { resourcesPath?: string }).resourcesPath;
-  const bundled = res ? path.join(res, "host-package", "friday.tgz") : "";
+  const bundled = res ? path.join(res, "host-package", "acode.tgz") : "";
   if (bundled && existsSync(bundled)) return { file: bundled };
   // Run from the open-source package itself (npx, a clone of it): packed from where it is.
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -305,9 +308,9 @@ export async function hostPackage(): Promise<{ file: string } | { spec: string }
 
 type SshRun = (args: string[], o: { stdin?: string | NodeJS.ReadableStream; ms: number }) => Promise<{ code: number | null; out: string }>;
 
-/** ssh as this computer's own: its config (or the one FRIDAY_SSH_CONFIG names, for a test), keys and agent; never a password prompt. */
+/** ssh as this computer's own: its config (or the one ACODE_SSH_CONFIG names, for a test), keys and agent; never a password prompt. */
 export function sshArgs(): string[] {
-  const cfg = process.env.FRIDAY_SSH_CONFIG;
+  const cfg = process.env.ACODE_SSH_CONFIG;
   return [...(cfg ? ["-F", cfg] : []), "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "StrictHostKeyChecking=accept-new"];
 }
 
@@ -339,7 +342,7 @@ function endWithUs(c: ChildProcess): void {
   });
 }
 
-/** One host's tunnel: `ssh -N -L P:127.0.0.1:P`, kept up while this Friday runs, and asked how its Friday is. */
+/** One host's tunnel: `ssh -N -L P:127.0.0.1:P`, kept up while this ACode runs, and asked how its ACode is. */
 class Tunnel {
   link: HostLink = "connecting";
   error = "";
@@ -374,7 +377,7 @@ class Tunnel {
     const { port, ssh } = this.host;
     // A port taken here is said before ssh tries it, rather than read from its error.
     if (!(await freeHere(port))) {
-      // Ours already, from a tunnel that outlived its Friday? Then it's that host answering: asked, it says.
+      // Ours already, from a tunnel that outlived its ACode? Then it's that host answering: asked, it says.
       if (await this.check()) return this.schedule();
       this.set("down", tunnelError("Address already in use", ssh, port));
       return this.again();
@@ -396,7 +399,7 @@ class Tunnel {
       this.log(`[hosts] ${this.host.label}: tunnel closed (${this.said.trim().split("\n").pop() ?? ""})`);
       this.again();
     });
-    // Up once its Friday answers through it: ssh says nothing when a forward is ready.
+    // Up once its ACode answers through it: ssh says nothing when a forward is ready.
     for (let n = 0; n < 40 && this.child === child; n++) {
       if (await this.check()) {
         this.wait = 2_000;
@@ -404,11 +407,11 @@ class Tunnel {
       }
       await new Promise((r) => setTimeout(r, 500));
     }
-    if (this.child === child && this.link !== "up") this.set("connecting", `Connected to ${ssh}, but its Friday isn't answering yet.`);
+    if (this.child === child && this.link !== "up") this.set("connecting", `Connected to ${ssh}, but its ACode isn't answering yet.`);
     this.schedule();
   }
 
-  /** Its Friday, asked through the tunnel how it is: what it is, and how many runs it has going. */
+  /** Its ACode, asked through the tunnel how it is: what it is, and how many runs it has going. */
   async check(): Promise<boolean> {
     try {
       const r = await fetch(`http://127.0.0.1:${this.host.port}/api/host/status`, { signal: AbortSignal.timeout(4_000), headers: { "x-friday-host-check": "1" } });
@@ -495,7 +498,7 @@ export class Hosts {
     (this.o.log ?? console.log)(line);
   }
 
-  /** Every host's tunnel opened, for as long as this Friday runs. */
+  /** Every host's tunnel opened, for as long as this ACode runs. */
   async start(): Promise<void> {
     await this.loaded;
     for (const h of this.records) this.tunnel(h).start();
@@ -547,11 +550,11 @@ export class Hosts {
     };
   }
 
-  /** Each host's own key (local-key.ts), read over SSH and kept ten minutes: its Friday answers only what carries it. */
+  /** Each host's own key (local-key.ts), read over SSH and kept ten minutes: its ACode answers only what carries it. */
   private readonly keys = new Map<string, { key: string; at: number }>();
 
   /**
-   * The address that opens a host's Friday in a window or a browser here: with a pass made from its key, read from the box over
+   * The address that opens a host's ACode in a window or a browser here: with a pass made from its key, read from the box over
    * SSH (the person's own login there, the only one that can read it). A host from before the key asks for none: its plain address.
    */
   async enterUrl(id: string): Promise<string | null> {
@@ -567,7 +570,7 @@ export class Hosts {
   private async keyOf(h: HostRecord): Promise<string> {
     let kept = this.keys.get(h.id);
     if (!kept || Date.now() - kept.at > 10 * 60_000) {
-      const got = await this.run(["--", h.ssh, `cat "$HOME/.friday-host/data/${KEY_FILE}" 2>/dev/null`], { ms: 6_000 }).catch(() => ({ code: 1, out: "" }));
+      const got = await this.run(["--", h.ssh, `cat "$HOME/.acode-host/data/${KEY_FILE}" 2>/dev/null`], { ms: 6_000 }).catch(() => ({ code: 1, out: "" }));
       const key = got.code === 0 ? (/^[\w-]{32,100}$/m.exec(got.out.trim())?.[0] ?? "") : "";
       kept = { key, at: Date.now() };
       // Not kept when it couldn't be read: asked again next time, since the box may only have been out of reach.
@@ -577,7 +580,7 @@ export class Hosts {
   }
 
   /**
-   * A call to a host's Friday through its tunnel, with its own key, as a program (no page's Origin): what moving the crew there
+   * A call to a host's ACode through its tunnel, with its own key, as a program (no page's Origin): what moving the crew there
    * and back uses (crew-home.ts, spec 24). Null when there's no such host.
    */
   async call(id: string, route: string, o: { method?: string; body?: Buffer | string; type?: string; ms?: number } = {}): Promise<Response | null> {
@@ -596,7 +599,7 @@ export class Hosts {
   /** The hosts in this person's ~/.ssh/config, to pick from, less the ones already hosts. */
   async sshHosts(): Promise<string[]> {
     await this.loaded;
-    const cfg = process.env.FRIDAY_SSH_CONFIG || path.join(homedir(), ".ssh", "config");
+    const cfg = process.env.ACODE_SSH_CONFIG || path.join(homedir(), ".ssh", "config");
     const all = sshConfigHosts(await readFile(cfg, "utf8").catch(() => ""));
     return all.filter((h) => !this.records.some((r) => r.ssh === h)).slice(0, 100);
   }
@@ -618,7 +621,7 @@ export class Hosts {
   }
 
   /**
-   * Adding a host over SSH, as a job Settings › Other computers follows: connected, the same Friday carried there and installed, started as
+   * Adding a host over SSH, as a job Settings › Other computers follows: connected, the same ACode carried there and installed, started as
    * a service on a port free at both ends, and its tunnel up. Updating one is the same with its record: installed again, kept.
    */
   add(ssh: string, label?: string, update?: string): AddJob | { error: string } {
@@ -635,7 +638,7 @@ export class Hosts {
       done: false,
       steps: [
         { id: "connect", state: "doing", text: `Connecting to ${ssh} over SSH` },
-        { id: "install", state: "waiting", text: "Installing Friday there" },
+        { id: "install", state: "waiting", text: "Installing ACode there" },
         { id: "service", state: "waiting", text: "Starting it as a service, so it keeps running after you log out" },
         { id: "open", state: "waiting", text: "Opening it here" },
       ],
@@ -670,18 +673,18 @@ export class Hosts {
     const [kernel = "", , arch = ""] = hello.out.split(/\r?\n/)[0]!.trim().split(/\s+/);
     const system = kernel === "Darwin" ? "macOS" : kernel;
     this.step(job, "connect", "done", `Connected to ${ssh} (${[system, arch].filter(Boolean).join(", ")})`);
-    // 2. The same Friday as this one, carried there and installed.
+    // 2. The same ACode as this one, carried there and installed.
     this.step(job, "install", "doing");
     const pkg = await hostPackage();
     if ("file" in pkg) {
       const size = (await stat(pkg.file)).size;
-      const sent = await this.run(["--", ssh, `mkdir -p "$HOME/.friday-host" && chmod 700 "$HOME/.friday-host" && cat > "$HOME/.friday-host/friday.tgz"`], { ms: 10 * 60_000, stdin: createReadStream(pkg.file) });
-      if (sent.code !== 0) return this.fail(job, `Couldn't copy Friday to ${ssh} (${Math.round(size / 1e6)} MB): ${sent.out.trim().split("\n").pop() ?? "ssh said no"}`);
+      const sent = await this.run(["--", ssh, `mkdir -p "$HOME/.acode-host" && chmod 700 "$HOME/.acode-host" && cat > "$HOME/.acode-host/acode.tgz"`], { ms: 10 * 60_000, stdin: createReadStream(pkg.file) });
+      if (sent.code !== 0) return this.fail(job, `Couldn't copy ACode to ${ssh} (${Math.round(size / 1e6)} MB): ${sent.out.trim().split("\n").pop() ?? "ssh said no"}`);
     }
-    const installed = await this.run(["--", ssh, "sh -s"], { ms: 15 * 60_000, stdin: hostScript({ part: "install", pkg: "file" in pkg ? "./friday.tgz" : pkg.spec, label }) });
-    const inst = installed.out.match(/^FRIDAY_INSTALLED (\S+)$/m);
-    if (!inst) return this.fail(job, (hostResult(installed.out, ssh) as { error: string }).error ?? "Friday couldn't be installed.");
-    this.step(job, "install", "done", `Friday ${inst[1]} installed there`);
+    const installed = await this.run(["--", ssh, "sh -s"], { ms: 15 * 60_000, stdin: hostScript({ part: "install", pkg: "file" in pkg ? "./acode.tgz" : pkg.spec, label }) });
+    const inst = installed.out.match(/^ACODE_INSTALLED (\S+)$/m);
+    if (!inst) return this.fail(job, (hostResult(installed.out, ssh) as { error: string }).error ?? "ACode couldn't be installed.");
+    this.step(job, "install", "done", `ACode ${inst[1]} installed there`);
     // 3. Run as a service on a port free here and there.
     this.step(job, "service", "doing");
     const id = was?.id ?? randomBytes(6).toString("hex");
@@ -689,7 +692,7 @@ export class Hosts {
     const ports = was ? [was.port, ...(await this.ports(id)).filter((p) => p !== was.port)] : await this.ports(id);
     if (!ports.length) return this.fail(job, "No port is free on this computer for it.");
     const env: Record<string, string> = { ...(this.o.env ?? {}) };
-    if (process.env.FRIDAY_NO_TELEMETRY === "1") env.FRIDAY_NO_TELEMETRY = "1";
+    if (process.env.ACODE_NO_TELEMETRY === "1") env.ACODE_NO_TELEMETRY = "1";
     const ran = await this.run(["--", ssh, "sh -s"], { ms: 6 * 60_000, stdin: hostScript({ part: "service", ports, label, env }) });
     const got = hostResult(ran.out, ssh);
     if (!got.ok) return this.fail(job, got.error);
@@ -741,12 +744,12 @@ export class Hosts {
     let left: string | undefined;
     if (!o.forget) {
       const ran = await this.run(["--", h.ssh, "sh -s"], { ms: 60_000, stdin: hostScript({ part: "remove" }) });
-      if (!/^FRIDAY_REMOVED$/m.test(ran.out)) {
+      if (!/^ACODE_REMOVED$/m.test(ran.out)) {
         const why = hostResult(ran.out, h.ssh);
-        return { ok: false, unreachable: true, error: `${"error" in why ? why.error : `Couldn't reach ${h.ssh}.`} Remove it from this computer only? Friday would keep running there.` };
+        return { ok: false, unreachable: true, error: `${"error" in why ? why.error : `Couldn't reach ${h.ssh}.`} Remove it from this computer only? ACode would keep running there.` };
       }
-      left = `Its sessions and settings stay on ${h.ssh} in ~/.friday-host/data.`;
-    } else left = `Friday may still be running on ${h.ssh}. Remove ~/.friday-host there to take it off.`;
+      left = `Its sessions and settings stay on ${h.ssh} in ~/.acode-host/data.`;
+    } else left = `ACode may still be running on ${h.ssh}. Remove ~/.acode-host there to take it off.`;
     this.tunnels.get(id)?.stop();
     this.tunnels.delete(id);
     await this.save((list) => list.filter((r) => r.id !== id));

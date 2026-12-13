@@ -34,7 +34,7 @@ import { joinPath } from "./openIn.js";
  *
  * Laid out the way people already read a repo wiki (Arun, 2026-11-12: "design it like devins to an extent", after DeepWiki):
  * the pages down the left with the questions under them, the page in the middle opening on the files it was written from, what
- * is on the page down the right, and the question box floating at the foot of the page. Friday's own quiet look throughout,
+ * is on the page down the right, and the question box floating at the foot of the page. ACode's own quiet look throughout,
  * and one thing DeepWiki doesn't do: a citation opens the lines it names right here, read from this computer, in place of the
  * page's outline.
  */
@@ -44,7 +44,7 @@ type ToolRow = { tool: EngineTool; name: string; path: string | null; loggedIn: 
 type Code = { file: string; from: number; lines: string[]; total: number; start: number; end: number } | { file: string; error: string };
 type Sel = { kind: "page"; id: string } | { kind: "ask"; id: string } | { kind: "map" };
 
-const TOOL_KEY = "friday.deepdive.tool";
+const TOOL_KEY = "acode.deepdive.tool";
 const ORDER: EngineTool[] = ["claude", "codex", "cursor", "devin", "opencode"];
 const sha = (h: string) => h.slice(0, 7);
 /** Who writes it, said before it is written: each tool's small model, as deep-dive.ts DIVE_MODELS picks (not imported: that module is the server's). */
@@ -54,7 +54,7 @@ const SMALL_ID: Partial<Record<EngineTool, string>> = { claude: "haiku", codex: 
 /** The models a question can be answered with: the tool's latest, as its own model menu lists them. */
 const askModels = (tool: EngineTool) => ungated(ENGINE_MODEL_INFO[tool] ?? [], gateOpen).filter((m) => m.group === "Latest");
 const modelName = (tool: EngineTool, id?: string) => (id ? (ENGINE_MODEL_INFO[tool] ?? []).find((m) => m.id === id)?.label : undefined);
-const ASK_MODEL_KEY = "friday.deepdive.askModel";
+const ASK_MODEL_KEY = "acode.deepdive.askModel";
 function askModelFor(tool: EngineTool): string {
   try {
     const kept = (JSON.parse(localStorage.getItem(ASK_MODEL_KEY) ?? "{}") as Record<string, string>)[tool];
@@ -94,7 +94,7 @@ export const headingsOf = (body: string): string[] =>
     .split(/\r?\n/)
     .flatMap((l) => (/^##\s+\S/.test(l) && !/^###/.test(l) ? [l.replace(/^##\s+/, "").replace(/[*_`]/g, "").trim()] : []));
 /** Asks the page to show a file's lines, the way a citation in it does. */
-const openFile = (path: string, line = 1) => window.dispatchEvent(new CustomEvent("friday:open-file", { detail: { path, line }, cancelable: true }));
+const openFile = (path: string, line = 1) => window.dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, line }, cancelable: true }));
 
 /** What a repo's Deep Dive is doing, in a line. */
 function statusLine(d: Dive): string {
@@ -380,9 +380,9 @@ function Repo({ identity, repo, onBack }: { identity: Identity; repo: string; on
         (err: Error) => setCode({ file: d.path, error: err.message }),
       );
     };
-    addEventListener("friday:open-file", on);
+    addEventListener("acode:open-file", on);
     const off = registerIdeTaker(() => isLocal() && !!folderRef.current);
-    return () => (removeEventListener("friday:open-file", on), off());
+    return () => (removeEventListener("acode:open-file", on), off());
   }, [identity, q]);
   useEffect(() => {
     if (!code) return;
@@ -821,20 +821,20 @@ function Building({ dive }: { dive: Dive }) {
 /** Where each repo was left, so it opens there again. */
 function lastPage(repo: string): string | null {
   try {
-    return localStorage.getItem(`friday.deepdive.page:${repo}`);
+    return localStorage.getItem(`acode.deepdive.page:${repo}`);
   } catch {
     return null;
   }
 }
 function keepPage(repo: string, id: string) {
   try {
-    localStorage.setItem(`friday.deepdive.page:${repo}`, id);
+    localStorage.setItem(`acode.deepdive.page:${repo}`, id);
   } catch {
     /* private window: it opens on the overview */
   }
 }
 
-/** A page's name in the list: the name before a colon when the title is a name and a sentence ("Overview: what Friday is"). */
+/** A page's name in the list: the name before a colon when the title is a name and a sentence ("Overview: what ACode is"). */
 function navTitle(title: string): string {
   const cut = title.indexOf(":");
   return cut > 0 && cut <= 28 ? title.slice(0, cut).trim() : title;

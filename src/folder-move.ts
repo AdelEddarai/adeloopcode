@@ -6,7 +6,7 @@
  * Two things follow, and the dialog says both:
  *
  * - Nothing is moved on the disk. The old folder keeps whatever is in it: uncommitted changes, a branch with commits not pushed,
- *   a copy Friday made. The thread just works somewhere else from its next message. Friday's storage tidy never deletes a copy
+ *   a copy ACode made. The thread just works somewhere else from its next message. ACode's storage tidy never deletes a copy
  *   with uncommitted work (runner/storage.ts), so a copy left behind with changes in it can't be lost by this.
  * - A coding tool's own conversation belongs to its folder (runner.ts resumeKey: Claude Code's resume is folder-bound, and so
  *   are the others'). In the new folder it starts a fresh one, and its first turn there is told what the thread has done so far
@@ -48,7 +48,7 @@ export function planFolderMove(f: FolderMoveFacts): FolderMove {
   const title = `Move “${f.title}” to ${f.toName}?`;
   const refuse = (body: string): FolderMove => ({ kind: "refused", title: `“${f.title}” can't move to ${f.toName} now`, body });
   if (!f.agents || !f.cwd) return refuse("It has no coding agent working in a folder, so there's nothing to move.");
-  if (f.agents > 1) return refuse(`It has ${f.agents} coding agents, each in its own folder. Moving them all at once isn't something Friday can do yet.`);
+  if (f.agents > 1) return refuse(`It has ${f.agents} coding agents, each in its own folder. Moving them all at once isn't something ACode can do yet.`);
   if (f.running) return refuse(`${f.tool ?? "Its agent"} is working right now. Move it once it finishes, or stop it first.`);
   const home = f.copyOf ?? f.cwd;
   const home0 = f.home?.replace(/[\\/]+$/, "");

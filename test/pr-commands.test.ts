@@ -1,5 +1,5 @@
 // /friday in pull request comments (Arun, 2026-12-06, the Devin-inspired mock's item 6): what a comment asks, who may ask,
-// one job a pull request with duplicates joined, which tool takes it, and the one reply Friday never reads as an ask.
+// one job a pull request with duplicates joined, which tool takes it, and the one reply ACode never reads as an ask.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { authorToolOf, canWrite, cleanPrSettings, coalesce, parsePrCommand, permissionFor, prBrief, prReply, PR_COMMAND_DEFAULTS, REPLY_MARK, toolFor, type PrJob } from "../src/pr-commands.js";
@@ -8,14 +8,14 @@ test("a comment's /friday ask: the verb, the words after it, the lines below, an
   assert.deepEqual(parsePrCommand("/friday fix this use the viewer's language for column names"), { verb: "fix", text: "fix this use the viewer's language for column names" });
   assert.deepEqual(parsePrCommand("/friday review"), { verb: "review", text: "review" });
   assert.deepEqual(parsePrCommand("Thanks!\n\n/friday explain why does the export stream rows?"), { verb: "explain", text: "explain why does the export stream rows?" });
-  assert.deepEqual(parsePrCommand("/Friday fix the failing check"), { verb: "fix", text: "fix the failing check" });
+  assert.deepEqual(parsePrCommand("/ACode fix the failing check"), { verb: "fix", text: "fix the failing check" });
   assert.deepEqual(parsePrCommand("/friday rename the flag to dryRun\nand update the docs"), { verb: "task", text: "rename the flag to dryRun\nand update the docs" });
   assert.deepEqual(parsePrCommand("/friday"), { verb: "review", text: "review" }, "alone, it reviews");
   assert.equal(parsePrCommand("can /friday fix this?"), null, "only at the start of a line");
   assert.equal(parsePrCommand("> /friday fix this\n\nI agree"), null, "a quote of someone else's ask");
   assert.equal(parsePrCommand("```\n/friday fix this\n```"), null, "inside a code block");
   assert.equal(parsePrCommand("/fridayish thing"), null);
-  assert.equal(parsePrCommand(`> /friday review\n\nLooks fine.\n\n${REPLY_MARK}`), null, "Friday's own reply");
+  assert.equal(parsePrCommand(`> /friday review\n\nLooks fine.\n\n${REPLY_MARK}`), null, "ACode's own reply");
 });
 
 test("who may start work: only you by default; people with write access only after your OK; never anyone without it", () => {
@@ -67,10 +67,10 @@ test("the brief and the one reply: a fix pushes to the branch and never merges; 
   const review = prBrief({ ...job, verb: "review", text: "review" }, { title: "t", url: "u", branch: "b" });
   assert.match(review, /Change nothing/);
   assert.doesNotMatch(review, /git push/);
-  const reply = prReply(job, { outcome: "done", summary: "Column names follow the viewer's language; 2 tests added.", verdict: "Verified", link: "friday://open?path=x" });
+  const reply = prReply(job, { outcome: "done", summary: "Column names follow the viewer's language; 2 tests added.", verdict: "Verified", link: "acode://open?path=x" });
   assert.match(reply, /^> \/friday fix this use the viewer's language/);
   assert.match(reply, /Check: Verified\./);
-  assert.match(reply, /\[Open in Friday\]\(friday:\/\/open\?path=x\)/);
+  assert.match(reply, /\[Open in ACode\]\(friday:\/\/open\?path=x\)/);
   assert.ok(reply.endsWith(REPLY_MARK));
   assert.equal(parsePrCommand(reply), null, "never read back as an ask");
   assert.match(prReply(job, { outcome: "failed", summary: "" }), /Claude Code couldn't finish this\./);

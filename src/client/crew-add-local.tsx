@@ -7,7 +7,7 @@ import { Face, refreshTeam, useTeam, type Team } from "./Teammates.js";
 import type { MenuItem } from "./ui.js";
 
 /**
- * "Add an agent" lists your crew first (Code and Crew, connected, ported to the open-source edition from Friday Teams 6e231ada,
+ * "Add an agent" lists your crew first (Code and Crew, connected, ported to the open-source edition from ACode Teams 6e231ada,
  * 79b27a67 and cdd44714): Kit as a lane of this coding session, run by its own tool, model and account, with its role and its
  * memory, driven by you (crew-code.ts). Each row is the crew mate's name and face, its role on hover (Arun, 2026-11-10: "get rid
  * of seconday text"). The rows for each of the session's add menus: the agent switch's +, the box's Send to and the Agents panel.
@@ -22,7 +22,7 @@ export const visitOn = (t: Team | null, sid: string, lane: string) => {
   return v ? (t?.teammates.find((m) => m.id === v.mate) ?? null) : null;
 };
 
-const notice = (text: string) => dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string) => dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 
 export function useCrewAddRows(state: SessionState, me: Pick<Member, "id" | "role">, identity: Identity): () => MenuItem[] {
   const crew = useTeam(identity);
@@ -46,7 +46,7 @@ export function useCrewAddRows(state: SessionState, me: Pick<Member, "id" | "rol
               (r) => {
                 void refreshTeam(identity);
                 // The box points at it, so the next message goes to Kit.
-                if (r.visit) window.dispatchEvent(new CustomEvent("friday:focus-lane", { detail: { lane: r.visit.lane } }));
+                if (r.visit) window.dispatchEvent(new CustomEvent("acode:focus-lane", { detail: { lane: r.visit.lane } }));
                 if (r.visit && !r.visit.started) notice(`${m.name} is here. It starts once ${m.machine ? "its computer" : "your computer"} is connected.`);
               },
               (e: Error) => notice(e.message),

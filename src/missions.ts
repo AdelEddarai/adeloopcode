@@ -141,7 +141,7 @@ export function missionPlanText(project: string, g: Goal): string {
     `What the person asked:\n${g.ask}`,
     `Done when: ${ms.done}`,
     `You may run ${howMany(ms.parallel)} at once, each in its own copy of the project.${ms.prs ? " Each finished, checked piece becomes a pull request." : " Finished work waits for the person to ship."}`,
-    `Plan it: reply with a line starting "Reply:" saying in a sentence how you'll go about it, then one "Queue: <task>" line per thread-sized task that can run alongside the others, and an "After: <task>" line for a task that must wait until everything above it is ready (it starts a new stage; "Queue:" lines after it join that stage). Each task one clear instruction a coding agent can act on alone, naming the files or area when you know them. Don't over-split: a big task is split into parts by Friday. Read the code or the sessions first if you need to. If the person must decide something before any work can start, add a "For you:" line with the question and your recommended answer.`,
+    `Plan it: reply with a line starting "Reply:" saying in a sentence how you'll go about it, then one "Queue: <task>" line per thread-sized task that can run alongside the others, and an "After: <task>" line for a task that must wait until everything above it is ready (it starts a new stage; "Queue:" lines after it join that stage). Each task one clear instruction a coding agent can act on alone, naming the files or area when you know them. Don't over-split: a big task is split into parts by ACode. Read the code or the sessions first if you need to. If the person must decide something before any work can start, add a "For you:" line with the question and your recommended answer.`,
   ].join("\n\n");
 }
 
@@ -163,7 +163,7 @@ export function missionCheckText(project: string, g: Goal, ready: string[]): str
 
 /** What a mission thread is told once its work passed its check, when the person allowed pull requests. */
 export const MISSION_PR_TEXT =
-  "[Friday] Your work passed its check. This is part of a mission whose owner allowed pull requests: commit it on a new branch named for the change, push it, and open a pull request with a short description of what changed and how you checked it (gh pr create). Don't merge it: the person ships it.";
+  "[ACode] Your work passed its check. This is part of a mission whose owner allowed pull requests: commit it on a new branch named for the change, push it, and open a pull request with a short description of what changed and how you checked it (gh pr create). Don't merge it: the person ships it.";
 
 /** A mission's standing in a line: "2 of 5 ready · 1 running · 3 queued · $4.10 of $20". */
 export function missionLine(m: Pick<Manager, "queue">, g: Goal): string {

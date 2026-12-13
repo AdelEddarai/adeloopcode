@@ -5,7 +5,7 @@ import test from "node:test";
 import { watchBorrowed } from "../src/local/borrowed.js";
 
 /**
- * The open-source app opened on a Friday it didn't start (the terminal edition's, on the same folder: start.ts `already`). When
+ * The open-source app opened on a ACode it didn't start (the terminal edition's, on the same folder: start.ts `already`). When
  * that one stopped, the window was left on an address nothing answered. The app now hears it go and starts its own.
  */
 async function friday(): Promise<{ url: string; close: () => Promise<void> }> {
@@ -15,7 +15,7 @@ async function friday(): Promise<{ url: string; close: () => Promise<void> }> {
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-test("a borrowed Friday that stops answering is said gone, once", async () => {
+test("a borrowed ACode that stops answering is said gone, once", async () => {
   const f = await friday();
   let gone = 0;
   const stop = watchBorrowed(f.url, () => gone++, { everyMs: 50 });
@@ -47,7 +47,7 @@ test("one missed answer isn't enough, and a stopped watch says nothing", async (
   await new Promise((r) => s.close(r));
 });
 
-test("a Friday already running on the folder is handed over with its process, so the app can wait for it to be gone", async (t) => {
+test("a ACode already running on the folder is handed over with its process, so the app can wait for it to be gone", async (t) => {
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const path = await import("node:path");

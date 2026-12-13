@@ -13,10 +13,10 @@ export const VIEW_KIND: Readonly<Record<string, TabKind>> = { overview: "tasks",
  * session screen; answered only by a session showing tab groups, and false when none took it, so the caller does what it did
  * before (the side panel), as it does in a crew room, a Work session or the hosted edition.
  */
-export const OPEN_TAB = "friday:open-tab";
+export const OPEN_TAB = "acode:open-tab";
 
 /** The terminal tab's menu asking its terminal to split inside itself (Terminal.tsx): `{ place: the session, dir: "row" | "col" }`. */
-export const TERM_SPLIT = "friday:term-split";
+export const TERM_SPLIT = "acode:term-split";
 
 export interface OpenTabAsk {
   sid: string;

@@ -69,7 +69,7 @@ function useWorking() {
 }
 
 /** Where the crew's computer is said to stay on: this Mac, or the person's own computer the hosted service runs them on. */
-const KEEP_ON = isLocal() ? "Keep the lid open and the Mac on power: it stays awake while they work." : "Keep your computer on and Friday's desktop app open: your teammates run there.";
+const KEEP_ON = isLocal() ? "Keep the lid open and the Mac on power: it stays awake while they work." : "Keep your computer on and ACode's desktop app open: your teammates run there.";
 
 /** The crew's workflows, from a crew chat's header: its automations, each run a board here or in a room. */
 /** Stop every teammate's running turn, after saying whose; the queues stay. */
@@ -125,8 +125,8 @@ export function TeamHeaderControls({ identity, state, events, send, notify, pane
   // The board opens from a /board typed in the box too (team-commands.ts).
   useEffect(() => {
     const on = () => setBoard(true);
-    addEventListener("friday:team-board", on);
-    return () => removeEventListener("friday:team-board", on);
+    addEventListener("acode:team-board", on);
+    return () => removeEventListener("acode:team-board", on);
   }, []);
   if (!t) return null;
   return (
@@ -227,7 +227,7 @@ function ResultsButton({ sid, events, embedded }: { sid: string; events: Session
             const m = mateOn(f.lane);
             return (
               <li key={f.path}>
-                <button type="button" className="tm-shelf-row" title={f.path} onClick={() => (dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: f.path, lane: f.lane } })), close())}>
+                <button type="button" className="tm-shelf-row" title={f.path} onClick={() => (dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: f.path, lane: f.lane } })), close())}>
                   <span className="tm-shelf-mark" data-kind={kindOf(f.path)}>
                     {kindOf(f.path) === "image" ? <ImageIcon className="size-3.5" /> : kindOf(f.path) === "doc" ? <FileTextIcon className="size-3.5" /> : <FileCodeIcon className="size-3.5" />}
                   </span>
@@ -672,7 +672,7 @@ function RoomFolders({ identity, room, members, patch, notify, project }: { iden
     void patch({ folders: [...own, dir] }).then(() => notify(`Everyone in ${room.name} can work in ${short(dir)} now.`));
   };
   const pick = async () => {
-    const desk = window.fridayDesktop;
+    const desk = window.acodeDesktop;
     if (!desk?.pickFolder) return setAdding(true);
     const dir = await desk.pickFolder();
     if (dir) add(dir);
@@ -818,7 +818,7 @@ function SelfRunSwitch({ identity, sid, notify, embedded }: { identity: Identity
   const act = (p: Promise<unknown>, said: string) => {
     setBusy(true);
     p.then(() => (notify(said), refreshTeam(identity), (embedded ? embedded() : setOpen(false))))
-      .catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This Friday doesn't have that yet. Update it, then try again." : e.message))
+      .catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This ACode doesn't have that yet. Update it, then try again." : e.message))
       .finally(() => setBusy(false));
   };
   // Nothing to run with: none of the person's teammates in the room, and nothing running.
@@ -870,7 +870,7 @@ function SelfRunSwitch({ identity, sid, notify, embedded }: { identity: Identity
               </label>
               <div className="tm-selfrun-ends">
                 <span>Ends at</span>
-                {/* No end until one is set; then Friday's own time field, with × to have none again (no native time field). */}
+                {/* No end until one is set; then ACode's own time field, with × to have none again (no native time field). */}
                 {ends ? (
                   <span className="tm-ends-set">
                     <TimeField value={ends} onChange={setEnds} />
@@ -928,7 +928,7 @@ function AwaySwitch({ identity, notify, embedded }: { identity: Identity; notify
   const act = (p: Promise<unknown>, said: string | ((r: unknown) => string), close = true) => {
     setBusy(true);
     p.then((r) => (sayIf(notify, typeof said === "string" ? said : said(r)), refreshTeam(identity), close && (embedded ? embedded() : setOpen(false))))
-      .catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This Friday doesn't have that yet. Update it, then try again." : e.message))
+      .catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This ACode doesn't have that yet. Update it, then try again." : e.message))
       .finally(() => setBusy(false));
   };
   const body = (
@@ -951,7 +951,7 @@ function AwaySwitch({ identity, notify, embedded }: { identity: Identity; notify
           >
             <b className="tm-away-title">Step away</b>
             <p>Until then the crew decides for itself and notes what it assumed. Writing in any crew chat brings you back.</p>
-            {/* When you're back, on Friday's own time field with the usual mornings a press away (Arun, 2026-11-15: "design this
+            {/* When you're back, on ACode's own time field with the usual mornings a press away (Arun, 2026-11-15: "design this
                 better no native controls"). */}
             <div className="rt-when tm-away-card">
               <div className="rt-when-rows">
@@ -1068,7 +1068,7 @@ export async function runTeamCommand(text: string, { identity, notify }: { ident
   if (!c) return text;
   // `said` may come from what was done: coming back says the brief is there only when it is (team-api.ts comeBack).
   const done = (p: Promise<unknown>, said: string | ((r: unknown) => string)) =>
-    p.then((r) => (sayIf(notify, typeof said === "string" ? said : said(r)), void refreshTeam(identity))).catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This Friday doesn't have that yet. Update it, then try again." : e.message));
+    p.then((r) => (sayIf(notify, typeof said === "string" ? said : said(r)), void refreshTeam(identity))).catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This ACode doesn't have that yet. Update it, then try again." : e.message));
   switch (c.kind) {
     case "bad":
       notify(c.why);
@@ -1079,7 +1079,7 @@ export async function runTeamCommand(text: string, { identity, notify }: { ident
       // Says who it stopped, or that nobody was working (2026-10-28 QA: it always said it stopped everyone).
       await stopAll(identity)
         .then((r) => ((!isLocal() || !r.stopped.length) && notify(r.stopped.length ? `Stopped ${r.stopped.join(", ")}. Their queues are kept.` : "Nobody was working."), void refreshTeam(identity)))
-        .catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This Friday doesn't have that yet. Update it, then try again." : e.message));
+        .catch((e: Error) => notify(/not found|404/i.test(e.message) ? "This ACode doesn't have that yet. Update it, then try again." : e.message));
       return null;
     case "pause":
     case "resume":
@@ -1094,10 +1094,10 @@ export async function runTeamCommand(text: string, { identity, notify }: { ident
       await done(comeBack(identity), (said) => String(said));
       return null;
     case "board":
-      dispatchEvent(new Event("friday:team-board"));
+      dispatchEvent(new Event("acode:team-board"));
       return null;
     case "brief":
-      dispatchEvent(new CustomEvent("friday:brief", { detail: {} }));
+      dispatchEvent(new CustomEvent("acode:brief", { detail: {} }));
       return null;
   }
 }
@@ -1118,8 +1118,8 @@ export function QueuedActions({ seqs, send, onEdit }: { seqs: { lane: string; se
       setBusy(false);
       // The sidebar's count of what waits for them is read again now, and once more a moment later, rather than at the next poll:
       // Kit's row kept a "1" after its message was taken back to edit (Arun, 2026-10-29: the verification's leftovers).
-      dispatchEvent(new Event("friday:teammates"));
-      setTimeout(() => dispatchEvent(new Event("friday:teammates")), 1200);
+      dispatchEvent(new Event("acode:teammates"));
+      setTimeout(() => dispatchEvent(new Event("acode:teammates")), 1200);
     }
   };
   return (

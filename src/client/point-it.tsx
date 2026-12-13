@@ -15,7 +15,7 @@ import { MenuButton } from "./ui.js";
 import "./point-it.css";
 
 /**
- * Point at it (Arun, 2026-12-02, the workflow-boost mock, frame 1: "Hold ⌥⇧ and click anything in Friday 2, or in an app you're
+ * Point at it (Arun, 2026-12-02, the workflow-boost mock, frame 1: "Hold ⌥⇧ and click anything in ACode 2, or in an app you're
  * building. The agent gets a picture, the component and the line it lives on, its styles, and your note").
  *
  * Pointing: a blue pill says so; whatever the pointer is over is outlined, with a tag naming the React component that drew it and
@@ -29,7 +29,7 @@ import "./point-it.css";
 
 interface Picked {
   key: number;
-  /** Where: Friday's own window, or a previewed page's address. */
+  /** Where: ACode's own window, or a previewed page's address. */
   where: "friday" | string;
   rect: { x: number; y: number; width: number; height: number };
   tag: string;
@@ -63,7 +63,7 @@ const mount = (initial?: Picked) => {
   root.render(<Point initial={initial} onDone={close} />);
 };
 
-/** Starts pointing in Friday's own window (point-key.ts). */
+/** Starts pointing in ACode's own window (point-key.ts). */
 export function startPointing(): void {
   mount();
 }
@@ -77,8 +77,8 @@ export function showPointCard(p: PagePick & { x?: number; y?: number }, shot?: s
 type Capture = (rect: { x: number; y: number; width: number; height: number }, wcId?: number) => Promise<string | null>;
 /** The desktop app's capture; `fridayPointCapture` stands in for it where a test drives the page in a browser. */
 const captureApi = (): Capture | undefined => {
-  const w = window as unknown as { fridayDesktop?: { pointCapture?: Capture }; fridayPointCapture?: Capture };
-  return w.fridayDesktop?.pointCapture ?? w.fridayPointCapture;
+  const w = window as unknown as { acodeDesktop?: { pointCapture?: Capture }; fridayPointCapture?: Capture };
+  return w.acodeDesktop?.pointCapture ?? w.fridayPointCapture;
 };
 
 const own = (el: EventTarget | null) => el instanceof Element && !!el.closest("#friday-point");
@@ -134,7 +134,7 @@ function lookLine(p: Picked): string {
 /** The message an agent gets: the note, then each thing pointed at with everything known about it. */
 export function pointMessage(note: string, picks: readonly Picked[]): string {
   const lines: string[] = [note.trim() || "Look at this.", ""];
-  const where = picks[0]?.where === "friday" ? "in Friday's own app" : `in the page at ${picks[0]?.where}`;
+  const where = picks[0]?.where === "friday" ? "in ACode's own app" : `in the page at ${picks[0]?.where}`;
   lines.push(picks.length === 1 ? `Pointed at ${where}:` : `Pointed at ${picks.length} things ${where}:`);
   picks.forEach((p, i) => {
     const head = picks.length > 1 ? `${i + 1}. ` : "- ";

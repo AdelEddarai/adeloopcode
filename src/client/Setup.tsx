@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { EngineMark, FridayMark, GitHubMark } from "./BrandMarks.js";
+import { EngineMark, ACodeMark, GitHubMark } from "./BrandMarks.js";
 import { WELCOME_TOOLS } from "./engines.js";
 import { isLocal } from "./edition.js";
 import { GitHubConnect, useGithub } from "./GitHubConnect.js";
@@ -39,8 +39,8 @@ const write = (k: string) => {
     localStorage.setItem(k, "done");
   } catch {}
 };
-/** Put off, with no coding tool ready, until Friday next opens. */
-const SKIPPED = "friday.setup.skipped";
+/** Put off, with no coding tool ready, until ACode next opens. */
+const SKIPPED = "acode.setup.skipped";
 const skipped = () => {
   try {
     return sessionStorage.getItem(SKIPPED) === "1";
@@ -81,8 +81,8 @@ export function becameDone(was: { id: string; done: boolean }, now: { id: string
 
 export function Setup({ identity, recents, onDone }: { identity: Identity; recents: RecentSession[]; /** Pressed Start: the box is theirs. */ onDone: () => void }) {
   const k = keyFor(identity.id);
-  // Someone with sessions of their own is not new. The Crew room is Friday's, not theirs: the Crew room is made
-  // as Friday starts, so counting it marked every fresh install as set up before the welcome could show (2026-11-01). Which
+  // Someone with sessions of their own is not new. The Crew room is ACode's, not theirs: the Crew room is made
+  // as ACode starts, so counting it marked every fresh install as set up before the welcome could show (2026-11-01). Which
   // sessions are the Crew's is known once the crew is: until then (a moment), nothing is decided.
   const t = useTeamNow();
   const [teamLate, setTeamLate] = useState(false);
@@ -96,7 +96,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
   const connected = machine.mode === "local" || machine.mode === "linked";
   const tools = machine.tools.filter((t) => t.path);
   const signedIn = tools.filter((t) => t.loggedIn !== false);
-  // Someone new; and, until a coding tool is ready, someone who hasn't started a session yet, each time Friday opens ("Skip for
+  // Someone new; and, until a coding tool is ready, someone who hasn't started a session yet, each time ACode opens ("Skip for
   // now" puts it off until the next): once and never again left a fresh install that skipped it with nothing that works and
   // nothing saying so (Arun, 2026-10-30: the first few minutes after install are where people quit). Anyone who asks, from Settings.
   const unready = connected && signedIn.length === 0;
@@ -115,12 +115,12 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
       if (d === "intro" || d === "again-intro") setIntro("play");
       setOpen(true);
     };
-    window.addEventListener("friday:setup", on);
-    return () => window.removeEventListener("friday:setup", on);
+    window.addEventListener("acode:setup", on);
+    return () => window.removeEventListener("acode:setup", on);
   }, []);
   const gh = useGithub(identity, open && connected);
   const [ghOpen, setGhOpen] = useState(false);
-  const desktop = typeof window !== "undefined" && !!window.fridayDesktop?.link;
+  const desktop = typeof window !== "undefined" && !!window.acodeDesktop?.link;
   // The open-source edition's usage counts, asked here rather than only in the sidebar (UsageSharing.tsx): on until changed, and
   // answered by going on from the welcome or by changing it. Leaving with "Set up later" untouched answers nothing; the sidebar
   // asks then. Kept up once asked, so the row doesn't vanish under the person's hand as it's answered.
@@ -149,7 +149,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
       icon: "server",
       done: connected,
       title: connected ? `${machine.machine?.name ?? "This computer"} is connected` : "Connect this computer",
-      body: connected ? "Your coding tools run here; Friday drives them." : desktop ? "The app connects it by itself; this moves on in a moment." : "Your coding tools run on your own computer. One command in a terminal connects it, or the desktop app does it for you.",
+      body: connected ? "Your coding tools run here; ACode drives them." : desktop ? "The app connects it by itself; this moves on in a moment." : "Your coding tools run on your own computer. One command in a terminal connects it, or the desktop app does it for you.",
     },
     {
       id: "tools",
@@ -157,7 +157,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
       icon: "terminal",
       done: connected && tools.length > 0 && signedIn.length === tools.length,
       title: !connected ? "Your coding tools" : tools.length === 0 ? "No coding tool found yet" : signedIn.length === tools.length ? `${tools.length === 1 ? tools[0]!.name : `${tools.length} coding tools`} ready` : `${tools.length - signedIn.length} of ${tools.length} to sign in`,
-      body: !connected ? "Found on your computer once it is connected: Claude Code, Codex, Cursor and the rest, each on your own plan." : tools.length === 0 ? "Install one and it shows here; Friday runs whichever you have." : "Signed-in ones run from here; the others take one press.",
+      body: !connected ? "Found on your computer once it is connected: Claude Code, Codex, Cursor and the rest, each on your own plan." : tools.length === 0 ? "Install one and it shows here; ACode runs whichever you have." : "Signed-in ones run from here; the others take one press.",
     },
     {
       id: "github",
@@ -168,7 +168,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
       body: gh.status?.connected ? "Pull requests, issues and Code Review read as you." : "For pull requests, issues and Code Review. Optional; this computer's own login is used.",
     },
   ];
-  // On someone's own computer (the open-source edition) Friday is the computer: there is nothing to connect.
+  // On someone's own computer (the open-source edition) ACode is the computer: there is nothing to connect.
   const steps = isLocal() ? all.filter((s) => s.id !== "computer") : all;
   const doneCount = steps.filter((s) => s.done).length;
 
@@ -274,7 +274,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
   const howMany = steps.length === 2 ? "Two things" : "Three things";
 
   // On someone's own computer: a welcome in three short steps, in What's new's frame (Arun, 2026-11-03: "Use this same design
-  // can redesign the onboarding", then of one sheet or three steps, "B"). What Friday is, the coding tools (the five people know
+  // can redesign the onboarding", then of one sheet or three steps, "B"). What ACode is, the coding tools (the five people know
   // and any other here that's ready, each a press from signed in or installed), then GitHub and the usage counts, both optional.
   if (isLocal()) {
     // Counted as the list shows them: the five, and any other that is surely signed in (MachineBadge, welcome).
@@ -286,7 +286,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
     const go = (k: number) => ((obWay.current = k < n ? "back" : "on"), setOb(k));
     const back = () => go(n - 1);
     const welcome = createPortal(
-      <div className={`overlay setup-overlay wn-overlay${intro === "play" ? " fl-under" : intro === "reveal" ? " fl-reveal" : ""}`} role="dialog" aria-modal="true" aria-label="Welcome to Friday">
+      <div className={`overlay setup-overlay wn-overlay${intro === "play" ? " fl-under" : intro === "reveal" ? " fl-reveal" : ""}`} role="dialog" aria-modal="true" aria-label="Welcome to ACode">
         <section className="wn ob" ref={sheet}>
           <div className={`wn-hero${n === 1 ? " ob-hero-tools" : ""}`} aria-hidden="true">
             {n === 1 ? <ToolMarks ready={shownReady.map((t) => t.tool)} /> : <CrewFaces />}
@@ -313,7 +313,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
           <div className="wn-body" key={n} data-way={obWay.current}>
             {n === 0 && (
               <>
-                <h2>Welcome to Friday</h2>
+                <h2>Welcome to ACode</h2>
                 <p className="wn-sub">Your coding agents, working together on this computer, on the plans you already pay for.</p>
                 <ul className="wn-grid">
                   {POINTS.map((p) => (
@@ -333,7 +333,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
             {n === 1 && (
               <>
                 <h2>Pick a coding tool</h2>
-                <p className="wn-sub">Friday drives the tools you already have, each on your own plan. One is enough to start; add the rest any time.</p>
+                <p className="wn-sub">ACode drives the tools you already have, each on your own plan. One is enough to start; add the rest any time.</p>
                 <div className="ob-label" aria-live="polite">
                   <b>On this computer</b>
                   <span data-ready={ready ? "true" : undefined}>{status}</span>
@@ -398,7 +398,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
                       <span className="wn-item">
                         <b id="wl-usage-label">Share anonymous usage counts</b>
                         <span>
-                          How often Friday opens and which tools it finds. Never your code.{" "}
+                          How often ACode opens and which tools it finds. Never your code.{" "}
                           <button type="button" className="usage-notice-link" onClick={() => void openOutside(WHAT)}>
                             What's sent
                           </button>
@@ -457,7 +457,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
       <div className="setup-card">
         <header className="setup-head">
           <span className="tour-mark">
-            <FridayMark size={24} />
+            <ACodeMark size={24} />
           </span>
           <div>
             <h2>Let's get you set up</h2>
@@ -523,7 +523,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
           {i === 0 && isLocal() ? (
             <span />
           ) : i === 0 ? (
-            <button type="button" className="tour-skip" onClick={() => (finish(false), window.dispatchEvent(new Event("friday:tour")))}>
+            <button type="button" className="tour-skip" onClick={() => (finish(false), window.dispatchEvent(new Event("acode:tour")))}>
               Take the one-minute tour instead
             </button>
           ) : (
@@ -548,7 +548,7 @@ export function Setup({ identity, recents, onDone }: { identity: Identity; recen
   );
 }
 
-/** What Friday is, in four, on the welcome's first step. */
+/** What ACode is, in four, on the welcome's first step. */
 const POINTS: { icon: IconName; title: string; line: string }[] = [
   { icon: "users", title: "A crew that stays", line: "Agents with names and memory, working through their queue while you're away." },
   { icon: "key", title: "On plans you pay for", line: "Claude Code, Codex, Cursor and the rest run on your own sign-ins." },

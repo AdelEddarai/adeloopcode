@@ -39,21 +39,21 @@ export function mainFolderOf(dir: string, gitFile: string, pm: typeof path = pat
 
 /**
  * Where a folder's rules live: .friday/rules.md at its repo's main folder. With no repo, the nearest folder up that has a rules file,
- * else the folder itself. Never the home folder (its .friday is Friday's own data folder, and every repo beneath would inherit
+ * else the folder itself. Never the home folder (its .friday is ACode's own data folder, and every repo beneath would inherit
  * the rules) nor a filesystem root: null, and the folder has no rules.
  */
 export function rulesRoot(cwd: string): string | null {
   const bad = (d: string) => d === path.parse(d).root || d === path.resolve(homedir());
   const repo = repoOf(cwd);
   if (repo) return bad(repo) ? null : repo;
-  for (let d = path.resolve(cwd), prev = ""; d !== prev && !bad(d); prev = d, d = path.dirname(d)) if (existsSync(path.join(d, ".friday", "rules.md"))) return d;
+  for (let d = path.resolve(cwd), prev = ""; d !== prev && !bad(d); prev = d, d = path.dirname(d)) if (existsSync(path.join(d, ".acode", "rules.md"))) return d;
   const here = path.resolve(cwd);
   return bad(here) ? null : here;
 }
 
 const fileOf = (cwd: string): string | null => {
   const root = rulesRoot(cwd);
-  return root && path.join(root, ".friday", "rules.md");
+  return root && path.join(root, ".acode", "rules.md");
 };
 const readText = (cwd: string) => {
   const f = fileOf(cwd);

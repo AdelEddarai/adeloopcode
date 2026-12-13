@@ -8,7 +8,7 @@ import type { IconName } from "./icons.js";
 export interface WhatsNewNotes {
   /** The release these are for, as tagged (v0.2.10 → "0.2.10"). */
   version: string;
-  /** The release's own headline, when it has one worth leading with; else "What's new in Friday". */
+  /** The release's own headline, when it has one worth leading with; else "What's new in ACode". */
   title?: string;
   /** One sentence under the title: what the release adds up to. */
   summary: string;
@@ -28,25 +28,25 @@ export type BentoArt = "tabs" | "checks" | "threadtab" | "git" | "captain" | "ti
 export const WHATS_NEW: WhatsNewNotes = {
   version: "0.4.15",
   title: "The crew works overnight",
-  summary: "Coding tools that check their own work, Slack and Linear, and Friday on your iPhone.",
+  summary: "Coding tools that check their own work, Slack and Linear, and ACode on your iPhone.",
   bento: {
     headline: "The crew works overnight.",
     also: ["Mates wake on GitHub, Slack, email", "A morning brief with the costs", "On your plate, under Home's box", "Park a chat, come back to it"],
     tiles: [
       { art: "night", title: "The crew works while you sleep", line: "Only what you allow, each step logged with Undo." },
       { art: "done", title: "Coding tools finish the job", line: "They check before they say done." },
-      { art: "phone", title: "Friday on your iPhone", line: "In public beta. Pair it in Settings." },
-      { art: "chat", title: "Slack and Linear", line: "Mention or assign Friday." },
+      { art: "phone", title: "ACode on your iPhone", line: "In public beta. Pair it in Settings." },
+      { art: "chat", title: "Slack and Linear", line: "Mention or assign ACode." },
       { art: "ways", title: "Knows your repo's ways", line: "Commands, PR template, commits." },
     ],
   },
 };
 
 /** The open-source repository, to star (2026-11-25: "I want more users and stars and contributors"). */
-export const REPO_URL = "https://github.com/splashxmoon/friday-code";
+export const REPO_URL = "https://github.com/AdelEddarai/adeloopcode";
 
 /** The release's own page, for everything else it changed. */
-export const notesUrl = (version: string) => `https://github.com/splashxmoon/friday-code/releases/tag/v${version}`;
+export const notesUrl = (version: string) => `https://github.com/AdelEddarai/adeloopcode/releases/tag/v${version}`;
 
 /** A version as its release is tagged: 0.2.10-mine.202611040538 is 0.2.10. */
 export const releaseOf = (version: string) => version.trim().replace(/^v/, "").replace(/[-+].*$/, "");
@@ -54,10 +54,10 @@ export const releaseOf = (version: string) => version.trim().replace(/^v/, "").r
 /**
  * The sheet is due after an update until it is put away (Arun, 2026-11-04: "only appears after ugrading to new version the first
  * time... like not randomly"; 2026-12-01: "enforce the whats new modal after updating please because sometimes it is hidden after
- * updating"): this Friday is the notes' release, the data here first ran an earlier one (`first`, kept beside the data by
+ * updating"): this ACode is the notes' release, the data here first ran an earlier one (`first`, kept beside the data by
  * local/whats-new-keep.ts: "older" for data from before that was kept), and these notes haven't been put away (`shown`, there or in
  * this page). A fresh install's data first ran this very release, so it gets the welcome, not notes for what it just installed.
- * Nothing is written as Friday merely starts: a start that never showed the sheet (a reload as the update landed, the welcome still
+ * Nothing is written as ACode merely starts: a start that never showed the sheet (a reload as the update landed, the welcome still
  * up) used to count as having seen this version, and the notes never came.
  */
 export function whatsNewDue(p: { notes: string; running: string; first: string | null; shown: (string | null)[] }): boolean {

@@ -3,7 +3,7 @@
  * the app too like cross platform talking like teams and work, etc automations, i mean everything is full agentic and can be
  * utilized by the coding tools even context in other sessions too").
  *
- * Every coding tool in any session (Code, Work, the Team room or a room) reaches, through Friday's own MCP server (agent-mesh.ts):
+ * Every coding tool in any session (Code, Work, the Team room or a room) reaches, through ACode's own MCP server (agent-mesh.ts):
  * the other sessions on this computer, to list, read, search and tell (LocalPeers: on the hosted service that is peers.ts, which
  * isn't here), new sessions it starts with a task (start_session), the automations (manage_automation) and the team
  * (manage_teammate, app.ts). What it may do is what the person at this computer may do in the app; it acts for them, and what it
@@ -184,7 +184,7 @@ export class LocalPeers implements Peers {
     // Counted on across sessions, from the turn that sends it (agent-mesh behindRun): two sessions' agents can't keep each other
     // going for good by messaging back and forth (2026-10-27 audit).
     const hop = hopBehind(me, events, lane) + 1;
-    if (hop > MAX_HOPS) return { ok: false, error: `This would be the ${hop}th agent in a row woken by another agent's message, so Friday didn't send it. Finish what you can, and say what you needed from ${laneName(s, at)}.` };
+    if (hop > MAX_HOPS) return { ok: false, error: `This would be the ${hop}th agent in a row woken by another agent's message, so ACode didn't send it. Finish what you can, and say what you needed from ${laneName(s, at)}.` };
     const lately = exchangesWith(events, s.id, Date.now() - PEER_WINDOW_MS);
     if (lately >= MAX_EXCHANGES) return { ok: false, error: `This session and "${s.title}" have sent each other ${lately} messages in the last 20 minutes. Settle it yourself, or ask the person.` };
     const since = runOf(me, lane).sinceSeq;
@@ -218,7 +218,7 @@ export const APP_TOOLS: MeshToolDef[] = [
   {
     name: "start_session",
     description:
-      "Start a new Friday session on this computer with a task, run by a coding tool: a Code session for work in a repo, a Work session for writing, research, posts, images or video. Use it when the person asks for work to go on in its own session, or for a separate piece of work that needs its own agent (not for a step of your own task). It starts at once; you get its id to read_session or message_session later.",
+      "Start a new ACode session on this computer with a task, run by a coding tool: a Code session for work in a repo, a Work session for writing, research, posts, images or video. Use it when the person asks for work to go on in its own session, or for a separate piece of work that needs its own agent (not for a step of your own task). It starts at once; you get its id to read_session or message_session later.",
     inputSchema: obj(
       {
         kind: { type: "string", enum: ["code", "work"], description: "Code (default) or Work." },
@@ -234,7 +234,7 @@ export const APP_TOOLS: MeshToolDef[] = [
   {
     name: "manage_automation",
     description:
-      "Friday's automations on this computer: a coding tool started on a schedule, by a webhook, or when a session's agent finishes, with a task. list: every one, when it runs and whether it is on. runs: one's latest runs. create: a new one when the person asks (a name, what it does, when: \"every weekday at 9:00\" as schedule {days, time}, or manual). update: change its task, schedule, tool or folder. pause / resume: turn it off or on. run: run it now. Each run is a new Code session of its own: something a crew mate is asked to do regularly is that crew mate's routine (manage_routine), not an automation, unless the person asks for an automation.",
+      "ACode's automations on this computer: a coding tool started on a schedule, by a webhook, or when a session's agent finishes, with a task. list: every one, when it runs and whether it is on. runs: one's latest runs. create: a new one when the person asks (a name, what it does, when: \"every weekday at 9:00\" as schedule {days, time}, or manual). update: change its task, schedule, tool or folder. pause / resume: turn it off or on. run: run it now. Each run is a new Code session of its own: something a crew mate is asked to do regularly is that crew mate's routine (manage_routine), not an automation, unless the person asks for an automation.",
     inputSchema: obj(
       {
         action: { type: "string", enum: ["list", "runs", "create", "update", "pause", "resume", "run"] },

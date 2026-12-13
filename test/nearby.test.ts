@@ -6,7 +6,7 @@ import { Nearby, offerProof, typedCode } from "../src/local/nearby.js";
 
 const FP = "c38d7ba5c746ae731600a41ef637316756ff17587f4fe6934c94fd5c75bb559f";
 const CODE = "7WYNQBCA";
-const LINK = `friday://computer?h=127.0.0.1&p=55214&c=${CODE}&s=https&n=Maya%E2%80%99s+MacBook+Pro&f=${FP}`;
+const LINK = `acode://computer?h=127.0.0.1&p=55214&c=${CODE}&s=https&n=Maya%E2%80%99s+MacBook+Pro&f=${FP}`;
 const A = "a".repeat(32);
 const B = "b".repeat(32);
 
@@ -20,7 +20,7 @@ const B = "b".repeat(32);
 let next = 47300 + (process.pid % 500);
 const port = () => next++;
 const settle = (ms = 300) => new Promise((r) => setTimeout(r, ms));
-/** A raw message to a Friday's nearby port, as anything on the network can send one. Returns what came back, if anything did. */
+/** A raw message to a ACode's nearby port, as anything on the network can send one. Returns what came back, if anything did. */
 function send(to: number, msg: unknown, wait = 250): Promise<Record<string, unknown> | null> {
   return new Promise((resolve) => {
     const s = dgram.createSocket("udp4");
@@ -80,7 +80,7 @@ test("a forged offer under a familiar name, with a certificate of the forger's, 
   // The forger never saw the code: it claims the real computer's id and name, with its own certificate and a proof it made up
   // or made from a guess.
   const theirs = "f".repeat(64);
-  const forged = `friday://computer?h=127.0.0.1&p=6666&s=https&n=Maya&f=${theirs}`;
+  const forged = `acode://computer?h=127.0.0.1&p=6666&s=https&n=Maya&f=${theirs}`;
   await send(ports[1]!, { t: "offer", v: 2, id: A, to: B, name: "Maya's MacBook Pro", link: forged, proof: await offerProof("GUESSED1", theirs, A, B) });
   await settle();
   const fake = b.pending();
@@ -159,12 +159,12 @@ test("it stops listening a few minutes after the page last asked", (t) => {
   return new Promise<void>((r) => setTimeout(() => (stop(), r()), 100));
 });
 
-test("asked who it is, a Friday says its name and system, not its version nor which computer it is used from", async (t) => {
+test("asked who it is, a ACode says its name and system, not its version nor which computer it is used from", async (t) => {
   const { a, b, ports } = await pair(t, { paired: FP });
   const here = (await send(ports[1]!, { t: "who", v: 2, id: A, n: "nonce-nonce-2" }))!;
   assert.deepEqual(Object.keys(here).sort(), ["id", "name", "paired", "platform", "t", "v"]);
   assert.ok(!JSON.stringify(here).includes(FP), "not the certificate of the computer it is used from");
-  assert.ok(!JSON.stringify(here).includes("0.4.0"), "nor its Friday's version");
+  assert.ok(!JSON.stringify(here).includes("0.4.0"), "nor its ACode's version");
   assert.equal((await send(ports[1]!, { t: "who", v: 1, id: A }))!.paired, null, "asked without a nonce, nothing about that at all");
   // The one it is used from can still tell, for "Linked" in its list; anyone else only that it is used from another.
   const mine = (await a.find(800, FP)).find((f) => f.id === B);

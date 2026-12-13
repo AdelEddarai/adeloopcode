@@ -34,8 +34,8 @@ export function workWaiting(state: SessionState, lane: string): boolean {
  * This computer's lanes in a session that are offline and have somewhere to come back to, main lane first.
  *
  * `computer`, in the open-source edition: which of the person's computers is asking, by the device id its lanes carry
- * (EngineInfo.computer), or null for the one Friday runs on. Each comes back only on its own: a lane on another computer used
- * to be started again here, in this computer's copy of the same path, when Friday opened (2026-11-04 linking test).
+ * (EngineInfo.computer), or null for the one ACode runs on. Each comes back only on its own: a lane on another computer used
+ * to be started again here, in this computer's copy of the same path, when ACode opened (2026-11-04 linking test).
  */
 export function lanesToReattach(state: SessionState, hostId: string, machine?: string, computer?: string | null, also: readonly string[] = []): { lane: string; engine: LaneEngine }[] {
   const out: { lane: string; engine: LaneEngine }[] = [];
@@ -54,7 +54,7 @@ export function lanesToReattach(state: SessionState, hostId: string, machine?: s
 
 /**
  * Whether a session has something going: a coding tool said to be attached, or a run under way on any lane. What a restart cut
- * off, and so what Friday looks at again as it starts (SessionStore.liveIndex, app.ts restoreAtStart).
+ * off, and so what ACode looks at again as it starts (SessionStore.liveIndex, app.ts restoreAtStart).
  */
 export function liveIn(state: SessionState): boolean {
   return [MAIN_LANE, ...state.lanes.map((l) => l.id)].some((lane) => !!state.engines[lane]?.online || runOf(state, lane).status === "running");

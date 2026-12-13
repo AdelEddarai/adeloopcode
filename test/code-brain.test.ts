@@ -62,25 +62,25 @@ process.stdin.on("end", () => {
 `;
 
 test("a Code chat's run teaches the same brain as an Agents session on that folder, labelled, with its Remembered line", async (t) => {
-  process.env.FRIDAY_LOCAL_RUNNER = "0";
-  process.env.FRIDAY_EDITION = "local";
+  process.env.ACODE_LOCAL_RUNNER = "0";
+  process.env.ACODE_EDITION = "local";
   const home = await mkdtemp(path.join(tmpdir(), "friday-code-brain-"));
   const fake = path.join(home, "fake-claude.mjs");
   await writeFile(fake, FAKE);
   await chmod(fake, 0o755);
-  const had = { bin: process.env.FRIDAY_CLAUDE_BIN, ed: process.env.FRIDAY_EDITION };
-  process.env.FRIDAY_CLAUDE_BIN = fake;
+  const had = { bin: process.env.ACODE_CLAUDE_BIN, ed: process.env.ACODE_EDITION };
+  process.env.ACODE_CLAUDE_BIN = fake;
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const kv = await localKV(home);
-  const app = await createApp({ port: 0, redisUrl: "", prefix: "friday:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, decisionLog: true, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
+  const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, decisionLog: true, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => {
     await app.close();
     await kv.close();
     await rm(home, { recursive: true, force: true });
-    delete process.env.FRIDAY_EDITION;
-    had.bin === undefined ? delete process.env.FRIDAY_CLAUDE_BIN : (process.env.FRIDAY_CLAUDE_BIN = had.bin);
+    delete process.env.ACODE_EDITION;
+    had.bin === undefined ? delete process.env.ACODE_CLAUDE_BIN : (process.env.ACODE_CLAUDE_BIN = had.bin);
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
     const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });

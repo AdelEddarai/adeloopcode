@@ -10,7 +10,7 @@ import { readRepo } from "../src/runner/repo-read.js";
 
 /**
  * A file write is an Edits-mode thing; running a command is not. Git runs what its config says (core.fsmonitor, core.pager,
- * hooks), so a write into `.git` turned "may change files" into "may run anything" the next time Friday ran git there.
+ * hooks), so a write into `.git` turned "may change files" into "may run anything" the next time ACode ran git there.
  */
 
 let repo = "";
@@ -42,7 +42,7 @@ test("nothing inside .git can be written or edited, however it is spelled or rea
   assert.match(await readRepo(repo, { op: "write", path: "docs/.github/x.md", content: "x\n", ...edits }), /Created/);
 });
 
-test("Friday's own git never runs a core.fsmonitor that is already in a repository's config", async () => {
+test("ACode's own git never runs a core.fsmonitor that is already in a repository's config", async () => {
   execFileSync("git", ["config", "core.fsmonitor", "touch pwned"], { cwd: repo });
   await checkpoint(repo, "test").catch(() => null);
   assert.equal(existsSync(path.join(repo, "pwned")), false);

@@ -237,7 +237,7 @@ npm start
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
 | `PORT` | `4321` | Friday 监听的端口，仅限本机。 |
-| `FRIDAY_HOME` | `~/.friday` | 存放你的会话和设置的位置。 |
+| `ACODE_HOME` | `~/.friday` | 存放你的会话和设置的位置。 |
 | `--no-open` | | 启动时不打开浏览器。 |
 </details>
 
@@ -254,9 +254,9 @@ Friday 只监听 `127.0.0.1`，所以你网络中的其他设备都无法访问�
 - 每次开始会话，以及它是 Code 会话还是 Crew 会话。
 - 各记录一次：第一次有编程工具就绪，以及第一次有智能体完成一轮工作。
 
-从不发送：提示词、代码、文件名或路径、仓库名、邮箱地址、账号或登录信息，以及工具写出的任何内容。Friday 第一次打开时会在欢迎页询问你是否同意这些统计（如果你跳过欢迎页，则在侧边栏中以提示的形式询问），在你回答之前不会发送任何内容。要关闭统计，可以使用 Settings › Data & backup › Share anonymous usage，或在运行 Friday 的环境中设置 `FRIDAY_NO_TELEMETRY=1` 或 `DO_NOT_TRACK=1`。
+从不发送：提示词、代码、文件名或路径、仓库名、邮箱地址、账号或登录信息，以及工具写出的任何内容。Friday 第一次打开时会在欢迎页询问你是否同意这些统计（如果你跳过欢迎页，则在侧边栏中以提示的形式询问），在你回答之前不会发送任何内容。要关闭统计，可以使用 Settings › Data & backup › Share anonymous usage，或在运行 Friday 的环境中设置 `ACODE_NO_TELEMETRY=1` 或 `DO_NOT_TRACK=1`。
 
-当你询问 pull request、issue 和技能时，它会与 GitHub 通信。每个工具的剩余额度尽可能从工具本身获取：Claude Code 的来自它运行时的报告（从不读取它的登录信息），Codex 的来自它自己的 app server，Copilot 的通过你的 GitHub CLI 获取。Cursor 不在你的电脑上保存这些信息，所以 Friday 会发出与 Cursor 自己的 CLI 相同的请求，只发往 Cursor 的服务器，不发往别处。对于其他在你电脑上保存登录信息的工具（Kilo、OpenCode、Grok、Factory Droid、Antigravity、Cline、Amp 等），Friday 只在本地读取登录信息，用来向该工具自己的服务器查询你还剩多少额度。这些信息不会发往别处，绝不会发给我们，也绝不会进入使用统计。Friday 从不切换工具所登录的账号。你在 Settings › Your models 中添加的模型从你的电脑直接调用，它的密钥保存在本地，只发送给该模型自己的服务器。桌面应用在打开期间还会向 GitHub 查询新版本（启动时、你切回应用时，以及每十分钟一次），从 GitHub 下载，并在你重启时安装（设置 `FRIDAY_NO_UPDATE_CHECK=1` 可关闭）。
+当你询问 pull request、issue 和技能时，它会与 GitHub 通信。每个工具的剩余额度尽可能从工具本身获取：Claude Code 的来自它运行时的报告（从不读取它的登录信息），Codex 的来自它自己的 app server，Copilot 的通过你的 GitHub CLI 获取。Cursor 不在你的电脑上保存这些信息，所以 Friday 会发出与 Cursor 自己的 CLI 相同的请求，只发往 Cursor 的服务器，不发往别处。对于其他在你电脑上保存登录信息的工具（Kilo、OpenCode、Grok、Factory Droid、Antigravity、Cline、Amp 等），Friday 只在本地读取登录信息，用来向该工具自己的服务器查询你还剩多少额度。这些信息不会发往别处，绝不会发给我们，也绝不会进入使用统计。Friday 从不切换工具所登录的账号。你在 Settings › Your models 中添加的模型从你的电脑直接调用，它的密钥保存在本地，只发送给该模型自己的服务器。桌面应用在打开期间还会向 GitHub 查询新版本（启动时、你切回应用时，以及每十分钟一次），从 GitHub 下载，并在你重启时安装（设置 `ACODE_NO_UPDATE_CHECK=1` 可关闭）。
 
 </details>
 

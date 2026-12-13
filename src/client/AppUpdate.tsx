@@ -5,7 +5,7 @@ import { openOutside } from "./openOutside.js";
 import type { DesktopUpdate } from "./Workspace.js";
 
 /**
- * Which Friday this is, and the press that makes it the latest one.
+ * Which ACode this is, and the press that makes it the latest one.
  *
  * The window shows a hosted page, so the site can update under someone while
  * the app around it stays whatever they installed months ago. The app checks
@@ -22,21 +22,21 @@ const RELEASES = "https://github.com/AdelEddarai/adeloopcode/releases";
 const DOWNLOAD = "https://github.com/AdelEddarai/adeloopcode/releases";
 
 const SAY: Record<DesktopUpdate["stage"], (s: DesktopUpdate) => string> = {
-  idle: () => "Friday checks for updates on its own.",
+  idle: () => "ACode checks for updates on its own.",
   checking: () => "Looking for a newer version…",
-  available: (s) => `Friday ${s.version} is downloading.`,
-  downloading: (s) => `Downloading Friday ${s.version ?? ""} — ${s.percent ?? 0}%`,
-  ready: (s) => `Friday ${s.version} is ready. Restarting takes a moment.`,
+  available: (s) => `ACode ${s.version} is downloading.`,
+  downloading: (s) => `Downloading ACode ${s.version ?? ""} — ${s.percent ?? 0}%`,
+  ready: (s) => `ACode ${s.version} is ready. Restarting takes a moment.`,
   current: () => "This is the latest version.",
   error: (s) => s.error ?? "Couldn't check for updates. Check your connection and try again.",
-  unsupported: () => "Updates apply to an installed copy of Friday.",
+  unsupported: () => "Updates apply to an installed copy of ACode.",
 };
 // Arun's own build is the installed copy, and it updates from his checkout (audit REST-27, Arun 2026-11-04: it said updates needed an
 // installed copy, on the installed copy).
 
 /** The app's own account of updates, kept current as it talks back. Null outside the desktop app. */
 function useAppUpdate() {
-  const bridge = typeof window !== "undefined" ? window.fridayDesktop?.update : undefined;
+  const bridge = typeof window !== "undefined" ? window.acodeDesktop?.update : undefined;
   const [state, setState] = useState<DesktopUpdate | null>(null);
   useEffect(() => {
     if (!bridge) return;
@@ -54,7 +54,7 @@ function useAppUpdate() {
 }
 
 /**
- * A newer Friday, said where it can be seen.
+ * A newer ACode, said where it can be seen.
  *
  * The row in Settings is for looking; this is for being told. When a newer
  * version exists a button appears in the rail, which is on screen in every
@@ -70,7 +70,7 @@ export function UpdateRailButton() {
   return (
     <MenuButton
       className={`rail-btn rail-update ${ready ? "ready" : ""}`}
-      label={ready ? `Friday ${state.version ?? ""} is ready to install` : `Friday ${state.version ?? ""} is downloading`}
+      label={ready ? `ACode ${state.version ?? ""} is ready to install` : `ACode ${state.version ?? ""} is downloading`}
       width={284}
       beside
       items={() => [
@@ -85,7 +85,7 @@ export function UpdateRailButton() {
                 <div>
                   <div className="upd-title">{ready ? "Update ready" : "Update on the way"}</div>
                   <div className="upd-sub">
-                    Friday {state.version ?? "—"} <span className="muted">· you have {state.current}</span>
+                    ACode {state.version ?? "—"} <span className="muted">· you have {state.current}</span>
                   </div>
                 </div>
               </div>
@@ -113,7 +113,7 @@ export function UpdateRailButton() {
 }
 
 /**
- * Settings › About's version row (Arun, 2026-12-04, the Settings redesign): which Friday this is, where an update is, and the one
+ * Settings › About's version row (Arun, 2026-12-04, the Settings redesign): which ACode this is, where an update is, and the one
  * thing to do about it. Only in the desktop app, which updates itself; null elsewhere.
  */
 export function useAppVersion(): { current: string; said: string; error: boolean; action: ReactNode } | null {

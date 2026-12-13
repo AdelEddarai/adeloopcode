@@ -16,7 +16,7 @@ import type { ActorRef, EventBody, SessionEvent } from "../src/types.js";
 
 const human: ActorRef = { id: "u1", name: "Arun", kind: "human" };
 const agent: ActorRef = { id: "engine:h1", name: "Mac's Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "Friday", kind: "system" };
+const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
 const T = 1_800_000_000_000;
 let seq = 0;
 const ev = (actor: ActorRef, body: EventBody | Record<string, unknown>): SessionEvent => ({ seq: ++seq, ts: T + seq * 1000, actor, body: body as EventBody });
@@ -90,7 +90,7 @@ test("a finished run's summary follows its latest check, in the reply's badge's 
   const st = checkStateOf(ok.events, "main", ok.end);
   assert.equal(checkWords(st)!.text, "Checked · 3 tests pass");
   assert.deepEqual(proofLine(ok.proof, st), { text: "Checked · 3 tests pass · 1 file", checked: true });
-  // The proof itself has Friday's check among its checks, so its details agree too.
+  // The proof itself has ACode's check among its checks, so its details agree too.
   assert.deepEqual(ok.proof.checks.map((c) => [c.command, c.ok, c.by]), [["npm test", true, "friday"]]);
   const bad = changedRun(failed);
   assert.deepEqual(proofLine(bad.proof, checkStateOf(bad.events, "main", bad.end)), { text: "Check failed · 1 file", checked: true, tone: "bad" });

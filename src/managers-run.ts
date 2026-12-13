@@ -40,7 +40,7 @@ export interface Deps {
   hide: (sid: string, me: Me) => Promise<void>;
   /** An instruction from the person, as a typed message. */
   instruct: (sid: string, me: Me, text: string) => Promise<void>;
-  /** An instruction from Friday on one lane, waking it. */
+  /** An instruction from ACode on one lane, waking it. */
   tell: (sid: string, lane: string, text: string) => Promise<boolean>;
   /** `copy`: in a copy of the folder of its own (a git worktree), as a mission's threads run, several at once. */
   /** `newLane`: a new lane of that name in the session (a Captain's agent, beside it in its own session). */
@@ -62,7 +62,7 @@ export interface Deps {
   ranked?: (me: Me, task: string) => Promise<RankedTool[]>;
   folderKey: (p: string) => string;
   limitHit: (error: string) => boolean;
-  /** Friday's Check it on a thread's lane: false when there's nothing to check or proof is off there. */
+  /** ACode's Check it on a thread's lane: false when there's nothing to check or proof is off there. */
   check?: (sid: string, lane: string) => Promise<boolean>;
   /** A thread's finished work as a ready card, read from its log (no model). */
   readyOf?: (sid: string, lane: string) => Promise<Omit<ReadyItem, "at"> | null>;
@@ -82,12 +82,12 @@ export interface Deps {
    */
   apply?: (sid: string, lane: string) => Promise<{ files: number; conflicts: string[] }>;
   /**
-   * A lane whose coding tool isn't attached any more (Friday restarted, an update, an idle tidy) started again on it, its tool and
+   * A lane whose coding tool isn't attached any more (ACode restarted, an update, an idle tidy) started again on it, its tool and
    * model as they were and its conversation carried on where the tool can, as the page's own quiet reconnect does (reattach.ts).
    * Already attached: fine. Why not, when it couldn't.
    */
   revive?: (sid: string, lane: string) => Promise<{ ok: true } | { ok: false; why: string }>;
-  /** One command run by Friday itself in a lane's folder (a criterion's check, safeCheck'd): passed or not, and its output's end. */
+  /** One command run by ACode itself in a lane's folder (a criterion's check, safeCheck'd): passed or not, and its output's end. */
   run?: (sid: string, lane: string, command: string) => Promise<{ ok: boolean; out: string } | null>;
   /** A message queued on a lane and not yet delivered taken back (core instruction.withdraw). */
   withdraw?: (sid: string, lane: string, seq: number) => Promise<boolean>;
@@ -124,7 +124,7 @@ export interface Deps {
 
 /** What a split's main agent is asked once its parts are together: one look over the whole, in its own copy, nothing committed. */
 export const splitReview = (title: string, body: { tasks: number; done: number; why?: string }) =>
-  `[Friday] The parts of "${title}" are done and brought together here (${body.done} of ${body.tasks}${body.why ? `; ${body.why}` : ""}). Look over the whole change as one piece: check the parts fit together (names, imports, anything one assumed of another), run the project's checks, fix what doesn't fit, and say in two or three lines where it stands. Don't commit, push or open a pull request: the person ships it.`;
+  `[ACode] The parts of "${title}" are done and brought together here (${body.done} of ${body.tasks}${body.why ? `; ${body.why}` : ""}). Look over the whole change as one piece: check the parts fit together (names, imports, anything one assumed of another), run the project's checks, fix what doesn't fit, and say in two or three lines where it stands. Don't commit, push or open a pull request: the person ships it.`;
 
 /**
  * The folder a lane works for: the folder itself for a lane in its own copy of it, and for a copy of a copy (a split task's part,
@@ -575,7 +575,7 @@ export function managersRun(d: Deps) {
           // Its brief kept with the goal: what done means and how it's checked, judged after each round (reportText).
           const done = toYou.done || rr.doneWhen;
           const criteria = criteriaOf(raw);
-          // The commands that prove them, which Friday runs itself once a round is done (provenVerdict).
+          // The commands that prove them, which ACode runs itself once a round is done (provenVerdict).
           const checks = criteriaChecksOf(raw);
           next = { ...next, goals: keepGoals([{ id: gid, title, ask: toYou.text, at: now(), status: "working", threads: [], ...(done ? { done } : {}), ...(criteria.length ? { criteria } : {}), ...(Object.keys(checks).length ? { checks } : {}) }, ...(next.goals ?? [])]) };
           next = logged(withChat(withPlan(next, plan), "captain", words, now(), { kind: "plan", plan: plan.id }), { at: now(), kind: "said", text: `Plan: ${title} (${plan.tasks.length} task${plan.tasks.length === 1 ? "" : "s"})` });
@@ -841,7 +841,7 @@ export function managersRun(d: Deps) {
   const agentAsks = new Map<string, { pid: string; tid: string; q: string; told: string; at: number }>();
   const replanAsks = new Map<string, { pid: string; why: string; told: string }>();
   const reportAsks = new Map<string, { pid: string; told: string }>();
-  /** Plans whose criteria Friday is running checks for (judged): not judged lost meanwhile. */
+  /** Plans whose criteria ACode is running checks for (judged): not judged lost meanwhile. */
   const proving = new Set<string>();
   /** Plans whose Captain was asked once to prove a verdict it called met (proveText). */
   const reproved = new Set<string>();
@@ -1293,7 +1293,7 @@ export function managersRun(d: Deps) {
    * (shipGoal), and the person is told the morning report is ready.
    */
   const judged = async (m: Manager, pid: string, said: string) => {
-    // Phase 3, proof produced by Friday: each criterion's check (the Captain's "(check: …)", or its brief's) run by Friday itself on
+    // Phase 3, proof produced by ACode: each criterion's check (the Captain's "(check: …)", or its brief's) run by ACode itself on
     // the work in the project folder before anything is decided, at most CHECKS_MAX, in the background (a test run takes minutes).
     const v0 = verdictOf(said);
     const plan0 = planOf(m, pid);
@@ -1308,13 +1308,13 @@ export function managersRun(d: Deps) {
         if (r) res.set(j.i, { cmd: j.cmd, ok: r.ok, ...(r.out ? { out: clip(r.out, 600) } : {}) });
       }
       const pass = [...res.values()].filter((x) => x.ok).length;
-      await d.managers.update(m.id, (cur) => logged(cur, { at: now(), kind: "said", text: `Friday ran ${res.size} check${res.size === 1 ? "" : "s"} itself: ${pass} pass${res.size - pass ? `, ${res.size - pass} fail` : ""}` }));
+      await d.managers.update(m.id, (cur) => logged(cur, { at: now(), kind: "said", text: `ACode ran ${res.size} check${res.size === 1 ? "" : "s"} itself: ${pass} pass${res.size - pass ? `, ${res.size - pass} fail` : ""}` }));
       await judge((await d.managers.get(m.id)) ?? m, pid, said, res);
     })()
       .catch((e: Error) => say(`[plans] proof: ${e.message}`))
       .finally(() => proving.delete(pid));
   };
-  /** The Captain's judgement applied, with Friday's own check results by criterion (judged). */
+  /** The Captain's judgement applied, with ACode's own check results by criterion (judged). */
   const judge = async (m: Manager, pid: string, said: string, ran: ReadonlyMap<number, { cmd: string; ok: boolean; out?: string }>) => {
     const rr = readReply(said);
     const v1 = verdictOf(said);
@@ -1388,7 +1388,7 @@ export function managersRun(d: Deps) {
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "goal";
       const branch = branchFor(m.prefs, slug, pid.slice(-4));
       const v = plan.verdict;
-      const body = [plan.report ?? "", v?.criteria?.length ? `Criteria:\n${v.criteria.map((c) => `- [${c.ok ? "x" : " "}] ${c.text}${c.proof ? `: ${c.proof}` : ""}`).join("\n")}` : "", "Made by a Friday Captain's crew."].filter(Boolean).join("\n\n");
+      const body = [plan.report ?? "", v?.criteria?.length ? `Criteria:\n${v.criteria.map((c) => `- [${c.ok ? "x" : " "}] ${c.text}${c.proof ? `: ${c.proof}` : ""}`).join("\n")}` : "", "Made by a ACode Captain's crew."].filter(Boolean).join("\n\n");
       if (!only.size) shipped = { ...shipped, error: "Nothing of the crew's to commit." };
       else {
         const r = await d.ship(m.sid, m.lane, { how: failed && how !== "branch" ? "branch" : how, branch, title, body, only: [...only], ...(draftOf(m.prefs) ? { draft: true } : {}), ...(m.prefs?.base ? { base: m.prefs.base } : {}) }).catch((e: Error) => ({ error: e.message }) as Awaited<ReturnType<NonNullable<typeof d.ship>>>);
@@ -1465,7 +1465,7 @@ export function managersRun(d: Deps) {
     if (revived.has(k)) return;
     revived.add(k);
     const name = nameOfAgent(m, task);
-    if (await revive(`lane:${sid}:${lane}`, sid, lane)) return void (await d.tell(sid, lane, "[Captain] Friday restarted, and your coding tool with it. Carry on with your task from where you were. When you're finished, end with a line `Done: <one line>`."));
+    if (await revive(`lane:${sid}:${lane}`, sid, lane)) return void (await d.tell(sid, lane, "[Captain] ACode restarted, and your coding tool with it. Carry on with your task from where you were. When you're finished, end with a line `Done: <one line>`."));
     const tool = (await d.state(sid).catch(() => null))?.engines[lane]?.tool;
     await changeTask(m.id, plan.id, task.id, (c, _p, t, a) => update(c, `Couldn't start ${name}'s ${tool ? (TOOL_LABEL[tool] ?? tool) : "coding tool"} again: ${reviveWhy.get(`lane:${sid}:${lane}`)?.why ?? "it didn't come back"}.`, { ...(a ? { agent: a.id } : {}), task: t.id, tone: "failed" }));
   };
@@ -1485,7 +1485,7 @@ export function managersRun(d: Deps) {
     const eventsOf = async (sid: string) => evsOf.get(sid) ?? (evsOf.set(sid, await d.events(sid).catch(() => [])), evsOf.get(sid)!);
     for (const m of list)
       for (const plan of m.plans ?? []) {
-        // A finished round whose judging turn was lost (Friday restarted mid-turn, or the Captain never answered): asked once more,
+        // A finished round whose judging turn was lost (ACode restarted mid-turn, or the Captain never answered): asked once more,
         // then it goes out unjudged, so an overnight goal always ends in its morning report. Only the newest round of its goal, from
         // the last 12 hours, and not a plan from before rounds (a report and no verdict: it was told then).
         if (plan.status === "done" && !plan.shipped && !(plan.report && !plan.verdict) && !proving.has(plan.id)) {
@@ -1509,7 +1509,7 @@ export function managersRun(d: Deps) {
           continue;
         }
         if (plan.status !== "running") continue;
-        // The check of the whole whose result was missed (Friday restarted mid-check, its lane's tool gone): read from its events
+        // The check of the whole whose result was missed (ACode restarted mid-check, its lane's tool gone): read from its events
         // now; nothing there after FINAL_STALE_MS, finished without it. Arun, 2026-11-28: the edge Captain sat at "Checking the
         // whole" with every agent done, and the sidebar counted it as working.
         if (plan.final?.status === "checking" && m.sid) {
@@ -1569,7 +1569,7 @@ export function managersRun(d: Deps) {
           }
           const evs = await eventsOf(task.sid);
           const mine = evs.filter((e) => (e.lane ?? MAIN_LANE) === lane && e.ts >= (task.started ?? 0));
-          // Its tool detached (Friday restarted, an update): an end it missed is read; otherwise its tool is started again on its
+          // Its tool detached (ACode restarted, an update): an end it missed is read; otherwise its tool is started again on its
           // lane and told to carry on, never failed for it. Once per stretch; couldn't, said once.
           const eng = st.engines[lane];
           if (eng?.tool && !eng.online) {
@@ -1604,7 +1604,7 @@ export function managersRun(d: Deps) {
         // Revising with no revision asked for (a restart lost the ask): not revising any more; held up, taken up again.
         if (p?.revising && replanAsks.get(m.id)?.pid !== p.id) await d.managers.update(m.id, (c) => ((x) => (x?.revising ? withPlan(c, (({ revising: _r, ...rest }) => rest)(x)) : null))(planOf(c, p.id)));
         if (p?.status === "running" && planState(withBlocked(p)) === "stuck" && !replanAsks.has(m.id)) await stuck(m.id, p.id);
-        // Every step done but the plan still running (Friday stopped between a step's end and what comes after): carried on now. Not
+        // Every step done but the plan still running (ACode stopped between a step's end and what comes after): carried on now. Not
         // after a failed check of the whole, which waits on a revision or the person.
         else if (p?.status === "running" && !p.final && !p.revising && planState(p) === "done") await settle(m.id, p.id);
       }
@@ -1844,7 +1844,7 @@ export function managersRun(d: Deps) {
         }
       return;
     }
-    // Changes, with checks on: Friday's Check it on its lane first (planCheck), and only a pass makes it done, so nothing builds on
+    // Changes, with checks on: ACode's Check it on its lane first (planCheck), and only a pass makes it done, so nothing builds on
     // work that fails its tests. Nothing to check: done now.
     if (m.checkWork !== false && d.check && st?.diffs?.[lane]?.files.length) {
       await changeTask(m.id, plan.id, task.id, (cur, p, t) => withPlan(cur, withTask(p, t.id, { status: "checking", result: line })));
@@ -1867,7 +1867,7 @@ export function managersRun(d: Deps) {
   };
 
   /**
-   * A check's result on a plan task's lane (Friday's Check it, whoever ran it). Passed or nothing to run: the task is done. Failed:
+   * A check's result on a plan task's lane (ACode's Check it, whoever ran it). Passed or nothing to run: the task is done. Failed:
    * sent back to its agent once with what failed (as checkWork does); failing again, the task fails and it's the person's.
    */
   const planCheck = async (m: Manager, plan: Plan, task: PlanTask, at: number) => {
@@ -2388,7 +2388,7 @@ export function managersRun(d: Deps) {
 
   /** Runs whose end was checked or whose check was read, once each: `${sid}:${lane}:${endSeq}` (and `…:read`). */
   const checkedRuns = new Set<string>();
-  /** A finished turn with changes, on Run: Friday's Check it, run by itself. */
+  /** A finished turn with changes, on Run: ACode's Check it, run by itself. */
   const checkEnd = async (m: Manager, sid: string, lane: string, endSeq: number, st: SessionState | null) => {
     if (!checksWork(m) || !d.check || !st?.diffs?.[lane]?.files.length) return;
     const k = `${sid}:${lane}:${endSeq}`;
@@ -2455,7 +2455,7 @@ export function managersRun(d: Deps) {
     const e = st.engines[lane];
     const title = st.title || "a thread";
     const name = e?.tool ? (TOOL_LABEL[e.tool] ?? e.tool) : "Its agent";
-    // Its tool's strongest model: the first it lists that isn't Friday's Auto.
+    // Its tool's strongest model: the first it lists that isn't ACode's Auto.
     const top = e?.tool ? ENGINE_MODEL_INFO[e.tool]?.find((x) => x.id !== "auto")?.id : undefined;
     // Near that tool's usage limit, no stronger model: it would spend the rest faster. Straight to the person.
     const tight = rung === 2 && e?.tool && d.nearLimit ? await d.nearLimit(e.tool).catch(() => false) : false;
@@ -2464,7 +2464,7 @@ export function managersRun(d: Deps) {
     if (rung === 1) return void (await wake(m, { kind: "stuck", sid, lane, detail: "", hard: false }));
     if (rung === 2) {
       await d.startTool(sid, me, { tool: e!.tool!, cwd: e!.cwd, model: top!, lane, project: m.project.name });
-      await d.tell(sid, lane, `[Friday] You've made no progress for a while, even after a hint, so you're on a stronger model now. Carry on from where you were with a fresh look: re-read the last error or output, question what you assumed, and try a different approach if the last one isn't working.`);
+      await d.tell(sid, lane, `[ACode] You've made no progress for a while, even after a hint, so you're on a stronger model now. Carry on from where you were with a fresh look: re-read the last error or output, question what you assumed, and try a different approach if the last one isn't working.`);
       await d.managers.update(m.id, (cur) => logged(cur, { at: now(), kind: "stepped-up", text: `Put ${name} in "${title}" on ${ENGINE_MODEL_INFO[e!.tool!].find((x) => x.id === top)?.label ?? top}: still stuck after a hint`, sid, lane }));
       return;
     }
@@ -2967,7 +2967,7 @@ export const newSid = () => randomBytes(6).toString("base64url");
 /** A plan task taken but given no lane this long (a restart mid-start) goes back to the queue; a lane told nothing gets its brief again. */
 export const RECOVER_MS = 3 * 60_000;
 /** A check of the whole with nothing heard from it this long is given up on (its result missed across a restart). */
-/** Criteria checks Friday runs itself per judgement (judged). */
+/** Criteria checks ACode runs itself per judgement (judged). */
 export const CHECKS_MAX = 6;
 /** A goal's check for a criterion by its words, as the Captain may have reworded it: the same words, or one inside the other. */
 export function checkFor(goal: Pick<Goal, "checks"> | undefined, text: string): string | undefined {

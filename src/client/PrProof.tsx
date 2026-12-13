@@ -47,7 +47,7 @@ export function PrProof({ sid, invite, merged }: { sid: string; invite: string; 
     );
   };
   // The status and the clip as the chat has them, drawn by the same cards.
-  const asEvent = (seq: number, ts: number, lane: string, body: SessionEvent["body"]): SessionEvent => ({ seq, ts, lane, actor: { id: "friday", name: "Friday", kind: "system" }, body }) as SessionEvent;
+  const asEvent = (seq: number, ts: number, lane: string, body: SessionEvent["body"]): SessionEvent => ({ seq, ts, lane, actor: { id: "friday", name: "ACode", kind: "system" }, body }) as SessionEvent;
   const statusEv = got.status ? asEvent(1e12, got.status.at, got.status.lane, { type: "proof.status", stage: got.status.stage, ...(got.status.why ? { why: got.status.why } : {}) }) : null;
   return (
     <section className="flex flex-col gap-2" aria-label="Proof">
@@ -62,7 +62,7 @@ export function PrProof({ sid, invite, merged }: { sid: string; invite: string; 
           </span>
           <span className="pcs-text">
             <span className="pcs-title">No proof clip yet</span>
-            <span className="pcs-sub">Friday walks the page this changed, clicks what it added, and says what was changed.</span>
+            <span className="pcs-sub">ACode walks the page this changed, clicks what it added, and says what was changed.</span>
           </span>
           <button type="button" className="pcc-btn primary" onClick={() => record(got.recordable!.lane)}>
             <Icon name="play" size={11} /> Record a proof clip

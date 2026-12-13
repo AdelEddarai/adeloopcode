@@ -7,7 +7,7 @@
  * The window's own chrome, given to whatever page the window is showing.
  *
  * It lives here rather than in the app's stylesheet because the window may be
- * showing a Friday this checkout never built — the hosted one, an older
+ * showing a ACode this checkout never built — the hosted one, an older
  * deploy — and the rules have to reach that page too. One copy, injected on
  * every load.
  */
@@ -112,8 +112,8 @@ export const MAC_CSS = `
  * class on <html>; this watches it.
  */
 export const THEME_WATCH = `(() => {
-  const send = () => window.fridayDesktop && window.fridayDesktop.setTheme &&
-    window.fridayDesktop.setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+  const send = () => window.acodeDesktop && window.acodeDesktop.setTheme &&
+    window.acodeDesktop.setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
   send();
   new MutationObserver(send).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 })()`;

@@ -37,7 +37,7 @@ import {
   type AdeCall,
 } from "../src/ade.js";
 
-// The ADE redesign's cards, from what the agents already do (Friday Work HQ/product/designs/ade-session; Arun, 2026-12-06).
+// The ADE redesign's cards, from what the agents already do (ACode Work HQ/product/designs/ade-session; Arun, 2026-12-06).
 
 const todo = (at: number, statuses: string[], titles = ["Read how plans are priced", "Price per item in the plan API", "Build the seats control", "Sort the invoices table", "Tests for seat pricing", "Open a pull request"]): AdeCall => ({
   id: `p${at}`,

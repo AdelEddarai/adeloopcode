@@ -1,5 +1,5 @@
-/* Agent Tree, rebuilt by hand from affectUI Pro's public preview (SPEC agent-tree) in Friday's tokens (the --viz-* set in
-   agent-viz.css): every size, gap and curve is the original's, every colour one of Friday's, so it sits right in dark, light and
+/* Agent Tree, rebuilt by hand from affectUI Pro's public preview (SPEC agent-tree) in ACode's tokens (the --viz-* set in
+   agent-viz.css): every size, gap and curve is the original's, every colour one of ACode's, so it sits right in dark, light and
    glass. Loaded with it only. */
 
 .viz-tree { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; }

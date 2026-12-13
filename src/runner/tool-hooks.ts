@@ -1,6 +1,6 @@
 /**
- * A coding tool's own hooks, telling Friday what it is doing while it runs in its own screen (the terminal view, terminal-line.ts):
- * working, and on which step; waiting on the person; or ready for the next message. In that screen nothing goes through Friday's
+ * A coding tool's own hooks, telling ACode what it is doing while it runs in its own screen (the terminal view, terminal-line.ts):
+ * working, and on which step; waiting on the person; or ready for the next message. In that screen nothing goes through ACode's
  * stream, so the lane read as idle while the tool worked, and as working while it waited for an answer. After Orca, which reads
  * every agent's state from its hooks (stablyai/orca src/main/agent-hooks; Arun, 2026-11-30: "build the hooks").
  *
@@ -48,7 +48,7 @@ export function codexNotify(t: HookTarget): string[] {
   return ["-c", `notify=${JSON.stringify([t.node, t.script, t.urlFile, "codex"])}`];
 }
 
-/** The arguments that give `tool`'s own screen Friday's hooks, or none for a tool that has no such hooks. */
+/** The arguments that give `tool`'s own screen ACode's hooks, or none for a tool that has no such hooks. */
 export function hookArgs(tool: string, t: HookTarget | null): string[] {
   if (!t) return [];
   if (tool === "claude") return ["--settings", t.settingsFile ?? claudeHookSettings(t)];

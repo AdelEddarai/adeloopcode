@@ -14,9 +14,9 @@ import { touchesSecrets } from "./command-class.js";
  *   Runs on its own: reading anything, its own folder and the projects it was given (edits, builds, tests, installs, commits,
  *   pushing its own branches, draft pull requests), the web, talking to the other teammates.
  *   Asks first (a go-ahead): speaking for you outside or sending data off your computer, shipping, deleting what isn't its own,
- *   money, keys and access (reading them too, since 2026-11-13, as Friday Teams asks), and your computer's own settings (sudo,
+ *   money, keys and access (reading them too, since 2026-11-13, as ACode Teams asks), and your computer's own settings (sudo,
  *   system settings). Writing past its folders runs on its own since 2026-11-15 (full access, Arun). Sign-ins, two-factor and CAPTCHAs are yours to do: a hand-off, not a yes.
- *   Never: the floor no yes opens (wiping a disk or your home folder, piping the web into a shell, your SSH keys, Friday's own data).
+ *   Never: the floor no yes opens (wiping a disk or your home folder, piping the web into a shell, your SSH keys, ACode's own data).
  *
  * Pure: the runner calls it for every step a teammate's coding tool wants to take and acts on the answer (runner.ts, "ask").
  */
@@ -83,13 +83,13 @@ const under = (p: string, root: string) => {
   return !!r && (p === r || p.startsWith(`${r}/`));
 };
 
-/** Places nothing may write, whatever is said: keys, the shell's own startup, Friday's own data. */
+/** Places nothing may write, whatever is said: keys, the shell's own startup, ACode's own data. */
 function sacred(p: string, home: string): string | null {
   // Whatever the case: ~/.SSH is ~/.ssh on a Mac's and a Windows disk.
   const h = home.replace(/\/$/, "").toLowerCase();
   p = p.toLowerCase();
   if (under(p, `${h}/.ssh`) || under(p, `${h}/.gnupg`) || under(p, `${h}/.aws`) || under(p, `${h}/.kube`)) return "your keys and credentials";
-  if (under(p, `${h}/.friday`) || under(p, `${h}/library/application support/friday`)) return "Friday's own data";
+  if (under(p, `${h}/.friday`) || under(p, `${h}/library/application support/friday`)) return "ACode's own data";
   if (under(p, `${h}/library/keychains`)) return "your keychain";
   return null;
 }
@@ -374,7 +374,7 @@ function guardPiece(piece: string, at: GuardPlace, depth = 0): Verdict {
   // ── the floor ──
   if (/^mkfs/.test(cmd) || (cmd === "dd" && has(/^of=\/dev\//)) || (cmd === "diskutil" && /^(erase|zero|reformat|partition)/i.test(sub))) return never("It won't erase or overwrite a disk.");
   if (/^(shutdown|reboot|halt|poweroff)$/.test(cmd) || (cmd === "systemctl" && /^(poweroff|reboot|halt|kexec)$/.test(sub))) return never("It won't restart or shut down your computer.");
-  if ((cmd === "pkill" || cmd === "killall") && has(/friday/i)) return never("It won't stop Friday itself.");
+  if ((cmd === "pkill" || cmd === "killall") && has(/friday/i)) return never("It won't stop ACode itself.");
   if (cmd === "rm" && (has(/^-[a-zA-Z]*r/) || has(/^--recursive$/))) {
     for (const t of args.filter((a) => !a.startsWith("-"))) {
       const p = norm(t, at.home);
@@ -479,7 +479,7 @@ function guardPiece(piece: string, at: GuardPlace, depth = 0): Verdict {
       if (v.kind !== "run") return v;
     }
   }
-  // Reading keys or credentials (~/.ssh, ~/.aws, an id_rsa, ~/.npmrc) is never just looking around: asked, as Friday Teams asks it
+  // Reading keys or credentials (~/.ssh, ~/.aws, an id_rsa, ~/.npmrc) is never just looking around: asked, as ACode Teams asks it
   // (Arun, 2026-11-13: "only shipping, changes past their folders, sending data out and credentials ask"). Writing there is the
   // floor, above.
   // A Windows path says it with backslashes (Get-Content $HOME\.ssh\id_rsa, type C:\Users\me\.aws\credentials).
@@ -493,7 +493,7 @@ const inOwn = (at: GuardPlace) => {
   if (!at.own.length) return false;
   if (!at.given.length) return true;
   // In its own copy of a project (a worktree it works a task in), on a branch of its own: resetting or cleaning there is its work, as
-  // in Friday Teams (Arun, 2026-11-13: "im babysitting them"). In the project itself, or on a shared branch, it is yours to say.
+  // in ACode Teams (Arun, 2026-11-13: "im babysitting them"). In the project itself, or on a shared branch, it is yours to say.
   const here = norm(at.cwd ?? at.own[0]!, at.home);
   return at.own.some((r) => under(here, norm(r, at.home))) && !!at.branch && !SHARED_BRANCH.test(at.branch);
 };
@@ -528,7 +528,7 @@ const clip = (s: string) => (s.length > 80 ? `${s.slice(0, 79)}…` : s);
 /** A tool a coding tool calls by name: an MCP server's, or its own. */
 export function guardTool(name: string, input: Record<string, unknown>, at: GuardPlace): Verdict {
   const n = name.toLowerCase();
-  // Friday's own (talking to the other teammates, the board, its memory) and a browser it only reads with.
+  // ACode's own (talking to the other teammates, the board, its memory) and a browser it only reads with.
   if (n.startsWith("mcp__friday")) return RUN;
   if (n.startsWith("mcp__")) {
     const verb = n.split("__").slice(2).join("_");

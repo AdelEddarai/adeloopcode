@@ -1,5 +1,5 @@
 // One name per agent, everywhere it is named: the header's tabs, the feed, the sidebar, the terminal view and the Tasks label
-// (audit C-14: one agent read "Rio", "Friday Code · done", "Friday", "to agent" and "Test session" in five places).
+// (audit C-14: one agent read "Rio", "ACode Code · done", "ACode", "to agent" and "Test session" in five places).
 import { ENGINE_NAMES, MAIN_LANE, type SessionEvent } from "../types.js";
 import { givenName, type SessionState } from "../session/projection.js";
 import { logFold } from "./log-memo.js";
@@ -11,7 +11,7 @@ export function agentDisplayName(state: SessionState, lane: string): string {
 
 export function agentNameFor(state: SessionState, lane: string): string {
   const e = state.engines[lane];
-  // A folder with no CLI is still Friday Code doing the work, in that folder.
+  // A folder with no CLI is still ACode Code doing the work, in that folder.
   if (e?.tool) {
     const tool = ENGINE_NAMES[e.tool];
     const tools = Object.entries(state.engines).filter(([, x]) => !!x.tool);
@@ -35,7 +35,7 @@ export function agentNameFor(state: SessionState, lane: string): string {
     }
     return `${owner}${tool}`;
   }
-  if (lane === MAIN_LANE) return state.mainName?.trim() || (state.options.agent?.name ?? "Friday Code");
+  if (lane === MAIN_LANE) return state.mainName?.trim() || (state.options.agent?.name ?? "ACode Code");
   const l = state.lanes.find((x) => x.id === lane);
   // A lane since taken away (a teammate taken out of a room) keeps the name it had, from the log: "You made Agent the lead"
   // rewrote what was said once it went (2026-10-27 audit).

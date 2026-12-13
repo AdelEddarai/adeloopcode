@@ -1,7 +1,7 @@
 "use strict";
 // The agent's self-review in the IDE (Arun, 2026-11-19: "The agent reviews its own diff the way a senior engineer would (bugs,
 // security, missing tests) and fixes what it finds before you see it"): each finding that names a file and a line is a read-only
-// comment thread there, from one controller, "Friday self-review". The findings come from Friday (/api/vscode/review), posted by
+// comment thread there, from one controller, "ACode self-review". The findings come from ACode (/api/vscode/review), posted by
 // the page when the chat shows the review card.
 const path = require("node:path");
 
@@ -26,11 +26,11 @@ function reviewThreads(findings, folder) {
 }
 
 function watchReview(context, vscode) {
-  const base = process.env.FRIDAY_URL;
-  const token = process.env.FRIDAY_VSCODE_TOKEN;
+  const base = process.env.ACODE_URL;
+  const token = process.env.ACODE_VSCODE_TOKEN;
   if (!base || !token) return;
   if (!vscode.comments || !vscode.comments.createCommentController || !vscode.CommentThreadCollapsibleState) return;
-  const controller = vscode.comments.createCommentController("friday.selfReview", "Friday self-review");
+  const controller = vscode.comments.createCommentController("acode.selfReview", "ACode self-review");
   let threads = [];
   let seq = 0;
   const clear = () => {
@@ -45,8 +45,8 @@ function watchReview(context, vscode) {
         const line = r.line - 1;
         const comment = {
           // Said once each (Arun, 2026-11-20: "not repeating of like self review"): the finding's title heads the thread, the author is
-          // Friday, the label its kind and whether it was fixed, and the body only what it says.
-          author: { name: "Friday" },
+          // ACode, the label its kind and whether it was fixed, and the body only what it says.
+          author: { name: "ACode" },
           label: r.label,
           mode: vscode.CommentMode ? vscode.CommentMode.Preview : 1,
           // Plain text: an agent's words are not drawn as Markdown, so no link or remote image comes out of them.
@@ -75,7 +75,7 @@ function watchReview(context, vscode) {
         }
       }
     } catch {
-      // Friday not reachable: the threads stay as they were.
+      // ACode not reachable: the threads stay as they were.
     }
     timer = setTimeout(tick, 4000);
   };

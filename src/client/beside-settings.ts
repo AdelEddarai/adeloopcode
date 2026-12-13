@@ -5,7 +5,7 @@
  */
 import type { AppKind, FailKind, Habit, HabitCount, Helper, Place } from "../beside.js";
 
-const KEY = "friday.beside";
+const KEY = "acode.beside";
 export interface BesideSettings {
   on: boolean;
   /** Commands that fail in Terminal or iTerm noticed, with Fix it in the corner window (beside-notice.ts). Off until turned on. */
@@ -25,9 +25,9 @@ export interface BesideSettings {
   quiet?: { from: string; to: string };
   /** Paused from Settings or the menu bar until this time. */
   pausedUntil?: number;
-  /** Who takes a task in the ⌘⇧Space box: Friday decides (one line says who), or you pick from the chips each time (phase 5). */
+  /** Who takes a task in the ⌘⇧Space box: ACode decides (one line says who), or you pick from the chips each time (phase 5). */
   who: "friday" | "pick";
-  /** Where Friday sits: at the notch (top centre), above the Dock or taskbar, or the corner. Unset: the notch on a Mac with one. */
+  /** Where ACode sits: at the notch (top centre), above the Dock or taskbar, or the corner. Unset: the notch on a Mac with one. */
   place?: Place;
 }
 

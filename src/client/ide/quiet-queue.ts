@@ -1,5 +1,5 @@
 /**
- * Pings held while you type (Arun, 2026-11-19, wave 4: "Notifications that respect focus: while you're typing in the editor, Friday
+ * Pings held while you type (Arun, 2026-11-19, wave 4: "Notifications that respect focus: while you're typing in the editor, ACode
  * holds its pings; they arrive as a quiet summary when you pause."). Pure: the clock is passed in, nothing here touches the page.
  */
 

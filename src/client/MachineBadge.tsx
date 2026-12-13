@@ -5,7 +5,7 @@ import { ToolUpdateButton, useToolUpdates } from "./tool-updates.js";
 import { ENGINE_NAMES, ENGINE_TOOLS, type EngineTool } from "../types.js";
 
 /**
- * The desktop app linking this computer to the hosted Friday (desktop-link.ts). The local edition has nothing to link: its runner
+ * The desktop app linking this computer to the hosted ACode (desktop-link.ts). The local edition has nothing to link: its runner
  * is part of the app, so the computer is always connected, and these say so.
  */
 const link: { useAutoLink: () => "idle" | "trying" | "ok" | "failed"; useAutoLinkError: () => string; linkNow: (identity: Identity) => Promise<void> } = {
@@ -36,7 +36,7 @@ const RegistryPicker = lazy(() => import("./RegistryPicker.js").then((m) => ({ d
 type RegistryRow = import("./RegistryPicker.js").RegistryRow;
 
 /**
- * This computer, and whether Friday can work on it.
+ * This computer, and whether ACode can work on it.
  *
  * Connecting it is a button, and usually not even that: the app makes the link
  * token itself and starts the bundled runner, and the only thing left for a
@@ -119,9 +119,9 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
   const [signInTool, setSignInTool] = useState("");
   /** A sign-in that opened in a terminal window (the tools that sign in as they start): the command it runs, to run by hand too. */
   const [signInCmd, setSignInCmd] = useState("");
-  /** A sign-in Friday is carrying out with the tool, in the browser (Antigravity's, runner agy-signin.ts): its link may come later. */
+  /** A sign-in ACode is carrying out with the tool, in the browser (Antigravity's, runner agy-signin.ts): its link may come later. */
   const [signInBrowser, setSignInBrowser] = useState(false);
-  /** A sign-in running in a shell of Friday's own under the tool's row (the desktop app): its shell, and the line typed into it. */
+  /** A sign-in running in a shell of ACode's own under the tool's row (the desktop app): its shell, and the line typed into it. */
   const [signInShell, setSignInShell] = useState<{ id: string; line: string } | null>(null);
   /** A terminal sign-in to prove once it is over (runner login.verify), and that proof under way. */
   const [signInVerify, setSignInVerify] = useState(false);
@@ -140,7 +140,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
   const autoError = link.useAutoLinkError();
   const btn = useRef<HTMLButtonElement>(null);
 
-  const desktop = typeof window !== "undefined" && !!window.fridayDesktop?.link;
+  const desktop = typeof window !== "undefined" && !!window.acodeDesktop?.link;
   const here = machine.mode === "local" || machine.mode === "linked";
   const tools = machine.tools.filter((t) => t.path).map((t) => (t.tool === signedOut ? { ...t, loggedIn: false } : t));
   const [moreTools, setMoreTools] = useState(false);
@@ -167,7 +167,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
       setAcpNote(`Couldn't save that: ${(e as Error).message}`);
     }
   };
-  // "Other ACP agent" picked from the ACP registry: installed into Friday's own folder on this computer and set as its command
+  // "Other ACP agent" picked from the ACP registry: installed into ACode's own folder on this computer and set as its command
   // (runner acp-registry.ts), after T3 Code, which installs any agent the registry lists.
   const registry = {
     load: () => hostApi<{ agents: RegistryRow[] }>(identity, "/api/runner/acp.registry", { method: "POST", body: "{}" }).then((r) => r.agents),
@@ -274,7 +274,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
     }
   }, [here, needsSignIn, signInUrl, signInCmd, signInBrowser, !!signInShell, signInTool, tools.map((t) => `${t.tool}:${t.loggedIn}`).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A sign-in Friday carries out with the tool (Antigravity's): its link, once the tool prints it, and a failure said on the row
+  // A sign-in ACode carries out with the tool (Antigravity's): its link, once the tool prints it, and a failure said on the row
   // rather than a wait that never ends. Signed in still comes from the tool's own check, as for every other sign-in.
   useEffect(() => {
     if (!signInBrowser || !signInTool) return;
@@ -330,9 +330,9 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
     setSignInShell(null);
     setSignInCmd("");
     try {
-      // On this computer in the desktop app, a sign-in that needs a terminal runs in one of Friday's own, under the row.
-      // In the desktop app its own shells, and in the open-source edition in a browser this computer's, over its own Friday.
-      const inApp = !outside && machine.mode === "local" && (!!window.fridayDesktop?.terminal || isLocal());
+      // On this computer in the desktop app, a sign-in that needs a terminal runs in one of ACode's own, under the row.
+      // In the desktop app its own shells, and in the open-source edition in a browser this computer's, over its own ACode.
+      const inApp = !outside && machine.mode === "local" && (!!window.acodeDesktop?.terminal || isLocal());
       const r = await hostApi<{ opened?: boolean; command: string; url?: string; browser?: boolean; open?: boolean; inApp?: boolean; line?: string; verify?: boolean }>(identity, "/api/runner/login", {
         method: "POST",
         body: JSON.stringify({ tool, ...(inApp ? { inApp: true } : {}) }),
@@ -342,8 +342,8 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
         setSignInShell({ id: `signin-${tool}-${Date.now().toString(36)}`, line: r.line });
         setSignInTool(tool);
       } else if (r.browser) {
-        // Friday is signing in with the tool itself, which opened its page in the browser: nothing to open from here. Unless the
-        // tool asked Friday to open it (ACP's URL elicitation): then once, here.
+        // ACode is signing in with the tool itself, which opened its page in the browser: nothing to open from here. Unless the
+        // tool asked ACode to open it (ACP's URL elicitation): then once, here.
         if (r.open && r.url) openOutside(r.url);
         setSignInUrl(r.url ?? "");
         setSignInBrowser(true);
@@ -460,7 +460,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
   // the name, and its state, or the one thing to do, on the right (Arun, 2026-11-04: "design this better": a lone status strip
   // over three cards in three styles, and a fact line on its own at the foot).
   if (inline && part === "computer") {
-    const app = typeof window !== "undefined" && !!window.fridayDesktop;
+    const app = typeof window !== "undefined" && !!window.acodeDesktop;
     const os = machine.machine?.platform ? { mac: "macOS", windows: "Windows", linux: "Linux" }[osOf(machine.machine.platform)] : "";
     const linking = step === "linking" || connecting;
     const how =
@@ -468,16 +468,16 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
         ? ""
         : here
           ? app
-            ? "Connects by itself when Friday starts"
+            ? "Connects by itself when ACode starts"
             : machine.mode === "local"
               ? "This browser reaches it directly. The desktop app keeps it connected for you."
-              : "Linked to your Friday"
+              : "Linked to your ACode"
           : linking
             ? "There's nothing to do. It's ready in a moment."
             : isLocal()
-              ? "Friday's runner here isn't answering. It comes back by itself; Retry looks now."
+              ? "ACode's runner here isn't answering. It comes back by itself; Retry looks now."
               : desktop
-                ? "Until it is, Friday can't open its folders or run anything here."
+                ? "Until it is, ACode can't open its folders or run anything here."
                 : "Connect it below, or open the desktop app, which connects it by itself.";
     return (
       <div className="set-mark-row" data-set-row="" role="group" aria-label="This computer">
@@ -509,7 +509,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
               {auto === "failed" ? "Try again" : "Connect this computer"}
             </Button>
           ) : (
-            <Button type="button" variant="outline" size="sm" title="Looks again for a computer running the Friday desktop app" onClick={refresh}>
+            <Button type="button" variant="outline" size="sm" title="Looks again for a computer running the ACode desktop app" onClick={refresh}>
               <Icon name="refresh" size={13} /> Retry
             </Button>
           )}
@@ -656,7 +656,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
             </button>
           </>
         ) : (
-          <button type="button" className="btn small mb-go" disabled={machine.mode === "checking"} title="Looks again for a computer running the Friday desktop app" onClick={refresh}>
+          <button type="button" className="btn small mb-go" disabled={machine.mode === "checking"} title="Looks again for a computer running the ACode desktop app" onClick={refresh}>
             <Icon name="refresh" size={13} /> Retry
           </button>
         )}
@@ -728,10 +728,10 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
                         <p className="mb-lead">
                           {connecting
                             ? "Connecting this computer now — you don’t need to do anything. This card updates the moment it’s ready."
-                            : "Friday isn’t connected to this computer yet, so it can’t open your folders or run anything."}
+                            : "ACode isn’t connected to this computer yet, so it can’t open your folders or run anything."}
                         </p>
                         {autoError && (connecting || auto === "failed") && <p className="mb-fail">Last try didn’t work: {autoError}</p>}
-                        <ul className="mb-preview" aria-label="Coding tools Friday can work with">
+                        <ul className="mb-preview" aria-label="Coding tools ACode can work with">
                           {shown.here.map((t) => (
                             <li key={t}>
                               <EngineMark tool={t} size={16} />
@@ -744,7 +744,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
                           {step === "linking" || connecting ? <span className="spinner" /> : <Icon name="plug" size={15} />}
                           {step === "linking" || connecting ? "Connecting…" : auto === "failed" ? "Try again" : "Connect this computer"}
                         </button>
-                        <p className="mb-fine">Friday then finds whichever of these you already have and are signed in to. It never holds a key for any of them.</p>
+                        <p className="mb-fine">ACode then finds whichever of these you already have and are signed in to. It never holds a key for any of them.</p>
                       </>
                     ) : (
                       <NoMachine className="mb-lead" />
@@ -837,7 +837,7 @@ export function MachineBadge({ identity, machine, refresh, inline = false, welco
               {err && <p className="mb-err">{err}</p>}
               {here && (
                 <footer className="mb-modal-foot">
-                  <span>Friday uses your own sign-ins, and never holds a key.</span>
+                  <span>ACode uses your own sign-ins, and never holds a key.</span>
                   <button
                     type="button"
                     className="link-btn"
@@ -882,7 +882,7 @@ function showRowIn(li: HTMLElement): void {
  * Installed and signed in: nothing, except the way to use another account —
  * the real fix for "it is using the wrong one". Installed and signed out: sign
  * in. Not here at all: the one line that puts it here, to copy, and where its
- * own documentation is. Friday never installs anything on someone's computer;
+ * own documentation is. ACode never installs anything on someone's computer;
  * it says what to run.
  */
 function ToolRow({
@@ -939,9 +939,9 @@ function ToolRow({
   loginUrl?: string;
   /** The sign-in command a terminal window was opened with, while it waits for the person to finish there. */
   loginCmd?: string;
-  /** A sign-in in the browser that Friday is carrying out with the tool (Antigravity's), its link in `loginUrl` once known. */
+  /** A sign-in in the browser that ACode is carrying out with the tool (Antigravity's), its link in `loginUrl` once known. */
   loginPage?: boolean;
-  /** A sign-in running in a shell of Friday's own, drawn under the row. */
+  /** A sign-in running in a shell of ACode's own, drawn under the row. */
   loginShell?: { id: string; line: string };
   /** The same sign-in in a terminal window of its own instead. */
   onOutside?: () => void;
@@ -991,7 +991,7 @@ function ToolRow({
   useEffect(() => setLine(acpLine ?? ""), [acpLine]);
   const custom = tool === "acp";
   const info = ENGINE_INFO[tool];
-  const step = installStep(tool, osOf(typeof window !== "undefined" ? window.fridayDesktop?.platform : undefined));
+  const step = installStep(tool, osOf(typeof window !== "undefined" ? window.acodeDesktop?.platform : undefined));
   const install = step.command;
   const name = ENGINE_NAMES[tool];
   const state = !found?.path ? (found?.unknown ? "unchecked" : "missing") : found.unavailable ? "unavailable" : found.loggedIn === false ? "out" : found.loggedIn ? "in" : "unknown";
@@ -1026,7 +1026,7 @@ function ToolRow({
                       : // Found, its sign-in not something the tool lets us check: said as found, not promised as ready.
                         "Installed";
   const stateText = (
-    <span className="mb-tool-state" title={state === "missing" ? (found?.app ? `${name} is installed, but Friday needs its command-line agent` : info.blurb) : state === "unavailable" ? found?.unavailable : undefined}>
+    <span className="mb-tool-state" title={state === "missing" ? (found?.app ? `${name} is installed, but ACode needs its command-line agent` : info.blurb) : state === "unavailable" ? found?.unavailable : undefined}>
       {acting && <span className="spinner tiny" aria-hidden />}
       {state === "missing" && !acting ? (custom ? (settings ? "Any agent that speaks ACP, by its command" : "Not set up") : found?.app ? "Needs its command-line agent" : settings ? info.blurb : "Not installed") : word}
       {state === "in" && !acting && !justIn && left && <span className="mb-tool-left"> · {left}</span>}
@@ -1075,13 +1075,13 @@ function ToolRow({
           Sign in
         </button>
       ) : state === "unknown" && !custom ? (
-        // Installed, its sign-in something it doesn't let Friday check (Gemini CLI without its Google file, Qwen, Droid): a sign-in
+        // Installed, its sign-in something it doesn't let ACode check (Gemini CLI without its Google file, Qwen, Droid): a sign-in
         // offered all the same, quieter, since it may not need one, and proven by a conversation that opens once it's done.
         <button type="button" className="btn ghost small mb-tool-go" disabled={busy} onClick={onSignIn}>
           Sign in
         </button>
       ) : state === "in" && !accounts ? (
-        // Changing account is rare and reaches past Friday, so it is a small menu, not a button. A tool with accounts of its own
+        // Changing account is rare and reaches past ACode, so it is a small menu, not a button. A tool with accounts of its own
         // (Claude Code, Codex) has each one's sign-in and sign-out on its own row below instead, so nothing opens over its name.
         <MenuButton
           className="icon-btn tiny mb-tool-more"

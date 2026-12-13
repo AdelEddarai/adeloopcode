@@ -1,5 +1,5 @@
 /**
- * Where tokens went, as affectUI's Cost Waterfall rebuilt by hand in Friday's tokens (Arun, 2026-11-27, approving the mock: "looks
+ * Where tokens went, as affectUI's Cost Waterfall rebuilt by hand in ACode's tokens (Arun, 2026-11-27, approving the mock: "looks
  * good"): each part a bar starting where the one above it ended, so the widths add up to the total, the heaviest tagged TOP, and a
  * switch to what it would come to at API price. Three ways in: a reply's token count (one turn, by kind of token), the thread
  * card's Agents header (the thread, by agent and turn) and a crew run's card (the run, by crew mate). Loaded when one is opened:

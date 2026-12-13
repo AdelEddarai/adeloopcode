@@ -7,10 +7,10 @@ import { axePath, iosInput, type IosInput } from "./ios.js";
 
 /**
  * The iOS preview live, on the Mac it runs on (Arun, 2026-10-18: "this feels slow and not responsive at all"). A frame at a
- * time through Friday was a screenshot every 700ms, sent through the server and back as text. This instead is a page served
+ * time through ACode was a screenshot every 700ms, sent through the server and back as text. This instead is a page served
  * by the runner on 127.0.0.1, which the Preview panel shows as it shows a dev server: the simulator's screen as a live stream
  * (AXe's stream-video, MJPEG at up to 30 frames a second), and touches, swipes and typing sent straight back to the runner on
- * the same machine. Nothing goes through Friday, and nothing listens beyond this computer: the address carries a token made
+ * the same machine. Nothing goes through ACode, and nothing listens beyond this computer: the address carries a token made
  * when the runner started, and only these three paths answer.
  */
 
@@ -33,7 +33,7 @@ export async function iosLiveUrl(udid: string): Promise<{ url: string } | { erro
       s.listen(0, "127.0.0.1", () => resolve());
     });
     port = (s.address() as { port: number }).port;
-    // It lives as long as the runner, never longer: never what keeps Friday, or a test of it, running (release check, 2026-12-07:
+    // It lives as long as the runner, never longer: never what keeps ACode, or a test of it, running (release check, 2026-12-07:
     // local-preview-switch's process sat 30 minutes on this server after its test was done).
     s.unref();
     server = s;
@@ -56,7 +56,7 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse) {
 }
 
 /**
- * The simulator's screen as MJPEG (Arun, 2026-10-20: Friday's picture was "softer and less smooth" than Claude's own
+ * The simulator's screen as MJPEG (Arun, 2026-10-20: ACode's picture was "softer and less smooth" than Claude's own
  * simulator panel). The touch helper (ios-hid.ts) reads the simulator's display surface as it is drawn and sends a frame
  * each time it changes, up to 60 a second, as wide as the page asks (its own width in device pixels, so nothing is
  * stretched); AXe's stream-video, the fallback, takes a screenshot a frame and managed about 18 a second. A helper not

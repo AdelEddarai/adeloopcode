@@ -11,7 +11,7 @@ import type { MenuItem } from "./ui.js";
 /**
  * "Your models" in a coding session's Add an agent menus (model-lane.ts; Arun, 2026-11-20: "look into why i cannot load up my
  * local models or api key based models into coding session as add agents"): after the coding tools, one row per model in Settings ›
- * Your models, its name and its host's mark. Picked, Friday Code runs on it on a lane of its own, in the session's folder.
+ * Your models, its name and its host's mark. Picked, ACode Code runs on it on a lane of its own, in the session's folder.
  */
 
 const LOGO: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", google: "Google", gemini: "Google", deepseek: "DeepSeek" };
@@ -68,7 +68,7 @@ export function modelLaneRows(models: readonly OwnChoice[], p: { may: boolean; f
   ];
 }
 
-const notice = (text: string) => dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string) => dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 
 /** Adds the agent: a runner lends the session's folder (shared with the agents already in it) to a new lane named after the model. */
 export async function addModelLane(identity: Identity, state: SessionState, invite: string, m: OwnChoice): Promise<string | null> {
@@ -94,7 +94,7 @@ export function useModelLaneRows(state: SessionState, me: Pick<Member, "id" | "r
   useEffect(() => {
     if (!joining || !state.lanes.some((l) => l.id === joining)) return;
     setJoining(null);
-    window.dispatchEvent(new CustomEvent("friday:focus-lane", { detail: { lane: joining } }));
+    window.dispatchEvent(new CustomEvent("acode:focus-lane", { detail: { lane: joining } }));
   }, [joining, state.lanes]);
   return () => modelLaneRows(models, { may: mayAddModelLane(state, me, can(state, me.id, "control")), full: state.lanes.length >= SESSION_LANES }, (m) => void addModelLane(identity, state, invite, m).then((lane) => lane && setJoining(lane)));
 }

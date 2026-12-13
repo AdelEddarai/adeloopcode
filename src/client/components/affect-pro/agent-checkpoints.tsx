@@ -14,7 +14,7 @@ export type Checkpoint = {
   who?: ReactNode;
   fact?: string;
   lines: { t: Tone; s: string }[];
-  /** What happened after it: "Sent back by Friday with the failing test · 1:14 AM". */
+  /** What happened after it: "Sent back by ACode with the failing test · 1:14 AM". */
   sent?: string;
   counts?: boolean;
   actions?: ReactNode;

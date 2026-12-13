@@ -1,5 +1,5 @@
 /* The project overview (ProjectOverview.tsx): a page in the window, every thread of the project as the kit's Agent Tree on a map
-   you drag and zoom. Measured from affectUI's previews and drawn in Friday's tokens: cards radius 8 on the ring shadow, 13/500
+   you drag and zoom. Measured from affectUI's previews and drawn in ACode's tokens: cards radius 8 on the ring shadow, 13/500
    names over 11px models, 18px chips on a tint of their state, connectors in the border colour. */
 .pov-page {
   --pov-ring: 0 0 0 var(--hair) var(--border-strong), 0 1px 2px rgb(0 0 0 / .05);

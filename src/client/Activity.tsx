@@ -158,7 +158,7 @@ import { taskAllowApplies, can, canDriveLane, driverOf, laneOf, pendingFor, ques
 import { ENGINE_MODEL_INFO, ENGINE_NAMES, ENGINE_TOOLS, liveMachine, MAIN_LANE, modeRefusal, type EngineInfo, type Attachment, type DiffFile, type EngineMode, type EngineTool, type EventBody, type EventType, type Member, type PresenceMember, type SessionEvent, type Thinking, type ToolCall, effortNote, ENGINE_EFFORT_INFO, EFFORT_RESET_NOTE, effortLevelsOf, type EngineEffort } from "../types.js";
 import { api, fileUrl, uploadFile } from "./api.js";
 import { DropOverlay, pickable, uploadAll, useFileDragging } from "./Attach.js";
-import { AgentMark, Avatar, FridayMark, Icon, type IconName } from "./icons.js";
+import { AgentMark, Avatar, ACodeMark, Icon, type IconName } from "./icons.js";
 import { WakeMark } from "./wake-mark.js";
 import { RouteWhy, RoutedForecast, useLearned } from "./RouteWhy.js";
 import { forValue, rankTools, taskTier } from "../routing.js";
@@ -181,7 +181,7 @@ const narrowBox = () => typeof matchMedia === "function" && matchMedia("(max-wid
 import { BriefCard, HoldsLifted, SelfRunLine, ProposedMate } from "./TeamBrief.js";
 import { ProposedSkill } from "./CrewSkills.js";
 import { BudgetLine } from "./TeammateBudget.js";
-import { CheckInLine, HandoffLine, FoldersGiven, TeammateChanged, FridayLine, teamEmpty, mateOn, mergeSends, reconnectTeammate, useTeamVersion, isCheckIn, quietCheckIns, ToolSwitched, MentionBackdrop, MentionText, RoomsNow, namesSomeone, plumbing, teamReply, TeamRun, TeamWorking, TeammateBoxPicker, TeammateFolderCard, RoomFolderCard, TeammateHeader, teammateAgents, teammateMark, teammatesNamed, TeamRecipients, ThreadChip, ThreadHost, foldTeamTalk, pieceOf, TalkGroup, CrewWorkLine, CrewTyping, TypingRow, useLiveHere, isTeamSid, RoomReplyActions, MateChatTop, MateSwitchCard, threadLaneOf, teamEventKind, type TalkPiece, useSentTo, noteLaneRuns, forgetLaneRuns, useSendCopies, learnLanes, queueWhy, queueWhyAll, crewLeadName, RoomIntro, isAgentTalk , matesIn, teamKnown, teamSid, useMateTab, refreshTeam, useTeamNow} from "./Teammates.js";
+import { CheckInLine, HandoffLine, FoldersGiven, TeammateChanged, ACodeLine, teamEmpty, mateOn, mergeSends, reconnectTeammate, useTeamVersion, isCheckIn, quietCheckIns, ToolSwitched, MentionBackdrop, MentionText, RoomsNow, namesSomeone, plumbing, teamReply, TeamRun, TeamWorking, TeammateBoxPicker, TeammateFolderCard, RoomFolderCard, TeammateHeader, teammateAgents, teammateMark, teammatesNamed, TeamRecipients, ThreadChip, ThreadHost, foldTeamTalk, pieceOf, TalkGroup, CrewWorkLine, CrewTyping, TypingRow, useLiveHere, isTeamSid, RoomReplyActions, MateChatTop, MateSwitchCard, threadLaneOf, teamEventKind, type TalkPiece, useSentTo, noteLaneRuns, forgetLaneRuns, useSendCopies, learnLanes, queueWhy, queueWhyAll, crewLeadName, RoomIntro, isAgentTalk , matesIn, teamKnown, teamSid, useMateTab, refreshTeam, useTeamNow} from "./Teammates.js";
 import { WorkflowAsks } from "./WorkflowAsks.js";
 import { useRoomRuns, WorkflowRunCard } from "./WorkflowRunCard.js";
 import { threadsOf } from "./team-threads.js";
@@ -215,9 +215,9 @@ import { Mascot, runMood } from "./Mascot.js";
 import { AgentSwitch, EngineMark, switchesAgent } from "./AgentSwitch.js";
 import type { AccountChoice, EffortChoice } from "./AgentModelPicker.js";
 import { useOwnModels } from "./ownModelStore.js";
-import { friday, handBackWhenDone, handingBack, hasShells, InTerminalNote, LaneTui, openLaneTerminal, preferFriday, TERMINAL_TOOLS, useTuiView, warmLaneTerminal } from "./Terminal.js";
+import { friday, handBackWhenDone, handingBack, hasShells, InTerminalNote, LaneTui, openLaneTerminal, preferACode, TERMINAL_TOOLS, useTuiView, warmLaneTerminal } from "./Terminal.js";
 import { runnableQueue } from "../held.js";
-import { FridayTui } from "./Tui.js";
+import { ACodeTui } from "./Tui.js";
 import { isLocal, startTeam } from "./edition.js";
 import { useCrewAddRows, visitOn } from "./crew-add-local.js";
 import { useModelLaneRows } from "./model-lane-add.js";
@@ -278,7 +278,7 @@ const DecisionDock = lazy(() => import("./DecisionDock.js").then((m) => ({ defau
 import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { handedOn as handedLane } from "../session/projection.js";
 import { isOwnModel } from "../own-model-id.js";
-import { agentLook, FridayFace, handoffTaskText, laneIdByName, laneLabel, reasonFor, suggestTarget, tintOfColor, tintOfEngine, wakesOnItsOwn, type Signals } from "./handoff-ui.js";
+import { agentLook, ACodeFace, handoffTaskText, laneIdByName, laneLabel, reasonFor, suggestTarget, tintOfColor, tintOfEngine, wakesOnItsOwn, type Signals } from "./handoff-ui.js";
 import type { AgentView } from "../agents.js";
 import { RaceCard, raceLanes } from "./Race.js";
 // A race started from Code (ide/race-column.tsx): loaded when one is on screen.
@@ -509,7 +509,7 @@ interface Ctx {
   me: Member;
   /** Which models this workspace may run. */
   plan: Plan;
-  /** This session's workspace is Solo: only its owner steers, and Friday's own agent isn't there. */
+  /** This session's workspace is Solo: only its owner steers, and ACode's own agent isn't there. */
   solo?: boolean;
   /** Solo as the session's own workspace said it, not guessed from the one the app has open: what acts on it waits for this. */
   soloSure?: boolean;
@@ -617,7 +617,7 @@ const HIDDEN = new Set<string>([
   "proof.accepted",
   // A compaction undone: its Compacted line says so itself ("Undone"), so the undo is no row of its own (2026-11-28, the feed test).
   "context.restored",
-  // Friday ending a crew mate's turn that went on with nothing to show: the run's error end that follows says why (app.ts watchQuiet).
+  // ACode ending a crew mate's turn that went on with nothing to show: the run's error end that follows says why (app.ts watchQuiet).
   "run.stuck",
   // What an agent saved to the project's memory ("Remembered: … · Undo"): kept in Memory, not a row in the chat each time (Arun,
   // 2026-11-20: "get rid of this").
@@ -634,7 +634,7 @@ const HIDDEN = new Set<string>([
   // Files an agent holds while it changes them (claim_files): said in the agents' talk and list_agents, not as a row each.
   "files.held",
   "files.released",
-  // A wake set or gone off (wake_me_when): the wake's own message to the agent says it, as Friday's line.
+  // A wake set or gone off (wake_me_when): the wake's own message to the agent says it, as ACode's line.
   "wake.set",
   "wake.fired",
   "wake.cancelled",
@@ -718,7 +718,7 @@ const HIDDEN = new Set<string>([
   "board.checked",
   // Said on its run's card instead (RunReview failedWords).
   "tests.base",
-  // Said on its run's card ("Friday ran npm test after this run: passed").
+  // Said on its run's card ("ACode ran npm test after this run: passed").
   "repo.checked",
   // Said under its answer ("Unverified: it said the tests pass…"), claims.ts.
   "claim.checked",
@@ -843,7 +843,7 @@ export function group(events: SessionEvent[], streaming: boolean | ReadonlySet<s
     if (t === "instruction") {
       const b = ev.body as Extract<EventBody, { type: "instruction" }>;
       // A yes to a command is not what the run is for: the run that follows it is still about the ask before it, and
-      // the commands that stopped to ask belong to it too, since that is the run that does what was asked about. Friday's
+      // the commands that stopped to ask belong to it too, since that is the run that does what was asked about. ACode's
       // own "[session] Carry on" isn't either: what it carries on is the ask before it.
       const standIn = !!b.approval || b.text.startsWith("[session]");
       if (!standIn) lastAsk.set(lane, { who: ev.actor.name, text: b.text });
@@ -861,7 +861,7 @@ export function group(events: SessionEvent[], streaming: boolean | ReadonlySet<s
     }
     if (t === "memory.saved" && runs.get(lane) && (ev.body as Extract<EventBody, { type: "memory.saved" }>).text) runs.get(lane)!.decided.push((ev.body as Extract<EventBody, { type: "memory.saved" }>).text);
     if (!shown) continue;
-    // Friday setting an agent out of usage to carry on by itself is said once, in that turn's own line (LimitNote), not again as
+    // ACode setting an agent out of usage to carry on by itself is said once, in that turn's own line (LimitNote), not again as
     // a row of its own (audit CODE-5 A, Arun 2026-11-04). Somebody setting it by hand is still a row.
     if (t === "resume.scheduled" && (ev.body as Extract<EventBody, { type: "resume.scheduled" }>).auto) continue;
     // A settings change with nothing to say is not a row. Switching model is
@@ -979,7 +979,7 @@ export function group(events: SessionEvent[], streaming: boolean | ReadonlySet<s
     // A card the agent draws as it works, or its update, closes nothing: its turn goes on in the same block, steps and all, and the
     // card is drawn in that reply, under its words (Arun, 2026-11-17: "make sure everything is lined up properly"). One drawn with no
     // turn open is a row of its own.
-    // A proof clip Friday recorded after the run (ProofClipCard.tsx): a row of its own, under the work it shows.
+    // A proof clip ACode recorded after the run (ProofClipCard.tsx): a row of its own, under the work it shows.
     if (t === "proof.clip" || t === "proof.status" || t === "proof.tests") {
       items.push({ kind: "event", ev });
       continue;
@@ -1203,7 +1203,7 @@ export function jumpTo(seq: number, again = true): void {
   }
   // Older than the feed shows (FEED_WINDOW): the feed opens back to it, then the jump is made once it is drawn.
   if (again && seq < first && document.querySelector(".feed-earlier")) {
-    dispatchEvent(new CustomEvent("friday:feed-from", { detail: seq }));
+    dispatchEvent(new CustomEvent("acode:feed-from", { detail: seq }));
     requestAnimationFrame(() => requestAnimationFrame(() => jumpTo(seq, false)));
     return;
   }
@@ -1346,8 +1346,8 @@ function ActivityFeed({
   // Opened back to an older point by a jump (jumpTo), from anywhere in the app.
   useEffect(() => {
     const open = (e: Event) => setFrom((cur) => Math.min(cur ?? Infinity, Number((e as CustomEvent<number>).detail)));
-    addEventListener("friday:feed-from", open);
-    return () => removeEventListener("friday:feed-from", open);
+    addEventListener("acode:feed-from", open);
+    return () => removeEventListener("acode:feed-from", open);
   }, []);
   // Another agent's feed, or another filter, starts at its newest again.
   const windowOf = `${sid}|${laneFilter}|${filter}`;
@@ -1395,7 +1395,7 @@ function ActivityFeed({
   if (state.options.team) allLabel = "Crew room";
   const hiddenIds = everyone.filter((id) => !inSight.has(id));
   const pickLane = (id: string) => setLaneFilter(id);
-  // The name the feed, the box and the sidebar use (agent-name.ts): the main tab read "Main" over "Friday Code"'s answers (C-14).
+  // The name the feed, the box and the sidebar use (agent-name.ts): the main tab read "Main" over "ACode Code"'s answers (C-14).
   const ownerOf = (id: string) => {
     const engine = state.engines[id];
     const mine = engine?.hostId === me.id ? `${me.name.split(/\s+/)[0]}'s ` : "";
@@ -1483,7 +1483,7 @@ function ActivityFeed({
   const [addMenu, setAddMenu] = useState<{ x: number; y: number } | null>(null);
   /** Your crew mates, first in the add menu (crew-add-local.tsx; Code and Crew, connected). */
   const crewAddRows = useCrewAddRows(state, me, identity);
-  /** Your own models, after the coding tools: each a lane of its own here, Friday Code on that model (model-lane-add.tsx). */
+  /** Your own models, after the coding tools: each a lane of its own here, ACode Code on that model (model-lane-add.tsx). */
   const modelAddRows = useModelLaneRows(state, me, identity, invite);
   /** The agent tab menu, and which agent it is for: the one in view, or the tab right-clicked. */
   const [kindMenu, setKindMenu] = useState<{ x: number; y: number; lane?: string } | null>(null);
@@ -1495,8 +1495,8 @@ function ActivityFeed({
   useEffect(() => {
     if (pin) return;
     const on = (e: Event) => !offstage() && setKindMenu((e as CustomEvent<{ x: number; y: number; lane?: string }>).detail);
-    addEventListener("friday:agent-menu", on);
-    return () => removeEventListener("friday:agent-menu", on);
+    addEventListener("acode:agent-menu", on);
+    return () => removeEventListener("acode:agent-menu", on);
   }, [pin]);
   const [askRemove, removeUI] = useConfirm();
   // Which agent the composer is writing to. Filtering the feed to one follows
@@ -1549,8 +1549,8 @@ function ActivityFeed({
       setLaneFilter(lane);
       requestAnimationFrame(() => document.getElementById("composer-input")?.focus());
     };
-    window.addEventListener("friday:focus-lane", on);
-    return () => window.removeEventListener("friday:focus-lane", on);
+    window.addEventListener("acode:focus-lane", on);
+    return () => window.removeEventListener("acode:focus-lane", on);
   }, [pin]);
   const lanes = state.lanes;
   // Carried on over each event as it comes, rather than made again from the whole log (log-memo.ts).
@@ -1670,7 +1670,7 @@ function ActivityFeed({
   // Only what was already there when the room opened is "new since you looked": what arrives while you watch, you saw arrive.
   const lastAtOpen = useRef(0);
   if (seenAtOpen.current === null && seenSeq !== undefined) (seenAtOpen.current = seenSeq), (lastAtOpen.current = events.at(-1)?.seq ?? 0);
-  // Only what is news counts: something an agent said or another person wrote. Friday's notes and settings changes made as you
+  // Only what is news counts: something an agent said or another person wrote. ACode's notes and settings changes made as you
   // (a new teammate's effort set as it was made) put "New since you looked" over a chat with nothing new in it (2026-10-27 audit).
   const news = (e: SessionEvent) => e.actor.id !== me.id && ((e.body.type === "agent.message" && !!e.body.text.trim()) || ((e.body.type === "instruction" || e.body.type === "suggestion" || e.body.type === "chat") && e.actor.kind === "human"));
   const firstUnseen = seenAtOpen.current ? eventsAfter(events, seenAtOpen.current).find((e) => e.seq > seenAtOpen.current! && e.seq <= lastAtOpen.current && news(e))?.seq : undefined;
@@ -1844,7 +1844,7 @@ function ActivityFeed({
     teamGroup = (it) => {
       const g = folded.groups.get(keyOf(it));
       if (!g) return null;
-      // Crew work goes to the Crew room; Friday's own notes to this crew mate (a switch to its fallback, a carry-on) stay here, folded.
+      // Crew work goes to the Crew room; ACode's own notes to this crew mate (a switch to its fallback, a carry-on) stay here, folded.
       if (room && isLocal()) {
         // Said in the room as a group chat, a row per message (crew-talk.tsx CrewTalk): an agent's message or update by its event,
         // anything else in the stretch as it is drawn on its own.
@@ -1946,7 +1946,7 @@ function ActivityFeed({
     onOpen?.("preview");
     if (args.ios === true) return askIosPreview(sid, false);
     // Once the server has registered it, and again when it should be up.
-    for (const ms of [1500, 6000, 20000]) setTimeout(() => dispatchEvent(new Event("friday:preview-started")), ms);
+    for (const ms of [1500, 6000, 20000]) setTimeout(() => dispatchEvent(new Event("acode:preview-started")), ms);
   }, [events]); // eslint-disable-line react-hooks/exhaustive-deps
   // A coding tool's own show_preview (the friday MCP tool, agent-mesh.ts): the page it asked for, opened in its tab, once,
   // when it was just asked. The iOS app likewise.
@@ -1979,7 +1979,7 @@ function ActivityFeed({
     const recent = fresh.filter((e) => Date.now() - e.ts < 60_000);
     // A site a server says it is serving, not any local address: an API, a database or a model server mentioned in code is not
     // something to look at (servedUrlIn).
-    // "Preview: ios" (the line Friday asks every coding tool to print, engine/hub.ts SYSTEM_NOTE): the iOS app, built and run
+    // "Preview: ios" (the line ACode asks every coding tool to print, engine/hub.ts SYSTEM_NOTE): the iOS app, built and run
     // in a simulator on this Mac, in the Preview panel's iOS side.
     const ios = recent.some((e) => e.body.type === "agent.message" && /^\s*preview:\s*ios\s*$/im.test(e.body.text));
     if (ios) {
@@ -2045,8 +2045,8 @@ function ActivityFeed({
       if (d?.sid) d.handled = true;
       void reconnectLane(ctxRef.current, lane).then(() => d?.reply?.({ ok: true }));
     };
-    window.addEventListener("friday:reconnect-lane", on);
-    return () => window.removeEventListener("friday:reconnect-lane", on);
+    window.addEventListener("acode:reconnect-lane", on);
+    return () => window.removeEventListener("acode:reconnect-lane", on);
   }, [pin]);
   // Asked from outside the box (the Work rail's "Carry on"): sent the way the box sends it, my agent started first if it isn't
   // running here, then switched to what the message calls for. Sent bare, it sat "Queued" behind an agent nobody started while
@@ -2073,8 +2073,8 @@ function ActivityFeed({
       void go().then(d.reply);
     };
     let alive = true;
-    window.addEventListener("friday:ask-lane", on);
-    return () => ((alive = false), window.removeEventListener("friday:ask-lane", on));
+    window.addEventListener("acode:ask-lane", on);
+    return () => ((alive = false), window.removeEventListener("acode:ask-lane", on));
   }, [pin]);
   // "Leave it" on the IDE's restore bar (RestoreBar.tsx): the lane's cut run is ended for good, its queue cleared, so the tool is not
   // handed the turn again when it is next brought back. (Review, 2026-11-19.)
@@ -2086,8 +2086,8 @@ function ActivityFeed({
       d.handled = true;
       void ctxRef.current.send({ type: "run.cancel", ...(d.lane !== MAIN_LANE ? { lane: d.lane } : {}) }).then(d.reply);
     };
-    window.addEventListener("friday:stop-lane", on);
-    return () => window.removeEventListener("friday:stop-lane", on);
+    window.addEventListener("acode:stop-lane", on);
+    return () => window.removeEventListener("acode:stop-lane", on);
   }, [pin]);
 
   // Opening a session brings its coding tools back: an agent of mine that is offline is started again on its folder, if that
@@ -2137,7 +2137,7 @@ function ActivityFeed({
   // session is: a new one on every render had React look through the whole feed for its readers on every live event.
   const patchSource = useMemo(() => ({ sid: ctx.sid, invite: ctx.invite }), [ctx.sid, ctx.invite]);
   // One agent as a terminal (Arun, 2026-10-30: "LIKE HERDR DOES IT… A TOGGLE… SWTICHING FROM GUI TO TUI", "a custom TUI for like
-  // all of the coding tools"): Friday's own TUI for any agent in view (Tui.tsx), and from there, for Claude Code and Codex on
+  // all of the coding tools"): ACode's own TUI for any agent in view (Tui.tsx), and from there, for Claude Code and Codex on
   // this person's computer, the tool's own screen on the same conversation (Terminal.tsx LaneTui), its turns held meanwhile.
   // Code sessions only: a Crew room or a Work session reads as it is.
   const tuiHere = !replaying && !state.options.team && !state.options.work;
@@ -2145,16 +2145,16 @@ function ActivityFeed({
   const tuiTool = tuiLane ? state.engines[tuiLane]?.tool : undefined;
   const nativeCan = !!tuiLane && !!tuiTool && state.engines[tuiLane]?.hostId === me.id && TERMINAL_TOOLS.has(tuiTool) && hasShells();
   const [tuiView, setTuiView] = useTuiView();
-  // Sent back to Friday's view (← friday) while its tool finishes in its screen: Friday's view at once, the screen handed back after.
+  // Sent back to ACode's view (← friday) while its tool finishes in its screen: ACode's view at once, the screen handed back after.
   // Back to chat while its tool works there: chat at once, the screen handed back once the tool is done.
   const nativeOn = nativeCan && !!state.terminals?.[tuiLane!] && !friday(sid, tuiLane!) && (tuiView || !handingBack(sid, tuiLane!));
   const [, redraw] = useState(0);
-  const toFriday = (l: string) => (preferFriday(sid, l, true), handBackWhenDone(sid, invite, l), redraw((n) => n + 1));
+  const toACode = (l: string) => (preferACode(sid, l, true), handBackWhenDone(sid, invite, l), redraw((n) => n + 1));
   // All agents too: every agent's own screen side by side (Arun, 2026-10-30: "also do it for the all agents tab too").
   const ftuiAll = tuiView && laneFilter === ALL && tuiHere && everyone.length > 0;
-  // A coding tool's own screen is the terminal view, always; Friday's TUI only for an agent sent to it (← friday), a tool with no
+  // A coding tool's own screen is the terminal view, always; ACode's TUI only for an agent sent to it (← friday), a tool with no
   // screen to resume in, and All agents (Arun, 2026-10-30: "always load on native coding tool terminal the friday TUI will be
-  // only visible if selected"). While its screen opens, or if it can't, the view says so rather than showing Friday's.
+  // only visible if selected"). While its screen opens, or if it can't, the view says so rather than showing ACode's.
   const wantsNative = !!tuiLane && tuiView && nativeCan && !friday(sid, tuiLane);
   // Why its screen didn't open, as of which attach of its runner: once it attaches again (a restart, a reconnect), it is tried
   // again by itself rather than waiting on Try again.
@@ -2163,7 +2163,7 @@ function ActivityFeed({
   for (const [l, e] of Object.entries(nativeErrs)) if (e.seq === (state.engines[l]?.sinceSeq ?? -1)) nativeErr[l] = e.msg;
   const laneOnline = !!tuiLane && !!state.engines[tuiLane]?.online;
   // At work, or with work about to start: switching views never stops it (Arun, 2026-10-30: "dont make the thing stop when
-  // witching from GUI to TUI or TUI to GUI"). Its turn goes on in Friday's view, and its own screen opens once it is done.
+  // witching from GUI to TUI or TUI to GUI"). Its turn goes on in ACode's view, and its own screen opens once it is done.
   const atWork = (l: string) => {
     const st = runOf(state, l).status;
     return st === "running" || st === "waiting_for_human" || (st !== "paused" && runnableQueue(events, l, pendingFor(state, l)).length > 0);
@@ -2173,11 +2173,11 @@ function ActivityFeed({
   const ftuiOn = (!!tuiLane && tuiView && !nativeOn && (!wantsNative || tuiBusy)) || ftuiAll;
   const tuiOn = nativeOn || ftuiOn || nativeWaiting;
   const toNative = async () => {
-    preferFriday(sid, tuiLane!, false);
+    preferACode(sid, tuiLane!, false);
     const r = await openLaneTerminal(sid, invite, tuiLane!);
     if ("error" in r && !r.busy) ctx.notify(r.error);
   };
-  // Something for an agent open in its own screen (another agent's message, a nudge): the screen goes back to Friday as soon as
+  // Something for an agent open in its own screen (another agent's message, a nudge): the screen goes back to ACode as soon as
   // its tool is waiting and its person isn't typing, the turn runs, and the screen opens again after it. The terminal view never
   // holds the team's work up.
   const takeBack = !secondary && hasShells() ? Object.keys(state.terminals ?? {}).filter((l) => state.engines[l]?.hostId === me.id && runOf(state, l).status !== "paused" && runnableQueue(events, l, pendingFor(state, l)).length > 0) : [];
@@ -2186,10 +2186,10 @@ function ActivityFeed({
     for (const l of takeBackKey ? takeBackKey.split(",") : []) handBackWhenDone(sid, invite, l, { typedFor: 15_000 });
   }, [takeBackKey, sid]); // eslint-disable-line react-hooks/exhaustive-deps
   // The terminal view is the tool's own wherever it can be (Arun, 2026-10-30: "make sure the terminal view is using native
-  // view"): Claude Code or Codex on this computer opens on its conversation, its turns held, as the view comes to it. Friday's
+  // view"): Claude Code or Codex on this computer opens on its conversation, its turns held, as the view comes to it. ACode's
   // TUI is for the rest, for one that couldn't open (said once), and for an agent its person sent back to it ("← friday").
   // Every other agent here that opens in its own screen, started ahead in the background, so its tab is instant (warmLaneTerminal):
-  // only the main chat does it, one at a time, and never one sent back to Friday's view.
+  // only the main chat does it, one at a time, and never one sent back to ACode's view.
   // An agent at work is left to it, and started ahead once it is done.
   const warmable = !secondary && tuiView && tuiHere && hasShells() ? everyone.filter((l) => l !== tuiLane && state.engines[l]?.hostId === me.id && state.engines[l]?.online && TERMINAL_TOOLS.has(state.engines[l]?.tool ?? "") && !state.terminals?.[l] && !friday(sid, l) && !atWork(l)) : [];
   const warmKey = warmable.join(",");
@@ -2203,7 +2203,7 @@ function ActivityFeed({
         const r = await warmLaneTerminal(sid, invite, lane, state.engines[lane]?.computer ?? state.engines[lane]?.machine);
         // Still finishing (its runner letting the turn go): asked again in a moment.
         if (r?.busy) setTimeout(() => !gone && setRewarm((n) => n + 1), 2_000);
-        else if (r) (preferFriday(sid, lane, "briefly"), redraw((n) => n + 1));
+        else if (r) (preferACode(sid, lane, "briefly"), redraw((n) => n + 1));
       }
     })();
     return () => void (gone = true);
@@ -2326,8 +2326,8 @@ function ActivityFeed({
                     // Dragged onto the chat, it opens in a column beside the agent in view (SessionView).
                     e.dataTransfer.setData(AGENT_DRAG, id);
                     e.dataTransfer.effectAllowed = "copy";
-                    dispatchEvent(new CustomEvent("friday:agent-drag", { detail: { lane: id } }));
-                  }} onDragEnd={id === "all" ? undefined : () => dispatchEvent(new CustomEvent("friday:agent-drag", { detail: { lane: null } }))} aria-label={st ? `${name}: ${st.line}` : name} style={look ? ({ "--tint": look.tint } as React.CSSProperties) : undefined} onClick={(e) => {
+                    dispatchEvent(new CustomEvent("acode:agent-drag", { detail: { lane: id } }));
+                  }} onDragEnd={id === "all" ? undefined : () => dispatchEvent(new CustomEvent("acode:agent-drag", { detail: { lane: null } }))} aria-label={st ? `${name}: ${st.line}` : name} style={look ? ({ "--tint": look.tint } as React.CSSProperties) : undefined} onClick={(e) => {
                     if (laneFilter !== id) return pickLane(id);
                     const r = e.currentTarget.getBoundingClientRect();
                     setKindMenu(kindMenu ? null : { x: r.left, y: r.bottom + 4 });
@@ -2532,7 +2532,7 @@ function ActivityFeed({
       {nativeOn ? (
         // One per agent: kept across a switch, it ran the last agent's line in the next one's screen (Arun, 2026-10-30: "it properly
         // switches the native terminals based on the coding tool lane").
-        <LaneTui key={`${sid}|${tuiLane}`} sid={sid} invite={invite} lane={tuiLane!} tool={tuiTool!} live={live?.[tuiLane!]} title={laneLabel(state, tuiLane!)} {...((state.engines[tuiLane!]?.computer ?? state.engines[tuiLane!]?.machine) ? { machine: (state.engines[tuiLane!]!.computer ?? state.engines[tuiLane!]!.machine)! } : {})} onBack={() => toFriday(tuiLane!)} />
+        <LaneTui key={`${sid}|${tuiLane}`} sid={sid} invite={invite} lane={tuiLane!} tool={tuiTool!} live={live?.[tuiLane!]} title={laneLabel(state, tuiLane!)} {...((state.engines[tuiLane!]?.computer ?? state.engines[tuiLane!]?.machine) ? { machine: (state.engines[tuiLane!]!.computer ?? state.engines[tuiLane!]!.machine)! } : {})} onBack={() => toACode(tuiLane!)} />
       ) : nativeWaiting ? (
         <div className="lane-tui lane-tui-wait" role="status">
           {nativeErr[tuiLane!] ? (
@@ -2544,8 +2544,8 @@ function ActivityFeed({
                 <button type="button" className="btn small" onClick={() => (setNativeErr(({ [tuiLane!]: _gone, ...rest }) => rest), setRetry((n) => n + 1))}>
                   Try again
                 </button>
-                <button type="button" className="link-btn small" onClick={() => (preferFriday(sid, tuiLane!, true), setRetry((n) => n + 1))}>
-                  Use Friday's view
+                <button type="button" className="link-btn small" onClick={() => (preferACode(sid, tuiLane!, true), setRetry((n) => n + 1))}>
+                  Use ACode's view
                 </button>
               </span>
             </>
@@ -2554,7 +2554,7 @@ function ActivityFeed({
           )}
         </div>
       ) : ftuiAll ? (
-        // All agents: each one's own screen side by side, its tool's where it has one and Friday's for the rest (Arun, 2026-10-30:
+        // All agents: each one's own screen side by side, its tool's where it has one and ACode's for the rest (Arun, 2026-10-30:
         // "make sure terminal view works for the all agents tab"). One terminal for everyone had every agent held and nothing
         // sent there ran.
         // The last pane takes what its row leaves, so three agents are two above and one across, never an empty quarter (Arun,
@@ -2563,7 +2563,7 @@ function ActivityFeed({
           {everyone.map((l) => {
             const tool = state.engines[l]?.tool;
             const native = !!tool && TERMINAL_TOOLS.has(tool) && state.engines[l]?.hostId === me.id && hasShells() && !friday(sid, l);
-            if (native && state.terminals?.[l]) return <LaneTui key={`${sid}|${l}`} sid={sid} invite={invite} lane={l} tool={tool} live={live?.[l]} title={laneLabel(state, l)} {...((state.engines[l]?.computer ?? state.engines[l]?.machine) ? { machine: (state.engines[l]!.computer ?? state.engines[l]!.machine)! } : {})} onBack={() => toFriday(l)} />;
+            if (native && state.terminals?.[l]) return <LaneTui key={`${sid}|${l}`} sid={sid} invite={invite} lane={l} tool={tool} live={live?.[l]} title={laneLabel(state, l)} {...((state.engines[l]?.computer ?? state.engines[l]?.machine) ? { machine: (state.engines[l]!.computer ?? state.engines[l]!.machine)! } : {})} onBack={() => toACode(l)} />;
             if (native && !atWork(l) && state.engines[l]?.online)
               return (
                 <div key={`${sid}|${l}`} className="lane-tui lane-tui-wait" role="status">
@@ -2571,7 +2571,7 @@ function ActivityFeed({
                 </div>
               );
             return (
-              <FridayTui
+              <ACodeTui
                 key={`${sid}|${l}`}
                 sid={sid}
                 lanes={[l]}
@@ -2582,13 +2582,13 @@ function ActivityFeed({
                 send={send}
                 notify={ctx.notify}
                 onChat={() => setTuiView(false)}
-                {...(native ? { onNative: () => (preferFriday(sid, l, false), redraw((n) => n + 1)) } : {})}
+                {...(native ? { onNative: () => (preferACode(sid, l, false), redraw((n) => n + 1)) } : {})}
               />
             );
           })}
         </div>
       ) : ftuiOn ? (
-        <FridayTui
+        <ACodeTui
           key={`${sid}|${tuiLane}`}
           sid={sid}
           lanes={[tuiLane!]}
@@ -2617,7 +2617,7 @@ function ActivityFeed({
           {state.options.team && laneFilter === ALL && <RoomIntro sid={sid} />}
           {/* A workflow in this room waiting for your OK (WorkflowAsks.tsx): at the top, where it can't be missed. */}
           {state.options.team && laneFilter === ALL && ctx.identity && <WorkflowAsks identity={ctx.identity} sid={sid} />}
-          {state.options.team && laneFilter === ALL && <RoomsNow sid={sid} identity={ctx.identity} empty={visible.length === 0} onOpen={(r) => dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: r.sid, invite: r.invite } }))} />}
+          {state.options.team && laneFilter === ALL && <RoomsNow sid={sid} identity={ctx.identity} empty={visible.length === 0} onOpen={(r) => dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: r.sid, invite: r.invite } }))} />}
           {visible.length === 0 ? (
             // A crew mate's empty chat is its greeting (MateHello), which says if it is offline too.
             isLocal() && state.options.team && laneFilter !== ALL ? null : <ConversationEmptyState
@@ -2852,7 +2852,7 @@ function ActivityFeed({
             if (state.options.work) gauge = null;
             // Nor in the open-source build: the usage under the box is gone (Arun, 2026-11-16: "remove this usage limit thing"); the
             // thread card's foot and Usage still say it.
-            // Except for Friday's agent on an own model (the local-models mock's 1D): its window is the one that runs out, so its ring
+            // Except for ACode's agent on an own model (the local-models mock's 1D): its window is the one that runs out, so its ring
             // shows, once a step has said how full it is (agent/window.ts).
             const ownRing = !eng?.tool && !!events.findLast((e) => (e.lane ?? MAIN_LANE) === target && e.body.type === "agent.message" && !!e.body.context && !!e.body.window);
             if (isLocal() && !ownRing) gauge = null;
@@ -2898,7 +2898,7 @@ function PendingRun({ ctx, lane, since }: { ctx: Ctx; lane: string; since: numbe
     <div className={extra ? "feed-item agent-lane" : "feed-item"} data-lane={lane} data-pending-run="" style={extra ? ({ "--tint": agentLook(ctx.state, lane).tint } as React.CSSProperties) : undefined}>
       <div className="rsp">
         <span className="rsp-avatar" aria-hidden>
-          {tool ? <EngineMark tool={tool} size={15} /> : <FridayFace state={ctx.state} lane={lane} mood={runMood({ active: true, outcome: undefined, failing: 0 })} size={26} still={false} />}
+          {tool ? <EngineMark tool={tool} size={15} /> : <ACodeFace state={ctx.state} lane={lane} mood={runMood({ active: true, outcome: undefined, failing: 0 })} size={26} still={false} />}
         </span>
         <div className="rsp-main">
           <div className="rsp-head">
@@ -3036,7 +3036,7 @@ async function reconnectLane(ctx: Ctx, lane: string, quiet = false): Promise<voi
   }
 }
 
-/** A message for an agent from outside the composer, answered when it has gone (or hasn't): see "friday:ask-lane". */
+/** A message for an agent from outside the composer, answered when it has gone (or hasn't): see "acode:ask-lane". */
 export interface AskLane {
   lane: string;
   text: string;
@@ -3068,7 +3068,7 @@ async function askLane(ctx: Ctx, lane: string, text: string): Promise<{ ok: bool
 const switchedWhy = new Map<string, string>();
 
 /**
- * What the mode pill's hover says after a switch Friday made by itself: why it is in a mode other than the one you picked, and
+ * What the mode pill's hover says after a switch ACode made by itself: why it is in a mode other than the one you picked, and
  * nothing once it is back in yours, which needs no reason. "Auto, the run it was switched for is over" stayed on the pill after
  * every question-only run (2026-11-04 retest).
  */
@@ -3077,7 +3077,7 @@ export function switchNote(to: { mode: string; why: string }, hand: string, name
 }
 
 /**
- * Back to the mode picked by hand, for a lane an older Friday switched by itself (smartReach.ts revertTo). Friday no longer picks a
+ * Back to the mode picked by hand, for a lane an older ACode switched by itself (smartReach.ts revertTo). ACode no longer picks a
  * mode from the words (Arun, 2026-11-30: "do not auto switch modes"), so this only ever puts the person's own choice back.
  */
 async function smartSwitch(ctx: Ctx, lane: string, want: Reach | null, _settled = false, quiet = false): Promise<void> {
@@ -3110,7 +3110,7 @@ async function smartSwitch(ctx: Ctx, lane: string, want: Reach | null, _settled 
   }
 }
 
-/** An instruction Friday or the reviewer gave the agent: one line saying what it was, and the text itself on request. */
+/** An instruction ACode or the reviewer gave the agent: one line saying what it was, and the text itself on request. */
 function SystemAsk({ ev }: { ev: Ev<"instruction"> }) {
   const [open, setOpen] = useState(false);
   const t = ev.body.text;
@@ -3118,22 +3118,22 @@ function SystemAsk({ ev }: { ev: Ev<"instruction"> }) {
     ev.actor.id === "reviewer"
       ? "The second review's findings went back to the agent"
       : t.startsWith("[ci]")
-        ? "Friday handed the failing checks to the agent"
+        ? "ACode handed the failing checks to the agent"
         : t.startsWith("[review]")
-          ? "Friday passed the new review comments to the agent"
+          ? "ACode passed the new review comments to the agent"
           : ev.body.verify
-            ? `Friday sent its check back to the agent · try ${/\(try (\d+) of/.exec(t)?.[1] ?? "2"} of 3`
+            ? `ACode sent its check back to the agent · try ${/\(try (\d+) of/.exec(t)?.[1] ?? "2"} of 3`
           : t.startsWith("The check failed: ")
             ? "The Captain sent the failing check back to the agent"
-            : t.startsWith("[Friday] The parts of ")
+            : t.startsWith("[ACode] The parts of ")
               ? "The Captain asked the agent to look over the parts together"
               : wakeOf(t)
-                ? `Friday woke it: ${wakeOf(t)!.reason}`
+                ? `ACode woke it: ${wakeOf(t)!.reason}`
                 : t.startsWith("[Goal] ")
                   ? `Goal check: ${/^\[Goal\] Check on your goal "(.+?)"/.exec(t)?.[1] ?? "its goal"}`
                   : t.startsWith("[Check-in] ")
-                  ? "Friday ran its routine"
-                  : "Friday asked the agent to carry on";
+                  ? "ACode ran its routine"
+                  : "ACode asked the agent to carry on";
   return (
     <div className="sys-ask">
       <Notice ev={ev} icon={ev.actor.id === "reviewer" ? ShieldCheckIcon : ev.body.keepGoing ? PlayIcon : GitPullRequestIcon} tone="control">
@@ -3234,7 +3234,7 @@ function RuleOffer({ ev, ctx }: { ev: Ev<"brain.check.proposed">; ctx: Ctx }) {
 }
 
 /**
- * A mistake agents were corrected for came back after they had been told (brain.ts): Friday offers the command that would catch
+ * A mistake agents were corrected for came back after they had been told (brain.ts): ACode offers the command that would catch
  * it, run after every change in the repository from then on. One press each way; the answer is said in the session (and closes
  * the Needs you item), so the card shows it once answered, wherever that was.
  */
@@ -3264,7 +3264,7 @@ function CheckOffer({ ev, ctx }: { ev: Ev<"brain.check.proposed">; ctx: Ctx }) {
         {answered ? null : (
           <>
             {" "}
-            Add <code>{b.command}</code> as a check Friday runs after every change there?
+            Add <code>{b.command}</code> as a check ACode runs after every change there?
             <span className="check-offer-acts">
               <button type="button" className="btn primary small" disabled={busy || !!ctx.replaying} onClick={() => void answer(true)}>
                 Add the check
@@ -3294,7 +3294,7 @@ function CheckOffer({ ev, ctx }: { ev: Ev<"brain.check.proposed">; ctx: Ctx }) {
 function ImportedNotice({ ev }: { ev: Ev<"session.imported"> }) {
   const b = ev.body;
   // Open or shut as it was left, on this device: it shut again at every reload (2026-10-27 audit).
-  const key = `friday.imported.open:${ev.seq}:${ev.ts}`;
+  const key = `acode.imported.open:${ev.seq}:${ev.ts}`;
   const [open, setOpenState] = useState(() => {
     try {
       return localStorage.getItem(key) === "1";
@@ -3420,7 +3420,7 @@ function AttachmentList({ atts, ctx, align }: { atts: Attachment[]; ctx: Ctx; al
 function OpenSession({ sid }: { sid: string }) {
   if (!loadRecents().some((r) => r.sid === sid)) return null;
   return (
-    <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid } }))}>
+    <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid } }))}>
       Open
     </button>
   );
@@ -3544,7 +3544,7 @@ function PeerRow({ open: startOpen, tool, who, where, first, at, text, note, wai
           <span className="peer-row-gap" />
           {actions}
           {openSid && (
-            <button type="button" className="btn ghost small" onClick={() => window.dispatchEvent(new CustomEvent("friday:open-session", { detail: { sid: openSid } }))}>
+            <button type="button" className="btn ghost small" onClick={() => window.dispatchEvent(new CustomEvent("acode:open-session", { detail: { sid: openSid } }))}>
               Open thread
             </button>
           )}
@@ -3759,7 +3759,7 @@ function sendAgain(ctx: Ctx, text: string) {
 
 /** Who has read the person's message in a crew room, said once under their latest: "Seen by Nova", "Seen by Nova and Kit". */
 function seenNames(seq: number, said: string, copies: { lane: string; seq: number }[] | null, delivered: Set<number>, state: SessionState, ctx: Ctx): ReactNode {
-  const last = ctx.events.findLast((e) => e.body.type === "instruction" && e.actor.id === ctx.me.id && !e.body.text.startsWith("[Friday] "));
+  const last = ctx.events.findLast((e) => e.body.type === "instruction" && e.actor.id === ctx.me.id && !e.body.text.startsWith("[ACode] "));
   if (!last || (last.seq !== seq && !(copies ?? []).some((c) => c.seq === last.seq))) return null;
   const lanes = copies ? copies.filter((c) => delivered.has(c.seq)).map((c) => c.lane) : [said];
   const names = [...new Set(lanes.map((l) => agentNameFor(state, l)))];
@@ -3804,7 +3804,7 @@ function HumanMessage({ ev, ctx }: { ev: Ev<"instruction"> | Ev<"suggestion">; c
   waitWhy = queuedNames?.length ? queueWhyAll((copies ?? []).filter((c) => stillPending(state, c.lane, delivered).includes(c.seq)).map((c) => c.lane)) : state.options.team ? queueWhy(ev.lane ?? MAIN_LANE) : null;
   // A check-in asked of a teammate (teammates.ts) is a line, not a message from the person.
   if (state.options.team && b.type === "instruction" && isCheckIn(b.text)) return <CheckInLine text={b.text} lane={ev.lane ?? MAIN_LANE} stamp={<Stamp ev={ev} />} />;
-  if (state.options.team && b.type === "instruction" && b.text.startsWith("[Friday] ")) return <FridayLine text={b.text} lane={ev.lane ?? MAIN_LANE} stamp={<Stamp ev={ev} />} />;
+  if (state.options.team && b.type === "instruction" && b.text.startsWith("[ACode] ")) return <ACodeLine text={b.text} lane={ev.lane ?? MAIN_LANE} stamp={<Stamp ev={ev} />} />;
   let shown: ReactNode = b.text;
   // A refactor plan's "Go ahead" (RefactorPlanCard): said as the short line the person pressed, the full instruction a press away.
   if (b.type === "instruction" && isGoAhead(b.text)) shown = <GoAheadText text={b.text} />;
@@ -3890,7 +3890,7 @@ function HumanMessage({ ev, ctx }: { ev: Ev<"instruction"> | Ev<"suggestion">; c
   can.current = () => ({ ...(forks ? { fork } : {}), again: () => sendAgain(ctx, b.text), ...(mayRewind ? { rewind } : {}), ...decideAction(ctx, ev.seq) });
 
   // Going back to before this message: its files, and the agent's memory of what followed. Only where there is a checkpoint to go to,
-  // only while nothing is running, and only for who can undo. A coding tool keeps its own conversation, which Friday can't wind back:
+  // only while nothing is running, and only for who can undo. A coding tool keeps its own conversation, which ACode can't wind back:
   // there it is the files only, said so, and the log keeps everything after (Claude Code, Zed and Factory restore code alone too).
   const checkpoint = b.type === "instruction" && !b.text.startsWith("[session]") ? ctx.checkpoints.get(ev.seq) : undefined;
   const anyRunning = state.run.status === "running" || Object.values(state.laneRuns).some((r) => r.status === "running");
@@ -3900,7 +3900,7 @@ function HumanMessage({ ev, ctx }: { ev: Ev<"instruction"> | Ev<"suggestion">; c
     if (inColumn) {
       // `onDone` puts the message back in the box its own way (a quote as a chip) once the files are back.
       const asked = { sid: ctx.sid, seq: ev.seq, handled: false, onDone: () => b.type === "instruction" && sendAgain(ctx, b.text) };
-      window.dispatchEvent(new CustomEvent("friday:rewind-to", { detail: asked }));
+      window.dispatchEvent(new CustomEvent("acode:rewind-to", { detail: asked }));
       // The column's own ran it; if it hasn't drawn yet, the confirm below does the same.
       if (asked.handled) return;
     }
@@ -4021,7 +4021,7 @@ function HumanMessage({ ev, ctx }: { ev: Ev<"instruction"> | Ev<"suggestion">; c
 }
 
 /**
- * Who said it: you, or them by name; or the agent outside Friday that sent it for someone (outside-agents.ts), by its name, so a
+ * Who said it: you, or them by name; or the agent outside ACode that sent it for someone (outside-agents.ts), by its name, so a
  * session Claude Code started says Claude Code started it (Arun, 2026-10-30).
  */
 function Who({ actor, mine }: { actor: SessionEvent["actor"]; mine: boolean }) {
@@ -4029,7 +4029,7 @@ function Who({ actor, mine }: { actor: SessionEvent["actor"]; mine: boolean }) {
   return (
     <>
       <span className="who">{mine ? actor.via : `${actor.via} for ${actor.name}`}</span>
-      <span className="tag" title={`Sent by ${actor.via} through Friday's MCP server, on ${mine ? "your" : `${actor.name}'s`} behalf`}>
+      <span className="tag" title={`Sent by ${actor.via} through ACode's MCP server, on ${mine ? "your" : `${actor.name}'s`} behalf`}>
         outside agent
       </span>
     </>
@@ -4071,7 +4071,7 @@ interface QuoteBox {
   set: (quotes: string[]) => void;
 }
 
-/** ⌘' (Ctrl+' on Windows and Linux) quotes what is selected in the chat, as Mail's "quote" key: nothing else in Friday takes it. */
+/** ⌘' (Ctrl+' on Windows and Linux) quotes what is selected in the chat, as Mail's "quote" key: nothing else in ACode takes it. */
 export const QUOTE_KEY = "⌘'";
 const isQuoteKey = (e: KeyboardEvent): boolean => (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === "'" || e.code === "Quote");
 
@@ -4350,7 +4350,7 @@ function describeTool(call: ToolCall, args: Record<string, unknown>, question?: 
 /**
  * A plan, from whichever agent wrote it.
  *
- * A CLI writes `todo` with `todos`; Friday Code writes `update_plan` with
+ * A CLI writes `todo` with `todos`; ACode Code writes `update_plan` with
  * `steps`. Same idea, same block — the room shouldn't have to know which agent
  * it is watching to read how much is left.
  */
@@ -4555,7 +4555,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   // A crew mate's steps fold under its one work line, closed until that line is pressed (Arun, 2026-11-18: "actually have the steps
   // closed by default"; before, 2026-11-17, they opened while it worked). They still fold away once it is done.
   const [stepsOpen, setStepsOpen] = useState(false);
-  // Asked of one of Friday's own models: the hosted Friday's, so none in the open-source edition.
+  // Asked of one of ACode's own models: the hosted ACode's, so none in the open-source edition.
   let opinionBtn: React.ReactNode = null;
   // What the run left that has a home of its own.
   // The file chips are the same fact as the diff card, so they wait for the same moment.
@@ -4566,7 +4566,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   const stillFailing = item.ended ? failingCommands(msgs, ctx.results) : [];
   const via = reviewVia(ctx.state, ctx.me, lane);
   const ran = item.ended ? testsIn(msgs.flatMap((m) => m.body.toolCalls), (id) => (ctx.results.has(id) ? commandFailed(ctx.results.get(id)!.body) : null)) : null;
-  // Its failures against the commit its copy started from, once Friday has worked that out (baseline.ts, app.ts testsAfterRun).
+  // Its failures against the commit its copy started from, once ACode has worked that out (baseline.ts, app.ts testsAfterRun).
   const based = ran?.status === "fail" && item.ended ? ofType(ctx.events, "tests.base", ctx.sid).findLast((e) => e.body.run === item.ended!.seq && (e.lane ?? MAIN_LANE) === lane) : undefined;
   const tests = ran && based?.body.type === "tests.base" ? { ...ran, base: { pre: based.body.pre, fresh: based.body.fresh, ...(based.body.whole !== undefined ? { whole: based.body.whole } : {}) } } : ran;
 
@@ -4601,7 +4601,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   // than before and took the whole app down (React #300, Arun's video harness session, 2026-11-22).
   const laneDiff = ctx.state.diffs?.[lane];
   const clipMode = useClipMode(ctx.sid, ctx.invite);
-  // Done means proven (verdict.ts): whether Friday checks finished runs by itself, the person's setting (on unless turned off).
+  // Done means proven (verdict.ts): whether ACode checks finished runs by itself, the person's setting (on unless turned off).
   const verifies = useProofClips(ctx.identity)?.verify !== false;
   // "Checking…" waits 12 seconds for the verdict's first event (checkSoon below); drawn again once they are up, so it never stays
   // after them in a session where nothing else happens (no verdict came: the run had nothing to check).
@@ -4626,7 +4626,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
         {confirmUI}
         <button type="button" className="rsp-folded" title="Show this run" onClick={() => setUnfolded(true)}>
           <span className="rsp-avatar" aria-hidden>
-            {mate ?? (ctx.state.engines[lane]?.tool ? <EngineMark tool={ctx.state.engines[lane]!.tool!} size={15} /> : <FridayFace state={ctx.state} lane={lane} mood={runMood({ active, outcome: item.ended?.body.outcome, failing: stillFailing.length })} size={26} />)}
+            {mate ?? (ctx.state.engines[lane]?.tool ? <EngineMark tool={ctx.state.engines[lane]!.tool!} size={15} /> : <ACodeFace state={ctx.state} lane={lane} mood={runMood({ active, outcome: item.ended?.body.outcome, failing: stillFailing.length })} size={26} />)}
           </span>
           <span className="rsp-who">{agentNameFor(ctx.state, lane)}</span>
           <span className="rsp-folded-line">{line}</span>
@@ -4876,7 +4876,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
     .sort((x, y) => Number(!!y.suggested) - Number(!!x.suggested) || Number(offline(x.id)) - Number(offline(y.id)) || Number(!!x.auto) - Number(!!y.auto) || Number(!!x.busy) - Number(!!y.busy));
   // Bringing somebody in: a saved agent (the owner adds lanes), or a coding agent of your own that is not here yet.
   const taken = new Set(ctx.state.lanes.map((l) => l.agent?.id));
-  // A saved agent joins as a Friday agent of its own, which Solo doesn't run: offered there, it was refused once pressed.
+  // A saved agent joins as a ACode agent of its own, which Solo doesn't run: offered there, it was refused once pressed.
   const savedAgents = ctx.me.role === "owner" && !ctx.solo ? (ctx.agents ?? []).filter((a) => !taken.has(a.id) && ctx.state.options.agent?.id !== a.id).slice(0, 12) : [];
   // A teammate's agent that went offline doesn't stand in for mine; my own offline one is reconnected from its own row instead.
   const hereTools = new Set(Object.values(ctx.state.engines).filter((e) => e.online || e.hostId === ctx.me.id).map((e) => e.tool));
@@ -4980,7 +4980,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   let onChanged = ctx.onOpen ? () => ctx.onOpen!("files") : undefined;
   // In Work, what changed is a piece, read in the reader: the one it changed opens there; several are only said. "1 file changed"
   // opened the Browser on nothing (Arun, 2026-10-28: "iron everything and ensure we are good").
-  if (ctx.state.options.work) onChanged = changed.length === 1 ? () => void dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: changed[0]!.path }, cancelable: true })) : undefined;
+  if (ctx.state.options.work) onChanged = changed.length === 1 ? () => void dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: changed[0]!.path }, cancelable: true })) : undefined;
   // Its permission card asks, with how long it has waited in its heading: nothing over the card says it again (audit CODE-21 A).
   const approving = active && !!ctx.state.approvals?.[lane];
   // What the turn used, on the reply's icon row at its far end, never on a line of its own (audit CODE-11 B, Arun 2026-11-04).
@@ -5026,7 +5026,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
     // In Code's column a rewind is the column's (ide/rewind-column.tsx): the same confirm as on the message, with unsaved files named.
     if (inColumn) {
       const asked = { sid: ctx.sid, seq: item.checkpoint!.at ?? msgs[0]?.seq ?? item.key, handled: false };
-      window.dispatchEvent(new CustomEvent("friday:rewind-to", { detail: asked }));
+      window.dispatchEvent(new CustomEvent("acode:rewind-to", { detail: asked }));
       if (asked.handled) return;
     }
     ask({
@@ -5098,7 +5098,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   const branchNow = () => branchAt(ofTypes(ctx.events, BRANCH_EVENTS, ctx.sid), lane, item.ended?.seq ?? Infinity) ?? ctx.state.engines[lane]?.branch;
   const reviewable = chatty && !!review && !ctx.state.options.work && !!branchNow();
   // A finished run of a crew mate's, asked by a person: offered again as a routine (AGAIN).
-  const againMate = chatty && !!item.ended && ended?.outcome === "done" && !active && !!item.ask?.text?.trim() && !/^\[(Check-in|Friday)\]/.test(item.ask.text) ? mateOn(lane) : undefined;
+  const againMate = chatty && !!item.ended && ended?.outcome === "done" && !active && !!item.ask?.text?.trim() && !/^\[(Check-in|ACode)\]/.test(item.ask.text) ? mateOn(lane) : undefined;
   const againable = !!againMate && ctx.me.role !== "viewer" && (againMate.checkins?.length ?? 0) < 12;
   const doAgain = async (a: (typeof AGAIN)[number]) => {
     const m = againMate!;
@@ -5158,7 +5158,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   const endSeq = item.ended?.seq ?? 0;
   // Looked for only on the card that could offer it, not on every card the feed draws (spec 13).
   const proven = () => eventsAfter(ctx.events, endSeq).some((e) => e.seq > endSeq && (e.lane ?? MAIN_LANE) === lane && (e.body.type === "proof.tests" || e.body.type === "proof.clip" || e.body.type === "proof.status" || e.body.type === "proof.verdict"));
-  // Its verdict (verdict.ts), when Friday checked it: the evidence card under the reply says it, in place of the badge and test card.
+  // Its verdict (verdict.ts), when ACode checked it: the evidence card under the reply says it, in place of the badge and test card.
   const checkedV = item.ended ? (verdictIndex(ctx.events).get(`${lane}:${endSeq}`) ?? null) : null;
   // Needs you: ask the same agent once more to fix the first failure, for someone who can steer it. Said at the foot of the reply's
   // one card (ReviewCard), or on the check itself when nothing changed.
@@ -5180,7 +5180,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
           <button
             type="button"
             className="test-it"
-            data-tip={hasUiChange(laneDiff!.files) ? "Friday shows the tests this ran (or runs the project's), then records the page it changed" : "Friday shows the tests this ran, or runs the project's"}
+            data-tip={hasUiChange(laneDiff!.files) ? "ACode shows the tests this ran (or runs the project's), then records the page it changed" : "ACode shows the tests this ran, or runs the project's"}
             disabled={recording}
             onClick={() => {
               setRecording(true);
@@ -5260,7 +5260,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
   const endTs = item.ended?.ts ?? item.closedTs;
   const took = endTs && metaStart ? endTs - metaStart : 0;
   const resulted = teamDone && !!item.ended && turnFiles.length > 0 && !ctx.state.options.work;
-  // Every reply's work as one line (Friday Teams 566e73d9; Arun, 2026-11-14, direction A): the step under way while it works, one
+  // Every reply's work as one line (ACode Teams 566e73d9; Arun, 2026-11-14, direction A): the step under way while it works, one
   // summary once it's done.
   const hasWork = blocks.some((x) => x.kind === "work" || x.kind === "think");
   // Only what this reply's own steps changed (Arun, 2026-11-22: "fix the crew mates always sending files when i didnt even ask for it"):
@@ -5313,7 +5313,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
       <span className="rsp-avatar" aria-hidden data-doing={(chatty && active && typing === "answering" ? "type" : doing) || undefined}>
         {mate ?? (ctx.state.engines[lane]?.tool ? (
           <EngineMark tool={ctx.state.engines[lane]!.tool!} size={15} />
-        ) : <FridayFace state={ctx.state} lane={lane} mood={runMood({ active, outcome: item.ended?.body.outcome, failing: stillFailing.length })} size={26} still={!active} />)}
+        ) : <ACodeFace state={ctx.state} lane={lane} mood={runMood({ active, outcome: item.ended?.body.outcome, failing: stillFailing.length })} size={26} still={!active} />)}
       </span>
       <div className="rsp-main">
       {/* data-keep: a head that says something by itself (at work, or how it failed) stays when nothing is under it (crew-talk.css). */}
@@ -5350,7 +5350,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
       {/* The reply in reading order, the way Claude shows it (Arun, 2026-10-17): what the agent said, and between it a line per
           stretch of work ("Ran 2 commands, read 3 files ›") that opens to its steps. The live answer still streams in its own
           leaf below (LiveStream), so a delta never redraws these. */}
-      {/* What it said along the way stays in reading order, then and after (Friday Teams 6028ee8c): folding it away at the end shrank
+      {/* What it said along the way stays in reading order, then and after (ACode Teams 6028ee8c): folding it away at the end shrank
           the feed under whoever was following it. Only the steps fold, into the line under it. */}
       {ade("plan")}
       {blocks.map((x) => (x.kind === "say" ? sayBlock(x) : null))}
@@ -5411,7 +5411,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
       {/* "Done · unverified" is the way to check it, not a label (spec 13): Check it, Checking…, then how the tests went, Fix it. */}
       {checkSoon && (
         <span className="rsp-check" role="status">
-          <span className="rsp-verdict none checking" title="Friday is checking the work">
+          <span className="rsp-verdict none checking" title="ACode is checking the work">
             <StateRing state="working" title="Checking" /> Checking…
           </span>
         </span>
@@ -5559,7 +5559,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
           limit is said by its note instead, with what to do; an older run's limit is history, said in a line, not in red. */}
       {/* Said in a line, "stopped · error", whose press shows what the tool said (audit CODE-4 C, Arun 2026-11-04: a five-line raw
           stack trace in red sat in the chat). */}
-      {/* Cut short by Friday restarting (an update, a reinstall): the turn is put back and carries on by itself once the runner is back,
+      {/* Cut short by ACode restarting (an update, a reinstall): the turn is put back and carries on by itself once the runner is back,
           in about 13 seconds in Arun's logs (86 of 87 did, 2026-11-21). Not an error of the work, so said quietly, not in red. */}
       {ended?.outcome === "error" && cutShort(ended.error) && !out && (
         <p className="rsp-restart" role="note">
@@ -5619,7 +5619,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
               reason={reasonFor(name, agentNameFor(ctx.state, handTo), signals, pick?.id === handTo ? pick.why : undefined)}
               onCancel={() => setHandTo(null)}
               onSend={async (to, reason, carriedLines, task) => {
-                // The agent taking it over keeps the mode its person picked: Friday never switches one by itself (Arun, 2026-11-30).
+                // The agent taking it over keeps the mode its person picked: ACode never switches one by itself (Arun, 2026-11-30).
                 const r = await ctx.send({ type: "instruct", lane: to, text: task, handoff: { fromLane: lane, reason, carried: carriedLines }, quiet: true });
                 if (!r.ok) ctx.notify(r.error ?? "Couldn't hand that off. Make sure the other agent is connected, then try again.");
                 return r.ok;
@@ -5640,22 +5640,22 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
           leaves the feed once answered, and the record of who let a command run went with it. */}
       {/* Only what went unanswered: an answered card stays in the feed as its receipt ("You let Rex run …"), which says it once
           (audit CREW-24, 2026-11-04). */}
-      {/* What Friday ran after this run, passed or not (Arun, 2026-11-13: "give more on what was reviewed/checked"). */}
+      {/* What ACode ran after this run, passed or not (Arun, 2026-11-13: "give more on what was reviewed/checked"). */}
       {item.ended &&
         ((ran) =>
           ran.length > 0 && (
-            <ul className="rsp-asked" aria-label="Checks Friday ran after this">
+            <ul className="rsp-asked" aria-label="Checks ACode ran after this">
               {ran.map((e) => (
                 <li key={e.seq} className={e.body.ok ? "yes" : "no"}>
                   <Icon name={e.body.ok ? "check" : e.body.timedOut ? "clock" : "x"} size={12} />
-                  <span>Friday ran</span> <code>{e.body.command}</code>
+                  <span>ACode ran</span> <code>{e.body.command}</code>
                   <span className="rsp-asked-answer">{e.body.ok ? "passed" : e.body.timedOut ? "timed out" : "failed"}</span>
                 </li>
               ))}
             </ul>
           ))(ofType(ctx.events, "repo.checked", ctx.sid).filter((e) => e.body.run === item.ended!.seq))}
       {/* What its answer claimed passes, held against its turn (claims.ts), said only when it isn't so: a claim it backed with what it
-          ran says nothing (Arun, 2026-11-18: "get rid of this too", a "Checked:" line carrying its whole command). Friday's own run
+          ran says nothing (Arun, 2026-11-18: "get rid of this too", a "Checked:" line carrying its whole command). ACode's own run
           of the check is the line above. */}
       {item.ended &&
         ((c) =>
@@ -5671,10 +5671,10 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
                   Unverified: it said {claimSaid(c.body.kind)}, but nothing in its turn ran {c.body.kind === "tests" ? "them" : "it"}
                   {c.body.command ? (
                     <>
-                      {" "}and Friday couldn't run <code>{c.body.command}</code> here
+                      {" "}and ACode couldn't run <code>{c.body.command}</code> here
                     </>
                   ) : (
-                    " and Friday found no command to check it"
+                    " and ACode found no command to check it"
                   )}
                 </span>
               )}
@@ -5733,7 +5733,7 @@ function QuietLine({ ev, ctx }: { ev: Ev<"run.quiet">; ctx: Ctx }) {
             </>
           ) : (
             <>
-              {name} has been quiet for {mins} min{b.nudged ? ". Friday asked how it stands." : "."}
+              {name} has been quiet for {mins} min{b.nudged ? ". ACode asked how it stands." : "."}
             </>
           )}
         </span>
@@ -5801,7 +5801,7 @@ function MateResult({ on, lane, title, files, tests, failing, branch, sid, page,
       <div className="mr-strip-wrap">
         <div className="mr-strip" role="group" aria-label="What it changed">
           {files.slice(0, 4).map((f) => (
-            <button key={f.path} type="button" className="mr-file" title={`${f.path}${ideHint()}`} onClick={() => dispatchEvent(new CustomEvent("friday:open-file", { detail: { path: f.path, lane }, cancelable: true }))}>
+            <button key={f.path} type="button" className="mr-file" title={`${f.path}${ideHint()}`} onClick={() => dispatchEvent(new CustomEvent("acode:open-file", { detail: { path: f.path, lane }, cancelable: true }))}>
               <Icon name="file" size={13} />
               <span className="mr-file-name">{f.path.split("/").pop() ?? f.path}</span>
               {f.additions + f.deletions > 0 && (
@@ -5890,7 +5890,7 @@ function MateResult({ on, lane, title, files, tests, failing, branch, sid, page,
  */
 /**
  * A coding tool that stopped because it isn't signed in on its computer: one plain instruction, with Sign in where this is that
- * computer, and where the work went if Friday handed it on (agent-mesh.ts onLimit). The run read the tool's "Please run /login"
+ * computer, and where the work went if ACode handed it on (agent-mesh.ts onLimit). The run read the tool's "Please run /login"
  * and then the runner's "Run `claude auth login` in a terminal there", two commands and no button (Arun, 2026-10-28: "iron
  * everything and ensure we are good… any logic errors and fixes").
  */
@@ -6123,7 +6123,7 @@ const backAtOf = (line: string): string => /\buntil ([^·]+?)\s*(?:·|$)/.exec(l
  * under it (audit CODE-4 C, Arun 2026-11-04). The words stay out of the chat: a raw stack trace there was five red lines.
  */
 /**
- * A turn cut short under its tool (limit-reset.ts cutShort), said quietly: Friday restarting, or the tool's connection dropping. A
+ * A turn cut short under its tool (limit-reset.ts cutShort), said quietly: ACode restarting, or the tool's connection dropping. A
  * dropped connection read "Failed · hit an error" in red while its turn waited to carry on (Arun, 2026-12-09: "ironing out any
  * visually or buggy stuff in the coding chats").
  */
@@ -6133,8 +6133,8 @@ const cutNote = (error: string | undefined, name: string, latest: boolean): stri
       ? `${name} lost its connection here. It carries on from where it was as soon as it's back.`
       : `${name} lost its connection here, and carried on below.`
     : latest
-      ? `Friday restarted here. ${name} carries on from where it was as soon as it's back.`
-      : `Friday restarted here, and ${name} carried on below.`;
+      ? `ACode restarted here. ${name} carries on from where it was as soon as it's back.`
+      : `ACode restarted here, and ${name} carried on below.`;
 
 function ErrorLine({ error, name }: { error: string; /** Whose error: the line reads "Rio hit an error · too many requests". */ name: string }) {
   const [open, setOpen] = useState(false);
@@ -6269,7 +6269,7 @@ const ROOM = /^Out of room: ([\d,]+) tokens asked, and its window is ([\d,]+|sma
 const kTokens = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 100_000 ? 0 : 1).replace(/\.0$/, "")}k` : String(n));
 
 /**
- * Card 1C of the local-models mock (HANDOFF-local-models-2026-11-28): the model ran out of room even after Friday fitted the
+ * Card 1C of the local-models mock (HANDOFF-local-models-2026-11-28): the model ran out of room even after ACode fitted the
  * history to its window and sent the step once more. Says by how much, with a bar, and offers what would help: a bigger window
  * (Settings, Your models). Hide folds it to its one line.
  */
@@ -6299,7 +6299,7 @@ function RoomCard({ ev, error, name }: { ev: SessionEvent; error: string; name: 
           <em style={{ left: `${Math.min(100, (window / Math.max(asked, window)) * 100)}%` }} />
         </div>
       )}
-      <p className="room-card-why">Friday fitted the conversation to its window and tried once more. What's left is still too big for it.</p>
+      <p className="room-card-why">ACode fitted the conversation to its window and tried once more. What's left is still too big for it.</p>
       <div className="room-card-acts">
         <button type="button" className="btn small primary" onClick={() => openSettings("own-models")}>
           Raise its window
@@ -6335,8 +6335,8 @@ function LimitNote({ ctx, lane, resetsAt, canSteer, pass = null, why = "" }: { c
   const tool = ctx.state.engines[lane]?.tool;
   const who = tool ? ENGINE_NAMES[tool] : agentNameFor(ctx.state, lane);
   // Another of its tool's accounts here with room, on the open-source app, for my own agent: carrying on there, the same
-  // conversation, is one press (T3 Code and Orca offer the switch at a limit; neither switches by itself, nor does Friday).
-  // Not on Friday or Friday Team, where a seat is one person's and the run's own message doesn't suggest it either (runner.ts).
+  // conversation, is one press (T3 Code and Orca offer the switch at a limit; neither switches by itself, nor does ACode).
+  // Not on ACode or ACode Team, where a seat is one person's and the run's own message doesn't suggest it either (runner.ts).
   const accts = useLaneAccounts(ctx, lane, canSteer && isLocal());
   const [moving, setMoving] = useState(false);
   const other = canSteer && isLocal() && accts ? nextFreeAccount(accts.accounts, accts.current) : null;
@@ -6357,7 +6357,7 @@ function LimitNote({ ctx, lane, resetsAt, canSteer, pass = null, why = "" }: { c
     const r = await ctx.send(cmd);
     if (!r.ok) ctx.notify(r.error ?? "Couldn't do that. Try again.");
   };
-  // Already handed on since it ran out (by Friday on its own, limit-handoff.ts, or by somebody): where the work went, not a choice.
+  // Already handed on since it ran out (by ACode on its own, limit-handoff.ts, or by somebody): where the work went, not a choice.
   const ended = ctx.events.findLast((e) => e.body.type === "run.ended" && (e.lane ?? MAIN_LANE) === lane)?.seq ?? 0;
   const handed = ctx.events.findLast((e) => e.seq > ended && e.body.type === "instruction" && e.body.handoff?.fromLane === lane);
   if (handed?.body.type === "instruction" && handed.body.handoff)
@@ -6385,7 +6385,7 @@ function LimitNote({ ctx, lane, resetsAt, canSteer, pass = null, why = "" }: { c
       <div className="limit-card" role="status">
         <ClockIcon aria-hidden="true" />
         <div className="limit-words">
-          {/* Its tool didn't say when the limit lifts: the time is Friday's next try, not the reset (agent-mesh.ts onLimit). */}
+          {/* Its tool didn't say when the limit lifts: the time is ACode's next try, not the reset (agent-mesh.ts onLimit). */}
           <span className="limit-title">{resetsAt ? `Out of usage until ${clockTime(until!)}` : `Out of usage. Trying again at ${clockTime(until!)}`}</span>
           <span className="limit-why">
             {kind ? `${kind} on ${who}. ` : ""}
@@ -6487,7 +6487,7 @@ export function failingCommands(messages: Ev<"agent.message">[], results: Map<st
       if (c.name !== "run_command" && c.name !== "shell") continue;
       const r = results.get(c.id);
       if (!r || r.body.interrupted) continue;
-      // Friday's own command that never ran (waiting on a person's yes, told no, a machine that didn't answer) has nothing to fix.
+      // ACode's own command that never ran (waiting on a person's yes, told no, a machine that didn't answer) has nothing to fix.
       const failed = commandFailed(r.body);
       if (failed === null) continue;
       let command = "";
@@ -6561,8 +6561,8 @@ function useViewed() {
   // The same files are listed in the chat and in the Diff panel: a tick in one is a tick in the other.
   useEffect(() => {
     const on = () => setSeen(new Set(readViewed()));
-    window.addEventListener("friday:viewed", on);
-    return () => window.removeEventListener("friday:viewed", on);
+    window.addEventListener("acode:viewed", on);
+    return () => window.removeEventListener("acode:viewed", on);
   }, []);
   const set = (sig: string, on: boolean) => {
     const next = new Set(seen);
@@ -6571,7 +6571,7 @@ function useViewed() {
     setSeen(next);
     try {
       localStorage.setItem(VIEWED_KEY, JSON.stringify([...next].slice(-400)));
-      window.dispatchEvent(new Event("friday:viewed"));
+      window.dispatchEvent(new Event("acode:viewed"));
     } catch {
       // Private mode: the ticks last until the panel closes, which is still useful.
     }
@@ -6580,7 +6580,7 @@ function useViewed() {
 }
 
 /** Unified or split, as this reader last left it. */
-const DIFF_MODE_KEY = "friday.diff.mode";
+const DIFF_MODE_KEY = "acode.diff.mode";
 function readMode(): DiffMode {
   try {
     return localStorage.getItem(DIFF_MODE_KEY) === "split" ? "split" : "unified";
@@ -6980,7 +6980,7 @@ export function DiffCard({
                       {repoNote?.(repo)}
                       {/* Each repository its own commit and pull request (Arun, 2026-11-30, mock 3): the Git view, on this one. */}
                       {panel && !repoNote && repos.length > 1 && (
-                        <button type="button" className="btn ghost small diff-repo-commit" onClick={() => dispatchEvent(new CustomEvent("friday:commit-in", { detail: { dir: repo } }))}>
+                        <button type="button" className="btn ghost small diff-repo-commit" onClick={() => dispatchEvent(new CustomEvent("acode:commit-in", { detail: { dir: repo } }))}>
                           Commit
                         </button>
                       )}
@@ -7549,7 +7549,7 @@ function PermissionCard({ ev, ctx, docked = false }: { ev: Ev<"engine.approval">
   const rules = useAllowRules(offerAlways);
   // Esc and ⌘↵ from the feed or an empty box too (useAskKeys); a crew mate's card has its own (MatePermission).
   const { card: cardEl, keys } = useAskKeys(waiting && may && !state.options.team);
-  // Said yes to by Friday, its crew mate trusted with its kind (Teammate.trust): a receipt that says so, where the card was.
+  // Said yes to by ACode, its crew mate trusted with its kind (Teammate.trust): a receipt that says so, where the card was.
   const trusted = ctx.events.find((e) => e.body.type === "goahead.trusted" && e.body.id === b.id);
   // One quiet line in plain words, "Sage clicked “Submit” on mcpservers.org · you allowed it", with no code styling: the old
   // "you trust Sage to sends something outside" over a block of monospace, five in a row, was the loudest thing in the room (Arun,
@@ -7822,7 +7822,7 @@ function MatePermission({ ev, ctx, who, waiting, may, hostWait, busy, answer }: 
                 type="button"
                 className="mp-btn"
                 disabled={busy}
-                title={`From now on ${who} doesn't ask for this kind: Friday says yes for you and leaves a receipt. Take it back in its profile, under Decisions.`}
+                title={`From now on ${who} doesn't ask for this kind: ACode says yes for you and leaves a receipt. Take it back in its profile, under Decisions.`}
                 onClick={() => {
                   const m = mateOn(lane)!;
                   void api(ctx.identity, `/api/teammates/${m.id}`, { method: "PATCH", body: JSON.stringify({ trust: [...(m.trust ?? []), b.guard] }), headers: { "Content-Type": "application/json" } })
@@ -7867,7 +7867,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       // Clicking Run it / Don't answers the agent; it is not something the person typed, so it is not shown as a message.
       // The answer to a tool's own question is the person's words, though (live-question.ts): shown as their message.
       if (b.type === "instruction" && b.approval && !ctx.events.some((e) => e.body.type === "engine.approval" && e.body.id === b.approval!.id && !!e.body.questions?.length)) return null;
-      // What Friday or the reviewer told the agent is one line, with the full text a press away: it is not a person speaking.
+      // What ACode or the reviewer told the agent is one line, with the full text a press away: it is not a person speaking.
       // A crew mate's wake: its reply says what woke it ("Woke on · …", run-why.ts), so the ask itself isn't a line of its own.
       if (b.type === "instruction" && state.options.team && wakeOf(b.text)) return null;
       if (b.type === "instruction" && ev.actor.kind === "system" && (ev.actor.id === "friday" || ev.actor.id === "reviewer")) return <SystemAsk ev={ev as Ev<"instruction">} />;
@@ -7915,7 +7915,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       if (state.options.team) them = "crew mate";
       // Teammates are "they" (Arun, 2026-10-28: the critique's copy notes).
       if (state.options.team) does = "they hand the other teammates their part of the work and put it together";
-      // A lead Friday picked as the agents changed (a room made or its members changed) rather than one somebody chose: said as
+      // A lead ACode picked as the agents changed (a room made or its members changed) rather than one somebody chose: said as
       // who leads, not as "You made Juno the lead" when nobody did (2026-10-27 audit). The log says which (lead.set auto), where
       // the timing of the event before it was a guess.
       const picked = !!b.auto;
@@ -7950,9 +7950,9 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
     case "proof.clip":
       return <Suspense fallback={null}><ProofClipCard ev={ev} sid={ctx.sid} invite={ctx.invite} /></Suspense>;
     case "proof.tests": {
-      // A run Friday checked by itself shows its tests in its evidence card (EvidenceCard.tsx), not a second card.
+      // A run ACode checked by itself shows its tests in its evidence card (EvidenceCard.tsx), not a second card.
       if (verdictIndex(ctx.events).has(`${ev.lane ?? MAIN_LANE}:${b.run}`)) return null;
-      // Fix it on the card of a failing check (Friday's run of the tests after the lane's latest run), for someone who may steer it,
+      // Fix it on the card of a failing check (ACode's run of the tests after the lane's latest run), for someone who may steer it,
       // until a later run moves on: where the reply's badge offered it above the answer before (the redesign of 2026-11-27).
       const lane = ev.lane ?? MAIN_LANE;
       const via = b.by === "friday" && !b.runs.every((r) => r.ok) && !ctx.replaying ? reviewVia(state, me, lane) : null;
@@ -8102,7 +8102,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
           )}
           {offer && (
             <span className="cp-offer">
-              Friday can see this PR through to merge: failing checks and review comments go to {agentNameFor(state, lane)}.
+              ACode can see this PR through to merge: failing checks and review comments go to {agentNameFor(state, lane)}.
               <button
                 type="button"
                 className="link-btn"
@@ -8123,12 +8123,12 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       // Said on the change it is about, on the review card, not as a line of its own.
       return null;
     case "pr.shepherd":
-      // Once it has merged, the merged card is the story: that Friday was asked to see it through is said by nothing more. Before
+      // Once it has merged, the merged card is the story: that ACode was asked to see it through is said by nothing more. Before
       // then, in a line, not a paragraph on how it works (Arun, 2026-11-19: "get rid of this extra bs").
       if (b.on && state.pr?.merged) return null;
       return (
         <Notice ev={ev} icon={GitPullRequestIcon} tone="control">
-          {b.on ? `${who} handed the pull request to Friday to see through to merge.` : `${who} took the pull request back from Friday.`}
+          {b.on ? `${who} handed the pull request to ACode to see through to merge.` : `${who} took the pull request back from ACode.`}
         </Notice>
       );
     case "pr.shepherd.step":
@@ -8138,7 +8138,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
         </Notice>
       );
     case "pr.shepherd.ended":
-      // "Merged. Friday saw the pull request through." said the merged card under it again.
+      // "Merged. ACode saw the pull request through." said the merged card under it again.
       if (b.outcome === "merged") return null;
       return (
         <Notice ev={ev} icon={b.outcome === "stopped" ? CircleHelpIcon : GitPullRequestIcon} tone={b.outcome === "stopped" ? "danger" : "control"}>
@@ -8273,7 +8273,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
         <Notice ev={ev} icon={b.take ? ShieldCheckIcon : XIcon} tone="control">
           {b.take ? (
             <>
-              {who} added <code>{command}</code>: Friday runs it after every change in this repository
+              {who} added <code>{command}</code>: ACode runs it after every change in this repository
             </>
           ) : (
             <>
@@ -8539,7 +8539,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
         const latest = ctx.events.findLast((e) => e.body.type === "run.ended" && (e.lane ?? MAIN_LANE) === lane)?.seq === ev.seq;
         return <SignedOutNote ctx={ctx} lane={lane} latest={latest} />;
       }
-      // Cut by Friday restarting before the run said anything (so no reply of its own carries the note): the turn is put back and
+      // Cut by ACode restarting before the run said anything (so no reply of its own carries the note): the turn is put back and
       // carries on once the runner is back, so it is said quietly, as a reply's own restart note is, never in red (spec 13).
       if (b.outcome === "error" && cutShort(b.error)) {
         const latest = ctx.events.findLast((e) => e.body.type === "run.ended" && (e.lane ?? MAIN_LANE) === lane)?.seq === ev.seq;
@@ -8550,7 +8550,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
           </Notice>
         );
       }
-      // An own model's window too small for the step even after Friday fitted it and sent it again (agent/window.ts roomError):
+      // An own model's window too small for the step even after ACode fitted it and sent it again (agent/window.ts roomError):
       // how big each was and what to do, never the server's raw text, and no Try again that would send the same request.
       if (b.outcome === "error" && ROOM.test(b.error ?? "")) return <RoomCard ev={ev} error={b.error!} name={agentNameFor(state, lane)} />;
       return (
@@ -8619,13 +8619,13 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
         <Notice ev={ev} icon={SparklesIcon}>
           <details className="routed">
             <summary>
-              Auto picked <b>{pro ? "Friday Pro" : "Friday"}</b> · {b.why}
+              Auto picked <b>{pro ? "ACode Pro" : "ACode"}</b> · {b.why}
             </summary>
             <RouteWhy
               tier={b.tier}
               why={b.why}
               options={[
-                { key: "base", label: "Friday", mark: <FridayMark size={14} />, room: 1, best: !pro },
+                { key: "base", label: "ACode", mark: <ACodeMark size={14} />, room: 1, best: !pro },
               ]}
             />
           </details>
@@ -8653,7 +8653,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       if (ctx.state.options.work && e.tool) return <Notice ev={ev} icon={LaptopIcon} tone="control">{ENGINE_NAMES[e.tool]} is working in <b>{e.cwd.split(/[\\/]/).filter(Boolean).pop() ?? "its folder"}</b>{e.resumedFrom ? `, carrying on “${e.resumedFrom.title}”` : ""}</Notice>;
       return (
         <Notice ev={ev} icon={LaptopIcon} tone="control">
-          {who} {e.tool ? "connected" : "lent"} {ev.actor.id === me.id ? "your" : "their"} {e.tool ? ENGINE_NAMES[e.tool] : "folder to Friday Code"}
+          {who} {e.tool ? "connected" : "lent"} {ev.actor.id === me.id ? "your" : "their"} {e.tool ? ENGINE_NAMES[e.tool] : "folder to ACode Code"}
           {e.machine ? ` on ${e.machine}` : ""}
           {/* "auto" as a model is Smart routing's pick ("Smart" on the pill): beside the mode, "auto · … · manual" read as two
               contradicting modes (2026-10-28 QA). The mode says it is one. */}
@@ -8675,7 +8675,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       if (b.reason === "released")
         return (
           <Notice ev={ev} icon={SparklesIcon} tone="control">
-            {who} handed the lane back to Friday Code
+            {who} handed the lane back to ACode Code
           </Notice>
         );
       // Its host taken out of the session, or out of its workspace: their computer works here no more (core.releaseWheels).
@@ -9010,14 +9010,14 @@ function PlanApproval({ ctx, events, lane }: { ctx: Ctx; events: SessionEvent[];
  * the whole of it is the button.
  */
 /** Whether the queue of waiting instructions is folded to its header, kept across sessions and reloads. */
-const QUEUE_FOLDED = "friday.queue.folded";
+const QUEUE_FOLDED = "acode.queue.folded";
 
-/** A queued message as it is shown: Friday's own notes to an agent ("[Friday] …") in a line, not their whole text. */
+/** A queued message as it is shown: ACode's own notes to an agent ("[ACode] …") in a line, not their whole text. */
 let queuedText = (text: string) => text;
-/** Who a queued message is from, as it is shown: Friday's own notes are Friday's, not the person whose turn queued them. */
+/** Who a queued message is from, as it is shown: ACode's own notes are ACode's, not the person whose turn queued them. */
 let queuedBy = (_text: string, name: string) => name;
-queuedText = (text) => (text.startsWith("[Friday] ") ? text.slice(9).split(/\n|(?<=\.)\s/)[0]! : text);
-queuedBy = (text, name) => (text.startsWith("[Friday] ") ? "Friday" : name);
+queuedText = (text) => (text.startsWith("[ACode] ") ? text.slice(9).split(/\n|(?<=\.)\s/)[0]! : text);
+queuedBy = (text, name) => (text.startsWith("[ACode] ") ? "ACode" : name);
 
 function QueuedInstructions({ ctx, events, lane = MAIN_LANE }: { ctx: Ctx; events: SessionEvent[]; lane?: string }) {
   const { state, me, send } = ctx;
@@ -9136,7 +9136,7 @@ function QueuedInstructions({ ctx, events, lane = MAIN_LANE }: { ctx: Ctx; event
         )}
         {/* What it waits for, a press away: the Reconnect in the feed had scrolled out of view behind this card. */}
         {away && away.hostId === me.id && away.cwd && (
-          <button type="button" className="btn small qi-reconnect" onClick={() => window.dispatchEvent(new CustomEvent("friday:reconnect-lane", { detail: { lane, sid: ctx.sid } }))}>
+          <button type="button" className="btn small qi-reconnect" onClick={() => window.dispatchEvent(new CustomEvent("acode:reconnect-lane", { detail: { lane, sid: ctx.sid } }))}>
             Reconnect
           </button>
         )}
@@ -9399,7 +9399,7 @@ function FeedQuestion({ ctx, q }: { ctx: Ctx; q: OpenQuestion }) {
 }
 
 /**
- * A coding tool's questions, from the end of its answer, as the card Friday's own questions get.
+ * A coding tool's questions, from the end of its answer, as the card ACode's own questions get.
  *
  * Claude Code and Codex ask in prose ("[1] … a. … b. …") and wait for "1=b". The choices are read off the answer
  * (ask-parse.ts) and the answer goes back as that lane's next instruction, in the agent's own shorthand with the words
@@ -9717,7 +9717,7 @@ function ReachPill({ ctx, lane }: { ctx: Ctx; lane: string }) {
 /**
  * My own agent moved to another of its tool's accounts on this computer: its runner started again on the same lane and folder as
  * that account, as a model change is, carrying on the same conversation (its transcript is in the folder every account shares,
- * runner/accounts.ts). What T3 Code does per thread and Orca per session. Always the person's press, never Friday's (Arun,
+ * runner/accounts.ts). What T3 Code does per thread and Orca per session. Always the person's press, never ACode's (Arun,
  * 2026-10-27: "i do not want my account banned"). `carryOn`: the run that ran out goes on where it stopped, and a carry-on set
  * for when the limit lifts is called off, as it has no reason to wait now.
  */
@@ -9929,9 +9929,9 @@ function useAfterRun<T>(running: boolean, lane: string, apply: (v: T) => void): 
 
 /**
  * This lane's models as the model chip's menu (AgentChip.tsx; the refined design, Arun 2026-12-06): a coding tool's own models, or
- * for Friday Code in the open-source edition your own models, grouped by where each runs. Idle, a pick starts the runner again on
+ * for ACode Code in the open-source edition your own models, grouped by where each runs. Idle, a pick starts the runner again on
  * the model, as LaneModelPill does. While it works, a coding tool's pick takes over from its next step (`lane.model`, which the hub
- * hands each turn), and this window starts the runner on it once the run ends; Friday Code's waits for the run to end.
+ * hands each turn), and this window starts the runner on it once the run ends; ACode Code's waits for the run to end.
  */
 function useLaneChipModel(ctx: Ctx, lane: string, events: SessionEvent[]): MenuModel | null {
   const { state, me, identity, notify, send } = ctx;
@@ -9944,10 +9944,10 @@ function useLaneChipModel(ctx: Ctx, lane: string, events: SessionEvent[]): MenuM
   const pin = state.nextModels?.[lane];
   const laneModel = laneOwnModel(state, lane);
   const restart = (model: string, tool?: string) => hostApi(identity, "/api/runner/start", { method: "POST", body: restartBody(ctx, lane, engine!, { model, ...(tool !== undefined ? { tool } : {}) }) }).catch((e) => notify(`Couldn't change the model: ${(e as Error).message}`));
-  // An agent on one of your own models moves to another on the same folder and lane; Friday Code itself changes the session's model.
-  const applyFriday = (id: string) => (laneModel ? isOwnModel(id) && id !== laneModel && void restart(id, "") : void send({ type: "settings.update", model: id }));
-  // Friday Code's pick while it works: made once the run ends.
-  const [queued, setQueued] = useAfterRun(running, lane, applyFriday);
+  // An agent on one of your own models moves to another on the same folder and lane; ACode Code itself changes the session's model.
+  const applyACode = (id: string) => (laneModel ? isOwnModel(id) && id !== laneModel && void restart(id, "") : void send({ type: "settings.update", model: id }));
+  // ACode Code's pick while it works: made once the run ends.
+  const [queued, setQueued] = useAfterRun(running, lane, applyACode);
   // The run ended with a pick still waiting: the runner starts again on it, so the engine's own model says it from then on.
   const healed = useRef("");
   useEffect(() => {
@@ -9969,9 +9969,9 @@ function useLaneChipModel(ctx: Ctx, lane: string, events: SessionEvent[]): MenuM
       now,
       ...(queued !== undefined && queued !== now ? { next: queued, nextWhen: "run" as const } : {}),
       ...(laneModel ? { noDefault: true } : {}),
-      set: (id) => (id === now ? setQueued(undefined) : running ? setQueued(id) : applyFriday(id)),
+      set: (id) => (id === now ? setQueued(undefined) : running ? setQueued(id) : applyACode(id)),
       ...(laneModel && !mine ? { locked: `Only ${engine?.hostName ?? "its host"} can change the model: it runs on their computer` } : {}),
-      onAdd: () => window.dispatchEvent(new CustomEvent("friday:settings", { detail: { tab: "own-models" } })),
+      onAdd: () => window.dispatchEvent(new CustomEvent("acode:settings", { detail: { tab: "own-models" } })),
     };
   }
   if (!engine?.tool) return null;
@@ -10037,7 +10037,7 @@ function useLaneChipReach(ctx: Ctx, lane: string): MenuReach | null {
 
 type EffortProps = { state: SessionState; me: Member; lane: string; send: Send; notify: (m: string) => void };
 
-/** The effort menu's rows: Auto, then the levels this lane's tool takes. Null when it takes none (Cursor, Friday Code). */
+/** The effort menu's rows: Auto, then the levels this lane's tool takes. Null when it takes none (Cursor, ACode Code). */
 export function effortItems({ state, me, lane, send, notify }: EffortProps): MenuItem[] | null {
   const engine = state.engines[lane];
   const levels = effortLevelsOf(engine);
@@ -10124,7 +10124,7 @@ const THINKING: Record<Thinking, { label: string }> = {
   deep: { label: "Deep reasoning" },
 };
 
-/** What to call the thing driving a lane: the person's CLI, a custom agent, or Friday's own. */
+/** What to call the thing driving a lane: the person's CLI, a custom agent, or ACode's own. */
 export { agentNameFor, laneNamesFrom };
 
 /** How many files the message box holds, for what sits inside it (its Send button). */
@@ -10181,7 +10181,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   const text = useRef("");
   const wordsMatter = useRef(false);
   wordsMatter.current = !!state.options.team;
-  // What was being typed, kept per session on this computer, so switching away and back, or quitting Friday, doesn't lose it
+  // What was being typed, kept per session on this computer, so switching away and back, or quitting ACode, doesn't lose it
   // (Arun, 2026-11-03, after Orca's drafts: it was this tab's only, gone with the app). Not saved until it has been read back:
   // the empty box on mount used to delete it before the effect below could restore it.
   const draftKey = `mpa.draft.${sid}`;
@@ -10269,7 +10269,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   const [managing, setManaging] = useState(false);
   // Picking a session from the team's library to hand this agent as context (TeamLibrary.tsx).
   const [picking, setPicking] = useState(false);
-  // A coding tool on this lane answers to its own `/` commands; Friday's built-in ones are for Friday's agents.
+  // A coding tool on this lane answers to its own `/` commands; ACode's built-in ones are for ACode's agents.
   const laneTool = state.engines[lane]?.tool;
   // A crew's box @-names its teammates: the people in a shared room are there to watch and write, not to be sent work.
   const people = state.options.team ? [] : Object.entries(state.members).filter(([id, m]) => id !== me.id && !m.removed).map(([id, m]) => ({ id, name: m.name, online: ctx.presence?.some((p) => p.id === id && p.online) }));
@@ -10291,7 +10291,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   // In a crew "@" names a teammate, and picking one points the box at it (Teammates.tsx).
   if (state.options.team) agents = teammateAgents(sid);
   // In a coding session with more than one agent, "@" names them too: "@Rex review this diff" goes to Rex (lane-at.ts; Code and
-  // Crew, connected, ported from Friday Teams 6e231ada and 79b27a67).
+  // Crew, connected, ported from ACode Teams 6e231ada and 79b27a67).
   const atLanes = state.options.team ? [] : [MAIN_LANE, ...state.lanes.map((l) => l.id)].map((id) => ({ id, name: laneLabel(state, id) }));
   if (atLanes.length > 1) agents = atLanes.map((l) => ({ id: l.id, name: l.name, mark: agentLook(state, l.id, 14).mark, hint: runOf(state, l.id).status === "running" ? "Working" : runOf(state, l.id).status === "waiting_for_human" ? "Needs you" : "" }));
   // And the two groups of them (lane-at.ts groupAt): every agent here, or those not at work now.
@@ -10327,8 +10327,8 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
       return { ...(repo ? { repo } : {}), ...(e?.branch ? { branch: e.branch } : {}) };
     },
   });
-  // Set while a Friday lane asked for from this menu is still being created.
-  const wantFriday = useRef(false);
+  // Set while a ACode lane asked for from this menu is still being created.
+  const wantACode = useRef(false);
   // A saved agent was just added from the Agents menu: point at its lane when it arrives, so the next
   // message goes to it and it runs beside whatever else is working. Expires, so a failed add can't hijack later.
   const wantAgent = useRef<{ id: string; until: number } | null>(null);
@@ -10337,8 +10337,8 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
       const id = (e as CustomEvent<{ agentId?: string }>).detail?.agentId;
       if (id) wantAgent.current = { id, until: Date.now() + 10_000 };
     };
-    window.addEventListener("friday:use-agent", on);
-    return () => window.removeEventListener("friday:use-agent", on);
+    window.addEventListener("acode:use-agent", on);
+    return () => window.removeEventListener("acode:use-agent", on);
   }, []);
   useEffect(() => {
     const want = wantAgent.current;
@@ -10350,10 +10350,10 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
     onLane?.(added.id);
   }, [state.lanes]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!wantFriday.current) return;
+    if (!wantACode.current) return;
     const mine = state.lanes.find((l) => !state.engines[l.id]?.tool);
     if (!mine) return;
-    wantFriday.current = false;
+    wantACode.current = false;
     onLane?.(mine.id);
   }, [state.lanes]); // eslint-disable-line react-hooks/exhaustive-deps
   // Everything here is scoped to the agent being written to: who drives it,
@@ -10384,7 +10384,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   const noMachine = !liveMachine(state, lane);
   // Another folder for this agent's coding tool to work in, added from the chat as it runs (Arun, 2026-11-03: "be able to add
   // folders, to the coding sessions while in the chat too"): its own coding tool on this computer, from its next message on.
-  const desktopApp = typeof window !== "undefined" ? window.fridayDesktop : undefined;
+  const desktopApp = typeof window !== "undefined" ? window.acodeDesktop : undefined;
   // Not in a crew of the open-source edition: a crew mate's folders are in its profile (Give … a folder or repo), and a second kind
   // here, as a chip in the box with its own note, was one too many (Arun, 2026-11-15: "why is the folder thing still there????").
   // A room of the open-source edition, seen whole: a folder from its box is for everyone in it (Room.folders), not its lead's own.
@@ -10495,20 +10495,20 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
 
   const targets = [MAIN_LANE, ...state.lanes.map((l) => l.id)];
   /**
-   * Friday Code, when every lane is somebody's CLI.
+   * ACode Code, when every lane is somebody's CLI.
    *
    * A coding session starts on the person's own Claude Code, which is the
    * right default — but their account has a limit, their machine sleeps, and
    * some of the work (a summary, a PR description, a question about a library)
-   * never needed a checkout. So Friday is always one pick away, and picking it
+   * never needed a checkout. So ACode is always one pick away, and picking it
    * opens the lane it needs. Nothing appears until somebody wants it.
    */
   const fridayIsHere = targets.some((id) => !state.engines[id]?.tool);
-  const addFriday = () => {
-    send({ type: "lane.add", name: "Friday", control: { kind: "open" }, trigger: { kind: "manual" } });
+  const addACode = () => {
+    send({ type: "lane.add", name: "ACode", control: { kind: "open" }, trigger: { kind: "manual" } });
     // The lane id is minted on the server; the effect below targets it as soon
     // as it arrives, so this reads as one action rather than two.
-    wantFriday.current = true;
+    wantACode.current = true;
   };
   /**
    * An agent as the menu names it: with its lane's name too when another target reads the same, which two lanes running one
@@ -10520,8 +10520,8 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   };
   // As wide as the longest agent's name: two-line rows otherwise get the menus' broad default, and these are short.
   const targetWidth = Math.min(312, Math.max(220, Math.max(11, ...targets.map((id) => targetName(id).length)) * 7 + 84));
-  /** On Solo, Friday's own agent is Team's: the entry says so and offers a team for this session instead. None in the local edition. */
-  let soloFriday: MenuItem[] = [];
+  /** On Solo, ACode's own agent is Team's: the entry says so and offers a team for this session instead. None in the local edition. */
+  let soloACode: MenuItem[] = [];
   /** Your crew mates, offered where you add an agent here too (crew-add-local.tsx; Code and Crew, connected). */
   const crewRows = useCrewAddRows(state, me, ctx.identity);
   /** Your own models, after the coding tools (model-lane-add.tsx). */
@@ -10555,12 +10555,12 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
       };
     }),
     // Adding a lane is an owner's call, so only an owner is offered one.
-    // On Solo, Friday's own agent is Team's: the entry says so and offers a team for this session instead.
+    // On Solo, ACode's own agent is Team's: the entry says so and offers a team for this session instead.
     ...(fridayIsHere || me.role !== "owner"
       ? []
       : ctx.solo
-        ? soloFriday
-        : [{ label: "Friday Code", mark: <EngineMark tool="" size={15} />, title: "Opens beside it", onSelect: addFriday }]),
+        ? soloACode
+        : [{ label: "ACode Code", mark: <EngineMark tool="" size={15} />, title: "Opens beside it", onSelect: addACode }]),
     // Another agent, from where you pick who it goes to as well as from the header's + (Arun, 2026-11-03: "add the add agent part as well").
     // As the header's + lists them: your crew first, the tools on this computer not here yet, then the rest.
     ...(ctx.onConnect && me.role !== "viewer" ? crewRows() : []),
@@ -10577,7 +10577,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
     // Talking to the people here without steering anything: @name tells someone.
     ...(others ? [{ heading: "Or" }, { label: "The people here", mark: <Icon name="users" size={15} />, checked: toPeople, title: "No agent reads it", onSelect: () => (setToPeople(true), setToAll(false)) }] : []),
   ];
-  /** The Send to menu past its agents and before "Or": Friday Code, your crew, the tools to add. The agent chip's Add an agent. */
+  /** The Send to menu past its agents and before "Or": ACode Code, your crew, the tools to add. The agent chip's Add an agent. */
   const addItems = (): MenuItem[] => {
     const rest = targetItems().slice(1 + targets.length);
     const or = rest.findIndex((i) => !!i && typeof i === "object" && "heading" in i && i.heading === "Or");
@@ -10615,13 +10615,13 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   // Only while sending would cut the step short: the standing "Waits for the current step" line was noise (Arun); the send
   // button's tooltip still says how to send now.
   const liveHint = allStopping ? "Stopping…" : mode === "drive" && running && state.openQuestions[lane]?.to !== me.id && interrupt ? "Cuts the current step short" : "";
-  // Friday Code on Solo is only Team's when it isn't running on somebody's own model.
+  // ACode Code on Solo is only Team's when it isn't running on somebody's own model.
   // An agent added on one of the person's own models runs on its lane's (model-lane.ts), whatever the session's is.
   const fridayHere = !state.engines[lane]?.tool && !isOwnModel(laneOwnModel(state, lane) ?? state.options.model);
   // A team's chats have no agent menu below the box: a teammate's tool is set in its details (2026-10-27 audit).
   let noPicker = false;
   noPicker = !!state.options.team;
-  // Friday Code with nothing to run on (no coding tool on the lane, no model of the person's own, and on Solo none of Friday's):
+  // ACode Code with nothing to run on (no coding tool on the lane, no model of the person's own, and on Solo none of ACode's):
   // a message there would wait for ever, "Queued" with the bar on "Ready" (2026-10-27 audit, a fork landing on it). Send is
   // held, and says to pick a tool.
   const cantRun = !toPeople && ctx.solo && fridayHere && !noPicker && (mode === "drive" || mode === "claim");
@@ -10718,7 +10718,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
     // The box empties as it sends: what draws its @names under it goes with it (put back with the words if it fails).
     setTyped("");
     let text = msg.text.trim();
-    // /compact to Friday's agent on an own model: its older turns compacted now (agent/compact.ts), not sent as a message. A coding
+    // /compact to ACode's agent on an own model: its older turns compacted now (agent/compact.ts), not sent as a message. A coding
     // tool's lane takes /compact itself.
     if (text === "/compact" && !laneTool) {
       const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/compact?invite=${encodeURIComponent(invite)}`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ lane }) })
@@ -10913,7 +10913,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
       {/* No "N files waiting for review" bar over the box (Arun, 2026-11-03: "get rid of this"): each reply's own change card and
           the Changes panel say what changed. */}
       <DropOverlay on={dragging} to={agentNameFor(state, lane)} />
-      {/* Finished crew work ready to come in, a tray tucked behind the top of the box (Friday Teams ffdd8820; Arun, 2026-11-14: "make
+      {/* Finished crew work ready to come in, a tray tucked behind the top of the box (ACode Teams ffdd8820; Arun, 2026-11-14: "make
           it like a curved section above the input box"). Loaded with the hand-off lines (crew-carry.tsx). */}
       {crewAt.length > 0 && me.role !== "viewer" && (
         <Suspense fallback={null}>
@@ -11179,7 +11179,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
                 {mode !== "view" && !toPeople && !chipped && <span className="send-bar" aria-hidden="true" />}
             {/* The tool and model at the box's left, never at the right by the mic (Arun, 2026-11-27: "move the model picker thing
                 to the left again"). */}
-            {/* With the agent chip, a coding tool's model is in its menu; Friday Code's keeps its own pill beside it. */}
+            {/* With the agent chip, a coding tool's model is in its menu; ACode Code's keeps its own pill beside it. */}
             {mode !== "view" && !toPeople && toolPick && !(chipped && (chipAll || chipModel)) && (
               <AgentSwitch
                 modelOnly={!onePill}
@@ -11192,7 +11192,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
                 events={events}
                 notify={notify}
                 plan={ctx.plan}
-                onFridayModel={(id) => send({ type: "settings.update", model: id })}
+                onACodeModel={(id) => send({ type: "settings.update", model: id })}
                 onThinking={(t) => send({ type: "settings.update", thinking: t })}
                 effort={effortChoice({ state, me, lane, send, notify })}
                 accounts={laneAccounts}
@@ -11203,7 +11203,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
             {/* Which of its accounts it runs as, for my own tool with more than one here (runner/accounts.ts). */}
             {/* In the picker's Account row when the picker is here (design D); its own pill otherwise. */}
             {mode !== "view" && !toPeople && !toolPick && <LaneAccountPill ctx={ctx} lane={lane} />}
-            {/* Model and reasoning in one control, the same one the new session screen uses. Friday's models are for Friday Code: driving
+            {/* Model and reasoning in one control, the same one the new session screen uses. ACode's models are for ACode Code: driving
                 somebody's own Claude Code, Codex or Cursor, the model is theirs, and this pill would show a choice that changed nothing. */}
               </span>
             )}
@@ -11296,7 +11296,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
         {keyNotice && (
           <>
             <p>
-              This looks like a key. Friday hides keys from everyone in this session, the agent included, so it would get [secret hidden] instead. Put the key in .env on the computer running this agent and tell the agent the variable name, e.g. "use STRIPE_SECRET_KEY from .env".
+              This looks like a key. ACode hides keys from everyone in this session, the agent included, so it would get [secret hidden] instead. Put the key in .env on the computer running this agent and tell the agent the variable name, e.g. "use STRIPE_SECRET_KEY from .env".
             </p>
             <div className="composer-key-actions">
               <button

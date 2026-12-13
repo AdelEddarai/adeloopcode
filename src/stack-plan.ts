@@ -138,7 +138,7 @@ export function stackBody(i: number, plan: StackPlan, urls: readonly (string | n
     return `${k + 1}. ${k === i ? `**${label}** (this pull request)` : label}`;
   });
   const below = i === 0 ? `It is based on \`${base}\`.` : `It is based on part ${i} (${urls[i - 1] ? `[${plan.parts[i - 1]!.title}](${urls[i - 1]})` : plan.parts[i - 1]!.title}), so merge that one first.`;
-  return [`Part ${i + 1} of ${n} in a stack of pull requests.`, "", part.why, "", below, "", "The stack, in the order to merge:", ...rows, "", "Opened with Friday."].filter((l, k, all) => !(l === "" && (k === 0 || all[k - 1] === ""))).join("\n");
+  return [`Part ${i + 1} of ${n} in a stack of pull requests.`, "", part.why, "", below, "", "The stack, in the order to merge:", ...rows, "", "Opened with ACode."].filter((l, k, all) => !(l === "" && (k === 0 || all[k - 1] === ""))).join("\n");
 }
 
 /**

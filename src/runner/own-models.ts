@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { isIPv4 } from "node:net";
@@ -10,8 +11,8 @@ import { seesByName } from "../own-vision.js";
 /**
  * Your own models: a key at OpenAI, Anthropic, Google, Groq or anywhere else that speaks the OpenAI chat format, or a model running on this computer (Ollama, LM Studio, llama.cpp, vLLM).
  *
- * They live here, on this computer, in a file only this user can read, and Friday's agent reaches them through this
- * computer when somebody picks one: the key goes to the model's own server and nowhere else, Friday's server never holds
+ * They live here, on this computer, in a file only this user can read, and ACode's agent reaches them through this
+ * computer when somebody picks one: the key goes to the model's own server and nowhere else, ACode's server never holds
  * it, and a local model works because the call starts next to it.
  */
 
@@ -31,9 +32,9 @@ export interface OwnModel {
    * What its owner set for its context (Settings › Your models › Context, runner/own-context.ts): what happens when it fills, the
    * room kept for its reply, and which of their models writes its summaries ("" or absent: the same one).
    */
-  ctx?: { whenFull?: "compact" | "ask" | "drop"; reply?: number; summarizer?: string; /** The window Friday fits it to, set by its owner: over what its server says, and for one that says nothing. */ window?: number };
+  ctx?: { whenFull?: "compact" | "ask" | "drop"; reply?: number; summarizer?: string; /** The window ACode fits it to, set by its owner: over what its server says, and for one that says nothing. */ window?: number };
   /**
-   * A model file Friday starts itself (Settings › Coding tools › Models › On this computer, local-launch.ts): its file's id. Its
+   * A model file ACode starts itself (Settings › Coding tools › Models › On this computer, local-launch.ts): its file's id. Its
    * address follows the port it was last started on, and a step sent to it while it is stopped starts it first.
    */
   launch?: string;
@@ -44,7 +45,7 @@ export type OwnModelView = Omit<OwnModel, "apiKey"> & { hasKey: boolean; local: 
 /** Whether an own model is sent pictures (Arun, 2026-10-18: your own models as capable as the tools behind them). */
 export const seesImages = (m: Pick<OwnModel, "model" | "vision">): boolean => m.vision ?? seesByName(m.model);
 
-const FILE = () => path.join(homedir(), ".friday", "models.json");
+const FILE = () => path.join(acodeHome(), "models.json");
 
 export const isLocalUrl = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:\d+)?(\/|$)/i.test(u);
 /** This computer, or another on the person's own network by its numbers (a box running Ollama for the house): asked for its window. */
@@ -148,7 +149,7 @@ export async function saveOwnModel(p: { id?: string; name?: string; baseUrl?: st
     ...(p.apiKey?.trim() ? { apiKey: p.apiKey.trim() } : kept ? { apiKey: kept } : {}),
     ...((p.provider ?? had?.provider) ? { provider: (p.provider ?? had?.provider)!.slice(0, 30) } : {}),
     ...((p.vision ?? had?.vision) !== undefined ? { vision: (p.vision ?? had?.vision)! } : {}),
-    // A model Friday starts stays one when it is renamed.
+    // A model ACode starts stays one when it is renamed.
     ...(had?.launch ? { launch: had.launch } : {}),
   };
   await store(had ? models.map((m) => (m.id === had.id ? next : m)) : [...models, next].slice(-MAX_OWN_MODELS));
@@ -182,8 +183,8 @@ export async function addOwnModels(p: { baseUrl: string; models: string[]; apiKe
   if (fresh.length > room) {
     throw new Error(
       room === 0
-        ? `You have ${MAX_OWN_MODELS} models saved, the most Friday keeps. Remove some to add others.`
-        : `That's ${fresh.length} new models, and there's room for ${room} more (Friday keeps ${MAX_OWN_MODELS}). Untick ${fresh.length - room}, or remove some saved ones first.`,
+        ? `You have ${MAX_OWN_MODELS} models saved, the most ACode keeps. Remove some to add others.`
+        : `That's ${fresh.length} new models, and there's room for ${room} more (ACode keeps ${MAX_OWN_MODELS}). Untick ${fresh.length - room}, or remove some saved ones first.`,
     );
   }
   const added: OwnModel[] = fresh.map((model) => ({
@@ -199,7 +200,7 @@ export async function addOwnModels(p: { baseUrl: string; models: string[]; apiKe
 }
 
 /**
- * A model Friday started (local-launch.ts), made one of your own models, or brought up to date where it already is: the same id
+ * A model ACode started (local-launch.ts), made one of your own models, or brought up to date where it already is: the same id
  * each time it starts, so sessions picked on it keep it, at the address of the port it runs on now.
  */
 export async function upsertLaunched(p: { launch: string; name: string; baseUrl: string; model: string; provider?: string; window?: number }): Promise<OwnModelView> {
@@ -224,7 +225,7 @@ export const launchedModel = async (launch: string): Promise<OwnModelView | unde
 };
 
 /**
- * Starts a model Friday runs itself before a step is sent to it (local-launch.ts sets it): a session picked on a model that has
+ * Starts a model ACode runs itself before a step is sent to it (local-launch.ts sets it): a session picked on a model that has
  * since been stopped starts it again and waits for it, rather than failing with nothing at its address.
  */
 let ensureLaunched: ((launch: string, signal?: AbortSignal) => Promise<string | null>) | null = null;
@@ -321,7 +322,7 @@ export async function detectLocal(): Promise<{ servers: { provider: string; name
 
 /**
  * The client for a saved model: the same in every edition (agent/compatible.ts), so a local server is read, timed and retried one
- * way wherever Friday runs. Ollama is asked to keep the model loaded between steps: unloaded after its default five minutes, the
+ * way wherever ACode runs. Ollama is asked to keep the model loaded between steps: unloaded after its default five minutes, the
  * next step waited for the whole model to load again.
  */
 const clientFor = (m: OwnModel, quick = false) => new CompatibleLLM({ baseUrl: m.baseUrl, model: m.model, ...(m.apiKey ? { apiKey: m.apiKey } : {}), ...(isOllama(m) ? { keepAlive: "30m" } : {}), ...(quick ? { unreachableRetries: 0 } : {}) });
@@ -332,13 +333,13 @@ async function find(id: string): Promise<OwnModel> {
   return m;
 }
 
-/** One call to an own model: what Friday's agent asks of it, step by step, from wherever the session is. */
+/** One call to an own model: what ACode's agent asks of it, step by step, from wherever the session is. */
 export async function ownComplete(
   p: { id: string; system: string; messages: CompletionRequest["messages"]; tools: CompletionRequest["tools"]; reasoningEffort?: string; timeoutMs?: number; signal?: AbortSignal; /** Test: nothing at the address is said at once, not tried again. */ quick?: boolean },
   on: { delta?: (t: string) => void; reasoning?: (t: string) => void } = {},
 ): Promise<Completion> {
   let m = await find(p.id);
-  // One Friday starts itself: started first when it isn't running, at the port it gets.
+  // One ACode starts itself: started first when it isn't running, at the port it gets.
   if (m.launch && ensureLaunched) {
     const base = await ensureLaunched(m.launch, p.signal);
     if (base && base !== m.baseUrl) m = { ...m, baseUrl: base };
@@ -401,7 +402,7 @@ export async function windowOf(m: OwnModel | undefined): Promise<{ window: numbe
       const w = n(j?.loaded_context_length) ?? n(j?.max_context_length);
       if (w) return { window: w, server: "lmstudio" };
     } else {
-      // Loaded, it runs at the context Ollama gave it, OLLAMA_CONTEXT_LENGTH included, which /api/show can't see (Friday's own advice
+      // Loaded, it runs at the context Ollama gave it, OLLAMA_CONTEXT_LENGTH included, which /api/show can't see (ACode's own advice
       // is to set it, and it kept assuming 4096 after): /api/ps says it.
       const ps = await get(`${origin}/api/ps`);
       const loaded = (Array.isArray(ps?.models) ? (ps.models as Record<string, unknown>[]) : []).find((x) => x.name === m.model || x.model === m.model || String(x.name ?? "").replace(/:latest$/, "") === m.model.replace(/:latest$/, ""));
@@ -442,7 +443,7 @@ export async function setOwnContext(id: string, ctx: NonNullable<OwnModel["ctx"]
 /** Its server's address without the trailing /v1. */
 export const serverOrigin = (m: OwnModel) => cleanUrl(m.baseUrl).replace(/\/v1$/, "");
 
-/** Whether Friday's agent may send this model the pictures attached to a step. An unknown id is no. */
+/** Whether ACode's agent may send this model the pictures attached to a step. An unknown id is no. */
 export async function ownVision(p: { id: string }): Promise<{ vision: boolean }> {
   const m = (await load()).find((x) => x.id === p.id);
   return { vision: !!m && seesImages(m) };

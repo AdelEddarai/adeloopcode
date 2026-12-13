@@ -5,14 +5,14 @@ import type { Runner } from "../runner/runner.js";
 import { LINKED_AGAIN } from "./computers.js";
 
 /**
- * This computer used from another computer's Friday (Arun, 2026-10-30: "lets also add support for multi machine for coding and
- * crew"): its own Friday stays as it is, and also holds a link to the other one, which can then start coding tools here, list
+ * This computer used from another computer's ACode (Arun, 2026-10-30: "lets also add support for multi machine for coding and
+ * crew"): its own ACode stays as it is, and also holds a link to the other one, which can then start coding tools here, list
  * this computer's folders and tools, and run its teammates here (local/computers.ts on the other side). Over Wi-Fi or
- * Tailscale, with the certificate in the code pinned, and with nothing through Friday's servers.
+ * Tailscale, with the certificate in the code pinned, and with nothing through ACode's servers.
  *
- * The code comes from Settings › Your computers on the other computer, as a link: friday://computer?h=<addresses>&p=<port>&
+ * The code comes from Settings › Your computers on the other computer, as a link: acode://computer?h=<addresses>&p=<port>&
  * c=<code>&s=https&f=<sha256>&n=<its name>. Pasted into Settings › Your computers here, it pairs once, and the link is kept,
- * held, and taken up again whenever Friday opens.
+ * held, and taken up again whenever ACode opens.
  */
 
 export interface JoinKV {
@@ -34,7 +34,7 @@ interface Hub {
   last?: string;
   /** Which code it was paired with (a hash of it): the same link again is this pairing; another is a new one (startLocal). */
   paired?: string;
-  /** The Friday version it said it runs, when it last linked. */
+  /** The ACode version it said it runs, when it last linked. */
   version?: string;
   /** Removed there: kept so a restart says so, rather than trying a listener that may have closed and saying "refused". */
   removed?: true;
@@ -44,7 +44,7 @@ interface Hub {
  * Why the link can't be had, sorted, so the person is told which one and what fixes it (2026-11-04 linking test: a certificate
  * made again, an address gone and a port taken all read as the same "Reconnecting…" for good, with nothing in the log).
  * - certificate: something answered at its address with another certificate (it made a new one): only pairing again fixes it.
- * - refused: the computer is there, but nothing of Friday's answers on the port (Friday closed, or its port taken there).
+ * - refused: the computer is there, but nothing of ACode's answers on the port (ACode closed, or its port taken there).
  * - unreachable: nothing answered at any of its addresses (another network, asleep, off).
  * - removed: it doesn't take this computer any more: pairing again fixes it.
  */
@@ -53,7 +53,7 @@ export type JoinProblem = { kind: "certificate" | "refused" | "unreachable" | "r
 export interface JoinState {
   /** The computer this one is used from, and whether its link holds now. */
   hub: { name: string; connected: boolean; address?: string; since?: number; /** When it was last tried, while it isn't linked. */ tried?: number; problem?: JoinProblem; version?: string } | null;
-  /** The Friday this computer runs. */
+  /** The ACode this computer runs. */
   version?: string;
   error?: string;
 }
@@ -70,7 +70,7 @@ export function whyNot(e: unknown): JoinProblem["kind"] {
   return "unreachable";
 }
 
-const KEY = "friday:join:hub";
+const KEY = "acode:join:hub";
 
 /** Tailscale's addresses (100.64.0.0/10, fd7a:115c:a1e0::/48) and MagicDNS names, and this computer's own loopback. */
 const PRIVATE_WIRE = /^(100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}|fd7a:115c:a1e0:[0-9a-f:]*|[\w-]+(\.[\w-]+)*\.ts\.net|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|::1|localhost)$/i;
@@ -82,7 +82,7 @@ export function parseComputerLink(link: string): { hub: Omit<Hub, "token" | "pem
   } catch {
     return null;
   }
-  if (u.protocol !== "friday:" || (u.hostname || u.pathname.replace(/^\/+/, "").split("?")[0]) !== "computer") return null;
+  if (u.protocol !== "acode:" && u.protocol !== "friday:" || (u.hostname || u.pathname.replace(/^\/+/, "").split("?")[0]) !== "computer") return null;
   const q = u.searchParams;
   const scheme = q.get("s") === "http" ? "http" : "https";
   const addresses = (q.get("h") ?? "")
@@ -108,7 +108,7 @@ export class JoinHub {
   private link: LinkHost | null = null;
   private connectedAt: number | null = null;
   private address: string | undefined;
-  /** The address it was last dialled at, as dialled (a loopback port when through Friday's own Tailscale): unpinned when it leaves. */
+  /** The address it was last dialled at, as dialled (a loopback port when through ACode's own Tailscale): unpinned when it leaves. */
   private server: string | undefined;
   private error = "";
   private stopped = true;
@@ -128,19 +128,19 @@ export class JoinHub {
       log?: (line: string) => void;
       /** Turned away or removed there for good (a machine added as a service stops then, rather than trying forever). */
       onGone?: () => void;
-      /** Which Friday install this is, the same each time (start.ts): pairing it again replaces its old row there. */
+      /** Which ACode install this is, the same each time (start.ts): pairing it again replaces its old row there. */
       machineId?: string;
-      /** This Friday's version, said to the other computer as it links. */
+      /** This ACode's version, said to the other computer as it links. */
       version?: string;
       /**
-       * Where a dial to one of its addresses really goes: a tailnet address reached through Friday's own Tailscale is a loopback
+       * Where a dial to one of its addresses really goes: a tailnet address reached through ACode's own Tailscale is a loopback
        * port its helper carries (tailnet-builtin.ts builtinRoute). Null: dialled as it is.
        */
       route?: (address: string, port: number) => Promise<{ host: string; port: number } | null>;
     },
   ) {}
 
-  /** The address dialled as it really is reached: through Friday's own Tailscale for a tailnet one (route), else itself. */
+  /** The address dialled as it really is reached: through ACode's own Tailscale for a tailnet one (route), else itself. */
   private async reach(h: Pick<Hub, "scheme" | "port">, address: string): Promise<{ url: string; host: string; port: number }> {
     const r = await this.o.route?.(address, h.port).catch(() => null);
     return r ? { url: `${h.scheme}://${r.host}:${r.port}`, host: r.host, port: r.port } : { url: urlOf(h, address), host: address, port: h.port };
@@ -155,7 +155,7 @@ export class JoinHub {
     }
   }
 
-  /** The certificate of the Friday this computer is used from, if it's paired with one (nearby.ts says so when asked). */
+  /** The certificate of the ACode this computer is used from, if it's paired with one (nearby.ts says so when asked). */
   async hubCertificate(): Promise<string | null> {
     const h = await this.saved();
     return h && !h.removed ? (h.fingerprint ?? null) : null;
@@ -181,7 +181,7 @@ export class JoinHub {
     };
   }
 
-  /** Friday opening again: the link it had, taken up again. Once: a second resume while it holds starts no second loop. */
+  /** ACode opening again: the link it had, taken up again. Once: a second resume while it holds starts no second loop. */
   async resume(): Promise<void> {
     const h = await this.saved();
     if (!h || !this.stopped) return;
@@ -200,7 +200,7 @@ export class JoinHub {
   /** The link from the other computer, pasted here: paired once, then held. */
   async join(link: string): Promise<JoinState> {
     const parsed = parseComputerLink(link);
-    if (!parsed) return { ...(await this.state()), error: "That isn't a link from Friday's Your computers. Copy it again from the other computer." };
+    if (!parsed) return { ...(await this.state()), error: "That isn't a link from ACode's Your computers. Copy it again from the other computer." };
     const { hub, code } = parsed;
     let lastError = `Couldn't reach ${hub.name} at ${hub.addresses.join(", ")}. Both computers need to be on the same Wi-Fi, or both on Tailscale.`;
     this.pairing = true;
@@ -268,7 +268,7 @@ export class JoinHub {
   /**
    * Holds the link: each of the other computer's addresses in turn, the last one that answered first, and again after a drop,
    * a little later each time (with some jitter, so computers dropped together don't all come back at once). One holding at a
-   * time: a new one (paired again, Friday resuming) ends the one before, which used to keep going beside it, each link taking
+   * time: a new one (paired again, ACode resuming) ends the one before, which used to keep going beside it, each link taking
    * the computer's place from the other.
    */
   private start(): void {
@@ -346,7 +346,7 @@ export class JoinHub {
     const said = {
       removed: `${h.name} doesn't take this computer any more: it was removed there. Pair it again from its Settings › Your computers.`,
       certificate: `${h.name} answered at ${why.address}, but not with the certificate it paired with (it made a new one), so nothing is sent to it. Pair again from its Settings › Your computers.`,
-      refused: `${h.name} is there at ${why.address}, but Friday isn't letting other computers in on port ${h.port}. Open Friday there, and check nothing else took that port.`,
+      refused: `${h.name} is there at ${why.address}, but ACode isn't letting other computers in on port ${h.port}. Open ACode there, and check nothing else took that port.`,
       unreachable: `Can't reach ${h.name} at ${h.addresses.join(", ")}. Both computers need to be on the same network, or both on Tailscale, and ${h.name} awake.`,
     }[why.kind];
     if (this.problem?.kind !== why.kind) this.o.log?.(`can't link to ${h.name}: ${said}`);
@@ -355,8 +355,8 @@ export class JoinHub {
   }
 
   /**
-   * Once linked: which Friday this is, said there, and where the other computer is now, kept, so a link whose addresses went
-   * stale (another network, a new address) finds it again by its new ones or its names. An older Friday there doesn't answer.
+   * Once linked: which ACode this is, said there, and where the other computer is now, kept, so a link whose addresses went
+   * stale (another network, a new address) finds it again by its new ones or its names. An older ACode there doesn't answer.
    */
   private async hello(h: Hub, address: string): Promise<void> {
     const r = await postJson(`${(await this.reach(h, address)).url}/phone/hello`, { ...(this.o.version ? { version: this.o.version } : {}) }, { token: h.token, ...(h.pem ? { pem: h.pem, fingerprint: h.fingerprint! } : {}) }).catch(() => null);
@@ -369,7 +369,7 @@ export class JoinHub {
     if (addresses.join() !== cur.addresses.join() || version !== cur.version) await this.o.kv.set(KEY, JSON.stringify({ ...cur, addresses, ...(version ? { version } : {}) }));
   }
 
-  /** Friday closing: the link goes; agents it started here carry on, as a linked machine's do. */
+  /** ACode closing: the link goes; agents it started here carry on, as a linked machine's do. */
   stop(): void {
     this.stopped = true;
     this.gen++;

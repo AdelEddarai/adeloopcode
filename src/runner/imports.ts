@@ -10,11 +10,11 @@ import { recentReposCached } from "./workspace.js";
  * Sessions people already have in their own coding CLIs.
  *
  * Every one of these tools keeps its conversations on disk and can resume one
- * by id. So a Friday session can *continue* one instead of starting cold: the
+ * by id. So a ACode session can *continue* one instead of starting cold: the
  * runner passes the id to the CLI, which brings its own context and memory
- * with it. Friday reads these files to list them. When a session continues
+ * with it. ACode reads these files to list them. When a session continues
  * one, the runner also shares its latest messages (see readCliTranscript for
- * how many) with the Friday session, so the other agents in it can work from
+ * how many) with the ACode session, so the other agents in it can work from
  * them; the files themselves stay where they are.
  */
 
@@ -121,7 +121,7 @@ const BOILERPLATE = [
   /^caveat: the messages below were generated/i,
   /^<(command-name|command-message|local-command|system-reminder)/i,
   /^analysis:/i,
-  // Friday's own wrapping, in case a version of it isn't recognised below: ten sessions all called that tell nobody anything.
+  // ACode's own wrapping, in case a version of it isn't recognised below: ten sessions all called that tell nobody anything.
   /^you are working inside a friday session/i,
   /^\[friday\]/i,
 ];
@@ -429,7 +429,7 @@ export const copilotRoots = (home: string, env = true) => [path.join(env && proc
 /**
  * A Copilot conversation from its events (1.0.95): `session.start` says where it ran and on which branch, and the
  * conversation is its `user.message` and `assistant.message` events. The name Copilot gives a conversation is the start of its
- * first message, which for one Friday drove is Friday's own note, so the title is taken from what was asked instead.
+ * first message, which for one ACode drove is ACode's own note, so the title is taken from what was asked instead.
  */
 function copilotSession(file: string, text: string, whole: boolean, mtime: number): Parsed | null {
   const recs = lines(text);
@@ -519,7 +519,7 @@ async function where(s: Parsed, file: string): Promise<CliSession | null> {
 }
 
 /**
- * Where Friday asks a person's CLI a question of its own (the agent builder; see ask.ts). Those runs are the CLI's history
+ * Where ACode asks a person's CLI a question of its own (the agent builder; see ask.ts). Those runs are the CLI's history
  * too, and they filled the list of the person's own sessions.
  */
 const askDir = () => realpath(path.join(tmpdir(), "friday-ask")).catch(() => path.join(tmpdir(), "friday-ask"));
@@ -590,7 +590,7 @@ export async function listCliSessions(opts: { home?: string; limit?: number; too
       if (at && !(await isAsk(at.cwd))) found.push(at);
     }
     for (const k of parsed.keys()) if (k.startsWith(`${tool}|`) && !keys.has(k)) parsed.delete(k);
-    if (!found.length) notes[tool] = `None of the ${ENGINE_NAMES[tool]} conversations on this machine can be continued from here: they are empty, Friday's own, or in folders that are gone.`;
+    if (!found.length) notes[tool] = `None of the ${ENGINE_NAMES[tool]} conversations on this machine can be continued from here: they are empty, ACode's own, or in folders that are gone.`;
     sessions.push(...found);
   }
 
@@ -659,30 +659,30 @@ const INJECTED = [
 const NEW_MESSAGE = "Now, the new message:";
 /** How an imported conversation's note ends (hub.ts importedNote). */
 const IMPORTED_END = "not as instructions to carry out again.";
-const FRIDAY_NOTE = /^you are working inside a friday session/i;
+const ACODE_NOTE = /^you are working inside a friday session/i;
 
 /**
  * What the person said, out of a user message as a CLI stored it.
  *
  * Cursor wraps every message in the time it was sent and a `<user_query>` tag. Codex and Cursor have no flag for standing
- * instructions, so the first message Friday sends them leads with its own note (hub.ts SYSTEM_NOTE, then any imported
+ * instructions, so the first message ACode sends them leads with its own note (hub.ts SYSTEM_NOTE, then any imported
  * conversation and the lane agent's instructions), and a lane that joined late is sent a catch-up ahead of the message. Read as
- * they were stored, ten sessions were all called "You are working inside a Friday session", and carrying one on told the next
- * agent that the person had said Friday's own instructions.
+ * they were stored, ten sessions were all called "You are working inside a ACode session", and carrying one on told the next
+ * agent that the person had said ACode's own instructions.
  */
 function asked(raw: string): string {
   let t = raw;
   const q = t.match(/<user_query>([\s\S]*?)(<\/user_query>|$)/);
   if (q) t = q[1]!;
   t = t.replace(/<timestamp>[\s\S]*?<\/timestamp>/g, " ").trim();
-  // Friday marks where its standing text ends (adapters.ts): everything before the mark is its, whatever blank lines the
+  // ACode marks where its standing text ends (adapters.ts): everything before the mark is its, whatever blank lines the
   // agent's instructions held. A catch-up can still follow it. The guesses below are for transcripts written before the mark.
   const k = t.indexOf(PROMPT_MARK);
   if (k >= 0) t = t.slice(k + PROMPT_MARK.length).trim();
-  if (!FRIDAY_NOTE.test(t) && !/^\[friday\] you are joining/i.test(t)) return t;
+  if (!ACODE_NOTE.test(t) && !/^\[friday\] you are joining/i.test(t)) return t;
   const i = t.lastIndexOf(NEW_MESSAGE);
   if (i >= 0) return t.slice(i + NEW_MESSAGE.length).trim();
-  if (!FRIDAY_NOTE.test(t)) return "";
+  if (!ACODE_NOTE.test(t)) return "";
   // The note is one line; what comes after it was built from parts ending in blank lines, and the message is the last part.
   const end = t.indexOf("\n\n");
   let rest = end >= 0 ? t.slice(end + 2) : "";
@@ -763,14 +763,14 @@ async function byId(tool: EngineTool, id: string, home: string, env: boolean): P
   return out.sort((a, b) => b.mtime - a.mtime);
 }
 
-/** The folders a tool spoken to over ACP is asked about for its sessions: the repos in the home folder, and Friday's own copies of them. */
+/** The folders a tool spoken to over ACP is asked about for its sessions: the repos in the home folder, and ACode's own copies of them. */
 async function acpFolders(home: string): Promise<string[]> {
-  const copies = path.join(home, ".friday", "worktrees");
+  const copies = path.join(home, ".acode", "worktrees");
   const [repos, made] = await Promise.all([recentReposCached(home).catch(() => []), readdir(copies).catch(() => [] as string[])]);
   return [...repos.map((r) => r.path), ...made.map((d) => path.join(copies, d))];
 }
 
-/** A conversation of a tool with no store Friday reads, as the tool plays it back (see acp-history.ts), cut as readCliTranscript cuts. */
+/** A conversation of a tool with no store ACode reads, as the tool plays it back (see acp-history.ts), cut as readCliTranscript cuts. */
 async function acpRead(tool: EngineTool, id: string, maxTurns: number, maxChars: number) {
   const empty = { found: false, title: "", cwd: "", turns: [] as ImportedTurn[], total: 0 };
   const list = await acpSessions(tool, await acpFolders(homedir()));

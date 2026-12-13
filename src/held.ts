@@ -1,9 +1,9 @@
 import { MAIN_LANE, type SessionEvent } from "./types.js";
 
 /**
- * An agent the person has put on hold: told to stop, pause or hold, and nothing from them since. Friday leaves it be, rather than
+ * An agent the person has put on hold: told to stop, pause or hold, and nothing from them since. ACode leaves it be, rather than
  * telling it to carry on (keep-going.ts), setting a wake for it or firing one (agent-mesh.ts): each of those had it answer "I'm
- * still stopped" again and again (Arun, 2026-10-27: "Friday keeps telling the Manager to 'carry on' after you told the team to
+ * still stopped" again and again (Arun, 2026-10-27: "ACode keeps telling the Manager to 'carry on' after you told the team to
  * stop, and it answers 'still stopped' each time"). What the other agents send it waits in its queue meanwhile (engine/hub.ts).
  */
 
@@ -117,7 +117,7 @@ export function heldByPerson(events: SessionEvent[], lane: string): boolean {
 
 /**
  * What of the queue on `lane` may start a turn: none of it while the agent is on hold and all of it is the other agents' or
- * Friday's (2026-10-27 audit: a hold stopped Friday's nudges, but a teammate's message or the lead's report batch still woke it).
+ * ACode's (2026-10-27 audit: a hold stopped ACode's nudges, but a teammate's message or the lead's report batch still woke it).
  * It waits there, and goes with the next turn a person starts.
  */
 export function runnableQueue(events: SessionEvent[], lane: string, queued: number[]): number[] {

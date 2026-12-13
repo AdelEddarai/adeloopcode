@@ -141,11 +141,11 @@ export function judgePrompt(text: string, other: Work): { system: string; prompt
 }
 export const judgedSame = (answer: string) => /^\s*same\b/i.test(answer);
 
-/** The first line of what a mate was asked, as work: the Friday prefixes and a check-in's tag taken off. */
+/** The first line of what a mate was asked, as work: the ACode prefixes and a check-in's tag taken off. */
 export function workLine(text: string): string {
   return (
     text
-      .replace(/^\s*\[(?:Friday|Check-in|Routine|Wake)[^\]]*\]\s*/i, "")
+      .replace(/^\s*\[(?:ACode|Check-in|Routine|Wake)[^\]]*\]\s*/i, "")
       .split("\n")
       .map((l) => l.trim())
       .find(Boolean) ?? ""

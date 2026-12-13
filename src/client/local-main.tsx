@@ -16,7 +16,20 @@ import { Guard } from "./guard.js";
 import { keepPage, takeKeptPage } from "./page-keep.js";
 import { installPointKey } from "./point-key.js";
 
-// On an address that has kept nothing yet (another app had Friday's usual port), the settings kept beside the data first (page-keep.ts).
+// On an address that has kept nothing yet (another app had ACode's usual port), the settings kept beside the data first (page-keep.ts).
+// Browser storage kept under friday.* before the rename moves to acode.* once, first of all.
+try {
+  const moved: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k?.startsWith("friday.")) moved.push(k);
+  }
+  for (const k of moved) {
+    const v = localStorage.getItem(k);
+    if (v !== null && localStorage.getItem("acode." + k.slice("friday.".length)) === null) localStorage.setItem("acode." + k.slice("friday.".length), v);
+    localStorage.removeItem(k);
+  }
+} catch {}
 if (await takeKeptPage()) await new Promise(() => {});
 keepPage();
 
@@ -43,7 +56,7 @@ const besidePill = new URLSearchParams(location.search).get("view") === "beside"
 let bare = quickStart || besidePill;
 // The backdrop behind the app (backdrop.tsx), never a small page of its own: loaded on its own, so the first draw doesn't wait on it.
 // A backdrop decides light or dark: the one it last had, from the first draw, not the theme's for a moment first.
-try { const t = localStorage.getItem("friday.backdrop.tone"); if (!bare && localStorage.getItem("friday.mode") !== "code" && (t === "dark" || t === "light")) document.documentElement.classList.toggle("dark", t === "dark"); } catch {}
+try { const t = localStorage.getItem("acode.backdrop.tone"); if (!bare && localStorage.getItem("acode.mode") !== "code" && (t === "dark" || t === "light")) document.documentElement.classList.toggle("dark", t === "dark"); } catch {}
 if (!bare) void import("./backdrop.js").then((m) => m.mountBackdrop());
 // Point at it (point-key.ts): ⌥⇧ held, or ⌘K's Point at it, in the app's window.
 if (!bare) installPointKey();

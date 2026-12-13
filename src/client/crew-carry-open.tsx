@@ -1,14 +1,14 @@
-// What opens "Keep this going" (Code and Crew, connected, ported to the open-source edition from Friday Teams e4d637ea and
+// What opens "Keep this going" (Code and Crew, connected, ported to the open-source edition from ACode Teams e4d637ea and
 // 7afa7b97, keep-going-open.tsx) from anywhere, and the one place it is drawn: loaded with every page, so kept to an event and a
 // lazy sheet (CrewCarrySheet.tsx).
 import { lazy, Suspense, useEffect, useState } from "react";
 import { loadRecents } from "./storage.js";
 
-const KEEP_GOING = "friday:keep-going";
-const WHEEL = "friday:keep-going-wheel";
-const BRING = "friday:keep-going-bring";
+const KEEP_GOING = "acode:keep-going";
+const WHEEL = "acode:keep-going-wheel";
+const BRING = "acode:keep-going-bring";
 
-const notice = (text: string) => dispatchEvent(new CustomEvent("friday:notice", { detail: text }));
+const notice = (text: string) => dispatchEvent(new CustomEvent("acode:notice", { detail: text }));
 
 /** What "Bring it in" opens on: the session, and whose work ("mate:<id>" or "room:<id>"), named for the sheet's title. */
 export type BringAsk = { sid: string; invite: string; from: string; name: string };

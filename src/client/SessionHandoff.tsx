@@ -22,10 +22,10 @@ import "./crew-share.css";
 /**
  * A session handed to another person as a file, and picked up from one (session-handoff.ts; Arun, 2026-11-28, layer 1 of people
  * working together). Opened from anywhere by an event, drawn in one place (App.tsx), as Keep this going is (crew-carry-open.tsx).
- * Hand off: a note, then the file. Pick up: the file, your clone, your tool; what Friday checked, then a new session in a copy.
+ * Hand off: a note, then the file. Pick up: the file, your clone, your tool; what ACode checked, then a new session in a copy.
  */
 
-const OPEN = "friday:handoff";
+const OPEN = "acode:handoff";
 type Ask = { kind: "out"; sid: string; title: string } | { kind: "in" };
 export const openHandOff = (sid: string, title: string) =>
   dispatchEvent(
@@ -247,7 +247,7 @@ function PickUp({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const desktop =
-    typeof window !== "undefined" ? window.fridayDesktop : undefined;
+    typeof window !== "undefined" ? window.acodeDesktop : undefined;
   const fileIn = useRef<HTMLInputElement>(null);
   const [link, setLink] = useState("");
   // A share link (drop-link.ts): fetched and opened on this computer, then read as a file is.
@@ -288,7 +288,7 @@ function PickUp({
       setKeep(theirs);
       setTool(theirs || splitTools(has).here[0] || "");
     } catch {
-      setErr("That isn't a Friday handoff file.");
+      setErr("That isn't a ACode handoff file.");
     }
   };
   useEffect(() => {
@@ -317,9 +317,9 @@ function PickUp({
         },
       );
       if (r.warning)
-        dispatchEvent(new CustomEvent("friday:notice", { detail: r.warning }));
+        dispatchEvent(new CustomEvent("acode:notice", { detail: r.warning }));
       dispatchEvent(
-        new CustomEvent("friday:open-session", {
+        new CustomEvent("acode:open-session", {
           detail: { sid: r.sid, invite: r.invite },
         }),
       );

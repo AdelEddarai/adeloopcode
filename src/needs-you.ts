@@ -16,7 +16,7 @@ import { MAIN_LANE, type EngineTool, type SessionEvent } from "./types.js";
 
 /**
  * "Needs you": one ranked queue of everything waiting on a person, across their sessions, Crew rooms and teammates, each with
- * Friday's suggested answer and why, so most decisions take one tap (Arun, 2026-10-31). The shape and the API are in
+ * ACode's suggested answer and why, so most decisions take one tap (Arun, 2026-10-31). The shape and the API are in
  * needs-rank.ts.
  *
  * Nothing here is stored but the suggestions and what was put off: the queue is read from the sessions' own state every time,
@@ -24,7 +24,7 @@ import { MAIN_LANE, type EngineTool, type SessionEvent } from "./types.js";
  * Its sessions are attention.ts's, so the sidebar's Needs you and this queue never disagree about what waits on you.
  *
  * A suggestion is the asker's own pick when it gave one; else a rule for its kind (a command's class, a teammate's ask); else
- * one short call to a model, the person's own or Friday's metered one (app.ts says which), once per item, kept a week. Never
+ * one short call to a model, the person's own or ACode's metered one (app.ts says which), once per item, kept a week. Never
  * about a key or a password. And never sent by itself: the person presses it.
  */
 
@@ -48,7 +48,7 @@ export interface Me {
 }
 
 /**
- * The model a person's suggestions are written by, or null when they have none. Their work: Friday's metered model, their own
+ * The model a person's suggestions are written by, or null when they have none. Their work: ACode's metered model, their own
  * model, or their own coding tool (`tool`, the asking agent's when it runs on their computer), never anyone else's.
  */
 export type Suggester = (me: Me, workspaceId: string, tool?: EngineTool) => Promise<{ llm: LLM; model?: string } | null>;
@@ -60,7 +60,7 @@ export interface NeedsDeps {
   /** A command in a session, as the person (SessionCore.handle). */
   handle: (sid: string, me: Me, cmd: Command) => Promise<{ ok: boolean; error?: string }>;
   suggester: Suggester;
-  /** Project memory (brain.ts): the answer to a check Friday offered after a mistake came back. */
+  /** Project memory (brain.ts): the answer to a check ACode offered after a mistake came back. */
   checks?: { answer(wid: string, me: Me, repo: string, entry: string, take: boolean): Promise<unknown> };
   /** Hosted Crew: the workspace's asks, and a keeper's answer to one. */
   crew?: { asks(wid: string): Promise<CrewAskLike[]>; answer(wid: string, me: Me, id: string, take: boolean, note?: string): Promise<unknown> };
@@ -70,11 +70,11 @@ export interface NeedsDeps {
   workflows?: { asks(): Promise<WorkflowAskLike[]>; answer(id: string, run: string, ok: boolean, said: string): Promise<unknown> };
   /** `/friday` asks on pull requests from people with write access, held for the person's OK (pr-commands.ts), and the answer. */
   prCommands?: { asks(): Promise<PrAskLike[]>; answer(id: string, ok: boolean): Promise<unknown> };
-  /** Ticket → PR and the CI fixer (ship-loop.ts): a ticket that stopped, a pull request whose CI Friday couldn't fix; Try again or Leave it. */
+  /** Ticket → PR and the CI fixer (ship-loop.ts): a ticket that stopped, a pull request whose CI ACode couldn't fix; Try again or Leave it. */
   ship?: { asks(): Promise<ShipAskLike[]>; answer(id: string, ok: boolean): Promise<unknown> };
 }
 
-/** A ticket that stopped, or a pull request's CI Friday gave up on. */
+/** A ticket that stopped, or a pull request's CI ACode gave up on. */
 export interface ShipAskLike {
   id: string;
   kind: "ticket" | "ci";
@@ -160,10 +160,10 @@ const SECRETS = /\b(password|passphrase|passwd|secret|api[ _-]?key|access[ _-]?k
 /** Whether a model must not read it: it names or holds a key, a token or a password. */
 export const touchesSecret = (...texts: (string | undefined)[]) => texts.some((t) => !!t && (t.includes(HIDDEN) || SECRETS.test(t)));
 
-/** "Friday Code" for an unnamed main lane, as attention.ts says it. */
+/** "ACode Code" for an unnamed main lane, as attention.ts says it. */
 const agentOf = (state: SessionState, lane: string) => {
   const n = laneName(state, lane);
-  return lane === MAIN_LANE && n === "Main" ? "Friday Code" : n;
+  return lane === MAIN_LANE && n === "Main" ? "ACode Code" : n;
 };
 
 /** May this person answer for the agent on this lane: its driver, or the owner when nobody drives it (attention.ts's rule). */
@@ -254,7 +254,7 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       const picked = q.recommended && choices.find((c) => c.value.toLowerCase() === q.recommended!.toLowerCase());
       const secret = touchesSecret(q.question, q.detail);
       out.push({
-        need: { ...base(a, "question", who, parsed.prompt), ...(q.detail ? { detail: q.detail } : {}), choices, free: true, ...(picked ? { suggestion: { answer: picked.value, reason: `${who}'s own recommendation.`, by: "asker" as const } } : q.recommended && !choices.length ? { suggestion: { answer: q.recommended, reason: `${who}'s own recommendation.`, by: "asker" as const } } : {}), ...(secret ? { noSuggestion: "Friday doesn't suggest answers about keys or passwords." } : {}) },
+        need: { ...base(a, "question", who, parsed.prompt), ...(q.detail ? { detail: q.detail } : {}), choices, free: true, ...(picked ? { suggestion: { answer: picked.value, reason: `${who}'s own recommendation.`, by: "asker" as const } } : q.recommended && !choices.length ? { suggestion: { answer: q.recommended, reason: `${who}'s own recommendation.`, by: "asker" as const } } : {}), ...(secret ? { noSuggestion: "ACode doesn't suggest answers about keys or passwords." } : {}) },
         act: { do: "say", sid: state.id, lane },
         context,
         ...tool,
@@ -268,7 +268,7 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       const choices = first.options.map((o) => ({ label: o.label, value: askReply(asks, [{ key: o.key, label: o.label }]) }));
       const secret = touchesSecret(...asks.map((x) => x.question), ...first.options.map((o) => o.label));
       out.push({
-        need: { ...base(a, "ask", who, first.question || a.text), asks: asks.map((q) => ({ question: q.question, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.detail ? { detail: o.detail } : {}) })) })), choices, free: true, ...(secret ? { noSuggestion: "Friday doesn't suggest answers about keys or passwords." } : {}) },
+        need: { ...base(a, "ask", who, first.question || a.text), asks: asks.map((q) => ({ question: q.question, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.detail ? { detail: o.detail } : {}) })) })), choices, free: true, ...(secret ? { noSuggestion: "ACode doesn't suggest answers about keys or passwords." } : {}) },
         act: { do: "say", sid: state.id, lane, asks },
         context,
         ...tool,
@@ -283,7 +283,7 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       out.push({
         // Every question with its choices, as the agent's own card draws them, rather than the first's choices once as text and
         // again as buttons with the rest left out (audit CREW-17, 2026-11-04).
-        need: { ...base(a, "ask", who, first.question || a.text), asks: asks.map((q) => ({ question: q.question, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.detail ? { detail: o.detail } : {}) })) })), choices, free: true, ...(secret ? { noSuggestion: "Friday doesn't suggest answers about keys or passwords." } : {}) },
+        need: { ...base(a, "ask", who, first.question || a.text), asks: asks.map((q) => ({ question: q.question, options: q.options.map((o) => ({ key: o.key, label: o.label, ...(o.detail ? { detail: o.detail } : {}) })) })), choices, free: true, ...(secret ? { noSuggestion: "ACode doesn't suggest answers about keys or passwords." } : {}) },
         act: { do: "say", sid: state.id, lane, asks },
         context,
         ...tool,
@@ -296,7 +296,7 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       const picked = d.recommended ? choices.find((c) => c.label === d.recommended) : undefined;
       const secret = touchesSecret(d.title, d.recommend);
       out.push({
-        need: { ...base(a, "decision", who, [d.title, ...(d.more ?? [])].join(" ")), ...(d.recommend ? { detail: d.recommend } : {}), choices, free: true, ...(picked && !secret ? { suggestion: { answer: picked.value, reason: `${who}'s own recommendation.`, by: "asker" as const } } : {}), ...(secret ? { noSuggestion: "Friday doesn't suggest answers about keys or passwords." } : {}) },
+        need: { ...base(a, "decision", who, [d.title, ...(d.more ?? [])].join(" ")), ...(d.recommend ? { detail: d.recommend } : {}), choices, free: true, ...(picked && !secret ? { suggestion: { answer: picked.value, reason: `${who}'s own recommendation.`, by: "asker" as const } } : {}), ...(secret ? { noSuggestion: "ACode doesn't suggest answers about keys or passwords." } : {}) },
         act: { do: "say", sid: state.id, lane },
         context,
         ...tool,
@@ -406,7 +406,7 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       need: {
         id: `${g.id}~${g.risk}`,
         kind: "goal",
-        who: "Friday",
+        who: "ACode",
         where: { sid: state.id, title: state.title, ...(g.where.room ? { room: state.title } : {}) },
         text: `“${g.text}” is at risk: ${g.why ?? ""}`,
         since: g.moved,
@@ -418,7 +418,7 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       act: { do: "say", sid: state.id, lane: g.where.lane },
     });
   }
-  // A check Friday offered here after a mistake came back (brain.ts), for the session's owner, until it is answered.
+  // A check ACode offered here after a mistake came back (brain.ts), for the session's owner, until it is answered.
   if (state.ownerId === me) {
     const answered = new Set(events.flatMap((e) => (e.body.type === "brain.check.answered" ? [e.body.entry] : [])));
     for (const e of events) {
@@ -426,10 +426,10 @@ export function needsIn(state: SessionState, events: SessionEvent[], me: string,
       const b = e.body;
       out.push({
         need: {
-          ...base({ seq: e.seq, lane: e.lane }, "check", "Friday", `Agents were corrected ${b.times === 2 ? "twice" : `${b.times} times`} on ${b.repoName} for the same mistake, and it came back after they were told: ${b.why} Add a check Friday runs after every change there: ${b.command}`),
+          ...base({ seq: e.seq, lane: e.lane }, "check", "ACode", `Agents were corrected ${b.times === 2 ? "twice" : `${b.times} times`} on ${b.repoName} for the same mistake, and it came back after they were told: ${b.why} Add a check ACode runs after every change there: ${b.command}`),
           choices: [{ label: "Add the check", value: "yes" }, { label: "No", value: "no" }],
           free: false,
-          suggestion: { answer: "yes", reason: "A rule agents read didn't stop it; a command Friday runs will catch it.", by: "rule" },
+          suggestion: { answer: "yes", reason: "A rule agents read didn't stop it; a command ACode runs will catch it.", by: "rule" },
         },
         act: { do: "check", repo: b.repo, entry: b.entry },
       });
@@ -517,7 +517,7 @@ export function workflowNeed(a: WorkflowAskLike): Found {
 }
 
 /**
- * Someone with write access asked Friday on a pull request: a Permission, Allow once or Deny, since the work runs on the person's own
+ * Someone with write access asked ACode on a pull request: a Permission, Allow once or Deny, since the work runs on the person's own
  * plans and computer. Never suggested by a model: who may spend them is the person's call alone.
  */
 export function prAskNeed(a: PrAskLike): Found {
@@ -528,7 +528,7 @@ export function prAskNeed(a: PrAskLike): Found {
       kind: "permission",
       who: `@${a.author}`,
       where: { title: `${a.repo} #${a.pr}` },
-      text: `@${a.author} asked Friday to ${what} on ${a.repo} #${a.pr}: /friday ${a.text.split("\n")[0]!.slice(0, 200)}`,
+      text: `@${a.author} asked ACode to ${what} on ${a.repo} #${a.pr}: /friday ${a.text.split("\n")[0]!.slice(0, 200)}`,
       detail: "It runs on your computer and your plans, and replies on the pull request through your GitHub login.",
       since: a.at,
       blocks: { agents: 0, tasks: 1 },
@@ -542,7 +542,7 @@ export function prAskNeed(a: PrAskLike): Found {
 }
 
 /**
- * A ticket's work that stopped, or CI Friday couldn't fix after its tries: Try again, or Leave it (the ticket closed, the pull request
+ * A ticket's work that stopped, or CI ACode couldn't fix after its tries: Try again, or Leave it (the ticket closed, the pull request
  * watched no more). With the log's last lines for CI.
  */
 export function shipNeed(a: ShipAskLike): Found {
@@ -550,7 +550,7 @@ export function shipNeed(a: ShipAskLike): Found {
     need: {
       id: `ship~${a.id}`,
       kind: "stopped",
-      who: "Friday",
+      who: "ACode",
       where: { ...(a.sid ? { sid: a.sid } : {}), title: a.title },
       text: a.text,
       detail: a.detail,
@@ -694,11 +694,11 @@ export class NeedsYou {
       const { system, prompt } = suggestPrompt(f);
       const r = await m.llm.complete({ system, messages: [{ role: "user", content: prompt }], tools: [], signal: AbortSignal.timeout(30_000), ...(m.model ? { model: m.model } : {}) });
       const s = parseSuggestion(r.text, f);
-      await keep(s ?? { none: "Friday has no answer it would stand behind: yours to say." }, SUGGESTION_TTL);
+      await keep(s ?? { none: "ACode has no answer it would stand behind: yours to say." }, SUGGESTION_TTL);
       return s;
     } catch (e) {
       console.warn("[needs-you]", (e as Error).message);
-      await keep({ none: "Friday couldn't read this one just now." }, FAILED_TTL);
+      await keep({ none: "ACode couldn't read this one just now." }, FAILED_TTL);
       return null;
     }
   }

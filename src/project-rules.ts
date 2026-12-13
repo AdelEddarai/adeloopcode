@@ -2,7 +2,7 @@
  * The project's standing instructions: the file a team keeps for how work is done in this repository.
  *
  * Claude Code reads `CLAUDE.md`, Codex reads `AGENTS.md`, and a team that uses both keeps both. Their own tools load them
- * natively. Friday's agent reads them from the folder at the start of every run, so the same rules hold whichever agent is
+ * natively. ACode's agent reads them from the folder at the start of every run, so the same rules hold whichever agent is
  * doing the work, and the session has one place where people can see and change them.
  */
 
@@ -110,15 +110,15 @@ Standing rules for anyone working in this repository, people and agents alike.
 
 /** What each file is read by, for the line under its name. */
 export const READ_BY: Record<RuleFile, string> = {
-  "AGENTS.md": "Friday Code, Codex and Cursor",
-  "CLAUDE.md": "Friday Code and Claude Code",
+  "AGENTS.md": "ACode Code, Codex and Cursor",
+  "CLAUDE.md": "ACode Code and Claude Code",
 };
 
 /** A CLAUDE.md that hands over to AGENTS.md, so a team keeps one set of rules for both. */
 export const CLAUDE_POINTER = "@AGENTS.md\n";
 
 /**
- * What Friday remembers, written into the rules file so it travels with the code.
+ * What ACode remembers, written into the rules file so it travels with the code.
  *
  * Memory lives on the account and the workspace; a rules file lives in the repository, where every agent and every
  * tool reads it. One press moves the first into the second, under its own heading, without repeating a line that is

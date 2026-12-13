@@ -3,9 +3,9 @@
  * Preflight step… tested against the last 5 failures. Runs it skipped are listed with the reason… i think this needs to be done
  * for the coding tools automation!").
  *
- * Two kinds. Plain words: one small call on the person's cheapest model (the one Friday's own background jobs use), given what
+ * Two kinds. Plain words: one small call on the person's cheapest model (the one ACode's own background jobs use), given what
  * started the run, answering go or skip with a one-line reason. A script: a shell command run in the project on the owner's
- * computer, exit 0 goes, anything else skips, the first line it prints is the reason; 30 seconds at most, with $FRIDAY_STATE, a
+ * computer, exit 0 goes, anything else skips, the first line it prints is the reason; 30 seconds at most, with $ACODE_STATE, a
  * small file kept between runs. Neither ever blocks without saying: no cheap model, or a check that couldn't run, starts the run
  * with a note on it. Pure here (parsing, prompts, results); the script itself runs on the computer (runner/preflight-script.ts).
  */

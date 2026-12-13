@@ -24,8 +24,8 @@ const OS: Record<string, string> = { darwin: "macOS", linux: "Linux", win32: "Wi
 const osName = (p?: string) => OS[p ?? ""] ?? (p || "");
 const TILE_W = 180;
 const TILE_H = 50;
-const POS_KEY = "friday.computersMap.place";
-const HEIGHT_KEY = "friday.computersMap.height";
+const POS_KEY = "acode.computersMap.place";
+const HEIGHT_KEY = "acode.computersMap.height";
 
 /** How a linked computer reaches this one, read from the address it linked from. */
 export function routeOf(address: string | undefined, connected: boolean): string {
@@ -334,14 +334,14 @@ function Tile({ n, x, y, best, open, dragging, onDown, onKey }: { n: Node; x: nu
 }
 
 function Details({ n, best }: { n: Node; best: string[] | null }) {
-  // A host's own Friday has the rest: where it is, how it stands, and a press to open it.
+  // A host's own ACode has the rest: where it is, how it stands, and a press to open it.
   if (n.host) {
     const h = n.host;
     return (
       <>
         <div className="cmap-info-head">
           <b>{n.name}</b>
-          <span className="muted small">{[`${h.ssh} over SSH`, h.os?.split(" ")[0] === "Darwin" ? "macOS" : h.os?.split(" ")[0], h.version ? `Friday ${h.version}` : ""].filter(Boolean).join(" · ")}</span>
+          <span className="muted small">{[`${h.ssh} over SSH`, h.os?.split(" ")[0] === "Darwin" ? "macOS" : h.os?.split(" ")[0], h.version ? `ACode ${h.version}` : ""].filter(Boolean).join(" · ")}</span>
         </div>
         <div className="cmap-why">
           {h.link === "up" ? "Runs on its own: its sessions keep going when this computer sleeps. " : `${hostLine(h)}. `}

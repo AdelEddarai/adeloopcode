@@ -119,7 +119,7 @@ export function byRisk<T extends { risk?: Risk; at?: number }>(a: T, b: T): numb
 
 /**
  * A pull request's risk, from what GitHub lists (its files, lines and checks), with what its session knows when one of
- * Friday's agents made it (the tests it ran, its receipt, the second reviewer) and what your own agents' review found.
+ * ACode's agents made it (the tests it ran, its receipt, the second reviewer) and what your own agents' review found.
  */
 export function riskOfPr(pr: Pick<PullRequest, "files" | "additions" | "deletions" | "changedFiles" | "checks">, session?: RiskFacts, findings: ReviewFinding[] = []): Risk {
   const found = [...(session?.findings ?? []), ...findings];

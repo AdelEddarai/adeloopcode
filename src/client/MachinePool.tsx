@@ -9,7 +9,7 @@ import { openOutside } from "./openOutside.js";
 
 /**
  * Settings › Devices: your machines on Tailscale, and your computers as one pool of agent slots (Arun, 2026-12-06: "tailscale multi
- * machine orchestration"; src/local/tailnet.ts, src/machine-pool.ts). Each tailnet machine says whether a Friday is there and what adding
+ * machine orchestration"; src/local/tailnet.ts, src/machine-pool.ts). Each tailnet machine says whether a ACode is there and what adding
  * it takes, never adding anything by itself: Link sends an offer its person allows with the code shown here, Set up uses your own SSH.
  * The pool says each computer's free slots, lets you keep work off one or cap it, and keeps a short record of what ran where.
  */
@@ -28,13 +28,13 @@ type Peer = {
   action: "link" | "ssh" | "command" | null;
   why?: string;
 };
-/** Friday's own Tailscale (local/tailnet-builtin.ts, spec 21): shipped with this build, wanted, running. Absent where one is installed. */
+/** ACode's own Tailscale (local/tailnet-builtin.ts, spec 21): shipped with this build, wanted, running. Absent where one is installed. */
 type Builtin = { available: boolean; on: boolean; running: boolean; error?: string };
 type Tailnet = { installed: boolean; running: boolean; state?: string; tailnet?: string; source?: "system" | "builtin"; authUrl?: string; builtin?: Builtin; self?: { name: string; dns: string }; peers: Peer[] };
 
 /**
- * Tailscale built into Friday, as one row: on by itself where none is installed, signed in once with the person's own Tailscale
- * login in their browser, and off with its switch. Friday never sees the sign-in; Tailscale shows this computer as friday-<name>.
+ * Tailscale built into ACode, as one row: on by itself where none is installed, signed in once with the person's own Tailscale
+ * login in their browser, and off with its switch. ACode never sees the sign-in; Tailscale shows this computer as friday-<name>.
  */
 function BuiltinRow({ t, onChange }: { t: Tailnet; onChange: () => void }) {
   const b = t.builtin!;
@@ -87,14 +87,14 @@ function BuiltinRow({ t, onChange }: { t: Tailnet; onChange: () => void }) {
               ? "Sign in with your Tailscale account, in your browser"
               : "Connecting…";
   return (
-    <SetRow label="Tailscale, built into Friday" setting="tailnet-builtin" icon={<Icon name="server" size={16} />} sub={sub}>
+    <SetRow label="Tailscale, built into ACode" setting="tailnet-builtin" icon={<Icon name="server" size={16} />} sub={sub}>
       {b.on && b.running && !t.running && (
         <Button type="button" size="sm" disabled={!!busy} onClick={() => void login()}>
           {busy === "login" ? "Opening…" : "Sign in"}
         </Button>
       )}
       {b.on && t.running && <MenuButton label="Tailscale options" items={() => [{ label: busy === "out" ? "Signing out…" : "Sign out of Tailscale", icon: "logout", onSelect: () => void out() }]} />}
-      <Switch checked={b.on} disabled={busy === "switch"} onCheckedChange={(on) => void turn(on)} aria-label="Tailscale, built into Friday" />
+      <Switch checked={b.on} disabled={busy === "switch"} onCheckedChange={(on) => void turn(on)} aria-label="Tailscale, built into ACode" />
     </SetRow>
   );
 }
@@ -113,7 +113,7 @@ export function TailnetSection({ onAdded }: { onAdded?: () => void }) {
     return () => clearInterval(iv);
   }, []);
   if (!t) return null;
-  // No Tailscale installed, and Friday has its own: that one, on by itself (spec 21).
+  // No Tailscale installed, and ACode has its own: that one, on by itself (spec 21).
   if (t.builtin?.available && !t.running)
     return (
       <SetSection id="tailnet" title="Tailscale">
@@ -127,7 +127,7 @@ export function TailnetSection({ onAdded }: { onAdded?: () => void }) {
         <SetRow
           label={t.installed ? "Tailscale is off" : "Use Tailscale"}
           setting="tailnet"
-          sub={t.installed ? `Turn it on to see your other machines here${t.state === "NeedsLogin" ? " (it needs you to sign in)" : ""}.` : "Reach your computers from anywhere, not only on this Wi-Fi. Friday finds them on it."}
+          sub={t.installed ? `Turn it on to see your other machines here${t.state === "NeedsLogin" ? " (it needs you to sign in)" : ""}.` : "Reach your computers from anywhere, not only on this Wi-Fi. ACode finds them on it."}
         >
           {!t.installed && (
             <Button type="button" variant="outline" size="sm" onClick={() => window.open("https://tailscale.com/download", "_blank", "noopener")}>
@@ -145,7 +145,7 @@ export function TailnetSection({ onAdded }: { onAdded?: () => void }) {
         const r = await call<{ name: string; code: string }>("/api/computers/nearby/link", { method: "POST", body: JSON.stringify({ id: p.nearbyId }) });
         setSaid({ id: p.id, text: `On ${r.name}, press Allow and type this code:`, code: r.code });
       } else if (p.action === "ssh") {
-        setSaid({ id: p.id, text: `Setting up ${p.name} over SSH: installing Friday there and starting it. This can take a few minutes.` });
+        setSaid({ id: p.id, text: `Setting up ${p.name} over SSH: installing ACode there and starting it. This can take a few minutes.` });
         const r = await call<{ ok: boolean; error?: string; warn?: string; linked?: string }>("/api/computers/add", { method: "POST", body: JSON.stringify({ how: "ssh", host: p.dns || p.ips[0] }) });
         setSaid(r.ok ? { id: p.id, text: `${p.name} is set up and linked${r.linked ? ` as ${r.linked}` : ""}.${r.warn ? ` ${r.warn}` : ""}` } : { id: p.id, text: r.error ?? "It didn't finish.", bad: true });
         onAdded?.();
@@ -161,7 +161,7 @@ export function TailnetSection({ onAdded }: { onAdded?: () => void }) {
     }
   };
   const status = (p: Peer) =>
-    p.friday === "linked" ? <Status tone="info">Linked</Status> : !p.mine ? <Status tone="neutral">Not yours</Status> : !p.online ? <Status tone="neutral">Offline</Status> : p.friday === "open" ? <Status tone="info">Friday open</Status> : p.friday === "listening" ? <Status tone="info">Friday running</Status> : null;
+    p.friday === "linked" ? <Status tone="info">Linked</Status> : !p.mine ? <Status tone="neutral">Not yours</Status> : !p.online ? <Status tone="neutral">Offline</Status> : p.friday === "open" ? <Status tone="info">ACode open</Status> : p.friday === "listening" ? <Status tone="info">ACode running</Status> : null;
   const button = (p: Peer) =>
     p.action && (
       <Button type="button" variant="outline" size="sm" disabled={!!busy} onClick={() => void act(p)}>
@@ -189,7 +189,7 @@ export function TailnetSection({ onAdded }: { onAdded?: () => void }) {
             )}
           </span>
         ) : p.action === "ssh" ? (
-          "No Friday found there. Set it up with your own SSH."
+          "No ACode found there. Set it up with your own SSH."
         ) : p.why && p.why !== "Offline" ? (
           p.why
         ) : undefined

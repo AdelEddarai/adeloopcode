@@ -130,7 +130,7 @@ async function ask(url: string, init: RequestInit = {}): Promise<{ status: numbe
 
 // ── the last good reading of each, kept on disk ─────────────────────
 
-const keptFile = () => path.join(home(), ".friday", "tool-limits.json");
+const keptFile = () => path.join(home(), ".acode", "tool-limits.json");
 let keptCache: Partial<Record<EngineTool, ToolAllowance>> | null = null;
 
 async function keptAll(): Promise<Partial<Record<EngineTool, ToolAllowance>>> {
@@ -260,7 +260,7 @@ async function readDevin(): Promise<ToolAllowance | null> {
   const key = creds.windsurf_api_key ?? creds.api_key;
   if (!key) return kept("devin", "Sign in to Devin (devin auth login) to see this here.");
   const host = creds.api_server_url || "https://server.codeium.com";
-  if (!ownHost(host, ["codeium.com", "windsurf.com", "devin.ai", "cognition.ai"])) return kept("devin", "Devin's usage server isn't one Friday recognises.");
+  if (!ownHost(host, ["codeium.com", "windsurf.com", "devin.ai", "cognition.ai"])) return kept("devin", "Devin's usage server isn't one ACode recognises.");
   const r = await ask(`${host.replace(/\/+$/, "")}/exa.seat_management_pb.SeatManagementService/GetUserStatus`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Connect-Protocol-Version": "1" },
@@ -531,7 +531,7 @@ interface DroidLogin {
   region: string | null;
 }
 
-/** A keyring read that failed or timed out isn't tried again while Friday runs: macOS may have asked about it. */
+/** A keyring read that failed or timed out isn't tried again while ACode runs: macOS may have asked about it. */
 const droidKeyringFailed = new Set<string>();
 
 /** The key Droid seals its sign-in with, for each of the ways it keeps one (as Synara reads them). */
@@ -837,7 +837,7 @@ function jsonOut<T>(out: string, from: (j: any) => T | null): T | null {
 
 /** Each agy's version, asked once: one older than 1.1.11 spends a model turn on /usage (Orca). */
 const agyVersions = new Map<string, Promise<number[] | null>>();
-/** Set once an agy answered /usage with a model turn: never asked that way again while Friday runs. */
+/** Set once an agy answered /usage with a model turn: never asked that way again while ACode runs. */
 let agyTurns = false;
 /** agy is started at most every fifteen minutes: each start unpacks about a gigabyte. */
 let agyRanAt = 0;
@@ -903,7 +903,7 @@ async function readAntigravity(): Promise<ToolAllowance | null> {
     if (r.status === 403 && !bin) return kept("antigravity", "This Google account has no Antigravity plan.");
   }
   if (!bin) return kept("antigravity", lapsed("Antigravity"));
-  // Only once it is known to be signed in (the answer Friday keeps from `agy models`): asked signed out, it could start signing in.
+  // Only once it is known to be signed in (the answer ACode keeps from `agy models`): asked signed out, it could start signing in.
   if (!login && (await loginStatusCached("antigravity", bin).catch(() => null)) === false) return kept("antigravity", "Sign in to Antigravity (run agy) to see this here.");
   return runAgyUsage(bin);
 }
@@ -954,7 +954,7 @@ async function readMuse(): Promise<ToolAllowance | null> {
 // ── tools that run on your own key, or don't say ────────────────────
 
 /**
- * The tools with no allowance Friday can read, each said plainly rather than left as "Not shared on this computer" (Arun,
+ * The tools with no allowance ACode can read, each said plainly rather than left as "Not shared on this computer" (Arun,
  * 2026-11-27: "fix uneven across tools"). Most run on the person's own provider key, which has no plan limit to show: what bounds
  * them is that provider's rate limits and bill, and a 429 or a quota error from it still hands the work on (limit-reset.ts LIMIT).
  * The rest have a plan but no way of reading it from outside: no command, endpoint or file says what is left (checked November
@@ -1031,7 +1031,7 @@ export async function readOtherTools(opts: { budgetMs?: number; start?: boolean 
         const entry = { at: Date.now(), done: false, again: ANSWERED_MS, read: read().catch(() => kept(tool, "Its usage didn't answer just now.")) };
         void entry.read.then((a) => {
           entry.done = true;
-          // Not there (not installed or signed in yet) is asked again in a minute too: one installed or signed in while Friday
+          // Not there (not installed or signed in yet) is asked again in a minute too: one installed or signed in while ACode
           // runs shows without a restart. Looking costs a file read or two.
           if (!a || a.stale || (a.why && !a.windows.length && a.balanceUsd === undefined)) entry.again = FAILED_MS;
         });

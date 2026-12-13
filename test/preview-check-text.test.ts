@@ -12,7 +12,7 @@ test("what a finished check says", () => {
   assert.equal(pagesWord(3), "3 pages");
 });
 
-test("Fix with Friday names each page and its errors", () => {
+test("Fix with ACode names each page and its errors", () => {
   const t = fixErrorsText([{ path: "/about", errors: ["TypeError: x"] }, { path: "/", errors: [] }, { path: "/pricing", errors: ["a", "b"] }]);
   assert.match(t, /console logged errors/);
   assert.match(t, /\/about\n {2}- TypeError: x/);

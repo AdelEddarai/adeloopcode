@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import "./chrome-settings.css";
 
 /**
- * Settings › Chrome: Friday for Chrome (src/chrome-link.ts, extension/), where your crew mates work alongside you in your own
+ * Settings › Chrome: ACode for Chrome (src/chrome-link.ts, extension/), where your crew mates work alongside you in your own
  * browser (Arun, 2026-11-30: "I think we build something else like a chrome extension where your crew mates can work along side
- * you in the browser"). Added to Chrome by hand, Load unpacked from the folder Friday puts it in (not the Chrome Web Store), then
+ * you in the browser"). Added to Chrome by hand, Load unpacked from the folder ACode puts it in (not the Chrome Web Store), then
  * paired with the code shown here, as the phone is. The Chromes paired, and whether one is connected now.
  */
 interface ChromeState {
@@ -25,12 +25,12 @@ interface ChromeState {
 }
 
 /** The desktop app's drag of the extension's folder, as the file itself, onto a browser's extensions page (preload.ts dragFolder). */
-const desktopDrag = () => (window as { fridayDesktop?: { dragFolder?: (folder: string) => void } }).fridayDesktop?.dragFolder;
+const desktopDrag = () => (window as { acodeDesktop?: { dragFolder?: (folder: string) => void } }).acodeDesktop?.dragFolder;
 
 const call = async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
   const r = await fetch(path, { credentials: "same-origin", ...init, headers: { "Content-Type": "application/json", ...init.headers } });
   const b = (await r.json().catch(() => ({}))) as T & { error?: string };
-  if (!r.ok) throw new Error(b.error || "Couldn't reach Friday.");
+  if (!r.ok) throw new Error(b.error || "Couldn't reach ACode.");
   return b;
 };
 
@@ -103,7 +103,7 @@ export function ChromeSettings() {
   const page = app?.page ?? "chrome://extensions";
   const browserName = app?.name ?? "Chrome";
   const drag = desktopDrag();
-  // Opened by Friday: a browser's own pages can't be opened from a link, so its program is run with the page (app.ts /api/chrome/open).
+  // Opened by ACode: a browser's own pages can't be opened from a link, so its program is run with the page (app.ts /api/chrome/open).
   const openPage = async () => {
     setError("");
     try {
@@ -129,15 +129,15 @@ export function ChromeSettings() {
           ))}
         </SettingsGroup>
       )}
-      <SettingsGroup title={paired ? "Add it to another Chrome" : "Add Friday to Chrome"}>
+      <SettingsGroup title={paired ? "Add it to another Chrome" : "Add ACode to Chrome"}>
         <ol className="chr-steps">
           <li>
             <span className="chr-n" aria-hidden="true">1</span>
             <div>
               <b>Open {browserName}'s extensions and turn on Developer mode</b>
               <p>
-                {app ? "Friday opens the page for you" : <>Go to <code>{page}</code></>}. Developer mode is the switch at the top right{app?.id === "edge" ? ", or bottom left in Edge" : ""}.
-                {app?.id === "arc" && " Arc has no side panel, so Friday's panel won't open there: use Chrome, Edge or Brave."}
+                {app ? "ACode opens the page for you" : <>Go to <code>{page}</code></>}. Developer mode is the switch at the top right{app?.id === "edge" ? ", or bottom left in Edge" : ""}.
+                {app?.id === "arc" && " Arc has no side panel, so ACode's panel won't open there: use Chrome, Edge or Brave."}
               </p>
               {apps.length > 1 && <Segmented className="chr-apps" value={app?.id ?? apps[0]!.id} options={apps.map((a) => [a.id, a.name] as [string, string])} onChange={setPick} />}
             </div>
@@ -156,7 +156,7 @@ export function ChromeSettings() {
               <b>{drag ? "Drag this folder onto that page" : "Load unpacked, and pick this folder"}</b>
               {state.found && where ? (
                 <>
-                  {/* The folder itself, dragged out of Friday onto the extensions page, which loads a folder dropped on it in Developer
+                  {/* The folder itself, dragged out of ACode onto the extensions page, which loads a folder dropped on it in Developer
                       mode (Arun, 2026-11-30: "make the extension folder easy to find and get on mac and others as well"). */}
                   <div
                     className="chr-folder"
@@ -171,17 +171,17 @@ export function ChromeSettings() {
                   >
                     <FolderIcon aria-hidden="true" />
                     <span className="chr-folder-words">
-                      <b>Friday for Chrome</b>
+                      <b>ACode for Chrome</b>
                       <span>{shown}</span>
                     </span>
                     {drag && <span className="chr-folder-grip" aria-hidden="true">Drag me</span>}
                   </div>
                   <p>
-                    {drag ? "Or press Load unpacked there and pick it. " : ""}It's in your home folder, under Friday. {pickerHint}
+                    {drag ? "Or press Load unpacked there and pick it. " : ""}It's in your home folder, under ACode. {pickerHint}
                   </p>
                 </>
               ) : (
-                <p>{state.found ? "Friday puts the extension in a folder of its own, which stays up to date when Friday updates." : "This build of Friday doesn't have the extension."}</p>
+                <p>{state.found ? "ACode puts the extension in a folder of its own, which stays up to date when ACode updates." : "This build of ACode doesn't have the extension."}</p>
               )}
             </div>
             <div className="chr-acts">
@@ -200,9 +200,9 @@ export function ChromeSettings() {
             <div>
               <b>{paired ? "It connects by itself" : "That's it: it connects by itself"}</b>
               <p>
-                Click Friday in {browserName}'s toolbar to open its side panel: your crew is there. Every crew mate can use it from then on, in its own tab group,
+                Click ACode in {browserName}'s toolbar to open its side panel: your crew is there. Every crew mate can use it from then on, in its own tab group,
                 and a room's mates share one. If it asks for a code, show one here; it works once, for ten minutes.
-                {state.port !== 4321 && ` Friday is at 127.0.0.1:${state.port} on this computer.`}
+                {state.port !== 4321 && ` ACode is at 127.0.0.1:${state.port} on this computer.`}
               </p>
             </div>
             <div className="chr-acts">

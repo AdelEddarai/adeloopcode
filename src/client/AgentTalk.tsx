@@ -63,7 +63,7 @@ export function taskStatus(state: SessionState, m: MeshNote, lane: string): Talk
 const headlineOf = (text: string) => ((l) => (l.length > 160 ? `${l.slice(0, 159)}…` : l))(plainLine(text.split("\n").find((l) => l.trim()) ?? "").trim());
 
 /**
- * One exchange between agents as a row (Friday Teams 9f12ef32; Arun, 2026-11-14, design 10 of the agent-talk mockups: "i like
+ * One exchange between agents as a row (ACode Teams 9f12ef32; Arun, 2026-11-14, design 10 of the agent-talk mockups: "i like
  * 10.... and add different color coding for the states too"): both marks with an arrow, who did what in one sentence ("Kit asked
  * Codex"), the point in one line, and where it stands as a pill in its own colour. It opens to the whole message and the answer
  * under it.
@@ -119,8 +119,8 @@ export function AgentTalkCard({ ev, state, me, send, notify, delivered, stamp, t
   const from = agentLook(state, m.fromLane, 13);
   const to = agentLook(state, lane, 13);
   const kind = m.carriedFrom ? "Carried on" : team && team.length > 1 ? "To the team" : m.kind === "reply" && m.ofTask ? "Report" : m.board && m.review ? "Review" : KIND_WORD[m.kind];
-  // Why it went to this agent, when Friday sent it: the one doing it ran out of usage partway (agent-mesh carryOn).
-  const why = m.carriedFrom ? `${uniqueLaneName(state, m.carriedFrom)} ran out of usage partway through, so Friday gave the task to ${m.toName}, with what it had done.` : "";
+  // Why it went to this agent, when ACode sent it: the one doing it ran out of usage partway (agent-mesh carryOn).
+  const why = m.carriedFrom ? `${uniqueLaneName(state, m.carriedFrom)} ran out of usage partway through, so ACode gave the task to ${m.toName}, with what it had done.` : "";
   // Where it stands, in a word or two and its colour (style.css --st-*): queued, held, being worked on, read, answered.
   const status: TalkStatus | null = held
     ? { word: "Held: agent talk is paused", how: "hold" }
@@ -344,7 +344,7 @@ export function MeshPauseCard({ ev, state, me, send, notify, stamp }: { ev: Sess
   if (ev.body.type !== "mesh.paused" || !ev.body.on) return null;
   const mesh = meshOf(state);
   const current = mesh.paused?.seq === ev.seq;
-  const byFriday = ev.actor.kind === "system";
+  const byACode = ev.actor.kind === "system";
   const who = ev.actor.id === me.id ? "You" : ev.actor.name;
   // The agents' messages waiting in a queue while it holds: they go the moment someone resumes.
   const queues = [state.pendingInstructions, ...Object.values(state.lanePending)];
@@ -357,15 +357,15 @@ export function MeshPauseCard({ ev, state, me, send, notify, stamp }: { ev: Sess
           <span className="tk-mark pause-mark">
             <PauseIcon className="size-3" />
           </span>
-          <span className="tk-name">{byFriday ? "Agent talk paused" : `${who} paused agent talk`}</span>
+          <span className="tk-name">{byACode ? "Agent talk paused" : `${who} paused agent talk`}</span>
         </span>
-        <span className={cn("tk-kind", byFriday ? "is-ask" : "")}>{byFriday ? "Limit reached" : "Paused"}</span>
+        <span className={cn("tk-kind", byACode ? "is-ask" : "")}>{byACode ? "Limit reached" : "Paused"}</span>
         {stamp}
       </div>
-      {(why || byFriday) && (
+      {(why || byACode) && (
         <div className="tk-panel">
           {why && <p className="tk-text">{why.endsWith(".") ? why : `${why}.`}</p>}
-          {byFriday && current && <p className="pause-hint">Friday stopped them so they don't go round in circles. Read the thread above, then let them go on or tell them what to do.</p>}
+          {byACode && current && <p className="pause-hint">ACode stopped them so they don't go round in circles. Read the thread above, then let them go on or tell them what to do.</p>}
         </div>
       )}
       <div className="tk-foot">

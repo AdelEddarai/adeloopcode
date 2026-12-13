@@ -4,11 +4,11 @@ import path from "node:path";
 import { ENGINE_NAMES, type EngineTool, type ToolCommand } from "../types.js";
 
 /**
- * The `/` commands Codex and Cursor have that still work when Friday runs them, and what each becomes.
+ * The `/` commands Codex and Cursor have that still work when ACode runs them, and what each becomes.
  *
  * Their built-in ones (/model, /compact, /review…) belong to their interactive terminals: run headless, a message that starts
  * with one is plain text. What carries over is what people wrote for them, prompt and command files, which their terminals
- * expand into the message, and skills. Friday expands those the same way (`expandCommand`). Claude Code's come from Claude
+ * expand into the message, and skills. ACode expands those the same way (`expandCommand`). Claude Code's come from Claude
  * Code itself (WarmClaude.commands), which runs its own.
  */
 export interface FoundCommand extends ToolCommand {
@@ -17,9 +17,9 @@ export interface FoundCommand extends ToolCommand {
 }
 
 /**
- * Codex's own `/review` and `/compact`, which its terminal runs and `codex exec` doesn't: over its app-server Friday runs them the
+ * Codex's own `/review` and `/compact`, which its terminal runs and `codex exec` doesn't: over its app-server ACode runs them the
  * same way (`review/start`, `thread/compact/start`; see `codex` in adapters.ts), so they are in its menu too (Arun, 2026-10-18:
- * the tools as capable in Friday as on their own).
+ * the tools as capable in ACode as on their own).
  */
 export const CODEX_BUILTINS: ToolCommand[] = [
   { name: "review", description: "Review the changes not yet committed, or those against a branch (base main), a commit, or what you describe", hint: "[base <branch> | <commit> | what to look at]", insert: "/review " },
@@ -135,7 +135,7 @@ export async function expandCommand(text: string, found: FoundCommand[]): Promis
 
 // ── Putting a skill into a coding tool ──────────────────────────────────
 
-/** Where each tool reads the person's own skills: one folder per skill, holding its SKILL.md. A tool not here reads none Friday can add. */
+/** Where each tool reads the person's own skills: one folder per skill, holding its SKILL.md. A tool not here reads none ACode can add. */
 export function skillHomes(home = homedir()): Partial<Record<EngineTool, string>> {
   return {
     claude: path.join(home, ".claude", "skills"),
@@ -171,12 +171,12 @@ export const skillSlug = (name: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60) || "skill";
 
-/** Marks a SKILL.md that Friday wrote, so adding it again updates it and one somebody wrote is never overwritten. */
-const WRITTEN_BY_FRIDAY = "<!-- Added from Friday. Adding it again from Friday updates this file. -->";
+/** Marks a SKILL.md that ACode wrote, so adding it again updates it and one somebody wrote is never overwritten. */
+const WRITTEN_BY_FRIDAY = "<!-- Added from ACode. Adding it again from ACode updates this file. -->";
 
 /**
- * One of Friday's skills, written into each chosen tool as a skill of its own: it is then in that tool's `/` menu (`$name` in
- * Codex), in a Friday session and outside one. A skill of the same name that Friday didn't write is left alone, and said.
+ * One of ACode's skills, written into each chosen tool as a skill of its own: it is then in that tool's `/` menu (`$name` in
+ * Codex), in a ACode session and outside one. A skill of the same name that ACode didn't write is left alone, and said.
  */
 export async function installSkill(
   s: { name: string; description: string; instructions: string },
@@ -193,7 +193,7 @@ export async function installSkill(
   for (const tool of tools) {
     const at = homes[tool];
     if (!at) {
-      skipped.push({ tool, why: `${ENGINE_NAMES[tool]} doesn't read skills from a folder Friday can add to.` });
+      skipped.push({ tool, why: `${ENGINE_NAMES[tool]} doesn't read skills from a folder ACode can add to.` });
       continue;
     }
     const file = path.join(at, slug, "SKILL.md");

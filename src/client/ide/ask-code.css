@@ -1,4 +1,4 @@
-/* "Ask the codebase" in Code's column (ask-code.tsx): an Ask tab and its answer. Friday's own variables only, so both themes follow. */
+/* "Ask the codebase" in Code's column (ask-code.tsx): an Ask tab and its answer. ACode's own variables only, so both themes follow. */
 .ia-tab-ask { min-width: 140px; max-width: 260px; }
 .ia-tab-ask .ia-tab-mark { width: 14px; }
 .aq-spin { display: block; width: 11px; height: 11px; border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); border-top-color: var(--ink); border-radius: 50%; animation: aq-spin .8s linear infinite; }

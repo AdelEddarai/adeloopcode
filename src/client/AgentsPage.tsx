@@ -25,7 +25,7 @@ import "./agents-page.css";
 /** The crew's timeline (spec 24 wave 4), loaded when it is first opened. */
 const CrewTimeline = lazy(() => import("./CrewTimeline.js"));
 /** Which view the page is on, kept for the next visit. */
-const VIEW_KEY = "friday.agents.view";
+const VIEW_KEY = "acode.agents.view";
 
 /**
  * The Agents page: the Crew's home once it has teammates (Arun, 2026-11-11, option 2A of the Crew overhaul, after OpenBot and

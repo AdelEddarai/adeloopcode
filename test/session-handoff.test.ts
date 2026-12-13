@@ -202,7 +202,7 @@ test("picking up: their clone is checked without being changed, and the agent is
   );
 });
 
-test("a handoff file is read carefully: not a commit isn't used as one, a newer Friday's says so", () => {
+test("a handoff file is read carefully: not a commit isn't used as one, a newer ACode's says so", () => {
   const b = readHandoff({
     friday: "handoff",
     version: 1,
@@ -213,7 +213,7 @@ test("a handoff file is read carefully: not a commit isn't used as one, a newer 
   assert.equal(b.repo.remote, "https://github.com/a/b");
   assert.match(
     readHandoff({ friday: "handoff", version: 9 }) as string,
-    /newer Friday/,
+    /newer ACode/,
   );
   assert.match(readHandoff("nope") as string, /isn't JSON/);
 });

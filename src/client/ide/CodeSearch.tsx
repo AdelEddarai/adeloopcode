@@ -103,17 +103,17 @@ export function CodeSearch({ identity, folder, onClose }: { identity: Identity; 
     onClose();
     const ev = (name: string, detail: unknown) => window.dispatchEvent(new CustomEvent(name, { detail }));
     // A file opens in the IDE (VsCodeView), which takes the keyboard, beside the editor's own column when asked.
-    if (r.kind === "file") ev("friday:ide-open", { path: r.path, focus: true, ...(beside ? { side: true } : {}), ...(r.line ? { line: r.line } : {}) });
+    if (r.kind === "file") ev("acode:ide-open", { path: r.path, focus: true, ...(beside ? { side: true } : {}), ...(r.line ? { line: r.line } : {}) });
     else if (r.kind === "chat") {
       // A chat of another folder takes the IDE there first, as the palette's "Open a Code chat" does.
       if (!folder || !sameFolder(r.folder, folder)) setIdeRoot(r.folder);
       showCodeChat(r.folder, r.sid);
-      ev("friday:ide-action", { id: `chat:${r.sid}` });
+      ev("acode:ide-action", { id: `chat:${r.sid}` });
     } else if (r.kind === "session") {
       const mine = loadRecents().find((x) => x.sid === r.sid);
       const invite = mine?.invite ?? r.invite;
-      if (invite) ev("friday:code-to-agents", { sid: r.sid, invite, title: "", open: true });
-    } else ev("friday:vsc-command", { name: r.kind === "symbols" ? "searchSymbols" : "searchText", arg: r.query });
+      if (invite) ev("acode:code-to-agents", { sid: r.sid, invite, title: "", open: true });
+    } else ev("acode:vsc-command", { name: r.kind === "symbols" ? "searchSymbols" : "searchText", arg: r.query });
   };
 
   const on = (key: string) => (chosen?.key === key ? " on" : "");

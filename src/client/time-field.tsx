@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 /**
- * A time of day in Friday's own controls, not the system's time field: the hour and the minutes each a cell that opens a small grid
+ * A time of day in ACode's own controls, not the system's time field: the hour and the minutes each a cell that opens a small grid
  * to pick from (and steps with the arrow keys), and AM or PM as a two-way switch beside them. Minutes go in fives.
  */
 export function TimeField({ value, onChange }: { value: string; onChange: (hhmm: string) => void }) {

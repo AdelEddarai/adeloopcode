@@ -11,7 +11,7 @@ import { isLocalUrl, ownModelById, serverOrigin, setOwnContext, windowOf, type O
  * Changing the window:
  *  - llama.cpp in router mode: its own `c =` line in the preset file the router was started with, under the model's own section
  *    (the shared [*] default kept), the old file kept as .bak. Then the model is unloaded, so its next load reads the new size.
- *    Friday never restarts a llama-server it didn't start: when the router hasn't picked the change up, it says so and gives the
+ *    ACode never restarts a llama-server it didn't start: when the router hasn't picked the change up, it says so and gives the
  *    command. "Show the change" first, always (the handoff's decision 2, as suggested).
  *  - Ollama: its OpenAI-format endpoint takes no window, so the change is shown (OLLAMA_CONTEXT_LENGTH, or a Modelfile's num_ctx).
  *  - LM Studio: loaded again at the new length with its own `lms` command when it's installed; else the command is shown.
@@ -83,7 +83,7 @@ export async function ownContext(p: { id: string }): Promise<ContextInfo> {
   const prefs = m.ctx ?? {};
   const gpu = gpuLimit();
   const total = os.totalmem();
-  if (!isLocalUrl(m.baseUrl)) return { server: null, window: null, trained: null, file: null, kv: null, gpu, total, sizes: [], preset: null, prefs, note: "Its window is the provider's: Friday learns it from the provider's answers." };
+  if (!isLocalUrl(m.baseUrl)) return { server: null, window: null, trained: null, file: null, kv: null, gpu, total, sizes: [], preset: null, prefs, note: "Its window is the provider's: ACode learns it from the provider's answers." };
   const { window, server } = await windowOf(m);
   const facts = await modelFacts(m, server);
   const per = facts.g ? kvPerToken(facts.g, facts.kType, facts.vType) : null;
@@ -110,7 +110,7 @@ export async function ownContext(p: { id: string }): Promise<ContextInfo> {
     sizes,
     preset,
     prefs,
-    ...(!server ? { note: "Friday couldn't tell what kind of server this is, so it learns the window when a request doesn't fit." } : {}),
+    ...(!server ? { note: "ACode couldn't tell what kind of server this is, so it learns the window when a request doesn't fit." } : {}),
   };
 }
 
@@ -124,7 +124,7 @@ export interface WindowChange {
   section?: string;
   line?: string;
   before?: number | null;
-  /** A command the person runs themselves, when Friday doesn't. */
+  /** A command the person runs themselves, when ACode doesn't. */
   command?: string;
   /** In words. */
   says: string;
@@ -138,7 +138,7 @@ export async function ownContextSave(p: { id: string; prefs?: unknown; window?: 
     ...(raw.whenFull === "compact" || raw.whenFull === "ask" || raw.whenFull === "drop" ? { whenFull: raw.whenFull } : {}),
     ...(raw.reply === 2048 || raw.reply === 4096 || raw.reply === 8192 ? { reply: raw.reply } : {}),
     ...(typeof raw.summarizer === "string" && /^[\w-]{0,20}$/.test(raw.summarizer) ? { summarizer: raw.summarizer } : {}),
-    // The window Friday fits it to, for a server that doesn't say (a hosted key): 0 takes it back.
+    // The window ACode fits it to, for a server that doesn't say (a hosted key): 0 takes it back.
     ...(raw.window === 0 ? { window: undefined } : Number.isInteger(raw.window) && (raw.window as number) >= 1024 && (raw.window as number) <= 2_097_152 ? { window: raw.window as number } : {}),
   };
   if (Object.keys(prefs).length) await setOwnContext(p.id, prefs as NonNullable<OwnModel["ctx"]>);
@@ -173,15 +173,15 @@ async function changeFor(m: OwnModel, server: string | null, size: number): Prom
       const text = await readFile(path, "utf8").catch(() => null);
       if (text !== null) {
         const w = presetWith(text, m.model, size);
-        return { how: "preset", file: path, section: m.model, line: w.line, before: w.before, says: `Friday changes ${w.line} under [${m.model}] in ${path.replace(os.homedir(), "~")}, then has llama.cpp load the model again.` };
+        return { how: "preset", file: path, section: m.model, line: w.line, before: w.before, says: `ACode changes ${w.line} under [${m.model}] in ${path.replace(os.homedir(), "~")}, then has llama.cpp load the model again.` };
       }
     }
-    return { how: "manual", command: `llama-server … --ctx-size ${size}`, says: `Start llama-server with --ctx-size ${size} (or c = ${size} in its preset), then restart it. Friday didn't start this server, so it doesn't restart it.` };
+    return { how: "manual", command: `llama-server … --ctx-size ${size}`, says: `Start llama-server with --ctx-size ${size} (or c = ${size} in its preset), then restart it. ACode didn't start this server, so it doesn't restart it.` };
   }
   if (server === "ollama") return { how: "manual", command: `OLLAMA_CONTEXT_LENGTH=${size} ollama serve`, says: `Ollama's OpenAI-format address takes no window. Run Ollama with OLLAMA_CONTEXT_LENGTH=${size}, or add PARAMETER num_ctx ${size} to a Modelfile for ${m.model}. Then it runs at ${n} tokens.` };
   if (server === "lmstudio") {
     const has = (await run("lms", ["version"])).ok;
-    return has ? { how: "lms", command: `lms load ${m.model} --context-length ${size}`, says: `Friday has LM Studio load ${m.model} again at ${n} tokens.` } : { how: "manual", command: `lms load ${m.model} --context-length ${size}`, says: `Load it again in LM Studio at ${n} tokens, or run the command.` };
+    return has ? { how: "lms", command: `lms load ${m.model} --context-length ${size}`, says: `ACode has LM Studio load ${m.model} again at ${n} tokens.` } : { how: "manual", command: `lms load ${m.model} --context-length ${size}`, says: `Load it again in LM Studio at ${n} tokens, or run the command.` };
   }
-  return { how: "manual", says: "Set the window where this server is started; Friday reads it from there." };
+  return { how: "manual", says: "Set the window where this server is started; ACode reads it from there." };
 }

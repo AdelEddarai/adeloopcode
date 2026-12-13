@@ -52,7 +52,7 @@ test("the snippet centres on the match and marks it", () => {
 });
 
 // Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL": an agent's question was never found ("Monday" found
-// nothing), a table read as one run of words, and a Claude Code answer showed Friday's mark.
+// nothing), a table read as one run of words, and a Claude Code answer showed ACode's mark.
 test("an agent's question is found, with its tool; a table reads as cells and rows", () => {
   const agent = { id: "lane", name: "Claude Code", kind: "agent" } as SessionEvent["actor"];
   const q: SessionEvent = { seq: 7, ts: 2_000, actor: agent, body: { type: "agent.question", callId: "c", question: "Should the week start on Monday or Sunday?", options: ["Monday", "Sunday"], to: "u", toName: "Maya" } as never };

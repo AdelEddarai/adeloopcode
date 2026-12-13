@@ -27,7 +27,7 @@ interface Opened {
 /** What the IDE is to open once it has drawn on `root`: the diff of the pull request's checkout against its base. */
 let wanted: { root: string; base: string; label: string; head?: string; strict?: boolean; at: number } | null = null;
 const FOR_MS = 60_000;
-const EVENT = "friday:pr-review";
+const EVENT = "acode:pr-review";
 
 export const takePrReviewWanted = (root: string): { dir: string; base: string; label: string; head?: string; strict?: boolean } | null => {
   const w = wanted;
@@ -66,7 +66,7 @@ export function reviewOwnPrInIde(pr: { folder: string; base?: string; head?: str
   // Linking the session sets the folder (App's friday:code-session-root), on the pull request's own folder when that isn't the
   // session's main one (a teammate's or a race lane's), so the chat's tab is in the column Code opens on. Said again, as a fallback, for a
   // session App can't place.
-  if (getMode() === "agents") window.dispatchEvent(new CustomEvent("friday:code-session-root", { detail: { review: false, folder: pr.folder } }));
+  if (getMode() === "agents") window.dispatchEvent(new CustomEvent("acode:code-session-root", { detail: { review: false, folder: pr.folder } }));
   const here = getIdeRoot();
   if (!here || !sameFolder(here, pr.folder)) setIdeRoot(pr.folder);
   // The base as GitHub has it: the local branch of that name may be behind. `strict`: if that ref isn't here, the IDE says so rather

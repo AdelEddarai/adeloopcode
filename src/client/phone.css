@@ -34,7 +34,7 @@
   .ph-tab { padding: 10px 8px; gap: 6px; font-size: 12px; }
 }
 
-/* The new-thread card: Friday is on iPhone, until a phone pairs or it is answered and put away. */
+/* The new-thread card: ACode is on iPhone, until a phone pairs or it is answered and put away. */
 .pa-card { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; max-width: 656px; margin-top: 22px; padding: 14px 14px 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-xs, none); }
 .pa-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: var(--r-sm); background: none; color: var(--faint); cursor: pointer; }
 .pa-x:hover { background: var(--hover); color: var(--ink); }
@@ -50,7 +50,7 @@
 .pa-qr { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; margin: 0; }
 .pa-qr .phone-qr { display: block; border-radius: var(--r-md); }
 .pa-qr figcaption { color: var(--text-muted); font-size: 12px; }
-/* A small iPhone with Friday on it: its island, the coding ring, and two cards. */
+/* A small iPhone with ACode on it: its island, the coding ring, and two cards. */
 .pa-mini { position: relative; display: flex; flex-direction: column; gap: 5px; flex: none; width: 50px; height: 96px; padding: 16px 5px 0; border: 2px solid var(--border-strong); border-radius: var(--r-lg); background: var(--panel); }
 .pa-mini::before { content: ""; position: absolute; top: 5px; left: 50%; width: 17px; height: 5px; border-radius: var(--r-sm); background: var(--ink); opacity: .85; transform: translateX(-50%); }
 .pa-mini .r { width: 15px; height: 15px; margin-left: 1px; border: 2px solid var(--live); border-right-color: transparent; border-radius: 50%; }

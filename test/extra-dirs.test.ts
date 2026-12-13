@@ -14,8 +14,8 @@ import { Runner } from "../src/runner/runner.js";
 let dir = "";
 before(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "friday-dirs-"));
-  process.env.FRIDAY_EXTRA_DIRS = path.join(dir, "extra-dirs.json");
-  process.env.FRIDAY_RUNNER_STATE = path.join(dir, "runner-state.json");
+  process.env.ACODE_EXTRA_DIRS = path.join(dir, "extra-dirs.json");
+  process.env.ACODE_RUNNER_STATE = path.join(dir, "runner-state.json");
 });
 after(() => rm(dir, { recursive: true, force: true, maxRetries: 5 }));
 
@@ -126,7 +126,7 @@ test("the folders a start gives are checked, kept for the folder, and used again
 
   assert.deepEqual(await startDirs([], repo, at), [], "an empty list is a choice too");
   assert.deepEqual(await savedDirs(repo), []);
-  assert.ok(!(path.resolve(repo) in JSON.parse(await readFile(process.env.FRIDAY_EXTRA_DIRS!, "utf8"))));
+  assert.ok(!(path.resolve(repo) in JSON.parse(await readFile(process.env.ACODE_EXTRA_DIRS!, "utf8"))));
 });
 
 test("a running agent is given another folder from the chat, and has it from its next turn; one taken away is gone", async () => {

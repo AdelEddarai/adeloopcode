@@ -41,7 +41,7 @@ export default function VoiceBarView({ v }: { v: Voice }) {
   if (p.kind === "offer")
     return (
       <span className="voice-bar" role="group" aria-label="Download the voice model">
-        <span className="voice-line" title={`Voice runs on this computer. It needs a one-time ${mb(p.bytes)} download: the speech model (Whisper) from Hugging Face, and the engine that runs it (transformers.js) from jsDelivr's copy of the npm registry. Those are Friday's only calls out for voice; after them, nothing you say leaves this computer.`}>
+        <span className="voice-line" title={`Voice runs on this computer. It needs a one-time ${mb(p.bytes)} download: the speech model (Whisper) from Hugging Face, and the engine that runs it (transformers.js) from jsDelivr's copy of the npm registry. Those are ACode's only calls out for voice; after them, nothing you say leaves this computer.`}>
           One {mb(p.bytes)} download, then your voice stays on this computer.
         </span>
         <button type="button" className="btn small primary voice-act" onMouseDown={keep} onClick={v.download}>

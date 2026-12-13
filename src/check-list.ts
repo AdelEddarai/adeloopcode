@@ -1,6 +1,6 @@
 /**
  * Every check in a session, for audit and visibility (the Check panel v2's Checks list, frames 8–11; Arun, 2026-12-06: "we need to
- * work on the side panel for it to show all of the checks in a session for audit/visibility!"). Read from the verdicts Friday kept
+ * work on the side panel for it to show all of the checks in a session for audit/visibility!"). Read from the verdicts ACode kept
  * (proof.verdict, the latest per run, every lane, every try), newest first, with the one fact each part of a check came to: its
  * tests, its review, its walk, its scope, and what a person chose about it (Count the tests). Exported whole as Markdown (a table
  * for a PR or a doc) or JSON (every check with its proof). Pure: the panel draws these, tests read them.
@@ -243,7 +243,7 @@ export function checksMarkdown(rows: readonly CheckRow[], session?: string): str
     const lines: string[] = [];
     if (r.why) lines.push(`- Why: ${r.why}`);
     for (const t of rec.tests) {
-      lines.push(`- ${t.kind}: \`${t.command}\` by ${t.by === "agent" ? r.agent : "Friday"}, ${t.ran ? (t.ok ? "passed" : "failed") : "didn't run"}${t.exit !== undefined ? ` (exit ${t.exit})` : ""}${t.passed !== undefined ? `, ${t.passed} passed` : ""}${t.failed ? `, ${t.failed} failed` : ""}`);
+      lines.push(`- ${t.kind}: \`${t.command}\` by ${t.by === "agent" ? r.agent : "ACode"}, ${t.ran ? (t.ok ? "passed" : "failed") : "didn't run"}${t.exit !== undefined ? ` (exit ${t.exit})` : ""}${t.passed !== undefined ? `, ${t.passed} passed` : ""}${t.failed ? `, ${t.failed} failed` : ""}`);
       for (const s of t.steps ?? []) lines.push(`  - ${s.step}: \`${s.command}\` ${s.ran ? `exit ${s.exit}` : "didn't run"}`);
     }
     if (rec.review?.issues.length) for (const i of rec.review.issues) lines.push(`- Review (${rec.review.by ?? "reviewer"}, ${i.severity}): ${i.file ? `${i.file}${i.line ? `:${i.line}` : ""} ` : ""}${i.text}`);

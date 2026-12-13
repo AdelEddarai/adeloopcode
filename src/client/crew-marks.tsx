@@ -1,23 +1,23 @@
 // A session's agents as small marks in its sidebar row (Sidebar.tsx CrewLine, TeamSessions.tsx): one per agent, its coding tool's
-// logo in the tool's own colours, or the face Friday's own agent wears everywhere (agent-face.ts).
+// logo in the tool's own colours, or the face ACode's own agent wears everywhere (agent-face.ts).
 import { FACES } from "../agent-face.js";
 import { ENGINE_NAMES, type EngineTool } from "../types.js";
 import { EngineMark } from "./BrandMarks.js";
 import { Mascot } from "./Mascot.js";
 
 /**
- * An agent's name as the lists say it: the main lane's "Main" is its coding tool, or Friday Code when it has none, as the Agent
+ * An agent's name as the lists say it: the main lane's "Main" is its coding tool, or ACode Code when it has none, as the Agent
  * Board names it (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL"; the sidebar said "Main", the board
- * "Friday Code" and the rail "Main" for "Claude Code working").
+ * "ACode Code" and the rail "Main" for "Claude Code working").
  */
 export function agentWord(name: string, tool?: EngineTool | null): string {
-  return name === "Main" ? (tool ? ENGINE_NAMES[tool] : "Friday Code") : name;
+  return name === "Main" ? (tool ? ENGINE_NAMES[tool] : "ACode Code") : name;
 }
 
 /** The most marks a row shows, overlapped as a stack so four fit at any sidebar width (Arun, 2026-11-27); the rest are "+N". */
 const MARKS_MAX = 4;
 
-/** One agent's mark: its coding tool's, or Friday's agent's own face. */
+/** One agent's mark: its coding tool's, or ACode's agent's own face. */
 export function CrewMark({ x }: { x: { tool?: EngineTool | undefined; face?: number | undefined } }) {
   if (x.tool) return <EngineMark tool={x.tool} size={12} />;
   const face = FACES[x.face ?? 0] ?? FACES[0]!;

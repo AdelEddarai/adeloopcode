@@ -2,8 +2,8 @@ import type { CardPress } from "./types.js";
 
 /**
  * Cards an agent draws in a session's chat (Arun, 2026-11-02: "can we look into generative UI components for the session chats",
- * "Build the four"), in Friday on this computer (gen-ui.ts; Arun's own build first, public since v0.3.1). The agent describes one, and Friday
- * draws it with its own parts (client/GenUI.tsx): nothing it sends is run, and every card looks like the rest of Friday. The
+ * "Build the four"), in ACode on this computer (gen-ui.ts; Arun's own build first, public since v0.3.1). The agent describes one, and ACode
+ * draws it with its own parts (client/GenUI.tsx): nothing it sends is run, and every card looks like the rest of ACode. The
  * same idea as Google's A2UI, a catalog the app already has, rather than MCP Apps' HTML in a frame.
  *
  * choices: two to six options as buttons; the pick reaches the agent as a message from the person.
@@ -17,11 +17,11 @@ import type { CardPress } from "./types.js";
  * and put words in status tiles. Old ones in a session's log are drawn as nothing.
  *
  * And five more, interactive (Arun, 2026-11-17: "very advanced and beautiful generative UI in the chats... dynamic and
- * interactive", "GO ALL OUT"; research in Friday Work HQ product/research/generative-ui.md, after Google's A2UI):
+ * interactive", "GO ALL OUT"; research in ACode Work HQ product/research/generative-ui.md, after Google's A2UI):
  * pictures: two to four options shown as pictures (screenshots the agent took); one pick.
- * changes:  the files an edit touched, each unfolding to what changed in it (Friday reads the diff itself), then Looks good or
+ * changes:  the files an edit touched, each unfolding to what changed in it (ACode reads the diff itself), then Looks good or
  *           Ask for changes, or Undo one file.
- * run:      a test run or build as numbers that move and failures as they land: updated by the agent (update_ui), or by Friday
+ * run:      a test run or build as numbers that move and failures as they land: updated by the agent (update_ui), or by ACode
  *           from the command's own output once it finishes.
  * select:   rows to tick, sorted by a column, and a button that counts them ("Fix 3").
  * goahead:  before anything outward: exactly what will run, with the person's settings filled into the commands, checked as they
@@ -46,7 +46,7 @@ export type UiKind = "choices" | "table" | "chart" | "compare" | "form" | "sourc
 export type VisualAs = "image" | "video" | "audio" | "pdf" | "doc" | "sheet" | "page" | "text" | "url";
 /**
  * visual: a file or page an agent made, shown as it is (gen-ui.ts show; spec 18, Arun, 2026-11-30: "letting the coding tools them
- * self display whatever they do on the chat"). A file by its absolute path (Friday resolves one relative to the agent's folder), or
+ * self display whatever they do on the chat"). A file by its absolute path (ACode resolves one relative to the agent's folder), or
  * a page served on this computer.
  */
 export interface VisualItem {
@@ -54,9 +54,9 @@ export interface VisualItem {
   url?: string;
   label: string;
   note?: string;
-  /** What it is (Friday sets it from the name). */
+  /** What it is (ACode sets it from the name). */
   as?: VisualAs;
-  /** Its size in bytes (Friday sets it). */
+  /** Its size in bytes (ACode sets it). */
   size?: number;
 }
 /** A tone a card may give a thing: never a colour of the agent's choosing. */
@@ -187,7 +187,7 @@ export interface UiCard {
   failures?: RunFailure[];
   /** run: it has finished. */
   done?: boolean;
-  /** run: when it started, for its clock (Friday sets it). */
+  /** run: when it started, for its clock (ACode sets it). */
   startedAt?: number;
   /** select: the rows. */
   items?: SelectRow[];

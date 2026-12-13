@@ -43,7 +43,7 @@ export interface Standup {
 
 const DAY = 86_400_000;
 
-/** Where "yesterday" starts: the last working day's morning (a Monday's is Friday's), in the person's own day. */
+/** Where "yesterday" starts: the last working day's morning (a Monday's is ACode's), in the person's own day. */
 export function standupSince(now: number, tzOffsetMin = 0): number {
   const local = new Date(now - tzOffsetMin * 60_000);
   const startToday = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) + tzOffsetMin * 60_000;
@@ -97,7 +97,7 @@ export function standupText(s: Standup, o: { yesterdayWord?: string } = {}): str
   return [`${o.yesterdayWord ?? "Yesterday"}`, list(s.yesterday), "", "Today", list(s.today), "", "Blocked", s.blocked.length ? list(s.blocked) : "- Nothing"].join("\n");
 }
 
-/** "Yesterday", or "Friday" on a Monday: what the first list is called. */
+/** "Yesterday", or "ACode" on a Monday: what the first list is called. */
 export function yesterdayWord(since: number, now: number): string {
   return now - since > 1.5 * DAY ? new Date(since).toLocaleDateString("en-US", { weekday: "long" }) : "Yesterday";
 }

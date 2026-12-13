@@ -31,7 +31,7 @@ const SECTIONS: { id: Section; label: string; icon: IconName; group: number }[] 
   { id: "limits", label: "Limits", icon: "usage", group: 0 },
   { id: "knows", label: "What it knows", icon: "book", group: 0 },
 ];
-const KEPT = "friday:captain-settings-section";
+const KEPT = "acode:captain-settings-section";
 
 
 const DAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -63,7 +63,7 @@ export default function CaptainSettingsPage({ m, a, onBack, onGone }: { m: Manag
 
   const keepForNew = async () => {
     const r = await api<{ error?: string }>(a.identity, "/api/managers/defaults", { method: "POST", body: JSON.stringify({ from: m.id }) }).catch((e: Error) => ({ error: e.message }));
-    dispatchEvent(new CustomEvent("friday:notice", { detail: r.error ? r.error : "New Captains will start with these settings" }));
+    dispatchEvent(new CustomEvent("acode:notice", { detail: r.error ? r.error : "New Captains will start with these settings" }));
   };
 
   return (

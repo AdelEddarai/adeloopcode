@@ -1,3 +1,4 @@
+import { acodeHome, adoptLegacyEnv } from "../home-dir.js";
 import { BuiltinTailnet, builtinAddresses, builtinRoute, builtinUdpRoute, keepBuiltin, useBuiltin } from "./tailnet-builtin.js";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -21,28 +22,31 @@ import { Hosts } from "./hosts.js";
 import { keepWhatsNew } from "./whats-new-keep.js";
 import { endTools } from "../runner/spawn-cli.js";
 
+// Env and data folder from before the rename (FRIDAY_HOME, ~/.friday) adopted/moved once, here first.
+adoptLegacyEnv();
+
 /**
- * Starting Friday on this computer, for the command (main.ts) and the desktop app (desktop.ts) alike.
+ * Starting ACode on this computer, for the command (main.ts) and the desktop app (desktop.ts) alike.
  *
- * One Friday per folder: it keeps everything in one file, and two writing it would each throw the other's work away. So a
+ * One ACode per folder: it keeps everything in one file, and two writing it would each throw the other's work away. So a
  * running one leaves its address beside the data (`running.json`), and a second start, from either, is handed that address
- * to open instead of starting another. Before that address is there (a Friday still starting), or while it doesn't answer, the
- * lock file taken first thing (`friday.lock`, takeLock) turns a second start away with FridayAlreadyOpen.
+ * to open instead of starting another. Before that address is there (a ACode still starting), or while it doesn't answer, the
+ * lock file taken first thing (`friday.lock`, takeLock) turns a second start away with ACodeAlreadyOpen.
  */
 
 /**
- * Another Friday has this data folder and isn't answering at its address yet (still starting, or stuck). Thrown by startLocal so
- * the desktop app can say "Friday is already open" and the command can say so and exit, rather than both writing one folder.
+ * Another ACode has this data folder and isn't answering at its address yet (still starting, or stuck). Thrown by startLocal so
+ * the desktop app can say "ACode is already open" and the command can say so and exit, rather than both writing one folder.
  */
-export class FridayAlreadyOpen extends Error {
-  readonly code = "FRIDAY_ALREADY_OPEN";
+export class ACodeAlreadyOpen extends Error {
+  readonly code = "ACODE_ALREADY_OPEN";
   constructor(
     readonly home: string,
-    /** The other Friday's process. */
+    /** The other ACode's process. */
     readonly pid: number,
   ) {
-    super(`Friday is already open, using ${home} (process ${pid}). Close that one first, or wait a moment for it to finish starting.`);
-    this.name = "FridayAlreadyOpen";
+    super(`ACode is already open, using ${home} (process ${pid}). Close that one first, or wait a moment for it to finish starting.`);
+    this.name = "ACodeAlreadyOpen";
   }
 }
 
@@ -60,8 +64,8 @@ function alive(pid: number): boolean {
 
 /**
  * This data folder's lock: `<home>/friday.lock`, made with an exclusive create and holding this process's pid and the boot it is
- * in. One whose process has gone, or from before this computer last started, is taken over; one held by a running Friday throws
- * FridayAlreadyOpen. Only the open-source edition's store takes it (startLocal): the desktop app's runner shares ~/.friday but never
+ * in. One whose process has gone, or from before this computer last started, is taken over; one held by a running ACode throws
+ * ACodeAlreadyOpen. Only the open-source edition's store takes it (startLocal): the desktop app's runner shares ~/.acode but never
  * opens data.json, so it never takes or waits on this. Returns the way to let it go.
  */
 export async function takeLock(home: string): Promise<() => void> {
@@ -112,7 +116,7 @@ export async function takeLock(home: string): Promise<() => void> {
         await new Promise((r) => setTimeout(r, 50));
         continue;
       }
-    } else if (alive(pid) && Math.abs(Number(held.boot) - bootedAt()) < 120) throw new FridayAlreadyOpen(home, pid);
+    } else if (alive(pid) && Math.abs(Number(held.boot) - bootedAt()) < 120) throw new ACodeAlreadyOpen(home, pid);
     // Stale: its process has gone (or it is from before a restart). Taken over only if it is still the one read, so two starts
     // taking over the same stale lock don't both think they have it.
     try {
@@ -121,7 +125,7 @@ export async function takeLock(home: string): Promise<() => void> {
       // Gone meanwhile: try again.
     }
   }
-  throw new Error(`Friday couldn't take ${file}. Delete it if no other Friday is open, and start again.`);
+  throw new Error(`ACode couldn't take ${file}. Delete it if no other ACode is open, and start again.`);
 }
 
 export interface Started {
@@ -129,12 +133,12 @@ export interface Started {
   home: string;
   /**
    * This install's key (local-key.ts), for whoever started it to let its own window or a browser in. Never logged, and never
-   * put in an address as it is. "" for a Friday already running that is older than the key and asks for none.
+   * put in an address as it is. "" for a ACode already running that is older than the key and asks for none.
    */
   key: string;
-  /** Another Friday was already running on this folder: this is its address, and nothing was started. */
+  /** Another ACode was already running on this folder: this is its address, and nothing was started. */
   already?: boolean;
-  /** That other Friday's process, when `already`. */
+  /** That other ACode's process, when `already`. */
   pid?: number;
   /** Whether the computer should be kept awake: the team works while the person is away (app.ts teammates). */
   awake?: () => Promise<boolean>;
@@ -144,7 +148,7 @@ export interface Started {
    */
   crew?: { now(): Promise<import("../crew-always-on.js").CrewNow>; slept(at: number): Promise<void>; woke(at: number, ms: number): Promise<void> };
   /**
-   * Done bringing back what was going when Friday last closed. That happens after the server listens, in the background: startLocal
+   * Done bringing back what was going when ACode last closed. That happens after the server listens, in the background: startLocal
    * resolves as soon as the page can be loaded (spec 13, Arun 2026-11-24: "Go all out and fix these problems").
    */
   restored?: Promise<void>;
@@ -165,7 +169,7 @@ function answers(host: string, port: number): Promise<boolean> {
 /**
  * A port on 127.0.0.1 that nothing is listening on: the one asked for when it is free, else whatever the system gives.
  * Free means nothing answers there either, at 127.0.0.1 or ::1: a Mac lets 127.0.0.1 be bound beside a server on ::1 or on
- * every address, and 4321 is also Astro's dev server's, on "localhost" (::1). Friday then shared its port, and its previews
+ * every address, and 4321 is also Astro's dev server's, on "localhost" (::1). ACode then shared its port, and its previews
  * at http://localhost:4321 reached the other server.
  */
 export function freePort(preferred: number): Promise<number> {
@@ -183,7 +187,7 @@ export function freePort(preferred: number): Promise<number> {
   return tryPort(preferred).then((p) => p ?? tryPort(0).then((q) => q ?? preferred));
 }
 
-/** The Friday already running on this folder, if its address still answers as Friday. */
+/** The ACode already running on this folder, if its address still answers as ACode. */
 async function runningOn(home: string): Promise<{ url: string; pid: number } | null> {
   const file = path.join(home, "running.json");
   if (!existsSync(file)) return null;
@@ -249,7 +253,7 @@ export function networkNames(): Promise<string[]> {
   })());
 }
 
-/** This Friday's version (its package.json), said to another computer as they link. */
+/** This ACode's version (its package.json), said to another computer as they link. */
 function fridayVersion(): string {
   try {
     return String((JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version?: unknown }).version ?? "");
@@ -260,11 +264,11 @@ function fridayVersion(): string {
 
 export async function startLocal(o: { home?: string; port?: number; /** A link from another computer's Settings › Your computers: this one is paired with it, once (add-computer.ts). */ join?: string; /** Removed or turned away there for good: what to do (a service exits, so it isn't started again). */ onGone?: () => void; /** Whether the person is using this computer now (the desktop app): their phone isn't notified then. */ atComputer?: () => boolean; /** For a test: bringing back what was going waits for this. */ restoreAfter?: Promise<unknown> } = {}): Promise<Started> {
   // The local client, built from its own entry (client-build.ts), whatever the environment says.
-  process.env.FRIDAY_EDITION = "local";
-  const home = path.resolve(o.home || process.env.FRIDAY_HOME || path.join(os.homedir(), ".friday"));
+  process.env.ACODE_EDITION = "local";
+  const home = path.resolve(o.home || process.env.ACODE_HOME || path.join(acodeHome()));
   const running = await runningOn(home);
   if (running) return { url: running.url, pid: running.pid, home, key: keptKey(home), already: true, close: async () => {} };
-  // One Friday per folder, first thing, before anything in it is read or written (two once wrote over each other's work).
+  // One ACode per folder, first thing, before anything in it is read or written (two once wrote over each other's work).
   mkdirSync(home, { recursive: true, mode: 0o700 });
   const unlock = await takeLock(home);
   // Asked now, answered while the store is read.
@@ -277,7 +281,7 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
     unlock();
     throw e;
   }
-  /** The key Friday signs its own links with, made once for this computer and kept beside the data. */
+  /** The key ACode signs its own links with, made once for this computer and kept beside the data. */
   const secretFile = path.join(home, "secret");
   // One cut short (the computer went off as it was first written) is made again: an empty key would sign everything.
   const kept = existsSync(secretFile) ? readFileSync(secretFile, "utf8").trim() : "";
@@ -289,42 +293,42 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
   const whatsNew = path.join(home, "whats-new.json");
   keepWhatsNew(whatsNew, fridayVersion(), kept.length >= 16);
 
-  // Agents outside Friday reach it through a script beside the data, with a token only this person can read (outside-mcp.ts).
+  // Agents outside ACode reach it through a script beside the data, with a token only this person can read (outside-mcp.ts).
   const outside = { token: outsideToken(home), shim: writeOutsideShim(home) };
-  // And everything else only with this install's key (local-key.ts): no other account or sandboxed program on this computer drives Friday.
+  // And everything else only with this install's key (local-key.ts): no other account or sandboxed program on this computer drives ACode.
   const key = localKey(home);
 
   const port = await freePort(o.port ?? Number(process.env.PORT ?? 4321));
   const url = `http://127.0.0.1:${port}`;
   // Your phone (phone.ts): its own listener, off until turned on in Settings, handing what it may ask to this server.
   const version = fridayVersion();
-  // Friday's own Tailscale's address too, when no installed one gives this computer one (tailnet-builtin.ts): a link names it, and the
+  // ACode's own Tailscale's address too, when no installed one gives this computer one (tailnet-builtin.ts): a link names it, and the
   // helper hands what comes to it to the listener on 127.0.0.1.
   const own = () => builtinAddresses().filter((a) => !reachable().some((r) => r.address === a));
   const phone = new PhoneAccess({ kv: kv.redis, home, appPort: port, key, computer: thisComputer, names: networkNames, version, relay: relayBase(process.env), addresses: () => [...reachable(), ...own().map((address) => ({ address, via: "tailscale" as const }))], viaHelper: (a) => own().includes(a) });
-  // This computer used from another one's Friday (join.ts): a link it holds there, once paired from Settings › Your computers.
+  // This computer used from another one's ACode (join.ts): a link it holds there, once paired from Settings › Your computers.
   // Known there by this install's own id (from its secret, so the same each time and nobody else's): pairing it again replaces its row.
   const machineId = createHash("sha256").update(`friday-machine:${secret}`).digest("hex").slice(0, 32);
-  // A tailnet address with no Tailscale installed here goes through Friday's own (tailnet-builtin.ts builtinRoute).
+  // A tailnet address with no Tailscale installed here goes through ACode's own (tailnet-builtin.ts builtinRoute).
   const join = new JoinHub({ kv: kv.redis, name: thisComputer, log: (l) => console.log(`[computers] ${l}`), machineId, version, route: builtinRoute, ...(o.onGone ? { onGone: o.onGone } : {}) });
-  // Your other Fridays on this network, found and offered a link in two clicks (nearby.ts). FRIDAY_NEARBY_PORT(S): two on one computer.
-  const nearbyPorts = (process.env.FRIDAY_NEARBY_PORTS ?? "").split(",").map(Number).filter((n) => n > 0 && n < 65536);
+  // Your other ACodes on this network, found and offered a link in two clicks (nearby.ts). ACODE_NEARBY_PORT(S): two on one computer.
+  const nearbyPorts = (process.env.ACODE_NEARBY_PORTS ?? "").split(",").map(Number).filter((n) => n > 0 && n < 65536);
   const myName = thisComputer;
-  const nearby = new Nearby({ id: machineId, name: () => process.env.FRIDAY_MACHINE_NAME || myName, version, pairedWith: () => join.hubCertificate(), ...(Number(process.env.FRIDAY_NEARBY_PORT) > 0 ? { port: Number(process.env.FRIDAY_NEARBY_PORT) } : {}), ...(nearbyPorts.length ? { ask: nearbyPorts } : {}), targets: tailnetTargets, route: builtinUdpRoute, log: (l) => console.log(`[computers] ${l}`) });
-  // It listens only while this computer's page is open (nearby.ts need): a Friday nobody is at is found by nobody.
-  // Your Fridays on other machines (hosts.ts): kept and opened here over SSH. Not on a host itself, nor a joined extra machine.
-  const hosts = process.env.FRIDAY_HOST === "1" || o.join ? null : new Hosts({ home, log: (l) => console.log(l) });
-  // The runners Friday starts in this process dial back to it with the key (runner/dial.ts).
+  const nearby = new Nearby({ id: machineId, name: () => process.env.ACODE_MACHINE_NAME || myName, version, pairedWith: () => join.hubCertificate(), ...(Number(process.env.ACODE_NEARBY_PORT) > 0 ? { port: Number(process.env.ACODE_NEARBY_PORT) } : {}), ...(nearbyPorts.length ? { ask: nearbyPorts } : {}), targets: tailnetTargets, route: builtinUdpRoute, log: (l) => console.log(`[computers] ${l}`) });
+  // It listens only while this computer's page is open (nearby.ts need): a ACode nobody is at is found by nobody.
+  // Your ACodes on other machines (hosts.ts): kept and opened here over SSH. Not on a host itself, nor a joined extra machine.
+  const hosts = process.env.ACODE_HOST === "1" || o.join ? null : new Hosts({ home, log: (l) => console.log(l) });
+  // The runners ACode starts in this process dial back to it with the key (runner/dial.ts).
   keyServer(url, key);
   const app = await createApp({
     port,
-    // Friday at 127.0.0.1, where the runner it starts connects back too; previews at localhost, which a browser counts as another
-    // origin, so a previewed page's scripts can't call Friday's API as Friday's own page (app.ts localOnly) and that address
+    // ACode at 127.0.0.1, where the runner it starts connects back too; previews at localhost, which a browser counts as another
+    // origin, so a previewed page's scripts can't call ACode's API as ACode's own page (app.ts localOnly) and that address
     // answers previews only.
     appUrl: url,
     previewOrigin: `http://localhost:${port}`,
     redisUrl: "",
-    prefix: "friday:",
+    prefix: "acode:",
     secret,
     driverGraceMs: 15_000,
     llm: NO_MODELS,
@@ -332,14 +336,14 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
     decisionLog: true,
     dataDir: path.join(home, "uploads"),
     local: { redis: kv.redis, sub: kv.sub, saves: kv.saves, user: { id: "local", name }, ...(o.atComputer ? { atComputer: o.atComputer } : {}), ...(o.restoreAfter ? { restoreAfter: o.restoreAfter } : {}), phone, outside, key, join, nearby, ...(hosts ? { hosts } : {}), models: path.join(home, "models"),
-      // Slack and Linear, with the person's own Slack and Linear apps (spec 08); Friday's own apps and relays stay in Arun's build.
+      // Slack and Linear, with the person's own Slack and Linear apps (spec 08); ACode's own apps and relays stay in Arun's build.
       channels: path.join(home, "channels.json"),
       backdrops: path.join(home, "backdrops"), // Backdrops (backdrops.ts).
       artifacts: path.join(home, "artifacts"), // The crew's artifacts (artifacts.ts).
       whatsNew, // What's new after an update (whats-new-keep.ts).
       cloudLink: path.join(home, "cloud-link.json"), // ACode Cloud link (local/cloud-link.ts).
-      // Friday for Chrome's extension, put where a person can see it for Load unpacked (chrome-link.ts visibleExtensionFolder), and kept
-      // up to date where an earlier Friday put it, in its own hidden folder.
+      // ACode for Chrome's extension, put where a person can see it for Load unpacked (chrome-link.ts visibleExtensionFolder), and kept
+      // up to date where an earlier ACode put it, in its own hidden folder.
       chrome: visibleExtensionFolder(os.homedir()),
       chromeOld: path.join(home, "chrome-extension"),
       // The coding tools on this computer kept up to date, a while after it starts and every six hours (tool-updates.ts).
@@ -354,7 +358,7 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
   });
   // Turned on before, so on again: the phone stays connected through a restart.
   void phone.resume();
-  // Tailscale built into Friday (tailnet-builtin.ts, spec 21): where none is installed, Friday's own starts by itself and lets the
+  // Tailscale built into ACode (tailnet-builtin.ts, spec 21): where none is installed, ACode's own starts by itself and lets the
   // tailnet in to the device listener once signed in; Settings › Devices signs it in (the person's own Tailscale login) or turns it off.
   const builtin = new BuiltinTailnet({ dir: path.join(home, "tailnet"), log: (l) => console.log(`[tailnet] ${l}`) });
   useBuiltin(builtin);
@@ -371,7 +375,7 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
   // held after that (a service restarting). A link it wasn't paired with (added again by SSH or a command, after a removal
   // there) pairs anew, replacing the pairing kept: it used to be skipped for the old one, which was refused, so the service
   // stopped for good while setup said it was done (2026-11-04 linking test).
-  // Friday's own Tailscale started first when the link may need it (a tailnet address, with no Tailscale installed): up to 25 seconds.
+  // ACode's own Tailscale started first when the link may need it (a tailnet address, with no Tailscale installed): up to 25 seconds.
   if (o.join && !(await join.pairedWith(o.join))) await Promise.race([stopBuiltin.first, new Promise((r) => setTimeout(r, 25_000).unref?.())]);
   if (o.join && !(await join.pairedWith(o.join))) {
     const got = await join.join(o.join);
@@ -408,7 +412,7 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
         await app.close().catch(() => {});
         clearTimeout(late);
         await kv.flush();
-        // The coding tools told to stop, given three seconds to, then killed: none outlives Friday (spawn-cli.ts endTools).
+        // The coding tools told to stop, given three seconds to, then killed: none outlives ACode (spawn-cli.ts endTools).
         await endTools(3000);
         await kv.close();
         unlock();

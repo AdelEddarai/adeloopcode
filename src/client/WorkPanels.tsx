@@ -96,11 +96,11 @@ const said = (r: Tried | undefined, or: string) => (r?.ok ? "" : r?.error || or)
 
 /** A piece in the app this computer opens it with; what went wrong, or "" when it opened. */
 export async function openOutside(roots: string[], f: Pick<WorkFile, "root" | "path">): Promise<string> {
-  const d = window.fridayDesktop;
+  const d = window.acodeDesktop;
   const at = fullPath(roots, f);
   if (d?.openFile) return said(await d.openFile(at).catch((e: Error) => ({ ok: false, error: e.message })), "It couldn't be opened.");
   if (d?.openIn) return said(await d.openIn("files", at).catch((e: Error) => ({ ok: false, error: e.message })), "It couldn't be shown.");
-  return "This kind of file opens in its own app, from the Friday desktop app.";
+  return "This kind of file opens in its own app, from the ACode desktop app.";
 }
 
 /**
@@ -109,9 +109,9 @@ export async function openOutside(roots: string[], f: Pick<WorkFile, "root" | "p
  * errors"). Every folder button pressed did nothing before.
  */
 export async function showFolder(dir: string): Promise<string> {
-  const d = window.fridayDesktop;
+  const d = window.acodeDesktop;
   if (!dir) return "There's no folder yet.";
-  if (!d?.openIn) return "Folders open from the Friday desktop app.";
+  if (!d?.openIn) return "Folders open from the ACode desktop app.";
   return said(await d.openIn("files", dir).catch((e: Error) => ({ ok: false, error: e.message })), "That folder couldn't be shown.");
 }
 
@@ -264,7 +264,7 @@ function DocLink({ href, children }: { href?: string; children?: ReactNode }) {
       if (!target) return setNowhere(true);
       return void target.scrollIntoView({ block: "start", behavior: "smooth" });
     }
-    if (/^https?:/i.test(to)) window.fridayDesktop?.openExternal ? void window.fridayDesktop.openExternal(to) : void window.open(to, "_blank", "noopener");
+    if (/^https?:/i.test(to)) window.acodeDesktop?.openExternal ? void window.acodeDesktop.openExternal(to) : void window.open(to, "_blank", "noopener");
   };
   return (
     <>
@@ -566,7 +566,7 @@ export const Sheet = memo(function Sheet({ title, rows, onPath, has }: { title: 
                       ) : PATHISH.test(v) ? (
                         <code className="sheet-path">{v}</code>
                       ) : /^https?:\/\//i.test(v) ? (
-                        <a className="sheet-link" href={v} onClick={(e) => (e.preventDefault(), window.fridayDesktop?.openExternal ? void window.fridayDesktop.openExternal(v) : void window.open(v, "_blank", "noopener"))}>
+                        <a className="sheet-link" href={v} onClick={(e) => (e.preventDefault(), window.acodeDesktop?.openExternal ? void window.acodeDesktop.openExternal(v) : void window.open(v, "_blank", "noopener"))}>
                           {v.replace(/^https?:\/\/(www\.)?/i, "")}
                         </a>
                       ) : (
@@ -601,7 +601,7 @@ const PAGE_CDNS = "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https:/
  * read off its own pictures and send anywhere (Arun, 2026-10-28: "iron everything and ensure we are good… any logic errors").
  * No popups, and in the desktop app no leaving for another address (desktop.ts).
  */
-export function PageFrame({ html, sid, invite, file, noFolder, className, script }: { html: string; sid: string; invite: string; file: Pick<WorkFile, "root" | "path">; /** A crew artifact (artifacts.ts): no folder beside it to read pictures from. */ noFolder?: boolean; className?: string; /** A script of Friday's run first in the page (page-pick.ts: what is under a part the person marks). */ script?: string }) {
+export function PageFrame({ html, sid, invite, file, noFolder, className, script }: { html: string; sid: string; invite: string; file: Pick<WorkFile, "root" | "path">; /** A crew artifact (artifacts.ts): no folder beside it to read pictures from. */ noFolder?: boolean; className?: string; /** A script of ACode's run first in the page (page-pick.ts: what is under a part the person marks). */ script?: string }) {
   // A page linking a stylesheet from the folder reads it from the whole folder: its fonts and pictures may sit anywhere there.
   const dir = useMemo(() => ([...html.matchAll(PAGE_REFS)].some((m) => m[1]!.toLowerCase() === "href" && /\.css(?:[?#]|$)/i.test(m[3]!) && inFolderRef(m[3]!)) ? "" : frameScope(file.path, html)), [file.path, html]);
   const needs = useMemo(() => !noFolder && [...html.matchAll(PAGE_REFS)].some((m) => inFolderRef(m[3]!)), [html, noFolder]);
@@ -630,7 +630,7 @@ export function PageFrame({ html, sid, invite, file, noFolder, className, script
     return doctype + meta + (script ? `<script>${script}</script>` : "") + linked.slice(doctype.length);
   }, [html, sid, token, file.path, script]);
   if (token === null) return <div className="work-page-frame work-page-wait" aria-busy="true" />;
-  // Drawn by Friday's frame page (page-csp.ts), handed the page in its name: it carries the same rules as a header, where a srcdoc
+  // Drawn by ACode's frame page (page-csp.ts), handed the page in its name: it carries the same rules as a header, where a srcdoc
   // frame would take the app's own and run none of the page's scripts. A new page is a new frame.
   return <iframe key={doc} className={className ?? "work-page-frame"} name={doc} src="/api/frame" sandbox="allow-scripts" referrerPolicy="no-referrer" title={name(file.path)} {...(className === "art-thumb-frame" ? { tabIndex: -1 } : {})} />;
 }

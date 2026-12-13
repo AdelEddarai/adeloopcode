@@ -1,8 +1,8 @@
 /**
  * Voice input on this computer (voice.ts): Whisper, run in this worker with transformers.js, so the page never waits on it.
  *
- * transformers.js isn't part of Friday: Friday's server downloads it once with the model, after the person said yes, and serves
- * it from the Friday home's models folder (voice-models.ts), as it does the runtime's .wasm and the model. So the library is
+ * transformers.js isn't part of ACode: ACode's server downloads it once with the model, after the person said yes, and serves
+ * it from the ACode home's models folder (voice-models.ts), as it does the runtime's .wasm and the model. So the library is
  * imported here at run time from that address, never bundled, and nothing is fetched from anywhere else; the audio never leaves
  * the page. On the graphics card (WebGPU) when this machine has one, otherwise on the processor (WASM).
  *
@@ -10,7 +10,7 @@
  * words that came before, so "useEffect", "pnpm" and the repo's own names come out as they are written (as Claude Code does).
  */
 
-/** Where Friday serves what the worker loads (voice-models.ts VOICE.paths), and the model's name and precision. */
+/** Where ACode serves what the worker loads (voice-models.ts VOICE.paths), and the model's name and precision. */
 export interface VoicePaths {
   models: string;
   engine: string;
@@ -25,7 +25,7 @@ export type VoiceSays =
   | { type: "error"; id?: number; message: string };
 
 // The little of transformers.js this calls (its browser build, transformers.min.js 4.3.2), typed here: the library itself is
-// no dependency of Friday's.
+// no dependency of ACode's.
 interface Tensor {
   tolist(): unknown[];
 }
@@ -60,15 +60,15 @@ async function gpu(): Promise<boolean> {
 function load(a: Extract<VoiceAsk, { type: "load" }>) {
   return (loaded ??= (async () => {
     const t0 = performance.now();
-    // From Friday's own server, at run time: an address the bundler can't see, so the library is never part of Friday's build.
+    // From ACode's own server, at run time: an address the bundler can't see, so the library is never part of ACode's build.
     const at = new URL(a.paths.engine, self.location.origin).href;
     const tf = (await import(/* @vite-ignore */ at)) as Transformers;
     const { env } = tf;
-    // Friday's server only: the model from the folder it was downloaded to, the runtime from beside it.
+    // ACode's server only: the model from the folder it was downloaded to, the runtime from beside it.
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
     env.localModelPath = a.paths.models;
-    // The model is on disk beside Friday already; a second copy in the browser's cache would only double it.
+    // The model is on disk beside ACode already; a second copy in the browser's cache would only double it.
     env.useBrowserCache = false;
     const onnx = env.backends.onnx;
     if (onnx.wasm) onnx.wasm.wasmPaths = { mjs: `${a.paths.ort}ort-wasm-simd-threaded.asyncify.mjs`, wasm: `${a.paths.ort}ort-wasm-simd-threaded.asyncify.wasm` };

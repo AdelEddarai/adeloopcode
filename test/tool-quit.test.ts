@@ -6,7 +6,7 @@ import test from "node:test";
 import { endTools, spawnCli } from "../src/runner/spawn-cli.js";
 
 /**
- * A coding tool outliving Friday. Stopping a runner sends its tool Ctrl-C, then SIGTERM at 4 s and SIGKILL at 8 s, but the runner
+ * A coding tool outliving ACode. Stopping a runner sends its tool Ctrl-C, then SIGTERM at 4 s and SIGKILL at 8 s, but the runner
  * exits half a second after it is told to quit (cli.ts), the open-source app five seconds at most (src/local/desktop.ts), and the
  * later signals went with them. A tool that didn't take the Ctrl-C (here, one that ignores SIGINT and SIGTERM) kept running.
  */

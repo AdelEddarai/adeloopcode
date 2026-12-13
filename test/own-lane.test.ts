@@ -65,7 +65,7 @@ test("an owner still adds any lane, as before, and the session's lane limit hold
   const { core, store } = await room(t);
   assert.equal((await core.handle("s1", ada, { type: "lane.add", name: "Reviewer", control: { kind: "open" } })).ok, true);
   assert.equal((await store.state("s1")).lanes.at(-1)!.control.kind, "open");
-  // Their own coding tools: the plan's limit on Friday agents doesn't apply, the session's does.
+  // Their own coding tools: the plan's limit on ACode agents doesn't apply, the session's does.
   for (let i = 0; i < 11; i++) assert.equal((await core.handle("s1", cy, { type: "lane.add", name: `Cy ${i}`, own: true, engine: true })).ok, true);
   const over = await core.handle("s1", bob, { type: "lane.add", name: "One too many", own: true, engine: true });
   assert.equal(over.ok, false);

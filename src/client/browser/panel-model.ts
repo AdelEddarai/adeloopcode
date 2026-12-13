@@ -67,7 +67,7 @@ export type ServerState = "run" | "start" | "crash" | "none";
 export function serverState(o: { info: { ready: boolean } | null; ended?: { exitCode?: number | null } | null; down?: boolean; page?: boolean }): ServerState {
   if (o.info) return o.info.ready ? (o.down ? "crash" : "run") : "start";
   if (o.ended && o.ended.exitCode !== 0) return "crash";
-  // A page on some server Friday didn't start, answering: running as far as anyone here can tell.
+  // A page on some server ACode didn't start, answering: running as far as anyone here can tell.
   if (o.page && !o.down) return "run";
   return "none";
 }

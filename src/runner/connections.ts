@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -9,8 +10,8 @@ import { NO_WRITE, readJson, updateJson } from "../safe-file.js";
 import { blockedTools, hintOf, type AppLevel, type MateApps, type ToolHint } from "../mate-apps.js";
 
 /**
- * MCP servers set up once on this computer and handed to every coding tool Friday runs here (Arun, 2026-11-17: "Yes, build it",
- * the parked MCP connections unparked once DuskBot shipped central MCP for local agents; Friday Work HQ product/research
+ * MCP servers set up once on this computer and handed to every coding tool ACode runs here (Arun, 2026-11-17: "Yes, build it",
+ * the parked MCP connections unparked once DuskBot shipped central MCP for local agents; ACode Work HQ product/research
  * mcp-connections-parked.md). Before this each tool had only its own MCP setup, so a server added to Claude Code was missing
  * from Codex and the rest.
  *
@@ -113,10 +114,10 @@ interface Store {
   claudeCode?: boolean;
 }
 
-const stateDir = () => process.env.FRIDAY_STATE_DIR || path.join(homedir(), ".friday");
+const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const storeFile = () => path.join(stateDir(), "connections.json");
 
-/** Names that are Friday's own, or its tools': refused, so a pasted server can't stand in for them. */
+/** Names that are ACode's own, or its tools': refused, so a pasted server can't stand in for them. */
 const RESERVED = new Set(["friday", "claude", "codex", "computer", "browser"]);
 
 /** The file as a store, or null when it isn't one (then it is set aside before anything is written: safe-file.ts updateJson). */
@@ -133,7 +134,7 @@ export function readStore(): Promise<Store> {
 
 /**
  * The store read afresh, changed by `change` (in place; NO_WRITE to leave it) and written whole, one change at a time and under a
- * lock against another Friday on this folder, so a change made meanwhile (a token refreshed by a run) isn't undone. Only this
+ * lock against another ACode on this folder, so a change made meanwhile (a token refreshed by a run) isn't undone. Only this
  * person can read it, as it holds the servers' keys: written before as 0644 by something else, it is made private again.
  */
 function updateStore<R>(change: (s: Store) => R | Promise<R>): Promise<R> {
@@ -361,7 +362,7 @@ export function parseConnection(text: string): Draft[] {
   const first = w[0]!;
   const LAUNCHERS = /^(npx|npm|pnpm|pnpx|yarn|bunx|bun|uvx|uv|pipx|python3?|py|node|deno|docker|podman|java|go|cargo|dotnet|ruby|php)(\.exe|\.cmd)?$/i;
   const looksLike = LAUNCHERS.test(path.basename(first)) || /[\\/]/.test(first) || /\.(js|mjs|cjs|py|sh|exe|cmd|bat)$/i.test(first) || /mcp/i.test(first);
-  if (!looksLike || !/^[\w./\\:@~-]+$/.test(first)) throw new Error("That isn't an address, a command or JSON Friday can read.");
+  if (!looksLike || !/^[\w./\\:@~-]+$/.test(first)) throw new Error("That isn't an address, a command or JSON ACode can read.");
   const e = Object.keys(env).length ? env : undefined;
   return [{ name: nameFrom(packageOf(w)), transport: "stdio", command: w[0]!, args: w.slice(1), ...(e ? { env: e } : {}), needs: needsOf(e, undefined) }];
 }
@@ -485,7 +486,7 @@ function testStdio(c: Pick<Connection, "command" | "args" | "env">, ms: number):
 /** A refused request, said for what it is. A 401 that points at its sign-in (RFC 9728) is a sign-in, not a wrong key. */
 function refused(r: Response): ConnError {
   const www = r.headers.get("www-authenticate") ?? "";
-  if (r.status === 401 && /resource_metadata|Bearer/i.test(www) && /resource_metadata/i.test(www)) return new ConnError("It needs you to sign in to it. Friday can't sign in to a server for you yet: add a key it takes instead, if it offers one.", "signin");
+  if (r.status === 401 && /resource_metadata|Bearer/i.test(www) && /resource_metadata/i.test(www)) return new ConnError("It needs you to sign in to it. ACode can't sign in to a server for you yet: add a key it takes instead, if it offers one.", "signin");
   if (r.status === 401 || r.status === 403) return new ConnError(r.status === 401 ? "It refused the key: it's missing or wrong." : "It refused the key: it doesn't allow this.", "auth");
   if (r.status === 404) return new ConnError("Nothing answers at that address (404).", "protocol");
   return new ConnError(`It answered ${r.status}${r.statusText ? ` ${r.statusText}` : ""}.`, "protocol");
@@ -631,7 +632,7 @@ async function testSse(c: Pick<Connection, "url" | "headers">, ms: number): Prom
 
 // ── Keeping them ────────────────────────────────────────────────────
 
-/** A name of its own: cleaned, never one of Friday's, never one already here. */
+/** A name of its own: cleaned, never one of ACode's, never one already here. */
 function freeName(want: string, taken: string[]): string {
   let n = clean(want) || "server";
   if (RESERVED.has(n)) n = `${n}-mcp`;
@@ -703,7 +704,7 @@ export async function setClaudeCodeShared(on: boolean): Promise<void> {
   });
 }
 
-/** The servers in the person's own Claude Code setup (~/.claude.json's own), by name: what the switch would hand on. Friday's own is never one. */
+/** The servers in the person's own Claude Code setup (~/.claude.json's own), by name: what the switch would hand on. ACode's own is never one. */
 export async function claudeCodeServers(): Promise<Record<string, Record<string, any>>> {
   const j = await readFile(path.join(homedir(), ".claude.json"), "utf8")
     .then((t) => JSON.parse(t) as { mcpServers?: Record<string, any> })
@@ -731,7 +732,7 @@ export interface Mounted {
 
 /**
  * What a turn's tool gets: every server that is on, and, when the switch is on, Claude Code's own for the tools that aren't
- * Claude Code (which has them already). A name Friday keeps for itself is never handed on.
+ * Claude Code (which has them already). A name ACode keeps for itself is never handed on.
  */
 export async function mountedServers(forTool: string): Promise<Mounted[]> {
   const s = await readStore();
@@ -803,8 +804,8 @@ export async function claudeMountFile(servers: Mounted[], key: string): Promise<
 const toml = (v: string | string[] | Record<string, string>): string =>
   typeof v === "string" ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map((x) => JSON.stringify(x)).join(", ")}]` : `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)} = ${JSON.stringify(x)}`).join(", ")}}`;
 
-/** An environment variable's name for one of a server's keys, for Codex to read it from (FRIDAY_MCP_<SERVER>_<KEY>). */
-const envName = (server: string, key: string) => `FRIDAY_MCP_${`${server}_${key}`.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+/** An environment variable's name for one of a server's keys, for Codex to read it from (ACODE_MCP_<SERVER>_<KEY>). */
+const envName = (server: string, key: string) => `ACODE_MCP_${`${server}_${key}`.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
 
 /**
  * Codex: `-c mcp_servers.<name>.*` before the subcommand, with every key in Codex's own environment, named on the command line
@@ -861,9 +862,9 @@ export const acpMount = (servers: Mounted[]): AcpMcpServer[] =>
 
 /**
  * Signing in to a remote server, as the MCP spec has it: its protected-resource metadata (RFC 9728) names its authorization
- * server; that server's metadata (RFC 8414) names where to sign in and get tokens; Friday registers itself there (RFC 7591), or
+ * server; that server's metadata (RFC 8414) names where to sign in and get tokens; ACode registers itself there (RFC 7591), or
  * uses an app the person registered when the provider doesn't allow that; the sign-in runs in the person's browser with PKCE
- * (S256) and comes back to this computer's Friday, which swaps the code for tokens and keeps them with the server, in the
+ * (S256) and comes back to this computer's ACode, which swaps the code for tokens and keeps them with the server, in the
  * private file. A token about to run out is refreshed before a turn hands it on (authHeaders).
  */
 
@@ -935,13 +936,13 @@ async function discover(url: string): Promise<{ as: Record<string, any>; resourc
 
 /**
  * A sign-in started: where to send the person's browser. `client`: an app the person registered with a provider that won't let
- * Friday register itself. `id`: a server already here, signed in to again.
+ * ACode register itself. `id`: a server already here, signed in to again.
  */
 export async function startSignin(o: { url: string; name: string; catalog?: string; id?: string; redirect: string; client?: { id: string; secret?: string } }): Promise<{ authorizeUrl: string }> {
   const { as, resource, scopes } = await discover(o.url);
   // New Relic hands every app one shared client, which takes a loopback address only at /callback.
   const redirect = CALLBACK_AT_ROOT.has(hostOf(String(as.authorization_endpoint))) ? o.redirect.replace(/\/api\/mcp\/signed-in$/, "/callback") : o.redirect;
-  // An app of the person's own when they gave one; else Friday's own with a provider that won't let one register itself.
+  // An app of the person's own when they gave one; else ACode's own with a provider that won't let one register itself.
   const builtIn = !o.client?.id?.trim() && !as.registration_endpoint ? builtInApp(providerOf(o.url)) : null;
   let clientId = o.client?.id?.trim() || builtIn?.id || "";
   let clientSecret = o.client?.secret?.trim() || builtIn?.secret || undefined;
@@ -951,14 +952,14 @@ export async function startSignin(o: { url: string; name: string; catalog?: stri
     const r = await fetch(as.registration_endpoint, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ client_name: "Friday", redirect_uris: [redirect], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" }),
+      body: JSON.stringify({ client_name: "ACode", redirect_uris: [redirect], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" }),
       signal: AbortSignal.timeout(15_000),
     }).catch(() => null);
     const j = r ? ((await r.json().catch(() => null)) as Record<string, any> | null) : null;
     if (!r?.ok || !j?.client_id) {
-      // Its own reason, when it gives one: Calendly's "must start with https" says why Friday on this computer can't sign in there.
+      // Its own reason, when it gives one: Calendly's "must start with https" says why ACode on this computer can't sign in there.
       const why = String(j?.error_description ?? Object.values((j?.errors as Record<string, unknown>) ?? {}).flat()[0] ?? "").slice(0, 160);
-      throw new Error(/https/i.test(why) ? "It only signs in apps at an https address, and Friday on this computer isn't one, so it can't be signed in to from here." : `It wouldn't register Friday to sign in${why ? `: ${why}` : r ? ` (${r.status})` : ""}.`);
+      throw new Error(/https/i.test(why) ? "It only signs in apps at an https address, and ACode on this computer isn't one, so it can't be signed in to from here." : `It wouldn't register ACode to sign in${why ? `: ${why}` : r ? ` (${r.status})` : ""}.`);
     }
     clientId = String(j.client_id);
     if (j.client_secret) {
@@ -1005,7 +1006,7 @@ async function tokenRequest(p: Pick<OAuth, "clientId" | "clientSecret" | "authMe
 export async function finishSignin(state: string, code: string, test = testConnection): Promise<Connection> {
   const p = pending.get(state);
   pending.delete(state);
-  if (!p || Date.now() - p.at > 10 * 60_000) throw new Error("That sign-in has expired. Start it again from Friday.");
+  if (!p || Date.now() - p.at > 10 * 60_000) throw new Error("That sign-in has expired. Start it again from ACode.");
   const t = await tokenRequest(p, { grant_type: "authorization_code", code, redirect_uri: p.redirect, code_verifier: p.verifier });
   const oauth: OAuth = {
     clientId: p.clientId,

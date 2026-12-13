@@ -19,7 +19,7 @@ export interface WalkAsk {
   width: WalkWidth;
   /** The most this walk may take, in ms. */
   ms: number;
-  /** Friday's own address on this computer, never walked. */
+  /** ACode's own address on this computer, never walked. */
   own?: string;
 }
 export type Walked = (WalkRun & { width: WalkWidth; video?: string; mp4?: string; gif?: string; frame?: string; error?: string }) | { error: string };
@@ -48,7 +48,7 @@ export async function walkWeb(params: Record<string, unknown>): Promise<Walked> 
   if ("error" in ask) return ask;
   const inProc = walkInProcess();
   if (inProc) return (await inProc(ask)) as Walked;
-  if (canScreenshot()) return { error: "Walks are recorded by a newer Friday desktop app. Update it to walk the page." };
+  if (canScreenshot()) return { error: "Walks are recorded by a newer ACode desktop app. Update it to walk the page." };
   return walkWithBrowser(ask);
 }
 
@@ -90,7 +90,7 @@ async function walkWithBrowser(ask: WalkAsk): Promise<Walked> {
   try {
     pw = (await import(name)) as Pw;
   } catch {
-    return { error: "Walks are recorded by the Friday desktop app. Open this folder there to walk the page." };
+    return { error: "Walks are recorded by the ACode desktop app. Open this folder there to walk the page." };
   }
   const { width, height } = WALK_SIZES[ask.width];
   let browser: PwBrowser | null = null;

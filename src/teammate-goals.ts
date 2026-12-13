@@ -5,7 +5,7 @@ import { checkInDue, cleanCheckIn, describeCheckIn, NO_UPDATE, type CheckIn } fr
  * A crew mate's goals (Arun, 2026-11-30: "next is other stuff to truly enhance capabilities of these crew mates as well like we did
  * with artifacts"): something it works toward on its own, within its rules, instead of only answering what it is given. A goal has
  * a number and where it is read from ("reach 1,500 downloads a week", "keep the docs issue queue under 5"), or none ("ship the
- * landing page by Friday"), an optional date, and a check on a schedule that runs as a routine does: asked of the mate in its own
+ * landing page by ACode"), an optional date, and a check on a schedule that runs as a routine does: asked of the mate in its own
  * chat, quiet when nothing changed. Each check it records the number (its readings, drawn as a chart) and, behind or seeing a
  * reason to act, suggests next steps; the ones that need no go-ahead it may do itself when the person allows it, the rest wait for
  * the person's go. A goal behind with nothing new to try says so once and stays quiet after, rather than trying the same again.
@@ -270,7 +270,7 @@ export function goalsNote(goals: readonly Goal[] | undefined): string {
 /** Where its goals stand now, leading its turn when that changes (app.ts noteOn): "" when it has none it is working on. */
 export function goalsNow(goals: readonly Goal[] | undefined, now = Date.now()): string {
   const live = (goals ?? []).filter((g) => !g.done && !g.off);
-  return live.length ? `[Friday] Your goals now: ${live.map((g) => goalLine(g, now)).join("; ")}.` : "";
+  return live.length ? `[ACode] Your goals now: ${live.map((g) => goalLine(g, now)).join("; ")}.` : "";
 }
 
 /** What a mate is told when a goal's check is due: read the number, record it, suggest or do the next steps, quiet if nothing changed. */

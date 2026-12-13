@@ -161,7 +161,7 @@ export default function MateWakes({ identity, lane }: { identity: Identity; lane
                 </span>
                 <span className="wk-words">
                   <b>Asked in Slack</b>
-                  <span className="wk-sub">"ask {m.name}" in a message to Friday · answers in the thread</span>
+                  <span className="wk-sub">"ask {m.name}" in a message to ACode · answers in the thread</span>
                 </span>
               </span>
               <span className="wk-when">Slack</span>

@@ -354,7 +354,7 @@ button.wr-source:hover { background: var(--hover); }
 @container (max-width: 560px) { .work-bar .wb-names, .work-bar .wb-folder { display: none; } }
 
 /* A Work session's header keeps no settings or side panel button (Arun, 2026-10-26: "get rid of the settings buttons and the side
-   chat button at the header"): the rail is its side, the Browser opens from it, and the settings were Friday's own agent's. */
+   chat button at the header"): the rail is its side, the Browser opens from it, and the settings were ACode's own agent's. */
 html.work-session :is(#band-slot, .topbar) :is(.side-panel-btn, [aria-label="Session settings"]) { display: none; }
 
 /* On a Mac the rail runs up to the top of the window, as the docked side panel does (style.css, .bench-docked): its head on the

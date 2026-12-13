@@ -59,7 +59,7 @@ export function hiddenNotes(events: SessionEvent[], meId: string, solo: boolean)
         break;
       }
       case "engine.detached":
-        // Handing the lane back to Friday Code is a choice somebody made; going offline is news only until it's back.
+        // Handing the lane back to ACode Code is a choice somebody made; going offline is news only until it's back.
         if (b.reason === "disconnected") offline.set(lane, e.seq);
         else attached.delete(lane);
         break;

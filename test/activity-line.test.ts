@@ -72,7 +72,7 @@ test("a stopped run says what it means in words, and keeps an error that already
   assert.equal(stoppedLine(crash), "Stopped: their tool failed to start");
   assert.equal(stoppedLine("TypeError: Cannot read properties of undefined (reading 'map') at run (src/app.ts:12:5)"), "Stopped on an error");
   assert.equal(stoppedLine("Error: 3 failing tests in cart.test.ts:40"), "Stopped: tests failed");
-  for (const plain of ["The folder disconnected.", "Claude Code didn't start (dry run)", "[Friday] Out of credits"]) {
+  for (const plain of ["The folder disconnected.", "Claude Code didn't start (dry run)", "[ACode] Out of credits"]) {
     assert.equal(isRawError(plain), false, plain);
     assert.equal(stoppedLine(plain), plain);
   }

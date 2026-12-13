@@ -13,9 +13,9 @@ type Editors = {
   editors?: () => Promise<{ name: string; added: boolean }[]>;
   addEditor?: (name: string) => Promise<{ ok: boolean; error?: string }>;
 };
-const desk = () => (typeof window !== "undefined" ? (window as unknown as { fridayDesktop?: { beside?: Editors } }).fridayDesktop?.beside : undefined);
+const desk = () => (typeof window !== "undefined" ? (window as unknown as { acodeDesktop?: { beside?: Editors } }).acodeDesktop?.beside : undefined);
 
-/** VS Code, Cursor and Windsurf found here: adding Friday's small extension lets ⌘⇧Space see the lines you've selected and the errors the editor shows. */
+/** VS Code, Cursor and Windsurf found here: adding ACode's small extension lets ⌘⇧Space see the lines you've selected and the errors the editor shows. */
 function EditorRow() {
   const [list, setList] = useState<{ name: string; added: boolean }[] | null>(null);
   const [busy, setBusy] = useState("");
@@ -33,7 +33,7 @@ function EditorRow() {
     setList((l) => l?.map((x) => (x.name === name ? { ...x, added: true } : x)) ?? null);
   };
   return (
-    <SetRow label="Editor selections" setting="beside-editors" meta={error || undefined} help={`Lets ${KEY} start from the lines you've selected in your editor and the errors it shows. A small Friday extension writes them to a file on this computer while the editor is in front. Restart the editor after adding it.`}>
+    <SetRow label="Editor selections" setting="beside-editors" meta={error || undefined} help={`Lets ${KEY} start from the lines you've selected in your editor and the errors it shows. A small ACode extension writes them to a file on this computer while the editor is in front. Restart the editor after adding it.`}>
       <div className="bsd-quiet">
         {list.map((x) =>
           x.added ? (
@@ -52,17 +52,17 @@ function EditorRow() {
   );
 }
 
-/** Who takes a task in the box: Friday decides and says so on one line, or you pick from the chips each time (phase 5). */
+/** Who takes a task in the box: ACode decides and says so on one line, or you pick from the chips each time (phase 5). */
 function WhoRow() {
   const [who, setWho] = useState(() => loadBeside().who);
   return (
-    <SetRow label="Who takes a task" setting="beside-who" help={`Friday decides: it gives the task to a crew mate or a coding tool from what you wrote and the app you're in, and says who on one line in the box, which you can change with Tab. I pick: you choose each time.`}>
+    <SetRow label="Who takes a task" setting="beside-who" help={`ACode decides: it gives the task to a crew mate or a coding tool from what you wrote and the app you're in, and says who on one line in the box, which you can change with Tab. I pick: you choose each time.`}>
       <Choice<"friday" | "pick">
         label="Who takes a task"
         value={who}
         onChange={(v) => setWho(saveBeside({ who: v }).who)}
         options={[
-          ["friday", "Friday decides"],
+          ["friday", "ACode decides"],
           ["pick", "I pick"],
         ]}
       />
@@ -96,7 +96,7 @@ export function BesideRows() {
           {never.map((n) => (
             <span key={n} className="bsd-app">
               {n}
-              <button type="button" aria-label={`Let Friday look at ${n} again`} onClick={() => setNever(saveBeside({ never: never.filter((x) => x !== n) }).never)}>
+              <button type="button" aria-label={`Let ACode look at ${n} again`} onClick={() => setNever(saveBeside({ never: never.filter((x) => x !== n) }).never)}>
                 <Icon name="x" size={10} />
               </button>
             </span>
@@ -105,7 +105,7 @@ export function BesideRows() {
             className="bsd-add"
             value={adding}
             placeholder="Add an app"
-            aria-label="Add an app Friday never looks at"
+            aria-label="Add an app ACode never looks at"
             onChange={(e) => setAdding(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
             onBlur={add}

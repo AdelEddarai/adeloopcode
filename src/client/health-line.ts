@@ -18,9 +18,9 @@ export interface HealthRow {
   fix?: { label: string; to: "storage" | "feedback" };
 }
 
-/** Under this much free, the disk is nearly full: Friday's saves, copies of repos and coding tools all need room. */
+/** Under this much free, the disk is nearly full: ACode's saves, copies of repos and coding tools all need room. */
 export const DISK_LOW = 5 * 1024 ** 3;
-/** Over this, Friday's folder is worth a look in Storage (copies of repos left behind are most of a big one). */
+/** Over this, ACode's folder is worth a look in Storage (copies of repos left behind are most of a big one). */
 export const DATA_BIG = 20 * 1024 ** 3;
 
 const storage = (label = "Open Storage") => ({ label, to: "storage" as const });
@@ -36,7 +36,7 @@ export function healthRows(h: Health): HealthRow[] {
     rows.push({
       id: "save",
       label: "Saving",
-      text: `Can't save: ${f.reason}. Friday keeps trying, and holds your changes until it can.`,
+      text: `Can't save: ${f.reason}. ACode keeps trying, and holds your changes until it can.`,
       off: { tone: "danger", word: "Not saving" },
       fix: full ? storage("Free up space") : { label: "Send feedback", to: "feedback" },
     });
@@ -54,7 +54,7 @@ export function healthRows(h: Health): HealthRow[] {
 
   const d = h.data;
   if (d.bytes === null) rows.push({ id: "data", label: "Data folder", text: d.measuring ? "" : "Not measured yet. Storage measures it.", ...(d.measuring ? {} : { fix: storage() }) });
-  else if (d.bytes > DATA_BIG) rows.push({ id: "data", label: "Data folder", text: `${size(d.bytes)} in Friday's folder. Storage frees space.`, off: { tone: "needs", word: "Large" }, fix: storage() });
+  else if (d.bytes > DATA_BIG) rows.push({ id: "data", label: "Data folder", text: `${size(d.bytes)} in ACode's folder. Storage frees space.`, off: { tone: "needs", word: "Large" }, fix: storage() });
   else rows.push({ id: "data", label: "Data folder", text: `${size(d.bytes)}${d.at ? `, measured ${agoWords(d.at)}` : ""}.` });
 
   rows.push({ id: "log", label: "Log size", text: h.log.bytes ? `${size(h.log.bytes)}, kept under ${size(h.log.most)}.` : "Nothing logged yet." });

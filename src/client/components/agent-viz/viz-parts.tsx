@@ -1,12 +1,12 @@
 // The small parts the four agent pictures share (Agent Crew, Agent Handoff, Agent Monitor, Agent Fleet: affectUI Pro's, rebuilt
 // by hand from their public previews, Arun 2026-11-27: "i want to do cool stuff like this"): an agent's pixel mark, its tile, its
-// status chip, the spinner and the shared clock. Every one of them is drawn in Friday's tokens (agent-viz.css).
+// status chip, the spinner and the shared clock. Every one of them is drawn in ACode's tokens (agent-viz.css).
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { tickEvery } from "../../presence.js";
 
 /** Where an agent stands, the one word every picture goes by. */
 export type VizStatus = "working" | "needs" | "done" | "idle" | "failed" | "queued";
-/** An agent's colour: Friday's own tints (agent-viz.css), never a colour for its state. */
+/** An agent's colour: ACode's own tints (agent-viz.css), never a colour for its state. */
 export type VizColor = "blue" | "purple" | "cyan" | "green" | "orange" | "pink";
 /** A tool an agent used: its mark (a coding tool's logo, a step's icon) and its name for the tooltip. */
 export interface VizTool {

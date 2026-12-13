@@ -12,7 +12,7 @@ import { spawnCli } from "./spawn-cli.js";
  *
  * - Kilo and OpenCode list theirs with `models` (provider/model, the ids their ACP `model` option takes), signed in or not:
  *   no conversation is opened, so nothing lands in their history. Orca reads OpenCode's the same way.
- * - Any other ACP tool is asked as T3 Code and Orca ask: a conversation opened and closed in an empty folder of Friday's own,
+ * - Any other ACP tool is asked as T3 Code and Orca ask: a conversation opened and closed in an empty folder of ACode's own,
  *   with nothing said in it, and its `model` option (or older `models` list) read.
  *
  * Either way the list is the tool's, and the one it gives when a real conversation opens replaces it (runner rememberModels).
@@ -121,7 +121,7 @@ async function look(tool: EngineTool): Promise<ListedModel[]> {
   return grouped(await probeAcp(tool, bin));
 }
 
-/** A folder of Friday's own with nothing in it, for the conversations opened only to read their models or prove a sign-in. */
+/** A folder of ACode's own with nothing in it, for the conversations opened only to read their models or prove a sign-in. */
 const PROBE_DIR = path.join(tmpdir(), "friday-model-look");
 
 /** What a probe's models were: the tool's own list, as it gave it. */

@@ -19,7 +19,7 @@ export interface WhatsNewKept {
 /** A version as its release is tagged: 0.4.9-mine.202612011923 is 0.4.9. */
 const releaseOf = (v: string) => v.trim().replace(/^v/, "").replace(/[-+].*$/, "");
 
-/** Read as Friday starts: made with this release as the first when the data is new, "older" when the data was here already. */
+/** Read as ACode starts: made with this release as the first when the data is new, "older" when the data was here already. */
 export function keepWhatsNew(file: string, version: string, dataWasHere: boolean): WhatsNewKept {
   const had = readKept(file);
   if (had) return had;

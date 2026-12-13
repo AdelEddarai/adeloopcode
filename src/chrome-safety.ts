@@ -1,14 +1,14 @@
 import type { GoAhead } from "./guardrails.js";
 
 /**
- * Friday for Chrome's rules on what a crew mate may do in the person's own browser (Arun, 2026-11-30: "I think we build something
+ * ACode for Chrome's rules on what a crew mate may do in the person's own browser (Arun, 2026-11-30: "I think we build something
  * else like a chrome extension where your crew mates can work along side you in the browser"), here where they can be tested. The
  * extension keeps the same lists (extension/safety.js, checked equal by test/chrome-safety.test.ts) and applies them there too,
  * where the page is: a mate's word about a button is never taken, the button's own text is read where it is.
  *
  *   - A mate acts only in its own tab group: the tabs it opened, and the ones the person shared with it (Share tab puts a tab in
  *     its group; Take back, or dragging the tab out, takes it out).
- *   - Never on Chrome's own pages, the Chrome Web Store, another extension's page, a file on this computer, or Friday's own page.
+ *   - Never on Chrome's own pages, the Chrome Web Store, another extension's page, a file on this computer, or ACode's own page.
  *   - Never types into a password or card field, and never reads what is in one.
  *   - A click that sends, posts, buys or deletes (by the words on the button) stops for the person's go-ahead first, as any other
  *     go-ahead of a crew mate's does (guardrails.ts): trusted kinds and Away mode as there.
@@ -56,7 +56,7 @@ export function secretField(f: { type?: string; autocomplete?: string; name?: st
 /** Pages a mate never acts on, by address. Kept equal to extension/safety.js BLOCKED_HOSTS. */
 export const BLOCKED_HOSTS = ["chromewebstore.google.com", "chrome.google.com"];
 
-/** Whether a mate may read or act on a page at this address: the web only, never the Web Store or Friday's own page. */
+/** Whether a mate may read or act on a page at this address: the web only, never the Web Store or ACode's own page. */
 export function pageAllowed(url: string, friday?: string | null): boolean {
   let u: URL;
   try {
@@ -73,7 +73,7 @@ export function pageAllowed(url: string, friday?: string | null): boolean {
       const local = (h: string) => /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0)$/i.test(h);
       if (local(u.hostname) && local(f.hostname) && (u.port || "80") === (f.port || "80")) return false;
     } catch {
-      // No address for Friday: nothing more to keep out.
+      // No address for ACode: nothing more to keep out.
     }
   }
   return true;
@@ -180,7 +180,7 @@ export function chromeAsk(args: Record<string, unknown>): ChromeAsk | string {
 export const CHROME_TOOL = {
   name: "chrome",
   description:
-    "The person's own Chrome, signed in as they are (Friday for Chrome): what they mean by \"my Chrome\", \"my browser\" or \"you have access\". Use it alongside them. Your tabs sit in a tab group named after you (or after your room, shared with the others in it): ones you opened, and ones the person shared. They watch your cursor on the page and can take a tab back at any moment. You don't need them to share anything to start. " +
+    "The person's own Chrome, signed in as they are (ACode for Chrome): what they mean by \"my Chrome\", \"my browser\" or \"you have access\". Use it alongside them. Your tabs sit in a tab group named after you (or after your room, shared with the others in it): ones you opened, and ones the person shared. They watch your cursor on the page and can take a tab back at any moment. You don't need them to share anything to start. " +
     "Keep to one tab: open, search and navigate go to the page in the tab you are in (in a room, the tab the room used last, where the others are), and a page already open in your group is gone back to, not opened again. Ask for new_tab only when you need two pages side by side. Others in a room may act in the same tab: you take turns there, so read the page again before acting. " +
     "action: list_tabs (your tabs, which one you're in and who used each last, and the tab the person is looking at), search (query; new_tab), open (url; new_tab), navigate (tab, url), back, forward, reload (tab), " +
     "read (tab: the page's text and its links, buttons and fields, each with a ref number; ref: just that part; offset: where to go on in a long page), screenshot (tab: see it, when it is the tab showing), find (tab, query: where words are on the page, with refs near them), " +

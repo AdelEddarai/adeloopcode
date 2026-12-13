@@ -1,4 +1,4 @@
-/* The coding session's chat, its agents' switch and header, matched to Friday Teams' session-chat.css (2026-11-14). The rules for
+/* The coding session's chat, its agents' switch and header, matched to ACode Teams' session-chat.css (2026-11-14). The rules for
    several people in one session (control, suggestions, people's messages) stay in the hosted edition. */
 
 .rsp-needs.is-theirs { color: var(--text-muted); background: transparent; }

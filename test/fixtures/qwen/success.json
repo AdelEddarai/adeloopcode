@@ -277,7 +277,7 @@
         "prompt": [
           {
             "type": "text",
-            "text": "Work only in this temporary repository. Use local file and shell tools only. Never access network or credentials. Keep your answer brief.\n\n[Friday] The message:\nReply exactly FRIDAY_QWEN_OK. Do not use tools."
+            "text": "Work only in this temporary repository. Use local file and shell tools only. Never access network or credentials. Keep your answer brief.\n\n[Friday] The message:\nReply exactly ACODE_QWEN_OK. Do not use tools."
           }
         ]
       }

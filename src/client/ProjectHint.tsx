@@ -15,7 +15,7 @@ import "./project-hint.css";
  * computer (both boxes are the same origin, so they share it).
  */
 
-const KEY = "friday.projectHint";
+const KEY = "acode.projectHint";
 export function loadLearned(): Learned {
   try {
     const j = JSON.parse(localStorage.getItem(KEY) ?? "") as Learned;

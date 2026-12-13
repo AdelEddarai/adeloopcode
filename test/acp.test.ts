@@ -25,7 +25,7 @@ test("a new conversation: initialize, session/new in the folder, then the instru
   const a = agent();
   assert.equal(a.sent[0]!.method, "initialize");
   assert.equal(a.sent[0]!.params.protocolVersion, 1);
-  assert.deepEqual(a.sent[0]!.params.clientCapabilities, { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, "it is offered no files or terminal of Friday's");
+  assert.deepEqual(a.sent[0]!.params.clientCapabilities, { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, "it is offered no files or terminal of ACode's");
   assert.deepEqual(a.say({ id: 0, result: { protocolVersion: 1, agentCapabilities: { loadSession: true } } }), []);
   assert.equal(a.last().method, "session/new");
   assert.deepEqual(a.last().params, { cwd: "/work/repo", mcpServers: [] });
@@ -183,7 +183,7 @@ test("a call announced before its input (OpenCode) is drawn once it says what it
   assert.deepEqual(done.map((o) => o.kind), ["message", "result"]);
 });
 
-test("not signed in, Stop, and requests Friday never offered", () => {
+test("not signed in, Stop, and requests ACode never offered", () => {
   const a = agent();
   a.say({ id: 0, result: {} });
   const out = a.say({ id: a.last().id, error: { code: -32000, message: "Authentication required" } });

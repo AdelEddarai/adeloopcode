@@ -1,6 +1,6 @@
 /**
  * Today (Arun, 2026-11-21: "1. Speed baseline, Today with Tonight, and proof clips.", spec 10 A): the first thing on Home in the morning.
- * What landed from last night's queue, the work Friday found in your repos (found-work.ts), and Tonight, the queue you approve. Tonight is
+ * What landed from last night's queue, the work ACode found in your repos (found-work.ts), and Tonight, the queue you approve. Tonight is
  * Run later (later.ts) at the night's hour: nothing new runs things, and nothing runs that you didn't put there.
  *
  * Pure, so the route and the tests shape a row the same way.
@@ -46,7 +46,7 @@ export interface LandedRow {
   clip?: { file?: string; page?: string; durationMs?: number; making?: boolean; failed?: string; /** The page before the change, and at a phone's width, when asked for in Settings. */ before?: string; phone?: string; /** What the walk did and when: "New: …", "Clicked …". */ marks?: { atMs: number; label: string }[] };
 }
 
-/** A task Friday started overnight, with how its chat stands now. A chat deleted since is said as gone, never dropped quietly. */
+/** A task ACode started overnight, with how its chat stands now. A chat deleted since is said as gone, never dropped quietly. */
 export function landedRow(t: LaterTask, state: SessionState | null): LandedRow {
   const base = { task: t.id, title: t.title, folder: t.folder, tool: t.tool, startedAt: t.startedAt ?? t.at, ...(t.sid ? { sid: t.sid, invite: t.invite } : {}) };
   if (t.status === "failed" || t.status === "missed") return { ...base, state: "failed", ...(t.note ? { note: t.note } : {}) };
@@ -57,7 +57,7 @@ export function landedRow(t: LaterTask, state: SessionState | null): LandedRow {
   const pr = state.pr ? { pr: { url: state.pr.url, merged: !!state.pr.merged } } : {};
   if (run.status === "running") return { ...base, state: "working", ...pr };
   if (run.status === "waiting_for_human") return { ...base, state: "needs", ...changed, ...pr };
-  // Cut off by Friday restarting: its turn was put back and carries on once the runner is back (engine/hub.ts), so it is still working.
+  // Cut off by ACode restarting: its turn was put back and carries on once the runner is back (engine/hub.ts), so it is still working.
   // A dropped connection's cut too (limit-reset.ts cutShort; Arun, 2026-12-09: "reliable and solid").
   if (run.status === "error" && cutShort(run.error)) return { ...base, state: "working", ...pr };
   if (run.status === "error") return { ...base, state: "failed", ...(run.error ? { note: run.error.slice(0, 200) } : {}), ...changed, ...pr };

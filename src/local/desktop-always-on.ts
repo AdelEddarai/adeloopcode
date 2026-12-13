@@ -1,3 +1,4 @@
+import { acodeHome } from "../home-dir.js";
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -8,8 +9,8 @@ import { logLine } from "../diagnostics.js";
 
 /**
  * The crew, always on, in the desktop app (spec 24, wave 1; Arun, 2026-12-08: "I WANT TO MAKE CREW SO ADVANCED AND BASICALLY 24/7
- * READY AGENTS"): Friday keeps running with its window closed, shown in the menu bar (the tray on Windows and Linux); ⌘Q asks once
- * whether to keep the crew running in the background; Friday starts at login, hidden, once the person says yes; the computer kept
+ * READY AGENTS"): ACode keeps running with its window closed, shown in the menu bar (the tray on Windows and Linux); ⌘Q asks once
+ * whether to keep the crew running in the background; ACode starts at login, hidden, once the person says yes; the computer kept
  * awake while plugged in with crew work running or due within the hour; and the computer's sleep said plainly (the phone told as
  * it goes, a quiet line in the Crew room as it wakes).
  *
@@ -40,9 +41,9 @@ export interface AlwaysOnState {
 
 export function registerAlwaysOn(deps: {
   crew: () => { now(): Promise<CrewNow>; slept(at: number): Promise<void>; woke(at: number, ms: number): Promise<void> } | null;
-  /** Requests from Friday's own page only (desktop.ts fromApp). */
+  /** Requests from ACode's own page only (desktop.ts fromApp). */
   trusted: (e: Electron.IpcMainInvokeEvent) => boolean;
-  /** Closes the main window and the sessions' own windows (not the corner window or the box), leaving Friday running. */
+  /** Closes the main window and the sessions' own windows (not the corner window or the box), leaving ACode running. */
   closeWindows: () => void;
   /** Whether any of those windows is open. */
   windowsOpen: () => boolean;
@@ -105,7 +106,7 @@ export function registerAlwaysOn(deps: {
     }
   };
 
-  /** This start is a login's: Friday starts in the background, with no window. */
+  /** This start is a login's: ACode starts in the background, with no window. */
   const hidden = (() => {
     let atLogin = false;
     try {
@@ -176,10 +177,10 @@ export function registerAlwaysOn(deps: {
     allowQuit();
     app.quit();
   });
-  const marker = () => path.join(process.env.FRIDAY_HOME || path.join(homedir(), ".friday"), "quit-now");
+  const marker = () => path.join(process.env.ACODE_HOME || path.join(acodeHome()), "quit-now");
 
   /**
-   * Whether the Dock icon should show: with a window of Friday's open. Showing it is asynchronous, so a hide asked for meanwhile
+   * Whether the Dock icon should show: with a window of ACode's open. Showing it is asynchronous, so a hide asked for meanwhile
    * (the quit question's window closing as the crew goes to the background) is done again once the show lands.
    */
   let docked = true;
@@ -197,7 +198,7 @@ export function registerAlwaysOn(deps: {
   const background = () => {
     deps.closeWindows();
     hideDock();
-    logLine("info", "Friday keeps running in the background for the crew");
+    logLine("info", "ACode keeps running in the background for the crew");
   };
 
   /**
@@ -224,7 +225,7 @@ export function registerAlwaysOn(deps: {
           return;
         }
         if (what === "keep") return background();
-        // Always as a sheet on Friday's own window, brought forward: a question with no window is app-modal on a Mac, and that
+        // Always as a sheet on ACode's own window, brought forward: a question with no window is app-modal on a Mac, and that
         // holds the whole process, the server and the crew with it, until it is answered (found in Arun's build, 2026-12-08: a
         // quit from outside left it waiting behind other apps with everything stopped). No window to ask on: the crew keeps going.
         const parent = await deps.showMain();
@@ -253,7 +254,7 @@ export function registerAlwaysOn(deps: {
     return true;
   };
 
-  /** Windows and Linux: closing the window leaves Friday in the tray while the person has a crew; else it quits as before. */
+  /** Windows and Linux: closing the window leaves ACode in the tray while the person has a crew; else it quits as before. */
   const closeToTray = (): boolean => process.platform !== "darwin" && !allowed && !!crew && crew.mates > 0 && !crew.elsewhere;
   const toldTray = (): boolean => {
     if (read().trayTold) return true;
@@ -261,7 +262,7 @@ export function registerAlwaysOn(deps: {
     return false;
   };
 
-  /** A window of Friday's closed: with none left, the Dock icon goes (macOS), Friday staying in the menu bar. */
+  /** A window of ACode's closed: with none left, the Dock icon goes (macOS), ACode staying in the menu bar. */
   const windowClosed = () => {
     if (!deps.windowsOpen()) hideDock();
   };
@@ -271,12 +272,12 @@ export function registerAlwaysOn(deps: {
     const p = read();
     return { login: { on: loginOn(), asked: !!p.loginAsked }, quit: p.quit ?? "ask", plugged: p.plugged !== false, onBattery: powerMonitor.isOnBatteryPower(), awake: blocker !== null, crew, platform: process.platform };
   };
-  ipcMain.handle("friday:always-on", async (e) => {
+  ipcMain.handle("acode:always-on", async (e) => {
     if (!deps.trusted(e)) return null;
     await look();
     return state();
   });
-  ipcMain.handle("friday:always-on-set", async (e, patch: unknown) => {
+  ipcMain.handle("acode:always-on-set", async (e, patch: unknown) => {
     if (!deps.trusted(e) || !patch || typeof patch !== "object") return null;
     const p = patch as { login?: unknown; quit?: unknown; plugged?: unknown; loginAsked?: unknown };
     if (typeof p.login === "boolean") {

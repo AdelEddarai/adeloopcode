@@ -177,7 +177,7 @@ const ringOf = (m: ManagerView, p: ManagedProject | undefined) => (!m.on ? null 
  * offers Answer; an off one says how to turn it on. Folded: one line, "Captains" and a running-now chip with the counts, which opens
  * the Running now list. Folded or not is remembered here, open the first time; a row opens its Captain's window. Add is the way in.
  */
-const BAR_KEY = "friday.captains.bar";
+const BAR_KEY = "acode.captains.bar";
 const readBarOpen = () => {
   try {
     return localStorage.getItem(BAR_KEY) !== "shut";
@@ -392,7 +392,7 @@ export function ManagersBar({ api: m, projects, open, setOpen, onAdd }: { api: M
       {!unfolded && m.managers.map((x) => pop(x, <span hidden />, "run"))}
       {!unfolded && running && (
         <Suspense fallback={null}>
-          <LazyRunning managers={on} api={m} anchor={runRef} onClose={() => setRunning(false)} onOpen={(x) => (setRunning(false), dispatchEvent(new CustomEvent("friday:captain", { detail: x.id })))} />
+          <LazyRunning managers={on} api={m} anchor={runRef} onClose={() => setRunning(false)} onOpen={(x) => (setRunning(false), dispatchEvent(new CustomEvent("acode:captain", { detail: x.id })))} />
         </Suspense>
       )}
     </div>
@@ -485,7 +485,7 @@ export function ManagerPopover({ m, p, api, open, onOpenChange, children }: { m:
         onClick: (e: React.MouseEvent) => {
           children.props.onClick?.(e);
           // The Captain is a page now (CaptainPage.tsx; Arun, 2026-11-27: "make it a page ... instead of a modal").
-          dispatchEvent(new CustomEvent("friday:captain", { detail: m.id }));
+          dispatchEvent(new CustomEvent("acode:captain", { detail: m.id }));
         },
       })
     : children;

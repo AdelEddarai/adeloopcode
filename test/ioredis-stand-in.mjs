@@ -1,4 +1,4 @@
-// ioredis, with its Redis replaced by the in-memory stand-in Friday runs on (redis-stand-in.mjs says when and why).
+// ioredis, with its Redis replaced by the in-memory stand-in ACode runs on (redis-stand-in.mjs says when and why).
 // Every client, wherever it points, reaches the same data, as connections to one server would.
 import { Command } from "ioredis";
 import RedisMock from "ioredis-mock";

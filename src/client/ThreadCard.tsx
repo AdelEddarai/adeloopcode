@@ -56,9 +56,9 @@ const dragAgent = (lane: string) => ({
   onDragStart: (e: React.DragEvent) => {
     e.dataTransfer.setData(AGENT_DRAG, lane);
     e.dataTransfer.effectAllowed = "copy";
-    dispatchEvent(new CustomEvent("friday:agent-drag", { detail: { lane } }));
+    dispatchEvent(new CustomEvent("acode:agent-drag", { detail: { lane } }));
   },
-  onDragEnd: () => dispatchEvent(new CustomEvent("friday:agent-drag", { detail: { lane: null } })),
+  onDragEnd: () => dispatchEvent(new CustomEvent("acode:agent-drag", { detail: { lane: null } })),
 });
 
 const HandedRows = lazy(() => import("./crew-carry.js").then((m) => ({ default: m.HandedRows })));
@@ -110,7 +110,7 @@ const subWords = (t: SubTask) => `${t.agentType === "workflow" ? "Workflow" : t.
 const SUBS_SHOWN = 3;
 
 /** The menu of an agent (Rename, Make it lead, Side by side, Remove, what the chat shows), the chat's own (Activity.tsx kindMenu). */
-const agentMenu = (x: number, y: number, lane?: string) => dispatchEvent(new CustomEvent("friday:agent-menu", { detail: { x, y, ...(lane ? { lane } : {}) } }));
+const agentMenu = (x: number, y: number, lane?: string) => dispatchEvent(new CustomEvent("acode:agent-menu", { detail: { x, y, ...(lane ? { lane } : {}) } }));
 
 /**
  * An agent row's ⋯: the menu its right-click opens, for those who can see it there (Arun, 2026-11-17: "add the three dot thing for
@@ -285,7 +285,7 @@ function Origin({ sid }: { sid: string }) {
   }, [sid]);
   if (!link) return null;
   const where = link.side === "slack" ? "Slack" : "Linear";
-  const go = () => link.url && (window.fridayDesktop?.openExternal ? void window.fridayDesktop.openExternal(link.url) : void window.open(link.url, "_blank", "noopener"));
+  const go = () => link.url && (window.acodeDesktop?.openExternal ? void window.acodeDesktop.openExternal(link.url) : void window.open(link.url, "_blank", "noopener"));
   return (
     <div className="tc-sec">
       <button type="button" className="tc-row" onClick={go} disabled={!link.url} title={link.url ? `Open in ${where}` : undefined}>
@@ -356,7 +356,7 @@ function IntakeRow({ state }: { state: SessionState }) {
       aria-checked={!!on}
       className="tc-row"
       onClick={() => setIntake(path, on ? null : { label, tool: engine.tool!, name })}
-      title={on ? `Open issues labelled “${label}” in ${name} start a thread each, with ${ENGINE_NAMES[on.tool]}, while Friday is open. Each issue starts once.` : `Start a thread for each open GitHub issue labelled “${label}” in ${name}`}
+      title={on ? `Open issues labelled “${label}” in ${name} start a thread each, with ${ENGINE_NAMES[on.tool]}, while ACode is open. Each issue starts once.` : `Start a thread for each open GitHub issue labelled “${label}” in ${name}`}
     >
       <span className="tc-ic">
         <Icon name="flag" size={14} />
@@ -531,7 +531,7 @@ function Agents({ state, events, me, sid, invite, send, identity, onConnect, onC
                 </>
               );
               // Done with proof: its chip opens what proves it, beside the card.
-              // Checked by Friday on its own (verdict.ts): its chip opens the check in the side panel, live while it runs.
+              // Checked by ACode on its own (verdict.ts): its chip opens the check in the side panel, live while it runs.
               const checkedBy = proof?.check.v;
               const pillWrap = proof && said && checkedBy ? (pill: React.ReactNode) => (
                 <button type="button" className="tc-proof-chip" onClick={(e) => (e.stopPropagation(), showVerify(sid, { lane: a.lane, run: checkedBy.run }))} aria-label={`Check: ${said.text}`} title="Open the check">
@@ -677,8 +677,8 @@ function lastProof(events: readonly SessionEvent[], lane: string, name: string, 
   return proof;
 }
 /** A run's proof with the run itself: how long it took, when it finished, its closing words, and where a check of it stands. */
-type RunProof = Proof & { run: { ms: number; at: number; said: string; /** It ended done, not stopped or cut short: the kind Friday checks. */ done: boolean; /** A change set was logged for it, its turn's end included (one lands a moment after run.ended). */ changes: boolean }; check: CheckState };
-/** Whether the lane logged a change set with files since its run began (`start`, its run.started), as Friday reads it to check the run. */
+type RunProof = Proof & { run: { ms: number; at: number; said: string; /** It ended done, not stopped or cut short: the kind ACode checks. */ done: boolean; /** A change set was logged for it, its turn's end included (one lands a moment after run.ended). */ changes: boolean }; check: CheckState };
+/** Whether the lane logged a change set with files since its run began (`start`, its run.started), as ACode reads it to check the run. */
 function diffSince(events: readonly SessionEvent[], lane: string, start: number): boolean {
   for (let i = events.length - 1; i >= 0 && events[i]!.seq > start; i--) {
     const e = events[i]!;
@@ -811,7 +811,7 @@ function ThreadProof({ proof, name, look, picture, onChanges, onWork }: { proof:
                   <Icon name={c.skipped ? "minus" : c.ok ? "check" : "x"} size={11} />
                 </span>
                 <code title={c.command}>{c.command}</code>
-                <span className="tpf-meta">{c.skipped ? "couldn't run" : c.by === "friday" ? "by Friday" : `by ${name}`}</span>
+                <span className="tpf-meta">{c.skipped ? "couldn't run" : c.by === "friday" ? "by ACode" : `by ${name}`}</span>
                 {c.output && !c.ok && <pre className="tpf-out">{c.output}</pre>}
               </li>
             ))}

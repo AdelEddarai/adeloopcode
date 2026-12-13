@@ -22,7 +22,7 @@ export const cloneable = (remote: string): string =>
 /** Why it can't move there, in a line, or null when it can. */
 export function cantMove(o: { from: string; to: string; toName: string; connected: boolean; tool?: string; toolThere: boolean; remote: string; clone: string | null; folder: string }): string | null {
   if (o.from === o.to) return `It's already on ${o.toName}.`;
-  if (!o.connected) return `${o.toName} isn't connected now. Open Friday there, then try again.`;
+  if (!o.connected) return `${o.toName} isn't connected now. Open ACode there, then try again.`;
   if (!o.tool) return "Only a coding agent's work moves to another computer.";
   if (!o.toolThere) return `${o.tool} isn't set up on ${o.toName}. Install it and sign in there, then try again.`;
   if (!o.remote) return `${o.folder} has no git remote, so ${o.toName} has nothing to build it on. Push it to GitHub (or any remote) first.`;

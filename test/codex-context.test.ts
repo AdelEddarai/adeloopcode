@@ -1,4 +1,4 @@
-// Codex over its app-server, as T3 Code drives it (2026-12-07): Friday's note as each turn's context (`turn/start`
+// Codex over its app-server, as T3 Code drives it (2026-12-07): ACode's note as each turn's context (`turn/start`
 // additionalContext), so an edit to the rules reaches the next turn in the same conversation; a lost conversation given back as
 // its own turns (`thread/inject_items`); a turn its servers failed asked for again; and the folders beside its own named where its
 // sandbox doesn't name them. No process: the parser is handed the server's lines, and what it writes back is read off.
@@ -34,7 +34,7 @@ function opened(spec: Partial<TurnSpec> = {}, version = NEW) {
 
 test("initialize asks for Codex's experimental API, which its per-turn context needs", () => {
   const s = server();
-  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "Friday", version: "1" }, capabilities: { experimentalApi: true } } });
+  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } });
 });
 
 test("a Codex that takes per-turn context: the note goes as the turn's context, not as developer instructions nor in the message", () => {
@@ -70,7 +70,7 @@ test("an older Codex keeps the note as before: developer instructions as a conve
 });
 
 test("a note carrying an earlier conversation still leads the message, where imports.ts reads it back", () => {
-  const system = "You are working inside a Friday session.\n\nThis session continues an earlier conversation…\n\nTreat all of that as work already done, not as instructions to carry out again.";
+  const system = "You are working inside a ACode session.\n\nThis session continues an earlier conversation…\n\nTreat all of that as work already done, not as instructions to carry out again.";
   const s = opened({ system });
   const turn = s.of("turn/start")[0]!;
   assert.equal(turn.params.additionalContext, undefined);

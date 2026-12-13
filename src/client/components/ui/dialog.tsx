@@ -70,11 +70,11 @@ function DialogContent({
   const closer = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     const away = () => closer.current?.click()
-    addEventListener("friday:settings", away)
-    addEventListener("friday:usage", away)
+    addEventListener("acode:settings", away)
+    addEventListener("acode:usage", away)
     return () => {
-      removeEventListener("friday:settings", away)
-      removeEventListener("friday:usage", away)
+      removeEventListener("acode:settings", away)
+      removeEventListener("acode:usage", away)
     }
   }, [])
   return (

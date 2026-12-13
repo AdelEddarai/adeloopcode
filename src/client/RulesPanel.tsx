@@ -11,7 +11,7 @@ import type { Send } from "./useSession.js";
  *
  * Coding agents are only as good as the rules they are given about a codebase: how to run the tests, what not to touch,
  * how the team writes things. Those live in `AGENTS.md` and `CLAUDE.md` in the repository, which is where each tool looks,
- * and Friday's agent reads them too. This is the same file, shown beside the conversation, so what the agent was told to do
+ * and ACode's agent reads them too. This is the same file, shown beside the conversation, so what the agent was told to do
  * is not a thing somebody has to go and find.
  */
 
@@ -89,7 +89,7 @@ export function RulesPanel({ state, sid, invite, me, send, lane }: { state: Sess
         </span>
         <p className="rules-empty-title">No project instructions yet</p>
         <p className="rules-empty-sub">
-          An AGENTS.md at the top of the repository tells every agent how work is done here: how to run the tests, what not to touch, how the team writes things. Friday Code, Codex and Cursor read it. Claude Code reads CLAUDE.md.
+          An AGENTS.md at the top of the repository tells every agent how work is done here: how to run the tests, what not to touch, how the team writes things. ACode Code, Codex and Cursor read it. Claude Code reads CLAUDE.md.
         </p>
         {err && <p className="rules-err">{err}</p>}
         <button type="button" className="btn primary small" disabled={!mayEdit || saving} title={mayEdit ? "" : "Only the driver or an owner can create it"} onClick={() => void write("AGENTS.md", RULES_TEMPLATE)}>
@@ -149,7 +149,7 @@ export function RulesPanel({ state, sid, invite, me, send, lane }: { state: Sess
           <span className="rules-state">Only the driver or an owner can change this</span>
         )}
       </div>
-      {/* What Friday remembers about this team, written where every tool reads it: one press, then save. */}
+      {/* What ACode remembers about this team, written where every tool reads it: one press, then save. */}
       {mayEdit && open === "AGENTS.md" && !isLocal() && (
         <button
           type="button"
@@ -159,15 +159,15 @@ export function RulesPanel({ state, sid, invite, me, send, lane }: { state: Sess
               .then((r) => r.json() as Promise<{ enabled?: boolean; entries?: { text: string; scope: string }[] }>)
               .then((r) => {
                 const entries = (r.entries ?? []).filter((e) => e.scope === "workspace" || e.scope === "personal");
-                if (!entries.length) return setErr("Friday has nothing remembered yet. It learns as you work, and you can add to it under Settings › Memory.");
+                if (!entries.length) return setErr("ACode has nothing remembered yet. It learns as you work, and you can add to it under Settings › Memory.");
                 const next = withMemoryRules(text, entries);
-                if (next === text) return setErr("Everything Friday remembers is already in this file.");
+                if (next === text) return setErr("Everything ACode remembers is already in this file.");
                 setDraft(next);
               })
-              .catch(() => setErr("Couldn't read what Friday remembers."))
+              .catch(() => setErr("Couldn't read what ACode remembers."))
           }
         >
-          <Icon name="book" size={13} /> Add what Friday remembers, so the rules travel with the code
+          <Icon name="book" size={13} /> Add what ACode remembers, so the rules travel with the code
         </button>
       )}
       {mayEdit && pointer && (

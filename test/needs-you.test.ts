@@ -7,7 +7,7 @@ import type { SessionState } from "../src/session/projection.js";
 import type { SessionEvent } from "../src/types.js";
 
 /**
- * The "Needs you" queue: what is collected from where, in what order and why, what Friday suggests (and when it keeps quiet),
+ * The "Needs you" queue: what is collected from where, in what order and why, what ACode suggests (and when it keeps quiet),
  * and that one tap sends the answer to the right place, once.
  */
 
@@ -50,7 +50,7 @@ test("a question carries its choices, the asker's own pick as the suggestion, an
   const [f] = needsIn(session("s1", { openQuestions: question({ recommended: "Card" }) }), [ev(12, NOW - 7_200_000)], ME.id, NOW);
   assert.equal(f!.need.kind, "question");
   assert.deepEqual(f!.need.choices.map((c) => c.value), ["Card", "Store credit"]);
-  assert.deepEqual(f!.need.suggestion, { answer: "Card", reason: "Friday Code's own recommendation.", by: "asker" });
+  assert.deepEqual(f!.need.suggestion, { answer: "Card", reason: "ACode Code's own recommendation.", by: "asker" });
   assert.equal(f!.need.since, NOW - 7_200_000);
   // Settled by the asker: no model is asked.
   assert.equal(f!.ask, false);
@@ -371,7 +371,7 @@ test("a Captain's plan waiting for Start is on the queue, as the sidebar counts 
 test("a mate stopped after three of your no's is in Needs you, with what it was refused and Carry on without it (crew review, 2026-12-01)", async () => {
   const { project } = await import("../src/session/projection.js");
   const human = { id: ME.id, name: ME.name, kind: "human" as const };
-  const friday = { id: "friday", name: "Friday", kind: "system" as const };
+  const friday = { id: "friday", name: "ACode", kind: "system" as const };
   const tool = { id: "engine", name: "Claude Code", kind: "agent" as const };
   const rows = [
     { actor: human, body: { type: "session.created", title: "t", ownerId: ME.id, ownerName: ME.name } },

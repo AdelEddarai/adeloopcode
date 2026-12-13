@@ -5,7 +5,7 @@ import path from "node:path";
 
 /**
  * The model files on this computer, for Settings › Coding tools › Models › On this computer (Arun, 2026-12-04: "I want to basically
- * be able to spin up local models within Friday instead doing it manually in terminal").
+ * be able to spin up local models within ACode instead doing it manually in terminal").
  *
  * Where people keep GGUFs: ~/models (Arun's own), the Hugging Face cache (models--org--name/snapshots/<rev>/file.gguf, a link into
  * blobs), LM Studio's models folder and llama.cpp's own download cache. Each file's header is read for what it is (name,
@@ -22,7 +22,7 @@ export interface ModelFile {
   name: string;
   /** Where it came from, in words: "org/repo" for a Hugging Face download, else its folder under the place it was found. */
   from: string;
-  /** The place it was found: "models", "huggingface", "lmstudio", "llamacpp", or a folder given in FRIDAY_MODEL_DIRS. */
+  /** The place it was found: "models", "huggingface", "lmstudio", "llamacpp", or a folder given in ACODE_MODEL_DIRS. */
   source: string;
   bytes: number;
   parts: number;
@@ -38,7 +38,7 @@ export interface ModelFile {
   kvPerToken?: number;
 }
 
-/** The places to look, each with what it is. FRIDAY_MODEL_DIRS (path-list) adds more, and is what the tests point at. */
+/** The places to look, each with what it is. ACODE_MODEL_DIRS (path-list) adds more, and is what the tests point at. */
 export function modelDirs(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform, home = os.homedir()): { dir: string; source: string }[] {
   const out: { dir: string; source: string }[] = [];
   const add = (dir: string | undefined, source: string) => {
@@ -51,7 +51,7 @@ export function modelDirs(env: NodeJS.ProcessEnv = process.env, platform: NodeJS
   add(path.join(home, ".cache", "lm-studio", "models"), "lmstudio");
   const llamaCache = env.LLAMA_CACHE || (platform === "darwin" ? path.join(home, "Library", "Caches", "llama.cpp") : platform === "win32" ? path.join(env.LOCALAPPDATA || path.join(home, "AppData", "Local"), "llama.cpp") : path.join(env.XDG_CACHE_HOME || path.join(home, ".cache"), "llama.cpp"));
   add(llamaCache, "llamacpp");
-  for (const d of (env.FRIDAY_MODEL_DIRS ?? "").split(path.delimiter).filter(Boolean)) add(d, "models");
+  for (const d of (env.ACODE_MODEL_DIRS ?? "").split(path.delimiter).filter(Boolean)) add(d, "models");
   return out;
 }
 

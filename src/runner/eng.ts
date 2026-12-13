@@ -61,7 +61,7 @@ export interface EngWays {
 
 export async function repoWays(cwd: string): Promise<EngWays> {
   const top = await topOf(cwd);
-  const [read, own, prefs] = await Promise.all([readWays(top).catch(() => null), readText(path.join(top, ".friday", "protected")), readPrefs()]);
+  const [read, own, prefs] = await Promise.all([readWays(top).catch(() => null), readText(path.join(top, ".acode", "protected")), readPrefs()]);
   const w = read?.ways;
   const cmd = (k: "test" | "lint" | "types") => wayCommand(w, k);
   return {
@@ -107,7 +107,7 @@ function runCommand(cwd: string, command: string, ms: number): Promise<{ ok: boo
 /** The repo's own checks (item 4): type-check, lint and tests, one after another, each capped. */
 export async function runChecks(cwd: string): Promise<{ checks: CheckRun[] }> {
   const w = await repoWays(cwd);
-  const cap = Math.min(600_000, Math.max(5_000, Number(process.env.FRIDAY_ENG_CHECK_MS) || 300_000));
+  const cap = Math.min(600_000, Math.max(5_000, Number(process.env.ACODE_ENG_CHECK_MS) || 300_000));
   const list = (["typecheck", "lint", "test"] as const).filter((k) => w.commands[k]).map((k) => ({ name: k === "typecheck" ? "Types" : k === "lint" ? "Lint" : "Tests", command: w.commands[k]! }));
   const checks: CheckRun[] = [];
   for (const c of list) {
@@ -171,7 +171,7 @@ export async function prepush(p: { cwd: string; task?: string[]; quiet?: Finding
   return { findings, files: files.length };
 }
 
-/** For a push Friday makes on its own: the protected files in it, which wait for the person (item 12). */
+/** For a push ACode makes on its own: the protected files in it, which wait for the person (item 12). */
 export async function protectedInPush(cwd: string): Promise<{ path: string; pattern: string }[]> {
   const top = await topOf(cwd);
   const w = await repoWays(top);
@@ -338,7 +338,7 @@ export async function standupData(p: { folders: string[]; since: number }) {
 async function sentryEvent(s: { base: string; org?: string; issue: string }): Promise<unknown | null> {
   const token = process.env.SENTRY_AUTH_TOKEN || (await readText(path.join(homedir(), ".sentryclirc")))?.match(/^\s*token\s*=\s*(\S+)/m)?.[1];
   if (!token) return null;
-  const base = (process.env.FRIDAY_SENTRY_URL || s.base).replace(/\/$/, "");
+  const base = (process.env.ACODE_SENTRY_URL || s.base).replace(/\/$/, "");
   const r = await fetch(`${base}/api/0/issues/${encodeURIComponent(s.issue)}/events/latest/`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
   return r?.ok ? r.json() : null;
 }
@@ -404,7 +404,7 @@ export async function draftRevert(p: { cwd: string; sha: string; alert: string; 
 
 /** On Open PR: the revert's copy pushed and its pull request opened, as the person, as a draft for them to finish. */
 export async function openRevert(p: { dir: string; title: string; body: string }) {
-  if (!p.dir.startsWith(path.join(engHome(), "reverts"))) throw new Error("That isn't a revert Friday drafted.");
+  if (!p.dir.startsWith(path.join(engHome(), "reverts"))) throw new Error("That isn't a revert ACode drafted.");
   const r = await publish(p.dir, { pr: true, title: p.title, body: p.body, draft: true });
   await logOut({ kind: "pr", what: `Opened a revert pull request`, detail: p.title, url: r.prUrl ?? "" });
   return r;

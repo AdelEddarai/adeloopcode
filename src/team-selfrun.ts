@@ -5,7 +5,7 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
  * A room that runs on its own (Arun, 2026-10-31: "a rule or mode that is full access for crew that basically runs and self
  * sustains it selfs for the teammates in a room… everything is running all the time and working and making decisions and
  * achieving a goal as a team"). On, its teammates work at full access toward the room's goal without asking anyone: their
- * questions go to the lead or are decided, their approvals are given, and whenever the room goes quiet Friday hands the lead the
+ * questions go to the lead or are decided, their approvals are given, and whenever the room goes quiet ACode hands the lead the
  * goal again to pick the next step. It ends when the lead says the goal is reached or that it waits on the person, when its
  * budget or end time comes, or when a person turns it off. A room with nothing to do now sleeps on a wake instead (spec 24 wave 2). Away mode is for the person; this is for a room, for as long as its goal takes.
  */
@@ -20,7 +20,7 @@ export interface SelfRun {
 }
 
 /**
- * Nudges in a row that got the room nowhere (nothing changed, no task moved) before Friday puts it to sleep (Arun, 2026-12-08: "24/7
+ * Nudges in a row that got the room nowhere (nothing changed, no task moved) before ACode puts it to sleep (Arun, 2026-12-08: "24/7
  * READY AGENTS"; spec 24 wave 2: long goals sleep instead of dying). It used to stop the run here.
  */
 export const STALL_NUDGES = 2;
@@ -28,7 +28,7 @@ export const STALL_NUDGES = 2;
 export const SLEEP_STEPS_MIN = [60, 240, 1440] as const;
 export const sleepMinutes = (naps: number) => SLEEP_STEPS_MIN[Math.min(Math.max(0, naps), SLEEP_STEPS_MIN.length - 1)]!;
 
-/** A wake in the session (wake_me_when, or Friday's own), as the projection keeps them. */
+/** A wake in the session (wake_me_when, or ACode's own), as the projection keeps them. */
 export interface PendingWake {
   id: string;
   lane: string;
@@ -57,8 +57,8 @@ export function blockedOnPerson(text: string): string | null {
   return m ? (m[1]!.trim().replace(/[*_]+$/, "").slice(0, 200) || "It needs you to go on.") : null;
 }
 
-/** What Friday's own wake says to the lead when nothing moved and the room was put to sleep. */
-export const sleepThen = (goal: string) => `Nothing moved on the room's goal, so Friday put the room to sleep. Look again at "${goal}" now: do the next step if there is one, set a wake for when there will be, or say GOAL REACHED or BLOCKED ON YOU.`;
+/** What ACode's own wake says to the lead when nothing moved and the room was put to sleep. */
+export const sleepThen = (goal: string) => `Nothing moved on the room's goal, so ACode put the room to sleep. Look again at "${goal}" now: do the next step if there is one, set a wake for when there will be, or say GOAL REACHED or BLOCKED ON YOU.`;
 /** How long the room is quiet before the lead is nudged, and the least time between two nudges. */
 export const QUIET_MS = 45_000;
 export const NUDGE_GAP_MS = 5 * 60_000;
@@ -66,7 +66,7 @@ export const NUDGE_GAP_MS = 5 * 60_000;
 /** What leads every turn in the room while it runs on its own: short, and the rules that matter. */
 export function selfRunNote(goal: string, lead: boolean): string {
   return [
-    `[Friday] This room runs on its own toward its goal: "${goal}". Nobody is watching to answer you, and you have full access.`,
+    `[ACode] This room runs on its own toward its goal: "${goal}". Nobody is watching to answer you, and you have full access.`,
     lead
       ? "You lead it: keep the board full of the next most valuable tasks, hand them out, check what comes back, and decide every open question yourself. When the goal is fully met and checked, say so on a line of its own starting with GOAL REACHED, then a short summary of what was done. When nothing can be done now but the goal isn't met, set a wake for when something can (wake_me_when, or a routine with `on` for a page, an issue, a pull request or CI), say when you'll look again, and end: the room sleeps until then. Only when it truly waits on the person, say BLOCKED ON YOU on a line of its own and what you need."
       : "Decide for yourself; when it is the team's call, ask your lead with ask_agent and carry on with what you can meanwhile. When your task is done, say so and pick up the next one.",
@@ -74,20 +74,20 @@ export function selfRunNote(goal: string, lead: boolean): string {
   ].join(" ");
 }
 
-/** Friday's word to the lead when the room has gone quiet: the goal again, where the board stands, and what to do now. */
+/** ACode's word to the lead when the room has gone quiet: the goal again, where the board stands, and what to do now. */
 export function selfRunNudge(goal: string, board: string): string {
   return [
-    `[Friday] The room has gone quiet, and it runs on its own toward: "${goal}".`,
+    `[ACode] The room has gone quiet, and it runs on its own toward: "${goal}".`,
     board ? `The board: ${board}.` : "Nothing is on the board.",
     "Decide the next most valuable step toward the goal and get the team on it (post_tasks, assign_task, or do it yourself). If nothing can be done now, set a wake for when it can, say when, and end. If the goal is fully met and checked, say GOAL REACHED on a line of its own and summarise what was done; if it waits on the person, BLOCKED ON YOU and what you need.",
   ].join(" ");
 }
 
-/** Friday's one answer to a teammate whose turn ended on a question while the room runs on its own. */
+/** ACode's one answer to a teammate whose turn ended on a question while the room runs on its own. */
 export function selfRunAnswer(lead: boolean): string {
   return lead
-    ? '[Friday] Nobody will answer that: this room runs on its own. Decide it yourself (the safest reasonable option that moves the goal forward), note it with write_note under a key starting "assumption", and carry on.'
-    : '[Friday] Nobody will answer that: this room runs on its own. Ask your lead with ask_agent if it is the team\'s call, otherwise decide it yourself, note it with write_note under a key starting "assumption", and carry on.';
+    ? '[ACode] Nobody will answer that: this room runs on its own. Decide it yourself (the safest reasonable option that moves the goal forward), note it with write_note under a key starting "assumption", and carry on.'
+    : '[ACode] Nobody will answer that: this room runs on its own. Ask your lead with ask_agent if it is the team\'s call, otherwise decide it yourself, note it with write_note under a key starting "assumption", and carry on.';
 }
 
 /** The lead saying the goal is met: a line of its own starting GOAL REACHED. */

@@ -349,7 +349,7 @@ export function HowMenu(p: HowMenuProps & Close) {
       );
     if (it.kind === "default") {
       return (
-        <button key="default" type="button" className="amm-row" {...common} data-on={!m.now || undefined} data-faint={(!m.now && next !== undefined) || undefined} role="menuitemradio" aria-checked={!m.now} disabled={!!m.locked} onMouseEnter={(e) => hover(e.currentTarget, { title: "Default", lines: [`Whatever ${tool ? ENGINE_NAMES[tool] : "Friday Code"} is set to use${m.defaultIs ? `: ${m.defaultIs} now` : ""}.`] })} onMouseLeave={(e) => hover(e.currentTarget, null)} onClick={() => choose(it)}>
+        <button key="default" type="button" className="amm-row" {...common} data-on={!m.now || undefined} data-faint={(!m.now && next !== undefined) || undefined} role="menuitemradio" aria-checked={!m.now} disabled={!!m.locked} onMouseEnter={(e) => hover(e.currentTarget, { title: "Default", lines: [`Whatever ${tool ? ENGINE_NAMES[tool] : "ACode Code"} is set to use${m.defaultIs ? `: ${m.defaultIs} now` : ""}.`] })} onMouseLeave={(e) => hover(e.currentTarget, null)} onClick={() => choose(it)}>
           <span className="amm-ck">{!m.now && <Icon name="check" size={13} />}</span>
           <span className="amm-name">
             Default

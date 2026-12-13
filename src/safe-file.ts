@@ -3,7 +3,7 @@ import * as fs from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Writing Friday's own files so that nothing a person did is lost to a crash, a full disk or a second app writing beside it
+ * Writing ACode's own files so that nothing a person did is lost to a crash, a full disk or a second app writing beside it
  * (spec 13, Arun 2026-11-24: "Go all out and fix these problems").
  *
  * - writeAtomic: a whole file, never half of one. A temp file in the same folder, written and flushed to the disk, then renamed
@@ -11,8 +11,8 @@ import path from "node:path";
  *   folder to flush it). A rename refused because another program has the file open (Windows: an antivirus, a language server) is
  *   tried again a few times, then the file is written in place: less safe against a crash, but the save goes through.
  * - updateJson: a small JSON file (runner-sessions.json, connections.json, accounts.json) read, changed and written as one step:
- *   one at a time in this process, and under a lock file against another Friday on the same folder (the desktop app's runner and the
- *   open-source app share ~/.friday), so neither writes over what the other just added. A file that can't be read is set aside
+ *   one at a time in this process, and under a lock file against another ACode on the same folder (the desktop app's runner and the
+ *   open-source app share ~/.acode), so neither writes over what the other just added. A file that can't be read is set aside
  *   before anything is written, never written over with an empty one: a read that failed to parse used to become {}, and the next
  *   save wrote that, and the resumed conversations, plugins or accounts in it were gone.
  */
@@ -23,15 +23,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isBusy = (e: unknown) => ["EPERM", "EBUSY", "EACCES"].includes((e as NodeJS.ErrnoException).code ?? "");
 
 /**
- * The file system calls the writers use, swappable by a test (a rename that fails, a disk that is full). Never changed by Friday
+ * The file system calls the writers use, swappable by a test (a rename that fails, a disk that is full). Never changed by ACode
  * itself.
  */
 export const fsCalls = { rename: fs.rename, open: fs.open, appendFile: fs.appendFile };
 
 /**
- * A write that fails as a full disk would, for tests: `FRIDAY_TEST_WRITE_FAIL` names part of a path ("data.json"), and every write
+ * A write that fails as a full disk would, for tests: `ACODE_TEST_WRITE_FAIL` names part of a path ("data.json"), and every write
  * to a path with it in fails with ENOSPC until it is unset. Nothing sets it but the e2e suite (e2e/local-saves.spec.ts), which runs
- * Friday in its own process and home; a unit test may set `writeFault` instead.
+ * ACode in its own process and home; a unit test may set `writeFault` instead.
  */
 export let writeFault: ((target: string) => NodeJS.ErrnoException | null) | null = null;
 export function setWriteFault(f: typeof writeFault): void {
@@ -40,7 +40,7 @@ export function setWriteFault(f: typeof writeFault): void {
 function faultFor(target: string): NodeJS.ErrnoException | null {
   const fromTest = writeFault?.(target);
   if (fromTest) return fromTest;
-  const env = process.env.FRIDAY_TEST_WRITE_FAIL;
+  const env = process.env.ACODE_TEST_WRITE_FAIL;
   if (!env || !target.includes(env)) return null;
   return Object.assign(new Error(`ENOSPC: no space left on device, write '${target}'`), { code: "ENOSPC", errno: -28, syscall: "write", path: target });
 }
@@ -142,7 +142,7 @@ export function plainReason(e: unknown, where?: string): string {
       return "the disk is read-only";
     case "EACCES":
     case "EPERM":
-      return `Friday isn't allowed to write to its folder${at}`;
+      return `ACode isn't allowed to write to its folder${at}`;
     case "ENOENT":
     case "ENOTDIR":
       return `its folder isn't there any more${at}`;
@@ -236,7 +236,7 @@ export function updateJson<T, R>(file: string, o: { shape: (v: unknown) => T | n
           const aside = await setAside(file);
           console.error(`[friday] couldn't read ${file} (${(e as Error).message}); kept it as ${aside ?? "it was"} and started it again.`);
           // Not moved (it went meanwhile, or can't be): nothing is written over it either.
-          if (!aside && (await fs.stat(file).then(() => true, () => false))) throw new Error(`Friday couldn't read ${file}, and couldn't set it aside to start it again.`);
+          if (!aside && (await fs.stat(file).then(() => true, () => false))) throw new Error(`ACode couldn't read ${file}, and couldn't set it aside to start it again.`);
           cur = o.empty();
         }
         const out = await change(cur);

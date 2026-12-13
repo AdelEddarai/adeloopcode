@@ -128,7 +128,7 @@ function TasksTab({ kit, state, events, me, send, identity, sid, shown, top, onV
     } catch {
       // Still running is what the list will go on saying.
     }
-    window.dispatchEvent(new Event("friday:preview"));
+    window.dispatchEvent(new Event("acode:preview"));
   };
   return (
     <TasksPanel
@@ -145,8 +145,8 @@ function TasksTab({ kit, state, events, me, send, identity, sid, shown, top, onV
       onStopBackground={(id) => void bgTasks.stop(id)}
       onStopCommand={(lane, command) =>
         void hostApi<{ stopped: number }>(identity, "/api/runner/command.stop", { method: "POST", body: JSON.stringify({ sid: state.id, lane, command }) }).then(
-          (r) => !r.stopped && dispatchEvent(new CustomEvent("friday:notice", { detail: "That command had already finished." })),
-          (err: Error) => dispatchEvent(new CustomEvent("friday:notice", { detail: err.message || "Couldn't stop that command." })),
+          (r) => !r.stopped && dispatchEvent(new CustomEvent("acode:notice", { detail: "That command had already finished." })),
+          (err: Error) => dispatchEvent(new CustomEvent("acode:notice", { detail: err.message || "Couldn't stop that command." })),
         )
       }
       onOpenCommand={() => onView("terminal")}

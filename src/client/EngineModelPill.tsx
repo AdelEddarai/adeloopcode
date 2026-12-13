@@ -13,11 +13,11 @@ import { InlineEdit, MenuButton, type MenuItem } from "./ui.js";
  * the CLI's own mark. "Default" leaves the choice to the CLI. A model that is
  * not in the list is a model somebody typed, and it is shown as theirs rather
  * than hidden. These run on the person's own account with that CLI, never on
- * anything Friday pays for.
+ * anything ACode pays for.
  *
  * Cursor's models differ by account and there are dozens, so for Cursor the
  * list is asked of the installed `cursor-agent` once, and what it says replaces
- * the short one shown until it answers. The tools Friday speaks to over ACP
+ * the short one shown until it answers. The tools ACode speaks to over ACP
  * (Copilot, Gemini CLI, OpenCode, Droid…) list theirs as a conversation opens,
  * and the computer they run on remembers the last list, which is asked for the
  * same way: before, the picker had nothing for them but a box to type a name.

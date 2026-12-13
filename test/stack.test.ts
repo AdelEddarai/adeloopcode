@@ -7,8 +7,8 @@ import path from "node:path";
 import { test } from "node:test";
 
 const scratch = mkdtempSync(path.join(tmpdir(), "fb-stack-"));
-process.env.FRIDAY_STACKS = path.join(scratch, "stacks.json");
-process.env.FRIDAY_WORKTREES = path.join(scratch, "worktrees");
+process.env.ACODE_STACKS = path.join(scratch, "stacks.json");
+process.env.ACODE_WORKTREES = path.join(scratch, "worktrees");
 const { BLOCK, databaseIn, localPostgres, movePorts, stackFor, stackVars } = await import("../src/runner/stack.js");
 
 test("a copy's env files have their ports moved into its block, the same port to the same new one, a database's left alone", () => {

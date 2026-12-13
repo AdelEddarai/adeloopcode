@@ -140,7 +140,7 @@ const run = (cmd: string, args: string[]) => new Promise<string>((resolve) => ex
 /** The preset file a running llama-server router was started with (--models-preset), found among this computer's processes. */
 export async function presetFile(): Promise<string | null> {
   // The tests' stand-in llama.cpp, which is no llama-server among the processes.
-  if (process.env.FRIDAY_LLAMA_PRESET) return process.env.FRIDAY_LLAMA_PRESET;
+  if (process.env.ACODE_LLAMA_PRESET) return process.env.ACODE_LLAMA_PRESET;
   if (process.platform === "win32") return null;
   const ps = await run("ps", ["-axo", "args="]);
   for (const line of ps.split("\n")) {

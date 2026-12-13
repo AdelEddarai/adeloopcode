@@ -4,11 +4,11 @@ import { StateRing } from "./presence.js";
 import { onWoke } from "./wake.js";
 
 /**
- * Where shells come from: the desktop app's own (window.fridayDesktop.terminal), or the hosted Friday's way to a shell on another
+ * Where shells come from: the desktop app's own (window.acodeDesktop.terminal), or the hosted ACode's way to a shell on another
  * machine of yours (remoteTerminal.ts), or another of your computers in the local edition.
  */
-type ShellApi = NonNullable<Window["fridayDesktop"]>["terminal"];
-// The hosted Friday's always-on machines, and in the open-source edition your other computers (local/computers.ts): a session
+type ShellApi = NonNullable<Window["acodeDesktop"]>["terminal"];
+// The hosted ACode's always-on machines, and in the open-source edition your other computers (local/computers.ts): a session
 // running on one of them has its terminal there, not in the desktop app's own shell (2026-11-04 linking test).
 const shells: { api: () => ShellApi | undefined; onDrop: (fn: () => void) => () => void; lane: (machine?: string) => Promise<ShellApi | undefined> } = { api: terminalApi, onDrop: onTermDrop, lane: laneTerminalApi };
 /** Each coding agent's screen, by its id (toolShellId): drawn, written to and closed where it was started, on the agent's computer. */
@@ -56,7 +56,7 @@ export interface CommandRow {
 /**
  * The two names the same act goes by.
  *
- * A CLI runs `shell`; Friday's own agent, working in a folder someone lent the
+ * A CLI runs `shell`; ACode's own agent, working in a folder someone lent the
  * session, runs `run_command`. Both take a `command` and both land on the same
  * machine, so the terminal shows both — it is a record of what was run here,
  * not of which agent happened to run it.
@@ -288,16 +288,16 @@ function TerminalPanelDrawn({
     <>
       {/* The local edition in a browser has no way to a shell but the desktop app: "Connect this computer" answered nothing there,
           so it says where the terminal is instead (Arun, 2026-10-28: "TEST EVERYTHING… EVERY INTERACTION, EVERY VISUAL"). */}
-      {!window.fridayDesktop && isLocal() ? (
-        <p className="muted small term-note">A live terminal opens here in Friday’s desktop app. What has been run here is below.</p>
+      {!window.acodeDesktop && isLocal() ? (
+        <p className="muted small term-note">A live terminal opens here in ACode’s desktop app. What has been run here is below.</p>
       ) : (
         <p className="muted small term-note">
-          {window.fridayDesktop
+          {window.acodeDesktop
             ? "A live terminal opens here once this computer is connected in Settings › This computer."
             : "A live terminal opens in the desktop app, or here through a computer you've connected in Settings › This computer."}{" "}
           {/* The way to it, not only where it is (Arun, 2026-10-24: UX gaps). */}
-          <button type="button" className="link-btn" onClick={() => (window.fridayDesktop ? openSettings("computer") : connectThisComputer())}>
-            {window.fridayDesktop ? "Open it" : "Connect this computer"}
+          <button type="button" className="link-btn" onClick={() => (window.acodeDesktop ? openSettings("computer") : connectThisComputer())}>
+            {window.acodeDesktop ? "Open it" : "Connect this computer"}
           </button>
           . What has been run here is below.
         </p>
@@ -437,7 +437,7 @@ export function dropPane(p: Pane, id: string): Pane | null {
   const kids = p.kids.map((k) => dropPane(k, id)).filter((k): k is Pane => !!k);
   return kids.length === 0 ? null : kids.length === 1 ? kids[0]! : { dir: p.dir, kids };
 }
-const SPLITS = (place: string) => `friday.termsplit.${place}`;
+const SPLITS = (place: string) => `acode.termsplit.${place}`;
 function savedSplits(place: string): Record<string, Pane> {
   const ok = (v: unknown, depth: number): v is Pane => {
     if (!v || typeof v !== "object" || depth > 6) return false;
@@ -466,7 +466,7 @@ let seq = 0;
 const newId = () => `t${Date.now().toString(36)}-${seq++}`;
 
 /** A session's terminal tabs, and which one was showing. */
-const TABS = (place: string) => `friday.terms.${place}`;
+const TABS = (place: string) => `acode.terms.${place}`;
 export function savedTabs(place: string): { ids: string[]; at: number } | null {
   try {
     const v = JSON.parse(localStorage.getItem(TABS(place)) ?? "null") as { ids?: unknown; at?: unknown } | null;
@@ -488,7 +488,7 @@ export function saveTabs(place: string, ids: string[], at: number): void {
  * What each tab's screen showed, kept until the tab is closed: in memory for the panel opened again, and the tail of it on
  * disk for after a restart, when the shell itself is gone and a new one starts under it.
  */
-const SCREEN = (id: string) => `friday.term.${id}`;
+const SCREEN = (id: string) => `acode.term.${id}`;
 const KEEP_HERE = 256_000;
 const KEEP_ON_DISK = 64_000;
 const screens = new Map<string, string>();
@@ -612,7 +612,7 @@ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }:
                 text: shown,
                 decorations: { underline: true, pointerCursor: true },
                 activate: (ev) => {
-                  if ((ev.metaKey || ev.ctrlKey) && cwd && window.fridayDesktop?.openIn)
+                  if ((ev.metaKey || ev.ctrlKey) && cwd && window.acodeDesktop?.openIn)
                     return void preferredEditor().then((ed) => ed && openIn(ed, joinPath(cwd, file), at));
                   // The session's files are named from its folder: an absolute path inside it is opened by its part in there.
                   const base = cwd?.replace(/[\\/]+$/, "");
@@ -717,7 +717,7 @@ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }:
         // clears the visible screen as it starts, and xterm drops what that clears), and back to the top of that blank screen for
         // the note and the new prompt: they had sat on its bottom line under a screen of nothing (Arun, 2026-12-05: "fix this
         // terminal appearing at the bottom on load").
-        term.write(`${"\r\n".repeat(term.rows)}\x1b[H\x1b[2m[a new shell: the one above ended when Friday closed]\x1b[0m\r\n`);
+        term.write(`${"\r\n".repeat(term.rows)}\x1b[H\x1b[2m[a new shell: the one above ended when ACode closed]\x1b[0m\r\n`);
       }
       for (const d of early) term.write(d);
       drawn = true;
@@ -758,7 +758,7 @@ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }:
 }
 
 /**
- * A coding tool's sign-in, run in a shell of Friday's own under its row in Settings › Coding tools, rather than in a terminal window
+ * A coding tool's sign-in, run in a shell of ACode's own under its row in Settings › Coding tools, rather than in a terminal window
  * that could open hidden or behind others (splashxmoon/friday-code#21; Arun, 2026-11-10: "Build all four", after T3 Code, whose
  * sign-ins run in its own page). This computer's shell (the desktop app's), whatever computer a session open elsewhere is on.
  */
@@ -1015,7 +1015,7 @@ export const TERMINAL_TOOLS = new Set<string>(["claude", "codex"]);
 /** One screen per lane, the same across reloads, so the desktop app's shell is found again rather than started twice. */
 export const toolShellId = (sid: string, lane: string) => `tool-${sid}-${lane}`;
 
-/** Whether this window can draw a real shell: the desktop app's own, or (in the hosted Friday) one on a connected computer. */
+/** Whether this window can draw a real shell: the desktop app's own, or (in the hosted ACode) one on a connected computer. */
 export const hasShells = () => !!shells.api();
 
 /** The line each lane's screen was opened with, kept for the screen to start with, however it comes to be drawn. */
@@ -1041,8 +1041,8 @@ const screenQuiet = (sid: string, lane: string, typedFor: number) => {
 };
 
 /**
- * A lane's screen handed back to Friday once its tool has finished what it is doing there, never in the middle of it: on the
- * way back to chat, sent back to Friday's view, or because something for it is waiting to run. `unless`: what calls it off
+ * A lane's screen handed back to ACode once its tool has finished what it is doing there, never in the middle of it: on the
+ * way back to chat, sent back to ACode's view, or because something for it is waiting to run. `unless`: what calls it off
  * meanwhile (the terminal view switched on again).
  */
 const leaving = new Map<string, ReturnType<typeof setInterval>>();
@@ -1077,7 +1077,7 @@ export async function openLaneTerminal(sid: string, invite: string, lane: string
     opened.set(`${sid}|${lane}`, got);
     return got;
   } catch {
-    return { error: "Couldn't reach Friday. Try again." };
+    return { error: "Couldn't reach ACode. Try again." };
   }
 }
 
@@ -1091,14 +1091,14 @@ export async function openLaneTerminal(sid: string, invite: string, lane: string
 const warming = new Map<string, Promise<{ error: string; busy?: boolean } | null>>();
 export function warmLaneTerminal(sid: string, invite: string, lane: string, machine?: string): Promise<{ error: string; busy?: boolean } | null> {
   const key = `${sid}|${lane}`;
-  if (!shells.api()) return Promise.resolve({ error: "This window has no terminal: open Friday's desktop app." });
+  if (!shells.api()) return Promise.resolve({ error: "This window has no terminal: open ACode's desktop app." });
   const going = warming.get(key);
   if (going) return going;
   const run = (async () => {
     try {
       // On the computer the agent runs on, which needn't be the one the Terminal panel has picked.
       const api = await bindLaneShell(sid, lane, machine);
-      if (!api) return { error: "That agent's computer has no terminal Friday can reach." };
+      if (!api) return { error: "That agent's computer has no terminal ACode can reach." };
       // Always asked, never taken from what an earlier open left: handed back since, the lane would run its screen without its
       // turns held, and the view would wait for an open the server never heard of (Arun's screenshot: "Opening Claude Code…").
       const r = await openLaneTerminal(sid, invite, lane);
@@ -1125,7 +1125,7 @@ async function bindLaneShell(sid: string, lane: string, machine?: string): Promi
   return api;
 }
 
-/** Back to Friday: the tool's screen closed, and the lane takes its turns again, from where the terminal left its conversation. */
+/** Back to ACode: the tool's screen closed, and the lane takes its turns again, from where the terminal left its conversation. */
 export async function handBack(sid: string, invite: string, lane: string): Promise<void> {
   clearInterval(leaving.get(`${sid}|${lane}`));
   leaving.delete(`${sid}|${lane}`);
@@ -1143,10 +1143,10 @@ export function InTerminalNote({ sid, invite, lane, tool, mine }: { sid: string;
   return (
     <div className="in-terminal-note" role="status">
       <Icon name="terminalSquare" size={14} />
-      <span className="small">{mine && handingBack(sid, lane) ? `${name} is finishing in your terminal. Friday takes it back as soon as it's done.` : mine ? `${name} is open in your terminal. What you send here waits until you hand it back.` : `${name} is open in its host's terminal. What's sent here waits until they hand it back.`}</span>
+      <span className="small">{mine && handingBack(sid, lane) ? `${name} is finishing in your terminal. ACode takes it back as soon as it's done.` : mine ? `${name} is open in your terminal. What you send here waits until you hand it back.` : `${name} is open in its host's terminal. What's sent here waits until they hand it back.`}</span>
       {mine && (
         <button type="button" className="link-btn small" disabled={busy} onClick={() => (setBusy(true), void handBack(sid, invite, lane).finally(() => setBusy(false)))}>
-          {handingBack(sid, lane) ? "Hand back now" : "Hand back to Friday"}
+          {handingBack(sid, lane) ? "Hand back now" : "Hand back to ACode"}
         </button>
       )}
     </div>
@@ -1158,7 +1158,7 @@ export function InTerminalNote({ sid, invite, lane, tool, mine }: { sid: string;
  * terminal view toggle works as a on off switch for all of the coding tabs"). Shared by every chat on screen (split columns
  * included) and kept in this browser.
  */
-const TUI_KEY = "friday.tui";
+const TUI_KEY = "acode.tui";
 let tuiOn = (() => {
   try {
     return localStorage.getItem(TUI_KEY) === "1";
@@ -1169,7 +1169,7 @@ let tuiOn = (() => {
 const tuiWatchers = new Set<() => void>();
 export const tuiIsOn = () => tuiOn;
 /**
- * Agents shown in Friday's own TUI rather than their tool's, by `sid|lane`: sent back to it by their person (for good), or their
+ * Agents shown in ACode's own TUI rather than their tool's, by `sid|lane`: sent back to it by their person (for good), or their
  * tool's screen couldn't open just now (its computer reconnecting), for half a minute before it is tried again.
  */
 const fridayView = new Map<string, number>();
@@ -1180,7 +1180,7 @@ export const friday = (sid: string, lane: string) => {
 /** The view switched on: every agent goes to its tool's own screen again, whatever was chosen before (Arun, 2026-10-30: "switching
  * between GUI coding tool lane to terminal it should always load on native"). */
 export const nativeAgain = () => fridayView.clear();
-export const preferFriday = (sid: string, lane: string, on: boolean | "briefly") =>
+export const preferACode = (sid: string, lane: string, on: boolean | "briefly") =>
   void (on ? fridayView.set(`${sid}|${lane}`, on === "briefly" ? Date.now() + 30_000 : Infinity) : fridayView.delete(`${sid}|${lane}`));
 export function setTuiOn(on: boolean): void {
   if (on) nativeAgain();
@@ -1213,7 +1213,7 @@ export function ViewToggle({ on, name, onToggle, size = 14, className = "" }: { 
 }
 
 /** The agent's coding tool in its own screen, in place of the chat: a real shell in the agent's folder, its tool on the conversation. */
-export function LaneTui({ sid, invite, lane, tool, title, machine, live, onBack }: { sid: string; invite: string; lane: string; tool: EngineTool; /** The agent's own name, when it isn't its tool's ("Reviewer"). */ title?: string; /** The computer the agent runs on (EngineInfo.machine), where its screen is. */ machine?: string; /** What its tool is doing in there, from its hooks (runner/tool-hooks.ts); absent until they say. */ live?: { state: "working" | "waiting" | "ready"; step?: string; at: number } | undefined; /** Back to Friday's own view of it, handed back. */ onBack: () => void }) {
+export function LaneTui({ sid, invite, lane, tool, title, machine, live, onBack }: { sid: string; invite: string; lane: string; tool: EngineTool; /** The agent's own name, when it isn't its tool's ("Reviewer"). */ title?: string; /** The computer the agent runs on (EngineInfo.machine), where its screen is. */ machine?: string; /** What its tool is doing in there, from its hooks (runner/tool-hooks.ts); absent until they say. */ live?: { state: "working" | "waiting" | "ready"; step?: string; at: number } | undefined; /** Back to ACode's own view of it, handed back. */ onBack: () => void }) {
   const key = `${sid}|${lane}`;
   // Its own agent's line only: kept from another agent, it started that agent's tool in this one's screen.
   const [had, setRun] = useState(() => ({ key, run: opened.get(key) ?? null }));
@@ -1244,8 +1244,8 @@ export function LaneTui({ sid, invite, lane, tool, title, machine, live, onBack 
         ) : (
           <span className="lane-tui-note">What's sent to it runs once it's waiting</span>
         )}
-        <button type="button" className="ftui-link" onClick={onBack} title="Hand it back to Friday, in Friday's terminal view">
-          Friday's view
+        <button type="button" className="ftui-link" onClick={onBack} title="Hand it back to ACode, in ACode's terminal view">
+          ACode's view
         </button>
       </div>
       {err ? <p className="error small lane-tui-err">{err}</p> : run ? <LocalShell id={toolShellId(sid, lane)} cwd={run.cwd} run={run.line} onOutput={() => {}} /> : <p className="muted small lane-tui-err">Opening {name}…</p>}

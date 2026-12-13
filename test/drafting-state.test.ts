@@ -1,6 +1,6 @@
 // A step a coding tool is still writing out is said as that step (Arun, 2026-11-29: "we need better working states instead of just
 // thinking about what to do next"). Claude Code wrote nine subagents' instructions for minutes and the reply's line said "Thinking
-// about what to do next" all that time: the tool call streams, and Friday dropped it.
+// about what to do next" all that time: the tool call streams, and ACode dropped it.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { claude, type TurnSpec } from "../src/runner/adapters.js";

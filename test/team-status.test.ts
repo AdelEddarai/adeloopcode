@@ -89,13 +89,13 @@ test("away mode's end: the next 8:00 AM, or the next time typed", () => {
   assert.equal(nextAt("soon", evening), null);
 });
 
-test("never drawn raw: the board's own prefix, a usage limit's token, Friday's mark", () => {
+test("never drawn raw: the board's own prefix, a usage limit's token, ACode's mark", () => {
   assert.equal(boardTitle('Board task "repo": GitHub repo audit'), "GitHub repo audit");
   assert.equal(boardTitle("Fix the FAQ"), "Fix the FAQ");
   // A minute from now, so it reads as a time today whatever day the tests run (a fixed one turned into "Wed 12:38 PM" once passed).
   assert.match(plainError(`Claude AI usage limit reached|${Math.floor(Date.now() / 1000) + 60}`), /^Out of usage until \d/);
   assert.equal(plainError("rate limit hit (429)"), "Out of usage");
-  assert.equal(plainError("[Friday] It stopped"), "It stopped");
+  assert.equal(plainError("[ACode] It stopped"), "It stopped");
   assert.ok(briefEmpty({ since: 0, until: 0, done: [], failed: [], waiting: [], assumptions: [], usage: [{ lane: "l", name: "Kit", turns: 1, minutes: 1 }] }));
 });
 

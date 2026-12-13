@@ -1,4 +1,4 @@
-// What "Fix with Friday" asks of the agent when a preview check found console errors (Arun, 2026-11-19, wave 3: "Preview checks").
+// What "Fix with ACode" asks of the agent when a preview check found console errors (Arun, 2026-11-19, wave 3: "Preview checks").
 
 export function fixErrorsText(pages: { path: string; errors: string[] }[]): string {
   const lines: string[] = [];
