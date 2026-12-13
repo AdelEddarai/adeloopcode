@@ -525,7 +525,7 @@ export function AgentMark({ size = 24 }: { size?: number }) {
   );
 }
 
-/** The company mark (friday-mark.ts): each theme's own petals, in the ink of the page around it. */
+/** The company mark (friday-mark.ts): each theme's own strokes, in the ink of the page around it. */
 export function ACodeMark({ size = 22, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="currentColor" className={`friday-mark${className ? ` ${className}` : ""}`} style={{ color: "var(--ink)" }} aria-hidden="true" focusable="false">

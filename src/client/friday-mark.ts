@@ -1,6 +1,6 @@
 /**
- * ACode's mark (from the Adeloop logo files, public/adeloop_icon (1).png): two nested
- * chevrons drawn as four strokes in a 100 by 100 box. Light and dark grounds keep the
+ * ACode's mark (traced from the Adeloop logo files, public/adeloop_icon (1).png): the
+ * A of four strokes in a 100 by 100 box. Light and dark grounds keep the
  * same geometry (the CSS around .friday-mark picks the paint by theme).
  * (File name kept: the whole app imports MARK_LIGHT/MARK_DARK from here.)
  */

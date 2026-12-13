@@ -9,9 +9,16 @@
  * window can be moved while it shows (on Windows and Linux the window's own buttons are drawn over its top right).
  */
 
-/** ACode's mark (public/favicon.svg), in the ink of the theme. */
+/**
+ * ACode's mark (public/favicon.svg), in the ink of the theme: one path per stroke
+ * (outer-left, outer-right, inner-left, inner-right) so the page can draw each in
+ * turn (the draw keyframes below) and then let it settle into its fill.
+ */
 const MARK = [
-  "M6.1 74.6L45 25.4L44.4 36.6L14.9 74.9ZM24.3 74.9L44.4 48.6L45 48.6L44.7 59.1L32.3 74.9ZM55.6 58.2L56.3 48.6L76.4 74.9L68.4 74.9ZM55.6 35.4L56.3 24.9L94 74.9L85.7 74.9Z",
+  "M6.1 74.6L45 25.4L44.4 36.6L14.9 74.9Z",
+  "M55.6 35.4L56.3 24.9L94 74.9L85.7 74.9Z",
+  "M24.3 74.9L44.4 48.6L45 48.6L44.7 59.1L32.3 74.9Z",
+  "M55.6 58.2L56.3 48.6L76.4 74.9L68.4 74.9Z",
 ];
 
 /** The page's own ground and ink (style.css --bg, the window's WINDOW_BG, and the mark's colours in favicon.svg). */
@@ -35,15 +42,20 @@ export function bootPage(o: { theme: "dark" | "light"; glass?: boolean }): strin
   html, body { height: 100%; margin: 0; }
   body { background: ${o.glass ? "transparent" : c.bg}; color: ${c.muted}; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; display: grid; place-items: center; -webkit-app-region: drag; user-select: none; cursor: default; }
   main { display: grid; justify-items: center; gap: 14px; }
-  svg { width: 44px; height: 44px; opacity: 0.9; animation: breathe 2.4s ease-in-out infinite; }
+  svg { width: 52px; height: 52px; opacity: 0.9; animation: breathe 2.4s ease-in-out 1.5s infinite; }
   path { fill: ${c.ink}; }
+  path { stroke: ${c.ink}; stroke-width: 1.3; stroke-dasharray: 100; stroke-dashoffset: 100; fill-opacity: 0; animation: draw .85s cubic-bezier(.65,0,.3,1) forwards; }
+  path:nth-of-type(2) { animation-delay: .15s; }
+  path:nth-of-type(3) { animation-delay: .3s; }
+  path:nth-of-type(4) { animation-delay: .45s; }
   p { margin: 0; opacity: 0; animation: show 0.4s ease-out 2s forwards; }
   @keyframes breathe { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.55; } }
+  @keyframes draw { 60% { fill-opacity: 0; } 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
   @keyframes show { to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { svg { animation: none; } p { animation-duration: 0s; } }
+  @media (prefers-reduced-motion: reduce) { svg { animation: none; } path { animation: none; stroke-dashoffset: 0; fill-opacity: 1; } p { animation-duration: 0s; } }
 </style></head>
 <body><main aria-busy="true">
-  <svg viewBox="0 0 100 100" role="img" aria-label="ACode">${MARK.map((d) => `<path d="${d}"/>`).join("")}</svg>
+  <svg viewBox="0 0 100 100" role="img" aria-label="ACode">${MARK.map((d) => `<path pathLength="100" d="${d}"/>`).join("")}</svg>
   <p role="status">Starting ACode…</p>
 </main></body></html>`;
 }
