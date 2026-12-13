@@ -12,6 +12,7 @@ import path from "node:path";
 import { MAC_CSS, THEME_WATCH, WIN_CSS } from "../desktop-chrome.js";
 import { KEY_HEADER } from "./local-key.js";
 import { isOwnUrl } from "./own-url.js";
+import { appIconImage } from "./app-icon.js";
 
 type HostView = { id: string; label: string; url: string; link: string; port: number };
 
@@ -70,6 +71,7 @@ export function registerHosts(o: {
       minWidth: 1100,
       minHeight: 700,
       title: `ACode · ${h.label}`,
+      ...(appIconImage() ? { icon: appIconImage() } : {}),
       backgroundColor: WINDOW_BG[theme],
       show: false,
       autoHideMenuBar: true,

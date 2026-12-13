@@ -26,8 +26,8 @@ test("the tab's dot: amber when you are needed, violet while an agent works, gre
 });
 
 test("the dot goes into the icon's corner and nowhere else", () => {
-  const out = badgeFavicon(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="91 0 60 60"><path d="M1 1"/></svg>\n`, "#4fd1a1");
-  assert.match(out, /<path d="M1 1"\/><circle cx="143" cy="51" r="8.5" fill="#4fd1a1"[^>]*\/><\/svg>$/);
+  const out = badgeFavicon(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M1 1"/></svg>\n`, "#4fd1a1");
+  assert.match(out, /<path d="M1 1"\/><circle cx="80" cy="20" r="11" fill="#4fd1a1"[^>]*\/><\/svg>$/);
   assert.equal(out.split("<circle").length, 2);
 });
 

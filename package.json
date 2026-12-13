@@ -103,6 +103,7 @@
     "files": [
       "dist/**/*",
       "public/**/*",
+      "build/icon.png",
       "package.json",
       "!node_modules/**/*",
       "node_modules/@homebridge/node-pty-prebuilt-multiarch/lib/**/*",
@@ -139,6 +140,7 @@
       "buildResources": "build"
     },
     "mac": {
+      "icon": "build/icon.icns",
       "category": "public.app-category.developer-tools",
       "target": [
         {
@@ -167,6 +169,7 @@
       }
     },
     "linux": {
+      "icon": "build/icon.png",
       "target": [
         "AppImage"
       ],
@@ -174,6 +177,7 @@
       "artifactName": "ACode-${arch}.${ext}"
     },
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",

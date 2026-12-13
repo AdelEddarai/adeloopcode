@@ -172,7 +172,7 @@ export function tabStatus(state: SessionState, events: SessionEvent[], attention
 export const TAB_DOT: Record<TabStatus, string> = { "needs-you": "#f2b453", working: "#a898ff", done: "#4fd1a1" };
 /** The site's icon with a dot in its corner, as an SVG string ready for a data URL. */
 export function badgeFavicon(svg: string, color: string): string {
-  return svg.replace(/<\/svg>\s*$/, `<circle cx="143" cy="51" r="8.5" fill="${color}" stroke="#141416" stroke-width="2"/></svg>`);
+  return svg.replace(/<\/svg>\s*$/, `<circle cx="80" cy="20" r="11" fill="${color}" stroke="#fff" stroke-width="3"/></svg>`);
 }
 
 /** The session in numbers, for the card at its end: how long it took, how many runs, who, and what it cost. */

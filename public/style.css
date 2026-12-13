@@ -15972,7 +15972,7 @@ html.reduce-motion .sbx-spin { animation: none; }
    Windows 11, friday-code#26, 2026-12-02). The Mac's buttons are on the left. */
 html.desktop:not(.desktop-mac) [data-slot="sheet-content"][class*="slide-in-from-right"] { top: calc(var(--band, 40px) + 4px) !important; height: auto !important; }
 
-/* Friday's mark (friday-mark.ts): the black logo file's petals on light grounds, the white file's on dark ones. */
+/* ACode's mark (friday-mark.ts): light grounds draw it in dark ink, dark grounds in light. */
 .friday-mark .fm-dark, html.dark .friday-mark .fm-light { display: none; }
 html.dark .friday-mark .fm-dark { display: inline; }
 /* The list folded to the rail stays drawn, only hidden (Sidebar.tsx data-folded): opening the sidebar shows rows already laid out. */

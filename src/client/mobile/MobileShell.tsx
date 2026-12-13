@@ -94,7 +94,7 @@ function BrandMark() {
   return (
     <span className="mp-brandtile" aria-hidden="true">
       <svg width="24" height="24" viewBox="0 0 100 100" fill="#fff">
-        <path d="M46 27 L51 27 L30 72 L18 72 Z M46 46 L50 46 L38 72 L30 72 Z M54 27 L49 27 L70 72 L82 72 Z M54 46 L50 46 L62 72 L70 72 Z" />
+        <path d="M6.1 74.6L45 25.4L44.4 36.6L14.9 74.9ZM24.3 74.9L44.4 48.6L45 48.6L44.7 59.1L32.3 74.9ZM55.6 58.2L56.3 48.6L76.4 74.9L68.4 74.9ZM55.6 35.4L56.3 24.9L94 74.9L85.7 74.9Z" />
       </svg>
     </span>
   );

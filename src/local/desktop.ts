@@ -24,6 +24,7 @@ import { registerQuickStart } from "./desktop-quick.js";
 import { registerPointCapture } from "./desktop-point.js";
 import { registerPageTools } from "./desktop-devtools.js";
 import { registerHosts } from "./desktop-hosts.js";
+import { appIconImage, dressDockIcon } from "./app-icon.js";
 import { registerScreen } from "../desktop-screen.js";
 import { registerTerminal, stopTerminals } from "../desktop-terminal.js";
 import { beforeInstall, registerUpdates } from "../desktop-update.js";
@@ -208,6 +209,7 @@ function sessionWindowOr(own: (u: string) => boolean) {
 /** A session's own window: the main window's rules for what its page may load and open, its chrome, and shown once drawn. */
 function dressSessionWindow(child: BrowserWindow, own: (u: string) => boolean): void {
   const wc = child.webContents;
+  if (APP_ICON && process.platform !== "darwin") child.setIcon(APP_ICON);
   sessionWins.add(child);
   alwaysOn?.windowOpened();
   child.on("closed", () => {
@@ -257,6 +259,7 @@ function open(url: string) {
     minWidth: 1100,
     minHeight: 700,
     title: "ACode",
+    ...(APP_ICON ? { icon: APP_ICON } : {}),
     backgroundColor: lastGlass() && GLASS_NATIVE ? "#00000000" : WINDOW_BG[lastTheme()],
     ...(lastGlass() && process.platform === "darwin" ? { vibrancy: "under-window" as const, visualEffectState: "followWindow" as const } : {}),
     ...(lastGlass() && process.platform === "win32" ? { backgroundMaterial: "acrylic" as const } : {}),
@@ -509,6 +512,12 @@ function keepCachesSmall(): void {
   }, 60_000).unref?.();
 }
 
+// ACode's own name and icon, not Electron's: the name the taskbar/Dock groups windows under and the mark they wear
+// (app-icon.ts for the image; the packaged exe's icon is stamped by electron-builder from build/icon.ico).
+app.setName("ACode");
+if (process.platform === "win32") app.setAppUserModelId("com.adeleddarai.acode.local");
+const APP_ICON = appIconImage();
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   // Whether the window is in full screen, asked once by the page as it starts (preload.ts onFullScreen); open() says when it changes.
@@ -705,6 +714,7 @@ else {
   app.whenReady().then(async () => {
     // Help › Send feedback: a GitHub issue started with this version and system (feedback.ts), in the person's own browser.
     setMenus(false);
+    dressDockIcon();
     lockPreview();
     allowMicrophone();
     keepCachesSmall();
