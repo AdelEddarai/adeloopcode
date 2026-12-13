@@ -31,8 +31,8 @@ test("the install script is sound shell, installs the package it's given into ~/
   assert.ok(s.indexOf("systemctl --user disable --now friday-host.service") < s.indexOf('"$NPM" install'), "the old service stopped before installing over it");
   assert.match(s, /FRIDAY_INSTALLED/);
   // No package here: the public one, by name; anything that isn't a plain path or name is refused for the public one.
-  assert.match(hostScript({ part: "install" }), /PKG="github:splashxmoon\/friday-code"/);
-  assert.match(hostScript({ part: "install", pkg: "x'; rm -rf ~; '" }), /PKG="github:splashxmoon\/friday-code"/);
+  assert.match(hostScript({ part: "install" }), /PKG="github:AdelEddarai\/adeloopcode"/);
+  assert.match(hostScript({ part: "install", pkg: "x'; rm -rf ~; '" }), /PKG="github:AdelEddarai\/adeloopcode"/);
 });
 
 test("the service script is sound shell: a port free there from the ones offered, Friday headless on it as a service, waited for", () => {
@@ -141,7 +141,7 @@ test("adding a host: connected, installed, started, opened, each step said; upda
   assert.equal(done.host?.running, 2);
   // Without a package of this edition to carry (a test, a hosted build), the public one by name; nothing copied.
   assert.ok(!ran.some((r) => /cat > "\$HOME\/\.friday-host\/friday\.tgz"/.test(r.args)));
-  assert.ok(ran.some((r) => /PKG="github:splashxmoon\/friday-code"/.test(r.stdin)));
+  assert.ok(ran.some((r) => /PKG="github:AdelEddarai\/adeloopcode"/.test(r.stdin)));
   // Kept on disk, owner-only.
   const kept = JSON.parse(await readFile(path.join(home, "hosts.json"), "utf8")) as { hosts: { ssh: string; port: number; how: string }[] };
   assert.equal(kept.hosts[0]!.ssh, "ada@hetzner");

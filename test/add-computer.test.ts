@@ -12,7 +12,7 @@ const LINK = `friday://computer?${new URLSearchParams({ h: "192.168.1.180,100.88
 
 test("one command to paste on the other machine, quoted for its shell; a link that could end the quote is refused", () => {
   assert.ok(JOIN_LINK.test(LINK), LINK);
-  assert.deepEqual(joinCommand(LINK), { unix: `npx -y github:splashxmoon/friday-code --join '${LINK}'`, windows: `npx -y github:splashxmoon/friday-code --join "${LINK}"` });
+  assert.deepEqual(joinCommand(LINK), { unix: `npx -y github:AdelEddarai/adeloopcode --join '${LINK}'`, windows: `npx -y github:AdelEddarai/adeloopcode --join "${LINK}"` });
   assert.throws(() => joinCommand("friday://computer?h=x'; rm -rf ~; '"), /isn't a link/);
   assert.throws(() => joinCommand("https://evil.example/x"), /isn't a link/);
 });
@@ -22,7 +22,7 @@ test("the SSH setup script is sound shell, starts Friday with the link as a serv
   const dir = mkdtempSync(path.join(tmpdir(), "fb-join-"));
   writeFileSync(path.join(dir, "join.sh"), script);
   execFileSync("sh", ["-n", path.join(dir, "join.sh")]);
-  assert.match(script, /"\$NPM" install --prefix "\$DIR"[^\n]*github:splashxmoon\/friday/);
+  assert.match(script, /"\$NPM" install --prefix "\$DIR"[^\n]*github:AdelEddarai\/adeloopcode/);
   assert.match(script, /sed 's\/%\/%%\/g'/, "systemd's % specifiers: the link's own doubled");
   assert.match(script, /"\$MAJOR" -ge 22/);
   assert.match(script, /FRIDAY_SERVICE=1/);

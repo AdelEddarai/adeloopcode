@@ -19,7 +19,7 @@
 export const JOIN_LINK = /^friday:\/\/computer\?[\w=&%.:,~+-]{10,1500}$/;
 
 /** The package the extra machine runs: the open-source Friday, from its repository. */
-export const PACKAGE = "github:splashxmoon/friday-code";
+export const PACKAGE = "github:AdelEddarai/adeloopcode";
 
 /** The one command to paste on the other machine, for its shell. */
 export function joinCommand(link: string): { unix: string; windows: string } {
@@ -70,10 +70,10 @@ mkdir -p "$DIR"
 chmod 700 "$DIR"
 say "FRIDAY_STEP install"
 PATH="$(dirname "$NODE"):$PATH" "$NPM" install --prefix "$DIR" --no-audit --no-fund --loglevel=error ${PACKAGE} >"$DIR/install.log" 2>&1 || { tail -n 20 "$DIR/install.log"; say "FRIDAY_ERROR install"; exit 25; }
-[ -e "$DIR/node_modules/.bin/friday" ] || { say "FRIDAY_ERROR install"; exit 25; }
+[ -e "$DIR/node_modules/.bin/acode" ] || { say "FRIDAY_ERROR install"; exit 25; }
 say "FRIDAY_INSTALLED"
 `;
-  const service = `BIN="$DIR/node_modules/.bin/friday"
+  const service = `BIN="$DIR/node_modules/.bin/acode"
 [ -e "$BIN" ] || { say "FRIDAY_ERROR install"; exit 25; }
 LOG="$DIR/friday.log"
 ENVS="FRIDAY_HOME=$DIR/data FRIDAY_SERVICE=1 FRIDAY_NO_OPEN=1"

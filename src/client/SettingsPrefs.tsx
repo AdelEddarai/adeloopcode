@@ -781,7 +781,7 @@ export function ResetRow() {
 // ── About ───────────────────────────────────────────────────────────────
 
 // The website's changelog, written for people, not GitHub's list of installers (Arun, 2026-11-05).
-const RELEASES = "https://www.tryfridaywork.com/changelog";
+const RELEASES = "https://github.com/AdelEddarai/adeloopcode/releases";
 
 /** Which Friday this is: the desktop app's version and its update, or the server's own; What's new and the release notes. */
 export function VersionRow() {

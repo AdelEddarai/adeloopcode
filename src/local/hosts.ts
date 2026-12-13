@@ -102,7 +102,7 @@ export function hostScript(o: { part: "install" | "service" | "remove"; pkg?: st
   const head = `set -e
 say() { printf '%s\\n' "$*"; }
 ${FIND_NODE}DIR="$HOME/.friday-host"
-BIN="$DIR/node_modules/.bin/friday"
+BIN="$DIR/node_modules/.bin/acode"
 say "FRIDAY_OS $(uname -srm)"
 `;
   // Its service stopped wherever it runs: systemd, launchd, or the background (its pid in running.json). Before a new install (a
@@ -136,7 +136,7 @@ ${stop}PKG="${pkg}"
 case "$PKG" in ./*) PKG="$DIR/\${PKG#./}" ;; esac
 PATH="$(dirname "$NODE"):$PATH" "$NPM" install --prefix "$DIR" --no-audit --no-fund --loglevel=error "$PKG" >"$DIR/install.log" 2>&1 || { tail -n 20 "$DIR/install.log"; say "FRIDAY_ERROR install"; exit 25; }
 [ -e "$BIN" ] || { say "FRIDAY_ERROR install"; exit 25; }
-say "FRIDAY_INSTALLED $("$NODE" -p 'require(process.argv[1]).version' "$DIR/node_modules/friday-work/package.json" 2>/dev/null || echo '?')"
+say "FRIDAY_INSTALLED $("$NODE" -p 'require(process.argv[1]).version' "$DIR/node_modules/acode-work/package.json" 2>/dev/null || echo '?')"
 `;
   }
   // The service: a port free there from the ones offered (free here too), then Friday run headless on it, and waited for.
