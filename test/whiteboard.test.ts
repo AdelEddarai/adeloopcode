@@ -1,8 +1,12 @@
 // The whiteboard's pure geometry (Whiteboard.tsx): bounds, hit-testing, moving, and fitting a
 // drawing into the panel. The canvas drawing itself is exercised by hand in the app.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { wbBbox, wbFitView, wbHit, wbTranslate, type WbEl } from "../src/client/Whiteboard.js";
+
+const css = readFileSync(new URL("../src/client/whiteboard.css", import.meta.url), "utf8");
+const tsx = readFileSync(new URL("../src/client/Whiteboard.tsx", import.meta.url), "utf8");
 
 const rect: WbEl = { id: "r", kind: "rect", x: 10, y: 20, w: 100, h: 50, color: "ink", width: 2 };
 const stroke: WbEl = { id: "s", kind: "stroke", pts: [[0, 0], [40, 30]], color: "ink", width: 4 };
@@ -38,4 +42,21 @@ test("fit centers the drawing and never enlarges past 2x", () => {
   assert.deepEqual(wbFitView([], 400, 300), { s: 1, tx: 0, ty: 0 });
   const tiny = wbFitView([{ ...rect, w: 4, h: 4 }], 400, 300);
   assert.equal(tiny.s, 2, "capped at 2x");
+});
+
+test("board chrome is namespaced wbd- so the app's own .wb-* rules (work.css) cannot restyle it", () => {
+  const classes = new Set(
+    [...tsx.matchAll(/className=(?:"([^"]+)"|\{`([^`]+)`\})/g)].flatMap((m) => (m[1] ?? m[2] ?? "").split(/[^a-z0-9-]+/i).filter((c) => c.startsWith("wbd"))),
+  );
+  assert.ok(classes.size > 10, `found ${classes.size} wbd classes`);
+  for (const c of classes) assert.ok(css.includes(`.${c}`) || c === "wbd", `style missing for .${c}`);
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/\.wb[- ,{:]/.test(bare), "whiteboard.css must not define .wb-* selectors (they collide with work.css)");
+  assert.ok(!/\bclassName=(?:"|\{`?)wb[- "]/.test(tsx), "Whiteboard.tsx must not use wb-* classes");
+});
+
+test("board layout reacts to its own pane width (container queries), not just the window", () => {
+  assert.ok(css.includes("@container wbd"), "container queries on the board's root");
+  assert.ok(!/@media\s*\(max-width/.test(css), "no window-width media queries for board chrome");
+  assert.ok(css.includes("container: wbd / inline-size"));
 });

@@ -7,8 +7,8 @@
  * dot grid, undo/redo). Drawn natively on canvas from a small vector model — no drawing library, works offline,
  * and the export is one PNG upload through the session's existing attachment flow.
  *
- * The board is kept per session in localStorage; the panel itself is kept mounted while hidden (Workbench
- * CSS_ONLY), so a drawing survives tab switches.
+ * The board is kept per session in localStorage; the tab body stays mounted while another tab is in front, so a drawing
+ * survives tab switches.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { uploadFile } from "./api.js";
@@ -237,7 +237,7 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
   const [view, setView] = useState<WbView>({ s: 1, tx: 0, ty: 0 });
   const [dots, setDots] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ id: string; x: number; y: number; value: string; isNew: boolean } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; x: number; y: number; w: number; size: number; value: string; isNew: boolean } | null>(null);
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -279,14 +279,18 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
     return () => clearTimeout(t);
   }, [els, sid]);
 
-  /* fit once on first open when there is a saved drawing */
+  // The tab is hidden with CSS (display: none) when another tab is in front; `active` mirrors that without depending on a caller passing shown.
+  const active = shown !== false;
+  /* fit once on first open when there is a saved drawing, as soon as the board has a real size */
   const fitted = useRef(false);
-  useEffect(() => {
-    if (fitted.current || !shown) return;
-    fitted.current = true;
+  const fitOnce = useCallback(() => {
+    if (fitted.current || !active) return;
     const wrap = wrapRef.current;
-    if (wrap && elsRef.current.length) setView(wbFitView(elsRef.current, wrap.clientWidth, wrap.clientHeight));
-  }, [shown]);
+    if (!wrap || !wrap.clientWidth || !wrap.clientHeight) return;
+    fitted.current = true;
+    if (elsRef.current.length) setView(wbFitView(elsRef.current, wrap.clientWidth, wrap.clientHeight));
+  }, [active]);
+  useEffect(fitOnce, [fitOnce]);
 
   /* ---------- render ---------- */
   const draw = useCallback(() => {
@@ -295,6 +299,7 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
     if (!canvas || !wrap) return;
     const w = wrap.clientWidth, h = wrap.clientHeight;
     if (!w || !h) return;
+    fitOnce();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
@@ -305,16 +310,6 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
     const v = viewRef.current;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (dots) {
-      const gap = 24 * v.s;
-      if (gap > 6) {
-        ctx.fillStyle = getComputedStyle(wrap).getPropertyValue("--wb-dot").trim() || "rgba(127,127,127,.35)";
-        const ox = ((v.tx % gap) + gap) % gap, oy = ((v.ty % gap) + gap) % gap;
-        ctx.beginPath();
-        for (let x = ox; x < w; x += gap) for (let y = oy; y < h; y += gap) ctx.arc(x * dpr, y * dpr, dpr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
     ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.tx, dpr * v.ty);
     for (const el of elsRef.current) drawEl(ctx, el, false);
     if (draftRef.current) drawEl(ctx, draftRef.current, false);
@@ -329,7 +324,7 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
         ctx.setLineDash([]);
       }
     }
-  }, [dots, selectedId]);
+  }, [selectedId, fitOnce]);
 
   useLayoutEffect(draw);
   useEffect(() => {
@@ -446,8 +441,9 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
       draftRef.current = null;
       const big = el.kind === "rect" || el.kind === "ellipse" ? el.w > 4 && el.h > 4 : Math.hypot(p[0] - d.from[0], p[1] - d.from[1]) > 4;
       if (big) {
-        commit([...elsRef.current, { ...el, id: newId() }]);
-        setSelectedId(el.id === "draft" ? null : el.id);
+        const id = newId();
+        commit([...elsRef.current, { ...el, id }]);
+        setSelectedId(id);
       }
       setFrame((n) => n + 1);
     } else if (d.mode === "move") {
@@ -468,8 +464,15 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
 
   /* ---------- text editing ---------- */
   const openEditor = (el: WbEl, isNew: boolean) => {
+    const v = viewRef.current;
     const [sx, sy] = toScreen([el.x, el.y]);
-    setEditing({ id: el.id, x: sx, y: sy, value: el.kind === "text" || el.kind === "sticky" ? el.text : "", isNew });
+    if (el.kind === "sticky") {
+      setEditing({ id: el.id, x: sx + 10 * v.s, y: sy + 8 * v.s, w: Math.max(120, (el.w - 20) * v.s), size: Math.max(11, 13 * v.s), value: el.text, isNew });
+    } else if (el.kind === "text") {
+      setEditing({ id: el.id, x: sx, y: sy - el.size * v.s * 0.9, w: Math.max(160, 240 * v.s), size: Math.max(11, el.size * v.s), value: el.text, isNew });
+    } else {
+      setEditing({ id: el.id, x: sx, y: sy, w: 190, size: 13, value: "", isNew });
+    }
   };
   const commitEdit = (saveIt: boolean) => {
     if (!editing) return;
@@ -537,7 +540,7 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
 
   /* ---------- keyboard (their shortcuts) ---------- */
   useEffect(() => {
-    if (!shown) return;
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
@@ -563,9 +566,18 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
         }
         return;
       }
-      if (k === "+" || k === "=") return zoomAt(1.2);
-      if (k === "-") return zoomAt(1 / 1.2);
-      if (e.shiftKey && k === "1") return fit();
+      if (k === "+" || k === "=") {
+        e.preventDefault();
+        return zoomAt(1.2);
+      }
+      if (k === "-") {
+        e.preventDefault();
+        return zoomAt(1 / 1.2);
+      }
+      if (e.shiftKey && k === "1") {
+        e.preventDefault();
+        return fit();
+      }
       if (k === "r") {
         setTool((cur) => {
           const at = SHAPES.indexOf(cur as Tool);
@@ -578,7 +590,7 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shown, undo, redo, zoomAt, fit, selectedId, commit]);
+  }, [active, undo, redo, zoomAt, fit, selectedId, commit]);
 
   /* ---------- export + send ---------- */
   const exportPng = useCallback(async (): Promise<string> => {
@@ -637,12 +649,20 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
   };
 
   const pct = Math.round(view.s * 100);
+  const gridGap = 24 * view.s;
 
   return (
-    <div className="wb" ref={wrapRef} data-tool={tool}>
+    <div className="wbd" ref={wrapRef} data-tool={tool}>
+      {dots && gridGap >= 7 && (
+        <div
+          className="wbd-grid"
+          aria-hidden="true"
+          style={{ backgroundSize: `${gridGap}px ${gridGap}px`, backgroundPosition: `${view.tx}px ${view.ty}px` }}
+        />
+      )}
       <canvas
         ref={canvasRef}
-        className="wb-canvas"
+        className="wbd-canvas"
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -652,8 +672,8 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
       />
       {editing && (
         <textarea
-          className="wb-edit"
-          style={{ left: editing.x, top: editing.y }}
+          className="wbd-edit"
+          style={{ left: editing.x, top: editing.y, width: editing.w, fontSize: editing.size }}
           autoFocus
           value={editing.value}
           onChange={(e) => setEditing({ ...editing, value: e.target.value })}
@@ -662,39 +682,42 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
             if (e.key === "Escape") commitEdit(false);
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commitEdit(true);
           }}
-          rows={3}
+          rows={2}
           aria-label="Note text"
         />
       )}
 
-      <div className="wb-rail" role="toolbar" aria-label="Board tools">
-        <ToolBtn t="select" cur={tool} set={setTool} label="Select (V)" d="M5 3l14 7-6 1.5L10 18z" />
-        <ToolBtn t="pan" cur={tool} set={setTool} label="Pan (H)" d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3M3 12l3 3M21 12l-3-3m3 3-3 3" />
-        <ToolBtn t="pen" cur={tool} set={setTool} label="Draw (P)" d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 19l-5 1z" />
-        <ToolBtn t="sticky" cur={tool} set={setTool} label="Sticky note (S)" d="M5 3h11l3 3v15H5zM16 3v4h4" />
-        <ToolBtn t="rect" cur={tool} set={setTool} label="Rectangle (R)" d="M4 5.5h16v13H4z" />
-        <ToolBtn t="ellipse" cur={tool} set={setTool} label="Ellipse" d="M12 4a8 7 0 1 0 0.001 0z" />
-        <ToolBtn t="line" cur={tool} set={setTool} label="Line" d="M5 19L19 5" />
-        <ToolBtn t="arrow" cur={tool} set={setTool} label="Arrow (A)" d="M4.5 19.5L19 5m0 0v6m0-6h-6" />
-        <ToolBtn t="text" cur={tool} set={setTool} label="Text (T)" d="M5 5h14M12 5v14" />
-        <ToolBtn t="eraser" cur={tool} set={setTool} label="Eraser (E)" d="M7 20l-3-3L15 6l3 3L11 16H7zM14 20h6" />
+      <div className="wbd-rail" role="toolbar" aria-label="Board tools">
+        <ToolBtn t="select" cur={tool} set={setTool} label="Select (V)" d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
+        <ToolBtn t="pan" cur={tool} set={setTool} label="Pan (H)" d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+        <span className="wbd-sep-v" aria-hidden="true" />
+        <ToolBtn t="sticky" cur={tool} set={setTool} label="Sticky note (S)" d="M5 4h14a1 1 0 0 1 1 1v9l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 19.5V14a.5.5 0 0 1 .5-.5H20" />
+        <ToolBtn t="pen" cur={tool} set={setTool} label="Pen (P)" d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />
+        <ToolBtn t="eraser" cur={tool} set={setTool} label="Eraser (E)" d="m7 21-4.3-4.3a1.9 1.9 0 0 1 0-2.8l9.6-9.6a1.9 1.9 0 0 1 2.8 0l5.6 5.6a1.9 1.9 0 0 1 0 2.8L13 21M22 21H7M5 11l8 8" />
+        <span className="wbd-sep-v" aria-hidden="true" />
+        <ToolBtn t="rect" cur={tool} set={setTool} label="Rectangle (R)" d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+        <ToolBtn t="ellipse" cur={tool} set={setTool} label="Ellipse" d="M12 5a8 7 0 1 0 0 14 8 7 0 0 0 0-14z" />
+        <ToolBtn t="line" cur={tool} set={setTool} label="Line" d="M5 19 19 5" />
+        <ToolBtn t="arrow" cur={tool} set={setTool} label="Arrow (A)" d="M5 19 19 5M11 5h8v8" />
+        <ToolBtn t="text" cur={tool} set={setTool} label="Text (T)" d="M5 6V4h14v2M12 4v16M9 20h6" />
       </div>
 
-      <div className="wb-opts" aria-label="Colour and stroke">
+      <div className="wbd-opts" aria-label="Colour and stroke">
         {(tool === "sticky" ? STICKY_FILLS : COLORS).map((c) => (
           <button
             key={c}
             type="button"
-            className={`wb-swatch${(tool === "sticky" ? stickyFill : color) === c ? " on" : ""}`}
+            className={`wbd-swatch${(tool === "sticky" ? stickyFill : color) === c ? " on" : ""}`}
             style={{ background: c === "ink" ? "var(--ink, #171717)" : c }}
             aria-label={c === "ink" ? "Ink" : c}
+            title={c === "ink" ? "Ink" : c}
             onClick={() => (tool === "sticky" ? setStickyFill(c) : setColor(c))}
           />
         ))}
         {tool !== "sticky" && (
-          <span className="wb-widths" role="group" aria-label="Stroke width">
+          <span className="wbd-widths" role="group" aria-label="Stroke width">
             {WIDTHS.map((w, i) => (
-              <button key={w} type="button" className={`wb-width${widthIdx === i ? " on" : ""}`} onClick={() => setWidthIdx(i)} aria-label={`Stroke ${w}`} aria-pressed={widthIdx === i}>
+              <button key={w} type="button" className={`wbd-width${widthIdx === i ? " on" : ""}`} onClick={() => setWidthIdx(i)} aria-label={`Stroke ${w}`} aria-pressed={widthIdx === i}>
                 <span style={{ height: Math.max(1.5, w / 2) }} />
               </button>
             ))}
@@ -702,36 +725,80 @@ export function WhiteboardPanel({ sid, invite, identity, send, shown }: { sid: s
         )}
       </div>
 
-      <div className="wb-actions">
-        <button type="button" className="wb-clear" onClick={clear} disabled={!els.length}>
+      <div className="wbd-actions">
+        <button type="button" className="wbd-clear" onClick={clear} disabled={!els.length} title="Clear the board">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+          </svg>
           {confirmClear ? "Clear all?" : "Clear"}
         </button>
-        <button type="button" className="wb-send" onClick={() => void sendToAgent()} disabled={!els.length || sending}>
-          {sending ? "Sending…" : "Send sketch to agent"}
+        <button type="button" className="wbd-send" onClick={() => void sendToAgent()} disabled={!els.length || sending} title="Send the sketch to the agent">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+          </svg>
+          <span className="wbd-send-wide">{sending ? "Sending…" : "Send sketch to agent"}</span>
+          <span className="wbd-send-short">{sending ? "Sending…" : "Send"}</span>
         </button>
       </div>
 
-      <div className="wb-zoombar" role="toolbar" aria-label="Board view">
-        <button type="button" className="wb-zbtn" onClick={undo} disabled={!past.length} title="Undo (⌘Z)" aria-label="Undo">↩</button>
-        <button type="button" className={`wb-zbtn${future.length ? "" : " dis"}`} onClick={redo} disabled={!future.length} title="Redo (⇧⌘Z)" aria-label="Redo">↪</button>
-        <span className="wb-sep" />
-        <button type="button" className="wb-zbtn" onClick={() => zoomAt(1 / 1.25)} title="Zoom out (−)" aria-label="Zoom out">−</button>
-        <button type="button" className="wb-pct" onClick={() => zoomAt(1 / view.s)} title="Actual size (100%)">{pct}%</button>
-        <button type="button" className="wb-zbtn" onClick={() => zoomAt(1.25)} title="Zoom in (+)" aria-label="Zoom in">+</button>
-        <span className="wb-sep" />
-        <button type="button" className="wb-zbtn" onClick={fit} title="Fit to screen (⇧1)" aria-label="Fit to screen">⤢</button>
-        <button type="button" className={`wb-zbtn${dots ? " on" : ""}`} onClick={() => setDots((d) => !d)} title="Dot grid" aria-label="Toggle dot grid" aria-pressed={dots}>⠿</button>
+      <div className="wbd-zoombar" role="toolbar" aria-label="Board view">
+        <button type="button" className="wbd-zbtn" onClick={undo} disabled={!past.length} title="Undo (⌘Z)" aria-label="Undo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10a5 5 0 0 1 0 10h-3" />
+          </svg>
+        </button>
+        <button type="button" className="wbd-zbtn" onClick={redo} disabled={!future.length} title="Redo (⇧⌘Z)" aria-label="Redo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m15 14 5-5-5-5" />
+            <path d="M20 9H10a5 5 0 0 0 0 10h3" />
+          </svg>
+        </button>
+        <span className="wbd-sep wbd-vsep" aria-hidden="true" />
+        <button type="button" className="wbd-zbtn wbd-zoom" onClick={() => zoomAt(1 / 1.25)} title="Zoom out (−)" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <button type="button" className="wbd-pct wbd-zoom" onClick={() => zoomAt(1 / view.s)} title="Actual size (100%)">
+          {pct}%
+        </button>
+        <button type="button" className="wbd-zbtn wbd-zoom" onClick={() => zoomAt(1.25)} title="Zoom in (+)" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+        <span className="wbd-sep wbd-vsep" aria-hidden="true" />
+        <button type="button" className="wbd-zbtn" onClick={fit} title="Fit to screen (⇧1)" aria-label="Fit to screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+        </button>
+        <button type="button" className={`wbd-zbtn${dots ? " on" : ""}`} onClick={() => setDots((d) => !d)} title="Dot grid" aria-label="Toggle dot grid" aria-pressed={dots}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" />
+          </svg>
+        </button>
       </div>
 
-      {status && <div className="wb-note" role="status">{status}</div>}
-      {!els.length && !editing && <div className="wb-hint">Sketch a layout, drop sticky notes on it — then send it to the agent to code.</div>}
+      {status && <div className="wbd-note" role="status">{status}</div>}
+      {!els.length && !editing && (
+        <div className="wbd-hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+            <path d="M8 9h4M8 12.5h8M8 16h5" />
+          </svg>
+          <strong>Sketch your idea</strong>
+          <span>Drop sticky notes, draw a layout — then send it to the agent to code.</span>
+        </div>
+      )}
     </div>
   );
 }
 
 function ToolBtn({ t, cur, set, label, d }: { t: Tool; cur: Tool; set: (t: Tool) => void; label: string; d: string }) {
   return (
-    <button type="button" className={`wb-btn${cur === t ? " on" : ""}`} onClick={() => set(t)} title={label} aria-label={label} aria-pressed={cur === t}>
+    <button type="button" className={`wbd-btn${cur === t ? " on" : ""}`} onClick={() => set(t)} title={label} aria-label={label} aria-pressed={cur === t}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={d} />
       </svg>
