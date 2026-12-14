@@ -2068,7 +2068,7 @@ export function App() {
           <div className="code-keep" hidden={!inCode}>
           <Suspense fallback={null}>
             <IdeChatContext.Provider value={ideChat}>
-              <CodeSurface identity={identity} sid={null} root={ideRoot} recent={ideFolders} onOpenRoot={openIdeRoot} />
+              <CodeSurface identity={identity} sid={null} root={ideRoot} recent={ideFolders} onOpenRoot={openIdeRoot} shown={inCode} />
             </IdeChatContext.Provider>
           </Suspense>
           </div>

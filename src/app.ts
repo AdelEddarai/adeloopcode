@@ -337,12 +337,25 @@ export async function sendAsset(req: http.IncomingMessage, res: http.ServerRespo
   const enc = COMPRESSIBLE.test(type) && length > 1024 ? (/\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gzip" : "") : "";
   const id = `${key}|${enc}`;
   let entry = packed.get(id);
+  if (entry) {
+    // LRU touch: the packed copies are capped (below), so what is served often stays.
+    packed.delete(id);
+    packed.set(id, entry);
+  }
   if (!entry) {
     entry = (async () => {
       const out = enc === "br" && br ? Buffer.from(br.buffer, br.byteOffset, br.byteLength) : enc === "br" ? await compressors.br(raw(), { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 9, [zlibConstants.BROTLI_PARAM_SIZE_HINT]: length } }) : enc === "gzip" ? await compressors.gzip(raw(), { level: 9 }) : raw();
       return { out, etag: `"${createHash("sha1").update(out).digest("base64url").slice(0, 22)}"` };
     })();
     packed.set(id, entry);
+    // The packed copies are a cache, with a cap: every asset-by-encoding Buffer stayed forever otherwise
+    // (the whole client, twice over, in a long-lived process). Insertion order is LRU order (touched above);
+    // a request already awaiting an evicted entry still gets its promise.
+    while (packed.size > 512) {
+      const oldest = packed.keys().next().value;
+      if (oldest === undefined) break;
+      packed.delete(oldest);
+    }
   }
   const { out, etag } = await entry;
   const head = { "Content-Type": type, "Cache-Control": cache, ETag: etag, Vary: "Accept-Encoding", ...(enc ? { "Content-Encoding": enc } : {}) };

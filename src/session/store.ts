@@ -137,7 +137,12 @@ interface Cached {
  */
 const DEFAULT_BUDGET = Number(process.env.SESSION_CACHE_BYTES ?? 32 * 1024 * 1024);
 // ponytail: a session count, not a size, caps the states; count their bytes if one state can grow large.
-const MAX_SESSIONS = 5000;
+// 1000, not 5000: a folded state (diffs, threads, sections) can be hundreds of KB, and states were the
+// part of the cache no byte budget counted — thousands of them stayed resident for the process's lifetime.
+const MAX_SESSIONS = (() => {
+  const v = Number(process.env.SESSION_CACHE_MAX);
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : 1000;
+})();
 /**
  * How recently a session must have been read for its events to be kept over budget. Dropping the events of a session in use
  * saves nothing: its next read, a second or two later, takes all of it from Redis again, and holds a second copy while it
@@ -536,13 +541,13 @@ export class SessionStore {
     const byAge = [...this.cache.entries()].sort((a, b) => a[1].used - b[1].used);
     if (this.cachedBytes > this.budget) {
       // Over budget on sessions in use (read within HOT_MS), the cache stays over: those are read again at once if dropped.
+      // Cold entries go whole (events and folded state): keeping the state kept its diffs/threads resident past
+      // every byte budget, and state() simply refolds from the log on its next read.
       const hot = Date.now() - this.hotMs;
-      for (const [, c] of byAge) {
+      for (const [sid, c] of byAge) {
         if (this.cachedBytes <= this.budget * 0.9) break;
-        if (!c.events || c === keep || c.used > hot) continue;
-        this.cachedBytes -= c.bytes;
-        c.events = null;
-        c.bytes = 0;
+        if (c === keep || c.used > hot) continue;
+        this.drop(sid);
       }
     }
     if (this.cache.size > MAX_SESSIONS) for (const [sid] of byAge.slice(0, this.cache.size - Math.floor(MAX_SESSIONS * 0.9))) this.drop(sid);

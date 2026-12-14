@@ -6,6 +6,7 @@ import net from "node:net";
 import path from "node:path";
 import { childEnv, childPath } from "./adapters.js";
 import { folderVars } from "./environment.js";
+import { own as ownProcess } from "./owned.js";
 import { stackFor } from "./stack.js";
 
 /**
@@ -40,6 +41,37 @@ interface Running {
   info: PreviewInfo;
   child?: ChildProcess;
   server?: http.Server;
+  /** Idle stop: a dev server nobody has asked about for a while is stopped (each is 200-500 MB; left running, they accumulated per folder forever). */
+  idle?: ReturnType<typeof setTimeout>;
+  /** Off the owned list (owned.ts) when this entry goes away by any path. */
+  unown?: () => void;
+}
+
+/** How long a preview may go unasked before it is stopped. 0 (ACODE_PREVIEW_IDLE_MS=0) means never. */
+const previewIdleMs = (): number => {
+  const v = Number(process.env.ACODE_PREVIEW_IDLE_MS);
+  return Number.isFinite(v) && process.env.ACODE_PREVIEW_IDLE_MS !== "" && process.env.ACODE_PREVIEW_IDLE_MS !== undefined ? v : 10 * 60_000;
+};
+
+function armIdle(cwd: string, entry: Running): void {
+  if (entry.idle) clearTimeout(entry.idle);
+  const ms = previewIdleMs();
+  if (ms <= 0) return;
+  entry.idle = setTimeout(() => stopPreview(cwd), ms);
+  entry.idle.unref?.();
+}
+
+/** A preview was asked about (status, a fetched page): it earns another idle span. */
+function touchPreview(cwd: string): void {
+  const entry = running.get(cwd);
+  if (entry) armIdle(cwd, entry);
+}
+
+function disarm(entry: Running): void {
+  if (entry.idle) clearTimeout(entry.idle);
+  entry.idle = undefined;
+  entry.unown?.();
+  entry.unown = undefined;
 }
 
 const running = new Map<string, Running>();
@@ -178,7 +210,10 @@ const portFree = (port: number) =>
 
 export async function startPreview(cwd: string, script?: string, envBase?: NodeJS.ProcessEnv, staticOnly = false, opts: { install?: boolean } = {}): Promise<PreviewInfo> {
   const current = running.get(cwd);
-  if (current) return current.info;
+  if (current) {
+    touchPreview(cwd);
+    return current.info;
+  }
   ended.delete(cwd);
 
   const options = await previewOptions(cwd);
@@ -198,7 +233,9 @@ export async function startPreview(cwd: string, script?: string, envBase?: NodeJ
     if (!options.static) throw new Error("Nothing to preview here: no dev/start/preview script in package.json, and no index.html.");
     const server = await serveStatic(cwd, port);
     const info: PreviewInfo = { cwd, command: "static files", port, url: `http://localhost:${port}`, startedAt: Date.now(), log, ready: true };
-    running.set(cwd, { info, server });
+    const entry: Running = { info, server };
+    running.set(cwd, entry);
+    armIdle(cwd, entry);
     return info;
   }
 
@@ -208,6 +245,7 @@ export async function startPreview(cwd: string, script?: string, envBase?: NodeJ
   const info: PreviewInfo = { cwd, command: `npm run ${chosen}`, port, url: `http://localhost:${port}`, startedAt: Date.now(), log, ready: false, stage: "starting" };
   const entry: Running = { info };
   running.set(cwd, entry);
+  armIdle(cwd, entry);
 
   // A project fresh from a download or a git clone has no node_modules, and
   // "vite: not found" is all its dev script can say. When the caller may run
@@ -219,6 +257,7 @@ export async function startPreview(cwd: string, script?: string, envBase?: NodeJ
     const code = await runToEnd(pm, pm === "npm" ? ["install", "--no-audit", "--no-fund"] : ["install"], cwd, { ...childEnv(envBase), PATH: childPath(), CI: "1" }, log, INSTALL_MS);
     if (running.get(cwd) !== entry) throw new Error("The preview was stopped while dependencies were installing.");
     if (code !== 0) {
+      disarm(entry);
       running.delete(cwd);
       throw new Error(`${pm} install ${code === null ? "took too long and was stopped" : `failed (exit ${code})`}.\n${log.slice(-8).join("\n")}`);
     }
@@ -236,6 +275,18 @@ export async function startPreview(cwd: string, script?: string, envBase?: NodeJ
     windowsHide: true,
   });
   entry.child = child;
+  // Registered with owned.ts: quitting ACode stops the dev server too, instead of leaving it (and its port) behind.
+  entry.unown = ownProcess({
+    alive: () => running.get(cwd)?.child === child,
+    signal: (sig) => {
+      if (sig === "SIGKILL" && process.platform !== "win32" && child.pid) {
+        try {
+          process.kill(-child.pid, "SIGKILL");
+        } catch {}
+      }
+      stopPreview(cwd);
+    },
+  });
 
   const note = (b: Buffer) => {
     for (const raw of b.toString().split("\n")) {
@@ -261,6 +312,7 @@ export async function startPreview(cwd: string, script?: string, envBase?: NodeJ
     info.ready = false;
     // Stopped by itself, not by stopPreview (which takes it out of `running` first): kept, for the panel's crash card.
     if (running.get(cwd)?.child === child) {
+      disarm(entry);
       running.delete(cwd);
       ended.set(cwd, { ...info, log: [...log], exitCode: code, endedAt: Date.now() });
     }
@@ -281,6 +333,7 @@ export async function startPreview(cwd: string, script?: string, envBase?: NodeJ
     await new Promise((r) => setTimeout(r, 300));
   }
   if (child.exitCode !== null) {
+    disarm(entry);
     running.delete(cwd);
     throw new Error(`${info.command} exited before serving anything.\n${log.slice(-8).join("\n")}`);
   }
@@ -377,6 +430,7 @@ function runToEnd(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessE
 export async function previewStatusLive(cwd: string): Promise<PreviewInfo | null> {
   const r = running.get(cwd);
   if (!r) return null;
+  touchPreview(cwd);
   const { info } = r;
   if (!info.ready && (r.server || (r.child && r.child.exitCode === null))) {
     const host = await reachableAt(info.port);
@@ -402,6 +456,7 @@ export function stopPreview(cwd: string): boolean {
   ended.delete(cwd);
   const r = running.get(cwd);
   if (!r) return false;
+  disarm(r);
   running.delete(cwd);
   const pid = r.child?.pid;
   // On Windows the script runs under a shell, and killing the shell leaves the
@@ -429,6 +484,7 @@ export function stopAllPreviews(): void {
  * machine: it can't reach 127.0.0.1 here, so the bytes travel over the link.
  */
 export async function fetchPreview(port: number, urlPath: string, asked?: unknown): Promise<{ status: number; type: string; body: string; location?: string }> {
+  for (const [cwd, entry] of running) if (entry.info.port === port) armIdle(cwd, entry);
   const p = urlPath.startsWith("/") ? urlPath : `/${urlPath}`;
   // The dev server may be on IPv4 or only on IPv6; ask whichever answers. Neither: say so now, not when the wait runs out.
   const host = await reachableAt(port);

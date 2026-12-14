@@ -41,6 +41,8 @@ export interface IdeViewProps {
   recent: ReadonlyArray<string | RecentFolder>;
   onOpenRoot: (root: string, sid?: string) => void;
   agentWorking?: string | null;
+  /** False while kept mounted out of sight (App's code-keep): the status poll pauses, so a hidden Code no longer holds VS Code alive forever through its heartbeat. */
+  shown?: boolean;
 }
 import { setQuietWhileTyping, typed } from "./quiet.js";
 import { openAgentsTask, useAgentsHere } from "./board-feed.js";
@@ -65,7 +67,7 @@ const MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)) || "Something went wrong.";
 
 export function CodeSurface(props: IdeViewProps) {
-  const look = useVsStatus(props.identity, true, props.root);
+  const look = useVsStatus(props.identity, props.shown ?? true, props.root);
   // Straight into VS Code, with nothing of ACode's in front (Arun, 2026-11-19: "get rid of the screen when you load into IDE for
   // the first time, it should just auto load into the IDE"): no folder is VS Code's own empty window, where one is chosen.
   return (
