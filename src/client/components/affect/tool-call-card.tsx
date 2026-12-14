@@ -16,18 +16,21 @@ import {
 
 /*
  * Tool Call Card (Tree) – one tool call of an AI agent, in a single self-contained file.
- * Delegation-tree style, flat: rows stacked flush with no card chrome — a hairline rail down the
- * left joins the calls, each row shows its status node on the rail (pulsing dot while running, a
- * plain check when done, a red cross on failure), the tool's icon, its name in mono, a one-line
- * summary of what it did (file, query, command), the duration, and a chevron. Click a row open
- * for the arguments/result (or the caller's rich body: a diff, a terminal) in a flat hairline
- * panel; long blocks cap hard with "Show all". Errors show the message and a Retry button.
- * ToolCallGroup folds several cards into one quiet line: "Used 3 tools · 2.4s".
+ * Delegation-tree style, flat (inspired by DesignMe's delegation-tree, MIT: status discs cut out
+ * of the rail, branches that tint as the flow reaches them): rows stacked flush with no card
+ * chrome — a hairline rail down the left joins the calls, each row shows its status mark on the
+ * rail (ring while queued, spinner while running, a filled disc with a tick or cross when it
+ * lands), the tool's icon, its name in mono, a one-line summary of what it did (file, query,
+ * command), the duration, and a chevron. Inside a group each row also draws a branch stub off the
+ * parent rail, tinted by its flow. Click a row open for the arguments/result (or the caller's
+ * rich body: a diff, a terminal) in a flat hairline panel; long blocks cap hard with "Show all".
+ * Errors show the message and a Retry button. ToolCallGroup folds several cards into one quiet
+ * line: "Used 3 tools · 2.4s".
  * Rows are memoised (value-compared) and share one 250ms clock while running, so a long session's
  * feed re-renders only what changed. The styles are injected below, no extra files needed.
  */
 
-export type ToolCallStatus = "running" | "success" | "error";
+export type ToolCallStatus = "queued" | "running" | "success" | "error";
 
 export type ToolCallCardProps = {
   /** Tool name as the agent calls it, shown in mono – e.g. "search_web" */
@@ -162,7 +165,13 @@ function ToolCallCardInner({
   const ms = status === "running" ? (measured ?? 0) : (duration ?? measured);
 
   const announce =
-    status === "running" ? `${name} running` : status === "success" ? `${name} finished` : `${name} failed${error ? `: ${error}` : ""}`;
+    status === "queued"
+      ? `${name} queued`
+      : status === "running"
+        ? `${name} running`
+        : status === "success"
+          ? `${name} finished`
+          : `${name} failed${error ? `: ${error}` : ""}`;
 
   return (
     <div
@@ -189,15 +198,18 @@ function ToolCallCardInner({
         }}
       >
         <span className="ui-tclc__node" data-status={status} aria-hidden="true">
-          {status === "running" && <span className="ui-tclc__dot" />}
+          {status === "queued" && <span className="ui-tclc__ring" />}
+          {status === "running" && <span className="ui-tclc__spin" />}
           {status === "success" && (
-            <svg className="ui-tclc__ok" viewBox="0 0 16 16">
-              <path d="M3.4 8.7 6.3 11.3 12.6 4.7" pathLength={1} />
+            <svg className="ui-tclc__disc is-ok" viewBox="0 0 16 16">
+              <circle cx="8" cy="8" r="7" />
+              <path d="M5.2 8.3 7.2 10.2 10.9 6" pathLength={1} />
             </svg>
           )}
           {status === "error" && (
-            <svg className="ui-tclc__err" viewBox="0 0 16 16">
-              <path d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8" />
+            <svg className="ui-tclc__disc is-err" viewBox="0 0 16 16">
+              <circle cx="8" cy="8" r="7" />
+              <path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" />
             </svg>
           )}
         </span>
@@ -589,9 +601,12 @@ const css = /* css */ `
   --ui-tclc-line: var(--aui-border, rgba(0, 0, 0, 0.09));
   --ui-tclc-wash: var(--aui-subtle, rgba(0, 0, 0, 0.04));
   --ui-tclc-code: var(--aui-code, #fafafa);
-  --ui-tclc-accent: rgba(0, 96, 226, 0.8);
+  --ui-tclc-cut: var(--aui-surface, #ffffff);
+  --ui-tclc-accent: rgba(0, 96, 226, 0.85);
+  --ui-tclc-flow: color-mix(in srgb, rgba(0, 96, 226, 0.85) 38%, var(--ui-tclc-line));
   --ui-tclc-ok: var(--aui-success, #1a7f37);
   --ui-tclc-red: var(--aui-red, #d92d20);
+  --ui-tclc-badflow: color-mix(in srgb, var(--aui-red, #d92d20) 55%, var(--ui-tclc-line));
   --ui-tclc-red-bg: color-mix(in srgb, var(--aui-red, #d92d20) 6%, transparent);
   --ui-tclc-key: rgba(0, 0, 0, 0.88);
   --ui-tclc-str: color-mix(in srgb, var(--aui-cyan, #0e7295) 90%, transparent);
@@ -611,10 +626,11 @@ const css = /* css */ `
 .ui-tclc *,
 .ui-tclc-group * { box-sizing: border-box; }
 
-/* The delegation tree: one hairline rail down the left, a status node on it per row, rows flush.
-   No card, no shadow, no tile: the line and the nodes say what is running, done, or failed. */
+/* The delegation tree: one hairline rail down the left, a status mark on it per row, rows flush.
+   No card, no shadow, no tile: the line and the marks say what is queued, running, done, or failed. */
 .ui-tclc,
-.ui-tclc-group { position: relative; }
+.ui-tclc-group { position: relative; animation: ui-tclc-in 180ms ease both; }
+@keyframes ui-tclc-in { from { opacity: 0; } }
 .ui-tclc::before,
 .ui-tclc-group::before {
   content: "";
@@ -626,6 +642,23 @@ const css = /* css */ `
   background: var(--ui-tclc-line);
   pointer-events: none;
 }
+/* A branch stub off the parent rail, for rows inside a group: grey while queued, tinted once the
+   flow reaches the row, the bad colour for a failed one. It draws in as the row lands. */
+.ui-tclc-group__list .ui-tclc::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 15px;
+  width: 14px;
+  height: 1px;
+  background: var(--ui-tclc-line);
+  transform-origin: left;
+  animation: ui-tclc-stub 240ms var(--ui-tclc-ease) both;
+  pointer-events: none;
+}
+.ui-tclc-group__list .ui-tclc[data-status="running"]::after { background: var(--ui-tclc-flow); }
+.ui-tclc-group__list .ui-tclc[data-status="error"]::after { background: var(--ui-tclc-badflow); }
+@keyframes ui-tclc-stub { from { transform: scaleX(0); } }
 .ui-tclc-sr {
   position: absolute;
   width: 1px;
@@ -648,6 +681,8 @@ const css = /* css */ `
   border-radius: 6px;
   cursor: pointer;
 }
+.ui-tclc[data-open] > .ui-tclc__head,
+.ui-tclc-group[data-open] > .ui-tclc-group__head { background: var(--ui-tclc-wash); }
 .ui-tclc__head:focus-visible,
 .ui-tclc-group__head:focus-visible,
 .ui-tclc__copy:focus-visible,
@@ -666,7 +701,8 @@ const css = /* css */ `
   .ui-tclc__retry:hover { background: var(--ui-tclc-wash); }
 }
 
-/* Status node on the rail: pulsing dot while running, a plain check when done, a cross on failure. */
+/* Status marks on the rail, cut out of the line by a surface-coloured ring: a hollow ring while
+   queued, a spinner while running, a filled disc with a white tick or cross once it lands. */
 .ui-tclc__node {
   position: relative;
   z-index: 1;
@@ -676,23 +712,44 @@ const css = /* css */ `
   display: grid;
   place-items: center;
 }
-.ui-tclc__dot {
-  width: 7px;
-  height: 7px;
+.ui-tclc__ring {
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--ui-tclc-accent);
-  animation: ui-tclc-pulse 1.2s ease-in-out infinite;
+  background: var(--ui-tclc-cut);
+  box-shadow: inset 0 0 0 1.75px var(--ui-tclc-faint);
 }
-@keyframes ui-tclc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.ui-tclc__node svg { width: 12px; height: 12px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ui-tclc__ok path {
-  stroke: var(--ui-tclc-ok);
-  stroke-width: 1.8;
+.ui-tclc__spin {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--ui-tclc-accent) 22%, var(--ui-tclc-cut));
+  border-top-color: var(--ui-tclc-accent);
+  background: var(--ui-tclc-cut);
+  animation: ui-tclc-rot 0.8s linear infinite;
+}
+@keyframes ui-tclc-rot { to { transform: rotate(360deg); } }
+.ui-tclc__disc {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ui-tclc-cut);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ui-tclc__disc.is-ok circle { fill: var(--ui-tclc-ok); }
+.ui-tclc__disc.is-ok path {
+  stroke: #fff;
+  stroke-width: 1.9;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: ui-tclc-draw 300ms var(--ui-tclc-ease) forwards;
 }
-.ui-tclc__err path { stroke: var(--ui-tclc-red); stroke-width: 1.8; }
+.ui-tclc__disc.is-err circle { fill: var(--ui-tclc-red); }
+.ui-tclc__disc.is-err path { stroke: #fff; stroke-width: 1.9; }
 @keyframes ui-tclc-draw { to { stroke-dashoffset: 0; } }
 
 .ui-tclc__icon {
@@ -724,6 +781,7 @@ const css = /* css */ `
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ui-tclc[data-status="queued"] .ui-tclc__name { color: var(--ui-tclc-faint); font-weight: 500; }
 .ui-tclc__summary {
   flex: 1 1 0;
   min-width: 0;
@@ -732,6 +790,7 @@ const css = /* css */ `
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ui-tclc[data-status="running"] .ui-tclc__summary { color: var(--ui-tclc-ink); }
 
 .ui-tclc__time {
   flex: none;
@@ -892,7 +951,8 @@ const css = /* css */ `
 }
 .ui-tclc__retry svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Group: the same row, its last tools' icons where a single row's icon sits. */
+/* Group: the same row, its last tools' icons where a single row's icon sits; a small accent dot
+   while anything in it runs. */
 .ui-tclc-group__stack {
   display: flex;
   align-items: center;
@@ -909,6 +969,18 @@ const css = /* css */ `
   overflow: hidden;
   white-space: nowrap;
 }
+.ui-tclc-group[data-running] .ui-tclc-group__label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ui-tclc-accent);
+  margin-right: 7px;
+  display: inline-block;
+  vertical-align: 1px;
+  animation: ui-tclc-pulse 1.2s ease-in-out infinite;
+}
+@keyframes ui-tclc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .ui-tclc-group__label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -921,6 +993,6 @@ const css = /* css */ `
 @media (prefers-reduced-motion: reduce) {
   .ui-tclc *,
   .ui-tclc-group * { animation: none !important; transition: none !important; }
-  .ui-tclc__ok path { stroke-dashoffset: 0; }
+  .ui-tclc__disc.is-ok path { stroke-dashoffset: 0; }
 }
 `;

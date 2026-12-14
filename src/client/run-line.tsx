@@ -292,7 +292,7 @@ export function RunLine({ blocks, live, since, took, waiting = false, writing = 
                 );
               }
               const x = f.step!;
-              const status: ToolCallStatus = x.state === "running" ? "running" : x.state === "failed" ? "error" : "success";
+              const status: ToolCallStatus = x.state === "running" ? "running" : x.state === "failed" ? "error" : x.state === "waiting" ? "queued" : "success";
               return (
                 <ToolCallCard
                   key={x.id}
