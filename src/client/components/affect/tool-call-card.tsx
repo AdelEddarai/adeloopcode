@@ -172,6 +172,16 @@ function ToolCallCardInner({
   const measured = useStopwatch(status === "running", startedAt, false);
   const ms = status === "running" ? (measured ?? 0) : (duration ?? measured);
 
+  // A command call (args carry `command`): drawn as a terminal below, live output included.
+  const cmdRaw = !body && args && typeof args === "object" ? (args as { command?: unknown }).command : undefined;
+  const cmd = typeof cmdRaw === "string" && cmdRaw.trim() ? cmdRaw : null;
+  const cmdOut = useMemo(() => {
+    if (!cmd || result === undefined) return "";
+    const { text } = toText(result);
+    const clean = text.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
+    return clean.length > 8000 ? `… ${clean.slice(-8000)}` : clean;
+  }, [cmd, result]);
+
   const announce =
     status === "queued"
       ? `${name} queued`
@@ -259,17 +269,30 @@ function ToolCallCardInner({
               </div>
             )}
             {body && <div className="ui-tclc__rich">{body}</div>}
-            {!body && args !== undefined && <CodeSection label="Arguments" value={args} cap={maxCodeHeight} />}
-            {body ? null : result !== undefined ? (
-              <CodeSection label="Result" value={result} cap={maxCodeHeight} />
-            ) : status === "running" ? (
-              <div className="ui-tclc__section">
-                <div className="ui-tclc__section-head">
-                  <span className="ui-tclc__label">Result</span>
+            {!body && cmd ? (
+              /* A command call drawn as the terminal it runs in, live or done, instead of its raw JSON. */
+              <div className="ui-tclc__term">
+                <div className="ui-tclc__term-cmd">
+                  <span aria-hidden="true">$</span>
+                  <span>{cmd}</span>
                 </div>
-                <p className="ui-tclc__pending">Waiting for result…</p>
+                {cmdOut ? <pre className="ui-tclc__term-out">{cmdOut}</pre> : <p className="ui-tclc__term-wait">{status === "running" ? "Running…" : "No output"}</p>}
               </div>
-            ) : null}
+            ) : (
+              <>
+                {!body && args !== undefined && <CodeSection label="Arguments" value={args} cap={maxCodeHeight} />}
+                {body ? null : result !== undefined ? (
+                  <CodeSection label="Result" value={result} cap={maxCodeHeight} />
+                ) : status === "running" ? (
+                  <div className="ui-tclc__section">
+                    <div className="ui-tclc__section-head">
+                      <span className="ui-tclc__label">Result</span>
+                    </div>
+                    <p className="ui-tclc__pending">Waiting for result…</p>
+                  </div>
+                ) : null}
+              </>
+            )}
             {!body && args === undefined && result === undefined && status === "success" && (
               <p className="ui-tclc__pending">No arguments or result.</p>
             )}
@@ -1013,6 +1036,39 @@ const css = /* css */ `
 }
 .ui-tclc-group__failed { flex: none; color: var(--ui-tclc-red); font-size: 11.5px; font-weight: 500; }
 .ui-tclc-group__time { flex: none; color: var(--ui-tclc-faint); font-family: var(--ui-tclc-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* A command call as a terminal: dark inset, bright command line, soft output; red-tinted on failure. */
+.ui-tclc__term { overflow: hidden; border: 1px solid var(--ui-tclc-line); border-radius: 6px; background: #101418; }
+.ui-tclc[data-status="error"] .ui-tclc__term { border-color: var(--ui-tclc-badflow); }
+.ui-tclc__term-cmd {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f2f5f9;
+  font-family: var(--ui-tclc-mono);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ui-tclc__term-cmd > span:first-child { color: #7ee787; user-select: none; flex: none; }
+.ui-tclc[data-status="error"] .ui-tclc__term-cmd { background: color-mix(in srgb, var(--ui-tclc-red) 12%, transparent); }
+.ui-tclc__term-out {
+  max-height: 260px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  color: #c9d4e3;
+  font-family: var(--ui-tclc-mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ui-tclc__term-wait { margin: 0; padding: 8px 10px; color: #8b98ab; font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-tclc *,

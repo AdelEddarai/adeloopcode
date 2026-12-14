@@ -145,9 +145,13 @@ export function StepBody({ s }: { s: Step }) {
   return <Body s={s} raw={raw} kind={stepKind(s)} />;
 }
 
+/** ANSI colour escapes in a command's output: stripped for the terminal block (it has its own colours). */
+const stripAnsi = (s: string) => s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
+
 /** The step opened: what the call did, drawn as what it is. */
 function Body({ s, raw, kind }: { s: Step; raw: RawCall; kind: ReturnType<typeof stepKind> }) {
-  const t = useMemo(() => tailOf(raw.output), [raw.output]);
+  const [copied, setCopied] = useState(false);
+  const t = useMemo(() => tailOf(stripAnsi(raw.output)), [raw.output]);
   const counts = useMemo(() => (kind === "test" ? testCounts(raw.output) : null), [raw.output, kind]);
   const hits = useMemo(() => (kind === "search" ? searchHits(raw.output) : null), [raw.output, kind]);
   if (kind === "run" || kind === "test") {
@@ -184,9 +188,25 @@ function Body({ s, raw, kind }: { s: Step; raw: RawCall; kind: ReturnType<typeof
             ))}
           </ul>
         )}
-        <div className="rs-term">
+        <div className={`rs-term${s.state === "failed" ? " bad" : ""}`}>
           <div className="rs-term-cmd">
-            <span aria-hidden="true">{PROMPT}</span> {s.target}
+            <span aria-hidden="true">{PROMPT}</span>
+            <span>{s.target}</span>
+            {(s.state === "failed" || (raw.ms !== undefined && raw.ms >= 300)) && <span className="rs-term-meta">{s.state === "failed" ? "failed" : took(raw.ms!)}</span>}
+            <button
+              type="button"
+              className="rs-term-copy"
+              aria-label={copied ? "Copied" : "Copy command and output"}
+              title={copied ? "Copied" : "Copy command and output"}
+              onClick={() => {
+                void navigator.clipboard?.writeText(`${PROMPT} ${s.target ?? ""}\n${stripAnsi(raw.output)}`).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1400);
+                });
+              }}
+            >
+              {copied ? <CheckIcon className="size-3.5" /> : <span aria-hidden="true" style={{ fontSize: 11 }}>⧉</span>}
+            </button>
           </div>
           <pre className="rs-term-out">
             {t.before > 0 && <span className="rs-term-more">{`… ${t.before} lines before\n`}</span>}
