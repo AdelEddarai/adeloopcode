@@ -428,9 +428,18 @@ export function Workbench({
   const [openTabs, setOpenTabs] = useState<Tab[]>(() => {
     try {
       const v = JSON.parse(localStorage.getItem(tabsKey) ?? "[]") as unknown;
-      return Array.isArray(v) ? ([...new Set(v.map((t) => (typeof t === "string" && MERGED[t as Tab]) || t).filter((t) => typeof t === "string" && offered(t)))] as Tab[]) : [];
+      const saved = Array.isArray(v) ? ([...new Set(v.map((t) => (typeof t === "string" && MERGED[t as Tab]) || t).filter((t) => typeof t === "string" && offered(t)))] as Tab[]) : [];
+      // The Board starts among the tabs (beside Terminal and Browser, where people reach for it), once per
+      // session: seeded a single time, so closing it stays closed like any other tab.
+      try {
+        if (!localStorage.getItem(`${tabsKey}.wb-seeded`)) {
+          localStorage.setItem(`${tabsKey}.wb-seeded`, "1");
+          if (!saved.includes("whiteboard")) saved.push("whiteboard");
+        }
+      } catch { /* storage blocked: the + menu still offers it */ }
+      return saved.length ? saved : (["whiteboard"] as Tab[]);
     } catch {
-      return [];
+      return ["whiteboard"] as Tab[];
     }
   });
   const keepTabs = (next: Tab[]) => {
