@@ -87,6 +87,21 @@ export function useMode(): [ACodeMode, (m: ACodeMode) => void] {
 }
 
 /**
+ * Is Code mode (the embedded VS Code) part of this install at all? Off by default: code-server plus a whole editor
+ * iframe per window is hundreds of MB and constant CPU for a surface many installs never open, and it made the app
+ * feel slow and heavy everywhere else. Agents is the product; Code is opt-in — `localStorage["acode.code.enabled"]="1"`
+ * and a reload brings the switch and the editor back. Nothing server-side changes: the runner's VS Code is simply
+ * never asked to start.
+ */
+export function codeEnabled(): boolean {
+  try {
+    return localStorage.getItem("acode.code.enabled") === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Which editor Code shows: real VS Code (an optional download, ide/VsCodeView.tsx) or ACode's own (ide/IdeView.tsx). VS Code is
  * the default where it can run; where it can't, or is not installed and the person says so, ACode's own fills in. Kept between
  * runs. Opening a file from elsewhere (openInCode) reaches either: VsCodeView and IdeView both listen for "acode:ide-open"

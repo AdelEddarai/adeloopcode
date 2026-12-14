@@ -94,7 +94,7 @@ function Seen() {
   useEffect(() => void import("./seen.js"), []);
   return null;
 }
-import { folderOf, foldersOf, getMode, ideKey, IdeChatContext, restoredIdeRoot, setIdeRoot, setMode as setViewMode, swapMode, toggleMode, useIdeRoot, useMode, wantReview, type IdeChat } from "./ide/mode.js";
+import { codeEnabled, folderOf, foldersOf, getMode, ideKey, IdeChatContext, restoredIdeRoot, setIdeRoot, setMode as setViewMode, swapMode, toggleMode, useIdeRoot, useMode, wantReview, type IdeChat } from "./ide/mode.js";
 import { addCodeChat, codeChatFor, codeChatSids, dropLinkedChat, isCodeChat, linkCodeChat, loadCodeChats, onCodeChatsChange, showCodeChat, updateCodeChat } from "./ide/code-chats.js";
 import { toolName } from "../ready.js";
 import { askToShowDiff } from "./focusDiff.js";
@@ -1180,7 +1180,7 @@ export function App() {
       // ⌘E: Agents or Code (open-source edition). Not while typing in a box (the chat's, a search field), but the editor is
       // typing too and is where it is most wanted, so it counts as the IDE; and off the Mac Ctrl+E is the shell's "end of line",
       // so it is left to the terminal.
-      if (mod && !e.shiftKey && !e.altKey && k === "e" && isLocal()) {
+      if (mod && !e.shiftKey && !e.altKey && k === "e" && isLocal() && codeEnabled()) {
         const t = e.target instanceof Element ? e.target : null;
         const inEditor = !!t?.closest(".cm-editor");
         const inTerminal = !!t?.closest(".xterm") && !e.metaKey;
@@ -1539,7 +1539,7 @@ export function App() {
   const inAgents = route.kind === "agents";
   // Agents or Code. Code takes the window's main area (and the rail and list stay away), with the session last open in it.
   const [viewMode] = useMode();
-  const inCode = isLocal() && viewMode === "code" && !!identity.id;
+  const inCode = isLocal() && codeEnabled() && viewMode === "code" && !!identity.id;
   // Code's own palette actions (ide/palette-page.ts), loaded the first time Code shows: Agents' first screen doesn't carry them.
   const [codeActions, setCodeActions] = useState<typeof CodeActions | null>(null);
   useEffect(() => {
@@ -1557,7 +1557,7 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [inCode, codeKept]);
   useEffect(() => {
-    if (!isLocal() || !identity.id) return;
+    if (!isLocal() || !codeEnabled() || !identity.id) return;
     const warm = () => setCodeKept(true);
     window.addEventListener("acode:code-warm", warm);
     // Deliberately no auto-start a few seconds after launch: that booted a whole editor (iframe + code-server
@@ -1573,7 +1573,7 @@ export function App() {
       // A preference: without it Code warms on the pointer instead.
     }
   }, [inCode]);
-  const codeMounted = isLocal() && !!identity.id && (inCode || codeKept);
+  const codeMounted = isLocal() && codeEnabled() && !!identity.id && (inCode || codeKept);
   const lastSid = useRef<string | null>(null);
   if (activeSid) lastSid.current = activeSid;
   // The folder Code shows: only one the person chose (mode.ts setIdeRoot). None at first: Code opens on its start screen.

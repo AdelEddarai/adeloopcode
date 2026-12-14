@@ -312,7 +312,10 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
   let dirty = !!notice || unindexed;
   /** When a save last went through: the file's own time until this ACode has saved. */
   let savedAt: number | null = await stat(file).then((s) => s.mtimeMs, () => null);
-  let timer: NodeJS.Timeout | null = null;
+  /** When the last FULL save (data.json rewritten whole) went through: the file's own time until this process saves. */
+  let lastFullAt = savedAt;
+  let logTimer: NodeJS.Timeout | null = null;
+  let fullTimer: NodeJS.Timeout | null = null;
   let saving: Promise<void> = Promise.resolve();
   let closing = false;
   /** Saving fails now, and how many times in a row: each try waits twice as long as the last, to a minute. */
@@ -324,28 +327,53 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
     const s = state();
     for (const l of listeners) l(s);
   };
-  const schedule = (ms: number) => {
+  /**
+   * How rarely the whole file is rewritten. The dump reads every key and stringifies the lot synchronously — with
+   * agents writing constantly that was a multi-hundred-ms stall every couple of seconds. The logs (the part that
+   * matters, and mostly grows) still flush every `saveMs` between full saves; a crash in between leaves data.json's
+   * index stale, which load() already handles by reading the log files whole. flush()/close() always save in full.
+   */
+  const FULL_MS = saveMs >= 1000 ? 30_000 : saveMs;
+  const scheduleFull = (ms: number) => {
     if (closing) return;
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => void save(), ms);
-    timer.unref?.();
+    if (fullTimer) clearTimeout(fullTimer);
+    fullTimer = setTimeout(() => void save(true), ms);
+    fullTimer.unref?.();
   };
-  const save = (): Promise<void> => {
-    timer = null;
-    if (!dirty) return saving;
-    dirty = false;
+  const scheduleLogs = (ms: number) => {
+    if (closing) return;
+    if (logTimer) clearTimeout(logTimer);
+    logTimer = setTimeout(() => void save(false), ms);
+    logTimer.unref?.();
+  };
+  /** The next full save is due at most FULL_MS after the last one, however busy the writes are. */
+  const scheduleFullCapped = () => {
+    if (closing || fullTimer) return;
+    scheduleFull(lastFullAt === null ? FULL_MS : Math.max(0, FULL_MS - (Date.now() - lastFullAt)));
+  };
+  const save = (full: boolean): Promise<void> => {
+    if (full) {
+      fullTimer = null;
+      if (!dirty) return saving;
+      dirty = false;
+    } else {
+      logTimer = null;
+      if (!logs.dirty()) return saving;
+    }
     saving = saving
       .then(async () => {
         await mkdir(logsDir, { recursive: true, mode: 0o700 });
         // The logs first: data.json names them, so it never names one whose file isn't written yet. Only what changed: a log added
         // to gets its new entries added to its file, one changed in place (or never saved yet) is written whole (logs.ts save).
         await logs.save();
-        // The file it replaces is kept as the last good copy (renamed, so it costs nothing).
-        await writeAtomic(file, JSON.stringify(await dump(raw, logs)), { mode: 0o600, backup: bak });
+        if (full) {
+          // The file it replaces is kept as the last good copy (renamed, so it costs nothing).
+          await writeAtomic(file, JSON.stringify(await dump(raw, logs)), { mode: 0o600, backup: bak });
+        }
       })
       .then(
         () => {
-          savedAt = Date.now();
+          if (full) savedAt = lastFullAt = Date.now();
           if (!failing) return;
           console.log(`[acode] saving works again (after ${failures} ${failures === 1 ? "try" : "tries"}).`);
           failing = undefined;
@@ -364,17 +392,18 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
             tell();
           }
           // Tried again by itself: two seconds, then four, eight, up to a minute between tries, until it goes through.
-          schedule(Math.min(saveMs * 2 ** (failures - 1), RETRY_MAX_MS));
+          scheduleFull(Math.min(saveMs * 2 ** (failures - 1), RETRY_MAX_MS));
         },
       );
     return saving;
   };
   const changed = () => {
     dirty = true;
-    if (!timer) schedule(saveMs);
+    if (!logTimer) scheduleLogs(saveMs);
+    scheduleFullCapped();
   };
   // A notice just made is saved soon, so it is there after a restart even if nothing else changes first.
-  if (dirty) schedule(saveMs);
+  if (dirty) scheduleFull(saveMs);
   const redis = watched(raw, changed, logs);
   // The bus's own connection: the same data, its own subscriptions.
   const sub = raw.duplicate() as Redis;
@@ -389,7 +418,7 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
       tell();
     },
     http: (req, res, url) => savesHttp(saves, req, res, url),
-    last: () => ({ savedAt, pending: dirty || !!timer || logs.dirty() }),
+    last: () => ({ savedAt, pending: dirty || !!fullTimer || !!logTimer || logs.dirty() }),
   };
   return {
     redis,
@@ -397,15 +426,20 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
     saves,
     logs,
     flush: async () => {
-      if (timer) clearTimeout(timer);
-      timer = null;
-      await save();
+      if (logTimer) clearTimeout(logTimer);
+      if (fullTimer) clearTimeout(fullTimer);
+      logTimer = fullTimer = null;
+      // flush() is "write what changed now": always a full save, logs included.
+      if (logs.dirty()) dirty = true;
+      await save(true);
     },
     close: async () => {
-      if (timer) clearTimeout(timer);
-      timer = null;
+      if (logTimer) clearTimeout(logTimer);
+      if (fullTimer) clearTimeout(fullTimer);
+      logTimer = fullTimer = null;
       closing = true;
-      await save();
+      if (logs.dirty()) dirty = true;
+      await save(true);
       listeners.clear();
       sub.disconnect();
       raw.disconnect();

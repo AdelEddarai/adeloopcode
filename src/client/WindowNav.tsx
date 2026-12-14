@@ -3,7 +3,7 @@ import { CodeCrewToggle } from "./WorkMode.js";
 import { isLocal } from "./edition.js";
 import { MenuButton, uiZoom, type MenuItem } from "./ui.js";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { ideKey, ideParts, setIdeRoot, useMode } from "./ide/mode.js";
+import { codeEnabled, ideKey, ideParts, setIdeRoot, useMode } from "./ide/mode.js";
 import "./ide/agent-panel.css";
 
 /**
@@ -50,8 +50,9 @@ export function WindowNav({ open, onToggle, what = "sessions", working, needs, c
         <Icon name="search" size={16} />
       </button>
       {/* Agents or Code, after Search, whether or not the sidebar is open (Arun, 2026-11-19: "a toggle for switching back and forth
-          with our current ADE to the IDE"). The open-source edition only: the IDE runs on this computer. */}
-      {isLocal() && (
+          with our current ADE to the IDE"). The open-source edition only: the IDE runs on this computer. Hidden entirely
+          while Code is disabled (mode.ts codeEnabled: off by default, opt-in). */}
+      {isLocal() && codeEnabled() && (
         // Pointing at it starts Code loading out of sight (App's acode:code-warm), so the switch finds VS Code on its way.
         <span className="win-nav-mode-wrap" onPointerOver={mode === "agents" ? warmCode : undefined} onFocus={mode === "agents" ? warmCode : undefined}>
         <MenuButton
