@@ -18,6 +18,8 @@ const VerifyPane = lazy(() => import("./VerifyPane.js").then((m) => ({ default: 
 const CanvasPane = lazy(() => import("./canvas-pane.js").then((m) => ({ default: m.CanvasPane })));
 const WhiteboardPanel = lazy(() => import("./Whiteboard.js").then((m) => ({ default: m.WhiteboardPanel })));
 const NotebookPanel = lazy(() => import("./NotebookPanel.js").then((m) => ({ default: m.NotebookPanel })));
+const SheetPanel = lazy(() => import("./SheetPanel.js").then((m) => ({ default: m.SheetPanel })));
+const SchematicPanel = lazy(() => import("./SchematicPanel.js").then((m) => ({ default: m.SchematicPanel })));
 
 /**
  * What a tab group's tab shows, for every kind but the chat (TabGroups.tsx; Arun, 2026-12-05: "reuse existing components, do not
@@ -207,6 +209,20 @@ export default function TabBody({ tab, ctx }: { tab: Tab; ctx: BodyCtx }) {
         </Suspense>
       );
     }
+    case "sheet": {
+      const change = changeOf(state, events, tab.key);
+      return (
+        <Suspense fallback={null}>
+          <SheetPanel sid={sid} invite={invite} path={tab.key} {...(change ? { lane: change.lane } : {})} {...(cwd ? { cwd } : {})} state={state} send={send} identity={identity} shown={ctx.shown} />
+        </Suspense>
+      );
+    }
+    case "schematic":
+      return (
+        <Suspense fallback={null}>
+          <SchematicPanel path={tab.key} {...(cwd ? { cwd } : {})} identity={identity} shown={ctx.shown} />
+        </Suspense>
+      );
     case "changes":
       return (
         <ChangesPanel

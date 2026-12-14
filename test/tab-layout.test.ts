@@ -304,6 +304,9 @@ test("every side panel view is a tab kind of its own, one of each, named as the 
   // gated on the Jupyter connection in TabGroups, so VIEW_MENU itself stays connection-free.
   assert.ok(TAB_KINDS.includes("notebook"));
   assert.equal(KIND_ICON.notebook, "notebook");
+  assert.ok(TAB_KINDS.includes("sheet") && TAB_KINDS.includes("schematic"));
+  assert.equal(KIND_ICON.sheet, "sheet");
+  assert.equal(KIND_ICON.schematic, "schematic");
   // Thread first (Arun, 2026-12-05: "we need to make this very easy to navigate and find!!!!").
   assert.deepEqual([...VIEW_MENU], ["card", "tasks", "changes", "pr", "terminal", "browser", "whiteboard", "tree", "check"]);
   assert.deepEqual(VIEW_MENU.map((k) => KIND_NAME[k as keyof typeof KIND_NAME]), ["Thread", "Tasks", "Changes", "Pull request", "Terminal", "Browser", "Board", "Files", "Check"]);

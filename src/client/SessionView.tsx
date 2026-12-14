@@ -1170,8 +1170,16 @@ export function SessionView({
                   }
                   openTab({
                     sid,
-                    // A notebook by path, as files are: the menu's Jupyter opens (or starts) notebook.ipynb in this folder.
-                    spec: kind === "notebook" ? ({ kind: "notebook", key: "notebook.ipynb" } as never) : ({ kind: kind as never } as never),
+                    // A surface by path, as files are: the menus' Jupyter/Spreadsheet/Schematic open (or start) their
+                    // starter file in this folder; the panel creates it on first save.
+                    spec:
+                      kind === "notebook"
+                        ? ({ kind: "notebook", key: "notebook.ipynb" } as never)
+                        : kind === "sheet"
+                          ? ({ kind: "sheet", key: "spreadsheet.xlsx" } as never)
+                          : kind === "schematic"
+                            ? ({ kind: "schematic", key: "board.kicad_sch" } as never)
+                            : ({ kind: kind as never } as never),
                     where: "beside",
                     queue: true,
                   });

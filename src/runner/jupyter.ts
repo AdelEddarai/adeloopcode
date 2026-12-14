@@ -84,7 +84,10 @@ const run = (cmd: string, args: string[], ms = 6_000): Promise<string | null> =>
     });
   });
 
-const onPath = async (cmd: string): Promise<boolean> => (await run(process.platform === "win32" ? "where" : "which", [cmd])) !== null;
+const onPath = (cmd: string): Promise<boolean> =>
+  new Promise((res) => {
+    execFile(process.platform === "win32" ? "where" : "which", [cmd], { timeout: 6_000, windowsHide: true }, (e) => res(!e));
+  });
 
 /** Whether a Jupyter server answers at `url` (with this token, when given). */
 export async function jupyterAnswers(url: string, token = "", ms = 2_500): Promise<boolean> {

@@ -20,6 +20,8 @@ import { ContextMenu, InlineEdit, MenuButton, placeCard, relTime, type MenuItem 
 import type { TabKit } from "./Workbench.js";
 import { shortcut } from "./Shortcuts.js";
 import { useJupyter } from "./jupyter-state.js";
+import { useSurfaceTools } from "./surfaces.js";
+import { isPcbPath, isSchematicPath, isSheetPath } from "../engtools.js";
 import { dragEnds } from "./drag-end.js";
 import { getMode } from "./ide/mode.js";
 import { pickVerify, useVerify } from "./verify-open.js";
@@ -133,6 +135,7 @@ export function TabGroups(p: TabGroupsProps) {
   const { sid } = p;
   // Jupyter's menu entries show only once it is connected in Plugins (jupyter-state.ts): beside Board, where views live.
   const jupyter = useJupyter(p.identity);
+  const surfaces = useSurfaceTools(p.identity);
   const cardOn = !!p.views && p.card !== undefined;
   const [layout, setLayout] = useState<L.Layout>(() => {
     const read = (k: string) => localStorage.getItem(k);
@@ -384,6 +387,8 @@ export function TabGroups(p: TabGroupsProps) {
     { label: "Terminal", icon: "terminal", onSelect: () => openSpec({ kind: "terminal" }, { where: viewAt(gid, "terminal") }) },
     { label: "Board", icon: "pencil", onSelect: () => openSpec({ kind: "whiteboard" }, { where: viewAt(gid, "whiteboard") }) },
     ...(jupyter.connected ? [{ label: "Jupyter", icon: "notebook" as const, onSelect: () => openSpec({ kind: "notebook", key: "notebook.ipynb" }, { where: viewAt(gid, "notebook") }) }] : []),
+    ...(surfaces.excel ? [{ label: "Spreadsheet", icon: "sheet" as const, onSelect: () => openSpec({ kind: "sheet", key: "spreadsheet.xlsx" }, { where: viewAt(gid, "sheet") }) }] : []),
+    ...(surfaces.kicad ? [{ label: "Schematic", icon: "schematic" as const, onSelect: () => openSpec({ kind: "schematic", key: "board.kicad_sch" }, { where: viewAt(gid, "schematic") }) }] : []),
     { heading: "" },
     { label: "Tasks", icon: KIND_ICON.tasks, onSelect: () => openSpec({ kind: "tasks" }, { where: viewAt(gid, "tasks") }) },
     { label: "Changes", icon: "list", onSelect: () => openSpec({ kind: "changes" }, { where: viewAt(gid, "changes") }) },
@@ -410,6 +415,8 @@ export function TabGroups(p: TabGroupsProps) {
     }
     if (t.kind === "file") return baseName(t.key);
     if (t.kind === "notebook") return baseName(t.key);
+    if (t.kind === "sheet") return baseName(t.key);
+    if (t.kind === "schematic") return isPcbPath(t.key) ? `${baseName(t.key)} (board)` : baseName(t.key);
     if (t.kind === "diff") return `${baseName(t.key)} (diff)`;
     if (t.kind === "browser") return titles[t.id]?.title || hostLabel(titles[t.id]?.url || t.url) || "New tab";
     return KIND_NAME[t.kind];
@@ -679,7 +686,11 @@ export function TabGroups(p: TabGroupsProps) {
     openFile: (path: string, line?: number) =>
       /\.ipynb$/i.test(path)
         ? openSpec({ kind: "notebook", key: path }, { where: "beside" })
-        : openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" }),
+        : isSheetPath(path)
+          ? openSpec({ kind: "sheet", key: path }, { where: "beside" })
+          : isSchematicPath(path) || isPcbPath(path)
+            ? openSpec({ kind: "schematic", key: path }, { where: "beside" })
+            : openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" }),
     onPanel: p.onPanel,
     openView: (k: L.TabKind) => openSpec({ kind: k }, { where: "beside" }),
     ...(p.tasksTop ? { tasksTop: p.tasksTop } : {}),
@@ -1048,6 +1059,7 @@ export function ViewsMenu({ sid, files, working, onView, identity }: { sid: stri
   const side = useSide(sid);
   const agents = useAgents();
   const jupyter = useJupyter(identity);
+  const surfaces = useSurfaceTools(identity);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const open = side.has && side.open;
   const items = (): MenuItem[] => {
@@ -1059,10 +1071,17 @@ export function ViewsMenu({ sid, files, working, onView, identity }: { sid: stri
       ...(k === "tasks" && working ? { live: true } : {}),
       onSelect: () => onView(k),
     }));
-    // Jupyter beside Board, only once connected in Plugins: an unconnected item would open a notebook that cannot run.
-    if (jupyter.connected) {
-      const at = list.findIndex((i) => i.label === "Board");
-      list.splice(at >= 0 ? at + 1 : list.length, 0, { label: "Jupyter", icon: "notebook", onSelect: () => onView("notebook") });
+    // Connected surfaces beside Board, in this order, only once their connector in Plugins answers (jupyter-state,
+    // surfaces.ts): an unconnected item would open a surface that cannot run.
+    {
+      let at = list.findIndex((i) => i.label === "Board");
+      const put = (label: string, icon: MenuItem["icon"], kind: L.TabKind) => {
+        if (at < 0) return;
+        list.splice(++at, 0, { label, icon, onSelect: () => onView(kind) });
+      };
+      if (jupyter.connected) put("Jupyter", "notebook", "notebook");
+      if (surfaces.excel) put("Spreadsheet", "sheet", "sheet");
+      if (surfaces.kicad) put("Schematic", "schematic", "schematic");
     }
     return list;
   };

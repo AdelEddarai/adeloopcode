@@ -25,6 +25,7 @@ import { autoUpdates, checkUpdates, setAutoUpdates, updateTool } from "./tool-up
 import { builtInKeys } from "./builtin-apps.js";
 import { addConnection, claudeCodeServers, fillDraft, nameFrom, parseConnection, readStore, removeConnection, retestConnection, setClaudeCodeShared, startSignin, updateConnection, viewOf, type Draft } from "./connections.js";
 import { jupyterConnect, jupyterDetect, jupyterInfo, jupyterStart, jupyterStop } from "./jupyter.js";
+import { engDetect, engRender, engXlsxDump, engXlsxWrite, type CellWrite } from "./engtools.js";
 import { askCli } from "./ask.js";
 import { preflightStatePath, runPreflightScript, tryPreflightScript } from "./preflight-script.js";
 import { prAct as prCommentAct, prComments, type PrAct as PrCommentAct } from "./pr-comments.js";
@@ -258,6 +259,11 @@ export const HOST_METHODS = [
   "jupyter.start",
   "jupyter.connect",
   "jupyter.stop",
+  // Engineering tools on this computer (runner/engtools.ts): detection, KiCad rendering, Excel read/write for the surfaces.
+  "engtools.detect",
+  "engtools.render",
+  "engtools.xlsx.dump",
+  "engtools.xlsx.write",
   "connections.signin",
   // A server's own screen for one of its tools (MCP Apps, mcp-apps.ts), and its tools called from that screen once the person says yes.
   "mcpapp.screen",
@@ -1199,6 +1205,20 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return jupyterConnect(str(params.url, 2000), str(params.token, 400));
     case "jupyter.stop":
       return jupyterStop();
+    // Engineering tools (engtools.ts): presence, KiCad SVG rendering, workbook dump/write for the surfaces.
+    case "engtools.detect":
+      return engDetect();
+    case "engtools.render":
+      return engRender({
+        cwd: str(params.cwd, 2000),
+        path: str(params.path, 2000),
+        kind: params.kind === "pcb" ? "pcb" : "sch",
+        ...(str(params.sinceHash, 64) ? { sinceHash: str(params.sinceHash, 64) } : {}),
+      });
+    case "engtools.xlsx.dump":
+      return engXlsxDump({ cwd: str(params.cwd, 2000), path: str(params.path, 2000), ...(str(params.sinceHash, 64) ? { sinceHash: str(params.sinceHash, 64) } : {}) });
+    case "engtools.xlsx.write":
+      return engXlsxWrite({ cwd: str(params.cwd, 2000), path: str(params.path, 2000), cells: (Array.isArray(params.cells) ? params.cells : []) as CellWrite[] });
     case "tools.updates":
       return { auto: await autoUpdates(), tools: await checkUpdates() };
     case "tools.update": {
