@@ -12,10 +12,10 @@ import type { Teammate } from "../src/teammates.js";
 
 // Knowledge a crew mate reads, and memory you can trust (Arun, 2026-11-30: "next is other stuff to truly enhance capabilities of
 // these crew mates as well like we did with artifacts"). Every folder here is a temp one, never the person's ~/ACode.
-const temp = () => mkdtemp(path.join(tmpdir(), "friday-know-"));
+const temp = () => mkdtemp(path.join(tmpdir(), "acode-know-"));
 
 test("a reply's Sources line is read off its end and its titles split on semicolons", () => {
-  assert.deepEqual(sourcesOf("The post is 98 characters.\n\nSources: Brand guide; tryfridaywork.com"), { body: "The post is 98 characters.", sources: ["Brand guide", "tryfridaywork.com"] });
+  assert.deepEqual(sourcesOf("The post is 98 characters.\n\nSources: Brand guide; acode.work"), { body: "The post is 98 characters.", sources: ["Brand guide", "acode.work"] });
   assert.deepEqual(sourcesOf("Done.\n**Sources:** `Launch plan`; \"Changelog\";  \n\n").sources, ["Launch plan", "Changelog"]);
   // Only the last line: one mid-way is words.
   const mid = "Sources: a; b\nthen more words";
@@ -132,11 +132,11 @@ test("a mate's note lists what it reads with paths and asks for a Sources line",
   assert.equal(knowledgeNote([]), "");
   const note = knowledgeNote([
     { id: "a", kind: "file", title: "Brand guide.pdf", path: "/m/Knowledge/Brand guide.pdf", pages: 24, addedAt: 0, readAt: 0 },
-    { id: "b", kind: "link", title: "tryfridaywork.com", path: "/m/Knowledge/site.md", url: "https://tryfridaywork.com", addedAt: 0, readAt: 0 },
+    { id: "b", kind: "link", title: "acode.work", path: "/m/Knowledge/site.md", url: "https://acode.work", addedAt: 0, readAt: 0 },
     { id: "c", kind: "folder", title: "changelog", path: "/Users/x/changelog", files: 41, addedAt: 0, readAt: 0 },
   ]);
   assert.match(note, /- Brand guide\.pdf \(PDF, 24 pages\): \/m\/Knowledge\/Brand guide\.pdf/);
-  assert.match(note, /- tryfridaywork\.com \(web page, from https:\/\/tryfridaywork\.com\): \/m\/Knowledge\/site\.md/);
+  assert.match(note, /- acode\.com \(web page, from https:\/\/acode\.com\): \/m\/Knowledge\/site\.md/);
   assert.match(note, /- changelog \(folder, 41 files\): \/Users\/x\/changelog/);
   assert.match(note, /pdftotext/);
   assert.match(note, /Sources: <title>; <title>/);

@@ -102,7 +102,7 @@ export function hostScript(o: { part: "install" | "service" | "remove"; pkg?: st
   const head = `set -e
 say() { printf '%s\\n' "$*"; }
 ${FIND_NODE}DIR="$HOME/.acode-host"
-[ -d "$DIR" ] || [ ! -d "$HOME/.friday-host" ] || mv "$HOME/.friday-host" "$DIR"
+[ -d "$DIR" ] || [ ! -d "$HOME/.acode-host" ] || mv "$HOME/.acode-host" "$DIR"
 BIN="$DIR/node_modules/.bin/acode"
 say "ACODE_OS $(uname -srm)"
 `;
@@ -110,11 +110,11 @@ say "ACODE_OS $(uname -srm)"
   // host added again, or updated) and on removal.
   const stop = `if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
   systemctl --user disable --now acode-host.service >/dev/null 2>&1 || true
-  systemctl --user disable --now friday-host.service >/dev/null 2>&1 || true
+  systemctl --user disable --now acode-host.service >/dev/null 2>&1 || true
 fi
 if [ "$(uname -s)" = "Darwin" ]; then
   launchctl bootout "gui/$(id -u)/com.acode.host" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.acode.host.plist" >/dev/null 2>&1 || true
-  launchctl bootout "gui/$(id -u)/com.tryfriday.host" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.tryfriday.host.plist" >/dev/null 2>&1 || true
+  launchctl bootout "gui/$(id -u)/com.tryacode.host" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.tryacode.host.plist" >/dev/null 2>&1 || true
 fi
 if [ -f "$DIR/data/running.json" ]; then
   PID=$("$NODE" -e 'try{process.stdout.write(String(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).pid||""))}catch{}' "$DIR/data/running.json")
@@ -123,7 +123,7 @@ if [ -f "$DIR/data/running.json" ]; then
 fi
 `;
   if (o.part === "remove")
-    return `${head}${stop}rm -f "$HOME/.config/systemd/user/acode-host.service" "$HOME/Library/LaunchAgents/com.acode.host.plist" "$HOME/.config/systemd/user/friday-host.service" "$HOME/Library/LaunchAgents/com.tryfriday.host.plist"
+    return `${head}${stop}rm -f "$HOME/.config/systemd/user/acode-host.service" "$HOME/Library/LaunchAgents/com.acode.host.plist" "$HOME/.config/systemd/user/acode-host.service" "$HOME/Library/LaunchAgents/com.tryacode.host.plist"
 command -v systemctl >/dev/null 2>&1 && systemctl --user daemon-reload >/dev/null 2>&1 || true
 rm -rf "$DIR/node_modules" "$DIR/package.json" "$DIR/package-lock.json" "$DIR/acode.tgz"
 say "ACODE_REMOVED"
@@ -289,8 +289,8 @@ export async function hostPackage(): Promise<{ file: string } | { spec: string }
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   try {
     const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { name?: string };
-    if (pkg.name === "friday-work" && existsSync(path.join(root, "src", "local", "main.ts"))) {
-      const out = await mkdtemp(path.join(tmpdir(), "friday-host-pack-"));
+    if (pkg.name === "acode-work" && existsSync(path.join(root, "src", "local", "main.ts"))) {
+      const out = await mkdtemp(path.join(tmpdir(), "acode-host-pack-"));
       const file = await new Promise<string>((resolve, reject) => {
         const child = spawn(process.platform === "win32" ? "npm.cmd" : "npm", ["pack", "--silent", "--pack-destination", out, root], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: process.platform === "win32" });
         let said = "";
@@ -414,7 +414,7 @@ class Tunnel {
   /** Its ACode, asked through the tunnel how it is: what it is, and how many runs it has going. */
   async check(): Promise<boolean> {
     try {
-      const r = await fetch(`http://127.0.0.1:${this.host.port}/api/host/status`, { signal: AbortSignal.timeout(4_000), headers: { "x-friday-host-check": "1" } });
+      const r = await fetch(`http://127.0.0.1:${this.host.port}/api/host/status`, { signal: AbortSignal.timeout(4_000), headers: { "x-acode-host-check": "1" } });
       const j = (await r.json()) as { version?: string; name?: string; running?: number; crew?: HostCrew };
       if (!r.ok || !j.version) return false;
       this.version = j.version;
@@ -590,7 +590,7 @@ export class Hosts {
     const key = await this.keyOf(h);
     return fetch(`http://127.0.0.1:${h.port}${route}`, {
       method: o.method ?? (o.body === undefined ? "GET" : "POST"),
-      headers: { ...(key ? { [KEY_HEADER]: key } : {}), ...(o.type ? { "content-type": o.type } : {}), "x-friday-host-check": "1" },
+      headers: { ...(key ? { [KEY_HEADER]: key } : {}), ...(o.type ? { "content-type": o.type } : {}), "x-acode-host-check": "1" },
       ...(o.body !== undefined ? { body: typeof o.body === "string" ? o.body : new Uint8Array(o.body) } : {}),
       signal: AbortSignal.timeout(o.ms ?? 30_000),
     });

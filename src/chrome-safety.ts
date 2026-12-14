@@ -57,7 +57,7 @@ export function secretField(f: { type?: string; autocomplete?: string; name?: st
 export const BLOCKED_HOSTS = ["chromewebstore.google.com", "chrome.google.com"];
 
 /** Whether a mate may read or act on a page at this address: the web only, never the Web Store or ACode's own page. */
-export function pageAllowed(url: string, friday?: string | null): boolean {
+export function pageAllowed(url: string, acode?: string | null): boolean {
   let u: URL;
   try {
     u = new URL(url);
@@ -67,9 +67,9 @@ export function pageAllowed(url: string, friday?: string | null): boolean {
   if (u.protocol !== "http:" && u.protocol !== "https:") return false;
   const host = u.hostname.toLowerCase();
   if (BLOCKED_HOSTS.includes(host) && (host !== "chrome.google.com" || u.pathname.startsWith("/webstore"))) return false;
-  if (friday) {
+  if (acode) {
     try {
-      const f = new URL(friday);
+      const f = new URL(acode);
       const local = (h: string) => /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0)$/i.test(h);
       if (local(u.hostname) && local(f.hostname) && (u.port || "80") === (f.port || "80")) return false;
     } catch {

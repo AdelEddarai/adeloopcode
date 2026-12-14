@@ -16,7 +16,7 @@ import { teammateMark } from "./Teammates.js";
  * at a glance rather than two grey words.
  */
 
-export type Kind = EngineTool | "friday" | "agent";
+export type Kind = EngineTool | "acode" | "agent";
 
 export interface Look {
   kind: Kind;
@@ -62,7 +62,7 @@ export function agentLook(state: SessionState, lane: string | null, size = 14): 
   if (lane === null) return { kind: "agent", mark: <Icon name="agent" size={size} />, tint: AGENT_TINT.indigo!, label: "agent" };
   // A teammate wears its face (Teammates.tsx) wherever an agent's mark shows.
   const mate = state.options.team ? teammateMark(lane, size) : null;
-  if (mate) return mate.tool === "friday" ? { kind: "friday", mark: mate.mark, tint: ACODE_TINT, label: "ACode Code" } : { kind: mate.tool, mark: mate.mark, tint: TOOL_INFO[mate.tool].tint, label: engineName(mate.tool) };
+  if (mate) return mate.tool === "acode" ? { kind: "acode", mark: mate.mark, tint: ACODE_TINT, label: "ACode Code" } : { kind: mate.tool, mark: mate.mark, tint: TOOL_INFO[mate.tool].tint, label: engineName(mate.tool) };
   const engine = state.engines[lane];
   if (engine?.tool) return { kind: engine.tool, mark: <EngineMark tool={engine.tool} size={size} />, tint: TOOL_INFO[engine.tool].tint, label: engineName(engine.tool) };
   const def = lane === MAIN_LANE ? null : state.lanes.find((l) => l.id === lane);
@@ -74,7 +74,7 @@ export function agentLook(state: SessionState, lane: string | null, size = 14): 
   // ACode's own agents each wear a face of their own (agent-face.ts), so two of them are told apart before their names are read
   // (audit B-20). The session's own agent keeps ACode's colour as its tint.
   const face = faceOf(state, lane);
-  return { kind: "friday", mark: <ACodeFace state={state} lane={lane} size={size} />, tint: lane === MAIN_LANE ? ACODE_TINT : face.tint, label: "ACode Code" };
+  return { kind: "acode", mark: <ACodeFace state={state} lane={lane} size={size} />, tint: lane === MAIN_LANE ? ACODE_TINT : face.tint, label: "ACode Code" };
 }
 
 /** A ACode agent's face: the mascot body and colour its lane picks (agent-face.ts), still, sized like a mark. */

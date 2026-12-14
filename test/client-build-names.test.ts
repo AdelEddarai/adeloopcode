@@ -12,7 +12,7 @@ import { clientBuildOptions } from "../src/client-build.js";
  * rest they were two letters, and "ba" was the class bot-avatars puts on its canvas.
  */
 test("names are minified, and a CSS module's classes and keyframes keep their own names, the same in its CSS and its map", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-client-names-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-client-names-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const entry = path.join(dir, "entry.tsx");
   const orb = path.join(process.cwd(), "src", "client", "components", "aicss", "Orb.module.css");

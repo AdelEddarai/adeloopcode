@@ -5,13 +5,13 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
-import type { MeshAnswer } from "./friday-mcp.js";
+import type { MeshAnswer } from "./acode-mcp.js";
 
 /**
  * Computer use for every agent and crew teammate, on macOS, Windows and Linux (Arun, 2026-11-05: "lets look into allowing computer
  * use for the agents and crew too … make this work for mac, weindows and linux"). Claude Code's own computer use is macOS-only
  * and only in an interactive session, which ACode's runs aren't; Codex's comes with the ChatGPT app on macOS. So ACode has its
- * own: one `computer` tool on the friday MCP server every tool already has (agent-mesh.ts COMPUTER_TOOL), the server checking the
+ * own: one `computer` tool on the acode MCP server every tool already has (agent-mesh.ts COMPUTER_TOOL), the server checking the
  * ask is the computer's owner's own work, and this runner, on the computer itself, doing it:
  *
  * - The screen: drawn by the desktop app (desktopCapturer, desktop/screen.ts), which works on all three and keeps ACode's own
@@ -206,7 +206,7 @@ function run(cmd: string, args: string[], opts: { input?: string; timeout?: numb
 
 /** A PowerShell script as a file of its own, run with -File: passed on its command line, its quotes were PowerShell's to mangle. */
 async function psFile(name: string, script: string): Promise<string> {
-  const dir = path.join(tmpdir(), "friday-computer");
+  const dir = path.join(tmpdir(), "acode-computer");
   await mkdir(dir, { recursive: true });
   const file = path.join(dir, `${name}-${process.pid}.ps1`);
   // With a byte-order mark, so Windows PowerShell reads it as UTF-8.
@@ -216,7 +216,7 @@ async function psFile(name: string, script: string): Promise<string> {
 
 /** The system's own screenshot, scaled to MAX_W, when there's no desktop app to draw it. */
 async function nativeShot(): Promise<Screen> {
-  const dir = path.join(tmpdir(), `friday-screen-${process.pid}`);
+  const dir = path.join(tmpdir(), `acode-screen-${process.pid}`);
   await mkdir(dir, { recursive: true });
   const file = path.join(dir, `${Date.now()}.png`);
   try {

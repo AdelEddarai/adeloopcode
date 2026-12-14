@@ -41,7 +41,7 @@ test("`kilo models` is read line by line, free models first under their own head
 
 /** A stand-in ACP tool: answers initialize and session/new as `how` says, and writes what it was sent beside itself. */
 async function standIn(how: "options" | "older" | "asks" | "silent" | "refuses"): Promise<{ bin: string; dir: string }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-model-look-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-model-look-test-"));
   const bin = path.join(dir, "agent.mjs");
   await writeFile(
     bin,
@@ -78,7 +78,7 @@ test("another ACP tool is asked by a conversation opened in an empty folder of A
     assert.deepEqual(await probeAcp("gemini", bin), [{ id: "a", label: "Model A" }, { id: "b", label: "Model B" }]);
     assert.ok(Date.now() - t0 < 10_000, "answered at once, not at the time limit");
     const sent = (await import("node:fs")).readFileSync(path.join(dir, "sent.txt"), "utf8");
-    assert.match(sent, /^initialize ""\nsession\/new ".*friday-model-look"\n$/, "nothing said in it: no prompt");
+    assert.match(sent, /^initialize ""\nsession\/new ".*acode-model-look"\n$/, "nothing said in it: no prompt");
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

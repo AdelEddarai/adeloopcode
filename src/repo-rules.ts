@@ -1,12 +1,12 @@
 /**
  * Rules that stick: what a repo's people have told the agents once ("we use pnpm", "no default exports"), kept in
- * .friday/rules.md at the repo root so every coding tool follows it and the team gets it with the repo (Arun, 2026-11-19: "correct
+ * .acode/rules.md at the repo root so every coding tool follows it and the team gets it with the repo (Arun, 2026-11-19: "correct
  * the agent once ... and it becomes a rule every tool follows. Editable in a 'Rules' view.").
  *
  * The file is a markdown list people can read and edit by hand:
  *   - [x] Use pnpm, never npm or yarn  <!-- from: Fix refunds.spec.ts, at: 2026-11-19, tools: all -->
  * [ ] is off. Lines that aren't rules (a heading, a note) are kept as they are. The IDE's extension keeps a twin of this
- * parser (src/vscode-ext/friday/rules.js: it is plain CommonJS and can't import this); test/repo-rules.test.ts holds them to
+ * parser (src/vscode-ext/acode/rules.js: it is plain CommonJS and can't import this); test/repo-rules.test.ts holds them to
  * the same answers.
  */
 export interface Rule {
@@ -20,7 +20,7 @@ export interface Rule {
   tools: string;
 }
 
-export const RULES_FILE = ".friday/rules.md";
+export const RULES_FILE = ".acode/rules.md";
 export const RULES_HEAD = "# Rules for this repo\n\nACode tells every coding tool these before it starts. Turn one off with [ ], or edit the text.\n";
 
 const LINE = /^()[-*]\s+\[([ xX])\]\s+(.*?)\s*$/;

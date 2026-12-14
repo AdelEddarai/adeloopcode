@@ -114,7 +114,7 @@ for (const edition of ["hosted", "local"] as const) {
     // To 450 on Nov 28 2026 for 0.4.5: own models' context events in types.ts (agent.message's window, context.compacted and
     // context.restored) and the Captain fixes (the bar's projects, its loaded flag): 449.0 local.
     // To 452 on Dec 2 2026 for 0.4.10, measured on the release branch: the crew room's calmer head and its live line, the Coding
-    // tools page around each account and the account emails on the usage card, and Friday for Chrome's Settings row (450.3 hosted,
+    // tools page around each account and the account emails on the usage card, and ACode for Chrome's Settings row (450.3 hosted,
     // 451.0 local).
     // To 454 on Dec 2 2026 for decisions pinned over the box: the projection reads an open decision off an agent's last message
     // (decisions.ts, its heuristic's patterns), so every window counts it the same; the dock itself is in the session's chunk (452.8
@@ -217,7 +217,7 @@ for (const edition of ["hosted", "local"] as const) {
     // To 993 on Dec 5 2026 for the layout step (Arun: "the layout stuff with the new tab groups just like orca does it"): the side
     // panel's views open as tabs, which the session screen hands on (SessionView.tsx), and a terminal splits inside its tab
     // (Terminal.tsx); the views menu, seams and tab bodies load with the groups (992.0 local, 991.0 hosted). To 994 the same day
-    // for the new logo (Arun: "i also want to update the logo as well!"): each theme draws its own petals (friday-mark.ts), traced
+    // for the new logo (Arun: "i also want to update the logo as well!"): each theme draws its own petals (acode-mark.ts), traced
     // from his two files, and the first launch flies in four of them (993.2 local). To 996 the same day for browser pages as tabs
     // (Arun: "make it easier for handling multiple yk urls"), the check moving live after a review or a send-back, and the side
     // panel button that opens and closes in one press (994.2 local). To 997 on Dec 6 2026 for the Check panel v2 (Arun: "Yes, build
@@ -230,7 +230,7 @@ for (const edition of ["hosted", "local"] as const) {
     // To 1002 on Dec 6 2026 for the ADE session (Arun: "I want the coding sessions to feel so agentic and basically an ADE"): the turn's
     // wiring to its cards (two lazy mounts in Activity.tsx, the question form behind the ask card), reads folded into one line and plan
     // steps out of the tool group (run-line.tsx, ade-fold.ts), the Canvas tab named by what is open, fence tables at narrow widths
-    // (LiveBlock.tsx) and the friday-graph fence: 1001.6 local, 1000.9 hosted. The cards, the side panel's views, the diagram and the
+    // (LiveBlock.tsx) and the acode-graph fence: 1001.6 local, 1000.9 hosted. The cards, the side panel's views, the diagram and the
     // shelf are lazy chunks of their own (ade/AdeCards.tsx, ade/AdePane.tsx, ade/GraphCard.tsx).
     // the tests on the verdict (996.2 local); the panel and its list stay a lazy chunk (VerifyPane.tsx).
     // To 999 on Dec 6 2026 for the check audit (997.6 local): the same first-load reading of older verdicts and a running check's output.

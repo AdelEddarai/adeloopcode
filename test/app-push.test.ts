@@ -71,7 +71,7 @@ test("the stream dropped and opened again reads every list: what changed meanwhi
 
 test("the page's stream says what changed, as `changed` events beside the backdrops it was for", async (t) => {
   const { BackdropStore, backdropsHttp } = await import("../src/backdrops.js");
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-push-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-push-"));
   const store = new BackdropStore({ root: path.join(dir, "backdrops"), trash: path.join(dir, "trash") });
   const tell = new Set<(what: string) => void>();
   const server = http.createServer((req, res) => void backdropsHttp(store, req, res, new URL(req.url ?? "/", "http://x"), (f) => (tell.add(f), () => void tell.delete(f))));

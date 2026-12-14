@@ -1,5 +1,5 @@
 // Sandboxes managed from ACode (runner/sandbox-manage.ts; Arun, 2026-11-30: "we need to be able to spin up and manage the
-// sandboxes within friday"): Docker found off and started with this computer's engine, then stopped; a tool's token pasted and kept
+// sandboxes within acode"): Docker found off and started with this computer's engine, then stopped; a tool's token pasted and kept
 // in sandbox.env, every other line left as it was; each lane's sandbox listed, stopped and cleared. Stand-in docker and colima here.
 import assert from "node:assert/strict";
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -30,7 +30,7 @@ case "$1" in start) sleep 1; touch "$S/up";; stop) rm -f "$S/up";; esac
 `;
 
 async function stage() {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-sbm-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-sbm-"));
   const bin = path.join(dir, "bin");
   await mkdir(path.join(bin, "state"), { recursive: true });
   await writeFile(path.join(bin, "docker"), DOCKER);
@@ -123,7 +123,7 @@ test("each lane's sandbox is listed, stopped while it runs, and cleared once idl
 });
 
 test("under Colima as it comes, a folder outside the home folder is named, since its containers would see it empty", { skip }, async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-sbm-home-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-sbm-home-"));
   const was = process.env.HOME;
   process.env.HOME = dir;
   try {
@@ -162,13 +162,13 @@ test("a folder's first command runs once in its sandbox, and again only when it 
   try {
     await writeFile(path.join(s.bin, "docker"), `#!/bin/sh\necho "$@" >> "$(dirname "$0")/state/runs"\nexit 0\n`);
     const m = await import("../src/runner/sandbox-manage.js");
-    const launch = { command: "docker", prefix: ["run", "--rm", "friday-sandbox:x", "-lc", "npm install"] };
-    await m.runFirstOnce("/w/edge", "friday-sandbox:x", "npm install", launch, () => {});
-    await m.runFirstOnce("/w/edge", "friday-sandbox:x", "npm install", launch, () => {});
-    await m.runFirstOnce("/w/edge", "friday-sandbox:x", "npm ci", launch, () => {});
+    const launch = { command: "docker", prefix: ["run", "--rm", "acode-sandbox:x", "-lc", "npm install"] };
+    await m.runFirstOnce("/w/edge", "acode-sandbox:x", "npm install", launch, () => {});
+    await m.runFirstOnce("/w/edge", "acode-sandbox:x", "npm install", launch, () => {});
+    await m.runFirstOnce("/w/edge", "acode-sandbox:x", "npm ci", launch, () => {});
     const runs = (await readFile(path.join(s.bin, "state", "runs"), "utf8")).trim().split("\n");
     assert.equal(runs.length, 2, "once, then again for the changed command");
-    assert.ok(m.nodeModulesVolume("/w/edge").startsWith("friday-nm-") && m.nodeModulesVolume("/w/edge") !== m.nodeModulesVolume("/w/api"));
+    assert.ok(m.nodeModulesVolume("/w/edge").startsWith("acode-nm-") && m.nodeModulesVolume("/w/edge") !== m.nodeModulesVolume("/w/api"));
   } finally {
     await s.done();
   }
@@ -279,9 +279,9 @@ test("running sandboxes say what they take, lost ones show, and they stop, clear
     await mkdir(edge, { recursive: true });
     await m.noteLane(laneHash("s4|main|claude"), { key: "s4|main|claude", session: "s4", lane: "main", tool: "claude", cwd: edge });
     const now = (await imagePlan(await loadSetup(), edge)).tag;
-    await writeFile(path.join(s.bin, "state", "images"), `${now}|1.1GB\nfriday-sandbox:aaaaaaaaaaaa|1.2GB\nfriday-sandbox-base:bbbbbbbbbbbb|300MB\nnode:22|200MB\n`);
+    await writeFile(path.join(s.bin, "state", "images"), `${now}|1.1GB\nacode-sandbox:aaaaaaaaaaaa|1.2GB\nacode-sandbox-base:bbbbbbbbbbbb|300MB\nnode:22|200MB\n`);
     const old = await m.oldImages();
-    assert.deepEqual(old.tags.sort(), ["friday-sandbox-base:bbbbbbbbbbbb", "friday-sandbox:aaaaaaaaaaaa"]);
+    assert.deepEqual(old.tags.sort(), ["acode-sandbox-base:bbbbbbbbbbbb", "acode-sandbox:aaaaaaaaaaaa"]);
     assert.equal(old.bytes, Math.round(1.2 * 1024 ** 3 + 300 * 1024 ** 2));
     assert.deepEqual(await m.removeOldImages(), { removed: 2, bytes: old.bytes });
     assert.match(await readFile(path.join(s.bin, "state", "images"), "utf8"), new RegExp(`^${now.replace(/[.:]/g, "\\$&")}\\|`));

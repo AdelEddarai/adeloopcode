@@ -6,7 +6,7 @@
  * failure goes back to the agent as the moment it broke: the frame, what was expected and what showed, the console and the network.
  *
  * What is here is pure and shared by the server (app.ts walkStage), the runner (runner/walk.ts), the in-page driver (walk-run.ts) and
- * the card and panel: the step language and its plain-YAML file (`.friday/walks/<slug>.yaml`, kept by Keep this walk in phase 2), the
+ * the card and panel: the step language and its plain-YAML file (`.acode/walks/<slug>.yaml`, kept by Keep this walk in phase 2), the
  * words each step is said in, the masking of what was typed, how a re-run tells a flake from a failure, and what goes back.
  */
 import { hideSecrets } from "./secrets.js";
@@ -242,7 +242,7 @@ export function parseWalk(text: string): WalkSpec | null {
 
 const q = (s: string): string => (/^[\w/ .,$%€£-]+$/.test(s) && !/^\d|^(true|false|null|yes|no)$/i.test(s) && !/:\s|\s#/.test(s) ? s : JSON.stringify(s));
 
-/** A walk as the YAML kept in `.friday/walks/` and shown in the panel's Walk tab. */
+/** A walk as the YAML kept in `.acode/walks/` and shown in the panel's Walk tab. */
 export function walkYaml(w: WalkSpec): string {
   const lines = [`name: ${q(w.name)}`, `driver: ${w.driver}`, `start: ${w.start}`, ...(w.as ? [`as: ${q(w.as)}`] : []), `widths: [${w.widths.join(", ")}]`, "steps:"];
   for (const s of w.steps) {

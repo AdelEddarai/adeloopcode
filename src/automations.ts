@@ -99,8 +99,8 @@ export function githubNews(w: Extract<AutomationWhen, { kind: "github" }>, look:
 }
 
 export interface AutomationWho {
-  /** A coding tool on the owner's computer, or ACode's own agent ("friday", Team only). */
-  tool: EngineTool | "friday";
+  /** A coding tool on the owner's computer, or ACode's own agent ("acode", Team only). */
+  tool: EngineTool | "acode";
   /** More coding tools beside it, each in its own copy: the first one leads and they split the work on the board. */
   team: EngineTool[];
   mode: EngineMode;
@@ -223,8 +223,8 @@ export function cleanAutomation(input: AutomationInput, prev?: Automation): Omit
               { kind: "github", repo: isRepoName(str(w.repo, 201).replace(/^https:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "")) ? str(w.repo, 201).replace(/^https:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "") : "", event: GITHUB_EVENTS.includes(w.event) ? w.event : "issue", label: w.event === "issue" || !GITHUB_EVENTS.includes(w.event) ? str(w.label, 50) : "" }
             : { kind: "manual" };
   const h = (input.who ?? prev?.who ?? {}) as Record<string, any>;
-  const tool: AutomationWho["tool"] = h.tool === "friday" ? "friday" : isTool(h.tool) ? h.tool : "claude";
-  const team = tool === "friday" ? [] : [...new Set((Array.isArray(h.team) ? h.team : []).filter(isTool))].filter((t) => t !== tool).slice(0, 4);
+  const tool: AutomationWho["tool"] = h.tool === "acode" ? "acode" : isTool(h.tool) ? h.tool : "claude";
+  const team = tool === "acode" ? [] : [...new Set((Array.isArray(h.team) ? h.team : []).filter(isTool))].filter((t) => t !== tool).slice(0, 4);
   const who: AutomationWho = { tool, team, mode: MODES.includes(h.mode) ? h.mode : "full", model: str(h.model, 80), agentId: str(h.agentId, 64) };
   const t = (input.then ?? prev?.then ?? {}) as Record<string, any>;
   const l = (input.limits ?? prev?.limits ?? {}) as Record<string, any>;
@@ -238,7 +238,7 @@ export function cleanAutomation(input: AutomationInput, prev?: Automation): Omit
   const first = steps?.find((s) => s.kind !== "approve");
   if (sent?.length && first) {
     // Its first step is what reads `who`, `folder` and `does` see: the list's line, the preflight's folder and model, the week.
-    who.tool = first.mate === "friday" ? "friday" : isTool(first.mate) ? first.mate : who.tool;
+    who.tool = first.mate === "acode" ? "acode" : isTool(first.mate) ? first.mate : who.tool;
     who.mode = first.mode ?? "full";
     who.model = first.model ?? "";
     if (steps!.length > 1) who.team = [];
@@ -284,7 +284,7 @@ function cleanSteps(raw: unknown[]): AutoStep[] {
     if (s.kind === "approve") return s;
     const r = given.find((x) => x.id === s.id)!;
     const model = str(r.model, 80);
-    return { ...s, mate: r.mate === "friday" ? "friday" : isTool(r.mate) ? r.mate : "", mode: MODES.includes(r.mode) ? r.mode : "full", ...(model ? { model } : {}), folder: str(r.folder, 600) };
+    return { ...s, mate: r.mate === "acode" ? "acode" : isTool(r.mate) ? r.mate : "", mode: MODES.includes(r.mode) ? r.mode : "full", ...(model ? { model } : {}), folder: str(r.folder, 600) };
   });
 }
 
@@ -317,7 +317,7 @@ export function describeWhen(w: AutomationWhen): string {
 /** "Claude Code, with Codex and Cursor", "ACode", "Claude Code, then Codex": the "who" of the sentence. */
 export function describeWho(h: AutomationWho, steps?: AutoStep[]): string {
   if (steps && steps.length > 1) return describeSteps(steps);
-  const name = h.tool === "friday" ? "ACode" : ENGINE_NAMES[h.tool];
+  const name = h.tool === "acode" ? "ACode" : ENGINE_NAMES[h.tool];
   return h.team.length ? `${name} leading ${h.team.map((t) => ENGINE_NAMES[t]).join(" and ")}` : name;
 }
 

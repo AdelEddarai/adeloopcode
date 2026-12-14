@@ -3,7 +3,7 @@ import type { PrComment } from "../pr-commands.js";
 import { gh } from "./git.js";
 
 /**
- * The GitHub side of `/friday` in pull request comments (pr-commands.ts), through the gh this computer is signed in with: the
+ * The GitHub side of `/acode` in pull request comments (pr-commands.ts), through the gh this computer is signed in with: the
  * comments on a repository's pull requests since a time, who may write to it, a pull request's branch, and the reactions and the
  * one reply, posted as the person.
  */
@@ -30,7 +30,7 @@ export async function prComments(repo: string, since: number): Promise<{ me: str
     const out: PrComment[] = [];
     for (const c of rows(issue)) {
       const url = String(c.html_url ?? "");
-      // Issues' comments come too: marked, for Ticket → PR (`/friday` on an issue starts its ticket, ship-loop.ts).
+      // Issues' comments come too: marked, for Ticket → PR (`/acode` on an issue starts its ticket, ship-loop.ts).
       const onIssue = !url.includes("/pull/") && /\/issues\/\d+/.test(url);
       if (!url.includes("/pull/") && !onIssue) continue;
       out.push({ id: Number(c.id), kind: "issue", repo, pr: onIssue ? Number(/\/issues\/(\d+)/.exec(url)?.[1] ?? 0) : prOf(url), author: who(c.user), body: String(c.body ?? "").slice(0, 6000), url, at: Date.parse(String(c.created_at ?? "")) || 0, ...(onIssue ? { onIssue: true } : {}) });
@@ -60,7 +60,7 @@ export type PrAct =
 
 const base = (repo: string, kind: "issue" | "review") => `repos/${repo}/${kind === "review" ? "pulls" : "issues"}/comments`;
 
-/** One GitHub call for a `/friday` job, as the person. */
+/** One GitHub call for a `/acode` job, as the person. */
 export async function prAct(a: PrAct): Promise<Record<string, unknown>> {
   const home = homedir();
   switch (a.do) {

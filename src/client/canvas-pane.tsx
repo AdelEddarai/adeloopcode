@@ -124,12 +124,12 @@ function VisualCanvas({ sid, invite, state, events, send }: { sid: string; invit
     return new Promise((done) => {
       const on = (e: MessageEvent) => {
         const d = e.data as { type?: string; id?: string; what?: unknown };
-        if (e.source !== frame.contentWindow || d?.type !== "friday-picked" || d.id !== id) return;
+        if (e.source !== frame.contentWindow || d?.type !== "acode-picked" || d.id !== id) return;
         removeEventListener("message", on);
         done(typeof d.what === "string" ? d.what.slice(0, 120) : "");
       };
       addEventListener("message", on);
-      frame.contentWindow!.postMessage({ type: "friday-pick", id, x: b.x + s.left - f.left, y: b.y + s.top - f.top, w: b.w, h: b.h }, "*");
+      frame.contentWindow!.postMessage({ type: "acode-pick", id, x: b.x + s.left - f.left, y: b.y + s.top - f.top, w: b.w, h: b.h }, "*");
       setTimeout(() => (removeEventListener("message", on), done("")), 800);
     });
   };

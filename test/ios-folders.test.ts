@@ -8,7 +8,7 @@ const ran = (seq: number, args: Record<string, unknown>, name = "shell"): Sessio
   ({ seq, ts: 0, actor: { id: "e", name: "Claude Code", kind: "agent" }, body: { type: "agent.message", text: "", toolCalls: [{ id: `c${seq}`, name, arguments: JSON.stringify(args) }] } }) as SessionEvent;
 
 test("the iOS side looks where the agents are building when the session's folder has no Xcode project", () => {
-  const cwd = "/Users/ada/.friday/worktrees/shop-b37001cc";
+  const cwd = "/Users/ada/.acode/worktrees/shop-b37001cc";
   const events = [
     ran(1, { command: "cd /Users/ada/Desktop/shop-app/Packages/ShopUI && swift test 2>&1 | grep -v warning" }),
     ran(2, { path: "/Users/ada/Desktop/shop-app/Sources/App/InsightsView.swift", old_string: "a", new_string: "b" }, "edit"),
@@ -29,17 +29,17 @@ test("a project named outright, and the folder a coding tool runs in, come first
   assert.deepEqual(iosFolders([], "/Users/a/work/web"), [], "nowhere else named: nowhere else looked");
 });
 
-/** Arun, 2026-10-25: Boss Man built and opened the app from a copy in ~/.friday/worktrees, and the iOS side found no project. */
+/** Arun, 2026-10-25: Boss Man built and opened the app from a copy in ~/.acode/worktrees, and the iOS side found no project. */
 test("the copy the app is built in comes first, never the folder all the copies are in, and an agent can name it outright", () => {
-  const cwd = "/Users/ada/.friday/worktrees/shop-b37001cc";
-  const server = (n: number) => ran(n, { command: `cd /Users/ada/.friday/worktrees/shop-b37001cc-${n % 3} && npm test` });
+  const cwd = "/Users/ada/.acode/worktrees/shop-b37001cc";
+  const server = (n: number) => ran(n, { command: `cd /Users/ada/.acode/worktrees/shop-b37001cc-${n % 3} && npm test` });
   const events = [
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(server),
-    ran(10, { command: "cd /Users/ada/.friday/worktrees/shop-app-data && xcodebuild -scheme ShopApp -destination 'platform=iOS Simulator,name=iPhone 17' build" }),
+    ran(10, { command: "cd /Users/ada/.acode/worktrees/shop-app-data && xcodebuild -scheme ShopApp -destination 'platform=iOS Simulator,name=iPhone 17' build" }),
   ];
-  const got = iosFolders(events, cwd, ["/Users/ada/.friday/worktrees/shop-b37001cc-d41d587d"]);
-  assert.equal(got[0], "/Users/ada/.friday/worktrees/shop-app-data", "where it was built, though the server's copies were named more, one of them a tool's own");
-  assert.ok(!got.includes("/Users/ada/.friday/worktrees") && !got.includes("/Users/ada/.friday"), "never the folders holding the copies");
-  const said = [...events, { seq: 11, ts: 0, actor: { id: "e", name: "Boss Man", kind: "agent" }, body: { type: "preview.asked", ios: true, folder: "/Users/ada/.friday/worktrees/shop-app-home" } } as SessionEvent];
-  assert.equal(iosFolders(said, cwd)[0], "/Users/ada/.friday/worktrees/shop-app-home", "where the agent said the app is, first of all");
+  const got = iosFolders(events, cwd, ["/Users/ada/.acode/worktrees/shop-b37001cc-d41d587d"]);
+  assert.equal(got[0], "/Users/ada/.acode/worktrees/shop-app-data", "where it was built, though the server's copies were named more, one of them a tool's own");
+  assert.ok(!got.includes("/Users/ada/.acode/worktrees") && !got.includes("/Users/ada/.acode"), "never the folders holding the copies");
+  const said = [...events, { seq: 11, ts: 0, actor: { id: "e", name: "Boss Man", kind: "agent" }, body: { type: "preview.asked", ios: true, folder: "/Users/ada/.acode/worktrees/shop-app-home" } } as SessionEvent];
+  assert.equal(iosFolders(said, cwd)[0], "/Users/ada/.acode/worktrees/shop-app-home", "where the agent said the app is, first of all");
 });

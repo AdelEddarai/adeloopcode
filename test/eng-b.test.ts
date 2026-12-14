@@ -210,7 +210,7 @@ test("item 10: an alert's frames, matched to the repo; the commit that wrote the
   assert.ok(!sus.some((s) => s.sha === "ccc3333"), "nothing after the alert");
   assert.equal(strongSuspect(sus[0]), true);
   const r = revertDraft(sus[0]!, a);
-  assert.equal(r.branch, "friday/revert-bbb2222");
+  assert.equal(r.branch, "acode/revert-bbb2222");
   assert.equal(r.title, 'Revert "Skip empty rows in export"');
   assert.match(fixAsk(a, sus[0], fr), /Don't push/);
   const sentry = framesFromSentry({ title: "KeyError", entries: [{ type: "exception", data: { values: [{ stacktrace: { frames: [{ filename: "lib/x.py", lineNo: 2, inApp: false }, { filename: "payments/charge.py", lineNo: 31, function: "charge", inApp: true }] } }] } }] });

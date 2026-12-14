@@ -34,7 +34,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 `;
 
 async function fake(t: test.TestContext) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-notice-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-notice-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const bin = path.join(dir, "fake-claude.mjs");
   await writeFile(bin, FAKE);

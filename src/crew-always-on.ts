@@ -71,7 +71,7 @@ export const HIDDEN_ARG = "--hidden";
 /**
  * How to turn launch at login on or off here. macOS: a login item started hidden (openAsHidden, for systems before Ventura that
  * still honour it; wasOpenedAtLogin tells ACode on newer ones). Windows: the same item with `--hidden`, which is how it knows.
- * Linux: ~/.config/autostart/friday.desktop running the app (the AppImage itself when that is how it runs) with `--hidden`,
+ * Linux: ~/.config/autostart/acode.desktop running the app (the AppImage itself when that is how it runs) with `--hidden`,
  * removed to turn it off.
  */
 export function loginItemPlan(o: { platform: NodeJS.Platform; on: boolean; exe: string; appImage?: string; home: string; configHome?: string }): LoginItemPlan {
@@ -82,7 +82,7 @@ export function loginItemPlan(o: { platform: NodeJS.Platform; on: boolean; exe: 
   const quoted = /[\s"'\\$`]/.test(exe) ? `"${exe.replace(/(["\\$`])/g, "\\$1")}"` : exe;
   return {
     kind: "autostart",
-    file: `${dir}/friday.desktop`,
+    file: `${dir}/acode.desktop`,
     text: o.on ? ["[Desktop Entry]", "Type=Application", "Name=ACode", "Comment=Keeps your crew running", `Exec=${quoted} ${HIDDEN_ARG}`, "X-GNOME-Autostart-enabled=true", "NoDisplay=false", "Terminal=false", ""].join("\n") : null,
   };
 }

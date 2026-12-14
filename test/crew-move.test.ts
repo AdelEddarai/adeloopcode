@@ -48,7 +48,7 @@ test("paths: the home folder swapped, a mapped folder wins over it, a skipped on
 });
 
 test("what stands in the way: a tool missing or signed out there (with the command), folders that aren't there, a crew of its own", () => {
-  const s: MoveSummary = { mates: [{ name: "Nova", tool: "claude", folder: "/Users/a/ACode/teammates/Nova", projects: ["/Users/a/code/site"] }, { name: "Ivy", tool: "codex", folder: "/Users/a/ACode/teammates/Ivy", projects: [] }, { name: "Sol", tool: "friday", folder: "/Users/a/F/Sol", projects: [] }, { name: "Max", tool: "cursor", folder: "/x", projects: [] }], rooms: 1, routines: 2, goals: 0, roomFolders: ["/Users/a/notes"] };
+  const s: MoveSummary = { mates: [{ name: "Nova", tool: "claude", folder: "/Users/a/ACode/teammates/Nova", projects: ["/Users/a/code/site"] }, { name: "Ivy", tool: "codex", folder: "/Users/a/ACode/teammates/Ivy", projects: [] }, { name: "Sol", tool: "acode", folder: "/Users/a/F/Sol", projects: [] }, { name: "Max", tool: "cursor", folder: "/x", projects: [] }], rooms: 1, routines: 2, goals: 0, roomFolders: ["/Users/a/notes"] };
   const host: HostCheck = {
     name: "mini",
     platform: "linux",
@@ -132,7 +132,7 @@ async function side(name: string, home: string, o: { tools?: { tool: string; nam
   // Each side its own store: ioredis-mock shares one between instances on the same port.
   const redis = new (RedisMock as unknown as new (o: object) => Redis)({ port: 20_000 + ++sides });
   const store = new TeammateStore(redis, P);
-  const data = path.join(home, ".friday");
+  const data = path.join(home, ".acode");
   await mkdir(data, { recursive: true });
   const s = { redis, store, home, data, log: [] as string[], stops: 0, reaped: [] as string[] } as Side;
   s.keeper = new CrewHomeKeeper({
@@ -357,9 +357,9 @@ test("a move the host refuses leaves the crew running here, as it was; a host th
 });
 
 test("a snapshot packs and unpacks, and something that isn't one is refused", () => {
-  const s = { friday: "crew-move" as const, version: 1, id: "x", from: { name: "a", platform: "darwin", home: "/Users/a" }, made: 1, keys: [], files: [], skipped: [], summary: { mates: [], rooms: 0, routines: 0, goals: 0, roomFolders: [] } };
+  const s = { acode: "crew-move" as const, version: 1, id: "x", from: { name: "a", platform: "darwin", home: "/Users/a" }, made: 1, keys: [], files: [], skipped: [], summary: { mates: [], rooms: 0, routines: 0, goals: 0, roomFolders: [] } };
   assert.deepEqual(unpackSnapshot(packSnapshot(s)), s);
-  assert.throws(() => unpackSnapshot(Buffer.from(JSON.stringify({ friday: "crew" }))), /isn't a crew/);
+  assert.throws(() => unpackSnapshot(Buffer.from(JSON.stringify({ acode: "crew" }))), /isn't a crew/);
   assert.throws(() => unpackSnapshot(packSnapshot({ ...s, version: 99 })), /newer ACode/);
   void crewKeys;
 });

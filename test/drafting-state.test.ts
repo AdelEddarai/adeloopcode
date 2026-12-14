@@ -21,7 +21,7 @@ test("the step being written out, in words: subagents counted, a file and an edi
   assert.equal(draftingWords("TodoWrite", ""), "Updating its plan");
   // Written in a moment and then said as itself ("Reading lib.rs"): nothing in between.
   assert.equal(draftingWords("Read", '{"file_path":"a.ts"}'), "");
-  assert.equal(draftingWords("mcp__friday__send_message", ""), "");
+  assert.equal(draftingWords("mcp__acode__send_message", ""), "");
 });
 
 test("the phase and the words every place says: a step being written out beats thinking, its words beat it", () => {

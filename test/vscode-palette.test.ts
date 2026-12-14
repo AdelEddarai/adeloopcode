@@ -7,8 +7,8 @@ import { ideActionList, withoutIde, type IdeActionState } from "../src/client/id
 import { PAGE_ACTIONS, cleanFeed, isPageAction } from "../src/vscode-palette.js";
 
 const require = createRequire(import.meta.url);
-const palette = require("../src/vscode-ext/friday/palette.js");
-const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday");
+const palette = require("../src/vscode-ext/acode/palette.js");
+const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode");
 
 const chats = [{ sid: "a", title: "Fix login", folder: "/work/app", detail: "Running" }, { sid: "b", title: "Add tests", folder: "/work/other" }];
 const full = { folder: "/work/app", chat: true, changes: true, editor: true, codeChats: chats, agents: [{ sid: "s", invite: "i", title: "T" }] };

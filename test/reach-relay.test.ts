@@ -76,7 +76,7 @@ async function viaRelay(base: string, id: string, fingerprint: string, request: 
   return { status: Number(/^HTTP\/1\.[01] (\d+)/.exec(text)?.[1] ?? 0), body: text.split("\r\n\r\n").slice(1).join("\r\n\r\n"), seen: Buffer.concat(seen) };
 }
 
-const get = (p: string, token: string) => `GET ${p} HTTP/1.0\r\nHost: friday\r\nAuthorization: Bearer ${token}\r\nConnection: close\r\n\r\n`;
+const get = (p: string, token: string) => `GET ${p} HTTP/1.0\r\nHost: acode\r\nAuthorization: Bearer ${token}\r\nConnection: close\r\n\r\n`;
 
 test("a phone away from home reaches the computer through the relay, which sees only ciphertext; removal and phone access off hold through it", async (t) => {
   const home = await mkdtemp(path.join(tmpdir(), "reach-"));
@@ -110,7 +110,7 @@ test("a phone away from home reaches the computer through the relay, which sees 
 
   // Paired through the relay, as a phone away from home does with the code it scanned.
   const pairBody = JSON.stringify({ code: code.code, name: "Maya's iPhone" });
-  const paired = await viaRelay(base, id, fp, `POST /phone/pair HTTP/1.0\r\nHost: friday\r\nContent-Type: application/json\r\nContent-Length: ${pairBody.length}\r\nConnection: close\r\n\r\n${pairBody}`);
+  const paired = await viaRelay(base, id, fp, `POST /phone/pair HTTP/1.0\r\nHost: acode\r\nContent-Type: application/json\r\nContent-Length: ${pairBody.length}\r\nConnection: close\r\n\r\n${pairBody}`);
   assert.ok("status" in paired && paired.status === 200, JSON.stringify(paired));
   const { token, device } = JSON.parse((paired as { body: string }).body) as { token: string; device: string };
 
@@ -145,7 +145,7 @@ test("an id is held by the secret that first claimed it; tries to reach are limi
   const id = "a".repeat(32);
   const link = (secret: string) =>
     new Promise<number>((resolve) => {
-      const ws = new WebSocket(`${base}/home?id=${id}`, { headers: { "x-friday-secret": secret } });
+      const ws = new WebSocket(`${base}/home?id=${id}`, { headers: { "x-acode-secret": secret } });
       ws.on("open", () => (ws.close(), resolve(200)));
       ws.on("unexpected-response", (_q, res) => resolve(res.statusCode ?? 0));
       ws.on("error", () => {});
@@ -184,7 +184,7 @@ test("ids can't be claimed in a loop: so many an hour from one address, kept for
   t.after(() => open.forEach((w) => w.terminate()));
   const link = (id: string, secret = "s".repeat(40)) =>
     new Promise<number>((resolve) => {
-      const ws = new WebSocket(`${base}/home?id=${id}`, { headers: { "x-friday-secret": secret } });
+      const ws = new WebSocket(`${base}/home?id=${id}`, { headers: { "x-acode-secret": secret } });
       open.push(ws);
       ws.on("open", () => resolve(200));
       ws.on("unexpected-response", (_q, res) => resolve(res.statusCode ?? 0));
@@ -214,7 +214,7 @@ test("phones still waiting for the computer count toward its streams", async (t)
   const base = `ws://127.0.0.1:${(server.address() as { port: number }).port}/api/relay`;
   const id = "d".repeat(32);
   // A computer that is linked and never opens the streams it is asked for.
-  const home = new WebSocket(`${base}/home?id=${id}`, { headers: { "x-friday-secret": "s".repeat(40) } });
+  const home = new WebSocket(`${base}/home?id=${id}`, { headers: { "x-acode-secret": "s".repeat(40) } });
   let asked = 0;
   home.on("message", () => asked++);
   await new Promise((r) => home.on("open", r));
@@ -254,7 +254,7 @@ test("behind a proxy the limits count against the proxy's own entry, not one the
 });
 
 test("a relay somebody runs themselves keeps its claims across a restart, in a file only its user reads", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-claims-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-claims-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const file = path.join(dir, "relay", "claims.json");
   const first = fileClaims(file);

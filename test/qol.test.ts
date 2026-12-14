@@ -80,10 +80,10 @@ test("a theme made from four colours is a whole theme; a shared file brings back
   assert.equal(back?.name, "Forest");
   assert.equal(back?.vars["--accent"], "#ff6b35");
   // A file that tries to put anything but a colour on the page gets nothing of it.
-  const evil = readThemeFile({ friday: "theme", name: "X", dark: true, vars: { "--bg": "#000000", "--ink": "url(https://evil.example/x)", "background-image": "red" }, tokens: { keyword: "expression(alert(1))", string: "#a5d6ff" } });
+  const evil = readThemeFile({ acode: "theme", name: "X", dark: true, vars: { "--bg": "#000000", "--ink": "url(https://evil.example/x)", "background-image": "red" }, tokens: { keyword: "expression(alert(1))", string: "#a5d6ff" } });
   assert.deepEqual(evil?.vars, { "--bg": "#000000" });
   assert.deepEqual(evil?.tokens, { string: "#a5d6ff" });
-  assert.equal(readThemeFile({ friday: "theme", palette: { bg: "nope", ink: "#fff", accent: "#000" } }), null);
+  assert.equal(readThemeFile({ acode: "theme", palette: { bg: "nope", ink: "#fff", accent: "#000" } }), null);
   // VS Code themes still read as before.
   assert.equal(readThemeFile({ name: "VS", type: "dark", colors: { "editor.background": "#1e1e1e", "editor.foreground": "#d4d4d4" } })?.vars["--bg"], "#1e1e1e");
   assert.ok(PRESETS.length >= 10 && PRESETS.every((p) => p.id?.startsWith("preset:") && p.vars["--bg"] && Object.keys(p.tokens).length));

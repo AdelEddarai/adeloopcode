@@ -68,7 +68,7 @@ const useSide = (sid: string) => useSyncExternalStore((f) => (sideSubs.add(f), (
  *  GROUP_MIN each, across (tab-layout.ts need). */
 const roomOf = (l: L.Layout) => L.need(l, l.root, "row");
 /** Dragged tabs carry this, so nothing else's drop takes them and they take nothing else's. */
-const TAB_DRAG = "application/x-friday-tab";
+const TAB_DRAG = "application/x-acode-tab";
 
 /** The side panel's views, the kinds of tab a band menu opens (the rest are files, diffs and threads). */
 const VIEW_KINDS: ReadonlySet<L.TabKind> = new Set<L.TabKind>(["browser", "terminal", "changes", "pr", "check", "tree", "tasks", "canvas"]);

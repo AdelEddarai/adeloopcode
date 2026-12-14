@@ -118,7 +118,7 @@ const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 const storeFile = () => path.join(stateDir(), "connections.json");
 
 /** Names that are ACode's own, or its tools': refused, so a pasted server can't stand in for them. */
-const RESERVED = new Set(["friday", "claude", "codex", "computer", "browser"]);
+const RESERVED = new Set(["acode", "claude", "codex", "computer", "browser"]);
 
 /** The file as a store, or null when it isn't one (then it is set aside before anything is written: safe-file.ts updateJson). */
 const storeShape = (j: unknown): Store | null => {
@@ -382,7 +382,7 @@ export function fillDraft(d: Draft, values: Record<string, string>): Draft {
 
 // ── Testing ─────────────────────────────────────────────────────────
 
-const CLIENT = { name: "friday", version: "1" };
+const CLIENT = { name: "acode", version: "1" };
 const PROTOCOL = "2025-06-18";
 
 /** One server's handshake and tool list, or why not. Commands are stopped once they've answered, or after `ms`. */

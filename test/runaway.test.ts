@@ -58,14 +58,14 @@ test("the same call with the same arguments over and over, nothing changed betwe
   for (let i = 0; i < 6; i++) plans.push(ev({ type: "agent.message", text: "", toolCalls: [{ id: `u${i}`, name: "update_plan", arguments: "{}" }] }));
   assert.equal(runawayIn(plans, "main"), null);
   // Watching a page in the Browser panel (it reloads, the app moves on): never a loop (Arun, 2026-11-16).
-  for (const [name, args] of [["mcp__friday__browser", { action: "read" }], ["browser", { action: "screenshot" }], ["mcp__claude-in-chrome__read_page", {}], ["mcp__Claude_Browser__computer", { action: "screenshot" }]] as const) {
+  for (const [name, args] of [["mcp__acode__browser", { action: "read" }], ["browser", { action: "screenshot" }], ["mcp__claude-in-chrome__read_page", {}], ["mcp__Claude_Browser__computer", { action: "screenshot" }]] as const) {
     const watch = [started()];
     for (let i = 0; i < SAME_CALL + 4; i++) watch.push(ev({ type: "agent.message", text: "", toolCalls: [{ id: `w${i}`, name, arguments: JSON.stringify(args) }] }));
     assert.equal(runawayIn(watch, "main"), null, name);
   }
   // Working through a page, a key or a click at a time, isn't either (Arun, 2026-12-01: "Stopped: it did chrome press 4 times… get rid
   // of this too because it is getting in the way").
-  for (const [name, args] of [["mcp__Claude_Browser__computer", { action: "left_click", coordinate: [1, 2] }], ["chrome", { action: "press", key: "ArrowDown" }], ["mcp__friday__chrome", { action: "click", ref: "e12" }]] as const) {
+  for (const [name, args] of [["mcp__Claude_Browser__computer", { action: "left_click", coordinate: [1, 2] }], ["chrome", { action: "press", key: "ArrowDown" }], ["mcp__acode__chrome", { action: "click", ref: "e12" }]] as const) {
     const acts = [started()];
     for (let i = 0; i < SAME_CALL + 4; i++) acts.push(ev({ type: "agent.message", text: "", toolCalls: [{ id: `c${i}`, name, arguments: JSON.stringify(args) }] }));
     assert.equal(runawayIn(acts, "main"), null, name);
@@ -111,8 +111,8 @@ test("three refusals in a row hand the agent back; one that goes through in betw
   const no = { ...ev({ type: "instruction", text: "", approval: { id: "ap9", approve: false } } as EventBody), actor: { id: "u", name: "Ada", kind: "human" as const } };
   assert.equal(runawayIn([started, refused("a"), refused("b"), ask, no], "main")?.command, "git push origin main");
   // ACode's own no (away, nobody answered) is no verdict on the work (crew review, 2026-12-01).
-  const fridays = { ...no, actor: { id: "friday", name: "ACode", kind: "system" as const } };
-  assert.equal(runawayIn([started, refused("a"), refused("b"), ask, fridays], "main"), null);
+  const acodes = { ...no, actor: { id: "acode", name: "ACode", kind: "system" as const } };
+  assert.equal(runawayIn([started, refused("a"), refused("b"), ask, acodes], "main"), null);
 });
 
 test("each loop after the first is told more firmly: rethink, then set that part aside and go on, never wait for anyone", () => {

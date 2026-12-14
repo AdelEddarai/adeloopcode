@@ -38,8 +38,8 @@ export function mainFolderOf(dir: string, gitFile: string, pm: typeof path = pat
 }
 
 /**
- * Where a folder's rules live: .friday/rules.md at its repo's main folder. With no repo, the nearest folder up that has a rules file,
- * else the folder itself. Never the home folder (its .friday is ACode's own data folder, and every repo beneath would inherit
+ * Where a folder's rules live: .acode/rules.md at its repo's main folder. With no repo, the nearest folder up that has a rules file,
+ * else the folder itself. Never the home folder (its .acode is ACode's own data folder, and every repo beneath would inherit
  * the rules) nor a filesystem root: null, and the folder has no rules.
  */
 export function rulesRoot(cwd: string): string | null {

@@ -32,8 +32,8 @@ import { RACE_PREFIX } from "./race-prefix.js";
 import "./branch-race.css";
 export { RACE_PREFIX };
 
-type Racer = "friday" | EngineTool;
-const label = (r: Racer) => (r === "friday" ? "ACode Code" : ENGINE_NAMES[r]);
+type Racer = "acode" | EngineTool;
+const label = (r: Racer) => (r === "acode" ? "ACode Code" : ENGINE_NAMES[r]);
 /** The most agents in one race: each is a copy of the folder and a tool running, and five columns is what a screen reads. */
 export const MAX_RACERS = 5;
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -42,7 +42,7 @@ interface Pick {
   tool: Racer;
   model: string;
 }
-const modelsOf = (r: Racer) => (r === "friday" ? [] : ungated(ENGINE_MODEL_INFO[r] ?? [], gateOpen).filter((m) => m.group !== "Auto"));
+const modelsOf = (r: Racer) => (r === "acode" ? [] : ungated(ENGINE_MODEL_INFO[r] ?? [], gateOpen).filter((m) => m.group !== "Auto"));
 const modelLabel = (r: Racer, id: string) => modelsOf(r).find((m) => m.id === id)?.label ?? id;
 
 export function raceLanes(state: SessionState): { id: string; name: string }[] {
@@ -62,10 +62,10 @@ export function RaceDialog({ state, me, identity, sid, invite, send, onClose, so
   const base = raceBase(state, me);
   // On Solo ACode's agent is Team's, so it isn't offered: picked by default for the second racer, half the race was refused.
   const tools = machine.tools.filter((t) => t.path && t.loggedIn !== false).map((t) => t.tool);
-  const options: Racer[] = solo ? tools : ["friday", ...tools];
+  const options: Racer[] = solo ? tools : ["acode", ...tools];
   const [racers, setRacers] = useState<Pick[]>(() => [
-    { tool: solo ? (tools[0] ?? "claude") : (options[1] ?? "friday"), model: "" },
-    { tool: solo ? (tools[1] ?? tools[0] ?? "claude") : (options[2] ?? "friday"), model: "" },
+    { tool: solo ? (tools[0] ?? "claude") : (options[1] ?? "acode"), model: "" },
+    { tool: solo ? (tools[1] ?? tools[0] ?? "claude") : (options[2] ?? "acode"), model: "" },
   ]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,7 +87,7 @@ export function RaceDialog({ state, me, identity, sid, invite, send, onClose, so
           body: JSON.stringify({
             sid,
             invite,
-            ...(r.tool === "friday" ? {} : { tool: r.tool }),
+            ...(r.tool === "acode" ? {} : { tool: r.tool }),
             ...(r.model ? { model: r.model } : {}),
             cwd: base.cwd,
             // Free to run the tests: that is half of what there is to compare, and it is a copy.

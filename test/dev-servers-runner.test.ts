@@ -17,7 +17,7 @@ const until = async (f: () => Promise<boolean> | boolean, ms = 15000) => {
   return false;
 };
 const folder = (scripts: Record<string, string>) => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "friday-servers-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "acode-servers-"));
   writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts }));
   writeFileSync(path.join(dir, "serve.js"), 'require("http").createServer((q,r)=>{r.setHeader("content-type","text/html");r.end("<h1>hi</h1>")}).listen(process.env.PORT||0,function(){console.log("up at http://localhost:"+this.address().port)})');
   writeFileSync(path.join(dir, "crash.js"), 'console.log("about to fall over");process.exit(3)');

@@ -61,7 +61,7 @@ test("what GitHub says moves the card: done, needs you, ready to merge, or waiti
   let seq = 0;
   const ev = (body: EventBody): SessionEvent => ({ seq: ++seq, ts: 1000 + seq, actor: { id: "x", name: "X", kind: "human" }, body });
   const s = { ...initialState("s1"), title: "Fix checkout", driver: { id: "me", name: "Me" } };
-  const card = boardCards(s, [ev({ type: "folder.committed", sha: "a".repeat(40), branch: "friday/x", message: "x", files: 1, pushed: true, prUrl: "https://github.com/acme/api/pull/9", prCreated: true })], "me")[0]!;
+  const card = boardCards(s, [ev({ type: "folder.committed", sha: "a".repeat(40), branch: "acode/x", message: "x", files: 1, pushed: true, prUrl: "https://github.com/acme/api/pull/9", prCreated: true })], "me")[0]!;
   assert.equal(card.column, "review");
   const at = (over: Partial<PrStatus>) => applyPrStatus(card, status(over));
   assert.deepEqual([at({ state: "merged" }).column, at({ state: "merged" }).status], ["idle", "Merged"]);

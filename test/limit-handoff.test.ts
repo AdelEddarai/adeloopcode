@@ -11,7 +11,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "../
 
 const ada: ActorRef = { id: "u-ada", name: "Ada", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const acode: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const NOW = Date.UTC(2026, 9, 20, 12);
 
 function log(rows: [ActorRef, EventBody, string?, number?][]): SessionEvent[] {
@@ -30,7 +30,7 @@ function session(engines: Record<string, LaneEngine>, more: [ActorRef, EventBody
     [ada, { type: "instruction", text: "Fix the cart total.", interrupt: false }, "lc"],
     [tool, { type: "run.started", causedBy: 5 }, "lc"],
     [tool, { type: "instructions.delivered", seqs: [5] }, "lc"],
-    [friday, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }, "lc"],
+    [acode, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }, "lc"],
     [tool, { type: "instructions.delivered", seqs: [8] }, "lc"],
     [tool, limited, "lc"],
     ...more,
@@ -177,7 +177,7 @@ test("an agent nearly out of usage is said to be, and comes after one with room"
 
 test("back from its limit, an agent hears what was handed on while it was out, so it doesn't redo it", () => {
   const [s, e] = session({ lc: engine({}), lx: engine({ tool: "codex" }) }, [
-    [friday, { type: "instruction", text: "Fix the cart total.", interrupt: false, handoff: { fromLane: "lc", fromName: "Claude", toName: "Codex", reason: "out of usage", carried: [] } } as EventBody, "lx"],
+    [acode, { type: "instruction", text: "Fix the cart total.", interrupt: false, handoff: { fromLane: "lc", fromName: "Claude", toName: "Codex", reason: "out of usage", carried: [] } } as EventBody, "lx"],
     [tool, { type: "run.started", causedBy: 11 }, "lx"],
     [tool, { type: "run.ended", outcome: "done" }, "lx"],
   ]);
@@ -218,7 +218,7 @@ test("a task handed on is still the person's: when the second tool runs out too,
   ]);
   assert.equal(humanCause(e, "lc", 6)?.id, ada.id, "Ada's own message");
   assert.equal(humanCause(e, "lx", 12)?.id, ada.id, "handed on from Ada's run, so Ada's too");
-  const [, nudged] = session({ lc: engine({}) }, [[friday, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }, "lc"], [tool, { type: "run.started", causedBy: 11 }, "lc"]]);
+  const [, nudged] = session({ lc: engine({}) }, [[acode, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }, "lc"], [tool, { type: "run.started", causedBy: 11 }, "lc"]]);
   assert.equal(humanCause(nudged, "lc", 12), null, "ACode's own nudge is nobody's");
 });
 

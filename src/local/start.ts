@@ -22,7 +22,7 @@ import { Hosts } from "./hosts.js";
 import { keepWhatsNew } from "./whats-new-keep.js";
 import { endTools } from "../runner/spawn-cli.js";
 
-// Env and data folder from before the rename (FRIDAY_HOME, ~/.friday) adopted/moved once, here first.
+// Env and data folder from before the rename (ACODE_HOME, ~/.acode) adopted/moved once, here first.
 adoptLegacyEnv();
 
 /**
@@ -31,7 +31,7 @@ adoptLegacyEnv();
  * One ACode per folder: it keeps everything in one file, and two writing it would each throw the other's work away. So a
  * running one leaves its address beside the data (`running.json`), and a second start, from either, is handed that address
  * to open instead of starting another. Before that address is there (a ACode still starting), or while it doesn't answer, the
- * lock file taken first thing (`friday.lock`, takeLock) turns a second start away with ACodeAlreadyOpen.
+ * lock file taken first thing (`acode.lock`, takeLock) turns a second start away with ACodeAlreadyOpen.
  */
 
 /**
@@ -63,13 +63,13 @@ function alive(pid: number): boolean {
 }
 
 /**
- * This data folder's lock: `<home>/friday.lock`, made with an exclusive create and holding this process's pid and the boot it is
+ * This data folder's lock: `<home>/acode.lock`, made with an exclusive create and holding this process's pid and the boot it is
  * in. One whose process has gone, or from before this computer last started, is taken over; one held by a running ACode throws
  * ACodeAlreadyOpen. Only the open-source edition's store takes it (startLocal): the desktop app's runner shares ~/.acode but never
  * opens data.json, so it never takes or waits on this. Returns the way to let it go.
  */
 export async function takeLock(home: string): Promise<() => void> {
-  const file = path.join(home, "friday.lock");
+  const file = path.join(home, "acode.lock");
   const mine = JSON.stringify({ pid: process.pid, boot: bootedAt(), at: Date.now() });
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
@@ -254,7 +254,7 @@ export function networkNames(): Promise<string[]> {
 }
 
 /** This ACode's version (its package.json), said to another computer as they link. */
-function fridayVersion(): string {
+function acodeVersion(): string {
   try {
     return String((JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version?: unknown }).version ?? "");
   } catch {
@@ -291,7 +291,7 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
   // What's new after an update (whats-new-keep.ts): the release this data first ran under, kept once; data already here (its key
   // was) ran an earlier one.
   const whatsNew = path.join(home, "whats-new.json");
-  keepWhatsNew(whatsNew, fridayVersion(), kept.length >= 16);
+  keepWhatsNew(whatsNew, acodeVersion(), kept.length >= 16);
 
   // Agents outside ACode reach it through a script beside the data, with a token only this person can read (outside-mcp.ts).
   const outside = { token: outsideToken(home), shim: writeOutsideShim(home) };
@@ -301,14 +301,14 @@ export async function startLocal(o: { home?: string; port?: number; /** A link f
   const port = await freePort(o.port ?? Number(process.env.PORT ?? 4321));
   const url = `http://127.0.0.1:${port}`;
   // Your phone (phone.ts): its own listener, off until turned on in Settings, handing what it may ask to this server.
-  const version = fridayVersion();
+  const version = acodeVersion();
   // ACode's own Tailscale's address too, when no installed one gives this computer one (tailnet-builtin.ts): a link names it, and the
   // helper hands what comes to it to the listener on 127.0.0.1.
   const own = () => builtinAddresses().filter((a) => !reachable().some((r) => r.address === a));
   const phone = new PhoneAccess({ kv: kv.redis, home, appPort: port, key, computer: thisComputer, names: networkNames, version, relay: relayBase(process.env), addresses: () => [...reachable(), ...own().map((address) => ({ address, via: "tailscale" as const }))], viaHelper: (a) => own().includes(a) });
   // This computer used from another one's ACode (join.ts): a link it holds there, once paired from Settings › Your computers.
   // Known there by this install's own id (from its secret, so the same each time and nobody else's): pairing it again replaces its row.
-  const machineId = createHash("sha256").update(`friday-machine:${secret}`).digest("hex").slice(0, 32);
+  const machineId = createHash("sha256").update(`acode-machine:${secret}`).digest("hex").slice(0, 32);
   // A tailnet address with no Tailscale installed here goes through ACode's own (tailnet-builtin.ts builtinRoute).
   const join = new JoinHub({ kv: kv.redis, name: thisComputer, log: (l) => console.log(`[computers] ${l}`), machineId, version, route: builtinRoute, ...(o.onGone ? { onGone: o.onGone } : {}) });
   // Your other ACodes on this network, found and offered a link in two clicks (nearby.ts). ACODE_NEARBY_PORT(S): two on one computer.

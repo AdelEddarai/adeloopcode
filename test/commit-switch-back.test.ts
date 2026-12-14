@@ -9,7 +9,7 @@ import test from "node:test";
 import { commitAll } from "../src/runner/git.js";
 
 async function repo(): Promise<{ dir: string; g: (...a: string[]) => string; done: () => Promise<void> }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-switch-back-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-switch-back-"));
   const g = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   g("init", "-q", "-b", "main");
   g("config", "user.email", "t@example.com");
@@ -32,9 +32,9 @@ test("a refused commit onto a new branch leaves the folder where it was and the 
   t.after(done);
   await hook(dir, 'echo "lint failed" >&2; exit 1');
   await writeFile(path.join(dir, "app.txt"), "a\nb\n");
-  await assert.rejects(commitAll(dir, "work", "friday/new-work"), /lint failed/);
+  await assert.rejects(commitAll(dir, "work", "acode/new-work"), /lint failed/);
   assert.equal(g("rev-parse", "--abbrev-ref", "HEAD"), "main");
-  assert.equal(g("branch", "--list", "friday/new-work"), "", "the branch made for it is gone");
+  assert.equal(g("branch", "--list", "acode/new-work"), "", "the branch made for it is gone");
 });
 
 test("when the folder can't go back, the commit's error says so and names the branch it is on", { skip: process.platform === "win32" }, async (t) => {

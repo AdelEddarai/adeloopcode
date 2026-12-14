@@ -57,7 +57,7 @@ export function wakeUrgent(on: WakeOn): boolean {
   return false;
 }
 
-const TOOL_NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", cursor: "Cursor", copilot: "Copilot", gemini: "Gemini", friday: "ACode" };
+const TOOL_NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", cursor: "Cursor", copilot: "Copilot", gemini: "Gemini", acode: "ACode" };
 
 /** "3:00 PM" today, "Tue 9:00 AM" past today, in the zone given (this computer's when none). */
 export function clockWords(ts: number, now: number, tz?: string): string {

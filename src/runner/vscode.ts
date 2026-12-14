@@ -1,7 +1,7 @@
 /**
  * Real VS Code inside ACode's Code mode, kept off the app download: code-server (MIT, github.com/coder/code-server) is an
  * optional, on-demand download into ~/.acode/vscode/ (or $ACODE_HOME/vscode/). This module downloads and verifies it, starts
- * one copy for the whole computer, installs ACode's own extension (src/vscode-ext/friday) and default settings, and stops it
+ * one copy for the whole computer, installs ACode's own extension (src/vscode-ext/acode) and default settings, and stops it
  * when Code mode is left (10 minutes without the page's status heartbeat), on vscode.stop, and when ACode quits.
  */
 import { acodeHome } from "../home-dir.js";
@@ -77,7 +77,7 @@ const binPath = (dir: string) => path.join(dir, "bin", process.platform === "win
 
 /**
  * What a build carries that ACode never uses, left out of what ships and of what is kept after a download (Arun, 2026-11-19:
- * "make sure this is light and not disk space usage heavy", then "just package it up within friday"): GitHub Copilot and its
+ * "make sure this is light and not disk space usage heavy", then "just package it up within acode"): GitHub Copilot and its
  * SDK (277 MB; ACode's agent panel is the AI here, and chat.disableAIFeatures is on) and Mermaid's diagram previews (64 MB).
  * code-server 4.145.2 for Apple silicon goes from 629 MB to 288 MB unpacked, 82 MB compressed, and starts and opens a folder.
  */
@@ -442,7 +442,7 @@ async function doInstall(plat: string, ctl: NonNullable<typeof installCtl>) {
       if (e instanceof Error && /Not enough room/.test(e.message)) throw e;
     }
     bump();
-    const r = await fetch(asset.url, { headers: { "user-agent": "friday" }, signal: ctl.abort.signal });
+    const r = await fetch(asset.url, { headers: { "user-agent": "acode" }, signal: ctl.abort.signal });
     if (!r.ok || !r.body) throw new Error(`The download failed (${r.status}).`);
     const total = Number(r.headers.get("content-length")) || asset.size;
     installing = { received: 0, total, stage: "download" };
@@ -525,10 +525,10 @@ export function extensionSource(): string | null {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const tries = [
     process.env.ACODE_VSCODE_EXT,
-    path.join(here, "..", "vscode-ext", "friday"),
-    path.join(here, "vscode-ext", "friday"),
-    path.join(here, "..", "src", "vscode-ext", "friday"),
-    path.join(process.cwd(), "src", "vscode-ext", "friday"),
+    path.join(here, "..", "vscode-ext", "acode"),
+    path.join(here, "vscode-ext", "acode"),
+    path.join(here, "..", "src", "vscode-ext", "acode"),
+    path.join(process.cwd(), "src", "vscode-ext", "acode"),
   ];
   for (const t of tries) if (t && existsSync(path.join(t, "package.json"))) return t;
   return null;
@@ -539,7 +539,7 @@ export function extensionSource(): string | null {
  * list): in the build's own extensions folder it runs the same, and isn't listed as something the person installed. The copy in
  * the app has it from packing (scripts/vscode-bundle.mts); a downloaded copy gets it here, kept up to date with ACode's.
  */
-export const builtinExtDir = (dir: string) => path.join(dir, "lib", "vscode", "extensions", "friday");
+export const builtinExtDir = (dir: string) => path.join(dir, "lib", "vscode", "extensions", "acode");
 
 /** Whether two folders hold the same files, byte for byte. */
 async function sameFolder(a: string, b: string): Promise<boolean> {
@@ -578,7 +578,7 @@ async function placeExtension(): Promise<void> {
   if (!builtin) return installExtension();
   // The installed copy an older ACode put there goes, or it would load twice.
   for (const e of await readdir(extDir()).catch(() => [] as string[])) {
-    if (e.startsWith("acode.friday-")) await rm(path.join(extDir(), e), { recursive: true, force: true });
+    if (e.startsWith("acode.acode-")) await rm(path.join(extDir(), e), { recursive: true, force: true });
   }
 }
 
@@ -586,12 +586,12 @@ async function installExtension() {
   const src = extensionSource();
   if (!src) return;
   const pkg = JSON.parse(await readFile(path.join(src, "package.json"), "utf8")) as { version?: string; publisher?: string; name?: string };
-  const id = `${pkg.publisher || "friday"}.${pkg.name || "friday"}-${pkg.version || "0.0.0"}`;
+  const id = `${pkg.publisher || "acode"}.${pkg.name || "acode"}-${pkg.version || "0.0.0"}`;
   const dest = path.join(extDir(), id);
   await mkdir(extDir(), { recursive: true });
   // Older copies of ours go; a changed folder under the same version is copied over.
   for (const e of await readdir(extDir()).catch(() => [] as string[])) {
-    if (e.startsWith(`${pkg.publisher || "friday"}.${pkg.name || "friday"}-`) && e !== id) await rm(path.join(extDir(), e), { recursive: true, force: true });
+    if (e.startsWith(`${pkg.publisher || "acode"}.${pkg.name || "acode"}-`) && e !== id) await rm(path.join(extDir(), e), { recursive: true, force: true });
   }
   if (existsSync(dest) && (await sameFolder(src, dest))) return;
   await rm(dest, { recursive: true, force: true });
@@ -927,11 +927,11 @@ export const VSCODE_COMMANDS = {
   // A commit's own diff (find what broke's card): runs with the commit's hash, which vscodeCommand checks.
   openCommit: "acode.openCommit",
   // The footer's task line: the IDE's task board.
-  showTasks: "workbench.view.extension.friday",
+  showTasks: "workbench.view.extension.acode",
   // The chat column lies over the IDE's own right side bar (ACode's "Agent" container there), so the IDE's status bar runs under
   // it: showing and hiding the chat opens and closes that bar (Arun, 2026-11-20: "the native vscode footer needs to the be running
   // across the full length of the footer").
-  chatOpen: "workbench.view.extension.fridayChat",
+  chatOpen: "workbench.view.extension.acodeChat",
   chatClose: "workbench.action.closeAuxiliaryBar",
   // The Stack view (stacked pull requests, the stack card's "Open the stack"): refreshed and shown.
   showStack: "acode.showStack",

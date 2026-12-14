@@ -8,7 +8,7 @@ test("a wake is told once, from the desktop app or a clock that jumped, and the 
   const held: { resume: (() => void) | null } = { resume: null };
   let offs = 0;
   const g = globalThis as unknown as { window: unknown; document: unknown };
-  g.window = { setInterval, fridayDesktop: { onResume: (fn: () => void) => ((held.resume = fn), () => void offs++) } };
+  g.window = { setInterval, acodeDesktop: { onResume: (fn: () => void) => ((held.resume = fn), () => void offs++) } };
   g.document = { visibilityState: "visible" };
   try {
     const { onWoke } = await import("../src/client/wake.js");

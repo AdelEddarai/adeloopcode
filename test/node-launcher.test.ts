@@ -15,7 +15,7 @@ import { launcher } from "../src/runner/adapters.js";
  * chain on one hidden console.
  */
 test("inside the desktop app a script is run with the machine's own node, not with the app", async (t) => {
-  const bin = await mkdtemp(path.join(tmpdir(), "friday-node-"));
+  const bin = await mkdtemp(path.join(tmpdir(), "acode-node-"));
   const was = { PATH: process.env.PATH, electron: Object.getOwnPropertyDescriptor(process.versions, "electron") };
   t.after(async () => {
     process.env.PATH = was.PATH;

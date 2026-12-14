@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { UNTRUSTED_NOTE, untrusted } from "../untrusted.js";
 
 /**
- * ACode as a Linear agent (Arun, 2026-11-18: "allowing friday to be within slack and linear too... make it very advanced";
+ * ACode as a Linear agent (Arun, 2026-11-18: "allowing acode to be within slack and linear too... make it very advanced";
  * spec: ACode Work HQ/product/specs/08-slack-and-linear.md). The person makes a Linear app of their own and installs it as
  * itself (`actor=app`), so ACode shows in Linear as a teammate issues are delegated to and @mentioned. Nothing calls this
  * computer: ACode reads its agent sessions and their activities from Linear's API while it is open, and writes back what it
@@ -265,7 +265,7 @@ export function firstAsk(s: LinearSession, acts: readonly LinearActivity[]): str
   return withoutAgentMention(p?.content.body ?? s.comment?.body ?? "");
 }
 
-/** "@friday please look" → "please look": the mention is how it was asked, not what. */
+/** "@acode please look" → "please look": the mention is how it was asked, not what. */
 export function withoutAgentMention(text: string): string {
   return text.replace(/(^|\s)@[\w.-]+/g, (m, sp: string, off: number) => (off === 0 ? "" : sp)).replace(/\s+/g, " ").trim();
 }

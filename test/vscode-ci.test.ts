@@ -9,7 +9,7 @@ import { ciFromAsk } from "../src/client/ide/AgentPanel.js";
 import { askFromVscode } from "../src/client/ide/vscode-util.js";
 
 const require = createRequire(import.meta.url);
-const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday");
+const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode");
 const ci = require(path.join(dir, "ci-parse.js"));
 const pkg = require(path.join(dir, "package.json"));
 

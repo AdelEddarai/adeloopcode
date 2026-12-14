@@ -15,8 +15,8 @@
      "terminal": false
     },
     "clientInfo": {
-     "name": "friday",
-     "title": "Friday",
+     "name": "acode",
+     "title": "ACode",
      "version": "1"
     }
    }
@@ -349,7 +349,7 @@
     "prompt": [
      {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun exactly this shell command once: ls /no-such-dir-friday \u2014 then reply with just its exit code as a number."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[ACode] The message:\nRun exactly this shell command once: ls /no-such-dir-acode \u2014 then reply with just its exit code as a number."
      }
     ]
    }
@@ -553,7 +553,7 @@
      "sessionUpdate": "user_message_chunk",
      "content": {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun exactly this shell command once: ls /no-such-dir-friday \u2014 then reply with just its exit code as a number."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[ACode] The message:\nRun exactly this shell command once: ls /no-such-dir-acode \u2014 then reply with just its exit code as a number."
      }
     }
    }
@@ -585,15 +585,15 @@
      "toolCallId": "call_13342898579337515882",
      "name": "run_command",
      "args": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      },
      "status": "in_progress",
      "kind": "execute",
-     "title": "ls /no-such-dir-friday",
+     "title": "ls /no-such-dir-acode",
      "rawInput": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      }
@@ -613,15 +613,15 @@
      "toolCallId": "call_13342898579337515882",
      "name": "run_command",
      "args": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      },
      "status": "pending",
      "kind": "execute",
-     "title": "ls /no-such-dir-friday",
+     "title": "ls /no-such-dir-acode",
      "rawInput": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      }
@@ -641,15 +641,15 @@
      "toolCallId": "call_13342898579337515882",
      "name": "run_command",
      "args": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      },
      "status": "pending",
      "kind": "execute",
-     "title": "ls /no-such-dir-friday",
+     "title": "ls /no-such-dir-acode",
      "rawInput": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      }
@@ -695,15 +695,15 @@
      "toolCallId": "call_13342898579337515882",
      "name": "run_command",
      "args": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      },
      "status": "in_progress",
      "kind": "execute",
-     "title": "ls /no-such-dir-friday",
+     "title": "ls /no-such-dir-acode",
      "rawInput": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      }
@@ -723,20 +723,20 @@
      "toolCallId": "call_13342898579337515882",
      "name": "run_command",
      "args": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      },
      "status": "completed",
      "kind": "execute",
-     "title": "ls /no-such-dir-friday",
+     "title": "ls /no-such-dir-acode",
      "rawInput": {
-      "CommandLine": "ls /no-such-dir-friday",
+      "CommandLine": "ls /no-such-dir-acode",
       "WaitMsBeforeAsync": 5000,
       "toolSummary": "Run ls command"
      },
      "rawOutput": {
-      "output": "Command exited with code 1.\n\nCommand output:\nls: /no-such-dir-friday: No such file or directory\r\n",
+      "output": "Command exited with code 1.\n\nCommand output:\nls: /no-such-dir-acode: No such file or directory\r\n",
       "exit_code": 1
      },
      "content": [
@@ -744,7 +744,7 @@
        "type": "content",
        "content": {
         "type": "text",
-        "text": "Command exited with code 1.\n\nCommand output:\nls: /no-such-dir-friday: No such file or directory\r\n"
+        "text": "Command exited with code 1.\n\nCommand output:\nls: /no-such-dir-acode: No such file or directory\r\n"
        }
       }
      ]

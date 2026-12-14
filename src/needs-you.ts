@@ -68,7 +68,7 @@ export interface NeedsDeps {
   captains?: { asks(): Promise<CaptainAskLike[]>; answer(id: string, at: number, text: string | null): Promise<unknown>; start(id: string, plan: string): Promise<unknown> };
   /** The open-source edition's crew workflows: runs waiting at a Your OK, and the answer to one (team-workflows.ts). */
   workflows?: { asks(): Promise<WorkflowAskLike[]>; answer(id: string, run: string, ok: boolean, said: string): Promise<unknown> };
-  /** `/friday` asks on pull requests from people with write access, held for the person's OK (pr-commands.ts), and the answer. */
+  /** `/acode` asks on pull requests from people with write access, held for the person's OK (pr-commands.ts), and the answer. */
   prCommands?: { asks(): Promise<PrAskLike[]>; answer(id: string, ok: boolean): Promise<unknown> };
   /** Ticket → PR and the CI fixer (ship-loop.ts): a ticket that stopped, a pull request whose CI ACode couldn't fix; Try again or Leave it. */
   ship?: { asks(): Promise<ShipAskLike[]>; answer(id: string, ok: boolean): Promise<unknown> };
@@ -86,7 +86,7 @@ export interface ShipAskLike {
   url?: string;
 }
 
-/** A `/friday` ask held for the person's OK: who asked, on which pull request, what. */
+/** A `/acode` ask held for the person's OK: who asked, on which pull request, what. */
 export interface PrAskLike {
   id: string;
   repo: string;
@@ -528,7 +528,7 @@ export function prAskNeed(a: PrAskLike): Found {
       kind: "permission",
       who: `@${a.author}`,
       where: { title: `${a.repo} #${a.pr}` },
-      text: `@${a.author} asked ACode to ${what} on ${a.repo} #${a.pr}: /friday ${a.text.split("\n")[0]!.slice(0, 200)}`,
+      text: `@${a.author} asked ACode to ${what} on ${a.repo} #${a.pr}: /acode ${a.text.split("\n")[0]!.slice(0, 200)}`,
       detail: "It runs on your computer and your plans, and replies on the pull request through your GitHub login.",
       since: a.at,
       blocks: { agents: 0, tasks: 1 },
@@ -590,9 +590,9 @@ export function parseSuggestion(text: string, f: Found): Suggestion | null {
     if (!answer || !reason || answer.toLowerCase() === "none") return null;
     if (f.need.choices.length) {
       const c = f.need.choices.find((x) => x.value === answer) ?? f.need.choices.find((x) => x.value.toLowerCase() === answer.toLowerCase() || x.label.toLowerCase() === answer.toLowerCase());
-      return c ? { answer: c.value, reason, by: "friday" } : null;
+      return c ? { answer: c.value, reason, by: "acode" } : null;
     }
-    return { answer: clip(answer, 600), reason, by: "friday" };
+    return { answer: clip(answer, 600), reason, by: "acode" };
   } catch {
     return null;
   }

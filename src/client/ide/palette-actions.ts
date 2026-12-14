@@ -2,7 +2,7 @@ import type { IconName } from "../icons.js";
 
 /**
  * ACode's palette for Code (Arun, 2026-11-19, wave 4: "ACode command palette: one key for every ACode action from the IDE: new chat,
- * hand off, review, race, switch tool, open a session, search"). The IDE's own quick pick lists these (src/vscode-ext/friday/
+ * hand off, review, race, switch tool, open a session, search"). The IDE's own quick pick lists these (src/vscode-ext/acode/
  * palette.js, which keeps its copy of the list: test/vscode-palette.test.ts holds the two together); this is the same list for the
  * page's palette (Palette.tsx), which opens over Code on ⌘K and ⇧⌘' so nobody has to learn a second one.
  *

@@ -1825,7 +1825,7 @@ function GoalView({ sh, m, g, setConfirm, side, setSide, onDrawer, sideToggle }:
   );
 }
 
-const SHIP_LINE: Record<string, string> = { folder: "the project folder, uncommitted", branch: "a friday/ branch on this computer", push: "a friday/ branch, pushed", pr: "a pull request" };
+const SHIP_LINE: Record<string, string> = { folder: "the project folder, uncommitted", branch: "a acode/ branch on this computer", push: "a acode/ branch, pushed", pr: "a pull request" };
 
 function PlanView({ sh, m, g }: { sh: Shared; m: Cap; g: GoalRef }) {
   const plan = g.plan!;

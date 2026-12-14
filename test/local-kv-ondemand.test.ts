@@ -15,7 +15,7 @@ import { logFile } from "../src/local/logs.js";
  */
 
 async function home(t: { after(fn: () => Promise<void>): void }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-kv-od-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-kv-od-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }

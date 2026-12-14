@@ -14,7 +14,7 @@ test("the sandbox's docker run mounts its folders and nothing else, and carries 
   const a = l.prefix;
   assert.deepEqual(a.slice(0, 4), ["run", "--rm", "-i", "--init"]);
   const mounts = a.flatMap((x, i) => (a[i - 1] === "-v" ? [x] : []));
-  assert.deepEqual(mounts, ["/w/web:/w/web", "/w/api:/w/api", "/h/files/abc:/h/files/abc:ro", "/h/abc:/home/friday"], "its folders, its files folder read-only and its home, once each");
+  assert.deepEqual(mounts, ["/w/web:/w/web", "/w/api:/w/api", "/h/files/abc:/h/files/abc:ro", "/h/abc:/home/acode"], "its folders, its files folder read-only and its home, once each");
   assert.ok(a.includes("--network") && a[a.indexOf("--network") + 1] === "none");
   assert.equal(a[a.indexOf("--user") + 1], "1000:1000");
   assert.equal(a[a.indexOf("--env-file") + 1], "/h/sandbox.env");
@@ -27,7 +27,7 @@ test("the sandbox's docker run mounts its folders and nothing else, and carries 
 });
 
 test("a sandbox won't start without a way to sign in, and says how; with a token in sandbox.env it does, naming none", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-sandbox-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-sandbox-"));
   process.env.ACODE_STATE_DIR = dir;
   const home = process.env.HOME;
   process.env.HOME = path.join(dir, "home");
@@ -45,7 +45,7 @@ test("a sandbox won't start without a way to sign in, and says how; with a token
         assert.equal(((await stat(ok.home)).mode & 0o777).toString(8), "700", "only this person can read the lane's home");
         assert.equal(((await stat(ok.files)).mode & 0o777).toString(8), "700", "nor its files folder");
       }
-      assert.ok(ok.files.startsWith(dir) && !ok.files.startsWith(tmpdir() + path.sep + "friday-system"), ok.files);
+      assert.ok(ok.files.startsWith(dir) && !ok.files.startsWith(tmpdir() + path.sep + "acode-system"), ok.files);
     }
     const codex = await prepareSandbox("codex", "s|main|codex");
     assert.ok("error" in codex && /OPENAI_API_KEY/.test(codex.error));

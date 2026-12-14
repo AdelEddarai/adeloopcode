@@ -88,7 +88,7 @@ export function registerQuickStart(deps: {
       backgroundColor: "#00000000",
       transparent: true,
       ...(process.platform === "darwin" ? { vibrancy: "popover" as const, visualEffectState: "active" as const, roundedCorners: true } : {}),
-      webPreferences: { contextIsolation: true, sandbox: true, preload: deps.preload, backgroundThrottling: false },
+      webPreferences: { contextIsolation: true, sandbox: true, preload: deps.preload },
     });
     w.setAlwaysOnTop(true, "floating");
     // skipTransformProcessType: without it Electron makes the app menu-bar-only to do this, and ACode loses its Dock dot (desktop-tray.ts).
@@ -117,7 +117,7 @@ export function registerQuickStart(deps: {
     preset = null;
     const f = frontApp();
     // ACode's own windows (the corner window included) are not "what you were on".
-    front = f && f.pid !== process.pid && !/^(friday|electron)( \d+)?$/i.test(f.app) ? f : null;
+    front = f && f.pid !== process.pid && !/^(acode|electron)( \d+)?$/i.test(f.app) ? f : null;
     box ??= make();
     if (!box) return;
     place();

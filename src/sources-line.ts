@@ -1,6 +1,6 @@
 /**
  * The line a crew mate ends a reply with when it used what it was given to read (mate-knowledge.ts knowledgeNote): "Sources: Brand
- * guide; tryfridaywork.com". The chat draws it as small chips under the message and hides the line itself (Arun, 2026-11-30: "next
+ * guide; acode.work". The chat draws it as small chips under the message and hides the line itself (Arun, 2026-11-30: "next
  * is other stuff to truly enhance capabilities of these crew mates as well like we did with artifacts"). Shared by the server's
  * tests and the client, so it stays free of either's imports.
  */

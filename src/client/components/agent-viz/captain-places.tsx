@@ -728,7 +728,7 @@ export function CaptainRecap({ m, api: a, open, close }: { m: ManagerView; api: 
       onAction={(e, what) => {
         const [kind, ...rest] = e.id.split(":");
         if (kind === "ask") {
-          // Review: to its answer in the chat's needs card (CaptainChat listens for friday:captain-answer); Dismiss: put away.
+          // Review: to its answer in the chat's needs card (CaptainChat listens for acode:captain-answer); Dismiss: put away.
           // With the chat closed there's no needs card to hear it: opened first (CaptainPage), as the tree's Answer in chat does.
           if (what === "review") {
             const go = () => dispatchEvent(new CustomEvent("acode:captain-answer", { detail: { at: Number(rest[0]) } }));

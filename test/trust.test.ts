@@ -54,8 +54,8 @@ test("the pull request carries a Verified by ACode block with the recording, whe
     ev({ type: "run.ended", outcome: "done" }, "agent"),
   ];
   const state = project("s", events);
-  const body = prBodyFor(state, events, "https://friday.test/?session=s", "https://friday.test/?replay=s&t=tok");
-  assert.match(body, /## Verified by ACode\n\*\*Tests passed\*\* \(`npm test`\) · 1 command ran · 1 file changed\n▶ \[Watch the run\]\(https:\/\/friday\.test\/\?replay=s&t=tok\) — a read-only recording/);
-  assert.match(body, /Opened from a ACode session: https:\/\/friday\.test\/\?session=s$/);
-  assert.ok(!/Watch the run/.test(prBodyFor(state, events, "https://friday.test/?session=s")), "no recording link when the viewer link is off");
+  const body = prBodyFor(state, events, "https://acode.test/?session=s", "https://acode.test/?replay=s&t=tok");
+  assert.match(body, /## Verified by ACode\n\*\*Tests passed\*\* \(`npm test`\) · 1 command ran · 1 file changed\n▶ \[Watch the run\]\(https:\/\/acode\.test\/\?replay=s&t=tok\) — a read-only recording/);
+  assert.match(body, /Opened from a ACode session: https:\/\/acode\.test\/\?session=s$/);
+  assert.ok(!/Watch the run/.test(prBodyFor(state, events, "https://acode.test/?session=s")), "no recording link when the viewer link is off");
 });

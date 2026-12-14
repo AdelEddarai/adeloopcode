@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ownLocalApp } from "../browser-driver.js";
-import type { MeshAnswer } from "./friday-mcp.js";
+import type { MeshAnswer } from "./acode-mcp.js";
 
 /**
  * preview_screenshot's picture (agent-mesh.ts), taken by the desktop app this runner runs under (desktop/capture.ts), in an

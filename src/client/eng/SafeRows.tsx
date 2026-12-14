@@ -1,7 +1,7 @@
 /**
  * Settings › Agents › Safe at work (spec 26, item 12; Arun, 2026-12-09): your own accounts only, the paths that always wait for you,
  * and the log of what went out as you. ACode's list of protected paths is fixed (repo-ways.ts DEFAULT_PROTECTED); a repo adds its
- * own in .friday/protected, and you add yours here.
+ * own in .acode/protected, and you add yours here.
  */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ export function SafeRows() {
   return (
     <>
       <SetRow label="Your own accounts only" setting="own-accounts" help="Each coding tool runs on its own sign-in on this computer, and GitHub as you. ACode never switches accounts or borrows another's." meta={gh?.connected && gh.login ? `GitHub as ${gh.login}` : undefined} />
-      <SetRow label="Protected paths" setting="protected-paths" help="Migrations, infrastructure, CI and CODEOWNERS, plus the repo's .friday/protected and yours. A push ACode makes on its own that touches one waits for you." meta={mine?.length ? `${mine.length} of yours` : undefined}>
+      <SetRow label="Protected paths" setting="protected-paths" help="Migrations, infrastructure, CI and CODEOWNERS, plus the repo's .acode/protected and yours. A push ACode makes on its own that touches one waits for you." meta={mine?.length ? `${mine.length} of yours` : undefined}>
         <Button variant="outline" size="sm" onClick={() => (setText((mine ?? []).join("\n")), setOpen(true))}>
           Edit
         </Button>

@@ -19,7 +19,7 @@ import { addWorktree, gitCall, toplevel, workingTree } from "./git.js";
 /** Past this a move says so rather than pushing it through the link: a folder this full of new files wants committing first. */
 export const MOVE_MAX_BYTES = 50 * 1024 * 1024;
 
-const WHO = { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "friday@localhost", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "friday@localhost" };
+const WHO = { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "acode@localhost", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "acode@localhost" };
 
 function git(cwd: string, args: string[], env?: NodeJS.ProcessEnv, timeout = 120_000): Promise<string> {
   const call = gitCall(args, env);
@@ -53,8 +53,8 @@ export async function packWork(cwd: string): Promise<Packed> {
   const remote = (await git(root, ["remote", "get-url", "origin"]).catch(() => "")).trim();
   const { tree } = await workingTree(root);
   const snapshot = (await git(root, ["commit-tree", tree, "-p", head, "-m", `Moved by ACode from ${hostname()}`], WHO)).trim();
-  const ref = `refs/friday/moving/${randomUUID().slice(0, 8)}`;
-  const file = path.join(tmpdir(), `friday-move-${randomUUID().slice(0, 8)}.bundle`);
+  const ref = `refs/acode/moving/${randomUUID().slice(0, 8)}`;
+  const file = path.join(tmpdir(), `acode-move-${randomUUID().slice(0, 8)}.bundle`);
   await git(root, ["update-ref", ref, snapshot]);
   try {
     const hasRemote = !!(await git(root, ["for-each-ref", "--count=1", "refs/remotes"]).catch(() => "")).trim();
@@ -106,8 +106,8 @@ export async function unpackWork(cwd: string, p: Pick<Packed, "bundle" | "ref" |
   // What the remote has now, so the bundle's base is there (it leaves out what the remote already had).
   await git(root, ["fetch", "-q", "origin"], undefined, 90_000).catch(() => {});
   const id = randomUUID().slice(0, 6);
-  const file = path.join(tmpdir(), `friday-move-${id}.bundle`);
-  const kept = `refs/friday/moved/${id}`;
+  const file = path.join(tmpdir(), `acode-move-${id}.bundle`);
+  const kept = `refs/acode/moved/${id}`;
   await writeFile(file, Buffer.from(p.bundle, "base64"));
   try {
     await git(root, ["fetch", "-q", file, `${p.ref}:${kept}`]).catch((e: Error) => {
@@ -116,7 +116,7 @@ export async function unpackWork(cwd: string, p: Pick<Packed, "bundle" | "ref" |
     const got = (await git(root, ["rev-parse", kept])).trim();
     if (got !== p.snapshot) throw new Error("The moved work didn't arrive whole.");
     const taken = async (b: string) => !!(await git(root, ["rev-parse", "-q", "--verify", `refs/heads/${b}`]).catch(() => "")).trim();
-    const branch = p.branch && !(await taken(p.branch)) ? p.branch : `${p.branch || "friday/moved"}-moved-${id.slice(0, 4)}`;
+    const branch = p.branch && !(await taken(p.branch)) ? p.branch : `${p.branch || "acode/moved"}-moved-${id.slice(0, 4)}`;
     const made = await addWorktree(root, name, false, { branch, base: p.snapshot });
     // HEAD back on the real commit, the snapshot's changes left in the folder uncommitted, as they were.
     await git(made.path, ["reset", "-q", p.head]);

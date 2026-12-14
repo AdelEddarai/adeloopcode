@@ -314,7 +314,7 @@ async function githubToken(): Promise<string | null> {
 /** Who that token belongs to, so the list can say whose repos these are. */
 async function githubApi<T>(token: string, path_: string): Promise<T> {
   const res = await fetch(`${process.env.ACODE_GITHUB_API || "https://api.github.com"}${path_}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "friday" },
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "acode" },
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(res.status === 401 ? "GitHub didn't accept the login git has saved for it." : `GitHub answered ${res.status}.`);
@@ -626,7 +626,7 @@ export async function issues(): Promise<GithubIssues> {
 
 /**
  * Everybody else's open pull requests in the repos you work in: every repo of your own (`owner`, searched as user:), whether or
- * not you ever sent a pull request there (Arun, 2026-11-19: an outside contributor's #31 on splashxmoon/friday-code never showed), and
+ * not you ever sent a pull request there (Arun, 2026-11-19: an outside contributor's #31 on AdelEddarai/adeloopcode never showed), and
  * the other repos named. Two searches when there are both, newest first, each pull request once.
  */
 export async function teamPullRequests(repos: string[], owner = ""): Promise<{ team: PullRequest[] }> {

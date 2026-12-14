@@ -5,7 +5,7 @@ import { isTestRun, keyOf, lastPiece, piecesOf } from "../src/receipt.js";
 import { testPart } from "../src/test-proof.js";
 import { chainScope, churnOnly, runScope } from "../src/run-scope.js";
 import type { DiffFile, SessionEvent } from "../src/types.js";
-import { agentChecks, checkCounts, decide, fridayCheck, kindOf } from "../src/verdict.js";
+import { agentChecks, checkCounts, decide, acodeCheck, kindOf } from "../src/verdict.js";
 
 // Arun, 2026-12-02: "as a user this doesnt even give me any info": a run that only read a file in a folder named live-attack-test
 // showed "Ran the tests · passed". A check is a command whose program runs one, never a word somewhere in it.
@@ -71,7 +71,7 @@ test("the case itself: the tests passed, and the 1 came from the grep after them
   assert.equal(c.skipped, 8);
   assert.equal(c.exit, 1);
   assert.match(c.note ?? "", /grep "\^  fail".* exited 1 after the tests passed/);
-  const d = decide({ claims: [{ kind: "tests", words: "The smoke test passes 26 of 26 on both." }], agent: [c], friday: [], tries: 1 });
+  const d = decide({ claims: [{ kind: "tests", words: "The smoke test passes 26 of 26 on both." }], agent: [c], acode: [], tries: 1 });
   assert.equal(d.phase, "verified");
   assert.doesNotMatch(JSON.stringify(d), /test failed/);
 });
@@ -93,7 +93,7 @@ test("a summary that says 0 failed with exit 1 from a later command: the tests p
     assert.equal(c.ok, true, runner);
     assert.equal(c.ran, true, runner);
     assert.match(c.note ?? "", /exited 1 after the tests passed/, runner);
-    assert.equal(decide({ claims: [], agent: [c], friday: [], tries: 1 }).phase, "verified", runner);
+    assert.equal(decide({ claims: [], agent: [c], acode: [], tries: 1 }).phase, "verified", runner);
   }
 });
 
@@ -104,14 +104,14 @@ test("the runner's own exit 1 beside a summary of 0 failed is not proven, not a 
     assert.equal(c.ran, false, runner);
     assert.equal(c.unsure, true, runner);
     assert.match(c.why ?? "", /none failed/, runner);
-    const d = decide({ claims: [], agent: [c], friday: [], tries: 1 });
+    const d = decide({ claims: [], agent: [c], acode: [], tries: 1 });
     assert.equal(d.phase, "unproven", runner);
     assert.doesNotMatch(d.why ?? "", /test failed/, runner);
     // ACode's own run of it says the same.
-    const f = fridayCheck("tests", runner, `$ ${runner}\n(exited 1)\n${out}`, 100);
+    const f = acodeCheck("tests", runner, `$ ${runner}\n(exited 1)\n${out}`, 100);
     assert.equal(f.ran, false, runner);
     assert.equal(f.unsure, true, runner);
-    assert.equal(decide({ claims: [], agent: [], friday: [f], tries: 1 }).phase, "unproven", runner);
+    assert.equal(decide({ claims: [], agent: [], acode: [f], tries: 1 }).phase, "unproven", runner);
   }
 });
 
@@ -123,8 +123,8 @@ test("a status that was another command's, with no summary to read, proves nothi
   assert.match(c.why ?? "", /grep -q ok \/tmp\/t\.log.* exited 1 after it/);
   assert.match(checkCounts(c), /^not proven: /);
   // ACode's run of the project's tests then decides it.
-  const f = fridayCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 12\nℹ fail 0", 100);
-  assert.equal(decide({ claims: [], agent: [c], friday: [f], tries: 1 }).phase, "verified");
+  const f = acodeCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 12\nℹ fail 0", 100);
+  assert.equal(decide({ claims: [], agent: [c], acode: [f], tries: 1 }).phase, "verified");
 });
 
 test("a real failing test still fails, counted from what the runner printed", () => {
@@ -134,13 +134,13 @@ test("a real failing test still fails, counted from what the runner printed", ()
   assert.equal(c.ok, false);
   assert.equal(c.ran, true);
   assert.equal(c.failed, 1);
-  assert.deepEqual(decide({ claims: [], agent: [c], friday: [], tries: 1 }), { phase: "failed", why: "1 test failed", send: true });
+  assert.deepEqual(decide({ claims: [], agent: [c], acode: [], tries: 1 }), { phase: "failed", why: "1 test failed", send: true });
   // The runner's own failure with nothing printed to count: "the tests failed", never an invented "1 test failed".
   const [bare] = agentChecks(ran("cd app && npm test", "Exit code 1\nnpm ERR! Test failed.", true), "main", 1, 10);
   assert.ok(bare);
   assert.equal(bare.ok, false);
   assert.equal(bare.ran, true);
-  assert.equal(decide({ claims: [], agent: [bare], friday: [], tries: 1 }).why, "the tests failed (exit 1)");
+  assert.equal(decide({ claims: [], agent: [bare], acode: [], tries: 1 }).why, "the tests failed (exit 1)");
   const [own] = agentChecks(ran("npx vitest run", "Exit code 1\n Test Files  1 failed | 11 passed (12)\n      Tests  2 failed | 138 passed (140)", true), "main", 1, 10);
   assert.equal(own?.failed, 2);
   assert.equal(own?.ok, false);
@@ -151,7 +151,7 @@ test("a build after which grep exits 1 is not \"the build failed\"", () => {
   assert.ok(c);
   assert.equal(c.kind, "build");
   assert.equal(c.unsure, true);
-  assert.notEqual(decide({ claims: [], agent: [c], friday: [], tries: 1 }).phase, "failed");
+  assert.notEqual(decide({ claims: [], agent: [c], acode: [], tries: 1 }).phase, "failed");
 });
 
 test("a baseline never runs a line that syncs, deploys or restarts, and keeps the test in what it does run", () => {

@@ -44,7 +44,7 @@ const clock = (hhmm: string) => {
   d.setHours(h!, m!, 0, 0);
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 };
-/** A routine's schedule in words: "Weekdays at 9:00 AM", "Every 4 hours", "Mondays and ACodes at 4:00 PM". */
+/** A routine's schedule in words: "Weekdays at 9:00 AM", "Every 4 hours", "Mondays and Fridays at 4:00 PM". */
 export function scheduleWords(c: Pick<CheckIn, "every" | "at" | "days" | "hours">): string {
   if (c.every === "hourly") return "Every hour, on the hour";
   if (c.every === "every") return `Every ${c.hours ?? 4} hours`;

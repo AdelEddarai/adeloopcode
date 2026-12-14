@@ -264,7 +264,7 @@ test("questions as forms: numbered asks, either-or, the agent's pick, and which 
   assert.equal(fieldOf({ question: "Attach the price sheet, if there is one", options: [] }), "file");
 });
 
-test("diagrams: the friday-graph fence in lines or JSON, laid out in layers", () => {
+test("diagrams: the acode-graph fence in lines or JSON, laid out in layers", () => {
   const g = parseGraph('title: Checkout\nnode api "Seats API" src/routes/checkout.ts#putSeats\nnode plan src/checkout/plan.ts\nnode tax "Payments" outside\napi -> plan "prices"\nplan -> tax "charges"')!;
   assert.equal(g.title, "Checkout");
   assert.deepEqual(g.nodes.map((n) => [n.id, n.label, n.file ?? "", n.symbol ?? "", !!n.outside]), [["api", "Seats API", "src/routes/checkout.ts", "putSeats", false], ["plan", "plan.ts", "src/checkout/plan.ts", "", false], ["tax", "Payments", "", "", true]]);

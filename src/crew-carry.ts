@@ -88,7 +88,7 @@ interface Link {
   said?: string;
 }
 
-const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
+const ACODE = { id: "acode", name: "ACode", kind: "system" as const };
 const ENDS: readonly string[] = ["done", "declined", "expired", "ended"];
 const first = (n: string) => n.split(/\s+/)[0] || n;
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -266,7 +266,7 @@ export function crewCarry(d: CarryDeps) {
     const key = JSON.stringify([now, plan?.done, plan?.of, !!result]);
     if (l.said === key) return;
     await putLink({ ...l, said: key });
-    await d.store.append(sid, FRIDAY, { type: "crew.handed.moved", job: l.job, state: now, ...(plan ?? {}), ...(result ? { result } : {}) }, { lane: l.lane });
+    await d.store.append(sid, ACODE, { type: "crew.handed.moved", job: l.job, state: now, ...(plan ?? {}), ...(result ? { result } : {}) }, { lane: l.lane });
   };
 
   /** Events in every session: a hand-off's crew mate starting, planning, asking, finishing. */
@@ -314,7 +314,7 @@ export function crewCarry(d: CarryDeps) {
         }
         if (what.thread && l.thread !== what.thread) continue;
         const h = (await d.store.state(l.sid).catch(() => null))?.handed?.[job];
-        if (h && h.back !== "back" && h.back !== "gone") await d.store.append(l.sid, FRIDAY, { type: "crew.handed.back", job, how: "gone" }, { lane: l.lane }).catch((e: Error) => d.log(`gone ${job}: ${e.message}`));
+        if (h && h.back !== "back" && h.back !== "gone") await d.store.append(l.sid, ACODE, { type: "crew.handed.back", job, how: "gone" }, { lane: l.lane }).catch((e: Error) => d.log(`gone ${job}: ${e.message}`));
         await d.redis.multi().srem(k(`mate:${what.mate}`), job).hdel(k(`sid:${at(l)}`), l.jobLane).exec();
       }
       return;
@@ -324,7 +324,7 @@ export function crewCarry(d: CarryDeps) {
       const evs = await d.store.events(sid).catch(() => [] as SessionEvent[]);
       const handed = evs.findLast((e) => e.body.type === "crew.handed.room" && e.body.room === what.room);
       const cleared = evs.findLast((e) => e.body.type === "crew.handed.room.back" && e.body.room === what.room);
-      if (handed && (!cleared || cleared.seq < handed.seq)) await d.store.append(sid, FRIDAY, { type: "crew.handed.room.back", room: what.room, how: "gone" }, { lane: handed.lane ?? MAIN_LANE }).catch((e: Error) => d.log(`gone room ${what.room}: ${e.message}`));
+      if (handed && (!cleared || cleared.seq < handed.seq)) await d.store.append(sid, ACODE, { type: "crew.handed.room.back", room: what.room, how: "gone" }, { lane: handed.lane ?? MAIN_LANE }).catch((e: Error) => d.log(`gone room ${what.room}: ${e.message}`));
     }
     await d.redis.del(k(`room:${what.room}`));
   };

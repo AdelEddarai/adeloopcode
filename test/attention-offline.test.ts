@@ -28,11 +28,11 @@ test("a session's preview is what a person said, never ACode's nudge to keep goi
   const { previewOf } = await import("../src/attention.js");
   const at = (seq: number, actor: { id: string; name: string; kind: string }, body: Record<string, unknown>) => ({ seq, ts: seq, actor, body }) as never;
   const me = { id: "u1", name: "Maya", kind: "human" };
-  const friday = { id: "friday", name: "ACode", kind: "system" };
+  const acode = { id: "acode", name: "ACode", kind: "system" };
   const s = project("s1", [
     at(1, me, { type: "session.created", title: "Export", ownerName: "Maya" }),
     at(2, me, { type: "instruction", text: "Build the export screen" }),
-    at(3, friday, { type: "instruction", text: "Keep going: your plan still has 1 step open.", keepGoing: true }),
+    at(3, acode, { type: "instruction", text: "Keep going: your plan still has 1 step open.", keepGoing: true }),
   ]);
   assert.equal(previewOf(s)?.text, "Build the export screen");
 });
@@ -42,7 +42,7 @@ test("a plan stopped short is for the work it was made for: new work clears it, 
   const { project } = await import("../src/session/projection.js");
   const at = (seq: number, actor: { id: string; name: string; kind: string }, body: Record<string, unknown>) => ({ seq, ts: seq, actor, body }) as never;
   const me = { id: "u1", name: "Maya", kind: "human" };
-  const friday = { id: "friday", name: "ACode", kind: "system" };
+  const acode = { id: "acode", name: "ACode", kind: "system" };
   const agent = { id: "a", name: "Claude Code", kind: "agent" };
   const plan = JSON.stringify({ plan: [1, 2, 3, 4, 5].map((n) => ({ step: `Step ${n}`, status: n <= 4 ? "completed" : "pending" })) });
   const log = [
@@ -51,6 +51,6 @@ test("a plan stopped short is for the work it was made for: new work clears it, 
     at(3, agent, { type: "agent.message", text: "Working.", toolCalls: [{ id: "c1", name: "update_plan", arguments: plan }] }),
   ];
   assert.deepEqual(project("s1", log).planDone?.main, { done: 4, of: 5 });
-  assert.deepEqual(project("s1", [...log, at(4, friday, { type: "instruction", text: "Keep going", keepGoing: true })]).planDone?.main, { done: 4, of: 5 });
+  assert.deepEqual(project("s1", [...log, at(4, acode, { type: "instruction", text: "Keep going", keepGoing: true })]).planDone?.main, { done: 4, of: 5 });
   assert.equal(project("s1", [...log, at(4, me, { type: "instruction", text: "Now fix the header" })]).planDone?.main, undefined);
 });

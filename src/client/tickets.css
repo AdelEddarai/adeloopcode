@@ -99,5 +99,5 @@
 /* Under "Give a project a Captain" when there are no Captains yet: tickets need none. */
 .cps-empty > .cps-empty-tk { max-width: 640px; }
 .cps-empty-tk .sec { margin-top: 28px; }
-/* Settings: a stacked row's label takes its own height (as /friday in PR comments' does), so nothing gapes at 420. */
+/* Settings: a stacked row's label takes its own height (as /acode in PR comments' does), so nothing gapes at 420. */
 #set-ci-fixer .set-row-stack .set-row-text, #set-tickets .set-row-stack .set-row-text { flex: none; }

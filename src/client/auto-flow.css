@@ -1,4 +1,4 @@
-/* An automation's editor as a flow (Automations.tsx Step; friday-polish.html #automation): When, Who, Where, Does, Then and Limits
+/* An automation's editor as a flow (Automations.tsx Step; acode-polish.html #automation): When, Who, Where, Does, Then and Limits
    read top down, each a card beside its icon in a small rounded square, the squares joined by one line. A test run lights the
    steps as its run goes: blue where it is, green where it has been, red where it stopped. Tokens only, so it holds in dark, light
    and glass; rounded squares, never pills (Arun, 2026-11-14). */

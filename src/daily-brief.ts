@@ -332,7 +332,7 @@ export function collectBrief(i: BriefInput): DailyBrief | null {
       if (e.ts < today || e.ts > until) continue;
       const b = e.body;
       const lane = e.lane ?? MAIN_LANE;
-      const tool = b.type === "agent.usage" ? (b.tool ?? state.engines[lane]?.tool ?? "friday") : b.type === "agent.message" && b.tokens ? "friday" : null;
+      const tool = b.type === "agent.usage" ? (b.tool ?? state.engines[lane]?.tool ?? "acode") : b.type === "agent.message" && b.tokens ? "acode" : null;
       if (!tool) continue;
       const t = b.type === "agent.usage" ? b.input + b.output : b.type === "agent.message" ? (b.tokens ?? 0) : 0;
       const had = tokens.get(tool) ?? { tokens: 0, turns: 0 };
@@ -502,7 +502,7 @@ export function collectBrief(i: BriefInput): DailyBrief | null {
       .map((w) => ({ label: windowLabel(w), used: Math.round(w.resetsAt && w.resetsAt * 1000 <= until ? 0 : w.usedPercent!), resetsAt: w.resetsAt ?? null }));
     const t = tokens.get(tool) ?? { tokens: 0, turns: 0 };
     if (!t.tokens && !windows.length) continue;
-    const name = tool === "friday" ? "ACode" : (ENGINE_NAMES[tool as EngineTool] ?? tool);
+    const name = tool === "acode" ? "ACode" : (ENGINE_NAMES[tool as EngineTool] ?? tool);
     usage.push({ tool, name, tokens: t.tokens, turns: t.turns, windows });
     const worst = windows.reduce<(typeof windows)[number] | null>((a, w) => (!a || w.used > a.used ? w : a), null);
     if (worst && worst.used >= LIMIT_CLOSE && !risk.some((r) => r.kind === "limit" && r.who === name))

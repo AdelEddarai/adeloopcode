@@ -8,7 +8,7 @@ import type { SessionEvent } from "../src/types.js";
 let seq = 0;
 const ev = (lane: string, actor: { id: string; name: string; kind: string }, body: Record<string, unknown>) => ({ seq: ++seq, ts: seq * 1000, lane, actor, body }) as unknown as SessionEvent;
 const me = { id: "u", name: "Arun", kind: "human" };
-const friday = { id: "system", name: "ACode", kind: "system" };
+const acode = { id: "system", name: "ACode", kind: "system" };
 const kit = { id: "agent", name: "Kit", kind: "agent" };
 const nova = { id: "agent", name: "Nova", kind: "agent" };
 const say = (lane: string, text: string, more: Record<string, unknown> = {}) => ev(lane, me, { type: "instruction", text, interrupt: false, ...more });
@@ -76,7 +76,7 @@ test("whom a turn answers: ACode's notes and a yes carry on what came before, a 
   const r2 = ev("j", kit, { type: "run.started", causedBy: carry.seq });
   const m2 = msg("j", kit, "The write-up is in t3.md.");
   const e2 = ev("j", kit, { type: "run.ended", outcome: "done" });
-  const nudge = ev("j", friday, { type: "instruction", text: "Your turn ended short of its task: carry on.", interrupt: false, keepGoing: true });
+  const nudge = ev("j", acode, { type: "instruction", text: "Your turn ended short of its task: carry on.", interrupt: false, keepGoing: true });
   const r3 = ev("j", kit, { type: "run.started", causedBy: nudge.seq });
   const m3 = msg("j", kit, "Added the pricing table.");
   const e3 = ev("j", kit, { type: "run.ended", outcome: "done" });
@@ -141,7 +141,7 @@ test("a teammate that needs the person says so in the room, never \"is working\"
 test("ACode's notes, from ACode or in the owner's name, stay out of the room and never count as the person; hand-offs show", async () => {
   const { teamEventKind } = await import("../src/client/Teammates.js");
   const asOwner = say("j", "[ACode] Claude Code ran out of usage partway through your work, so you are on Codex now.");
-  const asACode = ev("j", friday, { type: "instruction", text: "[ACode] Claude Code ran out of usage partway through your work.", interrupt: false });
+  const asACode = ev("j", acode, { type: "instruction", text: "[ACode] Claude Code ran out of usage partway through your work.", interrupt: false });
   const nudge = say("j", "Carry on: your task isn't finished.", { keepGoing: true });
   const off = ev("x", kit, { type: "instruction", text: "Finish the write-up", interrupt: false, handoff: { fromLane: "j", fromName: "Juno", toName: "Pip", reason: "out of usage", carried: [] } });
   const check = say("j", "[Check-in] Anything new?");
@@ -163,7 +163,7 @@ test("one row per switch to a backup tool: the switch's line, not the run's head
   const ask = say("j", "Write up what T3 Code shipped");
   const r1 = ev("j", kit, { type: "run.started", causedBy: ask.seq });
   const e1 = ev("j", kit, { type: "run.ended", outcome: "error", error: "Claude AI usage limit reached|1760000000" });
-  const sw = ev("main", friday, { type: "teammate.switched", name: "Juno", lane: "j", from: "claude", to: "codex", until: null });
+  const sw = ev("main", acode, { type: "teammate.switched", name: "Juno", lane: "j", from: "claude", to: "codex", until: null });
   const r2 = ev("j", kit, { type: "run.started", causedBy: ask.seq });
   assert.ok(switchedAfter([ask, r1, e1, sw, r2], "j", e1.seq));
   assert.ok(!switchedAfter([ask, r1, e1, r2, sw], "j", e1.seq), "a switch after the lane's next turn is that turn's");
@@ -250,7 +250,7 @@ test("a long brief between teammates comes to its first sentence, ACode's notes 
 
 test("a crew workflow's chatter in its room: its hand-outs, reviews and the turns that only did them, which its run card stands in for", async () => {
   const { workflowChatter, isWorkflowBoard } = await import("../src/client/team-room.js");
-  const board = ev("n", friday, { type: "board.posted", fromLane: "n", fromName: "Nova", tasks: [{ id: "s1", title: "Fix it", detail: '[Workflow "Nightly fix", step 1 of 2] Fix it', owns: [], after: [] }] });
+  const board = ev("n", acode, { type: "board.posted", fromLane: "n", fromName: "Nova", tasks: [{ id: "s1", title: "Fix it", detail: '[Workflow "Nightly fix", step 1 of 2] Fix it', owns: [], after: [] }] });
   const plain = ev("n", nova, { type: "board.posted", fromLane: "n", fromName: "Nova", tasks: [{ id: "t1", title: "Other", detail: "Do the other thing", owns: [], after: [] }] });
   assert.equal(isWorkflowBoard(board), true);
   assert.equal(isWorkflowBoard(plain), false);

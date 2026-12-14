@@ -12,7 +12,7 @@ import { MAIN_LANE, type EventBody } from "../src/types.js";
 const maya = { id: "u-maya", name: "Maya Chen" };
 const person = { ...maya, kind: "human" } as const;
 const agent = { id: "agent", name: "Claude Code", kind: "agent" } as const;
-const friday = { id: "goal", name: "Goal", kind: "system" } as const;
+const acode = { id: "goal", name: "Goal", kind: "system" } as const;
 const H = 3600_000;
 
 async function storeFor(t: test.TestContext) {
@@ -58,7 +58,7 @@ test("a goal whose check keeps failing is going in circles; one waiting on the p
   const sid = await session("g2", "Checkout tests");
   const now = Date.now();
   await add(sid, { type: "goal.set", text: "npm test passes" }, person);
-  for (let i = 0; i < 3; i++) await add(sid, { type: "goal.checked", runSeq: 1, met: false, why: "2 tests still fail in cart.test.ts", nudge: true }, friday);
+  for (let i = 0; i < 3; i++) await add(sid, { type: "goal.checked", runSeq: 1, met: false, why: "2 tests still fail in cart.test.ts", nudge: true }, acode);
   const circling = (await goals(sid, now))[0]!;
   assert.deepEqual([circling.status, circling.risk], ["at-risk", "circling"]);
   assert.match(circling.why!, /failed 3 times: 2 tests still fail in cart\.test\.ts/);
@@ -68,7 +68,7 @@ test("a goal whose check keeps failing is going in circles; one waiting on the p
   await add(sid2, { type: "engine.approval", id: "ap1", scope: "commands", items: ["npm publish"] } as EventBody);
   assert.deepEqual(((await goals(sid2, now))[0]!).status, "waiting");
 
-  await add(sid, { type: "goal.checked", runSeq: 2, met: true, why: "All 48 tests pass." }, friday);
+  await add(sid, { type: "goal.checked", runSeq: 2, met: true, why: "All 48 tests pass." }, acode);
   assert.equal((await goals(sid, now))[0]!.status, "met");
   assert.equal((await goals(sid, now + 25 * H)).length, 0, "gone after a day");
 });

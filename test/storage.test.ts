@@ -9,11 +9,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const home = mkdtempSync(path.join(tmpdir(), "friday-storage-"));
+const home = mkdtempSync(path.join(tmpdir(), "acode-storage-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home; // where Windows reads the home folder from
-process.env.ACODE_HOME = path.join(home, ".friday");
-process.env.ACODE_WORKTREES = path.join(home, ".friday", "worktrees");
+process.env.ACODE_HOME = path.join(home, ".acode");
+process.env.ACODE_WORKTREES = path.join(home, ".acode", "worktrees");
 const { claudeKey, measure, retireCopy, retireOlder, shotSid, tidy } = await import("../src/runner/storage.js");
 const { addWorktree, markMadeHere } = await import("../src/runner/git.js");
 
@@ -54,11 +54,11 @@ test("tidy: left-behind copies cleared or trashed, kept ones stay, leftovers and
   for (const p of [older, path.join(olderGit, "index"), path.join(olderGit, "HEAD"), path.join(olderGit, "logs", "HEAD")]) if (existsSync(p)) utimesSync(p, days4, days4);
   // A test's leftover: its repository in the temporary folder, gone.
   const root = process.env.ACODE_WORKTREES!;
-  const leftover = path.join(root, "friday-busy-abc-1234abcd");
+  const leftover = path.join(root, "acode-busy-abc-1234abcd");
   mkdirSync(leftover, { recursive: true });
-  writeFileSync(path.join(leftover, ".git"), `gitdir: ${path.join(tmpdir(), "friday-busy-gone", ".git", "worktrees", "x")}\n`);
+  writeFileSync(path.join(leftover, ".git"), `gitdir: ${path.join(tmpdir(), "acode-busy-gone", ".git", "worktrees", "x")}\n`);
   // The trash: one from last week, one from today.
-  const trash = path.join(home, ".friday", "trash", "copies");
+  const trash = path.join(home, ".acode", "trash", "copies");
   mkdirSync(path.join(trash, "old-1"), { recursive: true });
   mkdirSync(path.join(trash, "new-1"), { recursive: true });
   const week = (Date.now() - 8 * 86_400_000) / 1000;
@@ -69,7 +69,7 @@ test("tidy: left-behind copies cleared or trashed, kept ones stay, leftovers and
   mkdirSync(today, { recursive: true });
   utimesSync(today, month, month);
   // A skill removed today, its folder a month old; and one removed six weeks ago.
-  const skills = path.join(home, ".friday", "trash", "skills");
+  const skills = path.join(home, ".acode", "trash", "skills");
   const iso = (d: Date) => d.toISOString().replace(/[:.]/g, "-");
   const skillNew = path.join(skills, `review-${iso(new Date())}`);
   const skillOld = path.join(skills, `tdd-${iso(new Date(Date.now() - 42 * 86_400_000))}`);
@@ -77,13 +77,13 @@ test("tidy: left-behind copies cleared or trashed, kept ones stay, leftovers and
   mkdirSync(skillOld, { recursive: true });
   utimesSync(skillNew, month, month);
   // Files lanes wrote as they started: one from before this app started, one since.
-  const mesh = path.join(home, ".friday", "mesh");
+  const mesh = path.join(home, ".acode", "mesh");
   mkdirSync(mesh, { recursive: true });
   writeFileSync(path.join(mesh, "old.url"), "x");
   utimesSync(path.join(mesh, "old.url"), week, week);
   writeFileSync(path.join(mesh, "new.url"), "x");
   // Screenshots of a session that's gone and one that's here (its id with a "-" in it).
-  const shots = path.join(home, ".friday", "shots");
+  const shots = path.join(home, ".acode", "shots");
   mkdirSync(shots, { recursive: true });
   writeFileSync(path.join(shots, "gone1234-1794863642300.png"), "");
   writeFileSync(path.join(shots, "a-b_cd12-1794863646069.png"), "");
@@ -134,7 +134,7 @@ test("tidy: left-behind copies cleared or trashed, kept ones stay, leftovers and
   assert.equal(await retireCopy(spare), "dropped");
 });
 
-// Arun, 2026-11-24: "friday eats up storage with all of the work trees and past sessions that were deleted". Copies agents make in
+// Arun, 2026-11-24: "acode eats up storage with all of the work trees and past sessions that were deleted". Copies agents make in
 // the worktrees folder by a name of their own were never measured or cleared, and Claude Code's records of copies that are gone
 // stayed in ~/.claude/projects.
 test("tidy: copies agents named themselves count, and conversations of gone copies go to the trash", async (t) => {
@@ -150,7 +150,7 @@ test("tidy: copies agents named themselves count, and conversations of gone copi
   mkdirSync(root, { recursive: true });
   // An agent's own `git worktree add`, under a name ACode didn't give it, untouched for four days; and a plain folder, not a copy.
   const named = path.join(root, "edge-c2-adapt");
-  git(repo, "worktree", "add", "-q", "-b", "friday/c2-adapt", named);
+  git(repo, "worktree", "add", "-q", "-b", "acode/c2-adapt", named);
   const days4 = (Date.now() - 4 * 86_400_000) / 1000;
   const g = git(named, "rev-parse", "--absolute-git-dir");
   for (const p of [named, path.join(g, "HEAD"), path.join(g, "logs", "HEAD")]) if (existsSync(p)) utimesSync(p, days4, days4);
@@ -184,15 +184,15 @@ test("tidy: copies agents named themselves count, and conversations of gone copi
   await tidy({ inUse: new Set(), referenced: new Set([live]), liveSids: null, since: 0 });
   assert.equal(existsSync(named), true, "an unmarked copy is never put away by itself");
   assert.equal(existsSync(gone), false, "the record of a gone copy leaves ~/.claude…");
-  const trashed = readdirSync(path.join(home, ".friday", "trash", "transcripts"));
+  const trashed = readdirSync(path.join(home, ".acode", "trash", "transcripts"));
   assert.equal(trashed.length, 1);
   assert.ok(trashed[0]!.startsWith(path.basename(gone) + "-"), "…for ACode's trash, its week from now");
-  assert.equal(existsSync(path.join(home, ".friday", "trash", "transcripts", trashed[0]!, "s.jsonl")), true);
+  assert.equal(existsSync(path.join(home, ".acode", "trash", "transcripts", trashed[0]!, "s.jsonl")), true);
   for (const p of [keepLive, keepInside, fresh, own]) assert.equal(existsSync(p), true, p);
 
   // Asked to, the agent's copy goes to the trash (ACode deletes outright only the copies it named, git.ts ownTop); its branch stays.
   assert.deepEqual(await retireOlder(new Set([live]), new Set()), { dropped: 0, trashed: 1 });
   assert.equal(existsSync(named), false);
-  assert.equal(git(repo, "rev-parse", "--verify", "-q", "friday/c2-adapt").length > 0, true, "its branch stays");
+  assert.equal(git(repo, "rev-parse", "--verify", "-q", "acode/c2-adapt").length > 0, true, "its branch stays");
   assert.equal(existsSync(path.join(root, "notes")), true, "a folder that isn't a copy is never touched");
 });

@@ -42,7 +42,7 @@ export function stepsSummary(all: StepLike[], thoughtSecs = 0): string {
     else if (k === "web") parts.push(c === 1 ? "Searched the web" : `Searched the web ${c} times`);
     else if (k === "open") parts.push(files.length === 1 ? `Opened ${files[0]}` : `Opened ${n(c, "a page", "pages")}`);
     else if (k === "ask") parts.push("Asked a question");
-    // ACode's own tools for talking with the crew (Response.tsx fridayStep), as one part.
+    // ACode's own tools for talking with the crew (Response.tsx acodeStep), as one part.
     else if (k === "crew") parts.push("Talked with the crew");
     else parts.push(k.startsWith("other:") ? (c > 1 && !/\d/.test(k) ? `${k.slice(6)} ${c} times` : k.slice(6)) : k);
   }

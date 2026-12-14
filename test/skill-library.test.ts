@@ -10,9 +10,9 @@ import { skillsNote } from "../src/runner/shared-skills.js";
 import { readSkillFolders, type Fetcher } from "../src/skill-import.js";
 
 async function home(t: { after: (f: () => Promise<void>) => void }) {
-  const h = await mkdtemp(path.join(tmpdir(), "friday-skills-"));
+  const h = await mkdtemp(path.join(tmpdir(), "acode-skills-"));
   const was = process.env.ACODE_HOME;
-  process.env.ACODE_HOME = path.join(h, ".friday");
+  process.env.ACODE_HOME = path.join(h, ".acode");
   // The tools' own homes, when the shell running the tests sets them (a Claude Code with CLAUDE_CONFIG_DIR read that folder's real
   // plugins into the fixture's list): each in the temporary home instead.
   const tools = ["CLAUDE_CONFIG_DIR", "CODEX_HOME"].map((k) => [k, process.env[k]] as const);
@@ -56,7 +56,7 @@ test("a skill written on the page is a SKILL.md in ~/.agents/skills that every t
 
   // Removed: out of the folder, into ACode's trash, whole.
   const gone = await removeSkill("pr-review", h);
-  assert.ok(gone.trashed.startsWith(path.join(h, ".friday", "trash", "skills", "pr-review-")));
+  assert.ok(gone.trashed.startsWith(path.join(h, ".acode", "trash", "skills", "pr-review-")));
   assert.equal(await exists(path.join(gone.trashed, "scripts", "check.sh")), true);
   assert.deepEqual((await readLibrary(h)).mine, []);
 });
@@ -102,7 +102,7 @@ test("a tool's own skill can be deleted to ACode's trash; one from a plugin can'
   const r = await removeAt(path.join(h, ".claude", "skills", "anatomy"), h);
   assert.equal(await exists(path.join(h, ".claude", "skills", "anatomy")), false, "gone from the tool's folder");
   assert.equal(await exists(path.join(r.trashed, "SKILL.md")), true, "into the trash, whole");
-  assert.ok(r.trashed.startsWith(path.join(h, ".friday", "trash", "skills")));
+  assert.ok(r.trashed.startsWith(path.join(h, ".acode", "trash", "skills")));
   await assert.rejects(removeAt(path.join(plugin, "skills", "deploy"), h), /comes with its tool or a plugin/);
   await assert.rejects(removeAt(path.join(h, "elsewhere"), h), /isn't in one of your coding tools' folders/);
   await assert.rejects(removeAt("relative/path", h), /Which skill/);
@@ -168,20 +168,20 @@ test("a skill from GitHub comes in whole: its SKILL.md as written, its scripts a
 test("a skill ACode writes in the shared folder is ACode's, on a shelf of its own, not among the person's", async (t) => {
   const h = await home(t);
   const { BackdropStore } = await import("../src/backdrops.js");
-  const store = new BackdropStore({ root: path.join(h, ".friday", "backdrops"), trash: path.join(h, ".friday", "trash", "backdrops"), skills: path.join(h, ".agents", "skills") });
+  const store = new BackdropStore({ root: path.join(h, ".acode", "backdrops"), trash: path.join(h, ".acode", "trash", "backdrops"), skills: path.join(h, ".agents", "skills") });
   await store.start();
   store.close();
   await saveSkill({ name: "Ship it", description: "Releasing", body: "1. Tag." }, h);
   const lib = await readLibrary(h);
   assert.deepEqual(lib.mine.map((s) => s.folder), ["ship-it"], "only what the person wrote");
-  const ours = lib.shelves.find((s) => s.kind === "friday");
+  const ours = lib.shelves.find((s) => s.kind === "acode");
   assert.equal(ours?.label, "ACode");
-  assert.deepEqual(ours?.skills.map((s) => [s.folder, s.friday]), [["friday-backdrop", true]]);
+  assert.deepEqual(ours?.skills.map((s) => [s.folder, s.acode]), [["acode-backdrop", true]]);
   assert.equal(lib.shelves.at(-1), ours, "last, after the tools' and projects'");
   // Once the person takes the line out to keep their own changes, it's theirs.
-  const file = path.join(h, ".agents", "skills", "friday-backdrop", "SKILL.md");
+  const file = path.join(h, ".agents", "skills", "acode-backdrop", "SKILL.md");
   await writeFile(file, (await readFile(file, "utf8")).replace(/<!-- ACode writes this file\.[^\n]*-->\n?/, ""));
   const after = await readLibrary(h);
-  assert.deepEqual(after.mine.map((s) => s.folder).sort(), ["friday-backdrop", "ship-it"]);
-  assert.equal(after.shelves.find((s) => s.kind === "friday"), undefined);
+  assert.deepEqual(after.mine.map((s) => s.folder).sort(), ["acode-backdrop", "ship-it"]);
+  assert.equal(after.shelves.find((s) => s.kind === "acode"), undefined);
 });

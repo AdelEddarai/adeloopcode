@@ -195,7 +195,7 @@ export type PeerACode = "this" | "linked" | "open" | "listening" | "none" | "unk
 
 export interface PeerView extends TailnetPeer {
   /** ACode there: linked to this one (with the computer's id), its page open (found by nearby), a listener answering, none, or not looked. */
-  friday: PeerACode;
+  acode: PeerACode;
   computer?: string;
   /** The nearby id to send a link offer to, when its page is open. */
   nearbyId?: string;
@@ -215,12 +215,12 @@ export function viewPeers(
   return t.peers.map((p): PeerView => {
     const addrs = new Set(p.ips);
     const short = p.name.toLowerCase();
-    // By its address, its host name, or the name ACode's own Tailscale gives it there (friday-<host>): linked through that, its address
+    // By its address, its host name, or the name ACode's own Tailscale gives it there (acode-<host>): linked through that, its address
     // here is the helper's 127.0.0.1.
     const c = known.linked.find((k) => (k.address && addrs.has(k.address)) || (!!k.host && (k.host.toLowerCase().replace(/\.local$/, "") === short || builtinName(k.host) === short)));
     const near = known.nearby.find((n) => addrs.has(n.address));
-    const friday: PeerACode = c ? "linked" : near ? "open" : p.ips.some((a) => known.listening.has(a)) ? "listening" : p.online ? "none" : "unknown";
-    const base = { ...p, friday, ...(c ? { computer: c.id } : {}), ...(near ? { nearbyId: near.id } : {}) };
+    const acode: PeerACode = c ? "linked" : near ? "open" : p.ips.some((a) => known.listening.has(a)) ? "listening" : p.online ? "none" : "unknown";
+    const base = { ...p, acode, ...(c ? { computer: c.id } : {}), ...(near ? { nearbyId: near.id } : {}) };
     if (!p.mine) return { ...base, action: null, why: p.shared ? `Shared with you${p.owner ? ` by ${p.owner}` : ""}` : `${p.owner ? `${p.owner}'s` : "Someone else's"}` };
     if (!runsACode(p.os)) return { ...base, action: null, why: `${osName(p.os) || "It"} can't run ACode` };
     if (c) return { ...base, action: null };

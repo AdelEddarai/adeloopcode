@@ -52,7 +52,7 @@ export function WindowNav({ open, onToggle, what = "sessions", working, needs, c
       {/* Agents or Code, after Search, whether or not the sidebar is open (Arun, 2026-11-19: "a toggle for switching back and forth
           with our current ADE to the IDE"). The open-source edition only: the IDE runs on this computer. */}
       {isLocal() && (
-        // Pointing at it starts Code loading out of sight (App's friday:code-warm), so the switch finds VS Code on its way.
+        // Pointing at it starts Code loading out of sight (App's acode:code-warm), so the switch finds VS Code on its way.
         <span className="win-nav-mode-wrap" onPointerOver={mode === "agents" ? warmCode : undefined} onFocus={mode === "agents" ? warmCode : undefined}>
         <MenuButton
           className="win-nav-mode"

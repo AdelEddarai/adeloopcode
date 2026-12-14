@@ -18,7 +18,7 @@ export function BisectCard({ culprit: c }: { culprit: Culprit }) {
   const send = (text: string, said: string) => {
     setAsked("…");
     const done = (r: { ok: boolean; error?: string }) => setAsked(r.ok ? said : r.error || "That didn't send");
-    // To this card's own session and lane only: every other chat on the page lets it go by (Activity's friday:ask-lane).
+    // To this card's own session and lane only: every other chat on the page lets it go by (Activity's acode:ask-lane).
     const row = card.current?.closest<HTMLElement>("[data-feed-sid]");
     const sid = row?.dataset.feedSid ?? "";
     const ask: AskLane = { lane: row?.dataset.lane || MAIN_LANE, text, reply: done, ...(sid ? { sid } : {}) };

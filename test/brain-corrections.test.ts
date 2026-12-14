@@ -53,31 +53,31 @@ test("a correction's lesson keeps the command that would catch it, and only a co
 
 const ev = (seq: number, body: SessionEvent["body"], over: Partial<SessionEvent> = {}): SessionEvent => ({ seq, ts: seq * 1000, sid: "s", actor: { id: "u1", name: "Ann", kind: "human" }, lane: MAIN_LANE, body, ...over }) as SessionEvent;
 const instr = (text: string, extra: Record<string, unknown> = {}) => ({ type: "instruction", text, interrupt: false, ...extra }) as SessionEvent["body"];
-const FRIDAY = { id: "friday", name: "ACode", kind: "agent" as const };
+const ACODE = { id: "acode", name: "ACode", kind: "agent" as const };
 
 test("how a run began: a person's next word after a finished run, a failed check, or work sent back", () => {
   const first = [
     ev(1, instr("Add the orders API.")),
-    ev(2, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY }),
-    ev(3, { type: "agent.message", text: "Done: the orders API is in, tests pass.", toolCalls: [] } as unknown as SessionEvent["body"], { actor: FRIDAY }),
-    ev(4, { type: "run.ended", outcome: "done" } as SessionEvent["body"], { actor: FRIDAY }),
+    ev(2, { type: "run.started" } as SessionEvent["body"], { actor: ACODE }),
+    ev(3, { type: "agent.message", text: "Done: the orders API is in, tests pass.", toolCalls: [] } as unknown as SessionEvent["body"], { actor: ACODE }),
+    ev(4, { type: "run.ended", outcome: "done" } as SessionEvent["body"], { actor: ACODE }),
   ];
-  const person = [...first, ev(5, instr("Still failing: you didn't run the migrations.")), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  const person = [...first, ev(5, instr("Still failing: you didn't run the migrations.")), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: ACODE })];
   const said = correctionOf(person, MAIN_LANE, 4);
   assert.match(said, /ended its previous run saying: "Done: the orders API is in/);
   assert.match(said, /Ann wrote: "Still failing: you didn't run the migrations\."/);
 
-  const checked = [...first, ev(5, instr("[ACode] ACode ran `npm run db:check` after your change, and it failed:\n\nmissing column", { check: "npm run db:check" }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  const checked = [...first, ev(5, instr("[ACode] ACode ran `npm run db:check` after your change, and it failed:\n\nmissing column", { check: "npm run db:check" }), { actor: ACODE }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: ACODE })];
   assert.match(correctionOf(checked, MAIN_LANE, 4), /^A check failed: ACode ran `npm run db:check`/);
 
   const mesh = { from: "x", fromName: "Lead" };
-  const board = [...first, ev(5, instr('ACode ran `npm test` in your folder after you finished "Orders", and it failed:\n\n1 failing', { mesh }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  const board = [...first, ev(5, instr('ACode ran `npm test` in your folder after you finished "Orders", and it failed:\n\n1 failing', { mesh }), { actor: ACODE }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: ACODE })];
   assert.match(correctionOf(board, MAIN_LANE, 4), /^A check failed:/);
-  const back = [...first, ev(5, instr('Ann sent "Orders" back to you:\nThe totals are off by tax.\n\nFix it, then end your turn.', { mesh }), { actor: FRIDAY }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  const back = [...first, ev(5, instr('Ann sent "Orders" back to you:\nThe totals are off by tax.\n\nFix it, then end your turn.', { mesh }), { actor: ACODE }), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: ACODE })];
   assert.match(correctionOf(back, MAIN_LANE, 4), /^The work was sent back:/);
 
   assert.equal(correctionOf(first, MAIN_LANE, 0), "", "a first run began with no correction");
-  const handoff = [...first, ev(5, instr("Carry on from Claude.", { handoff: { fromLane: "x" } })), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: FRIDAY })];
+  const handoff = [...first, ev(5, instr("Carry on from Claude.", { handoff: { fromLane: "x" } })), ev(6, { type: "run.started" } as SessionEvent["body"], { actor: ACODE })];
   assert.equal(correctionOf(handoff, MAIN_LANE, 4), "", "a hand-off isn't a person correcting");
 });
 

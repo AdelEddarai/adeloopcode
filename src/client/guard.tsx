@@ -8,7 +8,7 @@ import "./guard.css";
  * What every guard says in the console as it catches something, so a report (or the e2e suite, which fails on console errors and
  * expects this one only where a spec breaks something on purpose) can tell a caught piece from a crash.
  */
-export const GUARD_TAG = "[friday guard]";
+export const GUARD_TAG = "[acode guard]";
 
 export interface Caught {
   error: Error;

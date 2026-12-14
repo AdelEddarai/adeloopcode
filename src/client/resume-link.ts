@@ -2,7 +2,7 @@ import { CLI_ID, ENGINE_NAMES, type EngineTool } from "../types.js";
 
 /**
  * `/?resume=<tool>:<id>&cwd=<path>`: open the new-session page on that folder with that CLI conversation picked to continue,
- * as `/friday:share` in Claude Code links to (integrations/claude-code/link.mjs builds it).
+ * as `/acode:share` in Claude Code links to (integrations/claude-code/link.mjs builds it).
  *
  * Only tools whose conversations ACode both lists and can carry on from a copy of (Claude Code's --fork-session, Codex's
  * thread/fork): the conversation is still open in the terminal that shared it, and two writers on one transcript corrupt it.

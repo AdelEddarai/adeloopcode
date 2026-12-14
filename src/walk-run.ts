@@ -14,7 +14,7 @@ import { maskLine, PRIVATE_CSS, SEE_MS, stepKind, stepTitle, type FieldInfo, typ
 
 /** The kit the walk keeps in the page between steps (re-installed after each navigation), with the private-field blur and the motion stop. */
 export const WALK_KIT = `(() => {
-  if (!document.getElementById("__friday_walk_css") && document.head) { const st = document.createElement("style"); st.id = "__friday_walk_css"; st.textContent = ${JSON.stringify(PRIVATE_CSS)}; document.head.appendChild(st); }
+  if (!document.getElementById("__acode_walk_css") && document.head) { const st = document.createElement("style"); st.id = "__acode_walk_css"; st.textContent = ${JSON.stringify(PRIVATE_CSS)}; document.head.appendChild(st); }
   if (window.__fw) return true;
   const norm = (s) => String(s || "").replace(/[\\u2018\\u2019]/g, "'").replace(/[\\u201C\\u201D]/g, '"').replace(/[\\u2212\\u2013\\u2014]/g, "-").replace(/\\u00a0/g, " ").replace(/\\s+/g, " ").trim().toLowerCase();
   const visible = (el) => { if (!el || !el.getBoundingClientRect) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0.05; };

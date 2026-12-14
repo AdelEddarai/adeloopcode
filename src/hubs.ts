@@ -7,7 +7,7 @@ import { rankTools, type ToolOption, type ToolRank } from "./routing.js";
 import type { SessionCore } from "./session/core.js";
 import { runOf, type SessionState } from "./session/projection.js";
 import type { SessionStore } from "./session/store.js";
-import { FRIDAY } from "./shepherd.js";
+import { ACODE } from "./shepherd.js";
 import { landedNote, STRAY_HEAD, strayFiles, strayNote } from "./agentic.js";
 import { SESSION_LANES } from "./types.js";
 import { ENGINE_NAMES, MAIN_LANE, type EngineTool, type HubTask, type RepoCall, type RouteTier, type SessionEvent } from "./types.js";
@@ -232,7 +232,7 @@ export class Hubs {
     const plan = state.workspaceId ? await this.deps.plan(state.workspaceId).catch(() => "free" as Plan) : ("free" as Plan);
     const width = hubWidth(plan, state.lanes.length, tools);
     const id = randomBytes(5).toString("hex");
-    await this.deps.store.append(sid, FRIDAY, { type: "hub.planned", id, goal: text, tasks, width, tools: tools.map((t) => t.tool), by: by.name, ...(o.from !== undefined ? { from: o.from } : {}) });
+    await this.deps.store.append(sid, ACODE, { type: "hub.planned", id, goal: text, tasks, width, tools: tools.map((t) => t.tool), by: by.name, ...(o.from !== undefined ? { from: o.from } : {}) });
     return { ok: true, id };
   }
 
@@ -260,7 +260,7 @@ export class Hubs {
         });
       }
       if (!tasks.length) return { ok: false, error: "Nothing is left to run." };
-      await this.deps.store.append(sid, FRIDAY, { type: "hub.approved", id, tasks });
+      await this.deps.store.append(sid, ACODE, { type: "hub.approved", id, tasks });
       await this.schedule(sid);
       return { ok: true, id };
     });
@@ -275,7 +275,7 @@ export class Hubs {
       const owner = this.ownerOf(state);
       for (const [, r] of Object.entries(hub.runs)) if (r.status === "running" && r.lane) await this.deps.stopper?.(sid, owner, r.lane).catch(() => {});
       const done = Object.values(hub.runs).filter((r) => r.status === "done").length;
-      await this.deps.store.append(sid, FRIDAY, { type: "hub.ended", id, outcome: "cancelled", tasks: hub.tasks.length, done });
+      await this.deps.store.append(sid, ACODE, { type: "hub.ended", id, outcome: "cancelled", tasks: hub.tasks.length, done });
       return { ok: true, id };
     });
   }
@@ -300,9 +300,9 @@ export class Hubs {
       if (end.body.outcome === "done") {
         const landed = new Set(events.filter((e) => e.body.type === "hub.merged" && e.body.id === hub.id).map((e) => (e.body as { task: string }).task));
         const stray = strayFiles(task, hub.tasks, (state.diffs[lane]?.files ?? []).map((f) => f.path), landed);
-        const told = events.filter((e) => (e.lane ?? MAIN_LANE) === lane && e.body.type === "instruction" && e.actor.id === FRIDAY.id && e.body.text.startsWith(STRAY_HEAD)).length;
+        const told = events.filter((e) => (e.lane ?? MAIN_LANE) === lane && e.body.type === "instruction" && e.actor.id === ACODE.id && e.body.text.startsWith(STRAY_HEAD)).length;
         if (stray.length && told < 2) {
-          await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: strayNote(stray), interrupt: false }, { lane });
+          await this.deps.store.append(sid, ACODE, { type: "instruction", text: strayNote(stray), interrupt: false }, { lane });
           void this.deps.bus.wake(sid, lane);
           return;
         }
@@ -313,17 +313,17 @@ export class Hubs {
       const summary = (said?.body.type === "agent.message" ? said.body.text : "").trim().slice(0, 600);
       const files = state.diffs[lane]?.files.length ?? 0;
       if (grade >= 0.5) {
-        await this.deps.store.append(sid, FRIDAY, { type: "hub.task.ended", id: hub.id, task: task.id, outcome: "done", grade, tests: receipt.tests, summary, files, attempt: run.attempt });
+        await this.deps.store.append(sid, ACODE, { type: "hub.task.ended", id: hub.id, task: task.id, outcome: "done", grade, tests: receipt.tests, summary, files, attempt: run.attempt });
         await this.landEarly(sid, task).catch((e) => console.warn("[hubs] land:", (e as Error)?.message ?? e));
       } else if (run.attempt < ATTEMPTS) {
         // Once more, with what went wrong in front of it. The router sees the miss and sends the turn one model up.
         const why = end.body.outcome === "error" ? (end.body.error ?? "the run failed") : receipt.tests === "fail" ? "its tests failed" : "it didn't pass";
-        await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: retryPrompt(task, why), interrupt: false }, { lane });
+        await this.deps.store.append(sid, ACODE, { type: "instruction", text: retryPrompt(task, why), interrupt: false }, { lane });
         void this.deps.bus.wake(sid, lane);
-        await this.deps.store.append(sid, FRIDAY, { type: "hub.task.started", id: hub.id, task: task.id, lane, tool: task.tool ?? state.engines[lane]?.tool ?? "claude", attempt: run.attempt + 1 });
+        await this.deps.store.append(sid, ACODE, { type: "hub.task.started", id: hub.id, task: task.id, lane, tool: task.tool ?? state.engines[lane]?.tool ?? "claude", attempt: run.attempt + 1 });
         return;
       } else {
-        await this.deps.store.append(sid, FRIDAY, { type: "hub.task.ended", id: hub.id, task: task.id, outcome: "failed", grade, tests: receipt.tests, summary, files, attempt: run.attempt });
+        await this.deps.store.append(sid, ACODE, { type: "hub.task.ended", id: hub.id, task: task.id, outcome: "failed", grade, tests: receipt.tests, summary, files, attempt: run.attempt });
         await this.skipDependents(sid, task.id);
       }
       await this.schedule(sid);
@@ -353,7 +353,7 @@ export class Hubs {
     const files = applied?.body.type === "folder.applied" ? applied.body.files : 0;
     const conflicts = applied?.body.type === "folder.applied" ? (applied.body.conflicts ?? []) : [];
     if (!r.ok && !files) return;
-    await this.deps.store.append(sid, FRIDAY, { type: "hub.merged", id: hub.id, task: task.id, files, conflicts });
+    await this.deps.store.append(sid, ACODE, { type: "hub.merged", id: hub.id, task: task.id, files, conflicts });
     if (!patches.length) return;
     for (const t of others) {
       const at = hub.runs[t.id];
@@ -365,7 +365,7 @@ export class Hubs {
         if (/"applied":\s*true/.test(out)) into.push(f.path);
       }
       if (!into.length) continue;
-      await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: landedNote(task.title, into), interrupt: false, keepGoing: true }, { lane: at.lane });
+      await this.deps.store.append(sid, ACODE, { type: "instruction", text: landedNote(task.title, into), interrupt: false, keepGoing: true }, { lane: at.lane });
       void this.deps.bus.wake(sid, at.lane);
     }
   }
@@ -386,7 +386,7 @@ export class Hubs {
     const fresh: typeof stray = [];
     for (const s of stray) if (await seen(`${hub.id}:${task.id}:${s.path}`)) fresh.push(s);
     if (!fresh.length) return;
-    const sent = await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: strayNote(fresh), interrupt: false, keepGoing: true }, { lane });
+    const sent = await this.deps.store.append(sid, ACODE, { type: "instruction", text: strayNote(fresh), interrupt: false, keepGoing: true }, { lane });
     if (sent.ok) void this.deps.bus.wake(sid, lane);
   }
 
@@ -398,7 +398,7 @@ export class Hubs {
       const next = hub.tasks.find((t) => hub.runs[t.id]?.status === "waiting" && t.dependsOn.some((d) => ["failed", "skipped"].includes(hub.runs[d]?.status ?? "")));
       if (!next) return;
       const on = next.dependsOn.find((d) => ["failed", "skipped"].includes(hub.runs[d]?.status ?? ""))!;
-      await this.deps.store.append(sid, FRIDAY, { type: "hub.task.ended", id: hub.id, task: next.id, outcome: "skipped", grade: 0, tests: "none", summary: `Not started: it waits on “${hub.tasks.find((t) => t.id === on)?.title ?? on}”, which ${hub.runs[on]?.status === "failed" ? "failed" : "couldn't run"}${failed ? "" : ""}.`, files: 0, attempt: 0 });
+      await this.deps.store.append(sid, ACODE, { type: "hub.task.ended", id: hub.id, task: next.id, outcome: "skipped", grade: 0, tests: "none", summary: `Not started: it waits on “${hub.tasks.find((t) => t.id === on)?.title ?? on}”, which ${hub.runs[on]?.status === "failed" ? "failed" : "couldn't run"}${failed ? "" : ""}.`, files: 0, attempt: 0 });
     }
   }
 
@@ -415,7 +415,7 @@ export class Hubs {
     const left = after.tasks.filter((t) => ["waiting", "running"].includes(after.runs[t.id]?.status ?? ""));
     if (left.length) return;
     if (!after.tasks.some((t) => after.runs[t.id]?.status === "done")) {
-      await this.deps.store.append(sid, FRIDAY, { type: "hub.ended", id: after.id, outcome: "failed", why: "No task got through.", tasks: after.tasks.length, done: 0 });
+      await this.deps.store.append(sid, ACODE, { type: "hub.ended", id: after.id, outcome: "failed", why: "No task got through.", tasks: after.tasks.length, done: 0 });
       return;
     }
     await this.merge(sid);
@@ -434,14 +434,14 @@ export class Hubs {
     } catch (e) {
       return void (await this.giveUp(sid, task, `${ENGINE_NAMES[tool]} couldn't be started on that computer: ${(e as Error).message}`));
     }
-    await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: taskPrompt(hub.goal, task, hub.tasks), interrupt: false }, { lane });
+    await this.deps.store.append(sid, ACODE, { type: "instruction", text: taskPrompt(hub.goal, task, hub.tasks), interrupt: false }, { lane });
     void this.deps.bus.wake(sid, lane);
-    await this.deps.store.append(sid, FRIDAY, { type: "hub.task.started", id: hub.id, task: task.id, lane, tool, attempt: 1 });
+    await this.deps.store.append(sid, ACODE, { type: "hub.task.started", id: hub.id, task: task.id, lane, tool, attempt: 1 });
   }
 
   private async giveUp(sid: string, task: HubTask, why: string): Promise<void> {
     const hub = (await this.deps.store.state(sid)).hub!;
-    await this.deps.store.append(sid, FRIDAY, { type: "hub.task.ended", id: hub.id, task: task.id, outcome: "failed", grade: 0, tests: "none", summary: why, files: 0, attempt: 0 });
+    await this.deps.store.append(sid, ACODE, { type: "hub.task.ended", id: hub.id, task: task.id, outcome: "failed", grade: 0, tests: "none", summary: why, files: 0, attempt: 0 });
     await this.skipDependents(sid, task.id);
   }
 
@@ -464,10 +464,10 @@ export class Hubs {
       const found = applied?.body.type === "folder.applied" ? (applied.body.conflicts ?? []) : [];
       conflicts.push(...found);
       // Nothing new to bring over is fine (a task that found nothing to change); anything else is said on the card.
-      await this.deps.store.append(sid, FRIDAY, { type: "hub.merged", id: hub.id, task: task.id, files, conflicts: r.ok ? found : [r.error ?? "couldn't be brought over"] });
+      await this.deps.store.append(sid, ACODE, { type: "hub.merged", id: hub.id, task: task.id, files, conflicts: r.ok ? found : [r.error ?? "couldn't be brought over"] });
     }
     if (conflicts.length) {
-      await this.deps.store.append(sid, FRIDAY, { type: "instruction", text: `[ACode] Bringing the hub's copies together left conflict markers in: ${[...new Set(conflicts)].slice(0, 20).join(", ")}. Resolve each one, keeping what both sides meant, then run the repository's checks and say what they printed.`, interrupt: false });
+      await this.deps.store.append(sid, ACODE, { type: "instruction", text: `[ACode] Bringing the hub's copies together left conflict markers in: ${[...new Set(conflicts)].slice(0, 20).join(", ")}. Resolve each one, keeping what both sides meant, then run the repository's checks and say what they printed.`, interrupt: false });
       void this.deps.bus.wake(sid, MAIN_LANE);
       return;
     }
@@ -486,7 +486,7 @@ export class Hubs {
     // from the thread. A Captain never commits, pushes or opens a pull request (spec 14's guard).
     // Split from a person's own task (spec 25 item 3) likewise: ACode never commits or pushes work nobody asked it to ship.
     if (state.options.byCaptain || hub.from !== undefined) {
-      await this.deps.store.append(sid, FRIDAY, { type: "hub.ended", id: hub.id, outcome: "done", ...(missed.length ? { why: `Left out, not done: ${missed.map((t) => t.title).join("; ")}.` } : {}), tasks: hub.tasks.length, done: done.length });
+      await this.deps.store.append(sid, ACODE, { type: "hub.ended", id: hub.id, outcome: "done", ...(missed.length ? { why: `Left out, not done: ${missed.map((t) => t.title).join("; ")}.` } : {}), tasks: hub.tasks.length, done: done.length });
       return;
     }
     const message = `${hub.goal.split("\n")[0]!.slice(0, 72)}\n\nDone by a hub of ${done.length} agent${done.length === 1 ? "" : "s"} at once:\n${done.map((t) => `- ${t.title} (${ENGINE_NAMES[t.tool ?? "claude"]})`).join("\n")}${missed.length ? `\n\nLeft out, not done: ${missed.map((t) => t.title).join("; ")}.` : ""}`;
@@ -505,7 +505,7 @@ export class Hubs {
       if (kept.ok) await read();
       why = shipped.error ?? "It couldn't be committed.";
     }
-    await this.deps.store.append(sid, FRIDAY, { type: "hub.ended", id: hub.id, outcome: "done", ...(why ? { why } : {}), ...(prUrl ? { prUrl } : {}), ...(sha ? { sha } : {}), tasks: hub.tasks.length, done: done.length });
+    await this.deps.store.append(sid, ACODE, { type: "hub.ended", id: hub.id, outcome: "done", ...(why ? { why } : {}), ...(prUrl ? { prUrl } : {}), ...(sha ? { sha } : {}), tasks: hub.tasks.length, done: done.length });
   }
 }
 

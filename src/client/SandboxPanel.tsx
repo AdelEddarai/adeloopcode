@@ -1,6 +1,6 @@
 /**
  * The sandbox's own panel on the new-thread page, under the folder row while Sandbox is on and gone when it's off (Arun,
- * 2026-11-30: "we need to be able to spin up and manage the sandboxes within friday", "keep the sandbox management in the new thread
+ * 2026-11-30: "we need to be able to spin up and manage the sandboxes within acode", "keep the sandbox management in the new thread
  * page and it will disappear if the sandbox is closed", "maintain space from the input chat above it").
  *
  * Until the sandbox is ready it is four steps, one open at a time, each done by what is true now (Arun, 2026-12-01: "make it easy
@@ -34,7 +34,7 @@ interface Status {
   choices: EngineTool[];
   signIns: { tool: EngineTool; how: SignIn; ok: boolean; ways: SignIn[] }[];
   login: { tool: EngineTool; since: number; url?: string; error?: string; going: boolean } | null;
-  folder?: { base: "friday" | "devcontainer" | "dockerfile"; packages: string[]; first?: string };
+  folder?: { base: "acode" | "devcontainer" | "dockerfile"; packages: string[]; first?: string };
   folderKept?: boolean;
   found?: { devcontainer?: string; dockerfile?: string; first?: string; node: boolean };
   variables: string[];

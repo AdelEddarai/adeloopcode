@@ -12,7 +12,7 @@ export function reposOf(state: SessionState | null | undefined): RepoUse[] {
   if (!state) return [];
   const by = new Map<string, RepoUse>();
   for (const [lane, e] of Object.entries(state.engines)) {
-    if (!e.cwd || /friday-race-[0-9a-f]{8}/.test(e.cwd)) continue;
+    if (!e.cwd || /acode-race-[0-9a-f]{8}/.test(e.cwd)) continue;
     // A worktree is its repository's, named by the repository's own folder (EngineInfo.home, said by the runner), else by the
     // folder it was copied from: a copy an agent's new thread works in is named after its task ("sidecar"), and made from a
     // worktree of edge called "host" it was filed as "host", a card of its own (Arun, 2026-12-06: "THE PROJECTS THING IS BUGGY").

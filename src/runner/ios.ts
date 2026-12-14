@@ -269,7 +269,7 @@ export function iosStop(cwd: string): boolean {
 /** One frame of a booted simulator's screen, as a JPEG data address for an <img>. */
 export async function iosScreen(udid: string): Promise<{ image: string } | { error: string }> {
   if (!/^[0-9A-F-]{36}$/i.test(udid)) return { error: "That isn't a simulator." };
-  const file = path.join(tmpdir(), `friday-ios-${udid}.jpg`);
+  const file = path.join(tmpdir(), `acode-ios-${udid}.jpg`);
   try {
     await run("xcrun", ["simctl", "io", udid, "screenshot", "--type=jpeg", file], { timeoutMs: 10_000 });
     const data = await readFile(file);

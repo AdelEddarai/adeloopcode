@@ -1481,9 +1481,9 @@ export function RunsOn({ identity, tool, model, stepUp, onChange }: { identity: 
           onEngine={(t) => t && t !== tool && onChange({ tool: t, model: defaultModel(t), stepUp: defaultStepUp(t) })}
           model={model}
           onModel={(v) => v && v !== "auto" && onChange(v === stepUp ? { model: v, stepUp: "" } : { model: v })} // a Captain runs on one model, never smart routing
-          fridayModelId=""
+          acodeModelId=""
           onACodeModel={() => {}}
-          fridayName=""
+          acodeName=""
           plan="free"
           identity={identity}
           toolState={toolState}
@@ -1541,9 +1541,9 @@ const guardOf = (ship?: string) =>
   ship === "pr"
     ? "Never merges, approves pull requests, deploys or spends money. Opens a pull request with only its crew's files when a goal is finished and its checks pass."
     : ship === "push"
-      ? "Never opens or approves pull requests, deploys or spends money. Pushes a friday/ branch with only its crew's files when a goal is finished and its checks pass."
+      ? "Never opens or approves pull requests, deploys or spends money. Pushes a acode/ branch with only its crew's files when a goal is finished and its checks pass."
       : ship === "branch"
-        ? "Never pushes, opens or approves pull requests, deploys or spends money. Commits only its crew's files to a friday/ branch on this Mac when a goal is finished."
+        ? "Never pushes, opens or approves pull requests, deploys or spends money. Commits only its crew's files to a acode/ branch on this Mac when a goal is finished."
         : "Never pushes, opens or approves pull requests, deploys or spends money. Brings its crew's work into your folder, uncommitted, when you allow it.";
 const GUARD = guardOf();
 export const turnsWord = (n: number) => `Up to ${n} Captain turns a day`;

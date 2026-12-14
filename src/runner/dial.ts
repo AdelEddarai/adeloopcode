@@ -49,7 +49,7 @@ export function keyServer(url: string, key: string): void {
 const keyHeaders = (url: string): Record<string, string> => {
   try {
     const key = keys.get(originOf(url));
-    return key ? { "x-friday-key": key } : {};
+    return key ? { "x-acode-key": key } : {};
   } catch {
     return {};
   }
@@ -71,7 +71,7 @@ export function dialOptions(url: string): ClientOptions {
   const pin = pinFor(url);
   if (!pin) {
     const own = keyHeaders(url);
-    return own["x-friday-key"] ? { headers: own } : {};
+    return own["x-acode-key"] ? { headers: own } : {};
   }
   // ws hands these to tls.connect as they are; its own type for checkServerIdentity is narrower than what tls takes.
   return { headers: { Authorization: `Bearer ${pin.token}` }, ...tlsFor(pin) } as unknown as ClientOptions;

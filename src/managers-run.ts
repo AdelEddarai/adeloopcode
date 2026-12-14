@@ -351,7 +351,11 @@ export function managersRun(d: Deps) {
     return "queued";
   };
 
-  /** How many lanes are running in a Manager's project, across the person's sessions. */
+  /**
+   * How many lanes are running in a Manager's project folder itself, across the person's sessions. A lane working in
+   * a copy of the folder does not count (it cannot touch the folder — cf. folderBusy below): counting it made a queued
+   * task wait behind work in a worktree, which can run for hours, for no reason.
+   */
   const runningIn = async (m: Manager, me: Me): Promise<number> => {
     let n = 0;
     for (const sid of await d.sessions(me)) {
@@ -359,6 +363,7 @@ export function managersRun(d: Deps) {
       const st = await d.state(sid).catch(() => null);
       if (!st) continue;
       for (const lane of Object.keys(st.engines)) {
+        if (st.engines[lane]?.copyOf) continue;
         if (statusAt(st, lane) !== "running") continue;
         const f = laneFolder(st, lane);
         if (f && d.folderKey(f) === m.project.key) n++;
@@ -1318,7 +1323,7 @@ export function managersRun(d: Deps) {
   const judge = async (m: Manager, pid: string, said: string, ran: ReadonlyMap<number, { cmd: string; ok: boolean; out?: string }>) => {
     const rr = readReply(said);
     const v1 = verdictOf(said);
-    const said0 = v1 && ran.size ? { ...v1, criteria: v1.criteria?.map((c, i) => (ran.has(i) ? { ...c, friday: ran.get(i)! } : c)) } : v1;
+    const said0 = v1 && ran.size ? { ...v1, criteria: v1.criteria?.map((c, i) => (ran.has(i) ? { ...c, acode: ran.get(i)! } : c)) } : v1;
     const p = parsePlan(said, planMaxOf(m.prefs));
     const plan0 = planOf(m, pid);
     // An unproved criterion can't show as done, nor a goal whose check of the whole fails (provenVerdict).
@@ -1361,7 +1366,7 @@ export function managersRun(d: Deps) {
   };
 
   /**
-   * A finished goal out as its Captain's settings say (Manager.ship): left in the folder; committed to a friday/ branch on this Mac
+   * A finished goal out as its Captain's settings say (Manager.ship): left in the folder; committed to a acode/ branch on this Mac
    * (only the files its crew changed, never the person's own work in the folder); that branch pushed; or a pull request opened. A
    * push or pull request only when the check of the whole didn't fail. Never merged. Then the morning report is said, on the phone too.
    */
@@ -2627,7 +2632,7 @@ export function managersRun(d: Deps) {
       }
       return null;
     }
-    if (ev.actor.id === "friday" && ev.body.type === "instruction") return null;
+    if (ev.actor.id === "acode" && ev.body.type === "instruction") return null;
     const lane = ev.lane ?? MAIN_LANE;
     const st = await d.state(sid);
     const folder = laneFolder(st, lane);
@@ -2986,7 +2991,7 @@ export const START_GUARD_MS = 30_000;
 /** A step's kind, for the Captain's live line: from its tool's common name (the adapters give coding tools' calls these names). */
 export type WorkStepKind = "read" | "edit" | "run" | "search" | "web" | "think" | "other";
 const STEP_KINDS: Record<string, WorkStepKind> = {
-  read: "read", read_file: "read", list_files: "read", tree: "read", read_background: "read", mcp__friday__read_session: "read",
+  read: "read", read_file: "read", list_files: "read", tree: "read", read_background: "read", mcp__acode__read_session: "read",
   edit: "edit", edit_file: "edit", write: "edit", write_file: "edit",
   shell: "run", run_command: "run", run_background: "run", stop_background: "run",
   search: "search", search_code: "search",

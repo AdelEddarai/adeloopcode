@@ -37,7 +37,7 @@ test("the ask keeps the person's checkout safe and asks for the block", () => {
   assert.match(t, /uncommitted work and my branch must stay exactly as they are/);
   assert.match(t, /git bisect reset/);
   assert.match(t, /remove the worktree/);
-  assert.match(t, /```friday-bisect/);
+  assert.match(t, /```acode-bisect/);
   assert.match(t, /ask me/);
   const c = bisectText({ command: "npm test", output: "FAIL checkout\n" });
   assert.match(c, /^Find what broke `npm test`\n/);
@@ -70,7 +70,7 @@ test("fix and revert name the commit, and a revert is never pushed or made in th
 });
 
 test("the extension's commit rows pair each file's parent and commit sides", () => {
-  const { commitRows, bisectAsk, EMPTY_TREE } = require("../src/vscode-ext/friday/bisect.js");
+  const { commitRows, bisectAsk, EMPTY_TREE } = require("../src/vscode-ext/acode/bisect.js");
   const api = { toGitUri: (u: { fsPath: string }, ref: string) => `${u.fsPath}@${ref}` };
   const a = { fsPath: "/r/a.ts" };
   const rows = commitRows(api, null, [{ uri: a }, { uri: a }, { uri: { fsPath: "/r/b.ts" }, originalUri: { fsPath: "/r/old.ts" } }], "P", "C");
@@ -109,7 +109,7 @@ test("a failed command's folder reaches the page as a relative one", () => {
 });
 
 test("a first commit has rows with only an after side, and git's name-status is read", () => {
-  const { commitRows, parseNameStatus, passedMemory } = require("../src/vscode-ext/friday/bisect.js");
+  const { commitRows, parseNameStatus, passedMemory } = require("../src/vscode-ext/acode/bisect.js");
   const api = { toGitUri: (u: { fsPath: string }, ref: string) => `${u.fsPath}@${ref}` };
   const u = (p: string) => ({ fsPath: p });
   const rows = commitRows(api, null, [{ uri: u("/r/a"), added: true }, { uri: u("/r/b"), deleted: true }, { uri: u("/r/c"), status: 1 }, { uri: u("/r/d") }], "T", "C");
@@ -124,7 +124,7 @@ test("a first commit has rows with only an after side, and git's name-status is 
 });
 
 test("the passed-before memory keeps hashes, at most 60, and skips everyday commands", () => {
-  const { passedMemory } = require("../src/vscode-ext/friday/bisect.js");
+  const { passedMemory } = require("../src/vscode-ext/acode/bisect.js");
   const m = passedMemory(undefined);
   assert.equal(m.worked("npm test"), false);
   m.remember("npm test");
@@ -144,6 +144,6 @@ test("the passed-before memory keeps hashes, at most 60, and skips everyday comm
 });
 
 test("the starter ends on a What broke line, and the SCM title has the command", () => {
-  const pkg = require("../src/vscode-ext/friday/package.json");
+  const pkg = require("../src/vscode-ext/acode/package.json");
   assert.ok(pkg.contributes.menus["scm/title"].some((m: { command: string }) => m.command === "acode.findBreak"));
 });

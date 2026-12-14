@@ -468,7 +468,7 @@ export function App() {
   const [connections, setConnections] = useState<McpPublic[]>([]);
   // Where you are the thing that is missing, across every session you know of.
   // On Solo the sessions list says what each one is doing (which tool, and what it is at), not the last thing you typed.
-  const attention = useAttention(identity, recents, planLimits(planNow(workspace)).fridayAgent === "none", true);
+  const attention = useAttention(identity, recents, planLimits(planNow(workspace)).acodeAgent === "none", true);
   // Shared with the project overview's header button (need-sids.ts), which lights when a thread of its project needs you.
   useEffect(() => setNeedSids(attention.needSids), [attention.needSids]);
   const unreadAll = useUnread();
@@ -965,15 +965,14 @@ export function App() {
   useEffect(() => {
     if (identity.id) refreshToolLimits(identity);
   }, [identity.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The other pages' code, fetched once the app has settled, so opening one later is instant (see `pages`). The session
-  // screen's at the first idle moment, since a session is what most people open next. Each waits at most a couple of
-  // seconds for that moment: a page kept busy (Home's animation, in a headless check) never offered one.
+  // The session screen's code, fetched at the first idle moment, since a session is what most people open next.
+  // The other pages are NOT warmed wholesale: warming every page a few seconds after launch meant every window
+  // downloaded and parsed most of the chunk tree it was supposed to lazy-load (RAM and start-up jank, multiplied
+  // per window). They load on the rail's hover/focus intent (onWarm, below) or on open, which is fast enough.
   useEffect(() => {
     if (!identity.id) return;
     const idle = (fn: () => void) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 0));
     idle(() => warmPage("session"));
-    const t = window.setTimeout(() => idle(() => Object.keys(pages).forEach(warmPage)), 3000);
-    return () => clearTimeout(t);
   }, [identity.id]);
 
   useEffect(() => {
@@ -1548,7 +1547,7 @@ export function App() {
   }, [inCode, codeActions]);
   // Code stays loaded, hidden, after Agents is chosen, so switching back is instant (Arun, 2026-11-19: "smoother and faster loading
   // of the IDE when switching between agents and code"): VS Code is a whole editor to boot each time. It is also started hidden when
-  // the pointer reaches the Agents / Code button (WindowNav, friday:code-warm), so even the first switch finds it on its way. Let go
+  // the pointer reaches the Agents / Code button (WindowNav, acode:code-warm), so even the first switch finds it on its way. Let go
   // after a quarter of an hour in Agents, which frees what it holds.
   const [codeKept, setCodeKept] = useState(false);
   useEffect(() => {
@@ -1561,16 +1560,10 @@ export function App() {
     if (!isLocal() || !identity.id) return;
     const warm = () => setCodeKept(true);
     window.addEventListener("acode:code-warm", warm);
-    // Someone who has used Code finds it ready (Arun, 2026-11-19: "the loading of VScode is fast and almost instant"): a few seconds
-    // after ACode opens, once its own first work is done, VS Code is started out of sight, so the switch shows it at once.
-    let used = false;
-    try {
-      used = localStorage.getItem("acode.code.used") === "1";
-    } catch {
-      // Not known: it warms when the pointer reaches the Agents / Code button instead.
-    }
-    const t = used ? window.setTimeout(warm, 4000) : undefined;
-    return () => (window.removeEventListener("acode:code-warm", warm), window.clearTimeout(t));
+    // Deliberately no auto-start a few seconds after launch: that booted a whole editor (iframe + code-server
+    // process) in every window that had ever touched Code, RAM for a switch most launches never make. The pointer
+    // reaching the Agents / Code button (acode:code-warm) still starts it on intent, ahead of the click.
+    return () => window.removeEventListener("acode:code-warm", warm);
   }, [identity.id]);
   useEffect(() => {
     if (!inCode) return;
@@ -1709,7 +1702,7 @@ export function App() {
     return () => removeEventListener("acode:ide-open-folder", on);
   }, []);
   // VS Code's menus in the Mac menu bar while Code shows (desktop.ts setMenus, src/vscode-menu.ts): ACode's own items here, VS Code
-  // commands to VsCodeView (friday:vsc-run), which has the runner run them in VS Code.
+  // commands to VsCodeView (acode:vsc-run), which has the runner run them in VS Code.
   useEffect(() => {
     const desk = window.acodeDesktop;
     if (!desk?.setCodeMenu) return;
@@ -1717,11 +1710,11 @@ export function App() {
     if (!inCode) return;
     const off = desk.onVscMenu?.((item) => {
       if (item.command) window.dispatchEvent(new CustomEvent("acode:vsc-run", { detail: item.command }));
-      else if (item.friday === "open-folder") openFolder();
-      else if (item.friday === "close-folder" || item.friday === "new-window") setIdeRoot(null);
-      else if (item.friday === "open-recent" && item.path) setIdeRoot(item.path);
-      else if (item.friday === "new-agent-window") (setViewMode("agents"), navigate({ kind: "home" }));
-      else if (item.friday === "agent") window.dispatchEvent(new Event("acode:vsc-agent"));
+      else if (item.acode === "open-folder") openFolder();
+      else if (item.acode === "close-folder" || item.acode === "new-window") setIdeRoot(null);
+      else if (item.acode === "open-recent" && item.path) setIdeRoot(item.path);
+      else if (item.acode === "new-agent-window") (setViewMode("agents"), navigate({ kind: "home" }));
+      else if (item.acode === "agent") window.dispatchEvent(new Event("acode:vsc-agent"));
     });
     return () => off?.();
   }, [inCode, ideFolders]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -2179,7 +2172,7 @@ export function App() {
               board()
             ))((embedded) => (
             <Board
-              solo={planLimits(planNow(workspace)).fridayAgent === "none"}
+              solo={planLimits(planNow(workspace)).acodeAgent === "none"}
               identity={identity}
               recents={recents}
               projects={projects}
@@ -2224,7 +2217,7 @@ export function App() {
             onRename={rename}
           />
         ) : route.kind === "usage" ? (
-          <UsagePage identity={identity} solo={planLimits(planNow(workspace)).fridayAgent === "none"} />
+          <UsagePage identity={identity} solo={planLimits(planNow(workspace)).acodeAgent === "none"} />
         ) : route.kind === "new-teammate" ? (
           // Cancel goes back to the Crew room, where a new teammate is asked for.
           <TeammateForm identity={identity} editing={null} onClose={() => (setTeamTab(true), navigate({ kind: "home" }))} />
@@ -2244,7 +2237,7 @@ export function App() {
         <AgentForm
           identity={identity}
           agent={selAgent}
-          solo={planLimits(planNow(workspace)).fridayAgent === "none"}
+          solo={planLimits(planNow(workspace)).acodeAgent === "none"}
           connections={connections}
           onClose={() => setEditing(false)}
           onSaved={(a) => (void reloadAgents(), setAgentSel(a.id), setEditing(false))}

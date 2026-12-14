@@ -27,7 +27,7 @@ async function hub(t: test.TestContext) {
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
-  const home = await mkdtemp(path.join(tmpdir(), "friday-computers-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-computers-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: me } });
   const open: WebSocket[] = [];
@@ -40,14 +40,14 @@ async function hub(t: test.TestContext) {
     await rm(home, { recursive: true, force: true });
   });
   const call = async (p: string, method = "GET", json?: unknown, headers: Record<string, string> = {}) => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1", ...headers }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1", ...headers }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> };
   };
   const ws = app.url.replace(/^http/, "ws");
   /** The other computer's link, as the device listener hands it over: what it is asked to start, and what it answers. */
   const computer = async (id = MINI) => {
     const asked: { method: string; params: Record<string, unknown> }[] = [];
-    const sock = new WebSocket(`${ws}/link`, { headers: { "x-friday-via": "computer", "x-friday-device": id, "x-friday-device-name": encodeURIComponent("Mac mini"), "x-friday-device-address": "192.168.1.20" } });
+    const sock = new WebSocket(`${ws}/link`, { headers: { "x-acode-via": "computer", "x-acode-device": id, "x-acode-device-name": encodeURIComponent("Mac mini"), "x-acode-device-address": "192.168.1.20" } });
     open.push(sock);
     sock.on("error", () => {});
     await new Promise((r) => sock.once("open", r));
@@ -80,7 +80,7 @@ test("a session's agent on another computer comes back there when that computer 
   // Its runner attaches through the listener, which says which computer it is: the lane keeps that.
   const actor = signActor("s", sid, me.id);
   const runner = new WebSocket(`${h.ws}/runner?session=${sid}&token=${encodeURIComponent(actor)}&invite=${encodeURIComponent(signInvite("s", sid, "owner"))}&tool=claude&cwd=${encodeURIComponent("/home/maya/code/billing")}&machine=mini&os=linux&mode=full`, {
-    headers: { "x-friday-via": "computer", "x-friday-device": MINI },
+    headers: { "x-acode-via": "computer", "x-acode-device": MINI },
   });
   // Open on this side too before it is dropped: the server can count it attached first, and ending a socket still opening threw
   // "WebSocket was closed before the connection was established" on CI's slower Mac and Windows (2026-11-04).
@@ -121,7 +121,7 @@ test("a new session's first agent goes to the computer picked for it, though its
   // As the page makes one: the session with its tool named, then its agent started on the computer picked in Runs on.
   const { sessionId: sid } = (await h.call("/api/sessions", "POST", { title: "New", kind: "code", engine: "claude" })).body as { sessionId: string };
   const mini = await h.computer();
-  const r = await h.call("/api/runner/start", "POST", { sid, invite: signInvite("s", sid, "owner"), tool: "claude", cwd: "/home/maya/code/billing" }, { "x-friday-machine": MINI });
+  const r = await h.call("/api/runner/start", "POST", { sid, invite: signInvite("s", sid, "owner"), tool: "claude", cwd: "/home/maya/code/billing" }, { "x-acode-machine": MINI });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   assert.equal(mini.asked.filter((a) => a.method === "start").length, 1, "started there, not here in that computer's folder path");
 });

@@ -162,7 +162,7 @@ test("a message queued while a run goes is the next run's turn, not the run that
 });
 
 test("the extension tells ACode which files are unsaved, when that changes", async () => {
-  const dirty = require("../src/vscode-ext/friday/dirty.js");
+  const dirty = require("../src/vscode-ext/acode/dirty.js");
   const docs: { isDirty: boolean; uri: { scheme: string; fsPath: string } }[] = [
     { isDirty: true, uri: { scheme: "file", fsPath: "/p/README.md" } },
     { isDirty: false, uri: { scheme: "file", fsPath: "/p/clean.md" } },

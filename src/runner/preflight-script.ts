@@ -28,7 +28,7 @@ const isDir = (p: string) => stat(p).then((s) => s.isDirectory(), () => false);
 
 export async function runPreflightScript(r: ScriptRun): Promise<PreflightResult> {
   const t0 = Date.now();
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-preflight-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-preflight-"));
   const win = process.platform === "win32";
   const file = path.join(dir, win ? "preflight.ps1" : "preflight.sh");
   try {
@@ -83,7 +83,7 @@ export async function runPreflightScript(r: ScriptRun): Promise<PreflightResult>
  * each event sees what the one before it left, as runs in a row would.
  */
 export async function tryPreflightScript(r: Omit<ScriptRun, "trigger" | "event">, events: { trigger: string; event: string }[]): Promise<PreflightResult[]> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-preflight-try-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-preflight-try-"));
   const state = path.join(dir, "state");
   try {
     await copyFile(r.statePath, state).catch(() => {});

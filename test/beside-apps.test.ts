@@ -95,7 +95,9 @@ test("what the box shows for a selection, an editor's errors and a copied trace"
 test("the editor extension writes what's selected, and ACode reads it back", async () => {
   const home = mkdtempSync(path.join(os.tmpdir(), "home-"));
   const was = process.env.HOME;
+  const wasProfile = process.env.USERPROFILE;
   process.env.HOME = home;
+  process.env.USERPROFILE = home;
   try {
     const handlers: (() => void)[] = [];
     const on = (f: () => void) => (handlers.push(f), { dispose() {} });
@@ -128,7 +130,7 @@ test("the editor extension writes what's selected, and ACode reads it back", asy
     new Function("require", "module", EXTENSION_JS)(req, mod);
     mod.exports.activate!({ subscriptions: [] });
     await new Promise((r) => setTimeout(r, 350));
-    const written = JSON.parse(readFileSync(path.join(home, ".friday", "beside", "editor-cursor.json"), "utf8"));
+    const written = JSON.parse(readFileSync(path.join(home, ".acode", "beside", "editor-cursor.json"), "utf8"));
     assert.equal(written.folder, "/Users/me/code/shop");
     assert.deepEqual(written.selection, { text: "const t = rows[0].total;", from: 40, to: 44 });
     assert.deepEqual(written.problems, ["cart.ts:42 Object is possibly 'undefined'."]);
@@ -139,6 +141,7 @@ test("the editor extension writes what's selected, and ACode reads it back", asy
     assert.equal(await readEditorFile("Visual Studio Code"), null, "another editor's file isn't this one's");
   } finally {
     process.env.HOME = was;
+    process.env.USERPROFILE = wasProfile;
   }
 });
 

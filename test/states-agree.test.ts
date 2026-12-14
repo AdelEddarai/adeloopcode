@@ -16,7 +16,7 @@ import type { ActorRef, EventBody, SessionEvent } from "../src/types.js";
 
 const human: ActorRef = { id: "u1", name: "Arun", kind: "human" };
 const agent: ActorRef = { id: "engine:h1", name: "Mac's Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const acode: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const T = 1_800_000_000_000;
 let seq = 0;
 const ev = (actor: ActorRef, body: EventBody | Record<string, unknown>): SessionEvent => ({ seq: ++seq, ts: T + seq * 1000, actor, body: body as EventBody });
@@ -75,11 +75,11 @@ function changedRun(...after: Record<string, unknown>[]) {
     ev(agent, { type: "run.ended", outcome: "done" }),
   ];
   const end = events.at(-1)!.seq;
-  for (const b of after) events.push(ev(friday, b));
+  for (const b of after) events.push(ev(acode, b));
   return { events, end, proof: runProof(events, { lane: "main", startSeq: 2, endSeq: end }, "t", "Claude Code") };
 }
-const passed = { type: "proof.tests", run: 7, by: "friday", runs: [{ command: "npm test", ok: true, passed: 3, failed: 0, tail: "ℹ pass 3" }] };
-const failed = { type: "proof.tests", run: 7, by: "friday", runs: [{ command: "npm test", ok: false, passed: 2, failed: 1, failing: ["the cart total rounds to cents"], tail: "✖ the cart total rounds to cents" }] };
+const passed = { type: "proof.tests", run: 7, by: "acode", runs: [{ command: "npm test", ok: true, passed: 3, failed: 0, tail: "ℹ pass 3" }] };
+const failed = { type: "proof.tests", run: 7, by: "acode", runs: [{ command: "npm test", ok: false, passed: 2, failed: 1, failing: ["the cart total rounds to cents"], tail: "✖ the cart total rounds to cents" }] };
 
 test("a finished run's summary follows its latest check, in the reply's badge's words, never 'no tests run' over it", () => {
   const plain = changedRun();
@@ -91,7 +91,7 @@ test("a finished run's summary follows its latest check, in the reply's badge's 
   assert.equal(checkWords(st)!.text, "Checked · 3 tests pass");
   assert.deepEqual(proofLine(ok.proof, st), { text: "Checked · 3 tests pass · 1 file", checked: true });
   // The proof itself has ACode's check among its checks, so its details agree too.
-  assert.deepEqual(ok.proof.checks.map((c) => [c.command, c.ok, c.by]), [["npm test", true, "friday"]]);
+  assert.deepEqual(ok.proof.checks.map((c) => [c.command, c.ok, c.by]), [["npm test", true, "acode"]]);
   const bad = changedRun(failed);
   assert.deepEqual(proofLine(bad.proof, checkStateOf(bad.events, "main", bad.end)), { text: "Check failed · 1 file", checked: true, tone: "bad" });
   // A run that changed nothing and ran nothing: its own words say it, not "no tests run".

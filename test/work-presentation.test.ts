@@ -12,7 +12,7 @@ const file = (p: string, more: Partial<WorkFile> = {}): WorkFile => ({ root: 0, 
 
 test("a piece is called by its title wherever a person reads it, else its file's name as words", () => {
   assert.equal(pieceTitle(file("outputs/launch-week-calendar.html", { title: "Launch week content calendar" })), "Launch week content calendar");
-  assert.equal(pieceTitle(file("outputs/friday-video-research.md", { title: "ACode: **organic** video research" })), "ACode: organic video research", "its marks off");
+  assert.equal(pieceTitle(file("outputs/acode-video-research.md", { title: "ACode: **organic** video research" })), "ACode: organic video research", "its marks off");
   assert.equal(pieceTitle(file("outputs/launch-cover.png")), "Launch cover", "a picture by its name as words");
   assert.equal(fileTitle("drafts/02_art_direction.md"), "Art direction", "its number and separators off");
   assert.equal(fileTitle("shot-plan.csv"), "Shot plan");

@@ -157,7 +157,7 @@ test("a page's pass is for the one folder it needs, signed apart from invites, f
 test("on this computer, a page's pictures are served by its pass, without the invite, and the pass reads nothing else", async (t) => {
   const was = process.env.ACODE_MINE;
   process.env.ACODE_MINE = "1";
-  const home = await mkdtemp(path.join(tmpdir(), "friday-workframe-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-workframe-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => {
@@ -167,7 +167,7 @@ test("on this computer, a page's pictures are served by its pass, without the in
     if (was === undefined) delete process.env.ACODE_MINE;
     else process.env.ACODE_MINE = was;
   });
-  const r0 = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title: "Site", work: true, engine: "claude" }) });
+  const r0 = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ title: "Site", work: true, engine: "claude" }) });
   const { sessionId, invites } = (await r0.json()) as { sessionId: string; invites: Record<string, string> };
   const folder = path.join(home, "work");
   await mkdir(path.join(folder, "site"), { recursive: true });
@@ -212,17 +212,17 @@ test("the Work home's Right now: one row a session, its most pressing agent's, i
 
 test("a chat chip reads the piece's title as the rail does, per session, and is told when it changes", () => {
   // Arun, 2026-10-28: "iron everything and ensure we are good": chips kept the file's name once drawn before the rail had read it.
-  assert.equal(chipTitle("outputs/friday-video-research.md", "s1"), "ACode video research", "by its name until the folder is read");
+  assert.equal(chipTitle("outputs/acode-video-research.md", "s1"), "ACode video research", "by its name until the folder is read");
   let told = 0;
   const off = titlesChanged(() => told++);
   const before = titlesNow();
-  learnTitles([{ path: "outputs/friday-video-research.md", title: "ACode: organic **video** research" }, { path: "README.md", title: "ACode Studio" }], "s1");
+  learnTitles([{ path: "outputs/acode-video-research.md", title: "ACode: organic **video** research" }, { path: "README.md", title: "ACode Studio" }], "s1");
   assert.equal(told, 1);
   assert.notEqual(titlesNow(), before);
-  assert.equal(chipTitle("outputs/friday-video-research.md", "s1"), "ACode: organic video research");
+  assert.equal(chipTitle("outputs/acode-video-research.md", "s1"), "ACode: organic video research");
   assert.equal(chipTitle("./README.md", "s1"), "ACode Studio");
   assert.equal(chipTitle("README.md", "s2"), "README", "another session's README is its own");
-  learnTitles([{ path: "README.md", title: "ACode Studio" }, { path: "outputs/friday-video-research.md", title: "ACode: organic **video** research" }], "s1");
+  learnTitles([{ path: "README.md", title: "ACode Studio" }, { path: "outputs/acode-video-research.md", title: "ACode: organic **video** research" }], "s1");
   assert.equal(told, 1, "the same titles again change nothing");
   off();
 });

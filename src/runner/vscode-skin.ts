@@ -4,7 +4,7 @@ import path from "node:path";
 
 /**
  * ACode's look over VS Code's own chrome, where its settings and themes can't reach (Arun, 2026-11-19: "making these bigger and
- * using the same like button click highlight and hover too", "get rid of this too" of the gear, "the friday logo" in the empty
+ * using the same like button click highlight and hover too", "get rid of this too" of the gear, "the acode logo" in the empty
  * editor). One stylesheet, linked from code-server's workbench page when the build is slimmed (slimBuild), so the copy in the app
  * and a downloaded one look the same. Colours follow VS Code's theme class (ACode Dark is vs-dark, ACode Light is vs), in the
  * values of ACode's own --hover and --hover-strong.
@@ -177,7 +177,7 @@ export const ACODE_SKIN_JS = `(() => {
   "use strict";
   let recents = [];
   let current = "";
-  const tell = (msg) => { try { window.parent.postMessage(Object.assign({ fridayVsc: 1 }, msg), "*"); } catch {} };
+  const tell = (msg) => { try { window.parent.postMessage(Object.assign({ acodeVsc: 1 }, msg), "*"); } catch {} };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const row = (icon, label, path, onClick) => {
     const b = el("button", "fr-row");
@@ -311,7 +311,7 @@ export const ACODE_SKIN_JS = `(() => {
     tell({ kind: "typing" });
   }, true);
   window.addEventListener("message", (e) => {
-    if (e.source !== window.parent || !e.data || e.data.fridayVsc !== 1) return;
+    if (e.source !== window.parent || !e.data || e.data.acodeVsc !== 1) return;
     if (e.data.kind === "pill") {
       pillX = typeof e.data.x === "number" && isFinite(e.data.x) ? e.data.x : null;
       return centre();
@@ -321,8 +321,8 @@ export const ACODE_SKIN_JS = `(() => {
     const ok = (s) => typeof s === "string" && s.length < 2000;
     recents = Array.isArray(e.data.folders) ? e.data.folders.filter((f) => f && ok(f.path) && ok(f.name)).slice(0, 12) : [];
     // ACode's app has the system's open panel: VS Code's Open buttons use it (nativePickers).
-    if (e.data.native === true) window.__fridayPick = (what) => tell({ kind: "pick", what: String(what) });
-    else delete window.__fridayPick;
+    if (e.data.native === true) window.__acodePick = (what) => tell({ kind: "pick", what: String(what) });
+    else delete window.__acodePick;
     current = ok(e.data.current) ? e.data.current : "";
     sweep();
   });
@@ -415,11 +415,11 @@ async function recommendExtensions(dir: string): Promise<void> {
 /**
  * VS Code's Open Folder, Open… and Open File… open the system's own picker inside ACode's app (Arun, 2026-11-19: "the VScode
  * native open folder needs to open up finder"), not the in-window list the web build has: each starts by handing over to ACode
- * (the skin's script, globalThis.__fridayPick) when ACode has said it can. Elsewhere (a browser) they are VS Code's as they were.
+ * (the skin's script, globalThis.__acodePick) when ACode has said it can. Elsewhere (a browser) they are VS Code's as they were.
  */
 export function nativePickers(js: string): string {
   const hook = (name: string, what: string) => (s: string) =>
-    s.includes(`async ${name}(o){if(globalThis.__fridayPick`) ? s : s.replace(`async ${name}(o){`, `async ${name}(o){if(globalThis.__fridayPick)return globalThis.__fridayPick("${what}");`);
+    s.includes(`async ${name}(o){if(globalThis.__acodePick`) ? s : s.replace(`async ${name}(o){`, `async ${name}(o){if(globalThis.__acodePick)return globalThis.__acodePick("${what}");`);
   return [hook("pickFolderAndOpen", "folder"), hook("pickFileFolderAndOpen", "any"), hook("pickFileAndOpen", "file")].reduce((s, f) => f(s), js);
 }
 
@@ -428,14 +428,14 @@ export async function applySkin(dir: string): Promise<void> {
   const wb = path.join(dir, "lib", "vscode", "out", "vs", "code", "browser", "workbench");
   const html = path.join(wb, "workbench.html");
   if (!existsSync(html)) return;
-  await writeFile(path.join(wb, "friday.css"), ACODE_SKIN_CSS);
-  await writeFile(path.join(wb, "friday.js"), ACODE_SKIN_JS);
+  await writeFile(path.join(wb, "acode.css"), ACODE_SKIN_CSS);
+  await writeFile(path.join(wb, "acode.js"), ACODE_SKIN_JS);
   let page = await readFile(html, "utf8");
   const before = page;
   const link = `<link rel="stylesheet" href="{{WORKBENCH_WEB_BASE_URL}}/out/vs/code/browser/workbench/workbench.css">`;
-  if (!page.includes("/workbench/friday.css") && page.includes(link)) page = page.replace(link, `${link}\n\t\t<link rel="stylesheet" href="{{WORKBENCH_WEB_BASE_URL}}/out/vs/code/browser/workbench/friday.css">`);
+  if (!page.includes("/workbench/acode.css") && page.includes(link)) page = page.replace(link, `${link}\n\t\t<link rel="stylesheet" href="{{WORKBENCH_WEB_BASE_URL}}/out/vs/code/browser/workbench/acode.css">`);
   // Its own file, from the page's origin: code-server's policy allows 'self' scripts and nothing inline without its nonce.
-  if (!page.includes("/workbench/friday.js") && page.includes("</html>")) page = page.replace("</html>", `\t<script src="{{WORKBENCH_WEB_BASE_URL}}/out/vs/code/browser/workbench/friday.js"></script>\n</html>`);
+  if (!page.includes("/workbench/acode.js") && page.includes("</html>")) page = page.replace("</html>", `\t<script src="{{WORKBENCH_WEB_BASE_URL}}/out/vs/code/browser/workbench/acode.js"></script>\n</html>`);
   if (page !== before) await writeFile(html, page);
   const jsFile = path.join(wb, "workbench.js");
   const js = await readFile(jsFile, "utf8").catch(() => null);

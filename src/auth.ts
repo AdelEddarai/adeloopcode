@@ -73,7 +73,7 @@ function mac(secret: string, payload: string) {
 
 // ── who you are, in a cookie ──────────────────────────────────────────
 
-export const SESSION_COOKIE = "friday_session";
+export const SESSION_COOKIE = "acode_session";
 export const SESSION_MAX_AGE_S = 30 * 24 * 60 * 60;
 
 /**

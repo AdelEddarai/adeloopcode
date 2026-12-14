@@ -893,7 +893,7 @@ async function runAgyUsage(bin: string): Promise<ToolAllowance | null> {
 async function readAntigravity(): Promise<ToolAllowance | null> {
   const bin = await findBin("antigravity");
   // On a Gemini API key, agy bills the key, not the Google sign-in's plan (agy 1.5.12 and later offer Gemini 4 there): said as Gemini
-  // CLI's is (Arun, 2026-11-24: "make friday pass the gemini api key to agy").
+  // CLI's is (Arun, 2026-11-24: "make acode pass the gemini api key to agy").
   if (bin && process.env.GEMINI_API_KEY) return { plan: "API key", windows: [], at: Date.now(), why: "Antigravity runs on a Gemini API key here: its usage is in Google AI Studio." };
   const login = await agyLogin();
   if (!bin && !login) return null;

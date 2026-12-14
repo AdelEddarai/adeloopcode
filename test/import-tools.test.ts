@@ -18,7 +18,7 @@ let cwd = "";
 const jsonl = (...recs: unknown[]) => recs.map((r) => JSON.stringify(r)).join("\n") + "\n";
 
 before(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "friday-import-tools-"));
+  home = await mkdtemp(path.join(tmpdir(), "acode-import-tools-"));
   cwd = path.join(home, "shop");
   await mkdir(cwd, { recursive: true });
 });

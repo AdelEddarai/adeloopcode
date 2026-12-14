@@ -599,7 +599,7 @@ test("a page's address is kept with its tab as it goes; an ask is for this visit
 });
 
 test("the one Browser tab of before becomes a tab for each of its pages, the one in front where it was; nothing is lost", () => {
-  // As kept before each page was a tab: one browser tab, beside a file, its pages in friday.preview.<sid>.
+  // As kept before each page was a tab: one browser tab, beside a file, its pages in acode.preview.<sid>.
   const raw = JSON.stringify({
     v: 1,
     seq: 2,

@@ -26,7 +26,7 @@ test("app kinds come from the bundle id first, then the name", () => {
   assert.equal(appKind("Mail", "com.apple.mail"), "mail");
   assert.equal(appKind("WindowsTerminal"), "terminal");
   assert.equal(appKind("Windows Terminal"), "terminal");
-  assert.equal(appKind("ACode 2"), "friday");
+  assert.equal(appKind("ACode 2"), "acode");
 });
 
 test("the never list: password managers and Messages always, plus the person's own", () => {

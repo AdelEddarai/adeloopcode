@@ -192,7 +192,7 @@ export function HeroLine() {
   );
 }
 
-/* ── The robot: Arun's idle art (friday mascot.png), one cell per art pixel. Only the head shows over the box, and the raised arm when it waves. ── */
+/* ── The robot: Arun's idle art (acode mascot.png), one cell per art pixel. Only the head shows over the box, and the raised arm when it waves. ── */
 const MAP = `
 ____________########___________
 __________##wwwwwwww###________
@@ -263,7 +263,7 @@ const happy = EX.flatMap((x): Px[] => [
   { x: x - 0.5, y: 13, w: 1, h: 1, fill: "#ffffff" },
   { x: x + 2.5, y: 13, w: 1, h: 1, fill: "#ffffff" },
 ]);
-// The wave: the right arm raised, from friday mascot wave.png, laid over rows 11+ from column 19 ("." keeps, "x" clears); its
+// The wave: the right arm raised, from acode mascot wave.png, laid over rows 11+ from column 19 ("." keeps, "x" clears); its
 // second frame tips the hand out by one.
 const UP = `
 .............####..

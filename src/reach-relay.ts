@@ -169,7 +169,7 @@ export class ReachRelay {
       return accept((client) => this.reach(reach[1]!, home, client));
     }
     // The computer: its id and secret, the first secret for an id claiming it.
-    const secret = String(req.headers["x-friday-secret"] ?? "");
+    const secret = String(req.headers["x-acode-secret"] ?? "");
     if (!ID.test(id) || secret.length < 32) return refuse(401);
     const owns = await this.owns(id, secret, from);
     if (owns !== true) return refuse(owns === "limited" ? 429 : 401);
@@ -188,7 +188,7 @@ export class ReachRelay {
    * no limit anyone could claim ids in a loop, each a key kept for ever and a socket held (2026-11-27 security review).
    */
   private async owns(id: string, secret: string, from: string): Promise<boolean | "limited"> {
-    const hash = sha(`friday-reach:${secret}`);
+    const hash = sha(`acode-reach:${secret}`);
     const held = await this.claims.get(id);
     if (!held) {
       const now = Date.now();

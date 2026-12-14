@@ -9,7 +9,7 @@ import { localKV } from "../src/local/kv.js";
 import { dayInZone, ToolUsage } from "../src/tool-usage.js";
 
 test("a day's turns land on the person's own day across midnight, UTC when no zone is said", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-days-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-days-"));
   const kv = await localKV(home);
   t.after(async () => (await kv.close(), await rm(home, { recursive: true, force: true })));
   const usage = new ToolUsage(kv.redis, "p:");

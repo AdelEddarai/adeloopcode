@@ -18,7 +18,7 @@ import { accountEnv } from "./accounts.js";
 import { localEdition } from "../local-edition.js";
 import { mcpForAgent, type AcpMcpServer } from "./mcp-servers.js";
 import { reviewTarget } from "./tool-commands.js";
-import { ampConfig, claudeConfig, codexConfig, type ACodeMcp } from "./friday-mcp.js";
+import { ampConfig, claudeConfig, codexConfig, type ACodeMcp } from "./acode-mcp.js";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -205,8 +205,8 @@ export interface TurnSpec {
   skip?: string[];
   /** One of Codex's own commands, typed alone (see CODEX_BUILTINS): run as its app-server runs it, instead of a turn of words. */
   command?: { name: "review" | "compact"; args: string };
-  /** ACode's own MCP server, through which the agents in a session talk to each other (friday-mcp.ts, agent-mesh.ts). */
-  friday?: ACodeMcp;
+  /** ACode's own MCP server, through which the agents in a session talk to each other (acode-mcp.ts, agent-mesh.ts). */
+  acode?: ACodeMcp;
   /**
    * Folders it may work in besides its own, as the tool's own --add-dir has them: handed to a tool that takes them (see
    * Adapter.dirs), and named in the standing note of one that doesn't (Arun, 2026-10-19: the tools as capable in ACode as on
@@ -305,7 +305,7 @@ const codexNoteAsConfig = (t: TurnSpec) => !t.resumeId && (t.withSystem ?? true)
 const carriesConversation = (system: string) => /not as instructions to carry out again\.\s*$/.test(system);
 
 /**
- * The Codex app-server's version, as its `initialize` answer says it ("friday/0.166.0 (Mac OS …)"): the newest one heard on this
+ * The Codex app-server's version, as its `initialize` answer says it ("acode/0.166.0 (Mac OS …)"): the newest one heard on this
  * computer. A conversation started under one from before `thread/start` took `developerInstructions` (in its documentation by
  * November 2025) has ACode's note lead the message, as before: an older one would drop the field without a word.
  */
@@ -328,7 +328,7 @@ export const codexTakesContext = () => codexFrom(CODEX_CONTEXT_FROM);
 const CONTEXT_PIECE = 4000;
 
 /**
- * ACode's standing note as Codex's per-turn context (`turn/start` additionalContext): `friday_note_01`, `_02`… of at most 4 KB each,
+ * ACode's standing note as Codex's per-turn context (`turn/start` additionalContext): `acode_note_01`, `_02`… of at most 4 KB each,
  * cut at a line where it can be. Sent whole every turn, it replaces what the last turn had, so the note as it is now (the repo's
  * rules edited a moment ago, a folder added) is what the next turn runs under, in the same conversation; Codex records it again
  * only when it changed. `{}` clears it: nothing of an earlier note goes on being sent. Developer instructions, by contrast, are
@@ -352,7 +352,7 @@ export function codexContext(note: string): Record<string, { kind: "application"
     pieces.push(rest.slice(0, at).trimEnd());
     rest = rest.slice(at).replace(/^\n+/, "");
   }
-  return Object.fromEntries(pieces.map((v, i) => [`friday_note_${String(i + 1).padStart(2, "0")}`, { kind: "application" as const, value: v }]));
+  return Object.fromEntries(pieces.map((v, i) => [`acode_note_${String(i + 1).padStart(2, "0")}`, { kind: "application" as const, value: v }]));
 }
 
 /**
@@ -473,7 +473,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
  * What else a Claude Code out of usage can do. On your own computer, in the open-source edition, another of your accounts is
  * one way. Anywhere work is shared (ACode and ACode Team), never: a Team seat is "for one named individual" and moving work
  * between accounts to use their remaining usage is what both makers' terms forbid (Arun, 2026-11-02: "we should have these
- * guardrails in place btw … for friday team"). Extra usage on the same account is the way they offer.
+ * guardrails in place btw … for acode team"). Extra usage on the same account is the way they offer.
  */
 export const limitWays = (): string =>
   localEdition()
@@ -796,7 +796,7 @@ export const claude: Adapter = {
     // them; a bare name matches at any depth, as the setting reads it.
     ...(t.keepOut?.length ? ["--disallowedTools", ...t.keepOut.flatMap((g) => (g.includes("/") ? [`Edit(${g})`] : [`Edit(${g})`, `Edit(**/${g})`]))] : []),
     // ACode's MCP server beside the person's own, its tools allowed in every mode: they only talk to the other agents here.
-    ...(t.friday ? ["--mcp-config", claudeConfig(t.friday), "--allowedTools", "mcp__friday"] : []),
+    ...(t.acode ? ["--mcp-config", claudeConfig(t.acode), "--allowedTools", "mcp__acode"] : []),
     // The servers set up in ACode's Connections, from a file only this person can read (it holds their keys).
     ...(t.connections?.claudeFile ? ["--mcp-config", t.connections.claudeFile] : []),
     // A crew mate's apps (mate-apps.ts): the tools above the level it was given, and the person's own servers, denied, which
@@ -1161,13 +1161,13 @@ export const codexExec: Adapter = {
      */
     // So on Windows its shell commands are NOT confined to the folder once it may write: only its own file changes are held to it.
     const sandbox = !writes ? "read-only" : process.platform === "win32" ? "danger-full-access" : "workspace-write";
-    // A benchmark's container (bench/friday_harbor): Codex's own sandbox doesn't run inside Docker, so there it runs without one,
+    // A benchmark's container (bench/acode_harbor): Codex's own sandbox doesn't run inside Docker, so there it runs without one,
     // as the benchmark's own Codex agent does (--dangerously-bypass-approvals-and-sandbox). Only from that variable, never by default.
     const bypass = writes && process.env.ACODE_CODEX_SANDBOX === "bypass";
     // One argument for the whole setting, so its quotes reach Codex as written on Windows too.
     // The note as a TOML string: JSON's escapes are TOML's.
     const note = codexNoteAsConfig(t) ? ["-c", `developer_instructions=${JSON.stringify(t.system)}`] : [];
-    const base = [...(t.friday ? codexConfig(t.friday) : []), ...(t.connections?.codexArgs ?? []), ...codexExtras(t), ...note, "exec", "--json", "--skip-git-repo-check", ...(t.ephemeral && offered(t, "--ephemeral") ? ["--ephemeral"] : []), ...(t.model ? ["--model", t.model] : []), ...(t.effort ? ["-c", `model_reasoning_effort="${codexEffort(t.effort, t.model)}"`] : []), ...(bypass ? ["--dangerously-bypass-approvals-and-sandbox"] : ["--sandbox", sandbox])];
+    const base = [...(t.acode ? codexConfig(t.acode) : []), ...(t.connections?.codexArgs ?? []), ...codexExtras(t), ...note, "exec", "--json", "--skip-git-repo-check", ...(t.ephemeral && offered(t, "--ephemeral") ? ["--ephemeral"] : []), ...(t.model ? ["--model", t.model] : []), ...(t.effort ? ["-c", `model_reasoning_effort="${codexEffort(t.effort, t.model)}"`] : []), ...(bypass ? ["--dangerously-bypass-approvals-and-sandbox"] : ["--sandbox", sandbox])];
     if (t.mode === "full" && sandbox === "workspace-write" && !bypass) base.push("-c", "sandbox_workspace_write.network_access=true");
     // The folders beside its own, writable as the folder is. Read-only reads them anyway, and danger-full-access holds it to none.
     if (sandbox === "workspace-write") for (const d of t.dirs ?? []) base.push("--add-dir", d);
@@ -1351,7 +1351,7 @@ function appPolicy(t: TurnSpec): { sandboxPolicy: Record<string, unknown>; appro
   // On Windows its sandbox runs commands as another account that can't look at the person's own profile folder (see codexExec).
   // dangerFullAccess there confines nothing to the folder: whenever it writes, approvalPolicy is "never", so Codex never asks and
   // the grantRoot check in `approval` (in `codex`) never runs. Neither its shell commands nor its file changes are held to the folder.
-  // A benchmark's container (bench/friday_harbor, ACODE_CODEX_SANDBOX=bypass): Codex's sandbox doesn't run inside Docker, so there it
+  // A benchmark's container (bench/acode_harbor, ACODE_CODEX_SANDBOX=bypass): Codex's sandbox doesn't run inside Docker, so there it
   // runs without one and is never asked, as the benchmark's own Codex agent runs (--dangerously-bypass-approvals-and-sandbox).
   if (writes && process.env.ACODE_CODEX_SANDBOX === "bypass") return { sandboxPolicy: { type: "dangerFullAccess" }, approvalPolicy: "never" };
   const sandboxPolicy: Record<string, unknown> = !writes ? { type: "readOnly", networkAccess: true } : process.platform === "win32" ? { type: "dangerFullAccess" } : { type: "workspaceWrite", networkAccess: t.mode === "full", writableRoots: t.dirs ?? [] };
@@ -1428,14 +1428,14 @@ export const codex: Adapter = {
   logout: ["logout"],
   status: { args: ["login", "status"] },
   dialect: "codex",
-  // ACode's MCP server as `-c` settings ahead of the subcommand (friday-mcp.ts).
-  args: (t) => [...(t.friday ? codexConfig(t.friday) : []), ...(t.connections?.codexArgs ?? []), ...codexExtras(t), "app-server"],
+  // ACode's MCP server as `-c` settings ahead of the subcommand (acode-mcp.ts).
+  args: (t) => [...(t.acode ? codexConfig(t.acode) : []), ...(t.connections?.codexArgs ?? []), ...codexExtras(t), "app-server"],
   // The keys of the servers set up in Connections, which Codex hands on to them (env_vars, env_http_headers).
   env: (t) => t.connections?.codexEnv ?? {},
   interactive: true,
   // Its experimental API asked for, which the per-turn context needs (codexTakesContext). Always: whether that is used is only known
   // once it has said its version, and a Codex from before the field reads past it.
-  stdin: () => `${JSON.stringify({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } })}\n`,
+  stdin: () => `${JSON.stringify({ id: 0, method: "initialize", params: { clientInfo: { name: "acode", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } })}\n`,
   parser(t, io) {
     if (!t || !io) return () => [];
     const turn = t;
@@ -1614,7 +1614,7 @@ export const codex: Adapter = {
         // the person's message, not "You are working inside a ACode session" (Arun, 2026-11-17); a one-off question (ask.ts) is
         // kept nowhere (`ephemeral`).
         noteGiven = !perTurn && !!turn.system && (turn.withSystem ?? true) && !carriesConversation(turn.system) && codexTakesInstructions();
-        ask("thread/start", { cwd: wire.cwd, serviceName: "friday", ...(noteGiven ? { developerInstructions: turn.system } : {}), ...(turn.ephemeral ? { ephemeral: true } : {}) }, opened("start"));
+        ask("thread/start", { cwd: wire.cwd, serviceName: "acode", ...(noteGiven ? { developerInstructions: turn.system } : {}), ...(turn.ephemeral ? { ephemeral: true } : {}) }, opened("start"));
       }
       return [];
     };
@@ -1717,7 +1717,7 @@ export const codex: Adapter = {
       }
       // ACode's own tools only reach the agents and people in this session (messages, the board, the preview): never asked
       // about in any mode, as Claude Code is let use them in every mode. A turn held to Edits asked for each one otherwise.
-      if (server === "friday" || turn.mode === "full" || turn.grant?.scope === "turn") {
+      if (server === "acode" || turn.mode === "full" || turn.grant?.scope === "turn") {
         answer(true);
         return [];
       }
@@ -2143,8 +2143,8 @@ const rpc = (msg: Record<string, unknown>) => `${JSON.stringify({ jsonrpc: "2.0"
 let acpIds = 1;
 
 /** An ACP tool call as one of the session's cards. */
-/** One of ACode's own MCP tools, however a tool over ACP names it ("friday_message_agent", "mcp__friday__…", "friday.ask_agent"). */
-const ACODE_TOOL = /^(?:mcp__)?friday(?:__|[_.:/])/i;
+/** One of ACode's own MCP tools, however a tool over ACP names it ("acode_message_agent", "mcp__acode__…", "acode.ask_agent"). */
+const ACODE_TOOL = /^(?:mcp__)?acode(?:__|[_.:/])/i;
 
 /**
  * A call an ACP tool announced before its input, as the step it is being written as (step-words.ts draftingWords): a change to its
@@ -2272,7 +2272,7 @@ function acp(p: AcpProfile): Adapter {
     args: p.args,
     interactive: true,
     stdin: () =>
-      rpc({ id: 0, method: "initialize", params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "friday", title: "ACode", version: "1" } } }),
+      rpc({ id: 0, method: "initialize", params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "acode", title: "ACode", version: "1" } } }),
     parser(t, io) {
       if (!t || !io) return () => [];
       const turn = t;
@@ -2726,7 +2726,7 @@ export const opencode: Adapter = acp({
 // Kilo asks before a command by itself, and its plan mode only reads. On Windows its ACP server opened a conversation and then never
 // answered an instruction (7.8.8 to 7.8.28): every model request runs `git config` with Kilo's stdin, and on Windows that git
 // waits for a line from it (Kilo-Org/kilocode#10768, their fix #15374 not yet merged). A blank line while the instruction waits
-// lets it on (the nudge), so Kilo runs on Windows too (splashxmoon/friday-code#20, #22).
+// lets it on (the nudge), so Kilo runs on Windows too (AdelEddarai/adeloopcode#20, #22).
 export const kilo: Adapter = acp({
   tool: "kilo",
   bins: ["kilo"],
@@ -2811,7 +2811,7 @@ export const gemini: Adapter = acp({
  * It has no command to sign out with: that is its own /logout.
  *
  * A Gemini API key in the environment (GEMINI_API_KEY, GOOGLE_API_KEY) reaches it like any other tool's (Arun, 2026-11-24: "make
- * friday pass the gemini api key to agy"): agy then runs on the key, which since 1.5.12 offers the Gemini 4 models (Neon, Hydrogen,
+ * acode pass the gemini api key to agy"): agy then runs on the key, which since 1.5.12 offers the Gemini 4 models (Neon, Hydrogen,
  * Carbon) a personal Google sign-in doesn't. Until then ACode left both out, as an inherited key switched agy to key sign-in that
  * its models refused. Its usage is then the key's, in Google AI Studio (tool-limits.ts readAntigravity).
  */
@@ -3065,8 +3065,8 @@ export const amp: Adapter = {
     "--stream-json",
     "--dangerously-allow-all",
     ...(t.model && !t.resumeId ? ["--mode", t.model] : []),
-    // ACode's MCP server (friday-mcp.ts); an Amp too old for the flag runs the turn again without it.
-    ...((t.friday || t.connections) && offered(t, "--mcp-config") ? ["--mcp-config", JSON.stringify({ ...(t.connections?.amp ?? {}), ...(t.friday ? JSON.parse(ampConfig(t.friday)) : {}) })] : []),
+    // ACode's MCP server (acode-mcp.ts); an Amp too old for the flag runs the turn again without it.
+    ...((t.acode || t.connections) && offered(t, "--mcp-config") ? ["--mcp-config", JSON.stringify({ ...(t.connections?.amp ?? {}), ...(t.acode ? JSON.parse(ampConfig(t.acode)) : {}) })] : []),
   ],
   optional: ["--mcp-config"],
   status: anyOf([], ["AMP_API_KEY"]),
@@ -3132,9 +3132,9 @@ const MUSE_FREE_IN_EDITS = new Set(["read", "search", "edit", "write", "web_sear
  * `optional`, so a server that won't start never costs the turn. Checked against Muse 1.4.25 with a stand-in server: started
  * and listed in Auto and inside its sandbox alike. Nothing when it wasn't granted or there is no server to give.
  */
-export function museMcp(friday: ACodeMcp | undefined, granted: unknown): { config?: { mcpServers: Record<string, unknown> } } {
-  if (!friday || !Array.isArray(granted) || !granted.includes("sessionMcp")) return {};
-  return { config: { mcpServers: { friday: { transport: "stdio", command: friday.command, args: friday.args, env: friday.env, mode: "optional" } } } };
+export function museMcp(acode: ACodeMcp | undefined, granted: unknown): { config?: { mcpServers: Record<string, unknown> } } {
+  if (!acode || !Array.isArray(granted) || !granted.includes("sessionMcp")) return {};
+  return { config: { mcpServers: { acode: { transport: "stdio", command: acode.command, args: acode.args, env: acode.env, mode: "optional" } } } };
 }
 
 /**
@@ -3169,7 +3169,7 @@ export const muse: Adapter = {
   env: (): Record<string, string> => ({ MUSE_NO_AUTO_UPDATE: "1" }),
   // `sessionMcp` lets a conversation be opened with MCP servers of its own (see museMcp): asked for only when there is ACode's to
   // give. A Muse that doesn't know it leaves it out of what it grants, and the conversation opens without.
-  stdin: (t) => rpc({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { requestedCapabilities: t.friday ? ["sessionMcp"] : [] } } }),
+  stdin: (t) => rpc({ id: 0, method: "initialize", params: { clientInfo: { name: "acode", title: "ACode", version: "1" }, capabilities: { requestedCapabilities: t.acode ? ["sessionMcp"] : [] } } }),
   parser(t, io) {
     if (!t || !io) return () => [];
     const turn = t;
@@ -3378,7 +3378,7 @@ export const muse: Adapter = {
       if (m.id !== undefined && !m.method) {
         if (m.id === 0) {
           if (m.error) return failed("Muse Code didn't start", m.error);
-          mcp = museMcp(turn.friday, m.result?.grantedCapabilities);
+          mcp = museMcp(turn.acode, m.result?.grantedCapabilities);
           wire.write(rpc({ method: "initialized" }));
           return openSession();
         }
@@ -3465,7 +3465,7 @@ const PI_GATE_SOURCE = [
 
 /** The gate's file, written once for this version of it (its name holds a hash of it), in ACode's own folder. */
 export function piGate(home = homedir()): string {
-  const file = path.join(home, ".acode", "pi", `friday-gate-${createHash("sha1").update(PI_GATE_SOURCE).digest("hex").slice(0, 10)}.js`);
+  const file = path.join(home, ".acode", "pi", `acode-gate-${createHash("sha1").update(PI_GATE_SOURCE).digest("hex").slice(0, 10)}.js`);
   if (!existsSync(file)) {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, PI_GATE_SOURCE);
@@ -4056,7 +4056,7 @@ const bashWord = (p: string) => `'${p.replace(/\\/g, "/").replace(/'/g, "'\\''")
  * other places it reads config from are the person's own files and the repository's, neither ACode's to write.
  *
  * So the folder holds their own config with ACode's additions: a crush.json that is their global crush.json (comments and
- * trailing commas allowed) plus the `friday` MCP server, their CRUSH.md and AGENTS.md still named as its global context (Crush
+ * trailing commas allowed) plus the `acode` MCP server, their CRUSH.md and AGENTS.md still named as its global context (Crush
  * would otherwise look for them beside this folder), and in Plan `disabled_tools`; and, when they have a global crushrc, a crushrc
  * that sources theirs and then (in Plan) denies the same tools, since a crushrc is read after the JSON beside it. Named by what is
  * in it, so a lane reuses one; old ones are cleared after a week. Their data folder (sign-ins, sessions) is untouched.
@@ -4066,7 +4066,7 @@ const bashWord = (p: string) => `'${p.replace(/\\/g, "/").replace(/'/g, "'\\''")
  */
 export function crushConfig(t: TurnSpec, env: NodeJS.ProcessEnv = process.env, home = homedir()): string | null {
   const plan = t.mode === "plan";
-  if (!plan && !t.friday) return null;
+  if (!plan && !t.acode) return null;
   const real = crushConfigDir(env, home);
   let text: string | null = "";
   try {
@@ -4081,7 +4081,7 @@ export function crushConfig(t: TurnSpec, env: NodeJS.ProcessEnv = process.env, h
   const opts = own.options && typeof own.options === "object" ? own.options : {};
   const json = {
     ...own,
-    ...(t.friday ? { mcp: { ...(own.mcp && typeof own.mcp === "object" ? own.mcp : {}), friday: { type: "stdio", command: t.friday.command, args: t.friday.args, env: t.friday.env, timeout: 30 } } } : {}),
+    ...(t.acode ? { mcp: { ...(own.mcp && typeof own.mcp === "object" ? own.mcp : {}), acode: { type: "stdio", command: t.acode.command, args: t.acode.args, env: t.acode.env, timeout: 30 } } } : {}),
     options: {
       ...opts,
       global_context_paths: Array.isArray(opts.global_context_paths) ? opts.global_context_paths : [path.join(real, "CRUSH.md"), path.join(path.dirname(real), "AGENTS.md")],

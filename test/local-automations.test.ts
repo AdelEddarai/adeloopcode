@@ -9,14 +9,14 @@ import test from "node:test";
 import { startLocal } from "../src/local/start.js";
 
 test("on this computer, automations are made, listed, changed and removed, and one for ACode's own agent says it can't run", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-autos-"));
-  const friday = await startLocal({ home, port: 0 });
+  const home = await mkdtemp(path.join(tmpdir(), "acode-autos-"));
+  const acode = await startLocal({ home, port: 0 });
   t.after(async () => {
-    await friday.close();
+    await acode.close();
     await rm(home, { recursive: true, force: true });
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
-    const r = await fetch(`${friday.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1", "x-friday-key": friday.key }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${acode.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1", "x-acode-key": acode.key }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     const text = await r.text();
     assert.ok(r.ok, `${method} ${p}: ${r.status} ${text}`);
     return JSON.parse(text) as T;
@@ -35,14 +35,14 @@ test("on this computer, automations are made, listed, changed and removed, and o
   assert.match(nightly.says.when, /02:00/);
 
   const { automation: hook } = await call<{ automation: View }>("/api/automations", "POST", { name: "On deploy", when: { kind: "webhook" }, who: { tool: "claude" } });
-  assert.match(hook.when.url ?? "", new RegExp(`^${friday.url.replace(/[.]/g, "\\.")}/api/hooks/automation/.+\\?key=`), "its webhook is this computer's own address");
+  assert.match(hook.when.url ?? "", new RegExp(`^${acode.url.replace(/[.]/g, "\\.")}/api/hooks/automation/.+\\?key=`), "its webhook is this computer's own address");
 
   assert.deepEqual((await call<{ automations: View[] }>("/api/automations")).automations.map((a) => a.name).sort(), ["Nightly tests", "On deploy"]);
   assert.equal((await call<{ automation: View }>(`/api/automations/${nightly.id}`, "PATCH", { name: "Nightly checks" })).automation.name, "Nightly checks");
   await call(`/api/automations/${hook.id}`, "DELETE");
   assert.deepEqual((await call<{ automations: View[] }>("/api/automations")).automations.map((a) => a.name), ["Nightly checks"]);
 
-  const { automation: cloud } = await call<{ automation: View }>("/api/automations", "POST", { name: "ACode", who: { tool: "friday" } });
+  const { automation: cloud } = await call<{ automation: View }>("/api/automations", "POST", { name: "ACode", who: { tool: "acode" } });
   const { run } = await call<{ run: { status: string; note?: string } }>(`/api/automations/${cloud.id}/run`, "POST", {});
   assert.equal(run.status, "failed");
   assert.match(run.note ?? "", /coding tools/);
@@ -54,12 +54,12 @@ test("on this computer, an automation's run is marked done when its session's ru
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
-  const home = await mkdtemp(path.join(tmpdir(), "friday-autos-end-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-autos-end-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     const text = await r.text();
     assert.ok(r.ok, `${method} ${p}: ${r.status} ${text}`);
     return JSON.parse(text) as T;

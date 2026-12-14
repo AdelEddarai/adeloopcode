@@ -62,7 +62,7 @@ test("a preflight as saved: empty ones are none, a script keeps its lines (CRLF 
 });
 
 test("a script: exit 0 goes, anything else skips, its first printed line is the reason", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-pf-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-pf-"));
   try {
     const run = (script: string) => runPreflightScript({ script, cwd: dir, statePath: path.join(dir, "s", "state"), trigger: "CI failed", event: "checkout totals" });
     const go = await run(sh(`echo "a new failure: $ACODE_EVENT"\necho second line`, `"a new failure: $env:ACODE_EVENT"\n'second line'`));
@@ -81,7 +81,7 @@ test("a script: exit 0 goes, anything else skips, its first printed line is the 
 });
 
 test("a script: stopped at its time limit and skipped, saying so", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-pf-slow-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-pf-slow-"));
   try {
     const t0 = Date.now();
     const r = await runPreflightScript({ script: sh("sleep 20; echo late", "Start-Sleep -Seconds 20; 'late'"), cwd: dir, statePath: path.join(dir, "state"), trigger: "", event: "", timeoutMs: 800 });
@@ -94,7 +94,7 @@ test("a script: stopped at its time limit and skipped, saying so", async () => {
 });
 
 test("a script keeps a small state file between runs, and Try it works on a copy of it", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-pf-state-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-pf-state-"));
   const statePath = path.join(dir, "preflight", "a1.state");
   // Counts its runs in $ACODE_STATE; goes only on the second.
   const script = sh(
@@ -152,15 +152,15 @@ test("a schedule's last slots, as Try it's events when nothing has run yet", () 
 
 test("in the app: a webhook run its script preflight skips is kept with the reason, counts nothing against the day, and Try it runs over the last events", async (t) => {
   const { startLocal } = await import("../src/local/start.js");
-  const home = await mkdtemp(path.join(tmpdir(), "friday-pf-app-"));
-  process.env.ACODE_HOME = path.join(home, ".friday");
-  const friday = await startLocal({ home, port: 0 });
+  const home = await mkdtemp(path.join(tmpdir(), "acode-pf-app-"));
+  process.env.ACODE_HOME = path.join(home, ".acode");
+  const acode = await startLocal({ home, port: 0 });
   t.after(async () => {
-    await friday.close();
+    await acode.close();
     await rm(home, { recursive: true, force: true });
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
-    const r = await fetch(`${friday.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1", "x-friday-key": friday.key }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${acode.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1", "x-acode-key": acode.key }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     const text = await r.text();
     assert.ok(r.ok, `${method} ${p}: ${r.status} ${text}`);
     return JSON.parse(text) as T;

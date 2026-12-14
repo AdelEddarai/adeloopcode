@@ -7,7 +7,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "./t
  * server alike): the teammate's review of its work kept with the task it has or its run, and the page's picture its runner took.
  */
 
-/** post_proof: the teammate's proof, as the friday MCP server offers it next to finish_task. */
+/** post_proof: the teammate's proof, as the acode MCP server offers it next to finish_task. */
 export const PROOF_TOOL = {
   name: "post_proof",
   description:

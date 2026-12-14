@@ -11,7 +11,7 @@ import { hunksOf } from "../src/client/git-hunks.js";
 const git = (cwd: string, ...a: string[]) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd, encoding: "utf8" });
 
 async function repo(t: test.TestContext): Promise<string> {
-  const r = await mkdtemp(path.join(tmpdir(), "friday-gitpanel-"));
+  const r = await mkdtemp(path.join(tmpdir(), "acode-gitpanel-"));
   t.after(() => rm(r, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   await writeFile(path.join(r, "a.txt"), "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n");
   git(r, "init", "-q", "-b", "main");
@@ -93,7 +93,7 @@ test("Git panel: comparing to main finds it on origin or as master, and a folder
   const { execFile } = await import("node:child_process");
   const { promisify } = await import("node:util");
   const run = promisify(execFile);
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-compare-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-compare-"));
   const g = (...a: string[]) => run("git", a, { cwd: dir, env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } });
   await g("init", "-q", "-b", "trunk");
   await writeFile(path.join(dir, "a.txt"), "one\n");

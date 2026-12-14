@@ -25,7 +25,7 @@ const NEW = `<section><h2>Weekly report</h2><button type="button" onclick="docum
 <form><button>Delete everything</button></form></section>`;
 
 function repo(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "friday-clip-test-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "acode-clip-test-"));
   const g = (...a: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
   writeFileSync(path.join(dir, "index.html"), PAGE(""));
   g("init", "-q", "-b", "main");
@@ -68,7 +68,7 @@ test("a clip walks through what changed, presses what may be pressed, and the be
     const phone = await clipPage({ url: info.url + "/", cwd: dir, files: ["index.html"], width: "phone" });
     assert.ok(!("error" in phone) && phone.label === "phone" && phone.width === 390);
     // Its own copy, not one an earlier run on this computer left behind (a real before clip of another repo, 2026-11-22).
-    const copies = () => readdirSync(os.tmpdir()).filter((f) => f.startsWith("friday-before-") && existsSync(path.join(os.tmpdir(), f, "app")));
+    const copies = () => readdirSync(os.tmpdir()).filter((f) => f.startsWith("acode-before-") && existsSync(path.join(os.tmpdir(), f, "app")));
     const there = new Set(copies());
     const before = await clipBefore({ url: info.url + "/", cwd: dir, files: ["index.html"], stops: after.stops });
     assert.ok(!("error" in before), "error" in before ? before.error : "");
@@ -91,7 +91,7 @@ test("a clip walks through what changed, presses what may be pressed, and the be
 test("asked for a page that isn't on this computer, or a before with no repository, it says so", async () => {
   const off = await clipPage({ url: "https://example.com/" });
   assert.ok("error" in off && /localhost/.test(off.error));
-  const plain = mkdtempSync(path.join(os.tmpdir(), "friday-clip-plain-"));
+  const plain = mkdtempSync(path.join(os.tmpdir(), "acode-clip-plain-"));
   try {
     const r = await clipBefore({ url: "http://localhost:9/", cwd: plain, files: ["index.html"] });
     assert.ok("error" in r && /isn't a git repository/.test(r.error));

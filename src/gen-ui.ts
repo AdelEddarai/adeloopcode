@@ -11,7 +11,7 @@ import type { SessionStore } from "./session/store.js";
 import { MAIN_LANE } from "./types.js";
 
 /**
- * show_ui and update_ui, the friday server's tools for drawing a card in the chat (gen-ui-model.ts has the cards), in ACode on
+ * show_ui and update_ui, the acode server's tools for drawing a card in the chat (gen-ui-model.ts has the cards), in ACode on
  * this computer (the open-source edition and Arun's build; app.ts sets them on the mesh where it runs locally, not the hosted
  * service; public since v0.3.1). A card is a `ui.card` event on the agent's lane; shown again with its id (or changed with
  * update_ui), the latest is what is drawn, where the first one was.
@@ -199,7 +199,7 @@ const MAX_CARDS_PER_RUN = 12;
 /** How long a waiting call waits for the press, as ask_agent does. */
 const WAIT_MS = 4 * 60_000;
 const ACTOR = (name: string) => ({ id: "agent", name, kind: "agent" as const });
-const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
+const ACODE = { id: "acode", name: "ACode", kind: "system" as const };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The fields update_ui may set, per what they are. */
 const SETTABLE = new Set(["title", "note", "total", "passed", "failed", "skipped", "command", "tiles"]);
@@ -275,7 +275,7 @@ export function genUiTool(store: Store, opts: { waitMs?: number; poll?: number; 
       if (got?.body.type === "instruction") {
         // Taken back from the queue: this call carries it, so it isn't handed to the agent again as a turn of its own.
         const state = await store.state(sid);
-        if (pendingFor(state, lane).includes(got.seq)) await store.append(sid, FRIDAY, { type: "instruction.withdrawn", seq: got.seq }, { lane });
+        if (pendingFor(state, lane).includes(got.seq)) await store.append(sid, ACODE, { type: "instruction.withdrawn", seq: got.seq }, { lane });
         return { text: got.body.text, card: got.body.card };
       }
       // The run it waits in was stopped: nothing to hand the press to now; it comes as a message.

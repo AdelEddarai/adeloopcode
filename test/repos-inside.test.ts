@@ -11,7 +11,7 @@ import { diffSince, reposInside, shadowSnapshot } from "../src/runner/git.js";
 let dir = "";
 const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd, stdio: "pipe" });
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-inside-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-inside-"));
   for (const r of ["edge", "apps/site"]) {
     await mkdir(path.join(dir, r), { recursive: true });
     git(path.join(dir, r), "init", "-q");

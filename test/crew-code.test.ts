@@ -66,8 +66,8 @@ test("a crew mate into a coding session: one the person may steer, once, never a
   assert.match(note, /What it holds now:\nAda likes small PRs\.$/);
   assert.doesNotMatch(note, /—|–/);
   // Brought in for a hand-off: its own copy, its own branch, never the session's folder.
-  const copy = visitNote({ name: "Kit" }, "Codex", { title: "Checkout", with: [], copy: { path: "/w/kit", branch: "friday/kit" } }, { file: "/m", text: "", how: "Add to it as you go" });
-  assert.match(copy, /a copy of the session's folder of your own, \/w\/kit, on the branch friday\/kit/);
+  const copy = visitNote({ name: "Kit" }, "Codex", { title: "Checkout", with: [], copy: { path: "/w/kit", branch: "acode/kit" } }, { file: "/m", text: "", how: "Add to it as you go" });
+  assert.match(copy, /a copy of the session's folder of your own, \/w\/kit, on the branch acode\/kit/);
   assert.match(copy, /It is empty so far\.$/);
   assert.equal(roleHint("Finishes what's left and gets the tests green."), "Finishes what's left…");
 });
@@ -95,13 +95,13 @@ async function local(t: { after: (f: () => Promise<void>) => void }) {
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
-  const home = await mkdtemp(path.join(tmpdir(), "friday-crew-code-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-crew-code-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   type Body = { sid: string; teammates: { id: string; name: string; lane: string }[]; visits?: { sid: string; lane: string; mate: string }[]; visit?: { lane: string; started: boolean }; offered?: string[]; added?: number; error?: string };
   const send = async (url: string, method = "GET", body?: unknown) => {
-    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: r.status, body: (await r.json()) as Body };
   };
   // A coding session of the person's, its agent working in a folder of theirs.
@@ -214,8 +214,8 @@ test("keep this going: the rules, the line and the brief", async () => {
   assert.equal(handedSub(h), "1 still open · asks Me before PR and merge");
   assert.equal(resultLine({ said: "", files: 3, added: 12, removed: 4, prs: [] }), "3 files +12 −4");
   assert.deepEqual(prsIn("Opened https://github.com/a/b/pull/12 and https://github.com/a/b/pull/12."), ["https://github.com/a/b/pull/12"]);
-  const bring = bringBrief({ who: "Kit", said: "Tax rounds per line.", branch: "friday/kit-1", files: 2, by: "Me", take: ["a.ts"], conflicts: ["a.ts"], about: "Checkout" });
-  assert.match(bring, /^\[ACode\] Me brought Kit's finished work back to this session \(on the branch `friday\/kit-1`, 2 files changed\)\./);
+  const bring = bringBrief({ who: "Kit", said: "Tax rounds per line.", branch: "acode/kit-1", files: 2, by: "Me", take: ["a.ts"], conflicts: ["a.ts"], about: "Checkout" });
+  assert.match(bring, /^\[ACode\] Me brought Kit's finished work back to this session \(on the branch `acode\/kit-1`, 2 files changed\)\./);
   assert.match(bring, /Bring in these files only, and nothing else from it:\n- a\.ts/);
   assert.match(bring, /These are changed here too/);
 });
@@ -230,7 +230,7 @@ test("keep this going on this computer: Kit takes the rest in a thread of its ow
   await app.store.append("code1", agent, { type: "run.ended", outcome: "done" });
   type Sheet = { lane: string; own: { id: string; name: string; line: string }[]; rooms: unknown[]; carry: { open: number }; finisher: unknown; handed: unknown; error?: string };
   const call = async <T,>(url: string, method = "GET", body?: unknown) => {
-    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: r.status, body: (await r.json()) as T & { error?: string } };
   };
   const sheet = await call<Sheet>("/api/sessions/code1/keep-going");
@@ -324,10 +324,10 @@ test("keep this going on this computer: Kit takes the rest in a thread of its ow
 test("keep this going to a crew room: posted there as the person's message to its lead, its line reads how the room stands", async (t) => {
   const { app, home, send } = await local(t);
   const kit = (await send("/api/teammates", "POST", { name: "Kit", tool: "claude", folder: path.join(home, "Kit") })).body.teammates[0]!;
-  const room = await fetch(`${app.url}/api/teammates/rooms`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ name: "Checkout", members: [kit.id] }) }).then((r) => r.json() as Promise<{ room: string; rooms: { id: string; sid: string; lanes: Record<string, string> }[] }>);
+  const room = await fetch(`${app.url}/api/teammates/rooms`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ name: "Checkout", members: [kit.id] }) }).then((r) => r.json() as Promise<{ room: string; rooms: { id: string; sid: string; lanes: Record<string, string> }[] }>);
   const r = room.rooms.find((x) => x.id === room.room)!;
   const call = async <T,>(url: string, method = "GET", body?: unknown) => {
-    const res = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const res = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: res.status, body: (await res.json()) as T & { error?: string } };
   };
   const sheet = await call<{ rooms: { id: string; name: string; line: string }[] }>("/api/sessions/code1/keep-going");
@@ -370,7 +370,7 @@ test("keep this going to a crew room: posted there as the person's message to it
   assert.ok((await app.store.events("code1")).some((e) => e.body.type === "crew.handed.room.back" && e.body.room === r.id && e.body.how === "back"));
   // Handed again, then the room taken away: its line goes with it.
   assert.equal((await call("/api/sessions/code1/keep-going", "POST", { room: r.id, note: "the coupons" })).status, 200);
-  assert.equal((await fetch(`${app.url}/api/teammates/rooms/${r.id}`, { method: "DELETE", headers: { "x-friday-local": "1" } })).status, 200);
+  assert.equal((await fetch(`${app.url}/api/teammates/rooms/${r.id}`, { method: "DELETE", headers: { "x-acode-local": "1" } })).status, 200);
   const last = (await app.store.events("code1")).findLast((e) => e.body.type === "crew.handed.room.back");
   assert.deepEqual(last?.body.type === "crew.handed.room.back" ? [last.body.room, last.body.how] : [], [r.id, "gone"]);
   assert.equal((await call(`/api/sessions/code1/keep-going?roomStatus=${r.id}`)).status, 404);
@@ -382,10 +382,10 @@ test("work handed to a room isn't done on its lead's first reply: the room is on
   const both = (await send("/api/teammates", "POST", { name: "Ivy", tool: "claude", folder: path.join(home, "Ivy") })).body.teammates;
   const kit = both.find((m) => m.name === "Kit")!;
   const ivy = both.find((m) => m.name === "Ivy")!;
-  const room = await fetch(`${app.url}/api/teammates/rooms`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ name: "Launch", members: [kit.id, ivy.id] }) }).then((r) => r.json() as Promise<{ room: string; rooms: { id: string; sid: string; lanes: Record<string, string> }[] }>);
+  const room = await fetch(`${app.url}/api/teammates/rooms`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ name: "Launch", members: [kit.id, ivy.id] }) }).then((r) => r.json() as Promise<{ room: string; rooms: { id: string; sid: string; lanes: Record<string, string> }[] }>);
   const r = room.rooms.find((x) => x.id === room.room)!;
   const call = async <T,>(url: string, method = "GET", body?: unknown) => {
-    const res = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const res = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: res.status, body: (await res.json()) as T & { error?: string } };
   };
   type Now = { state: string; line: string };

@@ -351,8 +351,8 @@ async function clipWithBrowser(url: string, width: number, height: number, walk:
     // The GIF is made once, with the first video: a lighter video doesn't change it.
     let gif: string | undefined;
     for (const bitrate of [2_500_000, 1_200_000, 600_000]) {
-      await maker.evaluate("window.__fridayClip = []; 0");
-      for (let i = 0; i < frames.length; i += 20) await maker.evaluate(`window.__fridayClip.push(...${JSON.stringify(frames.slice(i, i + 20))}); 0`);
+      await maker.evaluate("window.__acodeClip = []; 0");
+      for (let i = 0; i < frames.length; i += 20) await maker.evaluate(`window.__acodeClip.push(...${JSON.stringify(frames.slice(i, i + 20))}); 0`);
       const out = (await maker.evaluate(encodeScript({ width, height, durationMs: walked.durationMs, fps: CLIP.fps, bitrate, beats: walked.beats, ...(walk.badge ? { badge: walk.badge } : {}), ...(gif === undefined ? { gif: { tries: gifTries(width, height), maxBytes: GIF_MAX_BYTES } } : {}) }))) as { data?: string; gif?: string; error?: string };
       if (gif === undefined) gif = out?.gif ?? "";
       if (!out?.data) return { error: out?.error || "The clip couldn't be made." };
@@ -440,7 +440,7 @@ async function beforeWork(cwd: string, u: URL, width: "laptop" | "phone", files:
   // /var is /private/var). Anything but a folder inside it is refused, so the copy's server can never be the folder's own.
   const rel = path.relative(await realpath(root).catch(() => root), await realpath(cwd).catch(() => cwd));
   if (rel.startsWith("..") || path.isAbsolute(rel)) return { error: "This folder isn't inside its git repository as expected, so there's no before to show." };
-  const tmp = await mkdtemp(path.join(os.tmpdir(), "friday-before-"));
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "acode-before-"));
   const copy = path.join(tmp, "app");
   const folder = rel ? path.join(copy, rel) : copy;
   let added = false;

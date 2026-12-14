@@ -53,7 +53,7 @@ const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
 let input = "";
 process.stdin.on("data", (d) => (input += d));
 process.stdin.on("end", () => {
-  if (path.basename(process.cwd()) !== "friday-ask") process.exit(1);
+  if (path.basename(process.cwd()) !== "acode-ask") process.exit(1);
   const answer = JSON.stringify([{ key: "tests-need-redis", kind: "convention", text: "Run the tests with npm test; they need Redis on port 6379 first." }]);
   out({ type: "system", subtype: "init", session_id: "ask", cwd: process.cwd() });
   out({ type: "assistant", message: { content: [{ type: "text", text: answer }] }, parent_tool_use_id: null });
@@ -64,7 +64,7 @@ process.stdin.on("end", () => {
 test("a Code chat's run teaches the same brain as an Agents session on that folder, labelled, with its Remembered line", async (t) => {
   process.env.ACODE_LOCAL_RUNNER = "0";
   process.env.ACODE_EDITION = "local";
-  const home = await mkdtemp(path.join(tmpdir(), "friday-code-brain-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-code-brain-"));
   const fake = path.join(home, "fake-claude.mjs");
   await writeFile(fake, FAKE);
   await chmod(fake, 0o755);
@@ -83,7 +83,7 @@ test("a Code chat's run teaches the same brain as an Agents session on that fold
     had.bin === undefined ? delete process.env.ACODE_CLAUDE_BIN : (process.env.ACODE_CLAUDE_BIN = had.bin);
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     const text = await r.text();
     assert.ok(r.ok, `${method} ${p}: ${r.status} ${text}`);
     return JSON.parse(text) as T;
@@ -148,7 +148,7 @@ test("a Code chat's run teaches the same brain as an Agents session on that fold
   setVscodeTokenForTest("tok-ide");
   t.after(() => setVscodeTokenForTest(null));
   const door = (method: string, q: string, token: string | null, json?: unknown) =>
-    fetch(`${app.url}/api/vscode/memory${q}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1", ...(token ? { "x-friday-vscode": token } : {}) }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    fetch(`${app.url}/api/vscode/memory${q}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1", ...(token ? { "x-acode-vscode": token } : {}) }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
   for (const token of [null, "wrong"]) {
     assert.equal((await door("GET", `?folder=${encodeURIComponent(folder)}`, token)).status, 401, `GET with ${token}`);
     assert.equal((await door("POST", "", token, { folder, op: "add", text: "Sneaky note here, ten chars" })).status, 401, `POST with ${token}`);

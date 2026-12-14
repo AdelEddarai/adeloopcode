@@ -35,13 +35,13 @@ export interface ShipDeps {
   invite: (sid: string) => string;
   /** The way back to a session from GitHub, in the desktop app. */
   link: (sid: string) => string;
-  /** The repositories `/friday` answers in (pr-commands.ts settings), where the person's own pull requests are looked for. */
+  /** The repositories `/acode` answers in (pr-commands.ts settings), where the person's own pull requests are looked for. */
   repos: () => Promise<string[]>;
   /** Linear connected (channels/linear-agent.ts): an issue by its identifier, and a comment on it. */
   linear?: { ticket(key: string): Promise<{ ticket: Ticket; folder?: string }>; comment(nodeId: string, body: string): Promise<void> } | null;
 }
 
-const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
+const ACODE = { id: "acode", name: "ACode", kind: "system" as const };
 const GRACE_MS = () => (Number(process.env.ACODE_SHIP_GRACE_MS) > 0 ? Number(process.env.ACODE_SHIP_GRACE_MS) : 40_000);
 const asJson = (s: string): Record<string, unknown> | null => {
   try {
@@ -63,7 +63,7 @@ export function shipLoop(d: ShipDeps) {
   const tickets = new TicketStore(d.redis, d.prefix);
   const ci = new CiStore(d.redis, d.prefix);
   const owner = (): Member => ({ ...d.me(), role: "owner" });
-  const say = (sid: string, body: EventBody) => d.store.append(sid, FRIDAY, body, { lane: MAIN_LANE });
+  const say = (sid: string, body: EventBody) => d.store.append(sid, ACODE, body, { lane: MAIN_LANE });
 
   // ── Tickets ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -263,7 +263,7 @@ export function shipLoop(d: ShipDeps) {
     await tickets.put(done);
     // Its CI watched from here (the CI fixer, on ACode's own pull requests by default).
     const s = await ci.settings();
-    if (s.on) await watch({ repo: done.repo!, pr: done.prNumber!, url: prUrl, branch: j.branch, base: String(p.base ?? ""), title: j.title, origin: "friday", ticket: j.id, sid, ...(j.invite ? { invite: j.invite } : {}), ...(j.tool ? { tool: j.tool } : {}) });
+    if (s.on) await watch({ repo: done.repo!, pr: done.prNumber!, url: prUrl, branch: j.branch, base: String(p.base ?? ""), title: j.title, origin: "acode", ticket: j.id, sid, ...(j.invite ? { invite: j.invite } : {}), ...(j.tool ? { tool: j.tool } : {}) });
   }
 
   /** Merge, on the person's press only: a squash through their gh. */
@@ -308,7 +308,7 @@ export function shipLoop(d: ShipDeps) {
     return next;
   }
 
-  /** `/friday …` on an issue: its ticket, started when it is the person's own ask, held as a plan card otherwise. */
+  /** `/acode …` on an issue: its ticket, started when it is the person's own ask, held as a plan card otherwise. */
   async function fromIssueComment(c: { id: number; repo: string; pr: number; author: string; body: string }, mine: boolean, text: string): Promise<string> {
     const extra = text.replace(/^(fix|work on|do|start|go|this|it|ticket)\b[:\s]*/i, "").trim();
     const j = await create({ ref: `${c.repo}#${c.pr}`, origin: "comment", start: mine, ...(extra && extra.toLowerCase() !== "fix this" ? { extra } : {}), comment: { id: c.id, repo: c.repo } });
@@ -317,7 +317,7 @@ export function shipLoop(d: ShipDeps) {
 
   // ── The CI fixer ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-  async function watch(p: { repo: string; pr: number; url: string; branch: string; base: string; title?: string; origin: "friday" | "mine"; ticket?: string; sid?: string; invite?: string; tool?: EngineTool }): Promise<CiWatch> {
+  async function watch(p: { repo: string; pr: number; url: string; branch: string; base: string; title?: string; origin: "acode" | "mine"; ticket?: string; sid?: string; invite?: string; tool?: EngineTool }): Promise<CiWatch> {
     const id = `${p.repo}#${p.pr}`;
     const had = await ci.get(id);
     if (had && had.state !== "closed") return had;
@@ -426,7 +426,7 @@ export function shipLoop(d: ShipDeps) {
     };
     if (!diff || diff.body.type !== "agent.diff") return nothing();
     const on = await branchOf(w.sid);
-    const may = mayTouch({ branch: on, base: w.base, defaultBranch: defaults.get(w.repo) ?? "" }, "friday", s, "");
+    const may = mayTouch({ branch: on, base: w.base, defaultBranch: defaults.get(w.repo) ?? "" }, "acode", s, "");
     if (on !== w.branch || !may.ok) return giveUp(w, look, on !== w.branch ? `The copy is on ${on || "no branch"}, not ${w.branch}, so ACode didn't push.` : may.ok ? "" : may.why, now);
     const files = state.diffs[MAIN_LANE]?.files ?? diff.body.files;
     const message = `Fix CI: ${(w.failing?.[0] ?? "failing check").slice(0, 60)}`;

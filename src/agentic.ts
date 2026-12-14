@@ -16,7 +16,7 @@ import { MAIN_LANE, type DiffFile, type HubTask, type SessionEvent } from "./typ
 
 /** Said to every coding tool (engine/hub.ts SYSTEM_NOTE): run the project's check before the summary, and look at a page it changed. */
 export const CHECK_BEFORE_DONE =
-  "Before your summary, run the project's own check (its test command, or what its scripts call the check: the one named for this project at the start, when ACode names one) and say what it printed; fix what it shows is yours. If you changed a page, open it in the Preview and take a screenshot (the friday preview_screenshot tool) to see it as the person will. ACode checks your work after you too, but that is the backstop, not the check.";
+  "Before your summary, run the project's own check (its test command, or what its scripts call the check: the one named for this project at the start, when ACode names one) and say what it printed; fix what it shows is yours. If you changed a page, open it in the Preview and take a screenshot (the acode preview_screenshot tool) to see it as the person will. ACode checks your work after you too, but that is the backstop, not the check.";
 
 /** The project's check, named on a lane's first turn (app.ts briefFor), from the brain or the project's own scripts. */
 export const checkLine = (command: string): string => (command.trim() ? `This project's check: \`${command.trim().slice(0, 200)}\`. Run it before your summary and say what it printed.` : "");
@@ -197,7 +197,7 @@ export const REPO_FACTS_SCRIPT = [
   "B=$( (git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main) | sed 's#^origin/##'); echo '@@branch'; echo \"$B\"",
   "echo '@@tree'; git rev-parse 'HEAD^{tree}' 2>/dev/null",
   "if command -v gh >/dev/null 2>&1 && git remote get-url origin >/dev/null 2>&1; then",
-  "T=$(mktemp -d 2>/dev/null || echo /tmp/friday-brief-$$); mkdir -p \"$T\"",
+  "T=$(mktemp -d 2>/dev/null || echo /tmp/acode-brief-$$); mkdir -p \"$T\"",
   "gh pr list --state open --limit 10 --json number,title,files > \"$T/prs\" 2>/dev/null &",
   "gh issue list --assignee @me --state open --limit 5 --json number,title > \"$T/issues\" 2>/dev/null &",
   "gh run list --branch \"$B\" --limit 3 --json name,status,conclusion > \"$T/ci\" 2>/dev/null &",

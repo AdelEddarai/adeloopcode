@@ -154,7 +154,7 @@ export function registerBrowser(getWin: () => BrowserWindow | null, fromApp: (e:
   });
   setBrowserDriver({ act: (sid, ask, signal, lane) => act(getWin, sid, lane, ask, signal), wedged, where: (sid, lane) => ((wc) => (wc ? { url: wc.getURL(), title: wc.getTitle() } : null))(current(sid, browserKey(sid, lane))) });
   // For a check by hand without a coding tool: ACODE_BROWSER_DEBUG=1 puts the driver where the main process's inspector reaches it.
-  if (process.env.ACODE_BROWSER_DEBUG === "1") (globalThis as Record<string, unknown>).fridayBrowser = (sid: string, ask: BrowserAsk, lane?: string) => act(getWin, sid, lane, ask);
+  if (process.env.ACODE_BROWSER_DEBUG === "1") (globalThis as Record<string, unknown>).acodeBrowser = (sid: string, ask: BrowserAsk, lane?: string) => act(getWin, sid, lane, ask);
 }
 
 /**
@@ -304,10 +304,10 @@ const where = (key: string, wc: WebContents) =>
 /** Marks what can be pressed or filled with a number, and says the page as text with them. */
 const READ = `(() => {
   const seen = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return (r.width > 0 || r.height > 0) && s.visibility !== "hidden" && s.display !== "none"; };
-  document.querySelectorAll("[data-friday-ref]").forEach((el) => el.removeAttribute("data-friday-ref"));
+  document.querySelectorAll("[data-acode-ref]").forEach((el) => el.removeAttribute("data-acode-ref"));
   const els = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), textarea, select, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=checkbox], [contenteditable=""], [contenteditable=true]')].filter(seen).slice(0, 200);
   const items = els.map((el, i) => {
-    el.setAttribute("data-friday-ref", String(i + 1));
+    el.setAttribute("data-acode-ref", String(i + 1));
     const tag = el.tagName.toLowerCase();
     const kind = tag === "a" ? "link" : tag === "input" ? "field:" + (el.type || "text") : tag === "textarea" ? "field:text" : tag === "select" ? "select" : el.getAttribute("role") || tag;
     const label = (el.getAttribute("aria-label") || el.innerText || el.value || el.placeholder || el.title || el.name || el.getAttribute("href") || "").replace(/\\s+/g, " ").trim().slice(0, 90);
@@ -319,7 +319,7 @@ const READ = `(() => {
 })()`;
 
 const BOX = (ref: number) => `(() => {
-  const el = document.querySelector('[data-friday-ref="${ref}"]');
+  const el = document.querySelector('[data-acode-ref="${ref}"]');
   if (!el) return null;
   el.scrollIntoView({ block: "center", inline: "center" });
   const r = el.getBoundingClientRect();
@@ -334,7 +334,7 @@ const BOX = (ref: number) => `(() => {
 const SIGNIN = (ref: number) => `(() => {
   const seen = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
   const pw = [...document.querySelectorAll('input[type=password]')].filter(seen);
-  const el = document.querySelector('[data-friday-ref="${ref}"]');
+  const el = document.querySelector('[data-acode-ref="${ref}"]');
   const form = el && el.closest ? el.closest("form") : null;
   const ac = el ? String(el.autocomplete || el.getAttribute("autocomplete") || "") : "";
   return {
@@ -348,7 +348,7 @@ const SIGNIN = (ref: number) => `(() => {
 
 /** What a field says it takes, to refuse typing a secret into it (browser-driver.ts secretField). */
 const FIELD = (ref: number) => `(() => {
-  const el = document.querySelector('[data-friday-ref="${ref}"]');
+  const el = document.querySelector('[data-acode-ref="${ref}"]');
   return el ? { type: String(el.type || ""), autocomplete: String(el.autocomplete || el.getAttribute("autocomplete") || ""), name: String(el.name || "") } : null;
 })()`;
 
@@ -393,7 +393,7 @@ async function click(wc: WebContents, ref: number, shown?: (box: Box) => void): 
     wc.sendInputEvent({ type: "mouseMove", x: box.x, y: box.y });
     wc.sendInputEvent({ type: "mouseDown", x: box.x, y: box.y, button: "left", clickCount: 1 });
     wc.sendInputEvent({ type: "mouseUp", x: box.x, y: box.y, button: "left", clickCount: 1 });
-  } else await wc.executeJavaScript(`document.querySelector('[data-friday-ref="${ref}"]')?.click()`);
+  } else await wc.executeJavaScript(`document.querySelector('[data-acode-ref="${ref}"]')?.click()`);
   return null;
 }
 
@@ -486,7 +486,7 @@ async function actOn(getWin: () => BrowserWindow | null, sid: string, lane: stri
       const missing = await click(wc, ask.ref!, (b) => tellScreen(getWin, sid, lane, wc!, { action: "type", busy: true, point: b, label: b.label ?? "", text: ask.text!.slice(0, 80) }));
       if (missing) return { output: missing, isError: true };
       // What was in the field goes, so the text is the field's whole value.
-      await wc.executeJavaScript(`(() => { const el = document.querySelector('[data-friday-ref="${ask.ref}"]'); if (!el) return; el.focus(); if (typeof el.select === "function") el.select(); else document.execCommand("selectAll"); })()`);
+      await wc.executeJavaScript(`(() => { const el = document.querySelector('[data-acode-ref="${ask.ref}"]'); if (!el) return; el.focus(); if (typeof el.select === "function") el.select(); else document.execCommand("selectAll"); })()`);
       wc.insertText(ask.text!);
       if (ask.submit) {
         const before = wc.getURL();
@@ -494,7 +494,7 @@ async function actOn(getWin: () => BrowserWindow | null, sid: string, lane: stri
         await settled(wc, 3_000);
         // Enter that a page didn't take (a field it never focused): its form is sent as Enter would have sent it.
         if (wc.getURL() === before && !wc.isLoading()) {
-          await wc.executeJavaScript(`(() => { const f = document.querySelector('[data-friday-ref="${ask.ref}"]')?.form; if (f) f.requestSubmit ? f.requestSubmit() : f.submit(); })()`);
+          await wc.executeJavaScript(`(() => { const f = document.querySelector('[data-acode-ref="${ask.ref}"]')?.form; if (f) f.requestSubmit ? f.requestSubmit() : f.submit(); })()`);
           await settled(wc, 8_000);
         }
       }

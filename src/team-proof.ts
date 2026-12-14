@@ -24,7 +24,7 @@ export interface ProofCheck {
   ok: boolean;
   /** It couldn't be run there (no shell): neither passed nor failed. */
   skipped?: boolean;
-  by: "friday" | "self";
+  by: "acode" | "self";
   /** What a failed one printed, cut short. */
   output?: string;
   /** Tests that failed but were already failing at the commit the copy started from (baseline.ts): passed for all that. */
@@ -140,14 +140,14 @@ function proofIn(events: readonly SessionEvent[], s: Stretch): Proof {
   const checked = s.task ? after.findLast((e) => e.body.type === "board.checked" && e.body.id === s.task) : undefined;
   // Else the tests run for it once it was done (Check it, test-proof.ts proof.tests), the last of them: what the reply's badge says.
   const tested = checked ? undefined : after.findLast((e) => e.seq > s.to && laneOfEvent(e) === s.lane && e.body.type === "proof.tests" && e.body.runs.length);
-  const friday: ProofCheck[] =
-    checked?.body.type === "board.checked" ? [{ command: checked.body.command, ok: checked.body.ok, by: "friday", ...(checked.body.skipped ? { skipped: true } : {}), ...(checked.body.pre?.length ? { pre: checked.body.pre.length } : {}), ...(!checked.body.ok && !checked.body.skipped ? { output: checked.body.output.slice(-600) } : {}) }]
-    : tested?.body.type === "proof.tests" ? tested.body.runs.map((r) => ({ command: r.command, ok: r.ok, by: tested.body.type === "proof.tests" && tested.body.by === "friday" ? ("friday" as const) : ("self" as const), ...(!r.ok ? { output: r.tail.slice(-600) } : {}) }))
+  const acode: ProofCheck[] =
+    checked?.body.type === "board.checked" ? [{ command: checked.body.command, ok: checked.body.ok, by: "acode", ...(checked.body.skipped ? { skipped: true } : {}), ...(checked.body.pre?.length ? { pre: checked.body.pre.length } : {}), ...(!checked.body.ok && !checked.body.skipped ? { output: checked.body.output.slice(-600) } : {}) }]
+    : tested?.body.type === "proof.tests" ? tested.body.runs.map((r) => ({ command: r.command, ok: r.ok, by: tested.body.type === "proof.tests" && tested.body.by === "acode" ? ("acode" as const) : ("self" as const), ...(!r.ok ? { output: r.tail.slice(-600) } : {}) }))
     : [];
   // Every check still failing is kept (Arun, 2026-11-13: "air tight"): the last four by when they were first run let a failing
   // `npm test` fall off behind four passing commands, and the line read "Checks pass".
-  const own = [...self.values()].filter((c) => !friday.some((f) => keyOf(f.command) === keyOf(c.command)));
-  const checks = [...friday, ...own.filter((c) => !c.ok), ...own.filter((c) => c.ok).slice(-4)];
+  const own = [...self.values()].filter((c) => !acode.some((f) => keyOf(f.command) === keyOf(c.command)));
+  const checks = [...acode, ...own.filter((c) => !c.ok), ...own.filter((c) => c.ok).slice(-4)];
   // Its review: the last it posted for this task, or, for a run of its own, the last it posted in the run with no task named.
   const posted = after.findLast((e) => e.body.type === "proof.posted" && laneOfEvent(e) === s.lane && (s.task ? e.body.id === s.task : !e.body.id));
   const review = posted?.body.type === "proof.posted" ? { done: posted.body.done, checked: posted.body.checked, unsure: posted.body.unsure } : undefined;
@@ -261,7 +261,7 @@ export function proofSummary(p: Proof): string {
   const ran = p.checks.filter((c) => !c.skipped);
   const parts = [
     // Whose check it is: ACode ran it in the folder, or the agent ran its own (its word, read from its log).
-    failed ? (failed.by === "friday" ? "ACode's check failed" : "Its own check failed") : ran.some((c) => c.by === "friday") ? "Checks pass (ACode ran them)" : ran.length ? "Its own checks pass" : "No checks run",
+    failed ? (failed.by === "acode" ? "ACode's check failed" : "Its own check failed") : ran.some((c) => c.by === "acode") ? "Checks pass (ACode ran them)" : ran.length ? "Its own checks pass" : "No checks run",
     p.changed.files.length ? `${p.changed.files.length + p.changed.more} file${p.changed.files.length + p.changed.more === 1 ? "" : "s"} +${p.changed.add} −${p.changed.del}` : "No files changed",
     p.page?.file ? "picture" : "",
     p.review ? "self-reviewed" : "no self-review",
@@ -279,7 +279,7 @@ export function proofText(p: Proof): string {
   const lines = [
     `Proof, from ${p.name}${p.review ? "" : " (no self-review: it didn't post_proof)"}:`,
     p.review ? `- Done: ${clip(p.review.done, 600)}\n- Checked: ${clip(p.review.checked, 600)}\n- Still uncertain: ${clip(p.review.unsure, 600)}` : "",
-    p.checks.length ? `- Checks: ${p.checks.map((c) => `\`${clip(c.command, 80)}\` ${c.skipped ? "couldn't run" : c.ok ? "passed" : "failed"}${c.by === "friday" ? " (run by ACode in its folder)" : ""}`).join("; ")}` : "- Checks: none ran",
+    p.checks.length ? `- Checks: ${p.checks.map((c) => `\`${clip(c.command, 80)}\` ${c.skipped ? "couldn't run" : c.ok ? "passed" : "failed"}${c.by === "acode" ? " (run by ACode in its folder)" : ""}`).join("; ")}` : "- Checks: none ran",
     p.changed.files.length ? `- Changed: ${p.changed.files.slice(0, 10).map((f) => `${f.path} +${f.add} −${f.del}`).join(", ")}${p.changed.files.length + p.changed.more > 10 ? `, and ${p.changed.files.length + p.changed.more - 10} more` : ""}` : "- Changed: no files",
     p.page ? `- Page: ${p.page.url}${p.page.file ? " (a picture is with the proof)" : ""}` : "",
     p.flags.length ? `- Look out: ${p.flags.map((f) => f.text).join("; ")}` : "",

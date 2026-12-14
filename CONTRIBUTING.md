@@ -1,16 +1,16 @@
-# Contributing to Friday
+# Contributing to ACode
 
-Thanks for helping. Bug fixes, support for another coding tool, better docs and new features are all welcome. Every issue and pull request gets a reply within a day, and every release note thanks the people whose work is in it. Not sure where to start, or want to talk an idea through first? Ask in [Discussions](https://github.com/splashxmoon/friday-code/discussions) or on [issue #42](https://github.com/splashxmoon/friday-code/issues/42).
+Thanks for helping. Bug fixes, support for another coding tool, better docs and new features are all welcome. Every issue and pull request gets a reply within a day, and every release note thanks the people whose work is in it. Not sure where to start, or want to talk an idea through first? Ask in [Discussions](https://github.com/AdelEddarai/adeloopcode/discussions) or on [issue #42](https://github.com/AdelEddarai/adeloopcode/issues/42).
 
 ## Getting set up
 
-You need Node.js 22 or newer and Git. No database or other service: the tests run on the same in-memory store Friday uses.
+You need Node.js 22 or newer and Git. No database or other service: the tests run on the same in-memory store ACode uses.
 
 ```bash
-git clone https://github.com/splashxmoon/friday-code
-cd friday-code
+git clone https://github.com/AdelEddarai/adeloopcode
+cd adeloopcode
 npm install
-npm start            # Friday in your browser, from this folder
+npm start            # ACode in your browser, from this folder
 npm run desktop      # or as the desktop app
 ```
 
@@ -46,17 +46,17 @@ For tools that do not speak ACP (such as Claude Code, Codex, or Cursor), see [`d
 
 ## Good first issues
 
-Look for the [good first issue](https://github.com/splashxmoon/friday-code/labels/good%20first%20issue) label. Say in the issue that you are taking one, so two people don't do the same work.
+Look for the [good first issue](https://github.com/AdelEddarai/adeloopcode/labels/good%20first%20issue) label. Say in the issue that you are taking one, so two people don't do the same work.
 
 ## Pull requests
 
 - Keep each one to one change, with a test when it changes behaviour.
-- Describe what it changes for someone using Friday, and how you checked it.
+- Describe what it changes for someone using ACode, and how you checked it.
 - Don't edit `package-lock.json` by hand. If you need a new dependency, say so in the pull request and we'll add it.
 
 ## What happens after a merge
 
-This repository is published from the source Friday Team is built from too. When we merge your pull request, we bring it into that source, and the next update here carries it on. Your commit stays in this repository's history under your name. Once in a while a change lands a little differently, to fit code that only the hosted version has. We'll say so in the pull request when it does.
+This repository is published from the source ACode Team is built from too. When we merge your pull request, we bring it into that source, and the next update here carries it on. Your commit stays in this repository's history under your name. Once in a while a change lands a little differently, to fit code that only the hosted version has. We'll say so in the pull request when it does.
 
 ## Reporting a security problem
 

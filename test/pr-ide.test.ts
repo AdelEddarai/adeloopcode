@@ -219,8 +219,8 @@ test("a git diff is cut into files with the hunks GitHub calls a patch", () => {
 test("the copy's name ends as every copy of ACode's does, and a context keeps only what it should", () => {
   assert.match(`${copyName("My Web.App", 12)}-1a2b3c4d`, /^my-web-app-pr12-[0-9a-f]{8}$/);
   // The owner is in it: a fork's #5 and its upstream's #5 are two folders.
-  assert.match(`${copyName("friday", 5, "splashxmoon")}-1a2b3c4d`, /^splashxmoon-friday-pr5-[0-9a-f]{8}$/);
-  assert.notEqual(copyName("friday", 5, "me"), copyName("friday", 5, "splashxmoon"));
+  assert.match(`${copyName("acode", 5, "splashxmoon")}-1a2b3c4d`, /^splashxmoon-acode-pr5-[0-9a-f]{8}$/);
+  assert.notEqual(copyName("acode", 5, "me"), copyName("acode", 5, "splashxmoon"));
   assert.equal(reviewLabel(7, "Add the\ncache"), "PR #7 · Add the cache");
   assert.equal(reviewLabel(7, "").startsWith("PR #7"), true);
   assert.ok(reviewLabel(7, "x".repeat(200)).length <= 60);

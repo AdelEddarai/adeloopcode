@@ -202,7 +202,7 @@ export async function startAcpSignIn(tool: EngineTool, bin: string, opts: { wait
   }
   const a = ADAPTERS[tool];
   const agy = tool === "antigravity";
-  const dir = path.join(tmpdir(), "friday-signin");
+  const dir = path.join(tmpdir(), "acode-signin");
   await mkdir(dir, { recursive: true });
   const how = await launcher(bin);
   const turn: TurnSpec = { prompt: "", system: "", resumeId: null, mode: "plan", ask: true };
@@ -371,7 +371,7 @@ export async function startAcpSignIn(tool: EngineTool, bin: string, opts: { wait
     params: {
       protocolVersion: 1,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, auth: { terminal: true }, elicitation: { url: {} } },
-      clientInfo: { name: "friday", title: "ACode", version: "1" },
+      clientInfo: { name: "acode", title: "ACode", version: "1" },
     },
   });
   return answered;

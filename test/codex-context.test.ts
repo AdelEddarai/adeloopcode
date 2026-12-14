@@ -7,11 +7,11 @@ import { mock, test } from "node:test";
 import { ADAPTERS, codexContext, codexDirsByFlag, codexTransient, CODEX_RETRIES, PROMPT_MARK, type AcpKept, type AdapterOut, type TurnSpec } from "../src/runner/adapters.js";
 
 const codex = ADAPTERS.codex;
-const NEW = "friday/0.174.0 (Mac OS 27.0.0; arm64) unknown (friday; 1)";
-const OLD = "friday/0.166.0 (Mac OS 27.0.0; arm64) unknown (friday; 1)";
+const NEW = "acode/0.174.0 (Mac OS 27.0.0; arm64) unknown (acode; 1)";
+const OLD = "acode/0.166.0 (Mac OS 27.0.0; arm64) unknown (acode; 1)";
 
 function server(spec: Partial<TurnSpec> = {}, kept?: AcpKept) {
-  const t: TurnSpec = { prompt: "Fix the test", resumeId: null, mode: "full", system: ".friday/rules.md:\n- Use pnpm, never npm", ...spec };
+  const t: TurnSpec = { prompt: "Fix the test", resumeId: null, mode: "full", system: ".acode/rules.md:\n- Use pnpm, never npm", ...spec };
   const sent: Record<string, any>[] = kept ? [] : [JSON.parse(codex.stdin(t))];
   let ended = false;
   const parse = codex.parser(t, { cwd: "/work/repo", write: (l) => void sent.push(JSON.parse(l)), end: () => void (ended = true), ...(kept ? { kept } : {}) });
@@ -34,7 +34,7 @@ function opened(spec: Partial<TurnSpec> = {}, version = NEW) {
 
 test("initialize asks for Codex's experimental API, which its per-turn context needs", () => {
   const s = server();
-  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } });
+  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "acode", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } });
 });
 
 test("a Codex that takes per-turn context: the note goes as the turn's context, not as developer instructions nor in the message", () => {
@@ -42,19 +42,19 @@ test("a Codex that takes per-turn context: the note goes as the turn's context, 
   assert.equal(s.start.params.developerInstructions, undefined, "nothing fixed at the conversation's start");
   const turn = s.of("turn/start")[0]!;
   assert.equal(turn.params.input[0].text, "Fix the test", "the person's words alone");
-  assert.deepEqual(turn.params.additionalContext, { friday_note_01: { kind: "application", value: ".friday/rules.md:\n- Use pnpm, never npm" } });
+  assert.deepEqual(turn.params.additionalContext, { acode_note_01: { kind: "application", value: ".acode/rules.md:\n- Use pnpm, never npm" } });
 });
 
 test("the next turn in the same conversation runs under the note as it is now: rules edited, then none", () => {
   const kept: AcpKept = { caps: {}, sessionId: "thr_1", res: {}, fresh: false };
   // The kept Codex heard its version as it started (WarmAcp): the module remembers the newest one heard.
   opened();
-  const edited = server({ resumeId: "thr_1", system: ".friday/rules.md:\n- Use pnpm, never npm\n- Never touch the lockfile", withSystem: true }, kept);
+  const edited = server({ resumeId: "thr_1", system: ".acode/rules.md:\n- Use pnpm, never npm\n- Never touch the lockfile", withSystem: true }, kept);
   edited.parse("");
   const t2 = edited.of("turn/start")[0]!;
   assert.equal(t2.params.threadId, "thr_1", "the same conversation");
   assert.equal(t2.params.input[0].text, "Fix the test", "nothing in front of the message, though the note changed");
-  assert.equal(t2.params.additionalContext.friday_note_01.value, ".friday/rules.md:\n- Use pnpm, never npm\n- Never touch the lockfile");
+  assert.equal(t2.params.additionalContext.acode_note_01.value, ".acode/rules.md:\n- Use pnpm, never npm\n- Never touch the lockfile");
   assert.ok(!edited.of("thread/resume").length && !edited.of("thread/start").length);
   const none = server({ resumeId: "thr_1", system: "" }, kept);
   none.parse("");
@@ -63,7 +63,7 @@ test("the next turn in the same conversation runs under the note as it is now: r
 
 test("an older Codex keeps the note as before: developer instructions as a conversation starts, and no per-turn context", () => {
   const s = opened({}, OLD);
-  assert.equal(s.start.params.developerInstructions, ".friday/rules.md:\n- Use pnpm, never npm");
+  assert.equal(s.start.params.developerInstructions, ".acode/rules.md:\n- Use pnpm, never npm");
   const turn = s.of("turn/start")[0]!;
   assert.equal(turn.params.additionalContext, undefined);
   assert.equal(turn.params.input[0].text, "Fix the test");
@@ -79,11 +79,11 @@ test("a note carrying an earlier conversation still leads the message, where imp
 
 test("a long note is split into pieces of at most 4 KB, cut at a line, that put together are the note", () => {
   const lines = Array.from({ length: 400 }, (_, i) => `- rule ${i}: ${"é".repeat(20)}`);
-  const note = `.friday/rules.md:\n${lines.join("\n")}`;
+  const note = `.acode/rules.md:\n${lines.join("\n")}`;
   const ctx = codexContext(note);
   const keys = Object.keys(ctx);
   assert.ok(keys.length >= 3, `${keys.length} pieces`);
-  assert.deepEqual(keys.slice(0, 2), ["friday_note_01", "friday_note_02"]);
+  assert.deepEqual(keys.slice(0, 2), ["acode_note_01", "acode_note_02"]);
   for (const k of keys) {
     assert.ok(Buffer.byteLength(ctx[k]!.value) <= 4000, `${k} fits`);
     assert.equal(ctx[k]!.kind, "application");
@@ -240,5 +240,5 @@ test("Codex's own sandbox names the folders only in Full outside Windows; elsewh
   const plan = opened({ mode: "plan", dirs: ["/work/api"], system: "Other folders in this workspace:\n- /work/api" });
   const turn = plan.of("turn/start")[0]!;
   assert.deepEqual(turn.params.sandboxPolicy, { type: "readOnly", networkAccess: true });
-  assert.equal(turn.params.additionalContext.friday_note_01.value, "Other folders in this workspace:\n- /work/api");
+  assert.equal(turn.params.additionalContext.acode_note_01.value, "Other folders in this workspace:\n- /work/api");
 });

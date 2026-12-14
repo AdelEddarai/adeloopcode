@@ -45,7 +45,7 @@ export function recordOf(state: SessionState, events: SessionEvent[], end: Sessi
   const text = limitedTask(events, lane, start.seq, end.seq);
   if (!text) return null;
   const engine = state.engines[lane];
-  const tool = engine?.tool ?? "friday";
+  const tool = engine?.tool ?? "acode";
   let input = 0;
   let output = 0;
   for (const e of events) {

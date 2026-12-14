@@ -140,7 +140,7 @@ test("only the controls a tip helps get one: no words, words cut off, or a short
   assert.equal(worthATip("", "Open in your browser", false), true, "an icon");
   assert.equal(worthATip("+3", "3 more agents", false), true, "an icon and a count");
   assert.equal(worthATip("Commit on branch", "Commit these changes on the branch", false), false, "says it already");
-  assert.equal(worthATip("friday/claude-f55e8…", "friday/claude-f55e8201", true), true, "cut off");
+  assert.equal(worthATip("acode/claude-f55e8…", "acode/claude-f55e8201", true), true, "cut off");
   assert.equal(worthATip("Commands", "Commands · Ctrl+Shift+P", false), true, "a shortcut");
 });
 

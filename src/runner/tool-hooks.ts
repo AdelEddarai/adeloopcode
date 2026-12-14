@@ -5,7 +5,7 @@
  * every agent's state from its hooks (stablyai/orca src/main/agent-hooks; Arun, 2026-11-30: "build the hooks").
  *
  * Claude Code takes them as settings (`--settings`, merged with the person's own, so their hooks still run); Codex as its notify
- * program, told when a turn ends. Each runs friday-hook.mjs (friday-mcp.ts HOOK_SHIM), which posts the event to this runner and
+ * program, told when a turn ends. Each runs acode-hook.mjs (acode-mcp.ts HOOK_SHIM), which posts the event to this runner and
  * exits at once: it never answers for the tool, blocks it or changes what it does.
  */
 
@@ -15,9 +15,9 @@ export type LiveState = "working" | "waiting" | "ready";
 export interface HookTarget {
   /** The Node that runs the hook script: a real one only (see hookNode). */
   node: string;
-  /** friday-hook.mjs. */
+  /** acode-hook.mjs. */
   script: string;
-  /** The file holding this runner's address, readable only by this person (friday-mcp.ts urlFile). */
+  /** The file holding this runner's address, readable only by this person (acode-mcp.ts urlFile). */
   urlFile: string;
   /** Claude Code's settings (claudeHookSettings), written beside it: the line typed into the terminal stays one a person can read. */
   settingsFile?: string;

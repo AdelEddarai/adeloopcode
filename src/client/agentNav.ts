@@ -10,7 +10,7 @@ import { MAIN_LANE, type SessionEvent } from "../types.js";
 export const ALL = "all";
 
 /** What a rail chip carries when it is dragged onto the chat to open beside it. */
-export const AGENT_DRAG = "application/x-friday-agent";
+export const AGENT_DRAG = "application/x-acode-agent";
 
 /** Work worth a count on an agent's tab: something it said, or a run that finished. Its steps alone are not. */
 const counts = (e: SessionEvent) => (e.body.type === "agent.message" && !!e.body.text.trim()) || e.body.type === "run.ended";

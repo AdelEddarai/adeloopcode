@@ -26,7 +26,7 @@ export interface BesideSettings {
   /** Paused from Settings or the menu bar until this time. */
   pausedUntil?: number;
   /** Who takes a task in the ⌘⇧Space box: ACode decides (one line says who), or you pick from the chips each time (phase 5). */
-  who: "friday" | "pick";
+  who: "acode" | "pick";
   /** Where ACode sits: at the notch (top centre), above the Dock or taskbar, or the corner. Unset: the notch on a Mac with one. */
   place?: Place;
 }
@@ -45,11 +45,11 @@ export function loadBeside(): BesideSettings {
       counts: v?.counts && typeof v.counts === "object" ? v.counts : {},
       ...(v?.quiet && typeof v.quiet.from === "string" && typeof v.quiet.to === "string" ? { quiet: { from: v.quiet.from, to: v.quiet.to } } : {}),
       ...(typeof v?.pausedUntil === "number" && v.pausedUntil > Date.now() ? { pausedUntil: v.pausedUntil } : {}),
-      who: v?.who === "pick" ? "pick" : "friday",
+      who: v?.who === "pick" ? "pick" : "acode",
       ...(v?.place === "notch" || v?.place === "dock" || v?.place === "corner" ? { place: v.place } : {}),
     };
   } catch {
-    return { on: true, notice: false, clip: false, never: [], byKind: {}, habits: {}, counts: {}, who: "friday" };
+    return { on: true, notice: false, clip: false, never: [], byKind: {}, habits: {}, counts: {}, who: "acode" };
   }
 }
 

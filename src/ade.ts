@@ -820,7 +820,7 @@ export interface GraphSpec {
 }
 
 /**
- * A ```friday-graph fence: JSON ({ nodes: [{ id, label, file }], edges: [{ from, to, label }] }) or lines:
+ * A ```acode-graph fence: JSON ({ nodes: [{ id, label, file }], edges: [{ from, to, label }] }) or lines:
  *   title: Checkout
  *   from: src/checkout
  *   node cart "Cart totals" src/checkout/cart.ts#totalOf
@@ -909,11 +909,11 @@ export interface MadeItem {
   lang?: string;
 }
 
-/** The fences an answer drew, as shelf items: ```html, ```svg, ```mermaid and ```friday-graph, titled by their first heading or comment. */
+/** The fences an answer drew, as shelf items: ```html, ```svg, ```mermaid and ```acode-graph, titled by their first heading or comment. */
 export function fencesMade(text: string, lane: string, seq: number): MadeItem[] {
   const out: MadeItem[] = [];
   let k = 0;
-  for (const m of text.matchAll(/```(html|svg|mermaid|friday-graph)\s*\n([\s\S]*?)```/g)) {
+  for (const m of text.matchAll(/```(html|svg|mermaid|acode-graph)\s*\n([\s\S]*?)```/g)) {
     const lang = m[1]!;
     const src = m[2]!;
     const titled = /<title>([^<]{1,80})<\/title>|<h1[^>]*>([^<]{1,80})<\/h1>|^\s*title:?\s*(.{1,80})$|<!--\s*(.{1,60}?)\s*-->|%%\s*(.{1,60})$/im.exec(src);

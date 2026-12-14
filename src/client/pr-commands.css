@@ -1,4 +1,4 @@
-/* Settings › Connections › /friday in PR comments (PrCommandsSettings.tsx): the commands as code chips over their meaning, who can
+/* Settings › Connections › /acode in PR comments (PrCommandsSettings.tsx): the commands as code chips over their meaning, who can
    start work as two bordered options with a dot, the repositories as the kit's tags, the last asks as hairline rows. Tokens only. */
 .prc-status { color: var(--text-muted); }
 .prc-status[data-trouble] { color: var(--amber, var(--text-muted)); }

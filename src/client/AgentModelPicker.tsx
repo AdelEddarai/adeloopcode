@@ -24,7 +24,7 @@ import "./model-picker.css";
  * ACode Code's own side of the picker: its models, the person's own models it can run on, and how hard it reasons. The hosted
  * ACode's; in the local edition only the person's own models, so ACode Code is offered once they have set one up.
  */
-const fridaySide: {
+const acodeSide: {
   useOwnModels: (identity?: Identity) => { choice: string; name: string; model: string; local?: boolean; launch?: string }[];
   vendorOf: (id: string) => string | undefined;
   thinkingLabel: (t: Thinking) => string;
@@ -35,7 +35,7 @@ const fridaySide: {
   /** The plan a model needs, said on its row when this plan can't run it. */
   proName: string;
 } = { useOwnModels: () => [], vendorOf: () => undefined, thinkingLabel: () => "", label: (id) => id || "Default", isOwn: () => false, catalogSize: 0, proName: "" };
-Object.assign(fridaySide, { useOwnModels, label: (id: string) => (isOwnModel(id) ? ownName(id) : id || "Default"), isOwn: isOwnModel });
+Object.assign(acodeSide, { useOwnModels, label: (id: string) => (isOwnModel(id) ? ownName(id) : id || "Default"), isOwn: isOwnModel });
 
 /** One of your own models as the picker shows it: the exact model, where it runs and on whose key. */
 type OwnRow = { choice: string; name: string; model: string; local?: boolean; provider?: string; baseUrl?: string; /** A model file ACode starts itself (runner/local-launch.ts). */ launch?: string };
@@ -132,9 +132,9 @@ export function AgentModelPicker({
   onEngine,
   model,
   onModel,
-  fridayModelId,
+  acodeModelId,
   onACodeModel,
-  fridayName,
+  acodeName,
   plan,
   identity,
   toolState,
@@ -163,10 +163,10 @@ export function AgentModelPicker({
   model: string;
   onModel: (id: string) => void;
   /** ACode's model, when ACode Code is the agent. */
-  fridayModelId: string;
+  acodeModelId: string;
   onACodeModel: (id: string) => void;
   /** What ACode's own entry is called (a saved agent keeps its name here). */
-  fridayName: string;
+  acodeName: string;
   plan: Plan;
   identity?: Identity;
   toolState: (t: EngineTool) => ToolState;
@@ -198,7 +198,7 @@ export function AgentModelPicker({
   const [PickerPanel] = useState(() => () => panel.current());
   const cliModels = useEngineModelInfo(engine || "claude", identity);
   // Models this person set up on their computer (Settings › Your models): any plan, and on Solo what ACode Code runs on.
-  const ownHere = fridaySide.useOwnModels(identity);
+  const ownHere = acodeSide.useOwnModels(identity);
   const own = ownGiven ?? ownHere;
   // Ready models from ACode Cloud (a linked desktop's catalogue, local/cloud-link.ts): empty unless linked.
   const [cloudModels, setCloudModels] = useState<{ id: string; label: string; free: boolean }[]>([]);
@@ -209,15 +209,15 @@ export function AgentModelPicker({
   }, [identity]);
 
   // One of your own models: the pill says the model and where it runs ("Ollama · llama3.1:8b"), never ACode Code (Arun, 2026-11-18:
-  // "NO FRIDAY CODE BS").
-  const ownNow = !engine ? own.find((m) => m.choice === fridayModelId) : undefined;
+  // "NO ACODE CODE BS").
+  const ownNow = !engine ? own.find((m) => m.choice === acodeModelId) : undefined;
   // Where ACode's own models don't run (the open-source edition, a teammate's picker), the key side is only your own models.
-  const solo0 = planLimits(plan).fridayAgent === "none" || !!ownOnly;
-  const agentName = engine ? ENGINE_NAMES[engine] : ownNow ? sourceOf(ownNow) : solo0 ? "Your keys and local models" : fridayName;
+  const solo0 = planLimits(plan).acodeAgent === "none" || !!ownOnly;
+  const agentName = engine ? ENGINE_NAMES[engine] : ownNow ? sourceOf(ownNow) : solo0 ? "Your keys and local models" : acodeName;
   const cliKnown = cliModels.find((m) => m.id === model);
-  const frontierVendor = !engine && fridayModelId ? fridaySide.vendorOf(fridayModelId) : undefined;
-  const reasoning = !engine && thinking && onThinking ? fridaySide.thinkingLabel(thinking) : "";
-  const modelText = engine ? (model ? (cliKnown?.label ?? model) : "") : ownNow ? ownNow.model : fridayModelId ? (cloudModels.find((m) => m.id === fridayModelId)?.label ?? fridaySide.label(fridayModelId)) : "";
+  const frontierVendor = !engine && acodeModelId ? acodeSide.vendorOf(acodeModelId) : undefined;
+  const reasoning = !engine && thinking && onThinking ? acodeSide.thinkingLabel(thinking) : "";
+  const modelText = engine ? (model ? (cliKnown?.label ?? model) : "") : ownNow ? ownNow.model : acodeModelId ? (cloudModels.find((m) => m.id === acodeModelId)?.label ?? acodeSide.label(acodeModelId)) : "";
   // The effort column only for a coding tool that takes one; the pill names the level when it isn't Auto.
   const efforts = engine && effort?.options.length ? effort : null;
   const effortText = efforts?.now ? (efforts.options.find((o) => o.value === efforts.now)?.label ?? "") : "";
@@ -408,13 +408,13 @@ export function AgentModelPicker({
 
     // ACode's own agent is Team's: on Solo its row says so, and choosing it offers a team instead. Unless the
     // person has a model of their own, which ACode Code then runs on.
-    const solo = planLimits(plan).fridayAgent === "none" || !!ownOnly;
+    const solo = planLimits(plan).acodeAgent === "none" || !!ownOnly;
     const locked = solo && !own.length && !ownOnly && !cloudModels.length;
     const pickACode = () => {
       if (locked) return setOpen(false), startTeam();
       onEngine("");
       // With none set up yet (ownOnly), the column says so and how to add one, rather than picking nothing.
-      if (solo && !fridaySide.isOwn(fridayModelId) && !cloudModels.some((m) => m.id === fridayModelId)) {
+      if (solo && !acodeSide.isOwn(acodeModelId) && !cloudModels.some((m) => m.id === acodeModelId)) {
         const firstPick = own[0]?.choice ?? cloudModels[0]?.id;
         if (firstPick) onACodeModel(firstPick);
       }
@@ -428,7 +428,7 @@ export function AgentModelPicker({
       const ready = !!state && !off && state.ready !== undefined;
       const room = fit && !fit.out ? fit.room : undefined;
       // A row already called "Your model" says how many are set up, not its own name again.
-      const word = key === "friday" ? (locked ? "Team" : solo ? (label === "Your model" ? (own.length ? `${own.length} set up` : "None set up") : "Your model") : "ACode's models") : state?.disabled || state?.absent ? "Not installed" : state?.ready === false ? "Not set up" : ready ? "Ready" : (state?.hint ?? "");
+      const word = key === "acode" ? (locked ? "Team" : solo ? (label === "Your model" ? (own.length ? `${own.length} set up` : "None set up") : "Your model") : "ACode's models") : state?.disabled || state?.absent ? "Not installed" : state?.ready === false ? "Not set up" : ready ? "Ready" : (state?.hint ?? "");
       const tip = [label, state?.hint, fit?.out ?? (fit && fit.success !== null ? `${Math.round(fit.success * 100)}% likely for this task` : ""), typeof room === "number" ? `${Math.round(room * 100)}% of its limits left` : "", route?.forecasts[key as EngineTool] ?? ""].filter(Boolean).join(" · ");
       return (
         <button
@@ -448,7 +448,7 @@ export function AgentModelPicker({
           </span>
           <span className="amp-tool-text">
             <span className="amp-tool-name">{label}</span>
-            {!(ready && key !== "friday") && <span className="amp-tool-word">{word}</span>}
+            {!(ready && key !== "acode") && <span className="amp-tool-word">{word}</span>}
           </span>
           {best && !route!.bestForValue && <span className="amp-best">Best</span>}
         </button>
@@ -486,7 +486,7 @@ export function AgentModelPicker({
     };
     const modelRow = (id: string, name: string, meta: string, on: boolean, mark: ReactElement, allowed = true, best = false, find = `${name} ${id}`) =>
       shows(find) && (
-        <button key={id || "default"} type="button" data-row role="menuitemradio" aria-checked={on} className="amp-model" data-on={on} disabled={!allowed} title={allowed ? undefined : `On ${fridaySide.proName}`} onClick={() => choose(id)}>
+        <button key={id || "default"} type="button" data-row role="menuitemradio" aria-checked={on} className="amp-model" data-on={on} disabled={!allowed} title={allowed ? undefined : `On ${acodeSide.proName}`} onClick={() => choose(id)}>
           <span className="amp-model-mark" aria-hidden>
             {mark}
           </span>
@@ -496,7 +496,7 @@ export function AgentModelPicker({
               {best && !bestForValue(id) && <span className="amp-best">Best</span>}
             </span>
             {/* Names only (Arun, 2026-11-05: "get rid of the scondary text"): a row says more only when it can't be picked. */}
-            {!allowed && fridaySide.proName && <span className="amp-model-meta">{fridaySide.proName}</span>}
+            {!allowed && acodeSide.proName && <span className="amp-model-meta">{acodeSide.proName}</span>}
           </span>
           {oddsOf(id)}
           {on && <Icon name="check" size={14} className="amp-check" />}
@@ -515,8 +515,8 @@ export function AgentModelPicker({
     };
 
     const cliMark = engine ? <EngineMark tool={engine} size={14} /> : null;
-    const friday = toolRow("friday", fridayName, <EngineMark tool="" size={16} />, locked ? { disabled: false, hint: "Team" } : solo ? { disabled: false, hint: "Your model" } : null, !engine, () => (pickACode(), setRow("model")));
-    const modelCount = engine ? cliModels.length + 1 : own.length + cloudModels.length + (solo ? 0 : fridaySide.catalogSize);
+    const acode = toolRow("acode", acodeName, <EngineMark tool="" size={16} />, locked ? { disabled: false, hint: "Team" } : solo ? { disabled: false, hint: "Your model" } : null, !engine, () => (pickACode(), setRow("model")));
+    const modelCount = engine ? cliModels.length + 1 : own.length + cloudModels.length + (solo ? 0 : acodeSide.catalogSize);
 
     // How hard it works: ACode Code's reasoning, or a coding tool's effort, as a meter dragged along its levels (Arun,
     // 2026-11-05: "make this into a draggable meter thing").
@@ -600,7 +600,7 @@ export function AgentModelPicker({
     /** One model, a row: its name, one plain word for what it's for, its star, and a tick on the one in use. */
     const line = (t: string, id: string, name: string, word: string, on: boolean, mark: ReactElement | null, find: string, allowed = true, best = false) =>
       shows(find) && (
-        <button key={`${t}|${id || "default"}`} type="button" data-row role="menuitemradio" aria-checked={on} className="mpc-row" data-on={on || undefined} disabled={!allowed} title={allowed ? undefined : `On ${fridaySide.proName}`} onClick={() => take(t, id)}>
+        <button key={`${t}|${id || "default"}`} type="button" data-row role="menuitemradio" aria-checked={on} className="mpc-row" data-on={on || undefined} disabled={!allowed} title={allowed ? undefined : `On ${acodeSide.proName}`} onClick={() => take(t, id)}>
           {mark && <span className="mpc-mark" aria-hidden>{mark}</span>}
           <span className="mpc-name">{name}</span>
           {best && !bestForValue(id) && <span className="amp-best">Best</span>}
@@ -612,11 +612,11 @@ export function AgentModelPicker({
         </button>
       );
     const cliOn = (t: EngineTool, id: string) => engine === t && model === id;
-    const ownOn = (id: string) => !engine && fridayModelId === id;
+    const ownOn = (id: string) => !engine && acodeModelId === id;
     const markOf = (t: string, size = 14) => (t === "" ? <Icon name="key" size={size} /> : <EngineMark tool={t as EngineTool} size={size} />);
     /** A model's label wherever it is listed: this tool's live list, the catalogue, or your own models. */
     const nameOf = (t: string, id: string) =>
-      t === "" ? (cloudModels.find((m) => m.id === id)?.label ?? own.find((m) => m.choice === id)?.model ?? fridaySide.label(id)) : ((t === engine ? cliModels : ENGINE_MODEL_INFO[t as EngineTool] ?? []).find((m) => m.id === id)?.label ?? id);
+      t === "" ? (cloudModels.find((m) => m.id === id)?.label ?? own.find((m) => m.choice === id)?.model ?? acodeSide.label(id)) : ((t === engine ? cliModels : ENGINE_MODEL_INFO[t as EngineTool] ?? []).find((m) => m.id === id)?.label ?? id);
     const blurbOf = (t: string, id: string) => (t === "" ? "" : ((t === engine ? cliModels : ENGINE_MODEL_INFO[t as EngineTool] ?? []).find((m) => m.id === id)?.blurb ?? ""));
 
     // Your own models by where they run, each by its exact model id: "Ollama · this computer", "Anthropic · your key".

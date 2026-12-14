@@ -7,7 +7,7 @@
  * address that has never kept anything takes that copy and starts again with it. Nothing secret is in it: who you are comes from
  * a cookie, which a new port keeps.
  */
-const OURS = /^(mpa|friday)\./;
+const OURS = /^(mpa|acode)\./;
 /** Kept only for the page that set them: a reload's own bookkeeping. */
 const PASSING = new Set(["mpa.chunkReloadAt", "mpa.reloadedFor"]);
 /** Set on an address once it has kept or taken the settings: one without it is new. */
@@ -51,7 +51,7 @@ export function keptPlan(here: { origin: string; marked: boolean; keptAt: number
 export async function takeKeptPage(): Promise<boolean> {
   try {
     const marked = !!localStorage.getItem(MARK);
-    const r = await fetch("/api/local/page", { headers: { "x-friday-local": "1" }, signal: AbortSignal.timeout(2500) });
+    const r = await fetch("/api/local/page", { headers: { "x-acode-local": "1" }, signal: AbortSignal.timeout(2500) });
     const page = r.ok ? ((await r.json()) as { page: { origin: string; at?: number; keys: Record<string, string> } | null }).page : null;
     const plan = keptPlan({ origin: location.origin, marked, keptAt: Number(localStorage.getItem(KEPT_AT)) || 0 }, page);
     localStorage.setItem(MARK, location.origin);
@@ -114,7 +114,7 @@ export function keepPage(): void {
     } catch {
       // Storage blocked.
     }
-    void fetch("/api/local/page", { method: "PUT", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body, keepalive: leaving && body.length < 60_000 }).catch(() => {});
+    void fetch("/api/local/page", { method: "PUT", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body, keepalive: leaving && body.length < 60_000 }).catch(() => {});
   };
   try {
     onOwnChange(localStorage, () => (soon ??= setTimeout(() => send(), SOON_MS)));

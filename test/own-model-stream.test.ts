@@ -244,7 +244,7 @@ test("a small window's instructions and tools are sent shorter, in steps; a room
 });
 
 test("compaction keeps fewer of the newest turns when they are big, at least one, never splitting a call from its result", () => {
-  const ev = (seq: number, body: unknown): SessionEvent => ({ seq, ts: seq, actor: { kind: "agent", id: "friday", name: "ACode" }, body }) as SessionEvent;
+  const ev = (seq: number, body: unknown): SessionEvent => ({ seq, ts: seq, actor: { kind: "agent", id: "acode", name: "ACode" }, body }) as SessionEvent;
   const out: SessionEvent[] = [ev(1, { type: "instruction", text: "Go." }), ev(2, { type: "instructions.delivered", seqs: [1] })];
   let seq = 3;
   for (let i = 0; i < 8; i++) {
@@ -262,7 +262,7 @@ test("compaction keeps fewer of the newest turns when they are big, at least one
 });
 
 test("a server's window from its model list: llama.cpp's meta.n_ctx on any port, vLLM's max_model_len; the owner's own figure wins", async (t) => {
-  const home = mkdtempSync(path.join(tmpdir(), "friday-ownwin-"));
+  const home = mkdtempSync(path.join(tmpdir(), "acode-ownwin-"));
   // os.homedir() reads USERPROFILE on Windows and HOME elsewhere: both, or models.json is looked for in the runner's own home.
   const was = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
@@ -276,8 +276,8 @@ test("a server's window from its model list: llama.cpp's meta.n_ctx on any port,
   await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
   t.after(() => new Promise<void>((r) => s.close(() => r())));
   const url = `http://127.0.0.1:${(s.address() as { port: number }).port}/v1`;
-  mkdirSync(path.join(home, ".friday"), { recursive: true });
-  writeFileSync(path.join(home, ".friday", "models.json"), JSON.stringify({ models: [{ id: "a1", name: "big", baseUrl: url, model: "big.gguf" }, { id: "b1", name: "vl", baseUrl: url, model: "vl" }, { id: "c1", name: "vl", baseUrl: url, model: "vl", ctx: { window: 16384 } }] }));
+  mkdirSync(path.join(home, ".acode"), { recursive: true });
+  writeFileSync(path.join(home, ".acode", "models.json"), JSON.stringify({ models: [{ id: "a1", name: "big", baseUrl: url, model: "big.gguf" }, { id: "b1", name: "vl", baseUrl: url, model: "vl" }, { id: "c1", name: "vl", baseUrl: url, model: "vl", ctx: { window: 16384 } }] }));
   const { ownWindow } = await import("../src/runner/own-models.js");
   assert.deepEqual(await ownWindow({ id: "a1" }), { window: 8192, server: "llamacpp" });
   assert.equal((await ownWindow({ id: "b1" })).window, 32768);

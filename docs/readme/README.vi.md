@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../../docs/assets/logo.svg" alt="Friday" width="72" />
+  <img src="../../docs/assets/logo.svg" alt="ACode" width="72" />
 </p>
 
-<h1 align="center">Friday</h1>
+<h1 align="center">ACode</h1>
 
 <p align="center">
   <strong>Một ứng dụng cho mọi agent lập trình của bạn.</strong><br/>
@@ -14,24 +14,24 @@
 <p align="center"><sub>Bản dịch từ README tiếng Anh. Nếu hai bản khác nhau, bản tiếng Anh là bản mới nhất.</sub></p>
 
 <p align="center">
-  <a href="https://github.com/splashxmoon/friday-code/stargazers"><img src="https://img.shields.io/github/stars/splashxmoon/friday-code?style=flat&label=%E2%98%85&color=08C" alt="Sao trên GitHub" /></a>
+  <a href="https://github.com/AdelEddarai/adeloopcode/stargazers"><img src="https://img.shields.io/github/stars/AdelEddarai/adeloopcode?style=flat&label=%E2%98%85&color=08C" alt="Sao trên GitHub" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Giấy phép: MIT" />
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat" alt="macOS, Windows và Linux" />
-  <a href="https://github.com/splashxmoon/friday-code/actions/workflows/ci.yml"><img src="https://github.com/splashxmoon/friday-code/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/AdelEddarai/adeloopcode/actions/workflows/ci.yml"><img src="https://github.com/AdelEddarai/adeloopcode/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-arm64.dmg"><b>Mac (Apple silicon)</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x64.dmg"><b>Mac (Intel)</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-Setup.exe"><b>Windows</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x86_64.AppImage"><b>Linux</b></a>
-  <br/>hoặc, với Node.js 22: <code>npx github:splashxmoon/friday-code</code>
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-arm64.dmg"><b>Mac (Apple silicon)</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x64.dmg"><b>Mac (Intel)</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-Setup.exe"><b>Windows</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x86_64.AppImage"><b>Linux</b></a>
+  <br/>hoặc, với Node.js 22: <code>npx github:AdelEddarai/adeloopcode</code>
 </p>
 
-<p align="center"><sub>Nếu Friday giúp bạn tiết kiệm thời gian, một ⭐ sẽ giúp người khác tìm thấy nó. Muốn cùng xây dựng? <a href="#contributing">Bắt đầu tại đây</a>.</sub></p>
+<p align="center"><sub>Nếu ACode giúp bạn tiết kiệm thời gian, một ⭐ sẽ giúp người khác tìm thấy nó. Muốn cùng xây dựng? <a href="#contributing">Bắt đầu tại đây</a>.</sub></p>
 
 <p align="center">
-  <img src="../../docs/assets/site/hero.png" alt="Friday trên một dự án cửa hàng mẫu: luồng checkout-v2 với một nhóm ba agent, Amp và Claude Code 2 đang làm việc trong khi Codex trả lời liệu 3-D Secure đã có test hay chưa, và bảng Agents cho thấy ai đã xong, ai đang làm" width="960" />
+  <img src="../../docs/assets/site/hero.png" alt="ACode trên một dự án cửa hàng mẫu: luồng checkout-v2 với một nhóm ba agent, Amp và Claude Code 2 đang làm việc trong khi Codex trả lời liệu 3-D Secure đã có test hay chưa, và bảng Agents cho thấy ai đã xong, ai đang làm" width="960" />
 </p>
 
 Hãy hình dung nó như một nhóm chat và một bảng task cho các agent lập trình AI của bạn.
@@ -52,7 +52,7 @@ Khi một agent hết lượt dùng, agent khác sẽ nhận task của nó, kè
 <td width="50%" valign="top"><sub><b>Chúng chia việc.</b> Mọi task, ai đang giữ và đang ở bước nào, trên cùng một bảng.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="../../docs/assets/site/review.png" alt="Friday IDE: bản tự review của checkout.ts, lỗi đã sửa hiện thành ghi chú ở dòng 12 và thẻ review: ba lỗi đã sửa, một việc dành cho bạn" /></td>
+<td width="50%"><img src="../../docs/assets/site/review.png" alt="ACode IDE: bản tự review của checkout.ts, lỗi đã sửa hiện thành ghi chú ở dòng 12 và thẻ review: ba lỗi đã sửa, một việc dành cho bạn" /></td>
 <td width="50%"><img src="../../docs/assets/site/own-copy.png" alt="Thêm Kilo vào repo storefront trên worktree và branch riêng của nó" /></td>
 </tr>
 <tr>
@@ -63,25 +63,25 @@ Khi một agent hết lượt dùng, agent khác sẽ nhận task của nó, kè
 
 ### Kỹ sư AI riêng của bạn
 
-Friday làm việc như một kỹ sư AI riêng của bạn, mỗi dự án một người (trong ứng dụng gọi là Captain). Nói với Captain của một dự án điều bạn muốn. Nó viết một kế hoạch, giao mỗi bước cho một agent và giữ cho công việc chạy đến cuối: trả lời câu hỏi của các agent hoặc hỏi bạn, thử lại hoặc viết lại kế hoạch khi một bước thất bại, ghép các phần lại, kiểm tra chúng, rồi cho bạn biết những gì đã thay đổi. Mỗi agent làm trên bản sao riêng của dự án, nên không có gì vào thư mục của bạn cho đến khi đã được kiểm tra.
+ACode làm việc như một kỹ sư AI riêng của bạn, mỗi dự án một người (trong ứng dụng gọi là Captain). Nói với Captain của một dự án điều bạn muốn. Nó viết một kế hoạch, giao mỗi bước cho một agent và giữ cho công việc chạy đến cuối: trả lời câu hỏi của các agent hoặc hỏi bạn, thử lại hoặc viết lại kế hoạch khi một bước thất bại, ghép các phần lại, kiểm tra chúng, rồi cho bạn biết những gì đã thay đổi. Mỗi agent làm trên bản sao riêng của dự án, nên không có gì vào thư mục của bạn cho đến khi đã được kiểm tra.
 
 - **Bạn chọn nó đi xa đến đâu:** Ask first, Ask before bringing in, hoặc Run to ready. Khi xong một mục tiêu, nó để công việc trong thư mục của bạn, commit vào một branch, push, hoặc mở một pull request. Nó không bao giờ merge thay bạn.
 - **Đặt mục tiêu buổi tối, đọc báo cáo buổi sáng.** Trước tiên nó ghi ra thế nào là xong, làm theo từng vòng cho đến khi mọi tiêu chí đều đạt, và tự chạy phần kiểm tra của từng tiêu chí. Một tiêu chí không có bằng chứng sẽ không bao giờ hiện là xong.
 - **Chuyên gia, không phải "Coder 2":** kiến trúc sư, kỹ sư frontend, backend, bảo mật, test và QA, người review code và nhiều vai khác, mỗi vai có bản hướng dẫn riêng. Các bước rủi ro được thử hai lần trên hai công cụ khác nhau và một reviewer giữ lại bản tốt hơn.
 
-### Friday IDE
+### ACode IDE
 
 Trình soạn thảo, terminal và extension của bạn, với chat của mọi agent ngay bên cạnh. Sửa tại chỗ với ⌘K, cho hai hoặc ba công cụ lập trình chạy đua trên cùng một yêu cầu rồi giữ kết quả tốt nhất, và nhận một lượt tự review trước khi mở pull request.
 
 <p align="center">
-  <img src="../../docs/assets/site/ide.png" alt="Friday IDE: checkout.ts mở trong trình soạn thảo, và ba công cụ lập trình chạy đua trên một yêu cầu trong chat bên cạnh, mỗi công cụ có nút Compare và Keep" width="960" />
+  <img src="../../docs/assets/site/ide.png" alt="ACode IDE: checkout.ts mở trong trình soạn thảo, và ba công cụ lập trình chạy đua trên một yêu cầu trong chat bên cạnh, mỗi công cụ có nút Compare và Keep" width="960" />
 </p>
 
 ## Bắt đầu trong năm phút
 
 1. **Đăng nhập một công cụ lập trình** bạn đang dùng, ví dụ `claude auth login` hoặc `codex login`.
-2. **Cài Friday** bằng một link tải ở trên, hoặc chạy `npx github:splashxmoon/friday-code` với Node.js 22.
-3. **Mở nó.** Friday liệt kê các công cụ lập trình nó tìm thấy trên máy bạn.
+2. **Cài ACode** bằng một link tải ở trên, hoặc chạy `npx github:AdelEddarai/adeloopcode` với Node.js 22.
+3. **Mở nó.** ACode liệt kê các công cụ lập trình nó tìm thấy trên máy bạn.
 4. **Bắt đầu một session** trong repo của bạn và giao cho nó một việc, hoặc nói mục tiêu với Captain của dự án và để nó điều hành một crew.
 5. **Xem lại những gì đã thay đổi** và giữ phần bạn thích.
 
@@ -89,7 +89,7 @@ Một agent là đủ để bắt đầu. Thêm agent thứ hai khi bạn muốn
 
 ## Chạy với các agent bạn đã trả tiền
 
-Không cần API key, không cần gói mới: Friday điều khiển các công cụ lập trình đã đăng nhập trên máy bạn.
+Không cần API key, không cần gói mới: ACode điều khiển các công cụ lập trình đã đăng nhập trên máy bạn.
 
 <table>
   <tr>
@@ -127,14 +127,14 @@ Không cần API key, không cần gói mới: Friday điều khiển các công
 
 ## Miễn phí, và chạy trên máy bạn
 
-Friday dùng giấy phép MIT, không cần tài khoản, không có model riêng, và chỉ lắng nghe trên `127.0.0.1`. Code, prompt và file của bạn không bao giờ được gửi đến chúng tôi. Thứ duy nhất nó gửi đi là vài số đếm sử dụng ẩn danh, và bạn có thể tắt chúng ([chính xác là gì](#privacy)). Thứ chúng tôi bán là [Friday Team](https://www.tryfridaywork.com), bản hosted cho nhiều người cùng làm trong một session.
+ACode dùng giấy phép MIT, không cần tài khoản, không có model riêng, và chỉ lắng nghe trên `127.0.0.1`. Code, prompt và file của bạn không bao giờ được gửi đến chúng tôi. Thứ duy nhất nó gửi đi là vài số đếm sử dụng ẩn danh, và bạn có thể tắt chúng ([chính xác là gì](#privacy)). Thứ chúng tôi bán là [ACode Team](https://www.acode.work), bản hosted cho nhiều người cùng làm trong một session.
 
 ## Thêm nữa
 
 <details>
 <summary><b>Crew: đồng đội AI có trí nhớ</b></summary>
 
-Giữ các đồng đội AI trên máy bạn, mỗi người có tên, vai trò, trí nhớ và thư mục riêng, chạy trên một trong các công cụ lập trình của bạn. Giao cho crew một mục tiêu và người dẫn dắt sẽ lên kế hoạch trên một bảng, hoặc `@` một người trong số họ. Có phòng với các luồng phụ, quyền truy cập cho từng đồng đội (Read only, Ask before changes, Full access), chế độ Away đến một thời điểm (đồng đội ghi lại các giả định của mình và một bản tóm tắt chờ bạn; chế độ này chạy khi máy bạn vẫn bật và Friday đang chạy), công cụ dự phòng khi một công cụ hết lượt dùng, và workflow vẽ thành các bước. Ghim những người dẫn dắt lên đầu, chia crew thành các nhóm với một màu và một người dẫn dắt, và giao một workflow cho một nhóm.
+Giữ các đồng đội AI trên máy bạn, mỗi người có tên, vai trò, trí nhớ và thư mục riêng, chạy trên một trong các công cụ lập trình của bạn. Giao cho crew một mục tiêu và người dẫn dắt sẽ lên kế hoạch trên một bảng, hoặc `@` một người trong số họ. Có phòng với các luồng phụ, quyền truy cập cho từng đồng đội (Read only, Ask before changes, Full access), chế độ Away đến một thời điểm (đồng đội ghi lại các giả định của mình và một bản tóm tắt chờ bạn; chế độ này chạy khi máy bạn vẫn bật và ACode đang chạy), công cụ dự phòng khi một công cụ hết lượt dùng, và workflow vẽ thành các bước. Ghim những người dẫn dắt lên đầu, chia crew thành các nhóm với một màu và một người dẫn dắt, và giao một workflow cho một nhóm.
 
 <img src="../../docs/assets/site/crew-room.png" alt="Một phòng crew: Kit làm trang giá và báo lại cho Nova trong một thẻ, rồi Nova tóm tắt" width="960" />
 </details>
@@ -142,7 +142,7 @@ Giữ các đồng đội AI trên máy bạn, mỗi người có tên, vai trò
 <details>
 <summary><b>Quy tắc, trí nhớ dự án và an toàn</b></summary>
 
-- **Quy tắc được giữ lại:** nói với một agent "never touch the migrations" một lần, Friday sẽ đề xuất biến nó thành quy tắc, và mọi công việc sau đó của mọi agent đều được kiểm tra theo quy tắc này.
+- **Quy tắc được giữ lại:** nói với một agent "never touch the migrations" một lần, ACode sẽ đề xuất biến nó thành quy tắc, và mọi công việc sau đó của mọi agent đều được kiểm tra theo quy tắc này.
 - **Có phải nó đã hỏng từ trước?** Một test thất bại sẽ được chạy lại trên code từ trước khi agent bắt đầu, nên các lỗi cũ được đánh dấu là cũ.
 - **Trí nhớ dự án:** các lần sửa sai được lưu theo từng repo, và mọi agent bắt đầu ở đó đều được báo trước về chúng.
 - **Cẩn thận theo mặc định:** trước một lệnh xóa, deploy, publish hoặc cài đặt, Don't là nút chính. Các bí mật (API key, token, URL webhook) được ẩn trong chat và trong bảng Git.
@@ -153,10 +153,10 @@ Giữ các đồng đội AI trên máy bạn, mỗi người có tên, vai trò
 
 - **Tự động hóa:** theo lịch, qua webhook, khi một session khác kết thúc, hoặc trên GitHub (một issue mới có label, pull request của người khác, một check bị lỗi trên branch mặc định); một công cụ hoặc nhiều công cụ cùng chia việc; kết thúc bằng một pull request để bạn review.
 - **Deep Dive:** một wiki cho repository của bạn và một bản đồ code bạn có thể đọc: mỗi phần là một ô lớn bằng lượng code của nó, kèm những gì nó dùng và những gì dùng nó.
-- **Vẫn làm việc khi laptop ngủ:** trong Settings › Other computers, thêm một máy Mac hoặc Linux bạn truy cập qua SSH và chọn *Run on its own*. Friday tự cài đặt ở đó, chạy như một service, và mở ra ở đây qua SSH của chính bạn.
+- **Vẫn làm việc khi laptop ngủ:** trong Settings › Other computers, thêm một máy Mac hoặc Linux bạn truy cập qua SSH và chọn *Run on its own*. ACode tự cài đặt ở đó, chạy như một service, và mở ra ở đây qua SSH của chính bạn.
 - **Git có sẵn:** stage theo từng hunk, commit, push, mở PR.
-- **Friday Code:** agent riêng của Friday, chạy bằng API key của bạn hoặc một model local (Ollama, LM Studio, llama.cpp). Một model local không bao giờ bị tràn cửa sổ ngữ cảnh: Friday biết kích thước của nó, làm vừa từng yêu cầu, và nén các lượt cũ thành một bản tóm tắt bạn có thể xem hoặc hoàn tác.
-- **Cho các agent khác dùng Friday:** Claude Code, Codex hoặc bất kỳ MCP client nào trên máy bạn đều có thể mở session Friday và giao việc cho chúng (`claude mcp add friday --scope user -- node ~/.friday/outside-mcp.mjs`).
+- **ACode:** agent riêng của ACode, chạy bằng API key của bạn hoặc một model local (Ollama, LM Studio, llama.cpp). Một model local không bao giờ bị tràn cửa sổ ngữ cảnh: ACode biết kích thước của nó, làm vừa từng yêu cầu, và nén các lượt cũ thành một bản tóm tắt bạn có thể xem hoặc hoàn tác.
+- **Cho các agent khác dùng ACode:** Claude Code, Codex hoặc bất kỳ MCP client nào trên máy bạn đều có thể mở session ACode và giao việc cho chúng (`claude mcp add acode --scope user -- node ~/.acode/outside-mcp.mjs`).
 - Feed trực tiếp, tua lại, xem trước dev server, terminal, ⌘K cho mọi thứ, giao diện, thông báo.
 </details>
 
@@ -197,20 +197,20 @@ Giữ các đồng đội AI trên máy bạn, mỗi người có tên, vai trò
 
 | | |
 | --- | --- |
-| Mac, Apple silicon | [Friday-arm64.dmg](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-arm64.dmg) |
-| Mac, Intel | [Friday-x64.dmg](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x64.dmg) |
-| Windows | [Friday-Setup.exe](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-Setup.exe) |
-| Linux | [Friday-x86_64.AppImage](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x86_64.AppImage) (chạy `chmod +x` cho file, rồi chạy nó) |
+| Mac, Apple silicon | [ACode-arm64.dmg](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-arm64.dmg) |
+| Mac, Intel | [ACode-x64.dmg](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x64.dmg) |
+| Windows | [ACode-Setup.exe](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-Setup.exe) |
+| Linux | [ACode-x86_64.AppImage](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x86_64.AppImage) (chạy `chmod +x` cho file, rồi chạy nó) |
 
 Trên Mac, bạn cũng có thể cài bằng Homebrew:
 
 ```bash
-brew tap splashxmoon/friday-code https://github.com/splashxmoon/friday-code
-brew trust splashxmoon/friday-code
-brew install --cask friday
+brew tap AdelEddarai/adeloopcode https://github.com/AdelEddarai/adeloopcode
+brew trust AdelEddarai/adeloopcode
+brew install --cask acode
 ```
 
-Mọi phiên bản đều có trên [trang releases](https://github.com/splashxmoon/friday-code/releases). Ứng dụng là Friday trong một cửa sổ riêng, với cùng server bên trong, chỉ trên `127.0.0.1`.
+Mọi phiên bản đều có trên [trang releases](https://github.com/AdelEddarai/adeloopcode/releases). Ứng dụng là ACode trong một cửa sổ riêng, với cùng server bên trong, chỉ trên `127.0.0.1`.
 
 Ứng dụng Mac được Apple ký và notarize, nên nó mở như mọi ứng dụng khác.
 
@@ -222,41 +222,41 @@ Mọi phiên bản đều có trên [trang releases](https://github.com/splashxm
 Với Node.js 22 trở lên và Git:
 
 ```bash
-npx github:splashxmoon/friday-code
+npx github:AdelEddarai/adeloopcode
 ```
 
-Friday mở trong trình duyệt của bạn tại `http://127.0.0.1:4321`. Để giữ một bản trên máy:
+ACode mở trong trình duyệt của bạn tại `http://127.0.0.1:4321`. Để giữ một bản trên máy:
 
 ```bash
-git clone https://github.com/splashxmoon/friday-code
-cd friday-code
+git clone https://github.com/AdelEddarai/adeloopcode
+cd adeloopcode
 npm install
 npm start
 ```
 
 | Cấu hình | Mặc định | Tác dụng |
 | --- | --- | --- |
-| `PORT` | `4321` | Nơi Friday lắng nghe, chỉ trên máy này. |
-| `ACODE_HOME` | `~/.friday` | Nơi lưu session và cấu hình của bạn. |
+| `PORT` | `4321` | Nơi ACode lắng nghe, chỉ trên máy này. |
+| `ACODE_HOME` | `~/.acode` | Nơi lưu session và cấu hình của bạn. |
 | `--no-open` | | Khởi động mà không mở trình duyệt. |
 </details>
 
 <details>
 <summary id="privacy"><b>Quyền riêng tư: chính xác những gì được gửi đi</b></summary>
 
-Friday chỉ lắng nghe trên `127.0.0.1`, nên không thiết bị nào khác trong mạng của bạn truy cập được, và nó chỉ phục vụ trang của chính nó: request từ bất kỳ trang web nào khác, hoặc từ một trang đang được xem trước, đều bị từ chối. Dữ liệu nó lưu nằm trong một thư mục trên máy bạn, chỉ bạn đọc được.
+ACode chỉ lắng nghe trên `127.0.0.1`, nên không thiết bị nào khác trong mạng của bạn truy cập được, và nó chỉ phục vụ trang của chính nó: request từ bất kỳ trang web nào khác, hoặc từ một trang đang được xem trước, đều bị từ chối. Dữ liệu nó lưu nằm trong một thư mục trên máy bạn, chỉ bạn đọc được.
 
-Nó không có tài khoản, và code, prompt, file của bạn không bao giờ được gửi đến chúng tôi. Thứ nó gửi đi là vài số đếm sử dụng ẩn danh, để chúng tôi biết mọi người có chạy được Friday và có tiếp tục dùng nó không. Tất cả được gửi đến [PostHog](https://posthog.com) qua HTTPS, với định vị theo IP và hồ sơ người dùng đều bị tắt; lần gửi nào thất bại sẽ bị bỏ qua. Toàn bộ code nằm trong [`src/usage.ts`](../../src/usage.ts).
+Nó không có tài khoản, và code, prompt, file của bạn không bao giờ được gửi đến chúng tôi. Thứ nó gửi đi là vài số đếm sử dụng ẩn danh, để chúng tôi biết mọi người có chạy được ACode và có tiếp tục dùng nó không. Tất cả được gửi đến [PostHog](https://posthog.com) qua HTTPS, với định vị theo IP và hồ sơ người dùng đều bị tắt; lần gửi nào thất bại sẽ bị bỏ qua. Toàn bộ code nằm trong [`src/usage.ts`](../../src/usage.ts).
 
 - Một id ngẫu nhiên tạo trên máy bạn cho lần cài đặt này, không gắn với bất cứ thứ gì khác.
-- Phiên bản Friday, hệ điều hành (macOS, Windows hoặc Linux) và kiến trúc của nó, và đây có phải ứng dụng desktop không.
+- Phiên bản ACode, hệ điều hành (macOS, Windows hoặc Linux) và kiến trúc của nó, và đây có phải ứng dụng desktop không.
 - Mỗi ngày bạn mở nó một lần: việc bạn đã mở, tên các công cụ lập trình nó tìm thấy, và bao nhiêu công cụ đã đăng nhập.
 - Mỗi session được bắt đầu, và đó là session Code hay Crew.
 - Mỗi thứ một lần: lần đầu một công cụ lập trình sẵn sàng, và lần đầu một agent hoàn thành một lượt.
 
-Không bao giờ gửi: prompt, code, tên file hay đường dẫn, tên repository, địa chỉ email, tài khoản hay thông tin đăng nhập, hay bất cứ thứ gì một công cụ viết ra. Friday hỏi bạn về các số đếm này trong màn hình chào mừng lần đầu mở (hoặc trong một ghi chú ở thanh bên, nếu bạn bỏ qua màn hình chào mừng), và không gửi gì trước khi bạn trả lời. Để tắt, vào Settings › Data & backup › Share anonymous usage, hoặc đặt `ACODE_NO_TELEMETRY=1` hay `DO_NOT_TRACK=1` ở nơi Friday chạy.
+Không bao giờ gửi: prompt, code, tên file hay đường dẫn, tên repository, địa chỉ email, tài khoản hay thông tin đăng nhập, hay bất cứ thứ gì một công cụ viết ra. ACode hỏi bạn về các số đếm này trong màn hình chào mừng lần đầu mở (hoặc trong một ghi chú ở thanh bên, nếu bạn bỏ qua màn hình chào mừng), và không gửi gì trước khi bạn trả lời. Để tắt, vào Settings › Data & backup › Share anonymous usage, hoặc đặt `ACODE_NO_TELEMETRY=1` hay `DO_NOT_TRACK=1` ở nơi ACode chạy.
 
-Nó kết nối với GitHub cho các pull request, issue và skill bạn hỏi đến. Lượt dùng còn lại của mỗi công cụ được lấy từ chính công cụ đó khi có thể: của Claude Code từ những gì nó báo cáo khi chạy (thông tin đăng nhập của nó không bao giờ bị đọc), của Codex từ app server riêng của nó, của Copilot qua GitHub CLI của bạn. Cursor không lưu thông tin này trên máy bạn, nên Friday gửi đúng request mà CLI của Cursor gửi, đến server của Cursor và không đi đâu khác. Với các công cụ khác lưu thông tin đăng nhập trên máy bạn (Kilo, OpenCode, Grok, Factory Droid, Antigravity, Cline, Amp và vài công cụ khác), Friday chỉ đọc nó tại chỗ để hỏi server của chính công cụ đó xem bạn còn bao nhiêu lượt dùng. Nó không đi đâu khác, không bao giờ đến chúng tôi, và không bao giờ nằm trong các số đếm sử dụng. Friday không bao giờ đổi tài khoản mà một công cụ đang đăng nhập. Model bạn thêm trong Settings › Your models được gọi từ máy bạn, và key của nó được giữ ở đó, chỉ gửi đến server của chính model đó. Ứng dụng desktop cũng hỏi GitHub xem có bản phát hành mới không trong lúc đang mở (khi khởi động, khi bạn quay lại nó, và mỗi mười phút), tải bản đó từ GitHub, và cài khi bạn khởi động lại (`ACODE_NO_UPDATE_CHECK=1` tắt việc này).
+Nó kết nối với GitHub cho các pull request, issue và skill bạn hỏi đến. Lượt dùng còn lại của mỗi công cụ được lấy từ chính công cụ đó khi có thể: của Claude Code từ những gì nó báo cáo khi chạy (thông tin đăng nhập của nó không bao giờ bị đọc), của Codex từ app server riêng của nó, của Copilot qua GitHub CLI của bạn. Cursor không lưu thông tin này trên máy bạn, nên ACode gửi đúng request mà CLI của Cursor gửi, đến server của Cursor và không đi đâu khác. Với các công cụ khác lưu thông tin đăng nhập trên máy bạn (Kilo, OpenCode, Grok, Factory Droid, Antigravity, Cline, Amp và vài công cụ khác), ACode chỉ đọc nó tại chỗ để hỏi server của chính công cụ đó xem bạn còn bao nhiêu lượt dùng. Nó không đi đâu khác, không bao giờ đến chúng tôi, và không bao giờ nằm trong các số đếm sử dụng. ACode không bao giờ đổi tài khoản mà một công cụ đang đăng nhập. Model bạn thêm trong Settings › Your models được gọi từ máy bạn, và key của nó được giữ ở đó, chỉ gửi đến server của chính model đó. Ứng dụng desktop cũng hỏi GitHub xem có bản phát hành mới không trong lúc đang mở (khi khởi động, khi bạn quay lại nó, và mỗi mười phút), tải bản đó từ GitHub, và cài khi bạn khởi động lại (`ACODE_NO_UPDATE_CHECK=1` tắt việc này).
 
 </details>
 
@@ -264,56 +264,56 @@ Nó kết nối với GitHub cho các pull request, issue và skill bạn hỏi 
 <summary><b>Câu hỏi thường gặp</b></summary>
 
 **Làm sao chạy Claude Code và Codex cùng lúc trên một dự án?**
-Bắt đầu một session trong repository của bạn với một trong hai, rồi thêm cái còn lại từ thanh agent của session. Mỗi agent có thể làm trên bản sao repository riêng (một Git worktree), nên chúng không ghi đè lên nhau, và Friday giữ cho chúng trò chuyện với nhau.
+Bắt đầu một session trong repository của bạn với một trong hai, rồi thêm cái còn lại từ thanh agent của session. Mỗi agent có thể làm trên bản sao repository riêng (một Git worktree), nên chúng không ghi đè lên nhau, và ACode giữ cho chúng trò chuyện với nhau.
 
 **Đây có phải một framework multi-agent mà tôi phải viết code theo không?**
-Không. Friday điều khiển các CLI lập trình bạn đang dùng, giữ nguyên như chúng vốn có. Không có gì phải viết: bạn chọn công cụ và giao việc cho chúng.
+Không. ACode điều khiển các CLI lập trình bạn đang dùng, giữ nguyên như chúng vốn có. Không có gì phải viết: bạn chọn công cụ và giao việc cho chúng.
 
 **Tôi có thể bắt đầu chỉ với một agent không?**
-Có. Một session với một công cụ lập trình hoạt động như chính công cụ đó, cộng thêm review, Git và xem trước của Friday xung quanh. Thêm agent thứ hai bất cứ khi nào bạn muốn chúng chia việc.
+Có. Một session với một công cụ lập trình hoạt động như chính công cụ đó, cộng thêm review, Git và xem trước của ACode xung quanh. Thêm agent thứ hai bất cứ khi nào bạn muốn chúng chia việc.
 
 **Nó có chạy với repo hiện có của tôi không?**
-Có. Trỏ một session vào bất kỳ thư mục hay repository nào trên máy bạn. Các agent bạn thêm vào có thể mỗi agent làm trên Git worktree riêng của nó, và Friday sẽ không chuyển một thư mục đang có thay đổi chưa commit khỏi tay bạn.
+Có. Trỏ một session vào bất kỳ thư mục hay repository nào trên máy bạn. Các agent bạn thêm vào có thể mỗi agent làm trên Git worktree riêng của nó, và ACode sẽ không chuyển một thư mục đang có thay đổi chưa commit khỏi tay bạn.
 
 **Tôi có cần tài khoản, server, hay gói đăng ký mới không?**
-Không. Friday chạy trên máy bạn tại `127.0.0.1`, không cần tài khoản, và công việc chạy trên các công cụ lập trình bạn đã đăng nhập sẵn.
+Không. ACode chạy trên máy bạn tại `127.0.0.1`, không cần tài khoản, và công việc chạy trên các công cụ lập trình bạn đã đăng nhập sẵn.
 
 **Nếu một công cụ lập trình chưa được cài thì sao?**
-Friday chỉ dùng những công cụ nó tìm thấy. Màn hình thiết lập cho biết công cụ nào đã cài và đã đăng nhập, và có thể đăng nhập giúp bạn những công cụ còn lại.
+ACode chỉ dùng những công cụ nó tìm thấy. Màn hình thiết lập cho biết công cụ nào đã cài và đã đăng nhập, và có thể đăng nhập giúp bạn những công cụ còn lại.
 
 **Nó hỗ trợ những agent lập trình nào?**
 Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity CLI, OpenCode, Devin CLI, Junie, Kiro, Factory Droid, Grok Build, Cline, Kilo Code, Amp, Muse Code, Qwen Code, Pi, Goose, Auggie, Aider, Crush, và bất kỳ agent nào dùng Agent Client Protocol (ACP).
 
 **Nó có tốn tiền, hay dùng API key của tôi không?**
-Friday miễn phí và dùng giấy phép MIT. Công việc chạy trên gói và thông tin đăng nhập của chính từng công cụ, nên không có key nào phải dán vào và không phải trả thêm gì. Nếu bạn cũng muốn dùng Friday Code, agent riêng của Friday, hãy đưa cho nó một key của bạn hoặc một model trên máy bạn trong Settings › Your models: khi đó nó chạy trên cái đó.
+ACode miễn phí và dùng giấy phép MIT. Công việc chạy trên gói và thông tin đăng nhập của chính từng công cụ, nên không có key nào phải dán vào và không phải trả thêm gì. Nếu bạn cũng muốn dùng ACode, agent riêng của ACode, hãy đưa cho nó một key của bạn hoặc một model trên máy bạn trong Settings › Your models: khi đó nó chạy trên cái đó.
 
 **Chuyện gì xảy ra khi một agent hết lượt dùng?**
 Task của nó được chuyển cho agent phù hợp nhất để hoàn thành, kèm bản ghi những gì agent đầu tiên đã làm và đã thay đổi, nên công việc vẫn tiếp tục.
 
 **Nó có chạy agent của tôi khi tôi không có mặt không?**
-Có. Giao cho Captain của một dự án một mục tiêu và nó điều hành một crew cho đến khi mọi tiêu chí đều đạt và được kiểm tra, với một báo cáo chờ bạn. Một automation khởi động một công cụ lập trình theo lịch, từ một webhook, khi một session khác kết thúc, hoặc khi có một sự kiện GitHub, và mở một pull request để bạn review. Friday phải đang chạy cho cả hai; để tiếp tục khi laptop ngủ, hãy chạy Friday trên một máy khác của bạn (Settings › Other computers).
+Có. Giao cho Captain của một dự án một mục tiêu và nó điều hành một crew cho đến khi mọi tiêu chí đều đạt và được kiểm tra, với một báo cáo chờ bạn. Một automation khởi động một công cụ lập trình theo lịch, từ một webhook, khi một session khác kết thúc, hoặc khi có một sự kiện GitHub, và mở một pull request để bạn review. ACode phải đang chạy cho cả hai; để tiếp tục khi laptop ngủ, hãy chạy ACode trên một máy khác của bạn (Settings › Other computers).
 
 **Code của tôi có rời khỏi máy tôi không?**
-Không qua Friday. Nó chạy trên `127.0.0.1` không cần tài khoản; các công cụ lập trình của bạn vẫn nói chuyện với nhà cung cấp của chúng như mọi khi. Thứ duy nhất Friday gửi cho chúng tôi là các số đếm sử dụng ẩn danh ở phần [Quyền riêng tư](#privacy), không bao giờ chứa code, và bạn có thể tắt chúng.
+Không qua ACode. Nó chạy trên `127.0.0.1` không cần tài khoản; các công cụ lập trình của bạn vẫn nói chuyện với nhà cung cấp của chúng như mọi khi. Thứ duy nhất ACode gửi cho chúng tôi là các số đếm sử dụng ẩn danh ở phần [Quyền riêng tư](#privacy), không bao giờ chứa code, và bạn có thể tắt chúng.
 </details>
 
 <a id="contributing"></a>
 ## Đóng góp
 
-Friday được xây dựng công khai và mọi pull request đều được trả lời trong vòng một ngày. Những chỗ tốt để bắt đầu:
+ACode được xây dựng công khai và mọi pull request đều được trả lời trong vòng một ngày. Những chỗ tốt để bắt đầu:
 
 - **Thêm một công cụ lập trình.** Hầu hết công cụ chỉ cần một adapter ngắn, và [hướng dẫn](../../docs/adding-a-coding-tool.md) đi qua từng bước cho một công cụ.
-- **Đóng gói nó.** [Scoop](https://github.com/splashxmoon/friday-code/issues/41) cho Windows, [AUR](https://github.com/splashxmoon/friday-code/issues/40) cho Arch.
-- **Dùng thử và báo lại.** [Linux AppImage trên distro của bạn](https://github.com/splashxmoon/friday-code/issues/4), [đăng nhập MCP trên Windows và Linux](https://github.com/splashxmoon/friday-code/issues/26).
-- **Việc khác?** [Bắt đầu tại đây](https://github.com/splashxmoon/friday-code/issues/42), các [good first issue](https://github.com/splashxmoon/friday-code/labels/good%20first%20issue), hoặc một ý tưởng trong [Discussions](https://github.com/splashxmoon/friday-code/discussions).
+- **Đóng gói nó.** [Scoop](https://github.com/AdelEddarai/adeloopcode/issues/41) cho Windows, [AUR](https://github.com/AdelEddarai/adeloopcode/issues/40) cho Arch.
+- **Dùng thử và báo lại.** [Linux AppImage trên distro của bạn](https://github.com/AdelEddarai/adeloopcode/issues/4), [đăng nhập MCP trên Windows và Linux](https://github.com/AdelEddarai/adeloopcode/issues/26).
+- **Việc khác?** [Bắt đầu tại đây](https://github.com/AdelEddarai/adeloopcode/issues/42), các [good first issue](https://github.com/AdelEddarai/adeloopcode/labels/good%20first%20issue), hoặc một ý tưởng trong [Discussions](https://github.com/AdelEddarai/adeloopcode/discussions).
 
 Để build: `npm install`, `npm start` (hoặc `npm run desktop`), `npm test`. [CONTRIBUTING.md](../../CONTRIBUTING.md) có phần còn lại. Mỗi ghi chú phát hành đều cảm ơn những người có đóng góp trong đó.
 
-Cảm ơn tất cả những ai đã giúp xây dựng Friday:
+Cảm ơn tất cả những ai đã giúp xây dựng ACode:
 
-<a href="https://github.com/splashxmoon/friday-code/graphs/contributors"><img src="https://contrib.rocks/image?repo=splashxmoon/friday-code" alt="Những người đóng góp cho Friday" /></a>
+<a href="https://github.com/AdelEddarai/adeloopcode/graphs/contributors"><img src="https://contrib.rocks/image?repo=AdelEddarai/adeloopcode" alt="Những người đóng góp cho ACode" /></a>
 
-Nếu Friday giúp bạn tiết kiệm thời gian, một ⭐ sẽ giúp các lập trình viên khác tìm thấy nó.
+Nếu ACode giúp bạn tiết kiệm thời gian, một ⭐ sẽ giúp các lập trình viên khác tìm thấy nó.
 
 ## Giấy phép
 

@@ -7,5 +7,5 @@
 /** The start of a sign-in ask's answer: the chat draws its card under the reply it came in (MateScreen.tsx SignInCard). */
 export const SIGN_IN_MARK = "Sign-in needed:";
 
-/** A `browser` call by any of its names: Claude Code's mcp__friday__browser, Codex's friday.browser, an own model's browser. */
+/** A `browser` call by any of its names: Claude Code's mcp__acode__browser, Codex's acode.browser, an own model's browser. */
 export const isBrowserTool = (name: string): boolean => /(?:^|__|\.|\/)browser$/i.test(name);

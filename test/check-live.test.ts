@@ -12,8 +12,8 @@ import type { SessionEvent } from "../src/types.js";
 // Kept a few minutes ago: a check older than STALE_MS with no word reads as stopped (verdict-read.ts settled).
 const T0 = Date.now() - 5 * 60_000;
 const ev = (seq: number, body: unknown, o: { lane?: string; human?: string } = {}): SessionEvent =>
-  ({ seq, ts: T0 + seq * 1000, actor: o.human ? { id: "u1", name: o.human, kind: "human" } : { id: "friday", name: "ACode", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) }) as unknown as SessionEvent;
-const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "friday", ok: true, ran: true, tail: "", ...o });
+  ({ seq, ts: T0 + seq * 1000, actor: o.human ? { id: "u1", name: o.human, kind: "human" } : { id: "acode", name: "ACode", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) }) as unknown as SessionEvent;
+const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "acode", ok: true, ran: true, tail: "", ...o });
 const verdict = (o: Partial<VerdictBody>): VerdictBody => ({ type: "proof.verdict", run: 10, root: 10, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "src/cart.ts", add: 6, del: 2 }], notChecked: [], where: "This computer", started: 0, ...o });
 const issues = { tool: "amp", name: "Amp", verdict: "issues", summary: "", issues: [{ file: "src/note.js", line: 2, severity: "high", text: "Leaves a marker" }, { severity: "nit", text: "Say why" }], extra: [], looked: [], notJudged: [] } as unknown as VerdictBody["review"];
 

@@ -11,7 +11,7 @@ import { askFromVscode } from "../src/client/ide/vscode-util.js";
 /** "Ask the codebase" (src/ask-code.ts, the IDE's askcode.js; Arun, 2026-11-19, wave 2). */
 
 const require = createRequire(import.meta.url);
-const ext = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday");
+const ext = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode");
 
 const fakeRedis = () => {
   const hashes = new Map<string, Map<string, string>>();

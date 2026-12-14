@@ -32,13 +32,13 @@ test("the description says why, what was decided, who steered and whether it was
     ev(agent("ACode Code"), { type: "memory.saved", key: "token-source", text: "Colours come from theme.ts, never a literal." }),
     ev(agent("ACode Code"), { type: "agent.message", text: "Done.", toolCalls: [] }),
   ]);
-  const body = prBodyFor(project("s", events), events, "https://friday.test/?session=s");
+  const body = prBodyFor(project("s", events), events, "https://acode.test/?session=s");
   assert.match(body, /## Why\nMove the settings screen onto the theme tokens\./, "the goal is the first thing asked");
   assert.match(body, /\*\*token-source\*\*: Colours come from theme\.ts/);
   assert.match(body, /Priya \(1 instruction\) and Noah \(1 instruction\), worked by ACode Code\./);
   assert.match(body, /## Verified by ACode\n\*\*Tests passed\*\* \(`npm test`\)/);
   assert.match(body, /1 command ran/);
-  assert.match(body, /Opened from a ACode session: https:\/\/friday\.test\/\?session=s/);
+  assert.match(body, /Opened from a ACode session: https:\/\/acode\.test\/\?session=s/);
 });
 
 test("a later note under the same key replaces the earlier one", () => {
@@ -81,7 +81,7 @@ test("committing with a pull request hands the session's account to the publish 
     }
     return { output: "" };
   };
-  const core = new SessionCore(store, () => {}, undefined, undefined, undefined, folder as never, "https://friday.test");
+  const core = new SessionCore(store, () => {}, undefined, undefined, undefined, folder as never, "https://acode.test");
   await store.create("s1", "Dark mode", { ...ada, role: "owner" }, {}, "w");
   assert.equal((await core.handle("s1", ada, { type: "instruct", text: "Move settings onto tokens." })).ok, true);
 
@@ -89,7 +89,7 @@ test("committing with a pull request hands the session's account to the publish 
   assert.equal(r.ok, true);
   const sent = published[0]!;
   assert.match(sent, /^Use theme tokens\n\nMoves Screen\.tsx\.\n\n## Why\nMove settings onto tokens\./, "the commit message first, then the why");
-  assert.match(sent, /https:\/\/friday\.test\/\?session=s1/);
+  assert.match(sent, /https:\/\/acode\.test\/\?session=s1/);
 
   published.length = 0;
   await core.handle("s1", ada, { type: "folder.commit", message: "Second commit", push: true });
@@ -188,8 +188,8 @@ test("the recording link goes into a pull request for a private repository, and 
     }
     return { output: "" };
   };
-  const replay = () => "https://friday.test/?replay=s1&t=tok";
-  const core = new SessionCore(store, () => {}, undefined, undefined, undefined, folder as never, "https://friday.test", undefined, replay);
+  const replay = () => "https://acode.test/?replay=s1&t=tok";
+  const core = new SessionCore(store, () => {}, undefined, undefined, undefined, folder as never, "https://acode.test", undefined, replay);
   await store.create("s1", "Dark mode", { ...ada, role: "owner" }, {}, "w");
   assert.equal((await core.handle("s1", ada, { type: "instruct", text: "Move settings onto tokens." })).ok, true);
   const opened = async (visibility: "public" | "private" | null) => {

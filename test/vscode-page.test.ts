@@ -30,15 +30,15 @@ test("progress says the stage and how far", () => {
 test("the choice defaults to VS Code", () => {
   assert.equal(editorOf(null), "vscode");
   assert.equal(editorOf("nonsense"), "vscode");
-  assert.equal(editorOf("friday"), "friday");
+  assert.equal(editorOf("acode"), "acode");
 });
 
 test("which view fills Code", () => {
-  assert.deepEqual(chooseView({ editor: "friday", status: null }), { view: "friday", note: "" });
+  assert.deepEqual(chooseView({ editor: "acode", status: null }), { view: "acode", note: "" });
   assert.equal(chooseView({ editor: "vscode", status: null }).view, "loading");
-  assert.equal(chooseView({ editor: "vscode", status: null, failed: true }).view, "friday");
+  assert.equal(chooseView({ editor: "vscode", status: null, failed: true }).view, "acode");
   const un = chooseView({ editor: "vscode", status: { ...base, supported: false, platform: "freebsd-x64" } });
-  assert.equal(un.view, "friday");
+  assert.equal(un.view, "acode");
   assert.match(un.note, /freebsd-x64/);
   assert.equal(chooseView({ editor: "vscode", status: base }).view, "install");
   assert.equal(chooseView({ editor: "vscode", status: { ...base, installing: { received: 1, total: 2, stage: "download" } } }).view, "install");

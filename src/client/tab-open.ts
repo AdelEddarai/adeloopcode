@@ -53,5 +53,5 @@ export function takeWaiting(sid: string): OpenTabAsk[] {
  * A thread picked up to drop on a coding thread's tab groups (mock o3: two threads side by side): from its sidebar row or its tab in
  * the thread strip. Carries `{ sid, invite }` as JSON; the groups open its chat as a tab where it is let go.
  */
-export const THREAD_DRAG = "application/x-friday-thread";
+export const THREAD_DRAG = "application/x-acode-thread";
 export const threadDrag = (dt: DataTransfer, sid: string, invite: string): void => dt.setData(THREAD_DRAG, JSON.stringify({ sid, invite }));

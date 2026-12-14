@@ -25,22 +25,22 @@ const opens = (url: string, headers: Record<string, string> = {}) =>
   });
 
 test("ACode on this computer answers only what carries this install's key", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-key-"));
-  const friday = await startLocal({ home, port: 0 });
+  const home = await mkdtemp(path.join(tmpdir(), "acode-key-"));
+  const acode = await startLocal({ home, port: 0 });
   t.after(async () => {
-    await friday.close();
+    await acode.close();
     await rm(home, { recursive: true, force: true });
   });
-  const port = new URL(friday.url).port;
-  const ws = friday.url.replace(/^http/, "ws");
-  const key = { [KEY_HEADER]: friday.key };
+  const port = new URL(acode.url).port;
+  const ws = acode.url.replace(/^http/, "ws");
+  const key = { [KEY_HEADER]: acode.key };
 
-  assert.ok(friday.key.length >= 32, "a key was made");
-  assert.equal((await readFile(path.join(home, "local-key"), "utf8")).trim(), friday.key);
+  assert.ok(acode.key.length >= 32, "a key was made");
+  assert.equal((await readFile(path.join(home, "local-key"), "utf8")).trim(), acode.key);
   if (process.platform !== "win32") assert.equal((await stat(path.join(home, "local-key"))).mode & 0o777, 0o600, "kept to this person's account");
 
   // A program on this computer, saying it is ACode's own page: every route that reads or changes anything.
-  const forged = { "x-friday-local": "1", origin: friday.url };
+  const forged = { "x-acode-local": "1", origin: acode.url };
   for (const [method, route] of [
     ["GET", "/api/me"],
     ["GET", "/api/sessions"],
@@ -55,51 +55,51 @@ test("ACode on this computer answers only what carries this install's key", asyn
     ["GET", "/api/version"],
     ["PUT", "/api/local/page"],
   ] as const) {
-    for (const headers of [{}, forged, { [KEY_HEADER]: "x".repeat(friday.key.length) }, { cookie: `${keyCookie(port)}=wrong` }] as Record<string, string>[]) {
-      const r = await fetch(friday.url + route, { method, headers: { ...headers, ...(method === "GET" ? {} : { "content-type": "application/json" }) }, ...(method === "GET" ? {} : { body: "{}" }) });
+    for (const headers of [{}, forged, { [KEY_HEADER]: "x".repeat(acode.key.length) }, { cookie: `${keyCookie(port)}=wrong` }] as Record<string, string>[]) {
+      const r = await fetch(acode.url + route, { method, headers: { ...headers, ...(method === "GET" ? {} : { "content-type": "application/json" }) }, ...(method === "GET" ? {} : { body: "{}" }) });
       assert.equal(r.status, 401, `${method} ${route} without the key (${JSON.stringify(Object.keys(headers))})`);
-      assert.ok(!(await r.text()).includes(friday.key));
+      assert.ok(!(await r.text()).includes(acode.key));
     }
   }
   // The terminal is a shell: its socket, the page's, a runner's and a link's are all turned away before they open.
   for (const p of ["/term?machine=here", "/ws", "/runner", "/link"]) {
     assert.equal(await opens(ws + p), false, `${p} without the key`);
-    assert.equal(await opens(ws + p, { origin: friday.url }), false, `${p} saying it is ACode's page`);
+    assert.equal(await opens(ws + p, { origin: acode.url }), false, `${p} saying it is ACode's page`);
   }
 
   // With it, as ACode's own programs send it and as its page does.
-  assert.equal((await fetch(`${friday.url}/api/me`, { headers: key })).status, 200, "the header");
-  assert.equal((await fetch(`${friday.url}/api/me`, { headers: { cookie: `other=1; ${keyCookie(port)}=${friday.key}` } })).status, 200, "the page's cookie");
+  assert.equal((await fetch(`${acode.url}/api/me`, { headers: key })).status, 200, "the header");
+  assert.equal((await fetch(`${acode.url}/api/me`, { headers: { cookie: `other=1; ${keyCookie(port)}=${acode.key}` } })).status, 200, "the page's cookie");
   assert.equal(await opens(`${ws}/term?machine=here`, key), true, "the terminal, with the key");
-  assert.equal(await opens(`${ws}/term?machine=here`, { cookie: `${keyCookie(port)}=${friday.key}`, origin: friday.url }), true, "the terminal, from ACode's page");
+  assert.equal(await opens(`${ws}/term?machine=here`, { cookie: `${keyCookie(port)}=${acode.key}`, origin: acode.url }), true, "the terminal, from ACode's page");
 
   // Another site's page is refused as before, key or no key: a browser would not send it the cookie, and this is the second wall.
-  const cross = await fetch(`${friday.url}/api/me`, { headers: { ...key, origin: "https://evil.example" } });
+  const cross = await fetch(`${acode.url}/api/me`, { headers: { ...key, origin: "https://evil.example" } });
   assert.equal(cross.status, 403);
   assert.equal(await opens(`${ws}/term?machine=here`, { ...key, origin: "https://evil.example" }), false);
-  const renamed = await new Promise<number>((resolve, reject) => http.get(`${friday.url}/api/me`, { headers: { ...key, host: "evil.example" } }, (r) => (r.resume(), resolve(r.statusCode ?? 0))).on("error", reject));
+  const renamed = await new Promise<number>((resolve, reject) => http.get(`${acode.url}/api/me`, { headers: { ...key, host: "evil.example" } }, (r) => (r.resume(), resolve(r.statusCode ?? 0))).on("error", reject));
   assert.equal(renamed, 403, "a name that resolves here");
 
   // What needs no key: whether this is ACode (a second start asks), and routes with a credential of their own, still checked.
-  assert.equal((await fetch(`${friday.url}/api/info`)).status, 200);
-  const outside = await fetch(`${friday.url}/api/outside/call`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer nope" }, body: "{}" });
+  assert.equal((await fetch(`${acode.url}/api/info`)).status, 200);
+  const outside = await fetch(`${acode.url}/api/outside/call`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer nope" }, body: "{}" });
   assert.equal(outside.status, 401, "an outside agent still needs its own token");
-  assert.equal((await fetch(`${friday.url}/api/vscode/tasks`, { headers: { "x-friday-vscode": "guess" } })).status, 401, "Code's extension still needs the token it was started with");
+  assert.equal((await fetch(`${acode.url}/api/vscode/tasks`, { headers: { "x-acode-vscode": "guess" } })).status, 401, "Code's extension still needs the token it was started with");
 
   // A browser without it is shown how to get in, and nothing else.
-  const page = await fetch(friday.url + "/");
+  const page = await fetch(acode.url + "/");
   const html = await page.text();
   assert.equal(page.status, 200);
   assert.match(html, /hasn't been let into ACode/);
-  assert.ok(!html.includes(friday.key) && !page.headers.get("set-cookie"), "the page hands nothing over");
-  assert.equal((await fetch(`${friday.url}/?session=abc`)).headers.get("set-cookie"), null);
+  assert.ok(!html.includes(acode.key) && !page.headers.get("set-cookie"), "the page hands nothing over");
+  assert.equal((await fetch(`${acode.url}/?session=abc`)).headers.get("set-cookie"), null);
 
   // A pass (the link the command opens) is traded for the cookie once, from ACode's own page only.
-  const enter = (k: string, headers: Record<string, string> = { origin: friday.url }) => fetch(`${friday.url}/api/local/enter`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ k }) });
+  const enter = (k: string, headers: Record<string, string> = { origin: acode.url }) => fetch(`${acode.url}/api/local/enter`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ k }) });
   assert.equal((await enter("nonsense")).status, 401);
   assert.equal((await enter(mintTicket("another install's key"))).status, 401);
-  assert.equal((await enter(mintTicket(friday.key, -1000))).status, 401, "past its time");
-  const pass = mintTicket(friday.key);
+  assert.equal((await enter(mintTicket(acode.key, -1000))).status, 401, "past its time");
+  const pass = mintTicket(acode.key);
   assert.equal((await enter(pass, { origin: "https://evil.example" })).status, 403, "another site's page can't spend one");
   const got = await enter(pass);
   assert.equal(got.status, 200);
@@ -107,18 +107,18 @@ test("ACode on this computer answers only what carries this install's key", asyn
   assert.match(cookie, new RegExp(`^${keyCookie(port)}=`));
   assert.match(cookie, /HttpOnly/);
   assert.match(cookie, /SameSite=Strict/);
-  assert.equal((await fetch(`${friday.url}/api/me`, { headers: { cookie: cookie.split(";")[0]! } })).status, 200, "and the cookie lets the browser in");
+  assert.equal((await fetch(`${acode.url}/api/me`, { headers: { cookie: cookie.split(";")[0]! } })).status, 200, "and the cookie lets the browser in");
   assert.equal((await enter(pass)).status, 401, "a pass works once");
-  assert.match(enterLink(friday.url, friday.key), /^http:\/\/127\.0\.0\.1:\d+\/#k=/, "after the #, which a browser never sends");
+  assert.match(enterLink(acode.url, acode.key), /^http:\/\/127\.0\.0\.1:\d+\/#k=/, "after the #, which a browser never sends");
 
   // A second start on the same folder hands back the same key, for whoever opens the ACode already running.
   const again = await startLocal({ home, port: 0 });
   assert.equal(again.already, true);
-  assert.equal(again.key, friday.key);
+  assert.equal(again.key, acode.key);
 });
 
 test("the key is the same after a restart, and made again when its file was cut short", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-key-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-key-"));
   try {
     const first = localKey(home);
     assert.equal(localKey(home), first);
@@ -135,8 +135,8 @@ test("a key is matched whole, as a header or the cookie for this port only", () 
   const key = "k".repeat(43);
   const req = (headers: Record<string, string>) => ({ headers });
   assert.ok(hasKey(req({ [KEY_HEADER]: key }), key, 4321));
-  assert.ok(hasKey(req({ cookie: `a=b; friday_key_4321=${key}` }), key, 4321));
-  assert.ok(!hasKey(req({ cookie: `friday_key_5000=${key}` }), key, 4321), "another ACode's cookie");
+  assert.ok(hasKey(req({ cookie: `a=b; acode_key_4321=${key}` }), key, 4321));
+  assert.ok(!hasKey(req({ cookie: `acode_key_5000=${key}` }), key, 4321), "another ACode's cookie");
   assert.ok(!hasKey(req({ [KEY_HEADER]: key.slice(1) }), key, 4321));
   assert.ok(!hasKey(req({ [KEY_HEADER]: "" }), key, 4321));
   assert.ok(!hasKey(req({ [KEY_HEADER]: "" }), "", 4321), "no key never matches");
@@ -191,15 +191,15 @@ test("only routes with a credential of their own, or nothing private, answer wit
 });
 
 test("the phone's listener hands on with the key, and a phone can't send one of its own", () => {
-  const h = passedHeaders({ "x-friday-key": "theirs", cookie: "friday_key_4321=theirs", accept: "*/*" }, 4321, undefined, undefined, "ours");
-  assert.equal(h["x-friday-key"], "ours");
+  const h = passedHeaders({ "x-acode-key": "theirs", cookie: "acode_key_4321=theirs", accept: "*/*" }, 4321, undefined, undefined, "ours");
+  assert.equal(h["x-acode-key"], "ours");
   assert.equal(h.cookie, undefined);
-  assert.equal(passedHeaders({ "x-friday-key": "theirs" }, 4321)["x-friday-key"], undefined);
+  assert.equal(passedHeaders({ "x-acode-key": "theirs" }, 4321)["x-acode-key"], undefined);
 });
 
 test("the runners ACode starts dial back with the key, as a header and only to this ACode", () => {
   keyServer("http://127.0.0.1:4999", "ours");
-  assert.deepEqual(dialOptions("ws://127.0.0.1:4999"), { headers: { "x-friday-key": "ours" } });
+  assert.deepEqual(dialOptions("ws://127.0.0.1:4999"), { headers: { "x-acode-key": "ours" } });
   assert.deepEqual(dialOptions("http://127.0.0.1:5000"), {});
   keyServer("http://127.0.0.1:4999", "");
   assert.deepEqual(dialOptions("http://127.0.0.1:4999"), {});

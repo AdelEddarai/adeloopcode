@@ -278,7 +278,7 @@ export function ConnectionsPage({ identity }: { identity: Identity }) {
         {isLocal() && <ChromeRow />}
         <ChannelsSection identity={identity} />
       </SetSection>
-      {/* /friday in pull request comments, under GitHub (pr-commands.ts): on your own computer, where its gh looks. */}
+      {/* /acode in pull request comments, under GitHub (pr-commands.ts): on your own computer, where its gh looks. */}
       {isLocal() && <PrCommandsSettings identity={identity} />}
       {isLocal() && <ShipSettings identity={identity} />}
     </>

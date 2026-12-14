@@ -12,11 +12,11 @@ export interface ShellWindowLike {
   innerWidth: number;
   acodeDesktop?: unknown;
   /** The bridge's name before the rename; an older desktop build still counts as desktop. */
-  fridayDesktop?: unknown;
+  acodeDesktop?: unknown;
 }
 
 export function isMobileWebShell(w: ShellWindowLike): boolean {
-  return !w.acodeDesktop && !w.fridayDesktop && w.innerWidth <= MOBILE_SHELL_MAX;
+  return !w.acodeDesktop && !w.acodeDesktop && w.innerWidth <= MOBILE_SHELL_MAX;
 }
 
 export function useMobileWebShell(): boolean {

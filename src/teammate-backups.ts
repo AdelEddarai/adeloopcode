@@ -51,7 +51,7 @@ export function cleanBackups(v: unknown, own: string, tools: readonly string[] =
   for (const raw of v) {
     const o = (typeof raw === "string" ? { tool: raw } : raw) as { tool?: unknown; model?: unknown; effort?: unknown } | null;
     const tool = typeof o?.tool === "string" ? o.tool : "";
-    if (!tools.includes(tool) || tool === own || tool === "friday" || out.some((f) => f.tool === tool)) continue;
+    if (!tools.includes(tool) || tool === own || tool === "acode" || out.some((f) => f.tool === tool)) continue;
     const t = tool as EngineTool;
     const model = typeof o!.model === "string" && ENGINE_MODEL_INFO[t]?.some((m) => m.id === o!.model) ? o!.model : undefined;
     const effort = isEngineEffort(o!.effort) && (EFFORT_LEVELS[t] ?? []).includes(o!.effort) ? o!.effort : undefined;

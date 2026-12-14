@@ -10,7 +10,7 @@ import { after, before, test } from "node:test";
 
 let dir = "";
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-hooks-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-hooks-"));
   process.env.ACODE_STATE_DIR = dir;
 });
 after(() => rm(dir, { recursive: true, force: true }));
@@ -24,7 +24,7 @@ const run = (args: string[], stdin?: string) =>
   });
 
 test("the hook script posts Claude Code's and Codex's events to the runner, says nothing and exits at once", async () => {
-  const { openACodeMcp, ensureHookShim } = await import("../src/runner/friday-mcp.js");
+  const { openACodeMcp, ensureHookShim } = await import("../src/runner/acode-mcp.js");
   const got: Record<string, unknown>[] = [];
   const mcp = await openACodeMcp({ tools: async () => ({ tools: [] }), call: async () => ({ output: "" }), hook: (e) => void got.push(e) }, process.execPath);
   try {
@@ -44,19 +44,19 @@ test("the hook script posts Claude Code's and Codex's events to the runner, says
   // Nobody listening (the runner gone): still exits 0, within its second.
   const gone = path.join(dir, "gone.url");
   await writeFile(gone, "http://127.0.0.1:9/mesh/nobody");
-  const c = await run([(await import("../src/runner/friday-mcp.js")).hookShimPath(), gone, "stop"], "{}");
+  const c = await run([(await import("../src/runner/acode-mcp.js")).hookShimPath(), gone, "stop"], "{}");
   assert.equal(c.code, 0);
   assert.ok(c.ms < 2500, `took ${c.ms} ms`);
 });
 
 test("Claude Code gets its hooks as settings, Codex as notify; what each event says about the lane", async () => {
   const { claudeHookSettings, codexNotify, hookArgs, hookNode, liveFrom } = await import("../src/runner/tool-hooks.js");
-  const t = { node: "/usr/local/bin/node", script: "/home/a b/.friday/friday-hook.mjs", urlFile: "/home/a b/.friday/mesh/x.url" };
+  const t = { node: "/usr/local/bin/node", script: "/home/a b/.acode/acode-hook.mjs", urlFile: "/home/a b/.acode/mesh/x.url" };
   const s = JSON.parse(claudeHookSettings(t)) as { hooks: Record<string, { matcher?: string; hooks: { type: string; command: string; timeout: number }[] }[]> };
   assert.deepEqual(Object.keys(s.hooks).sort(), ["Notification", "PreToolUse", "Stop", "UserPromptSubmit"]);
   assert.equal(s.hooks.PreToolUse![0]!.matcher, "*");
-  assert.equal(s.hooks.Stop![0]!.hooks[0]!.command, `"/usr/local/bin/node" "/home/a b/.friday/friday-hook.mjs" "/home/a b/.friday/mesh/x.url" stop`, "each path one quoted word");
-  assert.deepEqual(codexNotify(t), ["-c", `notify=["/usr/local/bin/node","/home/a b/.friday/friday-hook.mjs","/home/a b/.friday/mesh/x.url","codex"]`]);
+  assert.equal(s.hooks.Stop![0]!.hooks[0]!.command, `"/usr/local/bin/node" "/home/a b/.acode/acode-hook.mjs" "/home/a b/.acode/mesh/x.url" stop`, "each path one quoted word");
+  assert.deepEqual(codexNotify(t), ["-c", `notify=["/usr/local/bin/node","/home/a b/.acode/acode-hook.mjs","/home/a b/.acode/mesh/x.url","codex"]`]);
   assert.equal(hookArgs("claude", t)[0], "--settings");
   assert.deepEqual(hookArgs("cursor", t), []);
   assert.deepEqual(hookArgs("claude", null), []);

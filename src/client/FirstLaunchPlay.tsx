@@ -208,8 +208,8 @@ export function FirstLaunchPlay({ onHandOff, onDone }: { /** The sheet may show 
         {said.length > 3 ? said : ""}
       </p>
       <div className="fl-stage" aria-hidden>
-        {/* The four strokes of the mark, each theme its own (friday-mark.ts). */}
-        <svg className="fl-logo friday-mark" viewBox="0 0 100 100">
+        {/* The four strokes of the mark, each theme its own (acode-mark.ts). */}
+        <svg className="fl-logo acode-mark" viewBox="0 0 100 100">
           <path className="fm-light" d="M6.1 74.6L45 25.4L44.4 36.6L14.9 74.9Z" />
           <path className="fm-light" d="M55.6 35.4L56.3 24.9L94 74.9L85.7 74.9Z" />
           <path className="fm-light" d="M24.3 74.9L44.4 48.6L45 48.6L44.7 59.1L32.3 74.9Z" />

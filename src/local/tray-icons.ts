@@ -1,6 +1,6 @@
 /**
  * The menu bar's ACode mark (desktop-tray.ts), drawn at 18pt, 1x and 2x from the same
- * geometry as client/friday-mark.ts (the Adeloop A, traced from the logo PNG). `template`
+ * geometry as client/acode-mark.ts (the Adeloop A, traced from the logo PNG). `template`
  * is black and macOS colours it for the menu bar; the `needs` ones carry the amber dot of
  * something waiting on you, in white for a dark menu bar and black for a light one.
  */

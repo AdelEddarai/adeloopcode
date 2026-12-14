@@ -1,4 +1,4 @@
-// Friday for Chrome's rules (src/chrome-safety.ts and its copy in the extension, extension/safety.js): which clicks wait for the
+// ACode for Chrome's rules (src/chrome-safety.ts and its copy in the extension, extension/safety.js): which clicks wait for the
 // person's go-ahead, which fields a crew mate never types into, which pages it never touches, and the tool's arguments checked.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -57,11 +57,11 @@ test("password, card and one-time-code fields are never a mate's, by type, autoc
 });
 
 test("a mate never acts on Chrome's own pages, the Web Store, a file, or ACode's own page", () => {
-  const friday = "http://127.0.0.1:4321";
+  const acode = "http://127.0.0.1:4321";
   const no = ["chrome://extensions", "chrome-extension://abc/panel.html", "file:///Users/x/secret.txt", "about:blank", "https://chromewebstore.google.com/detail/x", "https://chrome.google.com/webstore/detail/x", "http://127.0.0.1:4321/", "http://localhost:4321/settings", "view-source:https://a.com", "not a url"];
   const yes = ["https://linework.app/pricing", "http://127.0.0.1:5173/", "http://localhost:3000/", "https://chrome.google.com/intl/en/chrome/"];
-  for (const u of no) (assert.ok(!pageAllowed(u, friday), u), assert.ok(!ext.pageAllowed(u, friday), `extension: ${u}`));
-  for (const u of yes) (assert.ok(pageAllowed(u, friday), u), assert.ok(ext.pageAllowed(u, friday), `extension: ${u}`));
+  for (const u of no) (assert.ok(!pageAllowed(u, acode), u), assert.ok(!ext.pageAllowed(u, acode), `extension: ${u}`));
+  for (const u of yes) (assert.ok(pageAllowed(u, acode), u), assert.ok(ext.pageAllowed(u, acode), `extension: ${u}`));
 });
 
 test("the extension keeps the same lists as ACode", () => {
@@ -125,5 +125,5 @@ test("the go-ahead card says what the click does and where", () => {
 });
 
 test("ACode's own tools still run unasked by the guard: the chrome tool's go-ahead is asked by the runner instead", () => {
-  assert.deepEqual(guardTool("mcp__friday__chrome", { action: "click", ref: 3 }, { own: ["/x"], given: [], home: "/h" }), { kind: "run" });
+  assert.deepEqual(guardTool("mcp__acode__chrome", { action: "click", ref: 3 }, { own: ["/x"], given: [], home: "/h" }), { kind: "run" });
 });

@@ -1,4 +1,4 @@
-// Friday for Chrome's link (src/chrome-link.ts): pairing with the code on screen, which requests the extension's token lets in,
+// ACode for Chrome's link (src/chrome-link.ts): pairing with the code on screen, which requests the extension's token lets in,
 // commands down its socket and their answers, and a go-ahead's one-use pass.
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
@@ -63,7 +63,7 @@ async function connected(link: ChromeLink) {
 
 test("a code pairs one Chrome once; its token is kept only as a hash", async () => {
   const store = kv();
-  const link = new ChromeLink({ kv: store, prefix: "t:", friday: "http://127.0.0.1:4321" });
+  const link = new ChromeLink({ kv: store, prefix: "t:", acode: "http://127.0.0.1:4321" });
   const { code } = link.newCode();
   assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   const r = await link.pair(code.toLowerCase().replace("-", " "), "Chrome on Mac");
@@ -75,13 +75,13 @@ test("a code pairs one Chrome once; its token is kept only as a hash", async () 
   const again = await link.pair(code, "Other");
   assert.ok("status" in again && again.status === 401);
   // Kept across a restart: a new link on the same store knows the token.
-  const later = new ChromeLink({ kv: store, prefix: "t:", friday: "http://127.0.0.1:4321" });
+  const later = new ChromeLink({ kv: store, prefix: "t:", acode: "http://127.0.0.1:4321" });
   assert.equal((await later.check(r.token))?.id, r.id);
 });
 
 test("the key left in the extension's folder pairs it with no code; a key from another start doesn't", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-ext-"));
-  const link = new ChromeLink({ kv: kv(), prefix: "t:", friday: "http://127.0.0.1:4321" });
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-ext-"));
+  const link = new ChromeLink({ kv: kv(), prefix: "t:", acode: "http://127.0.0.1:4321" });
   await link.stamp(dir);
   assert.equal(await readFile(path.join(dir, "pair.json"), "utf8").catch(() => null), null, "no extension there, nothing left");
   await writeFile(path.join(dir, "manifest.json"), "{}");
@@ -90,14 +90,14 @@ test("the key left in the extension's folder pairs it with no code; a key from a
   assert.equal(f.base, "http://127.0.0.1:4321");
   const r = await link.pair(undefined, "Chrome on Mac", f.key);
   assert.ok("token" in r && (await link.check(r.token)), "paired, and its token works");
-  const other = new ChromeLink({ kv: kv(), prefix: "t:", friday: "http://127.0.0.1:4321" });
+  const other = new ChromeLink({ kv: kv(), prefix: "t:", acode: "http://127.0.0.1:4321" });
   const no = await other.pair(undefined, "Chrome", f.key);
   assert.ok("status" in no && no.status === 401 && /earlier ACode/.test(no.error));
 });
 
 test("five wrong codes end the one on screen, and ten tries a minute is the most", async () => {
   let now = 1_000_000;
-  const link = new ChromeLink({ kv: kv(), prefix: "t:", friday: "", now: () => now });
+  const link = new ChromeLink({ kv: kv(), prefix: "t:", acode: "", now: () => now });
   const { code } = link.newCode();
   for (let i = 0; i < 5; i++) assert.ok("status" in (await link.pair("AAAA-AAAA", "")));
   const r = await link.pair(code, "");
@@ -117,14 +117,14 @@ test("five wrong codes end the one on screen, and ten tries a minute is the most
 });
 
 test("only the extension's few routes, with its token, on this computer's own address, go through as Chrome's", () => {
-  const h = (o: Record<string, string> = {}) => ({ host: "127.0.0.1:4321", origin: EXT, "x-friday-chrome": "tok", ...o });
+  const h = (o: Record<string, string> = {}) => ({ host: "127.0.0.1:4321", origin: EXT, "x-acode-chrome": "tok", ...o });
   assert.equal(chromeRequest("GET", "/api/chrome/crew", h()), "token");
   assert.equal(chromeRequest("GET", "/api/sessions/abcd1234/history", h()), "token");
   assert.equal(chromeRequest("POST", "/api/sessions/abcd1234/instruct", h()), "token");
   assert.equal(chromeRequest("POST", "/api/needs-you/answer", h()), "token");
   assert.equal(chromeRequest("POST", "/api/teammates/abcd1234/stop", h()), "token");
   // The service worker's GET may carry no Origin at all.
-  assert.equal(chromeRequest("GET", "/api/chrome/crew", { host: "localhost:4321", "x-friday-chrome": "tok" }), "token");
+  assert.equal(chromeRequest("GET", "/api/chrome/crew", { host: "localhost:4321", "x-acode-chrome": "tok" }), "token");
   // Pairing: from an extension's page only, no token needed (the code is checked).
   assert.equal(chromeRequest("POST", "/api/chrome/pair", { host: "127.0.0.1:4321", origin: EXT }), "pair");
   assert.equal(chromeRequest("POST", "/api/chrome/pair", { host: "127.0.0.1:4321" }), null);
@@ -140,7 +140,7 @@ test("only the extension's few routes, with its token, on this computer's own ad
 });
 
 test("a socket says hello with its token; without one it is closed", async () => {
-  const link = new ChromeLink({ kv: kv(), prefix: "t:", friday: "http://127.0.0.1:4321" });
+  const link = new ChromeLink({ kv: kv(), prefix: "t:", acode: "http://127.0.0.1:4321" });
   const bad = new FakeSocket();
   link.attach(bad as unknown as WebSocket);
   bad.say({ t: "hello", token: "y".repeat(43) });
@@ -149,14 +149,14 @@ test("a socket says hello with its token; without one it is closed", async () =>
   assert.equal(link.connected(), false);
   const { ws } = await connected(link);
   assert.equal(link.connected(), true);
-  assert.deepEqual(ws.sent[0], { t: "ok", friday: "http://127.0.0.1:4321", name: "Chrome on Mac" });
+  assert.deepEqual(ws.sent[0], { t: "ok", acode: "http://127.0.0.1:4321", name: "Chrome on Mac" });
   ws.say({ t: "ping" });
   assert.deepEqual(ws.sent.at(-1), { t: "pong" });
   assert.equal((await link.view()).browsers[0]?.connected, true);
 });
 
 test("a command goes down the socket and its answer comes back; a Chrome that goes answers what waited", async () => {
-  const link = new ChromeLink({ kv: kv(), prefix: "t:", friday: "" });
+  const link = new ChromeLink({ kv: kv(), prefix: "t:", acode: "" });
   const mate: ChromeMate = { id: "m1", name: "Ivy", tint: "#9a7cf0" };
   assert.match((await link.command(mate, { action: "list_tabs" })).output, /isn't connected/);
   const { ws, id } = await connected(link);
@@ -186,7 +186,7 @@ test("a command goes down the socket and its answer comes back; a Chrome that go
 });
 
 test("a click that sends waits for a go-ahead: the runner is handed a pass, which does that one click once", async () => {
-  const link = new ChromeLink({ kv: kv(), prefix: "t:", friday: "" });
+  const link = new ChromeLink({ kv: kv(), prefix: "t:", acode: "" });
   const tool = chromeTool(link, async (sid) => sid === "team", async (sid, lane) => (sid === "team" && lane === "ivy" ? { id: "m1", name: "Ivy", tint: "#9a7cf0" } : null));
   // Offered to a crew mate before any Chrome connects (its tool list is read once, at its start), and says so when called then.
   assert.equal(await tool.offered("team"), true, "offered with no Chrome connected yet");
@@ -236,7 +236,7 @@ test("a click that sends waits for a go-ahead: the runner is handed a pass, whic
 
 test("a pass is for its own lane and runs out", async () => {
   let now = 0;
-  const link = new ChromeLink({ kv: kv(), prefix: "t:", friday: "", now: () => now });
+  const link = new ChromeLink({ kv: kv(), prefix: "t:", acode: "", now: () => now });
   const p = link.passFor("team", "ivy", { action: "click", ref: 1 }, "Send");
   assert.equal(link.takePass("team", "rex", p), null);
   const q = link.passFor("team", "ivy", { action: "click", ref: 1 }, "Send");
@@ -247,13 +247,13 @@ test("a pass is for its own lane and runs out", async () => {
 });
 
 test("the extension's folder: one a person can see, kept up to date there and where an earlier ACode put it", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-chrome-folder-"));
-  assert.equal(visibleExtensionFolder("/Users/ada"), path.join("/Users/ada", "Friday", "Friday for Chrome"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-chrome-folder-"));
+  assert.equal(visibleExtensionFolder("/Users/ada"), path.join("/Users/ada", "ACode", "ACode for Chrome"));
   const from = path.join(root, "extension");
   await mkdir(from);
   await writeFile(path.join(from, "manifest.json"), '{"version":"1"}');
   const dest = visibleExtensionFolder(root);
-  const old = path.join(root, ".friday", "chrome-extension");
+  const old = path.join(root, ".acode", "chrome-extension");
   await mkdir(old, { recursive: true });
   await writeFile(path.join(old, "manifest.json"), '{"version":"0"}');
   await keepExtension(from, dest, [old]);

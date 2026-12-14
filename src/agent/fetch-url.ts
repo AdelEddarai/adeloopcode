@@ -121,7 +121,7 @@ export async function fetchUrl(raw: string, signal: AbortSignal): Promise<string
     const res = await pinnedFetch(url, {
       redirect: "manual",
       signal: AbortSignal.any([signal, timer]),
-      headers: { "user-agent": "ACodeBot/1.0 (+https://friday.app)", accept: "text/html,text/plain,application/json;q=0.9,*/*;q=0.5" },
+      headers: { "user-agent": "ACodeBot/1.0 (+https://github.com/AdelEddarai/adeloopcode)", accept: "text/html,text/plain,application/json;q=0.9,*/*;q=0.5" },
       dispatcher: pinned,
     }).catch((e: Error) => e);
     if (res instanceof Error) {

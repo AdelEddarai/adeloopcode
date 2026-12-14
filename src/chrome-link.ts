@@ -8,7 +8,7 @@ import { chromeAsk, goAheadItem, submitKind, type ChromeAsk } from "./chrome-saf
 import type { GoAhead } from "./guardrails.js";
 
 /**
- * ACode for Chrome: the person's own Chrome, paired with the Friday on this computer, where their crew mates work alongside
+ * ACode for Chrome: the person's own Chrome, paired with the ACode on this computer, where their crew mates work alongside
  * them (Arun, 2026-11-30: "I think we build something else like a chrome extension where your crew mates can work along side you
  * in the browser"). The extension is in extension/ at the repository's root, loaded unpacked (Settings › Chrome).
  *
@@ -101,7 +101,7 @@ export class ChromeLink {
    */
   private readonly autoKey = randomBytes(32).toString("base64url");
 
-  constructor(private o: { kv: ChromeKV; prefix: string; friday: string; log?: (line: string) => void; now?: () => number }) {
+  constructor(private o: { kv: ChromeKV; prefix: string; acode: string; log?: (line: string) => void; now?: () => number }) {
     this.key = `${o.prefix}chrome:browsers`;
   }
 
@@ -175,7 +175,7 @@ export class ChromeLink {
   /** The pairing key left in an extension folder Chrome loads from, with where this ACode is. */
   async stamp(dir: string): Promise<void> {
     if (!existsSync(path.join(dir, "manifest.json"))) return;
-    await writeFile(path.join(dir, PAIR_FILE), JSON.stringify({ base: this.o.friday, key: this.autoKey }), { mode: 0o600 });
+    await writeFile(path.join(dir, PAIR_FILE), JSON.stringify({ base: this.o.acode, key: this.autoKey }), { mode: 0o600 });
   }
 
   /** The browser this token is, or null. */
@@ -233,7 +233,7 @@ export class ChromeLink {
           if (was && was.ws !== ws) was.ws.close(4000, "Another Chrome connected");
           b.seen = this.now();
           await this.o.kv.hset(this.key, b.id, JSON.stringify(b)).catch(() => {});
-          ws.send(JSON.stringify({ t: "ok", friday: this.o.friday, name: b.name }));
+          ws.send(JSON.stringify({ t: "ok", acode: this.o.acode, name: b.name }));
           this.o.log?.(`${b.name} connected`);
         });
         return;
@@ -382,7 +382,7 @@ export function chromeRequest(method: string, pathname: string, h: { host?: stri
   const origin = h.origin;
   if (origin !== undefined && !extensionOrigin(origin)) return null;
   if (method === "POST" && pathname === "/api/chrome/pair") return extensionOrigin(origin) ? "pair" : null;
-  if (typeof h["x-friday-chrome"] !== "string") return null;
+  if (typeof h["x-acode-chrome"] !== "string") return null;
   return CHROME_ROUTES.some(([m, re]) => m === method && re.test(pathname)) ? "token" : null;
 }
 
@@ -408,11 +408,11 @@ export async function placeExtension(from: string, dest: string): Promise<string
 }
 
 /**
- * Where Friday puts the extension for Load unpacked: ~/Friday/Friday for Chrome, a folder a person can see and find in the picker
+ * Where ACode puts the extension for Load unpacked: ~/ACode/ACode for Chrome, a folder a person can see and find in the picker
  * Chrome opens (Arun, 2026-11-30: "make the extension folder easy to find and get on mac and others as well because it is hard to
  * load unpacked"). It was ~/.acode/chrome-extension, which macOS and Linux hide from Finder and from that picker.
  */
-export const visibleExtensionFolder = (home: string) => path.join(home, "Friday", "Friday for Chrome");
+export const visibleExtensionFolder = (home: string) => path.join(home, "ACode", "ACode for Chrome");
 
 /** Whether the folder holds this build's extension: its manifest the same as the one ACode ships. */
 export async function extensionCurrent(from: string, dest: string): Promise<boolean> {

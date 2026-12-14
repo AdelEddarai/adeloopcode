@@ -13,7 +13,7 @@ import { Runner } from "../src/runner/runner.js";
 
 let dir = "";
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-dirs-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-dirs-"));
   process.env.ACODE_EXTRA_DIRS = path.join(dir, "extra-dirs.json");
   process.env.ACODE_RUNNER_STATE = path.join(dir, "runner-state.json");
 });

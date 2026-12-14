@@ -26,7 +26,7 @@ import { pageStale } from "../src/deep-dive.js";
 import { changedSince } from "../src/runner/dive.js";
 
 test("a page is out of date when a file under it changed in a commit since, or was edited in the folder after it was written", async (t) => {
-  const dir = mkdtempSync(path.join(tmpdir(), "friday-dive-stale-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "acode-dive-stale-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, stdio: "pipe" }).toString().trim();
   git("init", "-q", "-b", "main");

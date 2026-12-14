@@ -413,12 +413,12 @@ export function ShipSettings({ identity }: { identity: Identity }) {
         <SetRow
           label="Start as soon as it's read"
           setting="tickets-auto"
-          help={`A ticket from the box, ⌘K, the Tickets list or /friday on an issue is planned first and waits for your Start. On, it starts at once. From a GitHub issue${data.linear ? " or a Linear issue" : ""}: plan, its own branch, ACode's check, another agent's review, then the pull request. You merge.`}
+          help={`A ticket from the box, ⌘K, the Tickets list or /acode on an issue is planned first and waits for your Start. On, it starts at once. From a GitHub issue${data.linear ? " or a Linear issue" : ""}: plan, its own branch, ACode's check, another agent's review, then the pull request. You merge.`}
         >
           <Switch aria-label="Start tickets as soon as they're read" checked={data.settings.autoStart} onCheckedChange={(autoStart) => void save("", { autoStart })} />
         </SetRow>
-        <SetRow label="/friday on an issue" help="Answered in the repositories /friday in PR comments answers in, through the same look every 2 minutes: your own ask starts, a collaborator's waits as a plan card." />
-        <SetRow label="The friday label" help="Turned on per project from its thread card: each labelled issue becomes a ticket and starts." />
+        <SetRow label="/acode on an issue" help="Answered in the repositories /acode in PR comments answers in, through the same look every 2 minutes: your own ask starts, a collaborator's waits as a plan card." />
+        <SetRow label="The acode label" help="Turned on per project from its thread card: each labelled issue becomes a ticket and starts." />
       </SetSection>
       <SetSection id="ci-fixer" title="CI fixer">
         <SetRow
@@ -433,8 +433,8 @@ export function ShipSettings({ identity }: { identity: Identity }) {
           <div className="prc-who" role="radiogroup" aria-label="Which pull requests">
             {(
               [
-                ["friday", "ACode's own", "The pull requests ACode opened"],
-                ["mine", "ACode's and mine", "Your open pull requests in the repositories /friday answers in, too"],
+                ["acode", "ACode's own", "The pull requests ACode opened"],
+                ["mine", "ACode's and mine", "Your open pull requests in the repositories /acode answers in, too"],
               ] as const
             ).map(([v, label, sub]) => (
               <button key={v} type="button" role="radio" aria-checked={c.scope === v} className="prc-opt" onClick={() => void save("/ci", { scope: v })}>

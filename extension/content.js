@@ -1,12 +1,12 @@
-// Friday for Chrome, in the page: reading it for a crew mate, its clicks and typing, the mate's cursor and reading ring drawn over
-// the page (after affectUI's agent cursors, as Friday's Work draws them). No bubble on text the person selects (Arun, 2026-12-02:
+// ACode for Chrome, in the page: reading it for a crew mate, its clicks and typing, the mate's cursor and reading ring drawn over
+// the page (after affectUI's agent cursors, as ACode's Work draws them). No bubble on text the person selects (Arun, 2026-12-02:
 // "get rid of this"): the right-click menu asks about a selection. It only acts when the service worker asks, which it does only for a tab in that mate's group.
 (() => {
   // Once per version: an updated extension puts its own copy in beside an orphaned older one, which no longer hears anything.
   const V = chrome.runtime.getManifest().version;
-  if (globalThis.__fridayChrome === V) return;
-  globalThis.__fridayChrome = V;
-  const S = globalThis.FridaySafety;
+  if (globalThis.__acodeChrome === V) return;
+  globalThis.__acodeChrome = V;
+  const S = globalThis.ACodeSafety;
 
   // ── Elements and what they say ──────────────────────────────────────────────────────────────────────────────────────────
   const INTERACTIVE = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=radio], [role=tab], [role=menuitem], [role=option], [role=switch], [role=combobox], [role=textbox], [contenteditable=""], [contenteditable=true]';
@@ -44,13 +44,13 @@
     }
     return { left: x, top: y, width: r.width, height: r.height, right: x + r.width, bottom: y + r.height };
   };
-  let next = Math.max(0, ...deepAll("[data-friday-ref]").map((e) => Number(e.getAttribute("data-friday-ref")) || 0));
+  let next = Math.max(0, ...deepAll("[data-acode-ref]").map((e) => Number(e.getAttribute("data-acode-ref")) || 0));
   const refOf = (el) => {
-    let r = el.getAttribute("data-friday-ref");
-    if (!r) el.setAttribute("data-friday-ref", (r = String(++next)));
+    let r = el.getAttribute("data-acode-ref");
+    if (!r) el.setAttribute("data-acode-ref", (r = String(++next)));
     return Number(r);
   };
-  const byRef = (ref) => deepAll(`[data-friday-ref="${Number(ref)}"]`)[0] || null;
+  const byRef = (ref) => deepAll(`[data-acode-ref="${Number(ref)}"]`)[0] || null;
   const clip = (s, n) => {
     const t = String(s || "").replace(/\s+/g, " ").trim();
     return t.length > n ? `${t.slice(0, n - 1)}…` : t;
@@ -288,7 +288,7 @@
     if (!q) return { ok: false, output: "Say what to find." };
     const hits = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement && !n.parentElement.closest("script, style, noscript, friday-overlay") && n.nodeValue.toLowerCase().includes(q) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+      acceptNode: (n) => (n.parentElement && !n.parentElement.closest("script, style, noscript, acode-overlay") && n.nodeValue.toLowerCase().includes(q) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
     });
     for (let n = walk.nextNode(); n && hits.length < 12; n = walk.nextNode()) {
       const el = n.parentElement;
@@ -356,15 +356,15 @@
   function consoleOf() {
     return new Promise((resolve) => {
       const on = (e) => {
-        document.removeEventListener("friday-console", on);
+        document.removeEventListener("acode-console", on);
         clearTimeout(t);
         resolve(String(e.detail || "[]"));
       };
-      const t = setTimeout(() => (document.removeEventListener("friday-console", on), resolve(null)), 800);
-      document.addEventListener("friday-console", on);
-      document.dispatchEvent(new CustomEvent("friday-console-ask"));
+      const t = setTimeout(() => (document.removeEventListener("acode-console", on), resolve(null)), 800);
+      document.addEventListener("acode-console", on);
+      document.dispatchEvent(new CustomEvent("acode-console-ask"));
     }).then((raw) => {
-      if (raw === null) return { ok: true, output: "Friday wasn't listening on this page yet: reload it (reload), then ask again; from now on it listens from the first line of every page on this site." };
+      if (raw === null) return { ok: true, output: "ACode wasn't listening on this page yet: reload it (reload), then ask again; from now on it listens from the first line of every page on this site." };
       let list = [];
       try {
         list = JSON.parse(raw);
@@ -395,7 +395,7 @@
   const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
   function overlay() {
     if (root) return root;
-    host = document.createElement("friday-overlay");
+    host = document.createElement("acode-overlay");
     host.style.cssText = "all: initial; position: fixed; inset: 0; pointer-events: none; z-index: 2147483646;";
     root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>

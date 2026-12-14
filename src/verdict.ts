@@ -59,7 +59,7 @@ export interface VerifyCheck {
   /** The whole command line as it was run, when the check is one piece of it (`rsync … && npm test && docker compose restart`). */
   line?: string;
   /** Who ran it: the agent in its turn, or ACode after it. */
-  by: "agent" | "friday";
+  by: "agent" | "acode";
   /**
    * Each step of a chained command with its own exit code and time (check-steps.ts), when ACode ran it stepped: its own check, or
    * Run it here on the agent's (then `stepsBy`, who asked, and `stepsAt`). An agent's own run has none: one exit for the line.
@@ -195,24 +195,24 @@ export function agentChecks(events: readonly SessionEvent[], lane: string, start
 }
 
 /** ACode's own run of a check (the runner's "$ cmd\n(exited N)\n…" output), as a check. */
-export function fridayCheck(kind: ClaimKind, command: string, out: string | null, ms: number): VerifyCheck {
+export function acodeCheck(kind: ClaimKind, command: string, out: string | null, ms: number): VerifyCheck {
   const text = out ?? "";
   const status = /^\$ [^\n]*\n\((exited (\d+)|timed out[^)]*)\)/.exec(text);
   const body = text.replace(/^\$ [^\n]*\n\([^)]*\)\n?/, "");
   if (!status || !status[2]) {
     const why = !text ? "it couldn't be started here" : /timed out/.test(status?.[1] ?? "") ? "it ran out of time" : /^Couldn't run it: /.test(text) ? text.slice(16, 160) : "it couldn't run here";
-    return { kind, command, by: "friday", ok: false, ran: false, tail: tailOf(body || text), why, ms };
+    return { kind, command, by: "acode", ok: false, ran: false, tail: tailOf(body || text), why, ms };
   }
   const exit = Number(status[2]);
   const counts = kind === "tests" ? testCounts(body) : {};
-  if (exit !== 0 && neverRan(body) && !Object.keys(counts).length) return { kind, command, by: "friday", ok: false, ran: false, exit, tail: tailOf(body), why: "it isn't installed here", ms };
+  if (exit !== 0 && neverRan(body) && !Object.keys(counts).length) return { kind, command, by: "acode", ok: false, ran: false, exit, tail: tailOf(body), why: "it isn't installed here", ms };
   // Its own command, so its status is its own: a non-zero one beside a summary that says none failed (a coverage threshold, an
   // unhandled error after the tests) can't be told a pass or a failure, and isn't called either.
   const read = readRun({ command, output: text, said: exit !== 0, tests: kind === "tests", isCheck: () => true });
-  if (read.state === "unsure") return { kind, command, by: "friday", ok: false, ran: false, unsure: true, exit, ...counts, tail: tailOf(body), why: read.why!, ms };
+  if (read.state === "unsure") return { kind, command, by: "acode", ok: false, ran: false, unsure: true, exit, ...counts, tail: tailOf(body), why: read.why!, ms };
   const ok = read.state === "pass";
   const names = !ok && kind === "tests" ? (failingTests(body) ?? []).slice(0, 8) : [];
-  return { kind, command, by: "friday", ok, ran: true, exit, ...counts, ...(names.length ? { failing: names } : {}), ms, tail: !ok && kind === "tests" ? tailOf(body, 60, 5000) : tailOf(body), ...failuresOf(!ok && kind === "tests", body) };
+  return { kind, command, by: "acode", ok, ran: true, exit, ...counts, ...(names.length ? { failing: names } : {}), ms, tail: !ok && kind === "tests" ? tailOf(body, 60, 5000) : tailOf(body), ...failuresOf(!ok && kind === "tests", body) };
 }
 
 /** A failed test run's failures, test by test, read from its whole output while it is still at hand (the tail keeps only its end,
@@ -223,10 +223,10 @@ const failuresOf = (failed: boolean, output: string): { failures?: TestFailure[]
 };
 
 /** What the verdict is, from what was claimed and what ran: the checks that count (ACode's run of a kind over the agent's). */
-export function decide(o: { claims: { kind: ClaimKind; words: string }[]; agent: VerifyCheck[]; friday: VerifyCheck[]; tries: number; review?: VerifyReview | undefined; walks?: readonly WalkResult[] | undefined }): { phase: Exclude<VerdictPhase, "checking">; why?: string; send: boolean } {
+export function decide(o: { claims: { kind: ClaimKind; words: string }[]; agent: VerifyCheck[]; acode: VerifyCheck[]; tries: number; review?: VerifyReview | undefined; walks?: readonly WalkResult[] | undefined }): { phase: Exclude<VerdictPhase, "checking">; why?: string; send: boolean } {
   const counted = new Map<ClaimKind, VerifyCheck>();
   for (const c of o.agent) counted.set(c.kind, c);
-  for (const c of o.friday) if (c.ran || !counted.has(c.kind)) counted.set(c.kind, c);
+  for (const c of o.acode) if (c.ran || !counted.has(c.kind)) counted.set(c.kind, c);
   const all = [...counted.values()];
   const failed = all.find((c) => c.ran && !c.ok);
   const unbacked = o.claims.find((c) => !o.agent.some((a) => a.kind === c.kind));
@@ -376,8 +376,8 @@ export function triesWords(v: Pick<VerdictBody, "sent"> & TryWhy, ladder: number
   // Said as what went back each time when it was always the same: the review, or the checks it said it ran; else the failures.
   const whys = typeof ladder === "number" ? [] : [...new Set(ladder.map(sentWhy))];
   const why = whys.length === 1 && whys[0] === "review" ? "with the review" : whys.length === 1 && whys[0] === "claim" ? "to run the checks" : "with the failures";
-  const friday = `ACode sent it back ${n === 1 ? "once" : n === 2 ? "twice" : `${n} times`} ${why}`;
-  return by ? `${friday}, then ${by} sent it back` : friday;
+  const acode = `ACode sent it back ${n === 1 ? "once" : n === 2 ? "twice" : `${n} times`} ${why}`;
+  return by ? `${acode}, then ${by} sent it back` : acode;
 }
 
 const ORDINAL = ["", "first", "second", "third", "fourth", "fifth"];
@@ -467,7 +467,7 @@ export interface AuditRow {
   claims: number;
   commit?: string;
   where: string;
-  checks: { kind: ClaimKind; command: string; by: "agent" | "friday"; ok: boolean; ran: boolean; exit?: number; passed?: number; failed?: number }[];
+  checks: { kind: ClaimKind; command: string; by: "agent" | "acode"; ok: boolean; ran: boolean; exit?: number; passed?: number; failed?: number }[];
   files: number;
   /** Put back afterwards (Undo, a rewind to before it), and when. */
   undoneAt?: number;

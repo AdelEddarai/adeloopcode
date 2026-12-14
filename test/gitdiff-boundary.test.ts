@@ -20,7 +20,7 @@ const plan = { mode: "plan" as const };
 const win = process.platform === "win32";
 
 before(async () => {
-  top = await mkdtemp(path.join(tmpdir(), "friday-gitdiff-"));
+  top = await mkdtemp(path.join(tmpdir(), "acode-gitdiff-"));
   repo = path.join(top, "repo");
   secret = path.join(top, "secret.txt");
   // Windows can't have a folder named ":", nor make a link without rights: those two ways out are Mac and Linux ones.

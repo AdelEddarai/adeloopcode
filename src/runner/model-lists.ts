@@ -122,7 +122,7 @@ async function look(tool: EngineTool): Promise<ListedModel[]> {
 }
 
 /** A folder of ACode's own with nothing in it, for the conversations opened only to read their models or prove a sign-in. */
-const PROBE_DIR = path.join(tmpdir(), "friday-model-look");
+const PROBE_DIR = path.join(tmpdir(), "acode-model-look");
 
 /** What a probe's models were: the tool's own list, as it gave it. */
 export async function probeAcp(tool: EngineTool, bin: string, timeoutMs = LOOK_MS): Promise<ListedModel[]> {
@@ -202,6 +202,6 @@ export async function openConversation(tool: EngineTool, bin: string, timeoutMs 
         }
       }
     });
-    send({ id: 0, method: "initialize", params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "friday", version: "1" } } });
+    send({ id: 0, method: "initialize", params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "acode", version: "1" } } });
   });
 }

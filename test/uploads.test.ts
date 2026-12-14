@@ -17,7 +17,7 @@ import { blobStore, s3ForTest } from "../src/blobs.js";
 
 let dir = "";
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-uploads-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-uploads-"));
 });
 after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 

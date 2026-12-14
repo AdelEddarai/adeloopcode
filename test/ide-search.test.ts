@@ -109,7 +109,7 @@ test("sameFolder is the one code-chats uses", () => {
 
 test("the extension hands the words to the IDE's symbol quick open and Find in Files", async () => {
   const { createRequire } = await import("node:module");
-  const search = createRequire(import.meta.url)("../src/vscode-ext/friday/search.js") as { symbols: (v: unknown, q: string) => Promise<void>; text: (v: unknown, q: string) => Promise<void> };
+  const search = createRequire(import.meta.url)("../src/vscode-ext/acode/search.js") as { symbols: (v: unknown, q: string) => Promise<void>; text: (v: unknown, q: string) => Promise<void> };
   const calls: unknown[][] = [];
   const vscode = { commands: { executeCommand: async (...a: unknown[]) => void calls.push(a) } };
   await search.symbols(vscode, "Foo");

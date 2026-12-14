@@ -14,13 +14,13 @@ import type { ToolContext } from "../src/agent/tools.js";
 
 test("both agents' plans parse into the same steps", () => {
   const cli = planSteps({ todos: [{ content: "Read project files", status: "completed" }, { content: "Update tokens", status: "in_progress" }, { content: "Run the build", status: "pending" }] }, true);
-  const friday = planSteps({ steps: [{ title: "Read project files", status: "completed" }, { title: "Update tokens", status: "in_progress" }, { title: "Run the build", status: "pending" }] }, true);
+  const acode = planSteps({ steps: [{ title: "Read project files", status: "completed" }, { title: "Update tokens", status: "in_progress" }, { title: "Run the build", status: "pending" }] }, true);
   assert.deepEqual(cli.map((s) => s.status), ["completed", "active", "pending"]);
   assert.deepEqual(
     cli.map((s) => s.title),
-    friday.map((s) => s.title),
+    acode.map((s) => s.title),
   );
-  assert.deepEqual(cli.map((s) => s.status), friday.map((s) => s.status));
+  assert.deepEqual(cli.map((s) => s.status), acode.map((s) => s.status));
 });
 
 test("a finished run has nothing in progress", () => {

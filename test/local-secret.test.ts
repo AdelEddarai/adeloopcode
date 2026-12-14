@@ -14,11 +14,11 @@ for (const [what, kept] of [
   ["a blank", "\n  \n"],
 ] as const) {
   test(`${what} secret file is replaced with a new key as ACode starts`, async (t) => {
-    const home = await mkdtemp(path.join(tmpdir(), "friday-secret-"));
+    const home = await mkdtemp(path.join(tmpdir(), "acode-secret-"));
     await writeFile(path.join(home, "secret"), kept);
-    const friday = await startLocal({ home, port: 0 });
+    const acode = await startLocal({ home, port: 0 });
     t.after(async () => {
-      await friday.close();
+      await acode.close();
       await rm(home, { recursive: true, force: true });
     });
     const now = (await readFile(path.join(home, "secret"), "utf8")).trim();
@@ -27,12 +27,12 @@ for (const [what, kept] of [
 }
 
 test("a good secret is kept as it is", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-secret-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-secret-"));
   const key = "k".repeat(43);
   await writeFile(path.join(home, "secret"), `${key}\n`);
-  const friday = await startLocal({ home, port: 0 });
+  const acode = await startLocal({ home, port: 0 });
   t.after(async () => {
-    await friday.close();
+    await acode.close();
     await rm(home, { recursive: true, force: true });
   });
   assert.equal((await readFile(path.join(home, "secret"), "utf8")).trim(), key);

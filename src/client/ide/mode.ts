@@ -46,7 +46,7 @@ export const toggleMode = (): void => setMode(read() === "code" ? "agents" : "co
 
 /**
  * ⌘E, and the keys inside the IDE that mean it: Agents or Code, keeping your place (Arun, 2026-11-19: "ensure code and agent
- * platform can be interconnected and streamlined for easy passing of work"). App hears it (friday:swap-mode) and knows the session
+ * platform can be interconnected and streamlined for easy passing of work"). App hears it (acode:swap-mode) and knows the session
  * and the chat: from a session in Agents it opens that session in Code, from a linked chat in Code it goes back to that session.
  * Without App to hear it (a test page), it is the plain toggle.
  */
@@ -179,7 +179,7 @@ export function isUnder(file: string, root: string): boolean {
 
 /** Switch to Code, with a file open there when one is named. */
 export function openInCode(path?: string, line?: number, opts: { review?: boolean; /** A folder that is no session's (a repo's Deep Dive): Code opens on it as it is. */ folder?: string; /** The folder the file was found in (a lane's own): Code is on it when it isn't on one holding the file. */ dir?: string } = {}): void {
-  // A session's file: Code opens that session's folder and shows the session as a linked tab (App's friday:code-session-root, the
+  // A session's file: Code opens that session's folder and shows the session as a linked tab (App's acode:code-session-root, the
   // one place it takes a session's), before the switch so it knows the mode was Agents.
   if (opts.folder) setIdeRoot(opts.folder);
   else if (path) window.dispatchEvent(new CustomEvent("acode:code-session-root", { detail: { review: !!opts.review, ...(opts.dir ? { folder: opts.dir } : {}) } }));

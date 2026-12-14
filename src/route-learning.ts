@@ -54,8 +54,8 @@ type Routed = Extract<EventBody, { type: "model.routed" }>;
 
 /** The model a run ran on, in routing's terms; null for one routing has no figures for. */
 export function ranOn(b: Routed): { tool: string; model: string } | null {
-  const tool = b.tool ?? "friday";
-  if (tool === "friday") {
+  const tool = b.tool ?? "acode";
+  if (tool === "acode") {
     const id = b.shadow ? (b.current ?? "") : b.model;
     return id === "" ? { tool, model: "base" } : id === ACODE_PRO ? { tool, model: "pro" } : null;
   }
@@ -317,7 +317,7 @@ export interface LearnedItem {
 /** Runs an option needs in a repo and kind of task before anything is said about it. */
 const SAY_AFTER = 3;
 
-const toolWords = (tool: string) => (tool === "friday" ? "ACode" : engineName(tool as EngineTool));
+const toolWords = (tool: string) => (tool === "acode" ? "ACode" : engineName(tool as EngineTool));
 
 /**
  * What routing has learnt, in words a person can check: for each repo and kind of task with two options run there at least
@@ -374,7 +374,7 @@ export function learnedView(records: RunRecord[], resets: Record<string, number>
   return items.sort((a, b) => b.runs - a.runs);
 }
 
-const benchName = (tool: string, model: string): string | null => (tool === "friday" ? (model === "pro" ? "ACode Pro" : "ACode") : (ENGINE_MODEL_INFO[tool as EngineTool]?.find((m) => m.id === model)?.label ?? null));
+const benchName = (tool: string, model: string): string | null => (tool === "acode" ? (model === "pro" ? "ACode Pro" : "ACode") : (ENGINE_MODEL_INFO[tool as EngineTool]?.find((m) => m.id === model)?.label ?? null));
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);

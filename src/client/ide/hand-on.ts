@@ -8,7 +8,7 @@ import type { Send } from "../useSession.js";
 /**
  * "Hand on to Codex now" on the column's bar (Arun, 2026-11-20, wave 5: "Claude Code may hit its limit in ~20 min · Hand on to Codex
  * now / Later"). The bar is the column's, the session is the chat's, so the press travels as a window event the chat's own screen
- * (Activity.tsx, friday:ask-lane with `run`) answers, handing over its live state. The way on is the hand-off ACode
+ * (Activity.tsx, acode:ask-lane with `run`) answers, handing over its live state. The way on is the hand-off ACode
  * already has: the other tool joins the session if it isn't in it (quickConnect, as the Pass on menu does), the turn under way is
  * stopped so two tools aren't in one folder at once, and the task goes to the other with the whole record behind it (a handoff
  * instruction, whose brief the server writes: handoffBrief). Only a tool on the person's own computer, never another sign-in of the

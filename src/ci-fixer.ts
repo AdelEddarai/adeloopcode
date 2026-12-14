@@ -15,7 +15,7 @@ import { untrusted, UNTRUSTED_NOTE } from "./untrusted.js";
  * Pure here, with the store; ship-loop.ts runs it.
  */
 
-export type CiScope = "friday" | "mine";
+export type CiScope = "acode" | "mine";
 export interface CiSettings {
   on: boolean;
   /** ACode's own pull requests only, or the person's own too. */
@@ -27,14 +27,14 @@ export interface CiSettings {
   /** Fixes a pull request a day, at most. */
   perDay: number;
 }
-export const CI_DEFAULTS: CiSettings = { on: true, scope: "friday", tries: 2, tool: "auto", perDay: 4 };
+export const CI_DEFAULTS: CiSettings = { on: true, scope: "acode", tries: 2, tool: "auto", perDay: 4 };
 const isTool = (v: unknown): v is EngineTool => typeof v === "string" && (ENGINE_TOOLS as string[]).includes(v);
 const within = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
 
 export function cleanCiSettings(input: Record<string, unknown>, prev: CiSettings = CI_DEFAULTS): CiSettings {
   return {
     on: typeof input.on === "boolean" ? input.on : prev.on,
-    scope: input.scope === "friday" || input.scope === "mine" ? input.scope : prev.scope,
+    scope: input.scope === "acode" || input.scope === "mine" ? input.scope : prev.scope,
     tries: within(input.tries, 1, 3, prev.tries),
     tool: input.tool === "auto" || isTool(input.tool) ? (input.tool as EngineTool | "auto") : prev.tool,
     perDay: within(input.perDay, 1, 10, prev.perDay),
@@ -53,7 +53,7 @@ export function mayTouch(pr: { branch: string; base: string; defaultBranch?: str
   if (!b) return { ok: false, why: "The pull request's branch couldn't be read." };
   if (pr.fork) return { ok: false, why: "The pull request's branch is on a fork, so ACode can't push to it." };
   if (b === pr.base || (pr.defaultBranch && b === pr.defaultBranch) || PROTECTED.test(b)) return { ok: false, why: `ACode never pushes to ${b}.` };
-  if (origin === "friday") return { ok: true };
+  if (origin === "acode") return { ok: true };
   if (s.scope !== "mine") return { ok: false, why: "Only ACode's own pull requests are fixed (Settings › Connections › CI fixer)." };
   if (!me || !pr.author || pr.author.toLowerCase() !== me.toLowerCase()) return { ok: false, why: "Only your own pull requests are fixed." };
   return { ok: true };
@@ -236,7 +236,7 @@ export function ciBrief(w: Pick<CiWatch, "url" | "branch" | "tries">, failures: 
 export const localRerun = (said: string): string => (/^[\s>*_-]*local re-?run:\s*(.+)$/im.exec(said ?? "")?.[1] ?? "").replace(/[`*_]+/g, "").trim().slice(0, 200);
 
 /** Hidden in every comment of the fixer's, so nothing reads it as an ask. */
-export const CI_MARK = "<!-- friday:ci-fixer -->";
+export const CI_MARK = "<!-- acode:ci-fixer -->";
 
 const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, " ").trim();

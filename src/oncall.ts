@@ -134,7 +134,7 @@ export function revertDraft(s: Pick<Suspect, "sha" | "subject" | "author" | "why
   // A CODEOWNERS owner is a GitHub handle to mention; a commit's author name isn't, so it is said, not @-ed.
   const cc = s.owners?.length ? `cc ${s.owners.slice(0, 2).join(" ")}` : s.author ? `Written by ${s.author}.` : "";
   return {
-    branch: `friday/revert-${s.sha.slice(0, 7)}`,
+    branch: `acode/revert-${s.sha.slice(0, 7)}`,
     title: `Revert "${s.subject.replace(/"/g, "'").slice(0, 200)}"`,
     body: [`Reverts ${s.sha.slice(0, 12)}.`, "", `**Why:** ${alert.title}`, "", `${s.why}. Reverting it while the cause is fixed properly.`, ...(cc ? ["", cc] : [])].join("\n"),
   };

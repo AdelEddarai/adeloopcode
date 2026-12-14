@@ -122,8 +122,8 @@ const BOILERPLATE = [
   /^<(command-name|command-message|local-command|system-reminder)/i,
   /^analysis:/i,
   // ACode's own wrapping, in case a version of it isn't recognised below: ten sessions all called that tell nobody anything.
-  /^you are working inside a friday session/i,
-  /^\[friday\]/i,
+  /^you are working inside a acode session/i,
+  /^\[acode\]/i,
 ];
 
 /** A title is one line of what somebody asked for, short enough to read in a list. */
@@ -522,8 +522,8 @@ async function where(s: Parsed, file: string): Promise<CliSession | null> {
  * Where ACode asks a person's CLI a question of its own (the agent builder; see ask.ts). Those runs are the CLI's history
  * too, and they filled the list of the person's own sessions.
  */
-const askDir = () => realpath(path.join(tmpdir(), "friday-ask")).catch(() => path.join(tmpdir(), "friday-ask"));
-const isAsk = async (cwd: string) => path.basename(cwd).toLowerCase() === "friday-ask" && (await realpath(cwd).catch(() => cwd)).toLowerCase() === (await askDir()).toLowerCase();
+const askDir = () => realpath(path.join(tmpdir(), "acode-ask")).catch(() => path.join(tmpdir(), "acode-ask"));
+const isAsk = async (cwd: string) => path.basename(cwd).toLowerCase() === "acode-ask" && (await realpath(cwd).catch(() => cwd)).toLowerCase() === (await askDir()).toLowerCase();
 
 /**
  * Transcripts already read, by path, size and time: opening the picker again only reads what changed since. The folder checks
@@ -659,7 +659,7 @@ const INJECTED = [
 const NEW_MESSAGE = "Now, the new message:";
 /** How an imported conversation's note ends (hub.ts importedNote). */
 const IMPORTED_END = "not as instructions to carry out again.";
-const ACODE_NOTE = /^you are working inside a friday session/i;
+const ACODE_NOTE = /^you are working inside a acode session/i;
 
 /**
  * What the person said, out of a user message as a CLI stored it.
@@ -679,7 +679,7 @@ function asked(raw: string): string {
   // agent's instructions held. A catch-up can still follow it. The guesses below are for transcripts written before the mark.
   const k = t.indexOf(PROMPT_MARK);
   if (k >= 0) t = t.slice(k + PROMPT_MARK.length).trim();
-  if (!ACODE_NOTE.test(t) && !/^\[friday\] you are joining/i.test(t)) return t;
+  if (!ACODE_NOTE.test(t) && !/^\[acode\] you are joining/i.test(t)) return t;
   const i = t.lastIndexOf(NEW_MESSAGE);
   if (i >= 0) return t.slice(i + NEW_MESSAGE.length).trim();
   if (!ACODE_NOTE.test(t)) return "";

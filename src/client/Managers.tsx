@@ -58,7 +58,7 @@ export { managerFor } from "./project-captain.js";
 
 /** Every Captain, read now and every few seconds while the window is showing, with what changes them. */
 /** Said when one list of Captains changes one, so every other list on the page reads again. */
-const MANAGERS_CHANGED = "friday-managers-changed";
+const MANAGERS_CHANGED = "acode-managers-changed";
 
 export function useManagers(identity: Identity, enabled = true) {
   const [managers, setManagers] = useState<ManagerView[]>([]);

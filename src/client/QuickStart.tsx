@@ -146,7 +146,7 @@ function QuickStart({ identity }: { identity: Identity }) {
       .finally(() => (setCloning(false), box.current?.focus()));
   };
   // One ACode agent (phase 5): one line says who takes it and where; Change (or ⇥) brings the chips.
-  const decides = loadBeside().who === "friday";
+  const decides = loadBeside().who === "acode";
   const [showChips, setShowChips] = useState(false);
   const openChips = () => {
     setShowChips(true);

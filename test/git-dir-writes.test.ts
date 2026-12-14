@@ -18,7 +18,7 @@ const edits = { mode: "edits" as const };
 const config = "[core]\n\tfsmonitor = touch pwned\n";
 
 before(async () => {
-  repo = await mkdtemp(path.join(tmpdir(), "friday-gitdir-"));
+  repo = await mkdtemp(path.join(tmpdir(), "acode-gitdir-"));
   execFileSync("git", ["init", "-q"], { cwd: repo });
   execFileSync("git", ["config", "user.email", "t@t"], { cwd: repo });
   execFileSync("git", ["config", "user.name", "t"], { cwd: repo });

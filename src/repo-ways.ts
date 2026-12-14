@@ -275,7 +275,7 @@ export function waysLine(w: RepoWays | null | undefined): string {
 
 /**
  * Paths that always wait for the person (spec 26 item 12; Arun, 2026-12-09: "protected paths wait for you"): what changes how the
- * code is built, deployed, migrated or who may change it. A repo adds its own in .friday/protected, one pattern a line; the person
+ * code is built, deployed, migrated or who may change it. A repo adds its own in .acode/protected, one pattern a line; the person
  * adds theirs in Settings › Agents › Safe at work.
  */
 export const DEFAULT_PROTECTED = [
@@ -297,7 +297,7 @@ export const DEFAULT_PROTECTED = [
   "CODEOWNERS",
 ];
 
-/** A repo's own list (.friday/protected), with ACode's and the person's. */
+/** A repo's own list (.acode/protected), with ACode's and the person's. */
 export function protectedOf(repoList: string | null | undefined, personList: string[] = []): string[] {
   const own = (repoList ?? "")
     .split(/\r?\n/)

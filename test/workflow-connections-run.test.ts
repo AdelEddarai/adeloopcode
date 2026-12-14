@@ -13,12 +13,12 @@ process.env.ACODE_MINE = "1";
 process.env.ACODE_TEAMMATES_DRY = "1";
 
 async function harness(t: TestContext) {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-connections-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-connections-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => { await app.close(); await kv.close(); await rm(home, { recursive: true, force: true }); });
   const call = async (p: string, body?: unknown) => {
-    const r = await fetch(`${app.url}${p}`, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const r = await fetch(`${app.url}${p}`, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
     assert.ok(r.ok, `${p}: ${await r.clone().text()}`);
     return r.json();
   };

@@ -1,10 +1,10 @@
-/* Friday for Chrome's side panel, in Friday's own look: its colours, round faces and type, light and dark. A quiet room with living
+/* ACode for Chrome's side panel, in ACode's own look: its colours, round faces and type, light and dark. A quiet room with living
    faces: who is in Chrome and what each is doing is the one moving thing; everything else sits still. */
 :root {
   --bg: #fafaf9; --side: #f3f3f1; --card: #ffffff; --chip: #f1f0ec; --hover: #ebeae6;
   --line: rgb(0 0 0 / .07); --line-2: rgb(0 0 0 / .12);
   --ink: #1a1a1a; --ink-2: #3d3d3b; --muted: #6b6a66; --faint: #a3a19c; --inkbtn: #1a1a1a; --onink: #fff;
-  /* The accent, Cobalt, as in Friday (style.css): primary buttons and the send button. */
+  /* The accent, Cobalt, as in ACode (style.css): primary buttons and the send button. */
   --acc: #2563eb; --acc-hover: #1d4ed8; --on-acc: #fff;
   --live: #2563eb; --amber: #9a5507; --amber-t: #fbf1e1; --red: #c53030; --green: #137337; --green-t: #e7f3ec;
   --font: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;

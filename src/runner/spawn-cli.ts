@@ -429,7 +429,7 @@ export class WarmClaude {
     const model = this.proc && this.spoke ? modelSwap(this.key, key) : undefined;
     if (model !== undefined && this.proc) {
       const proc = this.proc;
-      const rid = `friday-model-${randomUUID().slice(0, 8)}`;
+      const rid = `acode-model-${randomUUID().slice(0, 8)}`;
       const timer = setTimeout(() => this.asks.delete(rid), 30_000);
       timer.unref?.();
       this.asks.set(rid, (r) => {
@@ -448,7 +448,7 @@ export class WarmClaude {
     this.spoke = false;
     proc.stdin!.on("error", () => {});
     // What it answers to with `/`, asked before anything else as the Agent SDK does. Kept from the last process meanwhile.
-    const rid = `friday-init-${randomUUID().slice(0, 8)}`;
+    const rid = `acode-init-${randomUUID().slice(0, 8)}`;
     const known = new Promise<ClaudeCommand[] | null>((resolve) => {
       const timer = setTimeout(() => this.asks.delete(rid) && resolve(null), 30_000);
       timer.unref?.();
@@ -863,7 +863,7 @@ export class WarmAcp {
         // which isn't known here: started here, without it, the note led the first message and named the conversation.
         if (!how.resumeId) return kept;
         const cwd = how.opts.cwd ?? process.cwd();
-        const s = await call("friday-open", `${JSON.stringify({ id: "friday-open", method: "thread/resume", params: { threadId: how.resumeId, cwd } })}\n`);
+        const s = await call("acode-open", `${JSON.stringify({ id: "acode-open", method: "thread/resume", params: { threadId: how.resumeId, cwd } })}\n`);
         const threadId = typeof s?.result?.thread?.id === "string" ? s.result.thread.id : "";
         if (s?.result && threadId) Object.assign(kept, { sessionId: threadId, res: s.result, fresh: false });
         return kept;
@@ -872,7 +872,7 @@ export class WarmAcp {
       const load = !!how.resumeId && !!kept.caps.loadSession;
       if (how.resumeId && !load) return kept;
       const params = { cwd: how.opts.cwd ?? process.cwd(), mcpServers: mcpForAgent(how.mcpServers, kept.caps) };
-      const s = await call("friday-open", `${JSON.stringify({ jsonrpc: "2.0", id: "friday-open", method: load ? "session/load" : "session/new", params: load ? { ...params, sessionId: how.resumeId } : params })}\n`);
+      const s = await call("acode-open", `${JSON.stringify({ jsonrpc: "2.0", id: "acode-open", method: load ? "session/load" : "session/new", params: load ? { ...params, sessionId: how.resumeId } : params })}\n`);
       const sessionId = load ? how.resumeId! : typeof s?.result?.sessionId === "string" ? s.result.sessionId : "";
       // One it couldn't open (not signed in, a conversation gone) is the turn's to open, and to say why it couldn't.
       if (s?.result && sessionId) Object.assign(kept, { sessionId, res: s.result, fresh: !load });

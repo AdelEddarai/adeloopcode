@@ -189,7 +189,7 @@ export function registerBeside(deps: {
       // The corner is frosted glass; the island is its own black (or themed) shape, drawn by the page.
       ...(process.platform === "darwin" && !isle ? { vibrancy: "popover" as const, visualEffectState: "active" as const, roundedCorners: true } : {}),
       ...(process.platform === "darwin" && isle ? { roundedCorners: false } : {}),
-      webPreferences: { contextIsolation: true, sandbox: true, preload: deps.preload, backgroundThrottling: false },
+      webPreferences: { contextIsolation: true, sandbox: true, preload: deps.preload },
     });
     // At the notch it sits over the menu bar; the others float over windows. Over a full-screen app only the corner shows (the
     // notch and the Dock's island would cover what you're watching).

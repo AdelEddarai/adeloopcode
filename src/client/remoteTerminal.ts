@@ -140,7 +140,7 @@ export async function laneTerminalApi(machine?: string): Promise<TermApi | undef
   // Another of your computers, by its id, in the open-source edition (EngineInfo.computer): its screen is there.
   if (/^[0-9a-f]{16}$/.test(machine)) return remote(machine);
   const token = linkToken();
-  const r = (await fetch("/api/machines", { credentials: "same-origin", headers: token ? { "x-friday-link": token } : {} })
+  const r = (await fetch("/api/machines", { credentials: "same-origin", headers: token ? { "x-acode-link": token } : {} })
     .then((x) => x.json())
     .catch(() => null)) as { machines?: { id: string; connected: boolean; machine?: { name?: string } }[] } | null;
   const there = r?.machines?.find((m) => m.connected && m.machine?.name === machine);

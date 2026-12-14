@@ -25,7 +25,7 @@ test("asked, working and replied, then nothing once every one has answered", () 
 
 test("a draft to send waits on the person until they write to its crew mate", async () => {
   const { pendingDraft } = await import("../src/client/crew-waiting.js");
-  const call = { id: "c1", name: "mcp__friday__propose_send", arguments: JSON.stringify({ via: "Email", to: "ana@example.com", subject: "FAQ", body: "Here is the FAQ." }) };
+  const call = { id: "c1", name: "mcp__acode__propose_send", arguments: JSON.stringify({ via: "Email", to: "ana@example.com", subject: "FAQ", body: "Here is the FAQ." }) };
   const events = [ev(1, "kit", { type: "instruction", text: "Email Ana the FAQ", interrupt: false }, "human"), ev(2, "kit", { type: "agent.message", text: "", toolCalls: [call] })];
   assert.deepEqual(pendingDraft(events, "kit"), { id: "c1", via: "Email", to: "ana@example.com", subject: "FAQ", body: "Here is the FAQ." });
   assert.equal(pendingDraft([...events, ev(3, "kit", { type: "instruction", text: "Send it", interrupt: false }, "human")], "kit"), null);

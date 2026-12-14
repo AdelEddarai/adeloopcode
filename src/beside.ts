@@ -1,5 +1,5 @@
 /**
- * ACode beside you (spec 23; Arun, 2026-12-08: "i want friday to be able to live within the users machine… basically live and
+ * ACode beside you (spec 23; Arun, 2026-12-08: "i want acode to be able to live within the users machine… basically live and
  * help with building"): what you are on in another app, read the moment ⌘⇧Space is pressed, so the box already knows it; and who
  * should take what you type there: a coding tool for code, a crew mate for simple tasks ("crew mates can help with simple tasks
  * and coding for obviously coding tasks").
@@ -11,7 +11,7 @@
 import type { SessionEvent } from "./types.js";
 
 /** What kind of app is in front: it decides what can be read from it and who is likely to help. */
-export type AppKind = "terminal" | "editor" | "browser" | "mail" | "chat" | "design" | "friday" | "other";
+export type AppKind = "terminal" | "editor" | "browser" | "mail" | "chat" | "design" | "acode" | "other";
 
 /** The raw facts read from the app in front (beside-read.ts), before they are made into a line and a note. */
 export interface SeenRaw {
@@ -65,7 +65,7 @@ const NAMES: [RegExp, AppKind][] = [
   [/^(mail|outlook|microsoft outlook|spark|superhuman)$/i, "mail"],
   [/^(slack|discord|microsoft teams|telegram|whatsapp)$/i, "chat"],
   [/^(figma|sketch|linear)$/i, "design"],
-  [/^friday( \d+)?$/i, "friday"],
+  [/^acode( \d+)?$/i, "acode"],
 ];
 
 export function appKind(app: string, bundle?: string): AppKind {
@@ -157,7 +157,7 @@ const localPage = (url: string) => /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)
 /** The raw facts as the box's line and the note sent with the task. Long text is cut: the note is a pointer, not a dump. */
 export function seenFrom(raw: SeenRaw): Seen | null {
   const kind = appKind(raw.app, raw.bundle);
-  if (kind === "friday" || !raw.app.trim()) return null;
+  if (kind === "acode" || !raw.app.trim()) return null;
   const app = raw.app.trim();
   const parts: string[] = [];
   const note: string[] = [];

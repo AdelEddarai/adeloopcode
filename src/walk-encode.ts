@@ -20,8 +20,8 @@ export async function encodeWalk(run: (js: string) => Promise<unknown>, frames: 
   let gif: string | undefined;
   let still: string | undefined;
   for (const bitrate of [2_500_000, 1_200_000, 600_000]) {
-    await run("window.__fridayClip = []; 0");
-    for (let i = 0; i < frames.length; i += 20) await run(`window.__fridayClip.push(...${JSON.stringify(frames.slice(i, i + 20))}); 0`);
+    await run("window.__acodeClip = []; 0");
+    for (let i = 0; i < frames.length; i += 20) await run(`window.__acodeClip.push(...${JSON.stringify(frames.slice(i, i + 20))}); 0`);
     const first = gif === undefined;
     const out = (await run(encodeScript({ width: o.width, height: o.height, durationMs: o.durationMs, fps: CLIP.fps, bitrate, beats: o.beats, ...(o.mp4 ? { mp4: true } : {}), ...(first && o.gif ? { gif: { tries: gifTries(o.width, o.height), maxBytes: GIF_MAX_BYTES } } : {}), ...(first && o.still !== undefined ? { still: o.still } : {}) }))) as { data?: string; gif?: string; mp4?: string; still?: string; error?: string } | null;
     if (first) {

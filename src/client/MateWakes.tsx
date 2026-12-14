@@ -94,7 +94,7 @@ export default function MateWakes({ identity, lane }: { identity: Identity; lane
       .then((r) => live && setConns(r.servers.filter((s) => s.enabled)))
       .catch(() => {});
     // The Slack agent hands "ask <name>" in Slack to the mate already (channels/slack-agent.ts): shown, not set here.
-    void api<{ slack?: { connected?: boolean } }>(identity, "/api/channels", { headers: { "x-friday-local": "1" } })
+    void api<{ slack?: { connected?: boolean } }>(identity, "/api/channels", { headers: { "x-acode-local": "1" } })
       .then((r) => live && setSlack(!!r.slack?.connected))
       .catch(() => {});
     return () => void (live = false);

@@ -23,8 +23,8 @@ test("a working row's step is the first working agent's, in its few words; none 
 });
 
 let seq = 0;
-const ev = (body: Record<string, unknown>, lane?: string): SessionEvent => ({ seq: ++seq, ts: seq * 1000, actor: { kind: "system", id: "friday", name: "ACode" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
-const tests = (runs: Record<string, unknown>[], lane?: string) => ev({ type: "proof.tests", run: 1, by: "friday", runs }, lane);
+const ev = (body: Record<string, unknown>, lane?: string): SessionEvent => ({ seq: ++seq, ts: seq * 1000, actor: { kind: "system", id: "acode", name: "ACode" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
+const tests = (runs: Record<string, unknown>[], lane?: string) => ev({ type: "proof.tests", run: 1, by: "acode", runs }, lane);
 const status = (stage: string, extra: Record<string, unknown> = {}, lane?: string) => ev({ type: "proof.status", stage, tests: true, asked: true, ...extra }, lane);
 
 test("the check of a run: nothing yet, checking, passed with its count, failed with the first failure", () => {

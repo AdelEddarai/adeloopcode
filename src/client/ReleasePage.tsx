@@ -24,7 +24,7 @@ import "./land-release.css";
 interface Look {
   top: string;
   name: string;
-  source: "repo" | "friday" | "default";
+  source: "repo" | "acode" | "default";
   error?: string;
   version: string;
   checklist: Checklist;
@@ -105,7 +105,7 @@ export default function ReleasePage({ identity, root: asked, recents, onPick }: 
     );
 
   const state = look ? releaseState(look.checklist, look.results) : null;
-  const where = look ? (look.source === "repo" ? ".friday/release.json" : look.source === "friday" ? "ACode's own release steps" : "ACode's default checklist") : "";
+  const where = look ? (look.source === "repo" ? ".acode/release.json" : look.source === "acode" ? "ACode's own release steps" : "ACode's default checklist") : "";
 
   const gateRow = (g: Gate) => {
     const r = look!.results[g.id] ?? { id: g.id, state: "wait" as const };
@@ -223,7 +223,7 @@ export default function ReleasePage({ identity, root: asked, recents, onPick }: 
                     <>
                       {" · "}
                       <button type="button" className="lr-link" onClick={() => void call("release.save").then(() => call("release.read", {}, ""))}>
-                        Save as .friday/release.json
+                        Save as .acode/release.json
                       </button>
                     </>
                   )}

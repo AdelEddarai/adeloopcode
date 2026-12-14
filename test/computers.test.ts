@@ -32,12 +32,12 @@ test("another computer reaches its link, its agents' runners and a turn's files:
     assert.ok(!computerAllowed(m, p), `${m} ${p}`);
   }
   // It is said which computer it is, as only the listener can: whatever it sent of its own is dropped.
-  const h = passedHeaders({ "x-friday-device": "forged", authorization: "Bearer x" }, 4321, { id: "0123456789abcdef", name: "Maya’s Mac mini", kind: "computer", hash: "", at: 0, seen: 0 });
-  assert.equal(h["x-friday-via"], "computer");
-  assert.equal(h["x-friday-device"], "0123456789abcdef");
-  assert.equal(decodeURIComponent(String(h["x-friday-device-name"])), "Maya’s Mac mini");
+  const h = passedHeaders({ "x-acode-device": "forged", authorization: "Bearer x" }, 4321, { id: "0123456789abcdef", name: "Maya’s Mac mini", kind: "computer", hash: "", at: 0, seen: 0 });
+  assert.equal(h["x-acode-via"], "computer");
+  assert.equal(h["x-acode-device"], "0123456789abcdef");
+  assert.equal(decodeURIComponent(String(h["x-acode-device-name"])), "Maya’s Mac mini");
   assert.equal(h.authorization, undefined);
-  assert.equal(passedHeaders({}, 4321)["x-friday-via"], "phone");
+  assert.equal(passedHeaders({}, 4321)["x-acode-via"], "phone");
 });
 
 /** A socket as far as LocalLinks sees one. */
@@ -62,7 +62,7 @@ test("only a paired computer links, and calls go to it and come back with its an
   assert.equal(stranger.closed?.[0], 4003);
 
   const ws = new FakeWs();
-  links.accept(ws as never, { headers: { "x-friday-via": "computer", "x-friday-device": "0123456789abcdef", "x-friday-device-name": encodeURIComponent("Mac mini") } } as never);
+  links.accept(ws as never, { headers: { "x-acode-via": "computer", "x-acode-device": "0123456789abcdef", "x-acode-device-name": encodeURIComponent("Mac mini") } } as never);
   ws.emit("message", JSON.stringify({ kind: "hello", machine: { name: "mini", platform: "darwin" }, tools: [{ tool: "claude", name: "Claude Code", loggedIn: true }] }));
   assert.deepEqual(ws.sent[0], { kind: "linked", owner: { id: "local", name: "Maya" } });
   assert.deepEqual(await links.machineToken("local", "0123456789abcdef"), { token: "0123456789abcdef", label: "Mac mini" });

@@ -13,7 +13,7 @@ import "./quick-start.css";
 /**
  * ACode beside you's corner window (spec 23, phase 2; desktop-beside.ts): what is worth seeing while you work in another app,
  * newest on top, each its own small card. A crew mate's task from the ⌘⇧Space box, working and then its answer, with a reply line
- * (Arun, 2026-12-08: "the responses… can happen in the side card thing… but also with the option to open in friday"); a thread that
+ * (Arun, 2026-12-08: "the responses… can happen in the side card thing… but also with the option to open in acode"); a thread that
  * finished or needs you, with Open; a command that failed in Terminal or iTerm, with Fix it and Why?. Its page stays loaded while
  * ACode runs: it reads how threads stand (useAttention, quiet here), tells the window what finished or waits, and keeps the menu
  * bar's mark and count right (the menu bar's own panel is gone: Arun, 2026-12-08, "we should get rid of this then").

@@ -24,7 +24,7 @@ import { MAIN_LANE, type SessionEvent } from "./types.js";
 
 export const HANDOFF_KIND = "handoff";
 export const HANDOFF_VERSION = 1;
-export const HANDOFF_FILE = "friday-handoff.json";
+export const HANDOFF_FILE = "acode-handoff.json";
 /** Past this, the patch is too big to send in a file; the rest is listed by name. */
 export const PATCH_MAX = 2_000_000;
 export const HANDOFF_MAX_BYTES = 4_000_000;
@@ -43,7 +43,7 @@ export interface HandoffAgent {
 }
 
 export interface HandoffBundle {
-  friday: typeof HANDOFF_KIND;
+  acode: typeof HANDOFF_KIND;
   version: number;
   title: string;
   made: string;
@@ -192,7 +192,7 @@ export async function makeHandoff(
     mine.reduce((acc, f) => acc.split(f).join("."), t);
   const before = s.lastSeq + 1;
   return {
-    friday: HANDOFF_KIND,
+    acode: HANDOFF_KIND,
     version: HANDOFF_VERSION,
     title: s.title,
     made: (o.now ?? new Date()).toISOString(),
@@ -240,7 +240,7 @@ export function readHandoff(raw: unknown): HandoffBundle | string {
     }
   }
   const b = v as Record<string, unknown> | null;
-  if (!b || typeof b !== "object" || b.friday !== HANDOFF_KIND)
+  if (!b || typeof b !== "object" || b.acode !== HANDOFF_KIND)
     return "That isn't a ACode handoff file.";
   if (typeof b.version !== "number" || b.version > HANDOFF_VERSION)
     return "That handoff was made by a newer ACode. Update ACode to pick it up.";
@@ -249,7 +249,7 @@ export function readHandoff(raw: unknown): HandoffBundle | string {
   const r = (b.repo ?? {}) as Record<string, unknown>;
   const base = s(r.base, 64);
   return {
-    friday: HANDOFF_KIND,
+    acode: HANDOFF_KIND,
     version: b.version,
     title: s(b.title, 200) || "A handoff",
     made: s(b.made, 40),
@@ -360,7 +360,7 @@ export async function checkPickUp(
   let applies: boolean | null = null;
   if (b.patch && hasBase) {
     // Tried in a throwaway index on that commit: the folder and its own index stay as they are.
-    const idx = path.join(top, ".git", `friday-handoff-check-${process.pid}`);
+    const idx = path.join(top, ".git", `acode-handoff-check-${process.pid}`);
     try {
       await run("git", ["read-tree", b.repo.base!], {
         cwd: top,

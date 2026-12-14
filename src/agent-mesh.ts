@@ -48,7 +48,7 @@ export { meshHead } from "./mesh-note.js";
  * The agents in one session talking to each other (docs/agent-to-agent.md).
  *
  * Claude Code, Codex, Cursor, the ACP tools, a local model and ACode Code each work in their own lane. Every coding tool a
- * runner starts is given an MCP server named `friday` (runner/friday-mcp.ts) whose tools come here over the runner's own
+ * runner starts is given an MCP server named `acode` (runner/acode-mcp.ts) whose tools come here over the runner's own
  * connection, so the server knows which session and lane is calling; ACode Code calls the same methods directly. Each call
  * becomes events in the session's log: a message is an instruction on the other agent's lane, carrying a MeshNote, so it
  * queues, wakes an idle agent and waits for a busy one like any other instruction, and the people watching see every exchange
@@ -128,7 +128,7 @@ export const BUSY_ASK_WAIT_MS = 90_000;
 export const ASK_WAIT_MAX_MS = 15 * 60_000;
 const MAX_TEXT = 8000;
 
-const FRIDAY: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const ACODE: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const agentActor = (name: string): ActorRef => ({ id: "agent", name, kind: "agent" });
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
@@ -144,7 +144,7 @@ const lanesOf = (s: SessionState) => {
   return all;
 };
 
-/** An MCP tool as the `friday` server lists it (tools/list). */
+/** An MCP tool as the `acode` server lists it (tools/list). */
 export interface MeshToolDef {
   name: string;
   description: string;
@@ -187,7 +187,7 @@ export type HandOffFn = (sid: string, from: string, req: { to: string; reason: s
 const obj = (properties: Record<string, unknown>, required: string[]) => ({ type: "object", properties, required, additionalProperties: false });
 const TO = { type: "string", description: "The other agent's name as the session shows it (from list_agents). A recognisable part works too: \"codex\", \"review\"." };
 
-/** The tools, as every coding tool's `friday` MCP server offers them. ACode Code has the same ones as its own tools. */
+/** The tools, as every coding tool's `acode` MCP server offers them. ACode Code has the same ones as its own tools. */
 export const MESH_TOOLS: MeshToolDef[] = [
   {
     name: "list_agents",
@@ -359,7 +359,7 @@ export const MESH_TOOLS: MeshToolDef[] = [
   PROOF_TOOL as MeshToolDef,
   {
     name: "check_messages",
-    description: "Read what has come in for you while you work: messages and questions other agents sent you, the team's updates, and files another agent is changing that you changed too. Without this they reach you only when your current turn ends. Check between steps of a long task, and whenever a friday tool says something is waiting.",
+    description: "Read what has come in for you while you work: messages and questions other agents sent you, the team's updates, and files another agent is changing that you changed too. Without this they reach you only when your current turn ends. Check between steps of a long task, and whenever a acode tool says something is waiting.",
     inputSchema: obj({}, []),
     annotations: { readOnlyHint: false, openWorldHint: false },
   },
@@ -448,11 +448,11 @@ export const MESH_TOOLS: MeshToolDef[] = [
 ];
 
 /**
- * What the `friday` MCP server tells a tool about itself as it connects (the MCP `instructions` field). The agents stay in touch as
+ * What the `acode` MCP server tells a tool about itself as it connects (the MCP `instructions` field). The agents stay in touch as
  * they work (Arun, 2026-10-20: "constantly updating and stuff like checking up on each other").
  */
 export const MESH_INSTRUCTIONS =
-  "You are one of several agents in a ACode session; people watch all of you live. These tools keep an open line to the other agents: list_agents to see who is here and what each is doing, check_messages to read what came in for you (messages also reach you while you work, so there is no need to keep checking), post_update to tell everyone what you finished or changed without interrupting them, message_agent to tell one agent something it must act on, message_team to tell several or everyone at once, ask_agent to ask one and wait for its answer, reply_to_agent to answer a question asked of you, wait_for_agent to wait until another finishes work yours depends on, show_preview to open a page you started (a dev server on localhost) in the session's Preview panel for the people here, preview_screenshot to see it yourself (never launch Chrome or install a browser to look), list_tasks, claim_task, post_proof and finish_task for the session's shared task board (take the next ready task when you finish one), read_notes and write_note for the session's shared notes, claim_files before you change files others may be changing (and release_files when done), wake_me_when to be woken when what you wait on happens (another agent's turn, a board task, a job you left running) instead of ending on 'waiting' for a person to check back, hand_off to pass work on, and list_sessions, read_session, message_session and ask_session for the other ACode sessions (threads) your person is in: tell one when you change something it builds on, and when you need something another thread knows (what it changed or decided, how something it built works), ask it with ask_session on your own, without checking with the person first, rather than guessing or working it out again. Stay in touch without chatter, since every message and tool call costs usage: post_update once when you finish your task, and whenever you change something others build on (an interface, a shared file, a schema); when your work depends on another agent, read what it posted, ask it or wait_for_agent rather than guessing or stopping. Check before you edit a file another agent may be changing. Your own sub-agents are helpers inside your task, in your folder; the agents here are teammates with folders of their own, for work that runs alongside yours. These friday tools are yours, not your sub-agents': they report to you, and you speak for them. Keep going until your task is fully done. Don't chat: every message shows in the session's feed. Before you start a piece of work, check list_tasks and what the others are on; if another agent already has it, take something else or ask the lead. When you finish, open your last message with one line: what changed, how many files, and whether the tests pass; the detail goes after it. Prove a change before you call it done: run the tests that cover it, open anything that shows on screen with show_preview, then post_proof (what you did, what you checked, what is still uncertain, and the page for a change on screen); ACode shows it beside your name for the person to read instead of your diff. What was decided here, and how a question was answered, stands: if you're asked to go against it, say so and ask before you act.";
+  "You are one of several agents in a ACode session; people watch all of you live. These tools keep an open line to the other agents: list_agents to see who is here and what each is doing, check_messages to read what came in for you (messages also reach you while you work, so there is no need to keep checking), post_update to tell everyone what you finished or changed without interrupting them, message_agent to tell one agent something it must act on, message_team to tell several or everyone at once, ask_agent to ask one and wait for its answer, reply_to_agent to answer a question asked of you, wait_for_agent to wait until another finishes work yours depends on, show_preview to open a page you started (a dev server on localhost) in the session's Preview panel for the people here, preview_screenshot to see it yourself (never launch Chrome or install a browser to look), list_tasks, claim_task, post_proof and finish_task for the session's shared task board (take the next ready task when you finish one), read_notes and write_note for the session's shared notes, claim_files before you change files others may be changing (and release_files when done), wake_me_when to be woken when what you wait on happens (another agent's turn, a board task, a job you left running) instead of ending on 'waiting' for a person to check back, hand_off to pass work on, and list_sessions, read_session, message_session and ask_session for the other ACode sessions (threads) your person is in: tell one when you change something it builds on, and when you need something another thread knows (what it changed or decided, how something it built works), ask it with ask_session on your own, without checking with the person first, rather than guessing or working it out again. Stay in touch without chatter, since every message and tool call costs usage: post_update once when you finish your task, and whenever you change something others build on (an interface, a shared file, a schema); when your work depends on another agent, read what it posted, ask it or wait_for_agent rather than guessing or stopping. Check before you edit a file another agent may be changing. Your own sub-agents are helpers inside your task, in your folder; the agents here are teammates with folders of their own, for work that runs alongside yours. These acode tools are yours, not your sub-agents': they report to you, and you speak for them. Keep going until your task is fully done. Don't chat: every message shows in the session's feed. Before you start a piece of work, check list_tasks and what the others are on; if another agent already has it, take something else or ask the lead. When you finish, open your last message with one line: what changed, how many files, and whether the tests pass; the detail goes after it. Prove a change before you call it done: run the tests that cover it, open anything that shows on screen with show_preview, then post_proof (what you did, what you checked, what is still uncertain, and the page for a change on screen); ACode shows it beside your name for the person to read instead of your diff. What was decided here, and how a question was answered, stands: if you're asked to go against it, say so and ask before you act.";
 
 /**
  * A page on this machine from what an agent gave (http://localhost:5173/x, localhost:5173, 5173), as the Preview opens it.
@@ -546,7 +546,7 @@ export function computerAsk(args: Record<string, unknown>, mine: boolean): MeshR
 }
 
 /**
- * The friday server's tool list and instructions for one runner. preview_screenshot only for a runner that can take one (in the
+ * The acode server's tool list and instructions for one runner. preview_screenshot only for a runner that can take one (in the
  * desktop app, and new enough to say so), so the others aren't offered a tool that only ever fails.
  */
 export function meshListing(screenshot: boolean): { tools: MeshToolDef[]; instructions: string } {
@@ -564,14 +564,14 @@ export function meshListing(screenshot: boolean): { tools: MeshToolDef[]; instru
 export const TEAMMATE_TOOL: MeshToolDef = {
   name: "manage_teammate",
   description:
-    "The person's AI crew, from any session. list: every teammate, its role, tool and folders. create: add a teammate when the person asks for one, or agrees to one you suggest: a name, its role in a sentence or two, and, if they said, its coding tool (claude, codex, cursor…), or one of their own models (tool friday, with model), and the folders or repos it works in. update: change a teammate's role. rooms: the rooms, who is in each and what for. create_room: a room of some of the crew on one thing (a name, its members by name, and what it is for in role). Talk to a teammate with message_agent when you are in the Crew room or its room with it, or message_session to that room from anywhere else, naming it as agent. Removing a teammate or a room is the person's to do, from the sidebar.",
+    "The person's AI crew, from any session. list: every teammate, its role, tool and folders. create: add a teammate when the person asks for one, or agrees to one you suggest: a name, its role in a sentence or two, and, if they said, its coding tool (claude, codex, cursor…), or one of their own models (tool acode, with model), and the folders or repos it works in. update: change a teammate's role. rooms: the rooms, who is in each and what for. create_room: a room of some of the crew on one thing (a name, its members by name, and what it is for in role). Talk to a teammate with message_agent when you are in the Crew room or its room with it, or message_session to that room from anywhere else, naming it as agent. Removing a teammate or a room is the person's to do, from the sidebar.",
   inputSchema: obj(
     {
       action: { type: "string", enum: ["list", "create", "update", "rooms", "create_room"] },
       name: { type: "string", description: "The teammate's name (create, update), or the room's (create_room)." },
       role: { type: "string", description: "What it is for and how it works, in its own words to itself (create, update); what the room is for (create_room)." },
-      tool: { type: "string", description: "Its coding tool (create): yours if left out. \"friday\" runs it on one of the person's own models instead (see model)." },
-      model: { type: "string", description: "With tool \"friday\" (create): which of the person's own models it runs on, by the name list shows." },
+      tool: { type: "string", description: "Its coding tool (create): yours if left out. \"acode\" runs it on one of the person's own models instead (see model)." },
+      model: { type: "string", description: "With tool \"acode\" (create): which of the person's own models it runs on, by the name list shows." },
       folders: { type: "array", items: { type: "string" }, description: "Full paths of folders or repos on this computer it works in (create)." },
       members: { type: "array", items: { type: "string" }, description: "Teammates in the room, by name (create_room)." },
     },
@@ -958,7 +958,7 @@ export class AgentMesh {
    * kept on its own branch. `idle`: the agent isn't working now, so its folder can be switched; a busy one is told to switch
    * itself when it starts. Its line goes with the brief, and the branch on the task. Null where there is no copy to ready.
    */
-  /** A room's project, stamped on a board as it is posted there (room-project.ts; splashxmoon/friday-code#24). Null: none. */
+  /** A room's project, stamped on a board as it is posted there (room-project.ts; AdelEddarai/adeloopcode#24). Null: none. */
   roomProject: ((sid: string) => Promise<RoomProject | null>) | null = null;
   /** Where a lane's crew mate stands with a project, on the computer it runs on. Undefined: the lane isn't a crew mate. */
   laneRepo: ((sid: string, lane: string, p: RoomProject) => Promise<MemberRepo | undefined>) | null = null;
@@ -1086,15 +1086,15 @@ export class AgentMesh {
       const open = Object.values(meshOf(state).asks).filter((a) => !a.reply);
       for (const ask of open.filter((a) => a.toLane === lane)) await this.deliver(sid, ask, why, true, true, true);
       for (const ask of open.filter((a) => a.fromLane === lane && !a.task)) {
-        if (pendingFor(state, ask.toLane).includes(ask.seq)) await this.store.append(sid, FRIDAY, { type: "instruction.withdrawn", seq: ask.seq }, { lane: ask.toLane });
-        await this.store.append(sid, FRIDAY, { type: "mesh.replied", id: ask.id, fromLane: ask.toLane, fromName: ask.toName, toLane: lane, toName: ask.fromName, text: why, auto: true }, { lane });
+        if (pendingFor(state, ask.toLane).includes(ask.seq)) await this.store.append(sid, ACODE, { type: "instruction.withdrawn", seq: ask.seq }, { lane: ask.toLane });
+        await this.store.append(sid, ACODE, { type: "mesh.replied", id: ask.id, fromLane: ask.toLane, fromName: ask.toName, toLane: lane, toName: ask.fromName, text: why, auto: true }, { lane });
       }
       const b = state.board;
       // Handed out by the board's own sweep once the lane is gone, not now, while it would still count as free.
-      for (const t of b?.tasks ?? []) if (t.status === "claimed" && t.lane === lane) await this.store.append(sid, FRIDAY, { type: "board.released", id: t.id, why }, { lane: b!.fromLane });
+      for (const t of b?.tasks ?? []) if (t.status === "claimed" && t.lane === lane) await this.store.append(sid, ACODE, { type: "board.released", id: t.id, why }, { lane: b!.fromLane });
       // A review it held goes to another agent (an empty reviewer), as one out of usage does (2026-10-28 audit: the task stayed in
       // review with a reviewer that was gone).
-      for (const t of b?.tasks ?? []) if (t.status === "review" && t.reviewer?.lane === lane) await this.store.append(sid, FRIDAY, { type: "board.review", id: t.id, lane: "", name: "" }, { lane });
+      for (const t of b?.tasks ?? []) if (t.status === "review" && t.reviewer?.lane === lane) await this.store.append(sid, ACODE, { type: "board.review", id: t.id, lane: "", name: "" }, { lane });
       // Whoever waits on its turn is woken now, told it is gone: once its lane goes, the wake goes with it and they wait for good.
       const name = laneName(state, lane);
       for (const w of Object.values(state.wakes ?? {})) if (w.on.lane === lane && w.lane !== lane) await this.fireWake(sid, w.id, `${name} was removed, so its turn won't finish. ${why}`);
@@ -1166,7 +1166,7 @@ export class AgentMesh {
     const t = state.board?.tasks.find((x) => x.id === body.id);
     const kind = t ? taskKind(`${t.title} ${t.detail}`) : null;
     if (!t?.lane || !kind || !state.workspaceId || !this.skills) return;
-    const tool = state.engines[t.lane]?.tool ?? "friday";
+    const tool = state.engines[t.lane]?.tool ?? "acode";
     const grade = body.type === "board.finished" ? 0 : t.rounds === 0 ? 1 : 0.6;
     await this.skills.learn(state.workspaceId, tool, kind, grade, `${sid}:${state.board!.seq}:${t.id}`);
   }
@@ -1305,7 +1305,7 @@ export class AgentMesh {
           // To a thread whose agent asked this one something (ask_session) and waits: this is the answer, handed to it there.
           const asked = await this.openPeerAsk(sid, lane, str(args.to));
           if (asked && (await this.answerPeer(sid, lane, asked, str(args.text)))) {
-            await this.store.append(sid, FRIDAY, { type: "peer.answer", re: asked.ask!, from: { sid: asked.fromSid, title: asked.fromTitle, lane: asked.fromLane, name: asked.fromName }, text: str(args.text).trim().slice(0, MAX_TEXT) }, { lane });
+            await this.store.append(sid, ACODE, { type: "peer.answer", re: asked.ask!, from: { sid: asked.fromSid, title: asked.fromTitle, lane: asked.fromLane, name: asked.fromName }, text: str(args.text).trim().slice(0, MAX_TEXT) }, { lane });
             return { output: `Answered ${asked.fromName} in "${asked.fromTitle}". Carry on with your own work.` };
           }
           const r = await this.peers.send(sid, lane, { to: str(args.to), agent: str(args.agent), text: str(args.text) });
@@ -1412,12 +1412,12 @@ export class AgentMesh {
     if (this.wakesTaken.has(claim)) return;
     this.wakesTaken.set(claim, Date.now());
     if (this.store.redis && !(await this.store.redis.set(`${this.store.prefix}{${sid}}:wake-fired:${id}`, "1", "PX", 86_400_000, "NX").catch(() => "OK"))) return;
-    const done = await this.store.append(sid, FRIDAY, { type: "wake.fired", id, why: clip(why.split("\n")[0]!, 300) }, { lane: w.lane });
+    const done = await this.store.append(sid, ACODE, { type: "wake.fired", id, why: clip(why.split("\n")[0]!, 300) }, { lane: w.lane });
     if (!done.ok || held) return;
     const text = `[ACode] ${why}\n\n${w.auto ? `Your last turn ended waiting: "${w.then}"` : `You asked to be woken for this. What you said you'd do then: ${w.then}`}\n\nCarry on now: see where things stand and do the next step yourself. If you still have to wait, call wake_me_when on what you wait on and end your turn. If the task is done, say so and set nothing.`;
     // A wake starts a chain rather than lengthening one, as the board's hand-outs do (Arun, 2026-10-28: the hop limit stopped a
     // night's work at its fourth wake); agents keeping each other going in circles are caught where they message.
-    const sent = await this.store.append(sid, FRIDAY, { type: "instruction", text, interrupt: false, hop: 1 }, { lane: w.lane });
+    const sent = await this.store.append(sid, ACODE, { type: "instruction", text, interrupt: false, hop: 1 }, { lane: w.lane });
     if (sent.ok) void this.bus.wake(sid, w.lane);
   }
 
@@ -1482,7 +1482,7 @@ export class AgentMesh {
   private async doneWakes(sid: string, lane: string): Promise<void> {
     const state = await this.store.state(sid);
     if (!this.planFinished(state, lane)) return;
-    for (const w of Object.values(state.wakes ?? {}).filter((x) => x.lane === lane)) await this.store.append(sid, FRIDAY, { type: "wake.cancelled", id: w.id }, { lane });
+    for (const w of Object.values(state.wakes ?? {}).filter((x) => x.lane === lane)) await this.store.append(sid, ACODE, { type: "wake.cancelled", id: w.id }, { lane });
   }
 
   /**
@@ -1520,7 +1520,7 @@ export class AgentMesh {
     const on: { lane?: string; task?: string; at?: number } = { at: now + Math.min(120, 10 * 2 ** tries) * 60_000 };
     if (busy[0]) on.lane = busy[0];
     if (task) on.task = task.id;
-    await this.store.append(sid, FRIDAY, { type: "wake.set", id: randomBytes(5).toString("hex"), on, then: clip(waitLine, 400), auto: true }, { lane });
+    await this.store.append(sid, ACODE, { type: "wake.set", id: randomBytes(5).toString("hex"), on, then: clip(waitLine, 400), auto: true }, { lane });
   }
 
   /**
@@ -1575,7 +1575,7 @@ export class AgentMesh {
     for (const { path, h } of fresh) this.heldTold.set(`${sid}|${lane}|${path}|${h.lane}|${h.seq}`, Date.now());
     const rows = fresh.map(({ path, h }) => `- ${path}: ${h.name} holds it${h.why ? `, for ${h.why}` : ""}`);
     const text = `[ACode] You changed files another agent is holding while it changes them:\n${rows.join("\n")}\n\nStop changing them. Ask that agent (ask_agent) what you need, or wait until it lets go (wait_for_agent), and don't undo what it changed.`;
-    const sent = await this.store.append(sid, FRIDAY, { type: "instruction", text, interrupt: false }, { lane });
+    const sent = await this.store.append(sid, ACODE, { type: "instruction", text, interrupt: false }, { lane });
     if (sent.ok) void this.bus.wake(sid, lane);
   }
 
@@ -1646,7 +1646,7 @@ export class AgentMesh {
       const waitingFor = queued ? ` · ${queued} message${queued === 1 ? "" : "s"} waiting for it` : "";
       const near = out ? null : this.near(sid, l);
       const room = near ? ` · ${near.pct}% of its ${near.label} usage used, so give it small things: a long task may stop partway` : "";
-      const good = strongAt(skills, e?.tool ?? "friday").slice(0, 2);
+      const good = strongAt(skills, e?.tool ?? "acode").slice(0, 2);
       const strong = good.length ? ` · good at ${good.map((g) => `${KIND_WORDS[g.kind]} (${g.firstTime} of ${g.n} through review first time)`).join(", ")}` : "";
       const holding = state.holds?.[l]?.paths ?? [];
       const holds = holding.length ? ` · holding ${holding.slice(0, 4).join(", ")}${holding.length > 4 ? ` and ${holding.length - 4} more` : ""} (keep off them)` : "";
@@ -1828,7 +1828,7 @@ export class AgentMesh {
     await this.store.append(sid, agentActor(name), { type: "peer.sent", to: { sid: r.sid, title: r.title, lane: r.lane, name: r.name }, text: r.text, held: r.held, ask: id }, { lane });
     const answer = await got;
     if (answer !== null) return { output: `${r.name} in "${r.title}" answered:\n\n${answer}` };
-    const stop = await this.store.append(sid, FRIDAY, { type: "peer.unwaited", re: id }, { lane });
+    const stop = await this.store.append(sid, ACODE, { type: "peer.unwaited", re: id }, { lane });
     const before = stop.ok ? stop.seq : Infinity;
     const late = (await this.store.events(sid)).find((e) => e.body.type === "peer.answer" && e.body.re === id && e.seq < before);
     if (late?.body.type === "peer.answer") return { output: `${r.name} in "${r.title}" answered:\n\n${late.body.text}` };
@@ -1924,7 +1924,7 @@ export class AgentMesh {
       const text = said || (end.body.outcome === "error" ? `${name} stopped with an error before answering: ${clip(end.body.error ?? "", 400)}` : `${name} finished without saying anything.`);
       if (!(await this.answerPeer(sid, lane, p, text))) continue;
       // Said here too, so it is answered once: the next turn's end doesn't send it again.
-      await this.store.append(sid, FRIDAY, { type: "peer.answer", re: p.ask, from: { sid: p.fromSid, title: p.fromTitle, lane: p.fromLane, name: p.fromName }, text: text.slice(0, MAX_TEXT) }, { lane });
+      await this.store.append(sid, ACODE, { type: "peer.answer", re: p.ask, from: { sid: p.fromSid, title: p.fromTitle, lane: p.fromLane, name: p.fromName }, text: text.slice(0, MAX_TEXT) }, { lane });
     }
   }
 
@@ -1969,7 +1969,7 @@ export class AgentMesh {
    * is handed it here (returned); if after, deliver() sees the stop and sends it as a message.
    */
   private async unwait(sid: string, from: string, id: string): Promise<string | null> {
-    const r = await this.store.append(sid, FRIDAY, { type: "mesh.unwaited", id }, { lane: from });
+    const r = await this.store.append(sid, ACODE, { type: "mesh.unwaited", id }, { lane: from });
     const a = meshOf(await this.store.state(sid)).asks[id];
     return r.ok && a?.reply && a.reply.seq < r.seq ? a.reply.text : null;
   }
@@ -2034,7 +2034,7 @@ export class AgentMesh {
     const sent = await this.store.append(sid, agentActor(open.length ? ask.toName : together), { type: "instruction", text: more ? `${text}\n\n${more}` : text, interrupt: false, mesh }, { lane: lead });
     if (!sent.ok) return;
     // Handed together: the reports are read, and check_messages doesn't offer them again.
-    await this.store.append(sid, FRIDAY, { type: "mesh.read", upTo: sent.seq }, { lane: lead });
+    await this.store.append(sid, ACODE, { type: "mesh.read", upTo: sent.seq }, { lane: lead });
     void this.bus.wake(sid, lead);
   }
 
@@ -2239,7 +2239,7 @@ export class AgentMesh {
     // as done, passed as "Nothing changed to check", and t4 was "Checked" while nobody had done it (Arun, 2026-10-24).
     if (own && (decline || (!changed && DECLINED.test(opening(report))))) {
       const why = clip(report.trim().split("\n")[0] ?? "", 200);
-      await this.store.append(sid, FRIDAY, { type: "board.released", id: t.id, why: `${name} turned it down${why ? `: ${why}` : ""}`, declined: name }, { lane: state.board!.fromLane });
+      await this.store.append(sid, ACODE, { type: "board.released", id: t.id, why: `${name} turned it down${why ? `: ${why}` : ""}`, declined: name }, { lane: state.board!.fromLane });
       const handed = await this.dispatch(sid);
       return { output: `Given back; it won't be offered to you again.${handed.length ? ` Handed out: ${handed.join(", ")}.` : ""}` };
     }
@@ -2289,7 +2289,7 @@ export class AgentMesh {
     // The commit the checks run on, and whether uncommitted work sits beside it: a pass on a clean commit is verified (verifiedAt).
     const at = runs.length ? commitOf(await this.repo(sid, lane, { op: "shell", command: "git status --porcelain=v2 --branch", timeoutSec: 20 } as RepoCall).catch(() => "")) : null;
     for (const c of runs) {
-      await this.store.append(sid, FRIDAY, { type: "board.checking", id, lane, command: c.command }, { lane });
+      await this.store.append(sid, ACODE, { type: "board.checking", id, lane, command: c.command }, { lane });
       // A rule read off the change: nothing to run, its breaches are what goes back (rules.ts).
       const broke = c.judge ? await c.judge().catch(() => null) : null;
       const out = c.judge ? (broke ? `$ ${c.command}\n(exited 1)\n${broke}` : `$ ${c.command}\n(exited 0)\n`) : await this.repo(sid, lane, { op: "shell", command: c.command, timeoutSec: CHECK_SECONDS } as RepoCall).catch((e: Error) => `Couldn't run it: ${e.message}`);
@@ -2307,14 +2307,14 @@ export class AgentMesh {
       const was = verdict === "failed" && TEST_CMD.test(c.command) ? await this.baseline?.(sid, lane, c.command).catch(() => null) : null;
       const vs = was ? compare(failingTests(out ?? ""), was) : null;
       if (onlyPre(vs)) verdict = "passed";
-      await this.store.append(sid, FRIDAY, { type: "board.checked", id, lane, command: c.command, ok: verdict === "passed", output: ends(out ?? "", 6000), ...(verdict === "skipped" ? { skipped: true } : {}), ...(timedOut ? { timedOut: true as const } : {}), ...(vs?.pre.length ? { pre: vs.pre } : {}), ...(vs?.whole ? { whole: true } : {}), ...(at ? { sha: at.sha, ...(at.dirty ? { dirty: true as const } : {}) } : {}) }, { lane });
+      await this.store.append(sid, ACODE, { type: "board.checked", id, lane, command: c.command, ok: verdict === "passed", output: ends(out ?? "", 6000), ...(verdict === "skipped" ? { skipped: true } : {}), ...(timedOut ? { timedOut: true as const } : {}), ...(vs?.pre.length ? { pre: vs.pre } : {}), ...(vs?.whole ? { whole: true } : {}), ...(at ? { sha: at.sha, ...(at.dirty ? { dirty: true as const } : {}) } : {}) }, { lane });
       if (verdict !== "skipped") await c.ran?.(verdict === "failed").catch(() => undefined);
       if (broken) await this.tellLead(sid, `ACode couldn't run the check \`${c.command}\` for "${t.title}" in ${t.name ?? laneName(state, lane)}'s folder: ${broken}. That says nothing about the work, so it went on to review without it. Give the board a check that fits the project (one of its own scripts, run where its package.json is), or none.`).catch(() => undefined);
       if (verdict !== "failed") continue;
       const after = (await this.store.state(sid)).board?.tasks.find((x) => x.id === id);
       if (!after) return false;
       if (after.rounds > MAX_REWORK) {
-        await this.store.append(sid, FRIDAY, { type: "board.finished", id, lane, name: after.name ?? "", status: "blocked", report: `Its checks failed ${after.rounds} times; the last run of \`${c.command}\`:\n${ends(out ?? "", 2000)}` }, { lane });
+        await this.store.append(sid, ACODE, { type: "board.finished", id, lane, name: after.name ?? "", status: "blocked", report: `Its checks failed ${after.rounds} times; the last run of \`${c.command}\`:\n${ends(out ?? "", 2000)}` }, { lane });
         await this.reportBoard(sid, true);
         return false;
       }
@@ -2523,7 +2523,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
     if (b && start)
       for (const t of b.tasks) {
         if (t.status !== "claimed" || t.lane !== lane || !ranTask(events, lane, start.seq, stop.seq, t.id)) continue;
-        await this.store.append(sid, FRIDAY, { type: "board.finished", id: t.id, lane, name, status: "blocked", report: `${by} stopped ${name} on it. ${name} is free again; reassign or retry it.` }, { lane });
+        await this.store.append(sid, ACODE, { type: "board.finished", id: t.id, lane, name, status: "blocked", report: `${by} stopped ${name} on it. ${name} is free again; reassign or retry it.` }, { lane });
         await this.reportBoard(sid, true);
       }
     await this.dispatch(sid);
@@ -2562,7 +2562,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
       if (engine?.tool && !engine.online) {
         const gone = events.findLast((e) => (e.lane ?? MAIN_LANE) === lane && e.body.type === "engine.detached");
         if (!gone || now - gone.ts < OFFLINE_STALL_MS) continue;
-        await this.store.append(sid, FRIDAY, { type: "board.released", id: t.id, why: `${name}'s computer went offline` }, { lane: b.fromLane });
+        await this.store.append(sid, ACODE, { type: "board.released", id: t.id, why: `${name}'s computer went offline` }, { lane: b.fromLane });
         await this.send(sid, b.fromLane, { to: name, toLane: lane, text: `While your computer was offline, the board task "${t.title}" went to another agent. Leave it and its files as they are; don't call finish_task for it.`, kind: "tell", system: true }).catch(() => undefined);
         continue;
       }
@@ -2592,11 +2592,11 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
       const took = events.findLast((e) => e.body.type === "board.claimed" && e.body.id === t.id)?.seq ?? 0;
       if (events.some((e) => e.seq > took && (e.lane ?? MAIN_LANE) === lane && e.body.type === "instruction" && !e.body.mesh && e.actor.kind === "human")) continue;
       const before = events.filter((e) => e.body.type === "board.released" && e.body.id === t.id).length;
-      if (before >= 1) await this.store.append(sid, FRIDAY, { type: "board.finished", id: t.id, lane, name: laneName(state, lane), status: "blocked", report: `${laneName(state, lane)} went quiet on it twice; nobody is working on it.` }, { lane });
+      if (before >= 1) await this.store.append(sid, ACODE, { type: "board.finished", id: t.id, lane, name: laneName(state, lane), status: "blocked", report: `${laneName(state, lane)} went quiet on it twice; nobody is working on it.` }, { lane });
       // Not straight back to the agent that went quiet on it while another could take it: it was handed back to it at once.
       else {
         const others = lanesOf(state).some((l) => l !== lane && l !== b.fromLane && laneOf(state, l)?.control.kind !== "standing");
-        await this.store.append(sid, FRIDAY, { type: "board.released", id: t.id, why: `${laneName(state, lane)} went quiet on it`, ...(others ? { declined: laneName(state, lane) } : {}) }, { lane: b.fromLane });
+        await this.store.append(sid, ACODE, { type: "board.released", id: t.id, why: `${laneName(state, lane)} went quiet on it`, ...(others ? { declined: laneName(state, lane) } : {}) }, { lane: b.fromLane });
       }
     }
     await this.dispatch(sid);
@@ -2645,7 +2645,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
     const small = tested && lines > 0 && lines <= SMALL_CHANGE ? `Its tests passed (${t.checks!.command}) on a small change (${lines} lines), so it goes through without a second agent's check.` : "";
     const nothing = NOTHING_CHANGED.test(t.report ?? "") ? "Nothing changed to check." : !checkers.length ? "No other agent here to check it." : small;
     if (nothing) {
-      await this.store.append(sid, FRIDAY, { type: "board.reviewed", id, lane: "", name: "ACode", ok: true, note: nothing }, { lane: t.lane ?? MAIN_LANE });
+      await this.store.append(sid, ACODE, { type: "board.reviewed", id, lane: "", name: "ACode", ok: true, note: nothing }, { lane: t.lane ?? MAIN_LANE });
       await this.afterBoardMove(sid);
       return;
     }
@@ -2711,7 +2711,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
     /** Tasks a person handed to one agent, tried once this round (see `chosen` below). */
     const tried = new Set<string>();
     const skills = await this.skillsFor(state);
-    // On a project (room-project.ts; splashxmoon/friday-code#24): tasks go only to a crew mate with a copy of it. One a person gave to a
+    // On a project (room-project.ts; AdelEddarai/adeloopcode#24): tasks go only to a crew mate with a copy of it. One a person gave to a
     // crew mate without one waits, saying why and who has it, and is never moved on by itself.
     const proj = b.project && this.laneRepo ? b.project : undefined;
     const repos = new Map<string, MemberRepo | undefined>();
@@ -2738,7 +2738,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
       const roomy = near.size && near.size < lanes.length ? "the others free are nearly out of usage" : undefined;
       const kind = taskKind(`${t.title} ${t.detail}`);
       if (!kind || lanes.length < 2) return { to: lanes[0]!, ...(roomy ? { why: roomy } : {}) };
-      const toolOf = (l: string) => state.engines[l]?.tool ?? "friday";
+      const toolOf = (l: string) => state.engines[l]?.tool ?? "acode";
       const score = (l: string) => (near.has(l) ? -1 : 0) + skillOf(skills, toolOf(l), kind);
       const to = lanes.reduce((best, l) => (score(l) > score(best) + 0.05 ? l : best), lanes[0]!);
       const s = skills[`${toolOf(to)}|${kind}`];
@@ -2776,7 +2776,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
           skip.add(to);
           continue;
         }
-        await this.store.append(sid, FRIDAY, { type: "board.review", id: review.id, lane: to, name }, { lane: to });
+        await this.store.append(sid, ACODE, { type: "board.review", id: review.id, lane: to, name }, { lane: to });
         handed.push(`review of "${review.id}" to ${name}`);
         continue;
       }
@@ -2868,7 +2868,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
       for (const t of now.board?.tasks ?? []) {
         if (t.status !== "open") continue;
         const why = waits.get(t.id) ?? "";
-        if ((t.waiting ?? "") !== why) await this.store.append(sid, FRIDAY, { type: "board.waiting", id: t.id, why }, { lane: now.board!.fromLane });
+        if ((t.waiting ?? "") !== why) await this.store.append(sid, ACODE, { type: "board.waiting", id: t.id, why }, { lane: now.board!.fromLane });
       }
     }
     return handed;
@@ -2894,12 +2894,12 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
         // with an agent out of usage until a person pressed Try again (Arun, 2026-10-24).
         const limit = end.body.outcome === "error" ? limitHit(end.body.error, end.ts) : null;
         if (limit) {
-          await this.store.append(sid, FRIDAY, { type: "board.released", id: t.id, why: `${laneName(state, lane)} ran out of usage${limit.resetsAt ? ` until ${new Date(limit.resetsAt).toISOString().slice(11, 16)} UTC` : ""}` }, { lane: b.fromLane });
+          await this.store.append(sid, ACODE, { type: "board.released", id: t.id, why: `${laneName(state, lane)} ran out of usage${limit.resetsAt ? ` until ${new Date(limit.resetsAt).toISOString().slice(11, 16)} UTC` : ""}` }, { lane: b.fromLane });
           continue;
         }
         // Stopped on an error the first time: another agent tries it, rather than the board waiting on the lead.
         if (end.body.outcome === "error" && !events.some((e) => e.body.type === "board.released" && e.body.id === t.id) && lanesOf(state).some((l) => l !== lane && l !== b.fromLane)) {
-          await this.store.append(sid, FRIDAY, { type: "board.released", id: t.id, why: `${laneName(state, lane)} stopped on an error` }, { lane: b.fromLane });
+          await this.store.append(sid, ACODE, { type: "board.released", id: t.id, why: `${laneName(state, lane)} stopped on an error` }, { lane: b.fromLane });
           continue;
         }
         const blocked = end.body.outcome === "error" || BLOCKED.test(said);
@@ -2913,7 +2913,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
         // Out of usage is no verdict: its words were the limit's, read as "something to fix", and the work went back to be redone.
         // The review goes to another agent instead (an empty reviewer), and this one gets none until its limit lifts (dispatch).
         if (end.body.outcome === "error" && limitHit(end.body.error, end.ts)) {
-          await this.store.append(sid, FRIDAY, { type: "board.review", id: t.id, lane: "", name: "" }, { lane });
+          await this.store.append(sid, ACODE, { type: "board.review", id: t.id, lane: "", name: "" }, { lane });
           continue;
         }
         const verdict = reviewVerdict(said);
@@ -2925,7 +2925,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
           const since = events.findLast((e) => e.body.type === "board.finished" && e.body.id === t.id)?.seq ?? 0;
           const askedHere = events.filter((e) => e.body.type === "board.review" && e.body.id === t.id && e.body.lane === lane && e.seq > since).length;
           if (askedHere < 2) {
-            await this.store.append(sid, FRIDAY, { type: "board.review", id: t.id, lane, name }, { lane });
+            await this.store.append(sid, ACODE, { type: "board.review", id: t.id, lane, name }, { lane });
             const r = await this.send(sid, state.board!.fromLane, { to: name, toLane: lane, text: `You didn't give a verdict on ${t.name ?? "its agent"}'s work on "${t.title}". End your turn with "Approved" if it is right, or "Changes needed:" and exactly what to fix.`, kind: "task", board: t.id, review: true, system: true });
             if (r.ok) continue;
           }
@@ -2946,7 +2946,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
     const t = state.board?.tasks.find((x) => x.id === id);
     if (!t?.lane) return;
     if (t.rounds > MAX_REWORK) {
-      await this.store.append(sid, FRIDAY, { type: "board.finished", id, lane: t.lane, name: t.name ?? "", status: "blocked", report: `Reviews found problems ${t.rounds} times; the last: ${t.review?.note ?? ""}` }, { lane: t.lane });
+      await this.store.append(sid, ACODE, { type: "board.finished", id, lane: t.lane, name: t.name ?? "", status: "blocked", report: `Reviews found problems ${t.rounds} times; the last: ${t.review?.note ?? ""}` }, { lane: t.lane });
       await this.reportBoard(sid, true);
       return;
     }
@@ -3280,7 +3280,7 @@ Work to this from here.`, kind: "tell", system: true }).catch(() => undefined);
       if (after.some((e) => e.body.type === "instruction" && e.body.mesh?.carriedFrom === lane)) return;
       if (events.some((e) => e.seq > start.seq && e.seq < end.seq && (e.lane ?? MAIN_LANE) === lane && e.body.type === "board.claimed")) return;
       const at = hit.resetsAt && hit.resetsAt > now && hit.resetsAt < now + 8 * 86_400_000 ? hit.resetsAt + 60_000 : now + 60 * 60_000;
-      await this.store.append(sid, FRIDAY, { type: "resume.scheduled", at }, { lane });
+      await this.store.append(sid, ACODE, { type: "resume.scheduled", at }, { lane });
       return;
     }
     if (cause?.body.type === "instruction" && cause.body.mesh) return;
@@ -3429,7 +3429,7 @@ function overlapText(overlaps: { path: string; with: string[] }[]): string {
 export function leadBrief(state: SessionState, lane: string): string {
   const others = lanesOf(state).filter((l) => l !== lane && laneOf(state, l)?.control.kind !== "standing");
   if (state.lead !== lane || !others.length) return "";
-  return `[ACode] You lead the agents in this session: ${others.map((l) => laneName(state, l)).join(", ")}. For work bigger than one step, split it into self-contained pieces, post them all at once to the shared board with the friday post_tasks tool (the files each owns, which wait on which, an agent each suits): free agents start at once, the rest take the next ready task as they finish, and each is checked by another agent. Use assign_task for a single piece meant for one agent. Do your own piece meanwhile. The agents settle what they share between themselves; you are woken once with every report together, each with what ACode saw it do, so trust those facts rather than re-checking. Then run the tests once across all of it, fix or reassign what doesn't fit, and report to the person. Give each task its check, the command that proves it works (the test that covers it), so ACode runs it as the task finishes. When the request already names the pieces (the files, modules or features), post the board straight away, before reading any code, so the others start at once, then start on your own piece. Only when it doesn't, first send your own sub-agents to look around the code (where each part lives, what it touches), briefly, so the pieces are drawn along the code's real seams; a piece that is only looking things up stays with your sub-agents rather than an agent of the session. For a small job, just do it.`;
+  return `[ACode] You lead the agents in this session: ${others.map((l) => laneName(state, l)).join(", ")}. For work bigger than one step, split it into self-contained pieces, post them all at once to the shared board with the acode post_tasks tool (the files each owns, which wait on which, an agent each suits): free agents start at once, the rest take the next ready task as they finish, and each is checked by another agent. Use assign_task for a single piece meant for one agent. Do your own piece meanwhile. The agents settle what they share between themselves; you are woken once with every report together, each with what ACode saw it do, so trust those facts rather than re-checking. Then run the tests once across all of it, fix or reassign what doesn't fit, and report to the person. Give each task its check, the command that proves it works (the test that covers it), so ACode runs it as the task finishes. When the request already names the pieces (the files, modules or features), post the board straight away, before reading any code, so the others start at once, then start on your own piece. Only when it doesn't, first send your own sub-agents to look around the code (where each part lives, what it touches), briefly, so the pieces are drawn along the code's real seams; a piece that is only looking things up stays with your sub-agents rather than an agent of the session. For a small job, just do it.`;
 }
 
 /** A report that says the work stopped short: it reaches the lead at once instead of with the batch. */
@@ -3601,8 +3601,8 @@ export function unheardEnd(events: readonly SessionEvent[], id: string, lane: st
 export function pickReviewer(state: SessionState, doer: string, free: readonly string[]): string {
   const others = free.filter((l) => l !== doer);
   const host = state.engines[doer]?.hostId;
-  const tool = state.engines[doer]?.tool ?? "friday";
-  const rank = (l: string) => (host && state.engines[l]?.hostId === host ? 0 : 2) + ((state.engines[l]?.tool ?? "friday") === tool ? 1 : 0);
+  const tool = state.engines[doer]?.tool ?? "acode";
+  const rank = (l: string) => (host && state.engines[l]?.hostId === host ? 0 : 2) + ((state.engines[l]?.tool ?? "acode") === tool ? 1 : 0);
   return others.reduce((best, l) => (rank(l) < rank(best) ? l : best), others[0]!);
 }
 

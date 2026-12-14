@@ -1,19 +1,19 @@
-// friday-tailnet: Tailscale inside Friday, for a computer without Tailscale installed (spec 19).
+// acode-tailnet: Tailscale inside ACode, for a computer without Tailscale installed (spec 19).
 //
-// It joins the person's own tailnet as a node of its own ("friday-<host>"), in userspace (tsnet: no system VPN, no admin rights, no
-// kernel extension), signed in with the person's own Tailscale login in their browser. Friday starts it, talks to it over a
-// loopback control port that needs the key it printed, and it stops when Friday does (its stdin closes).
+// It joins the person's own tailnet as a node of its own ("acode-<host>"), in userspace (tsnet: no system VPN, no admin rights, no
+// kernel extension), signed in with the person's own Tailscale login in their browser. ACode starts it, talks to it over a
+// loopback control port that needs the key it printed, and it stops when ACode does (its stdin closes).
 //
-//	GET  /status        the tailnet, as `tailscale status --json` prints it (ipnstate.Status), so Friday reads both the same way
+//	GET  /status        the tailnet, as `tailscale status --json` prints it (ipnstate.Status), so ACode reads both the same way
 //	POST /login         start an interactive login; /status then carries AuthURL for the browser
 //	POST /logout        sign this node out (its state stays on disk otherwise, so it comes back signed in)
-//	POST /expose {port} let the tailnet reach Friday's device listener on this port (TLS end to end: Friday's own certificate)
+//	POST /expose {port} let the tailnet reach ACode's device listener on this port (TLS end to end: ACode's own certificate)
 //	POST /probe {addr, ms} whether something answers at addr ("100.x.y.z:port") over the tailnet
-//	POST /forward {addr} a loopback port that reaches addr ("100.x.y.z:port") over the tailnet, for Friday to dial
-//	POST /expose-udp {port} let the tailnet's datagrams to this port reach Friday's on 127.0.0.1 (nearby's "who" and "offer")
+//	POST /forward {addr} a loopback port that reaches addr ("100.x.y.z:port") over the tailnet, for ACode to dial
+//	POST /expose-udp {port} let the tailnet's datagrams to this port reach ACode's on 127.0.0.1 (nearby's "who" and "offer")
 //	POST /forward-udp {addr} a loopback UDP port whose datagrams reach addr over the tailnet, and whose replies come back
 //
-// Tailscale's client is BSD-3-Clause; this file is Friday's (MIT).
+// Tailscale's client is BSD-3-Clause; this file is ACode's (MIT).
 package main
 
 import (
@@ -62,7 +62,7 @@ func relayBack(c net.Conn, send func([]byte), gone func()) {
 	}
 }
 
-// exposeUDP: datagrams from the tailnet to :port go to Friday's 127.0.0.1:port, one local socket per sender, its replies sent back.
+// exposeUDP: datagrams from the tailnet to :port go to ACode's 127.0.0.1:port, one local socket per sender, its replies sent back.
 func (h *helper) exposeUDP(port int) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -169,7 +169,7 @@ func pipe(a, b net.Conn) {
 	_ = b.Close()
 }
 
-// expose: connections from the tailnet to :port go to Friday's listener on 127.0.0.1:port.
+// expose: connections from the tailnet to :port go to ACode's listener on 127.0.0.1:port.
 func (h *helper) expose(port int) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -270,7 +270,7 @@ func (h *helper) forward(addr string) (int, error) {
 }
 
 func (h *helper) serve(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("x-friday-tailnet-key") != h.key {
+	if r.Header.Get("x-acode-tailnet-key") != h.key {
 		http.Error(w, "no", http.StatusForbidden)
 		return
 	}
@@ -338,7 +338,7 @@ func main() {
 	verbose := flag.Bool("v", false, "Tailscale's own log on stderr")
 	flag.Parse()
 	if *dir == "" || *name == "" {
-		fmt.Fprintln(os.Stderr, "usage: friday-tailnet -dir <dir> -hostname <name>")
+		fmt.Fprintln(os.Stderr, "usage: acode-tailnet -dir <dir> -hostname <name>")
 		os.Exit(2)
 	}
 	_ = os.MkdirAll(*dir, 0o700)
@@ -360,11 +360,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	// The one line Friday reads: where to ask, and the key to ask with.
+	// The one line ACode reads: where to ask, and the key to ask with.
 	out, _ := json.Marshal(map[string]any{"control": ln.Addr().String(), "key": h.key})
 	fmt.Println(string(out))
 	go func() { _ = http.Serve(ln, http.HandlerFunc(h.serve)) }()
-	// Friday gone (its end of stdin closed): this goes too, never left running on its own.
+	// ACode gone (its end of stdin closed): this goes too, never left running on its own.
 	_, _ = io.Copy(io.Discard, os.Stdin)
 	_ = h.srv.Close()
 }

@@ -110,7 +110,7 @@ test("one agent goes to that computer's clone on this branch, fetched; or is ref
   assert.deepEqual({ id: auto.id, cwd: auto.cwd }, { id: BOX, cwd: "/home/maya/shop" });
   const aside = auto.aside as { branch: string; base: string; fetch: boolean };
   assert.equal(aside.base, "origin/fix-cart", "from origin's copy of this branch");
-  assert.match(aside.branch, /^friday\/claude-[a-z0-9]+$/, "on a branch of its own: the branch may be checked out in that clone");
+  assert.match(aside.branch, /^acode\/claude-[a-z0-9]+$/, "on a branch of its own: the branch may be checked out in that clone");
   assert.equal(aside.fetch, true);
   // Picked by hand.
   const hand = (await placeAgent({ list, settings: POOL_DEFAULTS, git: pushed, cwd, tool: "claude", machine: MINI })) as { cwd: string };

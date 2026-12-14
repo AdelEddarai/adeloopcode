@@ -4,7 +4,7 @@
 ul.lh-wrows { display: grid; grid-template-columns: minmax(64px, max-content) minmax(48px, 1fr) 38px 50px; column-gap: 10px; row-gap: 11px; }
 ul.lh-wrows > .lh-wrow { grid-column: 1 / -1; grid-template-columns: subgrid; }
 
-/* The card as the polish pass drew it (friday-polish.html #usage): what's left as the headline, each window a named meter, the
+/* The card as the polish pass drew it (acode-polish.html #usage): what's left as the headline, each window a named meter, the
    plan and the state as kit badges (rounded squares), a strip of days, and the cost a quiet footer. app.css loads
    before style.css, so these name the section to outrank its .lh-card rules. */
 /* Every card one size, the tallest's, with its cost at the foot (Arun, 2026-11-27: "all of these need to be the consistent size"). */

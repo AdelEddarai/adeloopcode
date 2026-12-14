@@ -20,7 +20,7 @@ test("in a browser: never, and nothing waits", async () => {
 });
 
 test("in the desktop window: when the band comes, once, and undone with the page", async () => {
-  g.fridayDesktop = { platform: "darwin" };
+  g.acodeDesktop = { platform: "darwin" };
   let ran = 0;
   let undone = 0;
   const off = onBand(() => {
@@ -39,5 +39,5 @@ test("in the desktop window: when the band comes, once, and undone with the page
   let now = 0;
   onBand(() => void now++)();
   assert.equal(now, 1);
-  delete g.fridayDesktop;
+  delete g.acodeDesktop;
 });

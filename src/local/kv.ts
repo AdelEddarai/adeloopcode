@@ -137,7 +137,7 @@ async function load(r: Redis, logs: LogStore, rows: Dumped[], home: string): Pro
     logs.adoptRead(k, file, items, whole, size);
     if (px > 0) await r.pexpire(k, px);
     unindexed = true;
-    console.log(`[friday] read ${k} back from ${file} (${items.length} entries): data.json didn't name it.`);
+    console.log(`[acode] read ${k} back from ${file} (${items.length} entries): data.json didn't name it.`);
   }
   return unindexed;
 }
@@ -266,16 +266,16 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
       try {
         await read(bak);
         notice = { kind: "copy", copyAt: (await stat(bak)).mtimeMs, at: Date.now() };
-        console.error(`[friday] opened the last good copy (${bak}) instead.`);
+        console.error(`[acode] opened the last good copy (${bak}) instead.`);
         return;
       } catch (e) {
         // Kept as well, beside the other: the next saves would rename over it.
         const also = await setAside(bak);
-        console.error(`[friday] couldn't read ${bak} either (${(e as Error).message}); kept it as ${also ?? bak}.`);
+        console.error(`[acode] couldn't read ${bak} either (${(e as Error).message}); kept it as ${also ?? bak}.`);
       }
     }
     notice = { kind: "fresh", kept: aside, at: Date.now() };
-    console.error(`[friday] started fresh; the old file is kept at ${aside}.`);
+    console.error(`[acode] started fresh; the old file is kept at ${aside}.`);
   };
   if (existsSync(file)) {
     try {
@@ -283,7 +283,7 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
     } catch (e) {
       // A file that can't be read is set aside rather than written over, so nothing is lost by starting.
       const aside = (await setAside(file)) ?? file;
-      console.error(`[friday] couldn't read ${file} (${(e as Error).message}); kept it as ${aside}.`);
+      console.error(`[acode] couldn't read ${file} (${(e as Error).message}); kept it as ${aside}.`);
       await fallBack(aside);
     }
   } else if (existsSync(bak)) {
@@ -291,10 +291,10 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
     // save after it is in the logs, which are their own files. Nothing to tell: nothing was lost.
     try {
       await read(bak);
-      console.log(`[friday] ${file} wasn't there; opened ${bak}, the copy from the save before.`);
+      console.log(`[acode] ${file} wasn't there; opened ${bak}, the copy from the save before.`);
     } catch (e) {
       const aside = (await setAside(bak)) ?? bak;
-      console.error(`[friday] couldn't read ${bak} (${(e as Error).message}); kept it as ${aside}.`);
+      console.error(`[acode] couldn't read ${bak} (${(e as Error).message}); kept it as ${aside}.`);
       notice = { kind: "fresh", kept: aside, at: Date.now() };
     }
   }
@@ -347,7 +347,7 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
         () => {
           savedAt = Date.now();
           if (!failing) return;
-          console.log(`[friday] saving works again (after ${failures} ${failures === 1 ? "try" : "tries"}).`);
+          console.log(`[acode] saving works again (after ${failures} ${failures === 1 ? "try" : "tries"}).`);
           failing = undefined;
           failures = 0;
           tell();
@@ -358,7 +358,7 @@ export async function localKV(home: string, saveMs = 2000, o: { logCache?: numbe
           dirty = true;
           failures++;
           const reason = plainReason(e, home);
-          if (failures === 1 || failures % 10 === 0 || failing?.reason !== reason) console.error(`[friday] couldn't save to ${file} (try ${failures}): ${(e as Error).message}`);
+          if (failures === 1 || failures % 10 === 0 || failing?.reason !== reason) console.error(`[acode] couldn't save to ${file} (try ${failures}): ${(e as Error).message}`);
           if (failing?.reason !== reason) {
             failing = { reason, since: failing?.since ?? Date.now() };
             tell();

@@ -13,7 +13,7 @@ test("one status for everywhere: out of usage puts the time first and names who 
   assert.equal(s.line, "Out until 12:38 PM · Codex covers");
   assert.equal(sayMate(mate({ status: "limited", line: "Out of usage", backup: "cursor" })).line, "Out of usage · Cursor covers");
   // On one of the person's own models no backup takes it: it waits for that model.
-  assert.equal(sayMate(mate({ tool: "friday", status: "limited", line: "until 9:00 PM" }), { model: "Llama" }).line, "Out until 9:00 PM · waits for Llama");
+  assert.equal(sayMate(mate({ tool: "acode", status: "limited", line: "until 9:00 PM" }), { model: "Llama" }).line, "Out until 9:00 PM · waits for Llama");
 });
 
 test("offline is its own, grey state wherever the teammate is drawn, with what keeps it from running", () => {

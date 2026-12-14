@@ -1,5 +1,5 @@
 /**
- * VS Code packed inside ACode's app (Arun, 2026-11-19: "just package it up within friday", after "make sure this is light and not
+ * VS Code packed inside ACode's app (Arun, 2026-11-19: "just package it up within acode", after "make sure this is light and not
  * disk space usage heavy too like the entire app download should be small if possible").
  *
  * For each platform the app is built for, code-server (the pinned build, src/runner/vscode.ts) is downloaded once into a cache,
@@ -23,7 +23,7 @@ import { PINNED_ASSETS, slimBuild, syncBuiltinExtension, VSCODE_VERSION } from "
 
 const root = path.resolve(import.meta.dirname, "..");
 const out = path.join(root, "build", "code-server");
-const cache = process.env.ACODE_VSCODE_CACHE || path.join(os.homedir(), ".cache", "friday", "code-server");
+const cache = process.env.ACODE_VSCODE_CACHE || path.join(os.homedir(), ".cache", "acode", "code-server");
 
 /** electron-builder's os and arch names, to code-server's release names. */
 const PLATFORMS: Record<string, string> = { "mac-arm64": "macos-arm64", "mac-x64": "macos-amd64", "win-x64": "windows-amd64", "linux-x64": "linux-amd64", "linux-arm64": "linux-arm64" };
@@ -67,7 +67,7 @@ async function bundle(target: string) {
   const plat = PLATFORMS[target];
   if (!plat) throw new Error(`No code-server build for ${target}`);
   const dest = path.join(out, target);
-  const marker = path.join(dest, ".friday-bundle");
+  const marker = path.join(dest, ".acode-bundle");
   const want = `${VSCODE_VERSION} slim:5`;
   if (existsSync(marker) && (await readFile(marker, "utf8")).trim() === want) return console.log(`code-server ${target}: ready`);
   const file = await archive(plat);
@@ -90,7 +90,7 @@ async function bundle(target: string) {
     if (bin.endsWith(".cmd")) execFileSync(`"${bin}"`, ["--version"], { stdio: "pipe", timeout: 60_000, shell: true });
     else execFileSync(bin, ["--version"], { stdio: "pipe", timeout: 60_000 });
   }
-  await writeFile(path.join(built, ".friday-bundle"), `${want}\n`);
+  await writeFile(path.join(built, ".acode-bundle"), `${want}\n`);
   await rm(dest, { recursive: true, force: true });
   await rename(built, dest);
   await rm(staging, { recursive: true, force: true });
@@ -114,6 +114,6 @@ if (process.env.ACODE_NO_VSCODE) {
   for (const t of keep) {
     await bundle(t);
     // ACode's extension built in (src/runner/vscode.ts builtinExtDir), copied fresh each build so the app carries the current one.
-    await syncBuiltinExtension(path.join(out, t), path.join(root, "src", "vscode-ext", "friday"));
+    await syncBuiltinExtension(path.join(out, t), path.join(root, "src", "vscode-ext", "acode"));
   }
 }

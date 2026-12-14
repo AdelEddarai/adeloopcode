@@ -8,7 +8,7 @@ import { PROOF_END, PROOF_START, proofBlock, proofPath, rawUrl, withProofBlock }
 import { prProof, pushProof } from "../src/runner/pr-proof.js";
 
 // Proof clips in pull requests (Arun, 2026-11-21: "add clips to PRs and the phone too also see where else we can intergrate it"): the
-// description's block, put in again in place or added; and the GIFs kept on friday-proof against a real (local, bare) remote, without
+// description's block, put in again in place or added; and the GIFs kept on acode-proof against a real (local, bare) remote, without
 // touching the folder, never over somebody else's history.
 
 const block = proofBlock({ page: "/checkout", after: "https://x/a.gif", before: "https://x/b.gif", marks: [{ atMs: 2431, label: "New: “Pay now”" }, { atMs: 5200, label: "Clicked “Pay now”" }] });
@@ -47,7 +47,7 @@ const GIF = (n: number) => Buffer.concat([Buffer.from("GIF89a"), Buffer.alloc(16
 const g = (cwd: string, ...a: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd }).toString().trim();
 
 function remoteAndClone(): { remote: string; clone: string; other: string; done: () => void } {
-  const top = mkdtempSync(path.join(os.tmpdir(), "friday-proof-test-"));
+  const top = mkdtempSync(path.join(os.tmpdir(), "acode-proof-test-"));
   const remote = path.join(top, "remote.git");
   execFileSync("git", ["init", "-q", "--bare", "-b", "main", remote]);
   const clone = path.join(top, "work");
@@ -61,19 +61,19 @@ function remoteAndClone(): { remote: string; clone: string; other: string; done:
   return { remote, clone, other, done: () => rmSync(top, { recursive: true, force: true }) };
 }
 
-test("GIFs onto friday-proof: a first commit with a README, a second on top keeping the first, the folder untouched", async () => {
+test("GIFs onto acode-proof: a first commit with a README, a second on top keeping the first, the folder untouched", async () => {
   const r = remoteAndClone();
   try {
     writeFileSync(path.join(r.clone, "app.txt"), "v2, not committed\n");
     const head = g(r.clone, "rev-parse", "HEAD");
     const branch = g(r.clone, "rev-parse", "--abbrev-ref", "HEAD");
     const first = await pushProof(r.clone, [{ path: "pr-7/home-aaa.gif", data: GIF(1) }], "Proof for #7: /");
-    assert.equal(g(r.remote, "rev-parse", "friday-proof"), first.commit);
-    assert.equal(g(r.remote, "log", "--format=%P", "-1", "friday-proof"), "", "its own history: no parent, nothing of main's");
-    assert.deepEqual(g(r.remote, "ls-tree", "-r", "--name-only", "friday-proof").split("\n").sort(), ["README.md", "pr-7/home-aaa.gif"]);
+    assert.equal(g(r.remote, "rev-parse", "acode-proof"), first.commit);
+    assert.equal(g(r.remote, "log", "--format=%P", "-1", "acode-proof"), "", "its own history: no parent, nothing of main's");
+    assert.deepEqual(g(r.remote, "ls-tree", "-r", "--name-only", "acode-proof").split("\n").sort(), ["README.md", "pr-7/home-aaa.gif"]);
     const second = await pushProof(r.clone, [{ path: "pr-7/home-bbb.gif", data: GIF(2) }, { path: "pr-8/cart-ccc.gif", data: GIF(3) }], "Proof for #7 and #8");
-    assert.equal(g(r.remote, "rev-parse", "friday-proof^"), first.commit, "on top of the first");
-    assert.deepEqual(g(r.remote, "ls-tree", "-r", "--name-only", "friday-proof").split("\n").sort(), ["README.md", "pr-7/home-aaa.gif", "pr-7/home-bbb.gif", "pr-8/cart-ccc.gif"]);
+    assert.equal(g(r.remote, "rev-parse", "acode-proof^"), first.commit, "on top of the first");
+    assert.deepEqual(g(r.remote, "ls-tree", "-r", "--name-only", "acode-proof").split("\n").sort(), ["README.md", "pr-7/home-aaa.gif", "pr-7/home-bbb.gif", "pr-8/cart-ccc.gif"]);
     assert.deepEqual(execFileSync("git", ["cat-file", "blob", `${second.commit}:pr-8/cart-ccc.gif`], { cwd: r.clone }), GIF(3), "the bytes as given");
     // The person's folder: the same branch, the same commit, the same uncommitted change, nothing staged.
     assert.equal(g(r.clone, "rev-parse", "HEAD"), head);
@@ -95,10 +95,10 @@ test("somebody else's proof landing first is kept: made again on top of theirs a
     const ours = await pushProof(r.clone, [{ path: "pr-3/home-three.gif", data: GIF(3) }], "ours", {
       beforePush: async () => void (theirsAgain = (await pushProof(r.other, [{ path: "pr-4/home-four.gif", data: GIF(4) }], "theirs again")).commit),
     });
-    assert.equal(g(r.remote, "rev-parse", "friday-proof"), ours.commit);
-    assert.equal(g(r.remote, "rev-parse", "friday-proof^"), theirsAgain, "ours sits on theirs");
-    assert.ok(g(r.remote, "merge-base", "--is-ancestor", theirs.commit, "friday-proof") === "", "nothing of theirs was lost");
-    assert.deepEqual(g(r.remote, "ls-tree", "-r", "--name-only", "friday-proof").split("\n").sort(), ["README.md", "pr-1/home-one.gif", "pr-2/home-two.gif", "pr-3/home-three.gif", "pr-4/home-four.gif"]);
+    assert.equal(g(r.remote, "rev-parse", "acode-proof"), ours.commit);
+    assert.equal(g(r.remote, "rev-parse", "acode-proof^"), theirsAgain, "ours sits on theirs");
+    assert.ok(g(r.remote, "merge-base", "--is-ancestor", theirs.commit, "acode-proof") === "", "nothing of theirs was lost");
+    assert.deepEqual(g(r.remote, "ls-tree", "-r", "--name-only", "acode-proof").split("\n").sort(), ["README.md", "pr-1/home-one.gif", "pr-2/home-two.gif", "pr-3/home-three.gif", "pr-4/home-four.gif"]);
   } finally {
     r.done();
   }
@@ -111,7 +111,7 @@ test("pr.proof refuses what isn't a pull request, a clip without a GIF, and a fo
     assert.deepEqual(await prProof({ cwd: r.clone, pr: { url: "https://example.com/x" }, page: "/", gifs: { after: gif } }), { error: "That isn't a GitHub pull request link." });
     assert.match(String(((await prProof({ cwd: r.clone, pr: { url: "https://github.com/acme/web/pull/3" }, page: "/", gifs: { after: "bm90IGEgZ2lm" } })) as { error: string }).error), /no GIF/);
     assert.match(String(((await prProof({ cwd: r.clone, pr: { url: "https://github.com/acme/web/pull/3" }, page: "/", gifs: { after: gif } })) as { error: string }).error), /not to acme\/web/);
-    assert.equal(g(r.remote, "branch", "--list", "friday-proof"), "", "nothing was pushed for a pull request elsewhere");
+    assert.equal(g(r.remote, "branch", "--list", "acode-proof"), "", "nothing was pushed for a pull request elsewhere");
   } finally {
     r.done();
   }

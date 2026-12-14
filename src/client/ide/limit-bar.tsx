@@ -11,7 +11,7 @@ import "./routing.css";
  * The slim bar over a running Code chat when its tool is heading for its limit (Arun, 2026-11-20, wave 5: "Claude Code may hit its
  * limit in ~20 min · Hand on to Codex now / Later"), and the line once it did run out and ACode handed the work on. What to say is
  * the server's (/api/vscode/tasks, ide-routing-task.ts, read from the session and the plan's burn rate); a press on Hand on goes to
- * the chat's screen as friday:hand-on (hand-on.ts). Later puts the bar away for twenty minutes, and it comes back if the limit is
+ * the chat's screen as acode:hand-on (hand-on.ts). Later puts the bar away for twenty minutes, and it comes back if the limit is
  * still near.
  */
 const LATER = "acode.code.later";

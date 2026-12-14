@@ -5,7 +5,7 @@ import { openOutside } from "./openOutside.js";
 /**
  * Which ACode this page is.
  *
- * "hosted": tryfridaywork.com and its desktop app, with accounts, teams, billing and ACode's own agent.
+ * "hosted": acode.work and its desktop app, with accounts, teams, billing and ACode's own agent.
  * "local": the open-source edition, on your own computer with your own coding tools, no account and nothing hosted.
  *
  * The pages are the same; what only the hosted one has is plugged in by its entry (paid/register.ts) and asked for here, and
@@ -25,7 +25,7 @@ export type SessionPlan = {
 };
 
 /** Where the open-source edition points someone who wants to work with teammates. */
-export const TEAM_URL = "https://www.tryfridaywork.com/team";
+export const TEAM_URL = "https://www.acode.work/team";
 
 /** What the hosted entry plugs in. */
 export interface PaidHooks {
@@ -40,10 +40,10 @@ export const registerPaid = (h: Partial<PaidHooks>): void => void Object.assign(
 export const planNow = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | undefined): Plan => w?.planNow ?? w?.plan ?? "free";
 
 /** What a plan allows, as far as the pages ask: Solo's, with nothing plugged in. */
-const SOLO = { team: false, fridayAgent: "none" } as const;
-export const planLimits = (plan: Plan): Pick<PlanLimits, "team" | "fridayAgent"> => hooks.limitsFor?.(plan) ?? SOLO;
+const SOLO = { team: false, acodeAgent: "none" } as const;
+export const planLimits = (plan: Plan): Pick<PlanLimits, "team" | "acodeAgent"> => hooks.limitsFor?.(plan) ?? SOLO;
 /** No ACode agent of its own: your own coding tools only (Solo, and everything in the local edition). */
-export const soloPlan = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | undefined): boolean => planLimits(planNow(w)).fridayAgent === "none";
+export const soloPlan = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | undefined): boolean => planLimits(planNow(w)).acodeAgent === "none";
 /** People other than a session's owner may work in it. */
 export const teamPlan = (w: Pick<WorkspaceUsage, "plan" | "planNow"> | null | undefined): boolean => planLimits(planNow(w)).team;
 

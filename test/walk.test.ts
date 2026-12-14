@@ -7,7 +7,7 @@ import { normalizeWalk, parseWalk, secretField, settle, shouldRerun, stepTitle, 
 import { addedWords, planPrompt, planWalk, stepsFromE2e, templateWalk, walkFromE2e, PLAN_MARK } from "../src/walk-plan.js";
 import { runWalk, shortUrl, whereInStack, whereOf, type WalkDriver } from "../src/walk-run.js";
 
-const MOCK = `# .friday/walks/checkout-promo.yaml
+const MOCK = `# .acode/walks/checkout-promo.yaml
 name: Checkout with a promo code
 driver: web            # web | ios | android
 start: /checkout
@@ -116,7 +116,7 @@ test("the moment goes back with the step, the time, expected and saw, the consol
   assert.match(t, /```yaml\nname: Checkout with a promo code/);
   // Through sendBackText: the walk's moment when nothing else failed, a line after the check's when a test failed too.
   assert.equal(sendBackText({ why: "", tryNext: 2, walk: { result: failing(), text: t } }), t);
-  const both = sendBackText({ why: "1 test failed", tryNext: 2, check: { kind: "tests", command: "npm test", by: "friday", ok: false, ran: true, tail: "boom" }, walk: { result: failing(), text: t } });
+  const both = sendBackText({ why: "1 test failed", tryNext: 2, check: { kind: "tests", command: "npm test", by: "acode", ok: false, ran: true, tail: "boom" }, walk: { result: failing(), text: t } });
   assert.match(both, /`npm test` failed/);
   assert.match(both, /The page's walk “Checkout with a promo code” failed too: Step 5: “Order placed” never showed\./);
 });
@@ -139,14 +139,14 @@ test("a flake: a failed walk is walked again once; a pass the second time is Ver
 });
 
 const verdict = (o: Partial<VerdictBody>): VerdictBody => ({ type: "proof.verdict", run: 10, root: 10, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "app/page.tsx", add: 6, del: 2 }], notChecked: [], where: "This computer", started: 0, ...o });
-const passing = { kind: "tests" as const, command: "npm test", by: "friday" as const, ok: true, ran: true, passed: 46, tail: "" };
+const passing = { kind: "tests" as const, command: "npm test", by: "acode" as const, ok: true, ran: true, passed: 46, tail: "" };
 
 test("decide: a failed walk fails the run, a passed walk verifies it, one that couldn't run proves nothing by itself", () => {
-  assert.deepEqual(decide({ claims: [], agent: [], friday: [passing], tries: 1, walks: [failing()] }), { phase: "failed", why: "Step 5: “Order placed” never showed", send: true });
-  assert.equal(decide({ claims: [], agent: [], friday: [passing], tries: 3, walks: [failing()] }).phase, "needs");
-  assert.equal(decide({ claims: [], agent: [], friday: [], tries: 1, walks: [result()] }).phase, "verified");
-  assert.deepEqual(decide({ claims: [], agent: [], friday: [], tries: 1, walks: [result({ ok: null, why: "no dev server" })] }), { phase: "unproven", why: "the page couldn't be walked: no dev server", send: false });
-  assert.equal(decide({ claims: [], agent: [], friday: [passing], tries: 1, walks: [result({ ok: null, why: "no dev server" })] }).phase, "verified", "the tests still prove it");
+  assert.deepEqual(decide({ claims: [], agent: [], acode: [passing], tries: 1, walks: [failing()] }), { phase: "failed", why: "Step 5: “Order placed” never showed", send: true });
+  assert.equal(decide({ claims: [], agent: [], acode: [passing], tries: 3, walks: [failing()] }).phase, "needs");
+  assert.equal(decide({ claims: [], agent: [], acode: [], tries: 1, walks: [result()] }).phase, "verified");
+  assert.deepEqual(decide({ claims: [], agent: [], acode: [], tries: 1, walks: [result({ ok: null, why: "no dev server" })] }), { phase: "unproven", why: "the page couldn't be walked: no dev server", send: false });
+  assert.equal(decide({ claims: [], agent: [], acode: [passing], tries: 1, walks: [result({ ok: null, why: "no dev server" })] }).phase, "verified", "the tests still prove it");
 });
 
 test("the facts line leads with the walk", () => {
@@ -156,7 +156,7 @@ test("the facts line leads with the walk", () => {
 });
 
 test("Fix it on Needs you carries a failed walk's moment", () => {
-  const ev = (seq: number, body: unknown) => ({ seq, ts: seq, actor: { id: "friday", name: "ACode", kind: "system" }, body }) as unknown as SessionEvent;
+  const ev = (seq: number, body: unknown) => ({ seq, ts: seq, actor: { id: "acode", name: "ACode", kind: "system" }, body }) as unknown as SessionEvent;
   const st = checkStateOf([ev(10, { type: "run.ended", outcome: "done" }), ev(11, verdict({ phase: "needs", try: 3, why: "Step 5: “Order placed” never showed", checks: [passing], walks: [failing()] }))], "main", 10);
   assert.equal(st.phase, "failed");
   if (st.phase !== "failed") return;

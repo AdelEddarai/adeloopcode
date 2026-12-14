@@ -10,7 +10,7 @@ import type { RecentSession, RepoUse } from "./storage.js";
 // macOS's /var, /tmp and /etc are links into /private: a folder read through its link (the runner's real path) is the same one.
 export const normFolder = (x: string) => x.replace(/[\\/]+$/, "").replace(/^\/private(?=\/(?:var|tmp|etc)\/)/, "").toLowerCase();
 /** ACode's own copies of a project (~/.acode/…) and crew mates' homes (~/ACode/teammates/Ivy): never a project of yours. */
-export const isCopyFolder = (x: string) => /[\\/]\.friday[\\/]|[\\/]teammates[\\/]/i.test(x);
+export const isCopyFolder = (x: string) => /[\\/]\.acode[\\/]|[\\/]teammates[\\/]/i.test(x);
 /** The folder a folder is in, by its name: "acme" for ~/code/acme/web. */
 export const parentWord = (folder: string) => folder.replace(/[\\/]+$/, "").split(/[\\/]/).filter(Boolean).slice(-2, -1)[0] ?? "";
 /** A folder's own name: "web" for ~/code/acme/web. */

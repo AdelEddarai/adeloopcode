@@ -8,7 +8,7 @@ import { frameworksOf } from "../src/runner/ios-hid.js";
 /** The touch helper is compiled against the frameworks of whichever AXe the runner uses (2026-10-20). */
 test("the touch helper finds AXe's frameworks beside the app's copy and in Homebrew's libexec", () => {
   // Its real path: the frameworks are found from where the axe executable really is (/var is /private/var on a Mac).
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "friday-axe-")));
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "acode-axe-")));
   try {
     // Inside the Mac app: Resources/axe/axe with Frameworks beside it.
     const app = path.join(root, "app", "axe");

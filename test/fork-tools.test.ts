@@ -29,11 +29,11 @@ test("a fork's tools: each lane's, the main lane's first, in the folder it was g
 });
 
 test("forking where the tool can't start says why, and makes no fork nobody can work in", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-fork-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-fork-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
-  const post = (p: string, body?: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const post = (p: string, body?: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const made = (await (await post("/api/sessions", { title: "Checkout" })).json()) as { sessionId: string; invites: { owner: string } };
   const fork = () => post(`/api/sessions/${made.sessionId}/fork?invite=${encodeURIComponent(made.invites.owner)}`);
   const before = (await app.store.mine("local")).length;

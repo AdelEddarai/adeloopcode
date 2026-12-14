@@ -14,13 +14,13 @@ import { githubSlug, inWorktreeLine } from "./git.js";
  * The person's own checkout is never moved: no branch is switched, no file touched, nothing stashed. Each part is a commit built
  * from the folder's files in a temporary index (git's plumbing: read-tree, update-index, write-tree, commit-tree) on a new branch
  * named from theirs (`<branch>-1`, `-2`…), and a restack rebases in a temporary worktree. A stack is remembered in the repository's
- * own git folder (friday-stacks.json), which the IDE's Stack view reads.
+ * own git folder (acode-stacks.json), which the IDE's Stack view reads.
  */
 
 const QUICK_MS = 30_000;
 const NET_MS = 120_000;
 const ZERO = "0000000000000000000000000000000000000000";
-const STATE = "friday-stacks.json";
+const STATE = "acode-stacks.json";
 
 /** What a failed git or gh call says, in the person's terms: the tool's own last lines. */
 const tail = (s: string, n = 3) => s.trim().split("\n").filter(Boolean).slice(-n).join(" ");
@@ -313,7 +313,7 @@ async function prune(repo: Repo): Promise<void> {
  * folder no longer has is removed in it. Returns the commit's hash.
  */
 async function commitPart(repo: Repo, parent: string, files: string[], message: string): Promise<string> {
-  const idx = path.join(repo.gitDir, `friday-stack-${randomBytes(6).toString("hex")}.idx`);
+  const idx = path.join(repo.gitDir, `acode-stack-${randomBytes(6).toString("hex")}.idx`);
   const env = { GIT_INDEX_FILE: idx };
   try {
     await git(repo.top, ["read-tree", parent], { env });
@@ -409,7 +409,7 @@ async function openPullRequests(repo: Repo, rec: StackRec, skip: ReadonlySet<str
     const x = rec.parts[i]!;
     if (x.number || skip.has(x.branch)) continue;
     if (!(await yes(repo.top, ["rev-parse", "--verify", "-q", `refs/remotes/origin/${x.branch}`]))) continue;
-    const dir = await mkdtemp(path.join(tmpdir(), "friday-stack-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "acode-stack-"));
     const file = path.join(dir, "body.md");
     try {
       await writeFile(file, stackBody(i, plan, [], rec.base));
@@ -434,7 +434,7 @@ async function openPullRequests(repo: Repo, rec: StackRec, skip: ReadonlySet<str
     for (let i = 0; i < rec.parts.length; i++) {
       const x = rec.parts[i]!;
       if (!out[i]!.created || !x.url || skip.has(x.branch)) continue;
-      const dir = await mkdtemp(path.join(tmpdir(), "friday-stack-"));
+      const dir = await mkdtemp(path.join(tmpdir(), "acode-stack-"));
       try {
         await writeFile(path.join(dir, "body.md"), stackBody(i, plan, urls, rec.base));
         const r = await gh(repo.top, ["pr", "edit", x.url, "--body-file", path.join(dir, "body.md")]);
@@ -662,7 +662,7 @@ export interface Restacked {
 
 /** Rebase one branch onto a commit, in a worktree of its own: the branch moves only when the rebase succeeded whole. A conflict leaves everything as it was. */
 async function rebaseBranch(repo: Repo, branch: string, upstream: string, onto: string): Promise<{ ok: true } | { ok: false; files: string[]; error?: string }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-restack-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-restack-"));
   const wt = path.join(dir, "wt");
   const tip = await sh(repo.top, ["rev-parse", "--verify", `refs/heads/${branch}^{commit}`]);
   try {

@@ -759,7 +759,7 @@ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }:
 
 /**
  * A coding tool's sign-in, run in a shell of ACode's own under its row in Settings › Coding tools, rather than in a terminal window
- * that could open hidden or behind others (splashxmoon/friday-code#21; Arun, 2026-11-10: "Build all four", after T3 Code, whose
+ * that could open hidden or behind others (AdelEddarai/adeloopcode#21; Arun, 2026-11-10: "Build all four", after T3 Code, whose
  * sign-ins run in its own page). This computer's shell (the desktop app's), whatever computer a session open elsewhere is on.
  */
 export function SignInShell({ id, run, onEnd }: { id: string; run: string; /** Its shell ended: the sign-in's command is over (its line ends the shell with it). */ onEnd?: () => void }) {
@@ -1172,16 +1172,16 @@ export const tuiIsOn = () => tuiOn;
  * Agents shown in ACode's own TUI rather than their tool's, by `sid|lane`: sent back to it by their person (for good), or their
  * tool's screen couldn't open just now (its computer reconnecting), for half a minute before it is tried again.
  */
-const fridayView = new Map<string, number>();
-export const friday = (sid: string, lane: string) => {
-  const until = fridayView.get(`${sid}|${lane}`);
+const acodeView = new Map<string, number>();
+export const acode = (sid: string, lane: string) => {
+  const until = acodeView.get(`${sid}|${lane}`);
   return until !== undefined && until > Date.now();
 };
 /** The view switched on: every agent goes to its tool's own screen again, whatever was chosen before (Arun, 2026-10-30: "switching
  * between GUI coding tool lane to terminal it should always load on native"). */
-export const nativeAgain = () => fridayView.clear();
+export const nativeAgain = () => acodeView.clear();
 export const preferACode = (sid: string, lane: string, on: boolean | "briefly") =>
-  void (on ? fridayView.set(`${sid}|${lane}`, on === "briefly" ? Date.now() + 30_000 : Infinity) : fridayView.delete(`${sid}|${lane}`));
+  void (on ? acodeView.set(`${sid}|${lane}`, on === "briefly" ? Date.now() + 30_000 : Infinity) : acodeView.delete(`${sid}|${lane}`));
 export function setTuiOn(on: boolean): void {
   if (on) nativeAgain();
   tuiOn = on;

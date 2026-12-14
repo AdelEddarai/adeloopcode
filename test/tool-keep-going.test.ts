@@ -11,7 +11,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "../
 
 const human: ActorRef = { id: "u-ada", name: "Ada", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const acode: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 
 function log(rows: [ActorRef, EventBody, string?][]): SessionEvent[] {
   return rows.map(([actor, body, lane], i) => ({ seq: i + 1, ts: Date.now(), actor, body, ...(lane && lane !== MAIN_LANE ? { lane } : {}) }) as SessionEvent);
@@ -53,7 +53,7 @@ test("waiting on a person, only planning, or told enough times this run: its tur
   assert.equal(keepGoingNote({ ...s, approvals: { [MAIN_LANE]: { id: "a", items: ["rm -rf build"], scope: "commands" } } } as unknown as SessionState, e, MAIN_LANE), null, "a command to approve");
   assert.equal(keepGoingNote({ ...s, engines: { [MAIN_LANE]: { mode: "plan" } } } as unknown as SessionState, e, MAIN_LANE), null, "plan mode stops after the plan");
   assert.equal(keepGoingNote({ ...s, run: { status: "idle", sinceSeq: 0 } }, e, MAIN_LANE), null, "stopped: on standby, not pushed on");
-  const nudges = Array.from({ length: MAX_KEEP_GOING }, (): [ActorRef, EventBody] => [friday, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }]);
+  const nudges = Array.from({ length: MAX_KEEP_GOING }, (): [ActorRef, EventBody] => [acode, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }]);
   const [many, e2] = at(...nudges, ...open);
   assert.equal(keepGoingNote(many, e2, MAIN_LANE), null, `${MAX_KEEP_GOING} times a run at most`);
 });

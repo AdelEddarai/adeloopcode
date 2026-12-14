@@ -15,7 +15,7 @@ let site = "";
 let empty = "";
 
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-preview-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-preview-"));
   site = path.join(dir, "site");
   empty = path.join(dir, "empty");
   await mkdtemp(site).catch(() => {});

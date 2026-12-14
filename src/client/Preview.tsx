@@ -93,7 +93,7 @@ export function fromPreview(e: Heard, frame: Window | null | undefined, src: str
 /** ACode's "Nothing answered" page saying so from a preview on its own site. */
 export function nothingAnswered(e: Heard, frame: Window | null | undefined, src: string, here: string): boolean {
   const d = fromPreview(e, frame, src, here);
-  return d?.type === "friday-preview" && d.state === "nothing-answered";
+  return d?.type === "acode-preview" && d.state === "nothing-answered";
 }
 
 /** A ticket's link (relative, or absolute on a preview site of its own), as the key it is remembered by: its path. */
@@ -202,8 +202,8 @@ export function loadsDirectly(o: { mode: string; protocol: string; desktop: bool
 
 const NO_VERSIONS: readonly PageVersion[] = [];
 
-/** A picture of a page where the desktop app's capture isn't there: a test's stand-in (`fridayPreviewCapture`), as fridayPointCapture is. */
-const standInCapture = (): ((id: string) => Promise<string | null>) | undefined => (window as { fridayPreviewCapture?: (id: string) => Promise<string | null> }).fridayPreviewCapture;
+/** A picture of a page where the desktop app's capture isn't there: a test's stand-in (`acodePreviewCapture`), as acodePointCapture is. */
+const standInCapture = (): ((id: string) => Promise<string | null>) | undefined => (window as { acodePreviewCapture?: (id: string) => Promise<string | null> }).acodePreviewCapture;
 
 /** A version's picture, kept small: at most SHOT_MAX_W wide, as a JPEG. */
 async function shrink(png: string): Promise<{ url: string; w: number; h: number }> {
@@ -355,7 +355,7 @@ function PreviewPanelDrawn({
   const direct =
     loadsDirectly({ mode: machine.mode, protocol: location.protocol, desktop: !!window.acodeDesktop, ownMachine, remote: !!machine.remote || !!(window.acodeDesktop as { remoteHost?: boolean } | undefined)?.remoteHost }) &&
     // A test's way to see the page as a hosted ACode or a linked machine does, through ACode with its bridge (e2e local-browser-panel).
-    !(window as { fridayPreviewThrough?: boolean }).fridayPreviewThrough;
+    !(window as { acodePreviewThrough?: boolean }).acodePreviewThrough;
   // An iOS app too, on a Mac in the desktop app whose own machine has this folder: built with Xcode and run in a simulator
   // (IosPreview). Which side was showing is kept per session.
   const mac = (window.acodeDesktop?.platform ?? "") === "darwin" || (!!window.acodeDesktop && /mac/i.test(navigator.userAgent));
@@ -448,7 +448,7 @@ function PreviewPanelDrawn({
   const through = useRef(new Map<string, string>());
   const ticketFor = async (port: number) => {
     const r = await (here
-      ? api<{ url: string }>(identity, "/api/preview/ticket", { method: "POST", headers: { "x-friday-here": "1" }, body: JSON.stringify({ port, sid }) })
+      ? api<{ url: string }>(identity, "/api/preview/ticket", { method: "POST", headers: { "x-acode-here": "1" }, body: JSON.stringify({ port, sid }) })
       : hostApi<{ url: string }>(identity, "/api/preview/ticket", { method: "POST", body: JSON.stringify({ port }) }));
     through.current.set(ticketPath(r.url, location.href), `http://localhost:${port}`);
     return r;
@@ -585,7 +585,7 @@ function PreviewPanelDrawn({
         if (nothingAnswered(e, el.contentWindow, el.src, location.href)) patch(id, { down: true });
         // The preview bridge telling its page's console (point.ts consoleShim): only from this tab's own frame and address.
         const d = fromPreview(e, el.contentWindow, el.src, location.href);
-        if (d?.type !== "friday-console") continue;
+        if (d?.type !== "acode-console") continue;
         if (d.reset) hooks.current.consoleReset(id);
         else hooks.current.consoleIn(id, { level: levelOf(String(d.level)), text: String(d.text ?? ""), ...(typeof d.stack === "string" ? { stack: d.stack } : {}), ...(typeof d.source === "string" && d.source ? { source: d.source } : {}), ...(Number(d.line) ? { line: Number(d.line) } : {}), ...(Number(d.col) ? { col: Number(d.col) } : {}) });
       }
@@ -726,13 +726,13 @@ function PreviewPanelDrawn({
       if (!win || !to || (code !== POINT_SCRIPT && code !== POINT_CANCEL)) return Promise.reject(new Error("cross-origin"));
       const cancel = code === POINT_CANCEL;
       const id = Math.random().toString(36).slice(2);
-      win.postMessage({ type: "friday-point", id, cancel }, to);
+      win.postMessage({ type: "acode-point", id, cancel }, to);
       if (cancel) return Promise.resolve(null);
       return new Promise((resolve, reject) => {
         let ready = false;
         const heard = (e: MessageEvent) => {
           const d = fromPreview(e, win, el!.src, location.href);
-          if (d?.type !== "friday-point" || d.id !== id) return;
+          if (d?.type !== "acode-point" || d.id !== id) return;
           if (d.ready) return void (ready = true);
           removeEventListener("message", heard);
           resolve(d.pick ?? null);
@@ -1092,7 +1092,7 @@ function PreviewPanelDrawn({
     const fetchText = v?.executeJavaScript
       ? (url: string) => v.executeJavaScript!(`(async () => { try { const u = new URL(${JSON.stringify(url)}, location.href); if (u.origin !== location.origin) return null; const r = await fetch(u); return r.ok ? (await r.text()).slice(0, 8e6) : null; } catch (e) { return null; } })()`) as Promise<string | null>
       : fr && previewOriginOf(fr.src, location.href)
-        ? (url: string) => askBridge<string | null>(fr, { type: "friday-fetch", url }, (d) => (typeof d.text === "string" ? d.text : null), 5000)
+        ? (url: string) => askBridge<string | null>(fr, { type: "acode-fetch", url }, (d) => (typeof d.text === "string" ? d.text : null), 5000)
         : null;
     if (!fetchText) return null;
     mappers.current.set(id, (m = new SourceMapper(fetchText)));
@@ -1145,7 +1145,7 @@ function PreviewPanelDrawn({
         try {
           got = (win?.eval?.(OVERFLOW_SCRIPT) as Overflow) ?? null;
         } catch {
-          got = previewOriginOf(fr.src, location.href) ? await askBridge<Overflow>(fr, { type: "friday-overflow" }, (d) => (d.over as Overflow) ?? null, 4000) : null;
+          got = previewOriginOf(fr.src, location.href) ? await askBridge<Overflow>(fr, { type: "acode-overflow" }, (d) => (d.over as Overflow) ?? null, 4000) : null;
         }
       }
     } catch {
@@ -1197,8 +1197,8 @@ function PreviewPanelDrawn({
     const pad = 8;
     const rect = { x: Math.max(0, (got.x ?? 0) - pad), y: Math.max(0, (got.y ?? 0) - pad), width: got.width + pad * 2, height: got.height + pad * 2 };
     const wc = wcOf(id);
-    const cap = (window as { acodeDesktop?: { pointCapture?: (r: typeof rect, wc?: number) => Promise<string | null> }; fridayPointCapture?: (r: typeof rect) => Promise<string | null> });
-    const shot = (wc && cap.acodeDesktop?.pointCapture ? await cap.acodeDesktop.pointCapture(rect, wc).catch(() => null) : await cap.fridayPointCapture?.(rect).catch(() => null)) ?? null;
+    const cap = (window as { acodeDesktop?: { pointCapture?: (r: typeof rect, wc?: number) => Promise<string | null> }; acodePointCapture?: (r: typeof rect) => Promise<string | null> });
+    const shot = (wc && cap.acodeDesktop?.pointCapture ? await cap.acodeDesktop.pointCapture(rect, wc).catch(() => null) : await cap.acodePointCapture?.(rect).catch(() => null)) ?? null;
     // Anchored under the part, in the frame as drawn (a device's scale, a zoom), kept inside the panel.
     const el = (views.current.get(id) ?? frames.current.get(id)) as HTMLElement | undefined;
     const fr = el?.getBoundingClientRect();

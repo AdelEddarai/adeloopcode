@@ -12,10 +12,10 @@ const ev = (body: Record<string, unknown>, lane?: string): SessionEvent => ({ se
 
 test("a pull request an agent opened after one ACode's commit opened is the session's from then on", () => {
   const events = [
-    ev({ type: "folder.committed", sha: "a".repeat(40), branch: "friday/one", base: "main", message: "One", files: 2, pushed: true, prUrl: A, prCreated: true }),
+    ev({ type: "folder.committed", sha: "a".repeat(40), branch: "acode/one", base: "main", message: "One", files: 2, pushed: true, prUrl: A, prCreated: true }),
     ev({ type: "pr.shepherd", on: true, prUrl: A }),
     ev({ type: "pr.shepherd.ended", outcome: "merged" }),
-    ev({ type: "tool.result", callId: "c1", name: "Bash", output: `Creating pull request for friday/two into main\n\n${B}\n`, isError: false }, "w2"),
+    ev({ type: "tool.result", callId: "c1", name: "Bash", output: `Creating pull request for acode/two into main\n\n${B}\n`, isError: false }, "w2"),
   ];
   assert.deepEqual(sessionPr(events), { url: B, lane: "w2", ts: events[3]!.ts, seq: events[3]!.seq });
   assert.equal(sessionPr(events, A)?.url, A, "the earlier one, picked from the list");
@@ -27,7 +27,7 @@ test("a pull request an agent opened after one ACode's commit opened is the sess
 });
 
 test("a commit is still its pull request when no agent opened another; a failed command or a link in passing opens none", () => {
-  const commit = ev({ type: "folder.committed", sha: "b".repeat(40), branch: "friday/one", base: "main", message: "One", files: 1, pushed: true, prUrl: A, prCreated: true });
+  const commit = ev({ type: "folder.committed", sha: "b".repeat(40), branch: "acode/one", base: "main", message: "One", files: 1, pushed: true, prUrl: A, prCreated: true });
   const failed = ev({ type: "tool.result", callId: "c2", name: "Bash", output: B, isError: true });
   const mention = ev({ type: "tool.result", callId: "c3", name: "Bash", output: `See ${B} for the earlier one.\nDone.`, isError: false });
   assert.equal(sessionPr([commit, failed, mention])?.url, A);

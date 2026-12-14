@@ -31,7 +31,7 @@ export interface PlanLimits {
   /** People other than a session's owner may work in its sessions (not just watch): the multiplayer half. */
   team: boolean;
   /** Which of ACode's own models its agent may run: none on Solo, which brings its own coding tools. */
-  fridayAgent: "none" | "base" | "frontier";
+  acodeAgent: "none" | "base" | "frontier";
   /** Offered for sale. A plan kept only for workspaces already on it is not. */
   offered: boolean;
 }

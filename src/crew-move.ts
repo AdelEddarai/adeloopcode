@@ -61,7 +61,7 @@ export interface MoveSummary {
 }
 
 export interface CrewSnapshot {
-  friday: typeof MOVE_KIND;
+  acode: typeof MOVE_KIND;
   version: number;
   /** This move's id: the other computer keeps it, so a move whose answer was lost can be asked about. */
   id: string;
@@ -298,7 +298,7 @@ export const packSnapshot = (s: CrewSnapshot): Buffer => gzipSync(Buffer.from(JS
 export function unpackSnapshot(buf: Buffer): CrewSnapshot {
   const raw = buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf, { maxOutputLength: 2 * 1024 * 1024 * 1024 }) : buf;
   const s = JSON.parse(raw.toString("utf8")) as CrewSnapshot;
-  if (s?.friday !== MOVE_KIND || typeof s.version !== "number" || !Array.isArray(s.keys) || !Array.isArray(s.files)) throw new Error("That isn't a crew ACode sent.");
+  if (s?.acode !== MOVE_KIND || typeof s.version !== "number" || !Array.isArray(s.keys) || !Array.isArray(s.files)) throw new Error("That isn't a crew ACode sent.");
   if (s.version > MOVE_VERSION) throw new Error("That crew comes from a newer ACode. Update ACode here first.");
   return s;
 }
@@ -350,7 +350,7 @@ export function movePlan(s: MoveSummary, host: HostCheck, o: { ssh: string; from
   const tools: MovePlan["tools"] = [];
   const unsure: string[] = [];
   const byTool = new Map<string, string[]>();
-  for (const m of s.mates) if (m.tool && m.tool !== "friday") byTool.set(m.tool, [...(byTool.get(m.tool) ?? []), m.name]);
+  for (const m of s.mates) if (m.tool && m.tool !== "acode") byTool.set(m.tool, [...(byTool.get(m.tool) ?? []), m.name]);
   for (const [tool, mates] of byTool) {
     const t = host.tools.find((x) => x.tool === tool);
     const name = t?.name ?? tool;

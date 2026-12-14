@@ -201,25 +201,25 @@ export function passedHeaders(h: http.IncomingHttpHeaders, appPort: number, devi
   const out: http.OutgoingHttpHeaders = {};
   for (const [k, v] of Object.entries(h)) {
     if (v === undefined) continue;
-    if (/^(authorization|cookie|origin|referer|host|forwarded|x-forwarded-.*|x-real-ip|x-friday-.*)$/i.test(k)) continue;
+    if (/^(authorization|cookie|origin|referer|host|forwarded|x-forwarded-.*|x-real-ip|x-acode-.*)$/i.test(k)) continue;
     out[k] = v;
   }
   out.host = `127.0.0.1:${appPort}`;
   // As this computer's own page asks: what the phone may do is the list above, so only that is ever asked this way.
-  out["x-friday-local"] = "1";
+  out["x-acode-local"] = "1";
   // With this install's key, which ACode asks of everything (local-key.ts): this listener has checked the phone's own token, and
-  // the phone's x-friday-* headers are dropped above, so a phone never holds the key or passes one of its own.
-  if (key) out["x-friday-key"] = key;
+  // the phone's x-acode-* headers are dropped above, so a phone never holds the key or passes one of its own.
+  if (key) out["x-acode-key"] = key;
   // And that it is the phone asking: ACode then refuses it what a phone mustn't do (app.ts PHONE_COMMANDS). The phone's own
-  // x-friday-* headers are dropped above, so only this listener can set it, and it only ever takes rights away.
-  out["x-friday-via"] = "phone";
+  // x-acode-* headers are dropped above, so only this listener can set it, and it only ever takes rights away.
+  out["x-acode-via"] = "phone";
   // A computer's link and its agents' runners say which computer it is (computers.ts), as only this listener can.
   if (device?.kind === "computer") {
-    out["x-friday-via"] = "computer";
-    out["x-friday-device"] = device.id;
-    out["x-friday-device-name"] = encodeURIComponent(device.name);
+    out["x-acode-via"] = "computer";
+    out["x-acode-device"] = device.id;
+    out["x-acode-device-name"] = encodeURIComponent(device.name);
     // Where it is, for its row in Settings: two of your computers can have the same name.
-    if (from) out["x-friday-device-address"] = from.replace(/^::ffff:/, "");
+    if (from) out["x-acode-device-address"] = from.replace(/^::ffff:/, "");
   }
   return out;
 }

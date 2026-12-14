@@ -37,7 +37,7 @@ const screenOf = (identity: Identity, server: string, tool: string) => {
 
 /** The calls in a reply that went to a server's tool (never ACode's own), each with its screen if it has one. */
 export function McpAppCards({ identity, calls, output, lane, send }: { identity: Identity; calls: readonly ToolCall[]; output: (id: string) => string | undefined; lane: string; send: Send }) {
-  const apps = calls.filter((c) => CALL.test(c.name) && !c.name.startsWith("mcp__friday__") && output(c.id) !== undefined).slice(-3);
+  const apps = calls.filter((c) => CALL.test(c.name) && !c.name.startsWith("mcp__acode__") && output(c.id) !== undefined).slice(-3);
   return (
     <>
       {apps.map((c) => (

@@ -310,7 +310,7 @@ export function WorkRail({ state, events, sid, invite, away, onBrowser, onBrowse
   }, []);
   const url = (f: Pick<WorkFile, "root" | "path">) => fileUrl(sid, invite, f);
   // A file named in the chat (a step's "Edited launch-thread.md", a path in an answer) opens here as what it is: in the reader,
-  // or in its own app for one ACode can't show (SessionView's friday:open-file, in a Work session).
+  // or in its own app for one ACode can't show (SessionView's acode:open-file, in a Work session).
   // The closest match, never the first that ends the same (work-outputs.ts matchFile); one written since the last look, after
   // looking again; and only then its own app, saying so when that fails.
   const [note, setNote] = useState("");
@@ -964,7 +964,7 @@ const hostOf = (url: string) => {
 };
 /** Address parts that say nothing about the page: `item?id=4123`, `/videos`, `/watch`. */
 const GENERIC = /^(item|items|index|view|watch|page|pages|post|posts|p|a|videos?|about|home|en|en-us|docs?|wiki|article|story|status|s|r|c|w)$/i;
-/** A page with no title of its own, by the words its address names it with (github.com/splashxmoon/friday-code is "ACode",
+/** A page with no title of its own, by the words its address names it with (github.com/AdelEddarai/adeloopcode is "ACode",
  *  youtube.com/@anthropic-ai/videos is "Anthropic ai"), else its site; never its path as written. */
 const pageWords = (s: Source) => {
   if (s.title) return s.title;

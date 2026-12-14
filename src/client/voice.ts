@@ -127,7 +127,7 @@ export async function transcribeWithKey(audio: Float32Array, o: { own: string; m
 // ── the microphone ───────────────────────────────────────────────────
 
 /** Gathers the mic's sound in tenths of a second, with how loud each was: in a worklet, off the page's own thread. */
-const WORKLET = `registerProcessor("friday-voice", class extends AudioWorkletProcessor {
+const WORKLET = `registerProcessor("acode-voice", class extends AudioWorkletProcessor {
   constructor() { super(); this.n = 0; this.size = Math.round(sampleRate / 10); this.buf = new Float32Array(this.size); }
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
@@ -196,7 +196,7 @@ export class Recorder {
       void ctx.close();
       throw e;
     }
-    const node = new AudioWorkletNode(ctx, "friday-voice");
+    const node = new AudioWorkletNode(ctx, "acode-voice");
     const rec = new Recorder(stream, ctx, node, url);
     const rate = ctx.sampleRate;
     node.port.onmessage = (e: MessageEvent<{ pcm: Float32Array; rms: number }>) => {

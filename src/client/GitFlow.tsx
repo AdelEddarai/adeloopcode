@@ -123,7 +123,7 @@ function useMoves(f: Flow, p: FlowProps, o: { message: string; setMessage: (m: s
     }
     // A pull request needs a branch of its own: from main, the commit goes on a new one named for it, as the commit dialog did.
     if (then === "pr" && f.s && DEFAULT_BRANCH.test(f.s.branch)) {
-      const name = `friday/${message.split("\n")[0]!.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "changes"}`;
+      const name = `acode/${message.split("\n")[0]!.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "changes"}`;
       if (!(await act(f.a, "commit", { type: "folder.switch", branch: name, create: true }, { title: "Commit stopped", stage: "branch" }))) return;
     }
     const ok = await act(

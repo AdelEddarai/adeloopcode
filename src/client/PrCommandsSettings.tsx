@@ -11,7 +11,7 @@ import { relTime } from "./ui.js";
 import "./pr-commands.css";
 
 /**
- * Settings › Connections › /friday in PR comments (pr-commands.ts; Arun, 2026-12-06, the Devin-inspired mock's item 6): on or off,
+ * Settings › Connections › /acode in PR comments (pr-commands.ts; Arun, 2026-12-06, the Devin-inspired mock's item 6): on or off,
  * the repositories it answers in, who can start work (only you, or people with write access after your OK in Needs you), which
  * tool reviews and which fixes, and the last asks. It looks with this computer's gh every two minutes and replies as you.
  */
@@ -20,10 +20,10 @@ type Look = { since: number; at: number; note: string } | null;
 type Data = { settings: PrCommandSettings; looks: Record<string, Look>; jobs: PrJob[] };
 
 const VERBS: [string, string][] = [
-  ["/friday fix this", "Fixes what the comment is on, pushes to the PR"],
-  ["/friday review", "A cross-checked review by a different tool"],
-  ["/friday explain", "Answers in the thread; changes nothing"],
-  ["/friday …", "Anything else is a task, in plain words"],
+  ["/acode fix this", "Fixes what the comment is on, pushes to the PR"],
+  ["/acode review", "A cross-checked review by a different tool"],
+  ["/acode explain", "Answers in the thread; changes nothing"],
+  ["/acode …", "Anything else is a task, in plain words"],
 ];
 const STATE_WORD: Record<PrJob["state"], string> = { asking: "Waiting for your OK", working: "Working", done: "Replied", failed: "Couldn't finish", denied: "Denied" };
 const tools = ENGINE_TOOLS.filter((t) => t !== "acp");
@@ -47,25 +47,25 @@ export function PrCommandsSettings({ identity }: { identity: Identity }) {
       setErr((e as Error).message);
     }
   };
-  if (!data) return err ? <SetSection id="pr-commands" title="/friday in PR comments"><SetRow label="Couldn't load" sub={err} /></SetSection> : null;
+  if (!data) return err ? <SetSection id="pr-commands" title="/acode in PR comments"><SetRow label="Couldn't load" sub={err} /></SetSection> : null;
   const s = data.settings;
   const looks = Object.values(data.looks).filter((l): l is NonNullable<Look> => !!l);
   const last = looks.length ? Math.max(...looks.map((l) => l.at)) : 0;
   const trouble = looks.find((l) => l.note)?.note;
   const toolOptions = (auto: string) => [{ value: "auto", label: "Auto", description: auto }, ...tools.map((t) => ({ value: t, label: ENGINE_NAMES[t], icon: <EngineMark tool={t} size={14} /> }))];
   return (
-    <SetSection id="pr-commands" title="/friday in PR comments">
+    <SetSection id="pr-commands" title="/acode in PR comments">
       <SetRow
-        label="Answer /friday in PR comments"
+        label="Answer /acode in PR comments"
         setting="pr-commands"
-        help="A comment on a pull request that starts /friday starts work here, on the pull request's branch, in a copy of your clone. ACode reacts 👀, replies once when it's done, and never merges."
+        help="A comment on a pull request that starts /acode starts work here, on the pull request's branch, in a copy of your clone. ACode reacts 👀, replies once when it's done, and never merges."
         sub={
           <span className="prc-status" data-trouble={trouble ? "" : undefined}>
             {trouble ? trouble : s.on ? `Looks every 2 min while ACode runs on this computer${last ? ` · last look ${relTime(last)}` : ""}` : "Off"}
           </span>
         }
       >
-        <Switch aria-label="Answer /friday in PR comments" checked={s.on} onCheckedChange={(on) => void put({ on })} />
+        <Switch aria-label="Answer /acode in PR comments" checked={s.on} onCheckedChange={(on) => void put({ on })} />
       </SetRow>
       <SetRow label="What it understands" stack>
         <dl className="prc-verbs">
@@ -117,11 +117,11 @@ export function PrCommandsSettings({ identity }: { identity: Identity }) {
       <SetRow label="Replies" help="👀 when it starts, then one reply when it's done, posted through your own gh login. No progress posts." />
       {data.jobs.length > 0 && (
         <SetRow label="Last asks" stack>
-          <ul className="prc-jobs" aria-label="Last /friday asks">
+          <ul className="prc-jobs" aria-label="Last /acode asks">
             {data.jobs.slice(0, 6).map((j) => (
               <li key={j.id}>
                 <span className="prc-job-what">
-                  {j.repo} #{j.pr} · @{j.author}: /friday {j.text.split("\n")[0]}
+                  {j.repo} #{j.pr} · @{j.author}: /acode {j.text.split("\n")[0]}
                 </span>
                 <span className="prc-job-state">
                   {STATE_WORD[j.state]} · {relTime(j.at)}

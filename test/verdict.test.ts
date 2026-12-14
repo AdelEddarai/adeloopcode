@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkStateOf, checkWords } from "../src/check-state.js";
 import { claimOf } from "../src/claims.js";
-import { agentChecks, auditRows, chipsOf, reviewersOf, claimsIn, decide, DOCS_ONLY, extraParts, issueParts, linesOf, parseReview, pickReviewer, reviewPrompt, fridayCheck, ladderOf, sendBackText, triesWords, verdictFacts, verdictOf, verdictTitle, verdictWords, type VerdictBody, type VerifyCheck } from "../src/verdict.js";
+import { agentChecks, auditRows, chipsOf, reviewersOf, claimsIn, decide, DOCS_ONLY, extraParts, issueParts, linesOf, parseReview, pickReviewer, reviewPrompt, acodeCheck, ladderOf, sendBackText, triesWords, verdictFacts, verdictOf, verdictTitle, verdictWords, type VerdictBody, type VerifyCheck } from "../src/verdict.js";
 import type { SessionEvent } from "../src/types.js";
 
 // Kept a few minutes ago: a check older than STALE_MS with no word reads as stopped (verdict-read.ts settled).
 const T0 = Date.now() - 5 * 60_000;
-const ev = (seq: number, body: unknown, lane?: string): SessionEvent => ({ seq, ts: T0 + seq * 1000, actor: { id: "friday", name: "ACode", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
+const ev = (seq: number, body: unknown, lane?: string): SessionEvent => ({ seq, ts: T0 + seq * 1000, actor: { id: "acode", name: "ACode", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
 const call = (seq: number, id: string, command: string) => ev(seq, { type: "agent.message", text: "", toolCalls: [{ id, name: "shell", arguments: JSON.stringify({ command }) }] });
 const result = (seq: number, id: string, output: string, isError = false) => ev(seq, { type: "tool.result", callId: id, name: "shell", output, isError });
-const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "friday", ok: true, ran: true, tail: "", ...o });
+const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "acode", ok: true, ran: true, tail: "", ...o });
 const verdict = (o: Partial<VerdictBody>): VerdictBody => ({ type: "proof.verdict", run: 10, root: 10, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "src/cart.ts", add: 6, del: 2 }], notChecked: [], where: "This computer", started: 0, ...o });
 
 test("claimsIn finds each kind once, with the sentence", () => {
@@ -36,33 +36,33 @@ test("agentChecks: each kind's last attempt, failing then fixed is a pass", () =
   assert.ok(got.every((c) => c.by === "agent"));
 });
 
-test("fridayCheck reads the runner's exit line, and a command that never started proves nothing", () => {
-  const ok = fridayCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 12\nℹ fail 0\nℹ duration_ms 212", 900);
+test("acodeCheck reads the runner's exit line, and a command that never started proves nothing", () => {
+  const ok = acodeCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 12\nℹ fail 0\nℹ duration_ms 212", 900);
   assert.equal(ok.ok, true);
   assert.equal(ok.passed, 12);
   assert.equal(ok.exit, 0);
-  const bad = fridayCheck("tests", "npm test", "$ npm test\n(exited 1)\nℹ pass 2\nℹ fail 1\nnot ok 3 - the cart total rounds to cents", 900);
+  const bad = acodeCheck("tests", "npm test", "$ npm test\n(exited 1)\nℹ pass 2\nℹ fail 1\nnot ok 3 - the cart total rounds to cents", 900);
   assert.equal(bad.ok, false);
   assert.equal(bad.ran, true);
-  const never = fridayCheck("tests", "npm test", "$ npm test\n(exited 127)\nsh: npm: command not found", 10);
+  const never = acodeCheck("tests", "npm test", "$ npm test\n(exited 127)\nsh: npm: command not found", 10);
   assert.equal(never.ran, false);
-  const out = fridayCheck("tests", "npm test", "$ npm test\n(timed out after 600s)\n", 600_000);
+  const out = acodeCheck("tests", "npm test", "$ npm test\n(timed out after 600s)\n", 600_000);
   assert.equal(out.ran, false);
   assert.match(out.why ?? "", /out of time/);
   // Windows line ends read the same.
-  assert.equal(fridayCheck("build", "npm run build", "$ npm run build\r\n(exited 0)\r\ndone\r\n", 5).ok, true);
+  assert.equal(acodeCheck("build", "npm run build", "$ npm run build\r\n(exited 0)\r\ndone\r\n", 5).ok, true);
 });
 
 test("decide: verified, failed and sent back, a claim nothing backed, and Needs you after three tries", () => {
   const claim = { kind: "tests" as const, words: "All tests pass." };
-  assert.deepEqual(decide({ claims: [], agent: [check({ by: "agent" })], friday: [], tries: 1 }), { phase: "verified", send: false });
-  assert.deepEqual(decide({ claims: [], agent: [], friday: [check({ ok: false, failed: 1 })], tries: 1 }), { phase: "failed", why: "1 test failed", send: true });
-  assert.deepEqual(decide({ claims: [], agent: [], friday: [check({ ok: false, failed: 2 })], tries: 3 }), { phase: "needs", why: "2 tests failed", send: false });
-  const unbacked = decide({ claims: [claim], agent: [], friday: [check({ passed: 12 })], tries: 1 });
+  assert.deepEqual(decide({ claims: [], agent: [check({ by: "agent" })], acode: [], tries: 1 }), { phase: "verified", send: false });
+  assert.deepEqual(decide({ claims: [], agent: [], acode: [check({ ok: false, failed: 1 })], tries: 1 }), { phase: "failed", why: "1 test failed", send: true });
+  assert.deepEqual(decide({ claims: [], agent: [], acode: [check({ ok: false, failed: 2 })], tries: 3 }), { phase: "needs", why: "2 tests failed", send: false });
+  const unbacked = decide({ claims: [claim], agent: [], acode: [check({ passed: 12 })], tries: 1 });
   assert.deepEqual(unbacked, { phase: "unproven", why: "it said the tests pass, but no test ran", send: true });
-  assert.equal(decide({ claims: [claim], agent: [check({ by: "agent" })], friday: [], tries: 1 }).phase, "verified");
-  assert.deepEqual(decide({ claims: [], agent: [], friday: [], tries: 1 }), { phase: "unproven", why: "this project has no tests ACode knows", send: false });
-  assert.equal(decide({ claims: [], agent: [], friday: [check({ ran: false, ok: false, why: "it isn't installed here" })], tries: 1 }).why, "npm test couldn't run: it isn't installed here");
+  assert.equal(decide({ claims: [claim], agent: [check({ by: "agent" })], acode: [], tries: 1 }).phase, "verified");
+  assert.deepEqual(decide({ claims: [], agent: [], acode: [], tries: 1 }), { phase: "unproven", why: "this project has no tests ACode knows", send: false });
+  assert.equal(decide({ claims: [], agent: [], acode: [check({ ran: false, ok: false, why: "it isn't installed here" })], tries: 1 }).why, "npm test couldn't run: it isn't installed here");
 });
 
 test("sendBackText says the failure, or the claim, and the try", () => {
@@ -118,7 +118,7 @@ test("auditRows: one row a run, its latest verdict, the ask, the sends in its ch
   assert.deepEqual(rows.map((r) => [r.run, r.phase, r.try, r.sentBack, r.asked]), [[7, "verified", 2, 1, "Fix the flaky login test"], [3, "failed", 1, 1, "Fix the flaky login test"]]);
   assert.equal(rows[0]!.undoneAt, T0 + 9000);
   assert.equal(rows[1]!.undoneAt, undefined);
-  assert.deepEqual(rows[0]!.checks[0], { kind: "tests", command: "npm test", by: "friday", ok: true, ran: true, exit: 0, passed: 12 });
+  assert.deepEqual(rows[0]!.checks[0], { kind: "tests", command: "npm test", by: "acode", ok: true, ran: true, exit: 0, passed: 12 });
 });
 
 test("parseReview reads the JSON however it's wrapped, and words when there is none", () => {
@@ -147,10 +147,10 @@ test("pickReviewer: never the author, never one out of usage or signed out; Auto
 
 test("a review's real issues hold a run back and go back to the agent; nits don't", () => {
   const issues = { name: "Codex", verdict: "issues" as const, issues: [{ file: "src/a.ts", line: 3, severity: "high" as const, text: "off by one" }, { severity: "nit" as const, text: "naming" }] };
-  assert.deepEqual(decide({ claims: [], agent: [check({ by: "agent" })], friday: [], tries: 1, review: issues }), { phase: "failed", why: "Codex found an issue", send: true });
-  assert.equal(decide({ claims: [], agent: [check({ by: "agent" })], friday: [], tries: 3, review: issues }).phase, "needs");
-  assert.equal(decide({ claims: [], agent: [check({ by: "agent" })], friday: [], tries: 1, review: { name: "Codex", verdict: "issues", issues: [{ severity: "nit", text: "naming" }] } }).phase, "verified");
-  assert.equal(decide({ claims: [], agent: [check({ by: "agent" })], friday: [], tries: 1, review: { skipped: "Review timed out" } }).phase, "verified");
+  assert.deepEqual(decide({ claims: [], agent: [check({ by: "agent" })], acode: [], tries: 1, review: issues }), { phase: "failed", why: "Codex found an issue", send: true });
+  assert.equal(decide({ claims: [], agent: [check({ by: "agent" })], acode: [], tries: 3, review: issues }).phase, "needs");
+  assert.equal(decide({ claims: [], agent: [check({ by: "agent" })], acode: [], tries: 1, review: { name: "Codex", verdict: "issues", issues: [{ severity: "nit", text: "naming" }] } }).phase, "verified");
+  assert.equal(decide({ claims: [], agent: [check({ by: "agent" })], acode: [], tries: 1, review: { skipped: "Review timed out" } }).phase, "verified");
   const t = sendBackText({ why: "", review: issues, tryNext: 2 });
   assert.match(t, /Codex reviewed your change and found:\n- src\/a\.ts:3 \(high\) off by one/);
   assert.doesNotMatch(t, /naming/);
@@ -174,14 +174,14 @@ test("a failed test run keeps each failure test by test, read from the whole out
     ...Array.from({ length: 40 }, (_, i) => `trailing line ${i}`),
     `Command failed: node --test ${files}`,
   ].join("\n");
-  const c = fridayCheck("tests", "npm test", out, 1000);
+  const c = acodeCheck("tests", "npm test", out, 1000);
   assert.equal(c.ok, false);
   assert.deepEqual(c.failures?.map((f) => [f.name, f.file, f.line, f.expected, f.got]), [["the cart total rounds to cents", "test/cart.test.js", 8, "10.00", "10.004"]]);
   // The tail keeps more of a failed run, and the echoed command line is cut, not left to fill it.
   assert.match(c.tail, /Command failed: node --test test\/t0\.test\.js .*… [\d,]+ more characters$/);
   assert.ok(c.tail.split("\n").length > 30);
   // A passing run keeps none.
-  assert.equal(fridayCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 3\nℹ fail 0\n", 10).failures, undefined);
+  assert.equal(acodeCheck("tests", "npm test", "$ npm test\n(exited 0)\nℹ pass 3\nℹ fail 0\n", 10).failures, undefined);
 });
 
 test("an issue as its first sentence and the rest; an extra as its paths and what; looked at as chips", () => {

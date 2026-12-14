@@ -1,5 +1,5 @@
 /**
- * Sandboxes managed from ACode (Arun, 2026-11-30: "we need to be able to spin up and manage the sandboxes within friday", then
+ * Sandboxes managed from ACode (Arun, 2026-11-30: "we need to be able to spin up and manage the sandboxes within acode", then
  * "keep the sandbox management in the new thread page and it will disappear if the sandbox is closed"; mock in ACode Work
  * HQ/product/designs/2026-11-30-sessions-plus/sandbox-manage.html): Docker itself, started and stopped from here (Colima, OrbStack or
  * Docker Desktop, whichever this computer has); the tools' sign-in inside a sandbox, a token pasted into ~/.acode/sandbox.env;
@@ -300,7 +300,7 @@ export async function readyImage(plan: ImagePlan, tools: EngineTool[], log: (l: 
 }
 
 /** A Node project's node_modules volume, one per folder: kept from one sandbox to the next, apart from this computer's own. */
-export const nodeModulesVolume = (folder: string) => `friday-nm-${createHash("sha256").update(path.resolve(folder)).digest("hex").slice(0, 12)}`;
+export const nodeModulesVolume = (folder: string) => `acode-nm-${createHash("sha256").update(path.resolve(folder)).digest("hex").slice(0, 12)}`;
 
 /**
  * The folder's first command (npm install and the like) run once in a sandbox of its image before a tool starts there: again only
@@ -325,14 +325,14 @@ export async function envNames(file = sandboxEnvFile()): Promise<Set<string>> {
   const text = await readFile(file, "utf8").catch(() => "");
   return new Set(text.split(/\r?\n/).flatMap((l) => /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(l)?.[1] ?? []));
 }
-const signedInside = () => path.join(signInHome(), ".friday-signed-in.json");
+const signedInside = () => path.join(signInHome(), ".acode-signed-in.json");
 let insidePending: { tool: EngineTool; before: string[] } | null = null;
 /** Tools signed in by Sign in inside: noted once that home changed after its terminal opened. */
 async function insideTools(): Promise<EngineTool[]> {
   const kept = JSON.parse(await readFile(signedInside(), "utf8").catch(() => "[]")) as EngineTool[];
   if (insidePending) {
     const now = await readdir(signInHome()).catch(() => [] as string[]);
-    if (now.some((n) => n !== ".friday-signed-in.json" && !insidePending!.before.includes(n))) {
+    if (now.some((n) => n !== ".acode-signed-in.json" && !insidePending!.before.includes(n))) {
       const next = [...new Set([...kept, insidePending.tool])];
       insidePending = null;
       await writeFile(signedInside(), JSON.stringify(next)).catch(() => {});
@@ -400,7 +400,7 @@ export async function signInInside(tool: EngineTool, image: string): Promise<{ c
   await mkdir(home, { recursive: true, mode: 0o700 });
   const login = ADAPTERS[tool]?.login ?? [];
   const line = `${[binOf(tool), ...login].join(" ")}; echo; echo "Signed in? You can close this window."; exec sh`;
-  const argv = [dockerBin(), "run", "-it", "--rm", "-v", `${home}:/home/friday`, "-e", "HOME=/home/friday", ...(process.platform === "linux" && process.getuid ? ["--user", `${process.getuid()}:${process.getgid?.() ?? process.getuid()}`] : []), "--entrypoint", "sh", image, "-lc", line];
+  const argv = [dockerBin(), "run", "-it", "--rm", "-v", `${home}:/home/acode`, "-e", "HOME=/home/acode", ...(process.platform === "linux" && process.getuid ? ["--user", `${process.getuid()}:${process.getgid?.() ?? process.getuid()}`] : []), "--entrypoint", "sh", image, "-lc", line];
   insidePending = { tool, before: await readdir(home).catch(() => []) };
   const opened = await openInTerminal(argv);
   if (!opened.opened) throw new Error(`Couldn't open a terminal. Run this yourself: ${opened.command}`);
@@ -573,7 +573,7 @@ interface Running {
 }
 /** ACode's sandbox containers running now: id, lane and since when. */
 async function runningNow(): Promise<Running[]> {
-  const ps = await docker(["ps", "--filter", "label=friday.lane", "--format", '{{.ID}}|{{.Label "friday.lane"}}|{{.CreatedAt}}'], 8000);
+  const ps = await docker(["ps", "--filter", "label=acode.lane", "--format", '{{.ID}}|{{.Label "acode.lane"}}|{{.CreatedAt}}'], 8000);
   if (!ps.ok) return [];
   return ps.out
     .split(/\r?\n/)
@@ -637,7 +637,7 @@ export async function listSandboxes(up: boolean): Promise<SandboxRow[]> {
 /** Stop a lane's container now: its turn ends there. */
 export async function stopSandbox(hash: string): Promise<void> {
   if (!/^[0-9a-f]{16}$/.test(hash)) throw new Error("No such sandbox.");
-  const ps = await docker(["ps", "-q", "--filter", `label=friday.lane=${hash}`], 8000);
+  const ps = await docker(["ps", "-q", "--filter", `label=acode.lane=${hash}`], 8000);
   for (const id of ps.out.split(/\s+/).filter((x) => /^[0-9a-f]{6,64}$/.test(x))) await docker(["stop", "-t", "3", id], 30_000);
 }
 /** Every running sandbox stopped. How many. */
@@ -680,7 +680,7 @@ export async function shellIn(hash: string): Promise<{ command: string }> {
  * image (and its base), and any a container runs on.
  */
 export async function oldImages(): Promise<{ tags: string[]; bytes: number }> {
-  const ls = await docker(["images", "--format", "{{.Repository}}:{{.Tag}}|{{.Size}}", "--filter", "reference=friday-sandbox*"], 10_000);
+  const ls = await docker(["images", "--format", "{{.Repository}}:{{.Tag}}|{{.Size}}", "--filter", "reference=acode-sandbox*"], 10_000);
   if (!ls.ok) return { tags: [], bytes: 0 };
   const setup = await loadSetup();
   const keep = new Set<string>();
@@ -700,7 +700,7 @@ export async function oldImages(): Promise<{ tags: string[]; bytes: number }> {
   const ps = await docker(["ps", "--format", "{{.Image}}"], 8000);
   for (const img of ps.out.split(/\s+/)) if (img) keep.add(img);
   if (building) keep.add(building.tag);
-  const rows = ls.out.split(/\r?\n/).map((l) => l.trim().split("|")).filter(([t]) => t && /^friday-sandbox(-base)?:[0-9a-f]{12}$/.test(t));
+  const rows = ls.out.split(/\r?\n/).map((l) => l.trim().split("|")).filter(([t]) => t && /^acode-sandbox(-base)?:[0-9a-f]{12}$/.test(t));
   const old = rows.filter(([t]) => !keep.has(t!));
   return { tags: old.map(([t]) => t!), bytes: old.reduce((n, [, size]) => n + memBytes(size ?? ""), 0) };
 }

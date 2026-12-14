@@ -8,7 +8,7 @@ import test from "node:test";
 import { forgetLoginStatus, loginStatusCached, noteSignInStarted } from "../src/runner/adapters.js";
 
 test("a slow sign-in check still running is waited on, not started a second time beside it", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-steady-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-steady-"));
   const bin = path.join(dir, "agy.mjs");
   const count = path.join(dir, "starts.txt");
   // An `agy models` that takes twelve seconds, as a cold agy can: each start is written down.
@@ -31,8 +31,8 @@ test("a slow sign-in check still running is waited on, not started a second time
 
 
 test("agy is given the Gemini API key in the environment: with it, agy runs on the key, which offers Gemini 4", async () => {
-  // Arun, 2026-11-24: "make friday pass the gemini api key to agy". An `agy models` that lists Gemini 4 Neon only when it has the key.
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-agy-key-"));
+  // Arun, 2026-11-24: "make acode pass the gemini api key to agy". An `agy models` that lists Gemini 4 Neon only when it has the key.
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-agy-key-"));
   const bin = path.join(dir, "agy.mjs");
   await writeFile(bin, `console.log(process.env.GEMINI_API_KEY === "g-key" ? "gemini-4-neon-high\\tGemini 4 Neon (High)" : "Please sign in to view available models");\n`);
   const was = process.env.GEMINI_API_KEY;

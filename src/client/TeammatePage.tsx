@@ -118,14 +118,14 @@ export function MateSettingsBody({ identity, lane }: { identity: Identity; lane:
   // Nine rows in three groups, each saying only what's set (Arun, 2026-11-30: "removing stuff that may be redundant or not important").
   // Activity and Results left the list: what it did is in its chat, and what it made is in Work.
   type Row = { id: MatePage; label: string; icon: ReactElement; now?: string; mark?: ReactElement };
-  const fb = m.tool === "friday" ? [] : fallbacksOf(m);
+  const fb = m.tool === "acode" ? [] : fallbacksOf(m);
   const onOf = (cs: typeof sched) => cs.filter((c) => !c.off).length;
   const auto = [onOf(sched) ? nOf(onOf(sched), "schedule") : "", onOf(wakes) ? nOf(onOf(wakes), "wake") : ""].filter(Boolean).join(" · ");
   const groups: { name: string; rows: Row[] }[] = [
     {
       name: "How it works",
       rows: [
-        { id: "tool", label: "Model", icon: <Icon name="bulb" size={16} />, ...(m.tool === "friday" ? {} : { mark: <EngineMark tool={m.tool} size={13} /> }), now: fb[0] ? `${modelLabel(m.tool, m.model)} · then ${fb[0].model ? modelLabel(fb[0].tool, fb[0].model) : ENGINE_NAMES[fb[0].tool]}` : `${toolName(m.tool)} · ${modelLabel(m.tool, m.model)}` },
+        { id: "tool", label: "Model", icon: <Icon name="bulb" size={16} />, ...(m.tool === "acode" ? {} : { mark: <EngineMark tool={m.tool} size={13} /> }), now: fb[0] ? `${modelLabel(m.tool, m.model)} · then ${fb[0].model ? modelLabel(fb[0].tool, fb[0].model) : ENGINE_NAMES[fb[0].tool]}` : `${toolName(m.tool)} · ${modelLabel(m.tool, m.model)}` },
         // What it was given to read and what it remembers (MateKnowledge.tsx, MateMemory); the hosted crew keeps no knowledge here.
         { id: "knows", label: "Knows", icon: <Icon name="book" size={16} />, ...(isLocal() && m.knowledge?.length ? { now: nOf(m.knowledge.length, "source") } : {}) },
         { id: "skills", label: "Skills", icon: <Icon name="skills" size={16} />, ...(mine ? { now: String(mine) } : {}) },
@@ -175,7 +175,7 @@ export function MateSettingsBody({ identity, lane }: { identity: Identity; lane:
     ) : page === "tool" ? (
       <>
         <TeammateForm inline only="tool" identity={identity} editing={m} />
-        {m.tool !== "friday" && (
+        {m.tool !== "acode" && (
           <>
             <h3 className="msd-sub">When it runs out</h3>
             <MateFallbacks identity={identity} lane={lane} />
@@ -352,7 +352,7 @@ function MateFallbacks({ identity, lane }: { identity: Identity; lane: string })
   const m = mateOn(lane);
   const installed = installedOn(identity);
   const [err, setErr] = useState("");
-  if (!m || m.tool === "friday") return null;
+  if (!m || m.tool === "acode") return null;
   const own = (m.switched?.from ?? m.tool) as EngineTool;
   const chain = fallbacksOf(m);
   const keep = (body: Record<string, unknown>) => (setErr(""), void api(identity, `/api/teammates/${m.id}`, { method: "PATCH", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } }).then(() => refreshTeam(identity)).catch((e: Error) => setErr(e.message || "That didn't save. Try again.")));
@@ -393,7 +393,7 @@ function MateFallbacks({ identity, lane }: { identity: Identity; lane: string })
                 effort={f.effort ?? null}
                 onEffort={(effort) => change(i, { ...f, ...(effort ? { effort } : { effort: undefined }) })}
                 onChange={(tool, model) =>
-                  tool === "friday" ? setErr("A fallback is one of your coding tools: your own models can't stand in for one.") : tool !== f.tool && chain.some((x) => x.tool === tool) ? setErr(`${ENGINE_NAMES[tool]} is a fallback already: move it instead.`) : change(i, { tool, ...(model ? { model } : {}), ...(tool === f.tool && f.effort ? { effort: f.effort } : {}) })
+                  tool === "acode" ? setErr("A fallback is one of your coding tools: your own models can't stand in for one.") : tool !== f.tool && chain.some((x) => x.tool === tool) ? setErr(`${ENGINE_NAMES[tool]} is a fallback already: move it instead.`) : change(i, { tool, ...(model ? { model } : {}), ...(tool === f.tool && f.effort ? { effort: f.effort } : {}) })
                 }
               />
             </span>
@@ -800,7 +800,7 @@ export function TeammatePage({ lane, identity, notify, branch }: { lane: string;
   const lead = t.lead === m.lane;
   const access = ACCESS[m.mode ?? "full"];
   const today = m.usage?.today;
-  const backup = m.tool === "friday" ? null : ENGINE_NAMES[m.backup ?? (m.tool === "claude" ? "codex" : "claude")];
+  const backup = m.tool === "acode" ? null : ENGINE_NAMES[m.backup ?? (m.tool === "claude" ? "codex" : "claude")];
   const longRole = (m.role?.length ?? 0) > 180 || (m.role ?? "").split("\n").length > 3;
   // Theirs to change: every teammate here; on the hosted service, only its keeper's (CrewHosted.tsx).
   let mine = true;

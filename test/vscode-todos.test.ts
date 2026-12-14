@@ -9,7 +9,7 @@ import { todoText } from "../src/client/ide/todo-text.js";
 import { askFromVscode } from "../src/client/ide/vscode-util.js";
 
 const require = createRequire(import.meta.url);
-const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday");
+const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode");
 const parse = require(path.join(dir, "todo-parse.js"));
 const todos = require(path.join(dir, "todos.js"));
 const pkg = require(path.join(dir, "package.json"));
@@ -212,7 +212,7 @@ test("the extension's wiring: the commands the package declares, the lens, the a
     await handlers["acode.todo.hand"](...(lenses[0].command.arguments as unknown[]));
     assert.equal(asked.length, 2);
     assert.equal(asked[1].source, "FIXME");
-    assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "acode.todos"));
+    assert.ok(pkg.contributes.views.acode.some((v: { id: string }) => v.id === "acode.todos"));
     assert.ok(pkg.contributes.viewsWelcome.some((v: { view: string }) => v.view === "acode.todos"));
   } finally {
     stopView();
@@ -376,6 +376,6 @@ test("a save keeps the authors; the view says when the first look is not done, a
 
 test("the welcome text waits for the first look", () => {
   const w = pkg.contributes.viewsWelcome.filter((v: { view: string }) => v.view === "acode.todos");
-  assert.ok(w.some((v: { when: string; contents: string }) => v.when === "!friday.todosScanned" && /Looking for/.test(v.contents)));
-  assert.ok(w.some((v: { when: string }) => v.when === "acode.todosScanned && !friday.hasTodos"));
+  assert.ok(w.some((v: { when: string; contents: string }) => v.when === "!acode.todosScanned" && /Looking for/.test(v.contents)));
+  assert.ok(w.some((v: { when: string }) => v.when === "acode.todosScanned && !acode.hasTodos"));
 });

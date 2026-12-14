@@ -57,12 +57,12 @@ function WhoRow() {
   const [who, setWho] = useState(() => loadBeside().who);
   return (
     <SetRow label="Who takes a task" setting="beside-who" help={`ACode decides: it gives the task to a crew mate or a coding tool from what you wrote and the app you're in, and says who on one line in the box, which you can change with Tab. I pick: you choose each time.`}>
-      <Choice<"friday" | "pick">
+      <Choice<"acode" | "pick">
         label="Who takes a task"
         value={who}
         onChange={(v) => setWho(saveBeside({ who: v }).who)}
         options={[
-          ["friday", "ACode decides"],
+          ["acode", "ACode decides"],
           ["pick", "I pick"],
         ]}
       />

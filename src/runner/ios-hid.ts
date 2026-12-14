@@ -70,7 +70,7 @@ async function compile(fw: string): Promise<string> {
   const s = await stat(lib);
   const key = createHash("sha1").update(`${SOURCE}\n${fw}\n${s.size}\n${s.mtimeMs}`).digest("hex").slice(0, 12);
   const dir = path.join(homedir(), "ACode", "ios-hid", key);
-  const exe = path.join(dir, "friday-hid");
+  const exe = path.join(dir, "acode-hid");
   if (existsSync(exe)) return exe;
   const work = path.join(dir, `work-${process.pid}`);
   await rm(work, { recursive: true, force: true });
@@ -94,8 +94,8 @@ async function compile(fw: string): Promise<string> {
     writeFile(path.join(work, "stub", "CoreSimulator.h"), `#import <Foundation/Foundation.h>\n${["SimDevice", "SimDeviceSet", "SimDeviceType", "SimRuntime"].map((c) => `@interface ${c} : NSObject\n@end\n`).join("")}`),
     writeFile(path.join(work, "main.swift"), SOURCE),
   ]);
-  await run("xcrun", ["swiftc", "-O", "main.swift", "-o", "friday-hid", "-I", "stub", "-F", path.join(work, "shadow"), "-F", fw, "-Xlinker", "-rpath", "-Xlinker", fw], { cwd: work, timeoutMs: 300_000 });
-  await rename(path.join(work, "friday-hid"), exe);
+  await run("xcrun", ["swiftc", "-O", "main.swift", "-o", "acode-hid", "-I", "stub", "-F", path.join(work, "shadow"), "-F", fw, "-Xlinker", "-rpath", "-Xlinker", fw], { cwd: work, timeoutMs: 300_000 });
+  await rename(path.join(work, "acode-hid"), exe);
   await rm(work, { recursive: true, force: true });
   return exe;
 }
@@ -221,7 +221,7 @@ import ImageIO
 //   tap X Y | swipe X Y X2 Y2 SECS | key CODE | button home|lock | type "JSON string"
 // When stdin closes, a finger still down is lifted, and it ends.
 //
-// Or, as "friday-hid UDID stream WIDTH QUALITY FPS", the screen as MJPEG parts on stdout (see stream below).
+// Or, as "acode-hid UDID stream WIDTH QUALITY FPS", the screen as MJPEG parts on stdout (see stream below).
 
 func say(_ s: String) { FileHandle.standardOutput.write((s + "\n").data(using: .utf8)!) }
 struct Fail: LocalizedError { let errorDescription: String? ; init(_ s: String) { errorDescription = s } }
@@ -286,7 +286,7 @@ final class Screen: NSObject, FBFramebufferConsumer {
 @MainActor func stream(width: Int, quality: Double, fps: Double) throws {
   let sim = try simulator()
   let framebuffer = try FBFramebuffer.mainScreenSurface(for: sim, logger: logger)
-  let queue = DispatchQueue(label: "friday.frames", qos: .userInteractive)
+  let queue = DispatchQueue(label: "acode.frames", qos: .userInteractive)
   let screen = Screen()
   queue.sync { screen.surface = framebuffer.attach(screen, on: queue) }
   let context = CIContext(options: [.cacheIntermediates: false])

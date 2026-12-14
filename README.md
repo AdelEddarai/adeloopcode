@@ -27,7 +27,7 @@ The cloud pieces live in `cloud/` (Next.js dashboard), `src/cloud/` (the brain) 
 
 ## Credits
 
-ACode is a fork of [Friday Code](https://github.com/splashxmoon/friday-code) (MIT), renamed and extended with the cloud layer. The in-app "Friday" naming in older code and docs is being renamed in stages; your existing local data folder (`~/.friday`, or `FRIDAY_HOME`) is untouched by the rename so far.
+ACode is a fork of [Friday Code](https://github.com/splashxmoon/friday-code) (MIT), renamed and extended with the cloud layer. The rename to ACode is complete in the app, docs and packaging; an existing local data folder (`~/.friday`, or `FRIDAY_HOME`) is still adopted and moved to `~/.acode` on first run, so installs made before the rename keep working.
 
 ## License
 

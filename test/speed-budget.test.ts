@@ -77,12 +77,12 @@ if (process.env.ACODE_SPEED_CHILD && step) {
     const home = path.join(base, "big");
     const { sid } = await seedBigSession(home, { events: 20_000 });
     const { f } = await start(home);
-    const mine = (await (await fetch(`${f.url}/api/sessions/mine`, { headers: { "x-friday-local": "1", "x-friday-key": f.key } })).json()) as { sessions: { sid: string; invite: string }[] };
+    const mine = (await (await fetch(`${f.url}/api/sessions/mine`, { headers: { "x-acode-local": "1", "x-acode-key": f.key } })).json()) as { sessions: { sid: string; invite: string }[] };
     const invite = mine.sessions.find((s) => s.sid === sid)?.invite;
     if (!invite) throw new Error(`the made-up session isn't in the list: ${JSON.stringify(mine).slice(0, 300)}`);
     // As the page asks for it on opening (useSession.ts socketUrl): the newest 200 events, the rest once those are drawn.
     const text = await new Promise<string>((resolve, reject) => {
-      const ws = new WebSocket(`${f.url.replace(/^http/, "ws")}/ws?session=${encodeURIComponent(sid)}&invite=${encodeURIComponent(invite)}&tail=200`, { headers: { "x-friday-key": f.key } });
+      const ws = new WebSocket(`${f.url.replace(/^http/, "ws")}/ws?session=${encodeURIComponent(sid)}&invite=${encodeURIComponent(invite)}&tail=200`, { headers: { "x-acode-key": f.key } });
       const timer = setTimeout(() => (ws.terminate(), reject(new Error("no hello in 30 s"))), 30_000);
       ws.on("message", (m) => {
         const s = String(m);
@@ -192,7 +192,7 @@ test("a new event costs about the same in a 20,000-event session as in a 1,000-e
 });
 
 test("ACode starts on a long history about as fast as on none, holds little more of it in memory, and a 20,000-event session's opening message stays small", { timeout: 120_000 }, (t) => {
-  const base = mkdtempSync(path.join(tmpdir(), "friday-speed-"));
+  const base = mkdtempSync(path.join(tmpdir(), "acode-speed-"));
   t.after(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   // Its own home folder too, so nothing in it reads this computer's settings, coding tools or sign-ins.
   const home = path.join(base, "person");

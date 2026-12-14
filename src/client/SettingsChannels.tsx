@@ -25,7 +25,7 @@ type Person = { id: string; name: string; email?: string };
 const CALLBACK = "http://localhost:47841/linear/callback";
 const NEW_APP = "https://linear.app/settings/api/applications/new";
 
-const H = { "x-friday-local": "1" };
+const H = { "x-acode-local": "1" };
 const open = (url: string) => (window.acodeDesktop?.openExternal ? void window.acodeDesktop.openExternal(url) : void window.open(url, "_blank", "noopener"));
 const pickFolder = () => (window as { acodeDesktop?: { pickFolder?: () => Promise<string | null> } }).acodeDesktop?.pickFolder?.() ?? Promise.resolve(null);
 const short = (folder: string) => folder.replace(/^\/(Users|home)\/[^/]+/, "~");

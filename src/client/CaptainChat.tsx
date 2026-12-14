@@ -369,7 +369,7 @@ function NeedsYou({ m, a, open, inChat = false, onMerge }: { m: V2; a: ManagersA
   };
   const [text, setText] = useState("");
   const [all, setAll] = useState(false);
-  // The Recap's Review on a question opens its answer here (captain-places.tsx dispatches friday:captain-answer with its `at`).
+  // The Recap's Review on a question opens its answer here (captain-places.tsx dispatches acode:captain-answer with its `at`).
   useEffect(() => {
     const on = (e: Event) => {
       // Its `at`, given bare or as { at } (the Recap sends the second).

@@ -5,7 +5,7 @@ import { container, propsOf, type FakeElement } from "./fake-dom.js";
 
 /**
  * The real workbench, with the real Preview and Terminal in it: what bench-keep.test.ts proves with stand-ins, proved with the
- * panels people use. The desktop app's pieces are faked at their edges only: its webview tag, its shells (fridayDesktop), and
+ * panels people use. The desktop app's pieces are faked at their edges only: its webview tag, its shells (acodeDesktop), and
  * xterm (a canvas this page has no way to draw), which counts the screens made.
  */
 const XTERM = `export class Terminal {
@@ -71,7 +71,7 @@ Object.defineProperty(Object.getPrototypeOf(container()), "remove", {
 
 /** The desktop app's shells: each start is counted, and says whether it found the shell already running. */
 const shells = { starts: 0, resumed: 0, running: new Set<string>(), data: new Set<(id: string, d: string) => void>() };
-g.fridayDesktop = {
+g.acodeDesktop = {
   terminal: {
     async start(o: { id: string }) {
       shells.starts++;

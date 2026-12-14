@@ -10,7 +10,7 @@ import { askFromVscode } from "../src/client/ide/vscode-util.js";
 import { reachForMessage } from "../src/client/smartReach.js";
 
 const require = createRequire(import.meta.url);
-const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday");
+const dir = path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode");
 const parse = require(path.join(dir, "cover-parse.js"));
 const cover = require(path.join(dir, "cover.js"));
 const lens = require(path.join(dir, "lens.js"));
@@ -92,7 +92,7 @@ diff --git a/old.ts b/old.ts
 });
 
 function repo() {
-  const d = mkdtempSync(path.join(os.tmpdir(), "friday-cover-"));
+  const d = mkdtempSync(path.join(os.tmpdir(), "acode-cover-"));
   const git = (...a: string[]) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: d, stdio: "pipe" });
   git("init", "-q", "-b", "main");
   writeFileSync(path.join(d, "a.ts"), "export function a() {\n  return 1;\n}\n");
@@ -123,7 +123,7 @@ test("changed lines against the base: committed on a branch, edited, and untrack
 });
 
 test("a folder that isn't a repository has no changes; a repo on its base branch has its working changes", async () => {
-  const plain = mkdtempSync(path.join(os.tmpdir(), "friday-cover-"));
+  const plain = mkdtempSync(path.join(os.tmpdir(), "acode-cover-"));
   const { d } = repo();
   try {
     assert.equal((await parse.changedRanges(plain)).size, 0);
@@ -136,7 +136,7 @@ test("a folder that isn't a repository has no changes; a repo on its base branch
 });
 
 test("reports are found by name, the newest readable one wins, an unreadable one is skipped", () => {
-  const d = mkdtempSync(path.join(os.tmpdir(), "friday-cover-"));
+  const d = mkdtempSync(path.join(os.tmpdir(), "acode-cover-"));
   try {
     assert.equal(parse.loadCoverage(d), null);
     mkdirSync(path.join(d, "coverage"));
@@ -186,7 +186,7 @@ function fake(d: string, enabled: boolean, posted: Record<string, unknown>[], op
 }
 
 function project() {
-  const d = mkdtempSync(path.join(os.tmpdir(), "friday-cover-"));
+  const d = mkdtempSync(path.join(os.tmpdir(), "acode-cover-"));
   mkdirSync(path.join(d, "src"));
   writeFileSync(path.join(d, "src", "refunds.ts"), "x\n".repeat(30));
   // The report is written after the source, as a test run writes it.
@@ -194,7 +194,7 @@ function project() {
   return d;
 }
 
-test("the lens: a row over each function that has uncovered lines, off until friday.coverage is on", async () => {
+test("the lens: a row over each function that has uncovered lines, off until acode.coverage is on", async () => {
   const d = project();
   const posted: Record<string, unknown>[] = [];
   const off = fake(d, false, posted);
@@ -271,7 +271,7 @@ test("Write tests for what changed sends the files and line runs inside the diff
 test("the manifest names every command, the view, the setting (off) and the colour the code uses", () => {
   const ids = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
   for (const id of ["acode.showCoverage", "acode.coverChanged", "acode.runCoverage", "acode.refreshCoverage", "acode.coverFunction"]) assert.ok(ids.has(id), id);
-  assert.ok(pkg.contributes.views.friday.some((v: { id: string }) => v.id === "acode.coverage"));
+  assert.ok(pkg.contributes.views.acode.some((v: { id: string }) => v.id === "acode.coverage"));
   assert.equal(pkg.contributes.configuration.properties["acode.coverage"].default, false);
   assert.ok(pkg.contributes.colors.some((c: { id: string }) => c.id === "acode.uncoveredLine"));
 });

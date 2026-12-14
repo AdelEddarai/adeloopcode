@@ -42,7 +42,7 @@ test("what a server counts and what an overflow says teach the ratio; an overflo
   assert.ok(Math.abs(book.ratio("m") - 110_000 / 36_664) < 1e-9);
 });
 
-const ev = (seq: number, body: SessionEvent["body"], actor: SessionEvent["actor"] = { kind: "agent", id: "friday", name: "ACode" }): SessionEvent => ({ seq, ts: seq, sid: "s", actor, body }) as SessionEvent;
+const ev = (seq: number, body: SessionEvent["body"], actor: SessionEvent["actor"] = { kind: "agent", id: "acode", name: "ACode" }): SessionEvent => ({ seq, ts: seq, sid: "s", actor, body }) as SessionEvent;
 const human = { kind: "human" as const, id: "u", name: "Arun" };
 
 test("history fitted to a budget: older turns go first, and one huge output is cut to its start and end", () => {

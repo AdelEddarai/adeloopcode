@@ -6,11 +6,11 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
  * relay, and the key rides in the link after the #, which a browser never sends anywhere. Whoever has the link has the key; the
  * relay never does.
  *
- * The relay is ACode's own at share.tryfridaywork.com, on a subdomain apart from the hosted ACode Team, or one you run yourself
+ * The relay is ACode's own at share.acode.work, on a subdomain apart from the hosted ACode Team, or one you run yourself
  * (relay-main.ts) named by ACODE_SHARE.
  */
 
-export const DEFAULT_SHARE = "https://share.tryfridaywork.com";
+export const DEFAULT_SHARE = "https://share.acode.work";
 export const shareBase = (): string =>
   (process.env.ACODE_SHARE?.trim() || DEFAULT_SHARE).replace(/\/+$/, "");
 export type ShareKind = "crew" | "handoff";
@@ -61,9 +61,9 @@ export async function makeLink(
       method: "POST",
       headers: {
         "content-type": "application/octet-stream",
-        "x-friday-kind": kind,
-        "x-friday-days": String(o.days ?? 7),
-        ...(o.once ? { "x-friday-once": "1" } : {}),
+        "x-acode-kind": kind,
+        "x-acode-days": String(o.days ?? 7),
+        ...(o.once ? { "x-acode-once": "1" } : {}),
       },
       body: seal(text, key),
       signal: AbortSignal.timeout(30_000),
@@ -128,7 +128,7 @@ export async function openLink(
       ((await res.json().catch(() => ({}))) as { error?: string }).error ??
       `The share service answered ${res.status}.`
     );
-  const kind = res.headers.get("x-friday-kind");
+  const kind = res.headers.get("x-acode-kind");
   if (kind !== "crew" && kind !== "handoff")
     return "That link isn't a crew or a handoff.";
   try {

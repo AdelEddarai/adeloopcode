@@ -171,7 +171,7 @@ export async function installFromRegistry(id: string, o: { fetchImpl?: typeof fe
     const name = pkgName(spec);
     const pj = path.join(dir, "node_modules", ...name.split("/"), "package.json");
     if (!(await stat(pj).catch(() => null))) {
-      await writeFile(path.join(dir, "package.json"), JSON.stringify({ name: `friday-agent-${id}`, private: true }));
+      await writeFile(path.join(dir, "package.json"), JSON.stringify({ name: `acode-agent-${id}`, private: true }));
       await run(process.platform === "win32" ? "npm.cmd" : "npm", ["install", "--no-audit", "--no-fund", "--omit=dev", "--prefix", dir, spec], dir, 10 * 60_000);
     }
     const pkg = JSON.parse(await readFile(pj, "utf8")) as { name?: string; bin?: string | Record<string, string> };

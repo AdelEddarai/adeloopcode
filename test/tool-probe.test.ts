@@ -45,7 +45,7 @@ async function stub(dir: string, tool: string, script: string): Promise<string> 
 const look = async () => ((await callHost("tools", {}, { runners: new Map() } as never)) as { tools: Row[] }).tools;
 
 test("the computer's tools list: a tool whose accounts can't be read is still found, and the others still listed", { skip: process.platform === "win32" }, async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-tool-probe-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-tool-probe-"));
   const was = { ...process.env };
   try {
     NONE(dir);
@@ -73,7 +73,7 @@ test("the computer's tools list: a tool whose accounts can't be read is still fo
 // and a tool someone needed to sign in to said "Couldn't check" and couldn't be picked.
 for (const said of [true, false]) {
   test(`a tool with two accounts and a slow sign-in check (${said ? "signed in" : "signed out"}) is found, its sign-in unknown until it answers`, { skip: process.platform === "win32" }, async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "friday-tool-probe-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "acode-tool-probe-"));
     const was = { ...process.env };
     try {
       NONE(dir);

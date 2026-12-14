@@ -189,6 +189,6 @@ const flush=()=>{const t=typed;typed="";if(t)send({kind:"type",text:t});};
 document.addEventListener("keydown",(e)=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=KEYS[e.key];if(k!==undefined){e.preventDefault();clearTimeout(timer);flush();send({kind:"key",code:k});return;}
  if(e.key.length!==1)return;e.preventDefault();typed+=e.key;clearTimeout(timer);timer=setTimeout(flush,120);});
 document.addEventListener("paste",(e)=>{const t=e.clipboardData&&e.clipboardData.getData("text/plain");if(t){e.preventDefault();send({kind:"type",text:t});}});
-window.addEventListener("message",(e)=>{if(e.data&&e.data.friday==="ios-home")send({kind:"button",name:"home"});});
+window.addEventListener("message",(e)=>{if(e.data&&e.data.acode==="ios-home")send({kind:"button",name:"home"});});
 </script></body></html>`;
 }

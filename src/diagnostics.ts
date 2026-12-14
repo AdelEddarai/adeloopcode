@@ -206,14 +206,14 @@ export function installProcessLog(home: string = defaultHome(), o: { what?: stri
   console.warn = tee("warn", console.warn);
   const text = (x: unknown) => (x instanceof Error ? (x.stack ?? x.message) : format(x));
   process.on("unhandledRejection", (reason) => {
-    console.error("[friday] unhandled rejection:", text(reason));
+    console.error("[acode] unhandled rejection:", text(reason));
     ops.error("process", `unhandled rejection: ${reason instanceof Error ? reason.message : String(reason)}`);
   });
   process.on("uncaughtException", (err) => {
-    console.error("[friday] uncaught exception:", text(err));
+    console.error("[acode] uncaught exception:", text(err));
     ops.error("process", `uncaught exception: ${err?.message ?? String(err)}`);
   });
-  log.line("info", `${o.what ?? "ACode"} started: ${fridayLine()}, pid ${process.pid}`);
+  log.line("info", `${o.what ?? "ACode"} started: ${acodeLine()}, pid ${process.pid}`);
   watchStalls(log);
   return log;
 }
@@ -281,7 +281,7 @@ export function editionLine(env: NodeJS.ProcessEnv = process.env, versions: Node
   return `${edition}, ${versions.electron ? "desktop app" : "from the command line"}`;
 }
 
-function fridayLine(): string {
+function acodeLine(): string {
   return `${osName(process.platform)} ${os.release()} ${process.arch}, ${process.versions.electron ? `Electron ${process.versions.electron}, ` : ""}Node ${process.versions.node}`;
 }
 
@@ -316,7 +316,7 @@ export async function diagnostics(i: DiagnosticsInput): Promise<{ text: string; 
     "ACode diagnostics",
     `Made: ${new Date().toISOString()}`,
     `ACode ${i.version || "(version unknown)"} (${editionLine()})`,
-    `System: ${fridayLine()}`,
+    `System: ${acodeLine()}`,
     `Running for ${since(process.uptime())}; memory ${mb(mem.rss)} (heap ${mb(mem.heapUsed)}); computer ${gb(os.freemem())} free of ${gb(os.totalmem())}`,
     `Data folder: ${i.home}${dataBytes !== null ? `, ${gb(dataBytes)}` : ""}${free >= 0 ? `; ${gb(free)} free on its disk` : ""}`,
     `Sessions: ${sessions >= 0 ? sessions : "couldn't be counted"}`,

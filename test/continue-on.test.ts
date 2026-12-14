@@ -15,7 +15,7 @@ import type { MachineFacts } from "../src/placement.js";
 const g = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } }).trim();
 
 test("work moves between two clones: unpushed commit, changed, new and deleted files, the first folder untouched", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "friday-move-test-"));
+  const root = mkdtempSync(path.join(tmpdir(), "acode-move-test-"));
   process.env.ACODE_WORKTREES = path.join(root, "worktrees");
   try {
     const origin = path.join(root, "origin.git");
@@ -51,7 +51,7 @@ test("work moves between two clones: unpushed commit, changed, new and deleted f
     assert.equal(g(a, "rev-parse", "HEAD"), headBefore);
     assert.equal(g(a, "status", "--porcelain"), statusBefore);
     assert.equal(g(a, "stash", "list"), "");
-    assert.equal(g(a, "for-each-ref", "refs/friday"), "");
+    assert.equal(g(a, "for-each-ref", "refs/acode"), "");
 
     // The other computer's clone, which has the branch's pushed part only through origin.
     const b = path.join(root, "b");
@@ -66,7 +66,7 @@ test("work moves between two clones: unpushed commit, changed, new and deleted f
     assert.ok(!existsSync(path.join(made.path, "secret.env")), "what .gitignore hides doesn't travel");
     const st = execFileSync("git", ["status", "--porcelain"], { cwd: made.path, encoding: "utf8" }).split("\n").filter(Boolean).sort();
     assert.deepEqual(st, [" D gone.txt", " M keep.txt", "?? new.txt"], "the changes are there uncommitted");
-    assert.equal(g(b, "for-each-ref", "refs/friday"), "", "no ref left behind there either");
+    assert.equal(g(b, "for-each-ref", "refs/acode"), "", "no ref left behind there either");
 
     // Moved again into the same clone: the branch name is taken there now, so it goes beside it.
     const again = await unpackWork(b, packed, "Claude Code");

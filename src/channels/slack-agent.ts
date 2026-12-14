@@ -11,7 +11,7 @@ import { scoreMany } from "../race-score.js";
 import { MODE_NAMES, SUGGESTED_PROMPTS, SlackApi, SlackError, SlackSocket, askedOf, raceAsk, channelProject, channelRunAsk, cutForSlack, modelName, plainIntent, plainSlack, relayCredentials, runLine, runWords, slackRelayUrl, toMrkdwn, took, withoutMention, type RunPick, type SocketEnvelope } from "./slack.js";
 
 /**
- * ACode in Slack (specs 08 and 11, "like Devin, but better"): an @mention, a DM, `/friday` or "Send to ACode" on a message
+ * ACode in Slack (specs 08 and 11, "like Devin, but better"): an @mention, a DM, `/acode` or "Send to ACode" on a message
  * becomes work on this computer, for the coding tool ACode picks, or the one or the crew mate the ask names. The thread gets
  * one live card, edited as it goes: every agent on the work (the one that carried on after another ran out of usage, the one it
  * pulled in to help), each one's step, the plan, Stop and Open in ACode. Approvals and questions come as buttons; a plain reply
@@ -76,7 +76,7 @@ const HELP = [
   "• _plan first_, _ask before changes_, _full access_: how careful it is",
   "• _in ~/code/web_: the folder (or name the project)",
   "*For a channel:* _this channel is web_, _this channel uses Codex_, _plan first in this channel_. _reset this channel_ goes back to ACode's pick.",
-  "*Every choice in one form:* `/friday` on its own. `/friday status` is what's running.",
+  "*Every choice in one form:* `/acode` on its own. `/acode status` is what's running.",
   "*While it works:* reply in the thread to steer it, *Change* on its card to switch tool, model or mode, _stop_, _be quiet_.",
 ].join("\n");
 const HELP_ASK = /^(help|\?|what can you do|how do (i|you) (use|work)( you| this)?|commands|options)\??$/i;
@@ -138,10 +138,10 @@ export class SlackAgent implements SideAdapter {
 
   /** ACode's relay, for its own Slack app (Add to Slack): this computer's id on it, and its secret. */
   private relayRoute(): { url: string; headers: Record<string, string> } | null {
-    if (this.cfg()?.via !== "friday" && !this.adding) return null;
+    if (this.cfg()?.via !== "acode" && !this.adding) return null;
     const url = slackRelayUrl(this.env());
     const creds = this.d.config.read().slackRelay;
-    return url && creds ? { url: `${url}?id=${creds.id}`, headers: { "x-friday-secret": creds.secret } } : null;
+    return url && creds ? { url: `${url}?id=${creds.id}`, headers: { "x-acode-secret": creds.secret } } : null;
   }
 
   private cfg(): SlackConfig | undefined {
@@ -164,7 +164,7 @@ export class SlackAgent implements SideAdapter {
       dms: !!c?.dms,
       ...(this.error || this.socket.lastError ? { error: this.error || this.socket.lastError } : {}),
       channels: Object.entries(c?.channels ?? {}).map(([id, folder]) => ({ id, folder, ...(c?.channelNames?.[id] ? { name: c.channelNames[id] } : {}) })),
-      ...(c?.via === "friday" ? { viaACode: true } : {}),
+      ...(c?.via === "acode" ? { viaACode: true } : {}),
       addable: !!slackRelayUrl(this.env()),
       ...(this.adding ? { adding: true } : {}),
     };
@@ -178,7 +178,7 @@ export class SlackAgent implements SideAdapter {
   async addToSlack(): Promise<{ url: string }> {
     if (!slackRelayUrl(this.env())) throw new Error("ACode's relay is turned off here (ACODE_RELAY=off). Use a Slack app of your own instead.");
     if (!this.d.config.read().slackRelay) this.d.config.patch("slackRelay", relayCredentials());
-    const wasRelay = this.cfg()?.via === "friday" || this.adding;
+    const wasRelay = this.cfg()?.via === "acode" || this.adding;
     this.adding = true;
     if (!wasRelay || this.socket.state === "off") {
       this.socket.close();
@@ -200,7 +200,7 @@ export class SlackAgent implements SideAdapter {
   private installed(m: { bot?: string; team?: { id: string; name: string }; botUser?: string; appId?: string; me?: { id: string; name: string } }): void {
     if (!m.bot || !m.team) return;
     const kept = this.cfg();
-    this.d.config.patch("slack", { bot: m.bot, app: "", via: "friday", team: m.team, botUser: m.botUser ?? "", ...(m.appId ? { appId: m.appId } : {}), lastSeen: Date.now(), ...(m.me ? { me: m.me } : kept?.me ? { me: kept.me } : {}), ...(kept?.channels ? { channels: kept.channels, channelNames: kept.channelNames ?? {} } : {}), ...(kept?.dms ? { dms: true } : {}) });
+    this.d.config.patch("slack", { bot: m.bot, app: "", via: "acode", team: m.team, botUser: m.botUser ?? "", ...(m.appId ? { appId: m.appId } : {}), lastSeen: Date.now(), ...(m.me ? { me: m.me } : kept?.me ? { me: kept.me } : {}), ...(kept?.channels ? { channels: kept.channels, channelNames: kept.channelNames ?? {} } : {}), ...(kept?.dms ? { dms: true } : {}) });
     this.adding = false;
     this.error = "";
     this.keepSeen ??= setInterval(() => this.noteSeen(), 60_000);
@@ -271,7 +271,7 @@ export class SlackAgent implements SideAdapter {
 
   async disconnect(): Promise<void> {
     // ACode's own app: the relay forgets this computer's workspaces too.
-    if (this.cfg()?.via === "friday") this.socket.send({ type: "forget" });
+    if (this.cfg()?.via === "acode") this.socket.send({ type: "forget" });
     this.adding = false;
     this.socket.close();
     this.d.config.patch("slack", null);
@@ -517,7 +517,7 @@ export class SlackAgent implements SideAdapter {
     });
   }
 
-  /** `/friday` on its own: what's running. `/friday <ask>`: work on it, in a thread on a message saying who asked. */
+  /** `/acode` on its own: what's running. `/acode <ask>`: work on it, in a thread on a message saying who asked. */
   private async command(p: { text?: string; user_id: string; channel_id: string; response_url?: string; trigger_id?: string }): Promise<void> {
     const reply = (text: string) => (p.response_url ? fetch(p.response_url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ response_type: "ephemeral", text }) }).catch(() => {}) : this.api.ephemeral(p.channel_id, p.user_id, text).catch(() => {}));
     const text = (p.text ?? "").trim();
@@ -532,7 +532,7 @@ export class SlackAgent implements SideAdapter {
     if (HELP_ASK.test(text)) return void (await reply(HELP));
     if (!text || /^(status|running|list|what'?s running)$/i.test(text)) {
       const links = await this.d.bridge.links("slack", 10);
-      return void (await reply(links.length ? `What ACode has from Slack, newest first:\n${links.map((l) => `• ${l.meta?.working ? "◐ " : ""}${String(l.meta?.title ?? l.label)}${l.url ? ` <${l.url}|open>` : ""}`).join("\n")}` : "Nothing from Slack yet. Mention @ACode with a task, or `/friday <task>`."));
+      return void (await reply(links.length ? `What ACode has from Slack, newest first:\n${links.map((l) => `• ${l.meta?.working ? "◐ " : ""}${String(l.meta?.title ?? l.label)}${l.url ? ` <${l.url}|open>` : ""}`).join("\n")}` : "Nothing from Slack yet. Mention @ACode with a task, or `/acode <task>`."));
     }
     const root = await this.api.post(p.channel_id, `${by.name} asked ACode: ${text}`).catch((e: Error) => (void reply(e.message), null));
     if (root) await this.begin({ channel: p.channel_id, thread: root.ts, text, by, earlier: "" });
@@ -556,7 +556,7 @@ export class SlackAgent implements SideAdapter {
     const by = await this.who(user);
     const channel = (p.channel as { id: string } | undefined)?.id ?? (p.container as { channel_id?: string } | undefined)?.channel_id ?? "";
     // "Send to ACode" on a message.
-    if (p.type === "message_action" && p.callback_id === "send_to_friday") {
+    if (p.type === "message_action" && p.callback_id === "send_to_acode") {
       const m = (p.message ?? {}) as { text?: string; ts: string; thread_ts?: string; user?: string };
       const text = plainSlack(m.text ?? "").trim();
       if (!text || !channel) return;
@@ -700,7 +700,7 @@ export class SlackAgent implements SideAdapter {
     }
   }
 
-  // ── Forms: every choice in one place (/friday on its own, Change on a card) ───────────────────────────────────────────
+  // ── Forms: every choice in one place (/acode on its own, Change on a card) ───────────────────────────────────────────
 
   /** The New task form, or the Change form for a running thread: who does it, the model, how careful, and (new) the project. */
   private async runForm(o: { kind: "new_task" | "run_change"; meta: string; pick: RunPick & { mate?: string }; channel?: string; task?: string; folder?: string; keep?: boolean }): Promise<Record<string, unknown>> {
@@ -957,7 +957,7 @@ export class SlackAgent implements SideAdapter {
     const c = this.cfg();
     if (!c?.botUser) return;
     // ACode's own app: the relay kept what came while this computer was away, and gives it now.
-    if (c.via === "friday") return void this.save({ lastSeen: Date.now() });
+    if (c.via === "acode") return void this.save({ lastSeen: Date.now() });
     const since = c.lastSeen ?? 0;
     this.save({ lastSeen: Date.now() });
     if (!since) return;

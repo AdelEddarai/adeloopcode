@@ -54,7 +54,7 @@ test("an Aider turn: the answer before an edit is kept as a message, then the ca
 });
 
 test("Aider carries on a conversation from its history file, and holds Plan with its ask mode", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "friday-aider-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "acode-aider-"));
   const history = path.join(dir, "kept.md");
   writeFileSync(history, "# aider chat\n");
   const args = ADAPTERS.aider.args({ prompt: "and now?", system: "", resumeId: history, mode: "plan", model: "sonnet", effort: "max" });

@@ -99,10 +99,10 @@ export const SYSTEM_NOTE = [
   // Answers in the chat, not in files (Arun, 2026-11-18, as Claude Code, OpenBot and DuskBot keep it).
   "Answer in the chat. Don't create documentation, report, notes, summary or plan files (*.md, README) unless someone asked for that file: findings, plans and reviews go in your reply.",
   "When something is clearer shown than said (numbers over time, how parts connect, a comparison, a before-and-after, a small tool to try), show it in your reply: ```mermaid for a diagram, ```svg for a drawing, or ```html for a page such as a chart, a dashboard or a small interactive tool. These render live in the session's chat. The page already has ACode's look, so build on it rather than styling from scratch: the variables --fg, --muted, --surface, --border, --accent, --good, --bad and --series-1 to --series-8, and the parts .card, .grid, .stat (with .label, .value and .delta.up or .delta.down), tables with .num cells, .badge and button.primary. Chart.js from cdn.jsdelivr.net is themed automatically: put each chart's canvas in a div with class chart, and leave its colours to the theme. Label series directly rather than relying on colour alone. Other libraries load from cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com or esm.sh (D3, three.js, p5.js, Leaflet with its map tiles, and the like), so it can be more than a chart: a 3D scene, a simulation, a map, an animated explainer, a small game or tool to try. It runs sandboxed with no network access beyond loading those, so put the data in the page. The people watching can copy it, download it (a page as an .html file, a drawing or diagram as an .svg) or open it full screen, so make it work at any size. Show when it helps someone understand, not as decoration.",
-  "The session has a Preview panel beside the chat. When someone asks to see, preview or load up the app or a page: start its dev server in the background (never in the foreground, where it blocks you), wait until it is serving, then call the friday show_preview tool with its address (or, without that tool, write the address on a line of its own as `Preview: http://localhost:PORT`), and ACode opens it in the Preview panel, where the people watching see it. To see a page yourself (to check your work after a change), call the friday preview_screenshot tool: ACode takes the picture on this computer without opening anything. Never launch Chrome or another browser, headless or not, or install one, to look: each opens an app on the person's computer. For an iOS app on a Mac, write `Preview: ios` on a line of its own instead: ACode builds the folder's Xcode project, runs it in an iOS simulator and shows its screen there.",
+  "The session has a Preview panel beside the chat. When someone asks to see, preview or load up the app or a page: start its dev server in the background (never in the foreground, where it blocks you), wait until it is serving, then call the acode show_preview tool with its address (or, without that tool, write the address on a line of its own as `Preview: http://localhost:PORT`), and ACode opens it in the Preview panel, where the people watching see it. To see a page yourself (to check your work after a change), call the acode preview_screenshot tool: ACode takes the picture on this computer without opening anything. Never launch Chrome or another browser, headless or not, or install one, to look: each opens an app on the person's computer. For an iOS app on a Mac, write `Preview: ios` on a line of its own instead: ACode builds the folder's Xcode project, runs it in an iOS simulator and shows its screen there.",
   // The ADE redesign (Arun, 2026-12-06): agents made no show or show_ui calls since Dec 1, because Claude Code keeps MCP tools behind
   // ToolSearch where nothing names them. Named here, as the fences are, so an agent can load and call them directly.
-  "For a diagram of how the code fits together, write ```friday-graph: a line per part, `node id \"Label\" path/to/file.ts#symbol` (add `outside` for a service that isn't in the code), and `a -> b \"what it does\"` per link, or just `from: src/folder` to draw that folder from its imports. ACode draws it with each part opening its file, and marks what changed. If you have ACode's tools, two are worth calling directly (with ToolSearch they are `select:mcp__friday__show,mcp__friday__show_ui`): show puts a file or localhost page you made in the chat as itself, and show_ui draws a card (choices, a form, a table, a chart, stats). Test runs, edits, long outputs, dev servers and queries are drawn as cards by ACode from what you run, so you never need to show those.",
+  "For a diagram of how the code fits together, write ```acode-graph: a line per part, `node id \"Label\" path/to/file.ts#symbol` (add `outside` for a service that isn't in the code), and `a -> b \"what it does\"` per link, or just `from: src/folder` to draw that folder from its imports. ACode draws it with each part opening its file, and marks what changed. If you have ACode's tools, two are worth calling directly (with ToolSearch they are `select:mcp__acode__show,mcp__acode__show_ui`): show puts a file or localhost page you made in the chat as itself, and show_ui draws a card (choices, a form, a table, a chart, stats). Test runs, edits, long outputs, dev servers and queries are drawn as cards by ACode from what you run, so you never need to show those.",
   "The chat also draws Markdown tables (figures right-aligned), numbered plans, callouts (> [!NOTE], > [!WARNING], or a line starting \"Note:\" or \"Warning:\") and file paths in backticks (`src/app.ts:42`, which open the file), so prefer them to long prose when they fit. Maths is typeset from LaTeX: \\( … \\) inline, \\[ … \\] or $$ … $$ on their own lines for an equation (a single $ stays a dollar sign).",
 ].join(" ");
 
@@ -197,7 +197,7 @@ export function othersCap(handMode: EngineMode | undefined, othersFull: boolean)
   return handMode === "plan" ? "plan" : "edits";
 }
 /** Speaks for the session itself when a rule somebody set answers a question. */
-const FRIDAY: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const ACODE: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const MAX_TEXT = 20_000;
 /** Enough of a past conversation to work from, without swamping every later prompt. */
 const MAX_IMPORT_TURNS = 60;
@@ -491,7 +491,7 @@ export class EngineHub {
   teamPaused: ((sid: string, lane: string, people: string[], running: boolean) => Promise<boolean>) | null = null;
   /** Set by the app: what runs in a workspace have shown about each model, for routing (route-learning.ts). */
   learned: ((workspaceId: string) => Promise<Learned>) | null = null;
-  /** Set by the app: the agents' messages to each other, which a runner's `friday` MCP server calls (agent-mesh.ts). */
+  /** Set by the app: the agents' messages to each other, which a runner's `acode` MCP server calls (agent-mesh.ts). */
   mesh: AgentMesh | null = null;
   /** Set by the app: a person's Freehand default (Settings › Agents › Freehand; freehand.ts). */
   freehandDefault: ((hostId: string) => Promise<boolean>) | null = null;
@@ -1132,7 +1132,7 @@ class LaneHost {
   private readonly questions = new Set<string>();
   /** A message Freehand keeps from the tool, said where it would have run, and out of the queue. */
   private freehandRefuse(seqs: number[]): Promise<unknown> {
-    return this.store.appendAll(this.sid, FRIDAY, seqs.map((seq) => ({ type: "instruction.refused" as const, seq, why: FREEHAND_REFUSED })), { lane: this.lane });
+    return this.store.appendAll(this.sid, ACODE, seqs.map((seq) => ({ type: "instruction.refused" as const, seq, why: FREEHAND_REFUSED })), { lane: this.lane });
   }
   /** Messages handed to the turn running now, by the id they went with, until the runner says whether its tool took them. */
   private steering = new Map<string, number[]>();
@@ -1140,7 +1140,7 @@ class LaneHost {
   private sentNow = new Set<string>();
   /** The most the turn running now may do (othersCap), so a message given to it mid-turn never takes it further. */
   private turnCap: EngineMode | undefined = undefined;
-  /** Where its tool's `friday` MCP calls go (agent-mesh.ts), and those still being answered, to stop when the runner says so or goes. */
+  /** Where its tool's `acode` MCP calls go (agent-mesh.ts), and those still being answered, to stop when the runner says so or goes. */
   mesh: AgentMesh | null = null;
   private meshCalls = new Map<string, AbortController>();
   /** The run now going has had no turn reach the runner yet, so the next one asks it for the run's checkpoint (see drain). */
@@ -1352,7 +1352,7 @@ class LaneHost {
       void this.usage.record(ws, this.info.tool, body);
     }
     if (!r.ok || body.type !== "engine.approval" || body.scope !== "commands" || !advance) return;
-    await this.store.append(this.sid, FRIDAY, { type: "instruction", text: advance === "task" ? "Allowed for this task: go ahead." : advance === "project" ? "Allowed in this project: go ahead." : "Allowed in advance: go ahead.", interrupt: false, approval: { id: body.id, approve: true } }, { lane: this.lane });
+    await this.store.append(this.sid, ACODE, { type: "instruction", text: advance === "task" ? "Allowed for this task: go ahead." : advance === "project" ? "Allowed in this project: go ahead." : "Allowed in advance: go ahead.", interrupt: false, approval: { id: body.id, approve: true } }, { lane: this.lane });
   }
 
   /** The fingerprints of this folder's scripts its host has said yes to running (see record), kept three months from the last yes. */
@@ -1656,7 +1656,7 @@ class LaneHost {
           return why ? [{ type: "instruction.refused" as const, seq, why }] : [];
         });
         if (theirs.length) {
-          await this.store.appendAll(this.sid, FRIDAY, theirs, { ...guard, lane: this.lane });
+          await this.store.appendAll(this.sid, ACODE, theirs, { ...guard, lane: this.lane });
           continue;
         }
       }
@@ -1675,7 +1675,7 @@ class LaneHost {
       // Not in Freehand: the tool decides when it is done.
       if (run.status === "running" && !free) {
         const owed = owedNote(events, steeredOwed(events, this.lane));
-        if (owed && (await this.store.append(this.sid, FRIDAY, { type: "instruction", text: owed, interrupt: false, keepGoing: true }, { ...guard, lane: this.lane })).ok) continue;
+        if (owed && (await this.store.append(this.sid, ACODE, { type: "instruction", text: owed, interrupt: false, keepGoing: true }, { ...guard, lane: this.lane })).ok) continue;
       }
       // A person's message split into parts (spec 25 item 3): held while its plan waits for a press, and taken by the hub once it
       // runs, marked read here so the main lane never runs it too. A plan cancelled gives it back as one task. Not in Freehand.
@@ -1690,7 +1690,7 @@ class LaneHost {
         // carry on, as ACode Code is, and the run goes on with that as its next turn (keep-going.ts). Then what the app says
         // (spec 25): the task's done condition not met yet, or a question answered while the person is away.
         const more = free ? null : (keepGoingNote(state, events, this.lane) ?? (this.turnEnd ? await this.turnEnd().catch(() => null) : null));
-        if (more && (await this.store.append(this.sid, FRIDAY, { type: "instruction", text: more, interrupt: false, keepGoing: true }, { ...guard, lane: this.lane })).ok) continue;
+        if (more && (await this.store.append(this.sid, ACODE, { type: "instruction", text: more, interrupt: false, keepGoing: true }, { ...guard, lane: this.lane })).ok) continue;
         await this.append({ type: "run.ended", outcome: "done", ...(await this.endCheckpoint()) }, guard);
         return;
       }
@@ -2235,7 +2235,7 @@ class LaneHost {
       if (typeof m.sha === "string" && /^[0-9a-f]{40}$/.test(m.sha)) void this.record({ type: "run.checkpoint", checkpoint: m.sha }).catch((e) => console.error("[engine] checkpoint:", e));
       return;
     }
-    // Its tool calling the `friday` MCP server (runner/friday-mcp.ts): answered here, as this lane, whenever it comes.
+    // Its tool calling the `acode` MCP server (runner/acode-mcp.ts): answered here, as this lane, whenever it comes.
     if (m.kind === "mesh.call" && typeof m.id === "string") return void this.meshCall(m.id, m.tool, m.args);
     if (m.kind === "mesh.cancel" && typeof m.id === "string") return void this.meshCalls.get(m.id)?.abort();
     if (m.kind === "repo.result" && typeof m.id === "string") {
@@ -2314,7 +2314,7 @@ class LaneHost {
   }
 
   /**
-   * One call from this lane's tool to its `friday` MCP server: list the tools, or run one as this lane. Its answer goes back on
+   * One call from this lane's tool to its `acode` MCP server: list the tools, or run one as this lane. Its answer goes back on
    * the same socket; an ask can take minutes, and is stopped when the runner says the tool gave up or the runner goes.
    */
   private async meshCall(id: string, tool: unknown, args: unknown): Promise<void> {
@@ -2516,7 +2516,7 @@ function threadOn(root: SessionEvent | undefined): string {
 
 /** A message asked as a task board: split first, onto the shared board, then work through it. */
 const BOARD_ASK = (who: string) =>
-  `[ACode] ${who} asked for this as a task board. Before anything else, split it into self-contained tasks and post them all at once with the friday post_tasks tool: a one-line title each, what done looks like, the files each owns, which wait on which, and a check (the command that proves it). Don't ask first and don't start editing before the board is posted. Free agents here take ready tasks at once; work through the rest yourself, marking each done as you go.`;
+  `[ACode] ${who} asked for this as a task board. Before anything else, split it into self-contained tasks and post them all at once with the acode post_tasks tool: a one-line title each, what done looks like, the files each owns, which wait on which, and a check (the command that proves it). Don't ask first and don't start editing before the board is posted. Free agents here take ready tasks at once; work through the rest yourself, marking each done as you go.`;
 
 /**
  * `agentTools`: false for a coding tool without ACode's MCP server (types.ts NO_AGENT_TOOLS), whose messages from other agents and

@@ -6,7 +6,7 @@ import { artifactsOfReply, presenceOfCall } from "../src/artifact-presence.js";
 // the chat for "Edge work board and log").
 test("a made artifact whose stored call was cut still finds its card", () => {
   const whole = JSON.stringify({ kind: "app", title: "Edge work board and log", content: "<!doctype html>" + "x".repeat(9000) });
-  const call = { id: "toolu_1", name: "mcp__friday__make_artifact", arguments: whole.slice(0, 8000) };
+  const call = { id: "toolu_1", name: "mcp__acode__make_artifact", arguments: whole.slice(0, 8000) };
   assert.deepEqual(presenceOfCall(call), { ref: "Edge work board and log", act: "make" });
   assert.deepEqual(artifactsOfReply([call], () => false), [{ ref: "Edge work board and log", act: "make" }]);
   const edit = { id: "toolu_2", name: "edit_artifact", arguments: JSON.stringify({ artifact: "edge-work-tracker-06a6e2a3", edits: [{ find: "y".repeat(9000), replace: "z" }] }).slice(0, 8000) };

@@ -33,13 +33,13 @@ export interface SkillRow {
   /** When its SKILL.md last changed, for the page's "Recently changed". */
   updated?: number;
   /** ACode wrote it and keeps it current (ACODE_WRITES): not one of the person's own, though it sits in their folder. */
-  friday?: true;
+  acode?: true;
 }
 
 /**
  * The first words of a file ACode writes and keeps current (backdrops.ts GUIDE_MARK): a skill carrying it in the shared folder is
  * ACode's, shown on a shelf of its own, not among the person's (2026-11-23: with backdrops in the open-source edition, everyone's
- * Skills page opened on a friday-backdrop skill they never wrote, and never on its first-skill page).
+ * Skills page opened on a acode-backdrop skill they never wrote, and never on its first-skill page).
  */
 export const ACODE_WRITES = "<!-- ACode writes this file.";
 
@@ -50,7 +50,7 @@ export type SkillFrom = "builtin" | "synced" | "vscode" | "plugin" | "managed";
 export interface Shelf {
   id: string;
   label: string;
-  kind: "tool" | "plugins" | "project" | "friday";
+  kind: "tool" | "plugins" | "project" | "acode";
   /** The tool it's for; a project's are for every tool. */
   tool?: EngineTool;
   dir: string;
@@ -97,7 +97,7 @@ async function rowsIn(dir: string): Promise<SkillRow[]> {
     if (text === null) continue;
     const d = described(text);
     const updated = await stat(path.join(at, "SKILL.md")).then((s) => s.mtimeMs, () => 0);
-    out.push({ folder: e.name, name: d.name || e.name, description: d.description.replace(/\s+/g, " ").trim(), dir: at, files: await countFiles(at), ...(updated ? { updated: Math.round(updated) } : {}), ...(text.includes(ACODE_WRITES) ? { friday: true as const } : {}) });
+    out.push({ folder: e.name, name: d.name || e.name, description: d.description.replace(/\s+/g, " ").trim(), dir: at, files: await countFiles(at), ...(updated ? { updated: Math.round(updated) } : {}), ...(text.includes(ACODE_WRITES) ? { acode: true as const } : {}) });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -249,7 +249,7 @@ async function projectShelves(home: string, taken: Set<string>): Promise<Shelf[]
 export async function readLibrary(home = homedir()): Promise<Library> {
   const dir = libraryDir(home);
   const all = await rowsIn(dir);
-  const mine = all.filter((r) => !r.friday);
+  const mine = all.filter((r) => !r.acode);
   const shelves: Shelf[] = [];
   const seen = new Set([path.resolve(dir)]);
   for (const [tool, sources] of Object.entries(toolSources(home)) as [EngineTool, Source[]][]) {
@@ -276,8 +276,8 @@ export async function readLibrary(home = homedir()): Promise<Library> {
   }
   shelves.push(...(await projectShelves(home, seen)));
   // ACode's own, last: what it wrote for its agents (how to make a backdrop), read by every tool.
-  const ours = all.filter((r) => r.friday);
-  if (ours.length) shelves.push({ id: "friday", label: "ACode", kind: "friday", dir, skills: ours });
+  const ours = all.filter((r) => r.acode);
+  if (ours.length) shelves.push({ id: "acode", label: "ACode", kind: "acode", dir, skills: ours });
   return { dir, mine, shelves };
 }
 

@@ -307,7 +307,7 @@ export class CrewHomeKeeper {
     }
     files.push(...(await packFolder(path.join(this.d.dataDir, "artifacts"), { root: "data", base: this.d.dataDir }, budget)));
     return {
-      friday: MOVE_KIND,
+      acode: MOVE_KIND,
       version: MOVE_VERSION,
       id,
       from: { name: this.d.machine(), platform: this.d.platform, home },

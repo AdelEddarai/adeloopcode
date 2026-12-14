@@ -6,7 +6,7 @@ import { whoseWork } from "./own-plan.js";
 import { laneName } from "./session/core.js";
 import { pendingFor, runOf, type SessionState } from "./session/projection.js";
 import type { SessionStore } from "./session/store.js";
-import { FRIDAY } from "./shepherd.js";
+import { ACODE } from "./shepherd.js";
 import { engineName, MAIN_LANE, type EventBody, type SessionEvent } from "./types.js";
 
 /**
@@ -84,7 +84,7 @@ export async function moveAhead(d: AheadDeps, sid: string, lane: string, now = D
   const plan = planAhead(state, events, lane, { now, records, perPct, burnOf: (l) => d.burnOf(state, l) });
   if (!plan?.targets.length || !(await d.once(`ahead:${sid}:${plan.seq}`))) return false;
   const queued = events.find((e) => e.seq === plan.seq)!;
-  await d.store.append(sid, FRIDAY, { type: "instruction.withdrawn", seq: plan.seq }, { lane });
+  await d.store.append(sid, ACODE, { type: "instruction.withdrawn", seq: plan.seq }, { lane });
   for (const t of plan.targets) {
     const toName = laneName(state, t.id);
     // As the person who queued it, by the lane's id: with the turn under way started by an agent, nobody was behind the move and

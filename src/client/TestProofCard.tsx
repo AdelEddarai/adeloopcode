@@ -44,7 +44,7 @@ export function TestProofCard({ ev, sid, by, onFix }: { ev: SessionEvent; sid: s
   // Counted only from what the runner printed: a failed run whose failures weren't printed is "Tests failed", never "1 test failing".
   const failed = runs.reduce((n, r) => n + (r.failed || (r.ok ? 0 : r.failing?.length || 0)), 0);
   const title = ok ? "Tests passed" : !failed ? "Tests failed" : failed === 1 ? "1 test failing" : `${failed} tests failing`;
-  const who = b.by === "friday" ? "ACode ran them: the reply said the tests pass, and nothing in its turn ran them" : `Run by ${by || "the agent"} in this turn`;
+  const who = b.by === "acode" ? "ACode ran them: the reply said the tests pass, and nothing in its turn ran them" : `Run by ${by || "the agent"} in this turn`;
   const hide = (on: boolean) => (setHidden(on), keep(sid, ev.seq, on));
   const one = runs.length === 1 ? runs[0]! : null;
   const tails = runs.filter((r) => r.tail);
@@ -79,7 +79,7 @@ export function TestProofCard({ ev, sid, by, onFix }: { ev: SessionEvent; sid: s
         ) : (
           <span className="tpc-counts">{runs.length} commands</span>
         )}
-        {b.by === "friday" && (
+        {b.by === "acode" && (
           <span className="tpc-tag" title={who}>
             by ACode
           </span>

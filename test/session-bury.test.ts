@@ -11,7 +11,7 @@ import { SessionStore, WorkspaceClosing } from "../src/session/store.js";
 
 const REDIS = process.env.REDIS_URL ?? "redis://127.0.0.1:6379";
 const ada = { id: "ada", name: "Ada" };
-const agent = { id: "agent:friday", name: "ACode", kind: "agent" as const };
+const agent = { id: "agent:acode", name: "ACode", kind: "agent" as const };
 
 async function rig(t: test.TestContext) {
   const prefix = `mpatest:bury${randomUUID().slice(0, 8)}:`;

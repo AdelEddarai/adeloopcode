@@ -6,7 +6,7 @@ import type { SessionEvent } from "../src/types.js";
 
 /** Compacting an own model's conversation (agent/compact.ts; HANDOFF-local-models-2026-11-28, phase 2). */
 
-const ev = (seq: number, body: unknown, actor: SessionEvent["actor"] = { kind: "agent", id: "friday", name: "ACode" }): SessionEvent => ({ seq, ts: seq, actor, body }) as SessionEvent;
+const ev = (seq: number, body: unknown, actor: SessionEvent["actor"] = { kind: "agent", id: "acode", name: "ACode" }): SessionEvent => ({ seq, ts: seq, actor, body }) as SessionEvent;
 const human = { kind: "human" as const, id: "u", name: "Arun" };
 function thread(turns: number): SessionEvent[] {
   const out: SessionEvent[] = [ev(1, { type: "instruction", text: "Recon of the lab subnet." }, human), ev(2, { type: "instructions.delivered", seqs: [1] })];

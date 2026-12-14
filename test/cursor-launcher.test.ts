@@ -12,7 +12,7 @@ import { launcher } from "../src/runner/adapters.js";
  * what lets it ask whether Cursor is signed in, and run it at all.
  */
 test("the newest installed version of Cursor's CLI is what gets started", { skip: process.platform !== "win32" && "the .cmd wrapper is a Windows thing" }, async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-cursor-"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-cursor-"));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   for (const v of ["2026.09.28-64d2043", "2026.10.02-aaaaaaa", "2026.9.30-bbbbbbb"]) {
     await mkdir(path.join(root, "versions", v), { recursive: true });
@@ -26,7 +26,7 @@ test("the newest installed version of Cursor's CLI is what gets started", { skip
 });
 
 test("a wrapper with nothing behind it still says it can't be started, rather than guessing", { skip: process.platform !== "win32" && "Windows only" }, async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-cursor-"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-cursor-"));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   await writeFile(path.join(root, "thing.cmd"), "@echo off\r\n");
   await assert.rejects(() => launcher(path.join(root, "thing.cmd")), /script wrapper/);

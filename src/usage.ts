@@ -117,7 +117,7 @@ export function usageCounts(d: UsageDeps) {
       ...clean({ ...props, version: await d.version(), os: osName(process.platform), arch: os.arch(), app: d.desktop ? "desktop" : "source" }),
       $process_person_profile: false,
       $geoip_disable: true,
-      $lib: "friday-oss",
+      $lib: "acode-oss",
     };
     const body = JSON.stringify({ api_key: USAGE_KEY, batch: [{ event, distinct_id: await id(), properties, timestamp: now().toISOString() }] });
     await send(body).catch(() => {});

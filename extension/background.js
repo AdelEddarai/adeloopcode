@@ -1,4 +1,4 @@
-// Friday for Chrome's service worker: the socket to the Friday on this computer, down which a crew mate's actions come, and the
+// ACode for Chrome's service worker: the socket to the ACode on this computer, down which a crew mate's actions come, and the
 // one place they are checked against what the person allowed (src/chrome-link.ts has the server's half).
 //
 // Every crew mate can use Chrome without the person handing it a tab first (Arun, 2026-12-01: "any crew/crew mate to be able to
@@ -6,12 +6,12 @@
 // in its own tab group, named after it. A mate working in a room works in the room's group instead, shared by everyone in it, so a
 // room's mates use the same tabs together ("even entire rooms can work with it as well if needed to collabrate too"). The person
 // can share a tab of theirs into a group from the side panel, and Take back (or dragging a tab out of the group) takes it away at
-// once, ending whatever was being done in it. Never on Chrome's own pages, the Web Store or Friday's own page (safety.js), and the
+// once, ending whatever was being done in it. Never on Chrome's own pages, the Web Store or ACode's own page (safety.js), and the
 // content script never types into a password or card field, nor clicks a button that sends, posts, buys or deletes without the
 // person's go-ahead.
 importScripts("safety.js", "link.js");
-const S = globalThis.FridaySafety;
-const L = globalThis.FridayLink;
+const S = globalThis.ACodeSafety;
+const L = globalThis.ACodeLink;
 const VERSION = chrome.runtime.getManifest().version;
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
@@ -19,10 +19,10 @@ chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => 
 // ── State kept while Chrome runs (the worker itself comes and goes) ─────────────────────────────────────────────────────────
 // A space is where tabs are kept: a mate's own (its id) or a room's ("room:<id>"), with a name and colour for its tab group.
 // groups: space → its tab group; opened: tab → the space that opened it; last: mate id → the tab it used last; spaces: space → its
-// name, colour and (for a room) room id; live: mate id → what it is doing now, for the side panel; friday: Friday's own address.
+// name, colour and (for a room) room id; live: mate id → what it is doing now, for the side panel; acode: ACode's own address.
 const state = async () => {
-  const s = await chrome.storage.session.get(["groups", "opened", "last", "spaces", "friday", "live"]);
-  return { groups: s.groups || {}, opened: s.opened || {}, last: s.last || {}, spaces: s.spaces || {}, friday: s.friday || "", live: s.live || {} };
+  const s = await chrome.storage.session.get(["groups", "opened", "last", "spaces", "acode", "live"]);
+  return { groups: s.groups || {}, opened: s.opened || {}, last: s.last || {}, spaces: s.spaces || {}, acode: s.acode || "", live: s.live || {} };
 };
 const save = (patch) => chrome.storage.session.set(patch);
 const setStatus = (status, why = "") => save({ status, statusWhy: why });
@@ -46,7 +46,7 @@ function connect() {
 async function dial() {
   if (ws && ws.readyState <= 1) return;
   let link = await L.get();
-  // Not paired yet: by itself, with the key Friday left in this extension's folder, unless the person said Forget.
+  // Not paired yet: by itself, with the key ACode left in this extension's folder, unless the person said Forget.
   if (!link && !(await chrome.storage.local.get("noAuto")).noAuto) link = await L.autoPair().catch(() => null);
   if (!link) return setStatus("unpaired");
   const sock = new WebSocket(`${link.base.replace(/^http/, "ws")}/chrome/ws`);
@@ -61,19 +61,19 @@ async function dial() {
     }
     if (m.t === "ok") {
       retry = 1000;
-      void save({ friday: m.friday || "" });
+      void save({ acode: m.acode || "" });
       void setStatus("connected");
     } else if (m.t === "cmd") void run(m);
     else if (m.t === "cancel") end(m.id, { ok: false, output: "Stopped." });
   };
   sock.onclose = (e) => {
     if (ws === sock) ws = null;
-    for (const id of [...running.keys()]) end(id, { ok: false, output: "Chrome lost its link to Friday." }, false);
+    for (const id of [...running.keys()]) end(id, { ok: false, output: "Chrome lost its link to ACode." }, false);
     if (e.code === 4001) {
-      // Forgotten in Friday's Settings, or a token Friday doesn't know: not paired again by itself, so a Forget there holds.
+      // Forgotten in ACode's Settings, or a token ACode doesn't know: not paired again by itself, so a Forget there holds.
       void chrome.storage.local.remove("link");
       void chrome.storage.local.set({ noAuto: true });
-      return void setStatus("unpaired", "Friday forgot this Chrome. Connect it again.");
+      return void setStatus("unpaired", "ACode forgot this Chrome. Connect it again.");
     }
     void setStatus("offline");
     clearTimeout(retryTimer);
@@ -84,11 +84,11 @@ async function dial() {
 }
 // A word every 20 seconds keeps the worker and the socket alive (Chrome 116+); the alarm brings both back if Chrome put them away.
 setInterval(() => ws?.readyState === 1 && ws.send(JSON.stringify({ t: "ping" })), 20_000);
-chrome.alarms.create("friday-link", { periodInMinutes: 0.5 });
+chrome.alarms.create("acode-link", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener(() => void fresh().then(connect));
 
 /**
- * An update in place: Friday rewrites this folder when it updates, and Chrome opens the side panel from the new files while this
+ * An update in place: ACode rewrites this folder when it updates, and Chrome opens the side panel from the new files while this
  * worker goes on running the old ones until the extension is reloaded (Arun, 2026-12-01: "not working fully cannt share", the new
  * panel asking an old worker). So when the folder's version isn't this worker's, the whole extension reloads itself.
  */
@@ -109,12 +109,12 @@ function send(m) {
 }
 
 /** Answers an action, once. */
-function end(id, r, toFriday = true) {
+function end(id, r, toACode = true) {
   const w = running.get(id);
   if (!w) return;
   running.delete(id);
   w.ac.abort();
-  if (toFriday) send({ t: "res", id, ...r });
+  if (toACode) send({ t: "res", id, ...r });
   void quiet(w.mate);
 }
 
@@ -283,8 +283,8 @@ async function watch(url) {
   if (list[0] === host) return;
   const next = [host, ...list.filter((h) => h !== host)].slice(0, 30);
   await chrome.storage.local.set({ watched: next });
-  const def = { id: "friday-recorder", matches: next, js: ["recorder.js"], runAt: "document_start", world: "MAIN", allFrames: false, persistAcrossSessions: true };
-  const have = await chrome.scripting.getRegisteredContentScripts({ ids: ["friday-recorder"] }).catch(() => []);
+  const def = { id: "acode-recorder", matches: next, js: ["recorder.js"], runAt: "document_start", world: "MAIN", allFrames: false, persistAcrossSessions: true };
+  const have = await chrome.scripting.getRegisteredContentScripts({ ids: ["acode-recorder"] }).catch(() => []);
   await (have.length ? chrome.scripting.updateContentScripts([def]) : chrome.scripting.registerContentScripts([def])).catch(() => {});
 }
 
@@ -314,7 +314,7 @@ async function content(tabId) {
 
 /**
  * A message to the page, with a deadline: a page showing a dialog (alert, confirm, print) answers nothing, and the mate hears why
- * rather than waiting until Friday gives up on it.
+ * rather than waiting until ACode gives up on it.
  */
 function ask(tabId, m, ms = 20_000) {
   return new Promise((resolve, reject) => {
@@ -402,7 +402,7 @@ async function settled(tabId, before, r = {}) {
   return { ok: r.ok !== false, tab: tabId, output: r.output || "Done." };
 }
 
-const NOT_WEB = "That page isn't one a crew mate may open: only web pages, never Chrome's own pages, the Web Store or Friday itself.";
+const NOT_WEB = "That page isn't one a crew mate may open: only web pages, never Chrome's own pages, the Web Store or ACode itself.";
 
 async function act(id, mate, a, approved, signal) {
   if (!mate?.id) return { ok: false, output: "No crew mate named." };
@@ -413,7 +413,7 @@ async function act(id, mate, a, approved, signal) {
   if (a.action === "list_tabs") {
     // And the tab the person is looking at, so a mate can ask for it by name: never its page, only where it is.
     const theirs = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => []))[0];
-    const looking = theirs && !mine.some((t) => t.id === theirs.id) && S.pageAllowed(theirs.url || "", st.friday) ? `\nThe person is looking at: ${said(theirs)} (not shared with you: ask them to share it if you need it).` : "";
+    const looking = theirs && !mine.some((t) => t.id === theirs.id) && S.pageAllowed(theirs.url || "", st.acode) ? `\nThe person is looking at: ${said(theirs)} (not shared with you: ask them to share it if you need it).` : "";
     if (!mine.length) return { ok: true, output: `You have no tabs yet. search or open a page and it opens in ${whose(space)}.${looking}` };
     const by = (await chrome.storage.session.get("by")).by || {};
     const now = await tabFor(mate, space, mine);
@@ -428,7 +428,7 @@ async function act(id, mate, a, approved, signal) {
   // open and search: in the tab it is in (or the room's), a new one only when asked or when it has none; a page it already has open
   // is gone back to, not opened twice.
   if (a.action === "open" || a.action === "search") {
-    if (!S.pageAllowed(a.url, st.friday)) return { ok: false, output: NOT_WEB };
+    if (!S.pageAllowed(a.url, st.acode)) return { ok: false, output: NOT_WEB };
     const there = a.action === "open" && !a.newTab ? mine.find((t) => sameUrl(t.url, a.url)) : null;
     if (there) {
       await used(mate, space, there.id);
@@ -446,7 +446,7 @@ async function act(id, mate, a, approved, signal) {
   if (tabId === undefined) return { ok: false, output: `You have no tabs yet: search or open a page and it opens in ${whose(space)}.` };
   const tab = mine.find((t) => t.id === tabId);
   if (!tab) return { ok: false, output: `Tab ${tabId} isn't one of yours: the person hasn't shared it, or took it back. list_tabs shows yours.` };
-  if (!S.pageAllowed(tab.url || "", st.friday) && !["open", "navigate", "search", "close"].includes(a.action)) return { ok: false, output: "That tab shows a page a crew mate never touches (Chrome's own pages, the Web Store, Friday itself)." };
+  if (!S.pageAllowed(tab.url || "", st.acode) && !["open", "navigate", "search", "close"].includes(a.action)) return { ok: false, output: "That tab shows a page a crew mate never touches (Chrome's own pages, the Web Store, ACode itself)." };
   const w = running.get(id);
   if (w) w.tab = tabId;
   // Waits its turn in that tab: another mate acting there finishes first.
@@ -474,7 +474,7 @@ async function inTabNow(mate, a, approved, signal, tabId) {
   }
 
   if (a.action === "open" || a.action === "navigate" || a.action === "search") {
-    if (!S.pageAllowed(a.url, st.friday)) return { ok: false, output: NOT_WEB };
+    if (!S.pageAllowed(a.url, st.acode)) return { ok: false, output: NOT_WEB };
     await watch(a.url);
     await chrome.tabs.update(tabId, { url: a.url });
     await pause(250);
@@ -526,7 +526,7 @@ async function inTabNow(mate, a, approved, signal, tabId) {
   try {
     await content(tabId);
   } catch (e) {
-    return { ok: false, tab: tabId, output: `Friday couldn't reach that page (${e?.message || e}). It may still be loading: wait, then read it again.` };
+    return { ok: false, tab: tabId, output: `ACode couldn't reach that page (${e?.message || e}). It may still be loading: wait, then read it again.` };
   }
   if (signal.aborted) return { ok: false, output: "Stopped." };
   const before = tab.url;
@@ -555,19 +555,19 @@ async function spaceOfTab(tabId) {
 
 async function share(tabId, space) {
   const t = await chrome.tabs.get(tabId);
-  const { friday } = await state();
-  if (!S.pageAllowed(t.url || "", friday)) throw new Error("Crew mates can't use Chrome's own pages, the Web Store or Friday itself.");
+  const { acode } = await state();
+  if (!S.pageAllowed(t.url || "", acode)) throw new Error("Crew mates can't use Chrome's own pages, the Web Store or ACode itself.");
   await intoGroup(space, tabId);
   await watch(t.url);
   await content(tabId).catch(() => {});
 }
 
 // ── Chrome's own reach: the toolbar badge, the right-click menu ──────────────────────────────────────────────────────────
-/** What waits on the person, on the toolbar button: a count, in Friday's amber; nothing when nothing does. */
+/** What waits on the person, on the toolbar button: a count, in ACode's amber; nothing when nothing does. */
 function badge(n) {
   void chrome.action.setBadgeText({ text: n > 0 ? String(Math.min(n, 99)) : "" });
   void chrome.action.setBadgeBackgroundColor({ color: "#b8730f" });
-  void chrome.action.setTitle({ title: n > 0 ? `Friday · ${n} waiting on you` : "Friday" });
+  void chrome.action.setTitle({ title: n > 0 ? `ACode · ${n} waiting on you` : "ACode" });
 }
 async function needsNow() {
   if (!(await L.get())) return badge(0);
@@ -622,7 +622,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
 async function takeBack(tabId) {
   const space = await spaceOfTab(tabId);
-  // Whatever is being done in that tab ends now, said to the mate as the person's; and its turn stops, as Stop does in Friday.
+  // Whatever is being done in that tab ends now, said to the mate as the person's; and its turn stops, as Stop does in ACode.
   const stopped = new Set();
   for (const [id, w] of running)
     if (w.tab === tabId) {

@@ -69,7 +69,7 @@ async function askOnce(input: AskInput, onText: ((chunk: string) => void) | unde
   const bin = await findBin(input.tool);
   if (!bin) throw new Error(`${ENGINE_NAMES[input.tool]} isn't installed on this machine.`);
   const launch = await launcher(bin);
-  const cwd = input.cwd ?? path.join(tmpdir(), "friday-ask");
+  const cwd = input.cwd ?? path.join(tmpdir(), "acode-ask");
   if (!input.cwd) await mkdir(cwd, { recursive: true });
 
   // Never resumed, so never kept as a conversation of the tool's own (TurnSpec.ephemeral).

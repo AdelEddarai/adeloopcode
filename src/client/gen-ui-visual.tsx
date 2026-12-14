@@ -9,7 +9,7 @@ import { csvRows, DocCtx, DOC_PARTS, PageFrame, Sheet, type DocLinks } from "./W
 import "./gen-ui-visual.css";
 
 /**
- * What an agent showed with the friday server's show tool (gen-ui.ts; spec 18, Arun, 2026-11-30: "letting the coding tools them self
+ * What an agent showed with the acode server's show tool (gen-ui.ts; spec 18, Arun, 2026-11-30: "letting the coding tools them self
  * display whatever they do on the chat"), drawn as it is: a picture, a video, a PDF, a Markdown doc as a document, a CSV as a
  * table, an HTML page working, a page it serves. One item large in the chat; several as a row of cards (the result cards Arun
  * likes: a preview, a title, one line of facts, small actions); either opens full size in the side panel's Canvas (canvas-pane.tsx).

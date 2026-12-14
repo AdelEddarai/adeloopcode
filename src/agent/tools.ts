@@ -766,7 +766,7 @@ export const messageSession: AgentTool = {
 
 /**
  * The agents in this session talking to each other (agent-mesh.ts), as ACode Code's own tools: the same ones every coding tool
- * here gets from its `friday` MCP server. Its hand_off and remember already cover handing off and the notes. Not cut off by a
+ * here gets from its `acode` MCP server. Its hand_off and remember already cover handing off and the notes. Not cut off by a
  * pause or a stop: a message sent is sent, and an ask stops waiting by itself when its run is paused or stopped.
  */
 // Not check_messages: ACode Code reads what came in between its own steps already, and the team's updates are in what it reads.

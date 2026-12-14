@@ -95,7 +95,7 @@ import { settled } from "./verdict-read.js";
 import { askedToRecord, changeKey, recordDecision, recordModeOf, trivialChange, walkVideo, type RecordMode } from "./proof-offer.js";
 import { checkNeed, EDIT_TOOL, editedAfter, treeKey } from "./check-need.js";
 import { checks as claimChecks } from "./claims.js";
-import { agentChecks, auditRows, blockingIssues, checkCounts, claimsIn, commandOf as shellOf, decide, DOCS_ONLY, fridayCheck, MAX_TRIES, parseReview, pickReviewer, reviewersOf, REVIEW_SYSTEM, reviewPrompt, sendBackText, type VerdictBody, type VerifyCheck, type VerifyStage } from "./verdict.js";
+import { agentChecks, auditRows, blockingIssues, checkCounts, claimsIn, commandOf as shellOf, decide, DOCS_ONLY, acodeCheck, MAX_TRIES, parseReview, pickReviewer, reviewersOf, REVIEW_SYSTEM, reviewPrompt, sendBackText, type VerdictBody, type VerifyCheck, type VerifyStage } from "./verdict.js";
 import { landedRow, LANDED_MS, minutesFor, QUEUED_AHEAD_MS, sortLanded, TONIGHT_MS, type LandedRow, type Today } from "./today.js";
 import type { FoundSize } from "./found-work.js";
 /** The person's proof clips (client/proof-clips.ts): on at all; `auto`, recorded by ACode after work nobody watched (else only when asked). */
@@ -157,7 +157,7 @@ import { prDetailFromGh, type PrDetail } from "./pr-detail.js";
 import { AutopilotStore, needsText, pilotBrief, reasonsFor, shouldStart, type PilotPr, type PilotPrRecord, type PilotReason } from "./autopilot.js";
 import { handBack, openSignIn as openScreenSignIn, pauseScreen, resumeScreen, screensIn, setScreenLanes, skipSignIn, takeScreen, type ScreenTell } from "./browser-screen.js";
 import { browserDriver } from "./browser-driver.js";
-import { commitPaths, conflictsText, FRIDAY, fixMessage, fromPerson, MAX_CHECK_ROUNDS, MAX_CONFLICT_ROUNDS, prBranch, shepherdNext } from "./shepherd.js";
+import { commitPaths, conflictsText, ACODE, fixMessage, fromPerson, MAX_CHECK_ROUNDS, MAX_CONFLICT_ROUNDS, prBranch, shepherdNext } from "./shepherd.js";
 import { checksText, type CheckFailure } from "./pr-checks.js";
 import { feedbackText, fromWriter, unseen, type PrComment } from "./pr-feedback.js";
 import type { EventBody, ReviewFinding } from "./types.js";
@@ -824,7 +824,7 @@ export async function createApp(o: AppOptions) {
       // Being told right now: a step that lands meanwhile waits for the next look.
       if (!(await redis.set(`${key}:lock`, "1", "EX", 30, "NX"))) return;
       try {
-        const said = await store.append(sid, { id: "friday", name: "ACode", kind: "system" }, { type: "instruction", text: runawaySteer(loop, steers), interrupt: mate && steers >= 2 }, { lane });
+        const said = await store.append(sid, { id: "acode", name: "ACode", kind: "system" }, { type: "instruction", text: runawaySteer(loop, steers), interrupt: mate && steers >= 2 }, { lane });
         if (!said.ok) return;
         await redis.set(key, String(said.seq), "EX", 86_400);
         await redis.set(`${key}:steers`, String(steers + 1), "EX", 86_400);
@@ -835,21 +835,21 @@ export async function createApp(o: AppOptions) {
       return;
     }
     if (!(await redis.set(`${key}:${mate ? "mate" : "again"}`, "1", "EX", 86_400, "NX"))) return;
-    await store.append(sid, FRIDAY, { type: "run.guarded", command: loop.command, times: loop.times, kind: loop.kind }, { lane });
+    await store.append(sid, ACODE, { type: "run.guarded", command: loop.command, times: loop.times, kind: loop.kind }, { lane });
     // A person's own agent looping again after its word (spec 25 item 6): paused, and its task handed to the next-ranked tool.
     if (!mate && loop.kind !== "refused") {
-      await store.append(sid, FRIDAY, { type: "run.pause" }, { lane });
+      await store.append(sid, ACODE, { type: "run.pause" }, { lane });
       await switchTool(sid, lane, "loop", runawayText(loop)).catch(() => false);
       return;
     }
     // A crew mate refused three times stops and says where it got to (Arun, 2026-11-15: "It should stop, say what it tried, and ask
     // you"): its turn is cut short by a word from ACode that it answers in three lines, touching nothing. Any other agent is paused.
     if (mate) {
-      const said = await store.append(sid, { id: "friday", name: "ACode", kind: "system" }, { type: "instruction", text: `[ACode] ${runawayText(loop).replace(/ Tell it to carry on.*$/, "")} Don't try it again and don't change anything. In three short lines say what you tried, what went wrong each time, and what you need from the person to go on.`, interrupt: true }, { lane });
+      const said = await store.append(sid, { id: "acode", name: "ACode", kind: "system" }, { type: "instruction", text: `[ACode] ${runawayText(loop).replace(/ Tell it to carry on.*$/, "")} Don't try it again and don't change anything. In three short lines say what you tried, what went wrong each time, and what you need from the person to go on.`, interrupt: true }, { lane });
       if (said.ok) void bus.wake(sid, lane);
       return;
     }
-    await store.append(sid, FRIDAY, { type: "run.pause" }, { lane });
+    await store.append(sid, ACODE, { type: "run.pause" }, { lane });
   };
   /** Whether a lane is a crew mate's: in the Crew room, a room, one of its threads, or a coding session it was brought into. */
   const mateLane = async (sid: string, lane: string): Promise<boolean> => {
@@ -893,7 +893,7 @@ export async function createApp(o: AppOptions) {
   const goAheadNos = new Map<string, number>();
   const AWAY_SKIP = "The person is away, so this waits for them: don't do it now. If it was a message, keep it as a draft in your folder. Note what you skipped, and why, for their morning brief, then carry on with the rest of your work.";
   const NOBODY_ANSWERED = "Nobody answered in half an hour, so the answer is no for now: don't do it. Note what you would have done, and why, for the person's brief, then carry on with the rest.";
-  const answerGoAhead = (sid: string, lane: string, id: string, text: string) => store.append(sid, FRIDAY, { type: "instruction", text, interrupt: false, approval: { id, approve: false } }, { lane });
+  const answerGoAhead = (sid: string, lane: string, id: string, text: string) => store.append(sid, ACODE, { type: "instruction", text, interrupt: false, approval: { id, approve: false } }, { lane });
   const crewGoAhead = async (sid: string, ev: SessionEvent) => {
     if (ev.body.type !== "engine.approval" || !teammates) return;
     const lane = ev.lane ?? MAIN_LANE;
@@ -936,7 +936,7 @@ export async function createApp(o: AppOptions) {
     // Said in Needs you, with what it was refused and a way to go on (needs-you.ts; crew review, 2026-12-01: it sat stopped unseen).
     const askId = ev.body.approval.id;
     const asked = (await store.events(sid)).findLast((e) => e.body.type === "engine.approval" && e.body.id === askId);
-    await store.append(sid, FRIDAY, { type: "run.pause", refused: asked?.body.type === "engine.approval" ? (asked.body.items[0] ?? "") : "" }, { lane: g.lane });
+    await store.append(sid, ACODE, { type: "run.pause", refused: asked?.body.type === "engine.approval" ? (asked.body.items[0] ?? "") : "" }, { lane: g.lane });
   };
   /** A run's record as it ends, what revises it later, each turn's tokens toward its plan's burn rate, and a message queued behind a busy tool. */
   const noteRun = async (sid: string, ev: SessionEvent) => {
@@ -987,9 +987,9 @@ export async function createApp(o: AppOptions) {
     };
   };
 
-  /** Ticket → PR and the CI fixer hearing their sessions (ship-loop.ts; set below, with the store /friday uses). */
+  /** Ticket → PR and the CI fixer hearing their sessions (ship-loop.ts; set below, with the store /acode uses). */
   let shipHear: ((sid: string, ev: SessionEvent) => void) | null = null;
-  /** /friday jobs hearing their sessions' ends (set below, with pr-commands.ts's store). */
+  /** /acode jobs hearing their sessions' ends (set below, with pr-commands.ts's store). */
   let prCommandsHear: ((sid: string, ev: Pick<SessionEvent, "lane" | "body">) => void) | null = null;
   /** Automations hearing a session's events (set below, once the automations are). */
   let automationsHear: ((sid: string, ev: Pick<SessionEvent, "lane" | "body">) => void) | null = null;
@@ -1078,7 +1078,7 @@ export async function createApp(o: AppOptions) {
         for (const ov of plannedOverlapsFor(state, lane).slice(0, 3)) {
           // Once per agent and file, however often the plan is revised.
           if (!(await redis.set(`${o.prefix}overlap:${sid}:${lane}:${ov.path}`, "1", "EX", 6 * 3600, "NX"))) continue;
-          await store.append(sid, FRIDAY, { type: "files.overlap", lane, path: ov.path, with: ov.with }, { lane });
+          await store.append(sid, ACODE, { type: "files.overlap", lane, path: ov.path, with: ov.with }, { lane });
         }
       })().catch((e) => console.error("[overlap]", e));
     }
@@ -1137,7 +1137,7 @@ export async function createApp(o: AppOptions) {
     // going away hands its board work to someone else at once.
     if (ev.body.type === "board.posted") void redis.sadd(BOARDS, sid).catch(() => {});
     // A message for a coding tool of this computer's that is offline: it is started again, as the page would, to read it.
-    if (ev.body.type === "instruction" && o.local) void wakeOffline(sid, ev.lane ?? MAIN_LANE).catch((e) => closingOr("[friday] bringing a lane back", e));
+    if (ev.body.type === "instruction" && o.local) void wakeOffline(sid, ev.lane ?? MAIN_LANE).catch((e) => closingOr("[acode] bringing a lane back", e));
     if (ev.body.type === "engine.detached") void mesh.onEngineGone(sid, ev.lane ?? MAIN_LANE).catch((e) => closingOr("[board]", e));
     // A Stop ends the agent's task, not the agent: what other agents were waiting on from it is answered, and it is free again.
     else if (ev.body.type === "run.pause" || ev.body.type === "run.cancel") void mesh.onRunStopped(sid, ev.lane ?? MAIN_LANE, ev.actor.name, ev.body.type === "run.cancel").catch((e) => closingOr("[mesh]", e));
@@ -1361,7 +1361,7 @@ export async function createApp(o: AppOptions) {
     const at = lane && state.engines[lane] ? lane : state.engines[MAIN_LANE] ? MAIN_LANE : Object.keys(state.engines)[0];
     const e = at ? state.engines[at] : undefined;
     if (!at || !e || e.branch === current) return;
-    await store.append(sid, FRIDAY, { type: "folder.switched", branch: current, from: e.branch ?? "", noticed: true }, { lane: at });
+    await store.append(sid, ACODE, { type: "folder.switched", branch: current, from: e.branch ?? "", noticed: true }, { lane: at });
   };
   const folderForPeople = async (sid: string, req: RepoCall, lane?: string): Promise<{ output: string; where?: { host: string; cwd: string; branch?: string } }> => {
     const r = await openFolder(sid, req, lane);
@@ -1394,11 +1394,11 @@ export async function createApp(o: AppOptions) {
     return !who ? "anon" : who.id === owner.id ? "yes" : "other";
   };
   /**
-   * One of this person's always-on machines, when the page names one (x-friday-machine): its link, looked up here and
+   * One of this person's always-on machines, when the page names one (x-acode-machine): its link, looked up here and
    * never sent by the page. Nothing named, nothing to say (the page's own link is used).
    */
   const pickedMachine = async (req: http.IncomingMessage): Promise<{ token?: string } | { error: string; status: number }> => {
-    const id = str(req.headers["x-friday-machine"], 20);
+    const id = str(req.headers["x-acode-machine"], 20);
     if (!id) return {};
     const who = await identity(req);
     const m = who ? await links.machineToken(who.id, id) : null;
@@ -1612,14 +1612,14 @@ export async function createApp(o: AppOptions) {
     if (repo) {
       const offered: BrainEntry[] = [];
       // Which side it was learned on (code-brain.ts): the IDE's Memory view and Agents' page say "Code" or "Agents" beside it.
-      const saved = kept.length ? await brain.learn(repo.key, repo.name, kept, { tool: engine?.tool ?? "friday", name, sid, title: state.title, surface: await surfaceFor(sid) }, offered) : [];
+      const saved = kept.length ? await brain.learn(repo.key, repo.name, kept, { tool: engine?.tool ?? "acode", name, sid, title: state.title, surface: await surfaceFor(sid) }, offered) : [];
       // A quiet "Remembered: ... Undo" line in the chat for each lesson that is new or changed (Arun, 2026-11-20).
-      for (const r of remembered(known, saved)) await store.append(sid, FRIDAY, { type: "brain.remembered", repo: repo.key, repoName: repo.name, ...r }, { lane });
+      for (const r of remembered(known, saved)) await store.append(sid, ACODE, { type: "brain.remembered", repo: repo.key, repoName: repo.name, ...r }, { lane });
       await brain.retire(repo.key, stale.map((x) => ({ ...x, why: `${x.why} (found by ${name}${state.title ? ` in “${state.title}”` : ""})` })));
-      for (const e of offered) await store.append(sid, FRIDAY, { type: "brain.check.proposed", repo: repo.key, repoName: repo.name, entry: e.id, command: e.check!.command, why: e.text, times: e.seen ?? 2 }, { lane });
+      for (const e of offered) await store.append(sid, ACODE, { type: "brain.check.proposed", repo: repo.key, repoName: repo.name, entry: e.id, command: e.check!.command, why: e.text, times: e.seen ?? 2 }, { lane });
     }
     const have = new Set(events.flatMap((e) => (e.body.type === "memory.saved" ? [e.body.text] : [])));
-    for (const l of kept) if (!have.has(l.text)) await store.append(sid, FRIDAY, { type: "memory.saved", key: l.key, text: l.text, auto: true, at: end.seq }, { lane });
+    for (const l of kept) if (!have.has(l.text)) await store.append(sid, ACODE, { type: "memory.saved", key: l.key, text: l.text, auto: true, at: end.seq }, { lane });
   }
 
   /**
@@ -1724,7 +1724,7 @@ export async function createApp(o: AppOptions) {
     const entry = await brain.offerRule(repo.key, repo.name, { text: draft.rule, check: draft.check }, { tool: "person", name: ev.actor.name, sid, ...(state.title ? { title: state.title } : {}) }, { sid, lane });
     if (!entry?.check) return;
     const c: RuleCheck = draft.check;
-    await store.append(sid, FRIDAY, { type: "brain.check.proposed", repo: repo.key, repoName: repo.name, entry: entry.id, command: entry.check.command, why: entry.text, times: 1, how: c.how, pattern: c.pattern, ...(c.only?.length ? { only: c.only } : {}), ...(c.except?.length ? { except: c.except } : {}), said: ev.seq }, { lane });
+    await store.append(sid, ACODE, { type: "brain.check.proposed", repo: repo.key, repoName: repo.name, entry: entry.id, command: entry.check.command, why: entry.text, times: 1, how: c.how, pattern: c.pattern, ...(c.only?.length ? { only: c.only } : {}), ...(c.except?.length ? { except: c.except } : {}), said: ev.seq }, { lane });
   }
 
   /**
@@ -1829,7 +1829,7 @@ export async function createApp(o: AppOptions) {
     if (!b) return;
     const vs = compare(failingTests(run.output), b);
     if (!vs) return;
-    await store.append(sid, FRIDAY, { type: "tests.base", run: end.seq, command, base: b.base, pre: vs.pre, fresh: vs.fresh, ...(vs.whole !== undefined ? { whole: vs.whole } : {}) }, { lane });
+    await store.append(sid, ACODE, { type: "tests.base", run: end.seq, command, base: b.base, pre: vs.pre, fresh: vs.fresh, ...(vs.whole !== undefined ? { whole: vs.whole } : {}) }, { lane });
   }
 
   /**
@@ -1876,14 +1876,14 @@ export async function createApp(o: AppOptions) {
     // lands, and anything that stops the check partway ends it too, rather than leaving "Running the tests" counting for ever.
     let testing = false;
     const status = async (stage: "testing" | "failed", extra: { why?: string; command?: string }) => {
-      const append = () => store.append(sid, FRIDAY, { type: "proof.status", stage, tests: true, asked: true, ...extra }, { lane });
+      const append = () => store.append(sid, ACODE, { type: "proof.status", stage, tests: true, asked: true, ...extra }, { lane });
       if (stage === "testing") return void (testing = await append().then(() => true, () => false));
       testing = false;
       await appendSurely(append, "A check's end");
     };
     let command = "";
     try {
-      if (ran.length) await store.append(sid, FRIDAY, { type: "proof.tests", run: end!.seq, by: "agent", runs: ran }, { lane });
+      if (ran.length) await store.append(sid, ACODE, { type: "proof.tests", run: end!.seq, by: "agent", runs: ran }, { lane });
       else {
         command = await projectCommand(sid, lane, "tests");
         if (command) {
@@ -1892,8 +1892,8 @@ export async function createApp(o: AppOptions) {
           const verdict = checkVerdict(out);
           if (verdict === "skipped") await status("failed", { command, why: clipText(out, 200) || `\`${command}\` couldn't run here.` });
           else {
-            const result = { type: "proof.tests" as const, run: end?.seq ?? 0, by: "friday" as const, runs: [testRunOf(command, out, verdict === "passed")] };
-            if (await appendSurely(() => store.append(sid, FRIDAY, result, { lane }), "A check's result")) testing = false;
+            const result = { type: "proof.tests" as const, run: end?.seq ?? 0, by: "acode" as const, runs: [testRunOf(command, out, verdict === "passed")] };
+            if (await appendSurely(() => store.append(sid, ACODE, result, { lane }), "A check's result")) testing = false;
             else await status("failed", { command, why: "The tests ran, but their result couldn't be saved. Try again." });
           }
         } else if (!ui) await status("failed", { why: "This project has no test command ACode knows (a test script in package.json, pytest, go test or cargo test), and the change draws nothing to record." });
@@ -1919,7 +1919,7 @@ export async function createApp(o: AppOptions) {
     // Offered (Test it on the finished work), unless proof is pre-approved for this session (Arun, 2026-11-22: "Devin's way, in chat").
     if ((await proofModeOf(sid)) !== "auto") return;
     if (!(await redis.set(`${o.prefix}test-proof:${sid}:${end.seq}`, "1", "EX", 3600, "NX"))) return;
-    await store.append(sid, FRIDAY, { type: "proof.tests", run: end.seq, by: "agent", runs }, { lane });
+    await store.append(sid, ACODE, { type: "proof.tests", run: end.seq, by: "agent", runs }, { lane });
   }
 
   /**
@@ -2033,7 +2033,7 @@ export async function createApp(o: AppOptions) {
     const keep = async (last = false) => {
       // The last word on a check leaves nothing saying it is under way (a stage a throw left running would turn for good).
       if (last) for (const x of v.stages) if (x.state === "running" || x.state === "waiting") Object.assign(x, { state: "skipped", note: "stopped", ...(x.at ? { ms: Date.now() - x.at } : {}) });
-      const put = () => store.append(sid, FRIDAY, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks], ...(v.walks ? { walks: [...v.walks] } : {}) }, { lane });
+      const put = () => store.append(sid, ACODE, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks], ...(v.walks ? { walks: [...v.walks] } : {}) }, { lane });
       if (last) await appendSurely(put, "A verdict");
       else await put().catch(() => {});
     };
@@ -2071,7 +2071,7 @@ export async function createApp(o: AppOptions) {
     for (const p of plan) v.stages.push({ key: p.kind, state: p.agent ? (!p.agent.ran ? "skipped" : p.agent.ok ? "done" : "failed") : "waiting", ...(p.agent ? { note: checkCounts(p.agent), ...(p.agent.ms !== undefined ? { ms: p.agent.ms } : {}) } : {}) });
     v.checks.push(...plan.flatMap((p) => (p.agent ? [p.agent] : [])));
     await keep();
-    const friday: VerifyCheck[] = [];
+    const acode: VerifyCheck[] = [];
     for (const p of plan) {
       if (p.agent) continue;
       const stage = v.stages.find((x) => x.key === p.kind)!;
@@ -2089,9 +2089,9 @@ export async function createApp(o: AppOptions) {
       // A chained command of ACode's own runs stepped, so each step's exit is its own (check-steps.ts; the Check panel v2), and
       // the end of what it prints goes to the open panels as it runs (never kept: the verdict keeps its tail once it is done).
       const ran = await runStepped(sid, lane, p.command, (text) => void bus.publish(sid, { kind: "check.out", run: end.seq, key: p.kind, text: hideSecrets(text).text, at: Date.now(), ...(lane !== MAIN_LANE ? { lane } : {}) }).catch(() => {}));
-      const c = fridayCheck(p.kind, p.command, ran.out, Date.now() - stage.at);
+      const c = acodeCheck(p.kind, p.command, ran.out, Date.now() - stage.at);
       if (ran.steps) c.steps = ran.steps;
-      friday.push(c);
+      acode.push(c);
       v.checks.push(c);
       stage.state = !c.ran ? "skipped" : c.ok ? "done" : "failed";
       stage.ms = c.ms ?? 0;
@@ -2100,7 +2100,7 @@ export async function createApp(o: AppOptions) {
     }
     // Stopped part way by a newer run (the person wrote again, or stopped it and asked something else): said so, not judged on the
     // checks that never ran, and nothing goes back to the agent (the check audit, 2026-12-06: it read "no tests ACode knows").
-    if (plan.some((p) => !p.agent && p.command && !v.checks.some((c) => c.kind === p.kind && c.by === "friday")) && (await superseded())) {
+    if (plan.some((p) => !p.agent && p.command && !v.checks.some((c) => c.kind === p.kind && c.by === "acode")) && (await superseded())) {
       v.phase = "unproven";
       v.why = SUPERSEDED_WHY;
       v.dropped = true;
@@ -2122,12 +2122,12 @@ export async function createApp(o: AppOptions) {
     if (ui && !walked?.results.some((w) => w.ok !== null)) v.notChecked.push("the page in a browser");
     // Another agent's read of it (Arun, 2026-12-02: "add cross agent review not just codex"): after the checks, of a run they
     // verified or failed, never of one nothing could prove.
-    const pre = decide({ claims, agent, friday, tries: tryN, walks: v.walks });
+    const pre = decide({ claims, agent, acode, tries: tryN, walks: v.walks });
     // A later try is reviewed by the tool that reviewed the try before it, as its walk is walked again: the agent is held to the same
     // read, and a review a person started (Review with) that sent it back reads the fix too, Settings on Off or not.
     const again = chained?.review?.verdict && chained.review.tool ? chained.review.tool : undefined;
     if (pre.phase !== "unproven") await reviewStage(sid, lane, v, scope.own, keep, again).catch((e) => (console.warn("[verify] review:", (e as Error)?.message ?? e), reviewStopped(v)));
-    const d = decide({ claims, agent, friday, tries: tryN, review: v.review, walks: v.walks });
+    const d = decide({ claims, agent, acode, tries: tryN, review: v.review, walks: v.walks });
     v.phase = d.phase;
     if (d.why) v.why = d.why;
     // Nothing could be checked after all (no tests ran, no page walked, nothing claimed): no card that only says Not proven (spec 22
@@ -2152,7 +2152,7 @@ export async function createApp(o: AppOptions) {
     }
     // The tests as their own proof too, for the phone, the pull request's Proof and Code Review (test-proof.ts).
     const tests = v.checks.filter((c) => c.kind === "tests" && c.ran);
-    if (tests.length) await store.append(sid, FRIDAY, { type: "proof.tests", run: end.seq, by: tests.some((c) => c.by === "friday") ? "friday" : "agent", runs: tests.map((c) => ({ command: c.command, ok: c.ok, ...(c.passed !== undefined ? { passed: c.passed } : {}), ...(c.failed !== undefined ? { failed: c.failed } : {}), ...(c.skipped !== undefined ? { skipped: c.skipped } : {}), ...(c.failing ? { failing: c.failing } : {}), ...(c.ms !== undefined ? { ms: c.ms } : {}), tail: c.tail })) }, { lane }).catch(() => {});
+    if (tests.length) await store.append(sid, ACODE, { type: "proof.tests", run: end.seq, by: tests.some((c) => c.by === "acode") ? "acode" : "agent", runs: tests.map((c) => ({ command: c.command, ok: c.ok, ...(c.passed !== undefined ? { passed: c.passed } : {}), ...(c.failed !== undefined ? { failed: c.failed } : {}), ...(c.skipped !== undefined ? { skipped: c.skipped } : {}), ...(c.failing ? { failing: c.failing } : {}), ...(c.ms !== undefined ? { ms: c.ms } : {}), tail: c.tail })) }, { lane }).catch(() => {});
     // Back to the same agent, once for this run, while nothing newer has started on its lane.
     const later = (await store.events(sid)).some((e) => e.seq > end.seq && onLane(e) && (e.body.type === "run.started" || (e.body.type === "instruction" && e.actor.kind === "human")));
     let text = "";
@@ -2163,7 +2163,7 @@ export async function createApp(o: AppOptions) {
     if (d.send && !v.dropped && !later && !(await freehandAt(sid)) && (await redis.set(`${o.prefix}verify-sent:${sid}:${end.seq}`, "1", "EX", 6 * 3600, "NX"))) {
       const bad = v.checks.find((c) => c.ran && !c.ok);
       const unbacked = claims.find((c) => !agent.some((a) => a.kind === c.kind));
-      text = sendBackText({ why: d.why ?? "", ...(v.review ? { review: v.review } : {}), ...(unbacked ?? claims[0] ? { claim: (unbacked ?? claims[0])! } : {}), ...(bad ?? friday.find((c) => c.kind === unbacked?.kind) ? { check: (bad ?? friday.find((c) => c.kind === unbacked?.kind))! } : {}), tryNext: tryN + 1, ...(walkBad && walked ? { walk: { result: walkBad, text: walkSendBack({ walk: walkBad, spec: walked.spec, tryNext: tryN + 1, maxTries: MAX_TRIES }) } } : {}) });
+      text = sendBackText({ why: d.why ?? "", ...(v.review ? { review: v.review } : {}), ...(unbacked ?? claims[0] ? { claim: (unbacked ?? claims[0])! } : {}), ...(bad ?? acode.find((c) => c.kind === unbacked?.kind) ? { check: (bad ?? acode.find((c) => c.kind === unbacked?.kind))! } : {}), tryNext: tryN + 1, ...(walkBad && walked ? { walk: { result: walkBad, text: walkSendBack({ walk: walkBad, spec: walked.spec, tryNext: tryN + 1, maxTries: MAX_TRIES }) } } : {}) });
       if (walkBad?.frame && walked?.sizes[walkBad.frame]) frame = { id: walkBad.frame, name: frameName(walkBad), type: "image/jpeg", size: walked.sizes[walkBad.frame]! };
       v.sent = true;
     }
@@ -2178,7 +2178,7 @@ export async function createApp(o: AppOptions) {
     // A tree that passed isn't checked again while it stays the same (spec 22 row 17).
     if (v.phase === "verified") await redis.set(treeAt, tree, "EX", 7 * 24 * 3600).catch(() => {});
     if (text) {
-      const sent = await store.append(sid, FRIDAY, { type: "instruction", text, interrupt: false, verify: end.seq, ...(frame ? { attachments: [frame] } : {}) }, { lane });
+      const sent = await store.append(sid, ACODE, { type: "instruction", text, interrupt: false, verify: end.seq, ...(frame ? { attachments: [frame] } : {}) }, { lane });
       if (sent.ok) void bus.wake(sid, lane);
     }
     if (recordNow) void recordRun(sid, lane, end.seq).catch((e) => console.error("[proof] record:", e));
@@ -2362,7 +2362,7 @@ export async function createApp(o: AppOptions) {
     delete v.review;
     const wasPhase = v.phase;
     const keep = async (final = false) => {
-      const put = () => store.append(sid, FRIDAY, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks] }, { lane });
+      const put = () => store.append(sid, ACODE, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks] }, { lane });
       if (final) await appendSurely(put, "A verdict");
       else await put().catch(() => {});
     };
@@ -2374,7 +2374,7 @@ export async function createApp(o: AppOptions) {
     const own = chainScope(diffBefore(rootStart), diffBefore(startEv?.seq ?? 0), diff.body).own;
     await reviewStage(sid, lane, v, own, keep, tool).catch((e) => (console.warn("[verify] review again:", (e as Error)?.message ?? e), reviewStopped(v)));
     const claims = v.claim ? [{ kind: v.claim.kind, words: v.claim.words }] : [];
-    const d = decide({ claims, agent: v.checks.filter((c) => c.by === "agent"), friday: v.checks.filter((c) => c.by === "friday"), tries: v.try, review: v.review, walks: v.walks });
+    const d = decide({ claims, agent: v.checks.filter((c) => c.by === "agent"), acode: v.checks.filter((c) => c.by === "acode"), tries: v.try, review: v.review, walks: v.walks });
     v.phase = d.phase;
     if (d.why) v.why = d.why;
     else delete v.why;
@@ -2388,7 +2388,7 @@ export async function createApp(o: AppOptions) {
     }
     await keep(true);
     if (text) {
-      const sent = await store.append(sid, FRIDAY, { type: "instruction", text, interrupt: false, verify: run }, { lane });
+      const sent = await store.append(sid, ACODE, { type: "instruction", text, interrupt: false, verify: run }, { lane });
       if (sent.ok) void bus.wake(sid, lane);
     }
   }
@@ -2409,7 +2409,7 @@ export async function createApp(o: AppOptions) {
     const v: VerdictBody = { ...was, stages: was.stages.filter((x) => x.key !== "walk").map((x) => ({ ...x })), checks: [...was.checks] };
     delete v.walks;
     const keep = async (final = false) => {
-      const put = () => store.append(sid, FRIDAY, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks], ...(v.walks ? { walks: [...v.walks] } : {}) }, { lane });
+      const put = () => store.append(sid, ACODE, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks], ...(v.walks ? { walks: [...v.walks] } : {}) }, { lane });
       if (final) await appendSurely(put, "A verdict");
       else await put().catch(() => {});
     };
@@ -2418,7 +2418,7 @@ export async function createApp(o: AppOptions) {
     await walkStage(sid, lane, v, { files: diff.body.files, said: "", chained: was.walk?.yaml ? ({ ...was } as VerdictBody) : null, ...(video !== undefined ? { video } : {}) }, keep);
     if (process.env.ACODE_PROOF_DEBUG) console.log("[proof] walk again", JSON.stringify({ video, stage: v.stages.find((x) => x.key === "walk"), walks: ((v.walks ?? []) as WalkResult[]).map((w) => ({ ok: w.ok, why: w.why, video: !!w.video, steps: w.steps.length })) }));
     const claims = v.claim ? [{ kind: v.claim.kind, words: v.claim.words }] : [];
-    const d = decide({ claims, agent: v.checks.filter((c) => c.by === "agent"), friday: v.checks.filter((c) => c.by === "friday"), tries: v.try, review: v.review, walks: v.walks });
+    const d = decide({ claims, agent: v.checks.filter((c) => c.by === "agent"), acode: v.checks.filter((c) => c.by === "acode"), tries: v.try, review: v.review, walks: v.walks });
     v.phase = d.phase;
     if (d.why) v.why = d.why;
     else delete v.why;
@@ -2436,7 +2436,7 @@ export async function createApp(o: AppOptions) {
     const stepped = os === "win32" ? null : steppedScript(command);
     // With someone to tell, its output goes to a file as it runs, read every few seconds for the panel's live tail, then printed
     // whole as before (POSIX hosts only; the line's exit is kept as its own).
-    const file = onOut && os !== "win32" ? `\${TMPDIR:-/tmp}/friday-check-${crypto.randomUUID().slice(0, 12)}.log` : null;
+    const file = onOut && os !== "win32" ? `\${TMPDIR:-/tmp}/acode-check-${crypto.randomUUID().slice(0, 12)}.log` : null;
     const body = stepped ?? command;
     const script = file ? liveScript(body, file) : stepped;
     let done = false;
@@ -2482,15 +2482,15 @@ export async function createApp(o: AppOptions) {
     const command = c.line ?? c.command;
     const t0 = Date.now();
     // Said on the check as it starts, so every open panel shows it running here, not only the one that pressed it.
-    const mark = (body: VerdictBody, x: Record<string, unknown>) => store.append(sid, FRIDAY, { ...body, stages: body.stages.map((y) => ({ ...y })), checks: body.checks.map((y, k) => (k === i ? ({ ...y, ...x } as VerifyCheck) : y)), ...(body.walks ? { walks: [...body.walks] } : {}) }, { lane });
+    const mark = (body: VerdictBody, x: Record<string, unknown>) => store.append(sid, ACODE, { ...body, stages: body.stages.map((y) => ({ ...y })), checks: body.checks.map((y, k) => (k === i ? ({ ...y, ...x } as VerifyCheck) : y)), ...(body.walks ? { walks: [...body.walks] } : {}) }, { lane });
     await mark(last.body, { steppingAt: t0, steppingBy: by }).catch(() => {});
     const ran = await runStepped(sid, lane, command, (text) => void bus.publish(sid, { kind: "check.out", run, key: `steps:${c.kind}`, text: hideSecrets(text).text, at: Date.now(), ...(lane !== MAIN_LANE ? { lane } : {}) }).catch(() => {})).catch((e: Error) => ({ out: `Couldn't run it: ${e.message}` as string | null, steps: undefined }));
-    const again = fridayCheck(c.kind, command, ran.out, Date.now() - t0);
+    const again = acodeCheck(c.kind, command, ran.out, Date.now() - t0);
     const steps: CheckStep[] = ran.steps ?? [{ cmd: command, what: "The whole command", ran: again.ran, ...(again.exit !== undefined ? { exit: again.exit } : {}), ms: Date.now() - t0, out: again.tail }];
     const fresh = (await store.events(sid)).findLast((e) => onLane(e) && e.body.type === "proof.verdict" && e.body.run === run);
     const base = fresh?.body.type === "proof.verdict" ? fresh.body : last.body;
     const checks = base.checks.map((x, k) => (k === i ? (({ steppingAt: _a, steppingBy: _b, ...y }) => ({ ...y, steps, stepsAt: Date.now(), stepsBy: by }))(x) : x));
-    await appendSurely(() => store.append(sid, FRIDAY, { ...base, stages: base.stages.map((x) => ({ ...x })), checks, ...(base.walks ? { walks: [...base.walks] } : {}) }, { lane }), "A verdict");
+    await appendSurely(() => store.append(sid, ACODE, { ...base, stages: base.stages.map((x) => ({ ...x })), checks, ...(base.walks ? { walks: [...base.walks] } : {}) }, { lane }), "A verdict");
   }
 
   /** Why a check stopped part way when a newer run began on its lane. */
@@ -2678,10 +2678,10 @@ export async function createApp(o: AppOptions) {
     const claim = said?.body.type === "agent.message" ? claimOf(said.body.text) : null;
     if (!claim) return;
     if (!(await redis.set(`${o.prefix}claim:${sid}:${end.seq}`, "1", "EX", 3600, "NX"))) return;
-    const note = (verdict: "backed" | "checked" | "contradicted" | "unverified", command?: string) => store.append(sid, FRIDAY, { type: "claim.checked", run: end.seq, claim: claim.words, kind: claim.kind, verdict, ...(command ? { command } : {}) }, { lane });
+    const note = (verdict: "backed" | "checked" | "contradicted" | "unverified", command?: string) => store.append(sid, ACODE, { type: "claim.checked", run: end.seq, claim: claim.words, kind: claim.kind, verdict, ...(command ? { command } : {}) }, { lane });
     const tell = async (command: string, output: string) => {
       if (!mate) return;
-      const sent = await store.append(sid, FRIDAY, { type: "instruction", text: `[ACode] You said ${claimWords(claim.kind)}, but \`${command}\` failed:\n\n${clipText(output, 3000)}\n\nFix it and run it again, then say plainly where it stands.`, interrupt: false, check: command }, { lane });
+      const sent = await store.append(sid, ACODE, { type: "instruction", text: `[ACode] You said ${claimWords(claim.kind)}, but \`${command}\` failed:\n\n${clipText(output, 3000)}\n\nFix it and run it again, then say plainly where it stands.`, interrupt: false, check: command }, { lane });
       if (sent.ok) void bus.wake(sid, lane);
     };
     const ran = checkedIn(events, lane, start, end.seq, claim.kind);
@@ -2695,10 +2695,10 @@ export async function createApp(o: AppOptions) {
     const out = await mesh.repo!(sid, lane, { op: "shell", command, timeoutSec: CHECK_SECONDS } as RepoCall).catch((e: Error) => `Couldn't run it: ${e.message}`);
     const verdict = checkVerdict(out);
     if (verdict === "skipped") return void (await note("unverified", command));
-    await store.append(sid, FRIDAY, { type: "repo.checked", run: end.seq, command, ok: verdict === "passed", ...(verdict === "failed" ? { output: clipText(out ?? "", 3000) } : {}) }, { lane });
+    await store.append(sid, ACODE, { type: "repo.checked", run: end.seq, command, ok: verdict === "passed", ...(verdict === "failed" ? { output: clipText(out ?? "", 3000) } : {}) }, { lane });
     // ACode's run of it, as the turn's test proof: the reply said so, nothing in it checked, so this is what shows (when proof is
     // pre-approved; otherwise the row above says it, and Test it shows the card).
-    if (claim.kind === "tests" && (await proofModeOf(sid)) === "auto") await store.append(sid, FRIDAY, { type: "proof.tests", run: end.seq, by: "friday", runs: [testRunOf(command, out ?? "", verdict === "passed")] }, { lane });
+    if (claim.kind === "tests" && (await proofModeOf(sid)) === "auto") await store.append(sid, ACODE, { type: "proof.tests", run: end.seq, by: "acode", runs: [testRunOf(command, out ?? "", verdict === "passed")] }, { lane });
     await note(verdict === "passed" ? "checked" : "contradicted", command);
     if (verdict === "failed") await tell(command, out ?? "");
   }
@@ -2728,27 +2728,27 @@ export async function createApp(o: AppOptions) {
         const broke = await c.judge().catch(() => null);
         if (!broke) continue;
         if (tries >= AFTER_RUN_TRIES) return;
-        const sent = await store.append(sid, FRIDAY, { type: "instruction", text: broke, interrupt: false, check: c.command }, { lane });
+        const sent = await store.append(sid, ACODE, { type: "instruction", text: broke, interrupt: false, check: c.command }, { lane });
         if (sent.ok) void bus.wake(sid, lane);
         return;
       }
       const out = await mesh.repo(sid, lane, { op: "shell", command: c.command, timeoutSec: CHECK_SECONDS } as RepoCall).catch((e: Error) => `Couldn't run it: ${e.message}`);
       let verdict = checkVerdict(out);
       const timedOut = verdict === "skipped" && /^\$ [^\n]*\n\(timed out/.test(out ?? "");
-      if (timedOut) await store.append(sid, FRIDAY, { type: "repo.checked", run: end.seq, command: c.command, ok: false, timedOut: true }, { lane });
+      if (timedOut) await store.append(sid, ACODE, { type: "repo.checked", run: end.seq, command: c.command, ok: false, timedOut: true }, { lane });
       if (verdict === "skipped") continue;
       // A test check whose every failure was already there at the commit the copy started from isn't this change's (baseline.ts).
       const was = verdict === "failed" && TEST_CMD.test(c.command) ? await baselineFor(sid, lane, c.command).catch(() => null) : null;
       const vs = was ? compare(failingTests(out ?? ""), was) : null;
       if (onlyPre(vs)) verdict = "passed";
       // Kept either way: a pass used to leave nothing, so nobody could tell the check had run.
-      await store.append(sid, FRIDAY, { type: "repo.checked", run: end.seq, command: c.command, ok: verdict === "passed", ...(verdict === "failed" ? { output: clipText(out ?? "", 3000) } : {}) }, { lane });
+      await store.append(sid, ACODE, { type: "repo.checked", run: end.seq, command: c.command, ok: verdict === "passed", ...(verdict === "failed" ? { output: clipText(out ?? "", 3000) } : {}) }, { lane });
       await c.ran?.(verdict === "failed").catch(() => undefined);
       if (verdict === "passed") continue;
       if (tries >= AFTER_RUN_TRIES) return;
       const pre = vs?.pre.length && was ? `\n\n${preNote(vs, c.command, was.base)}` : "";
       const text = `[ACode] ACode ran \`${c.command}\` after your change, and it failed:\n\n${clipText(out ?? "", 3000)}${pre}\n\nThis check was added because agents kept getting this wrong here: ${c.why}\n\nFix it, then end your turn with a short report. It runs again when you do.`;
-      const sent = await store.append(sid, FRIDAY, { type: "instruction", text, interrupt: false, check: c.command }, { lane });
+      const sent = await store.append(sid, ACODE, { type: "instruction", text, interrupt: false, check: c.command }, { lane });
       if (sent.ok) void bus.wake(sid, lane);
       return;
     }
@@ -2931,7 +2931,7 @@ export async function createApp(o: AppOptions) {
     // A task set on a fresh lane, not a follow-up in a conversation under way (a fix, a correction, more of the same), which is the
     // agent's to carry on with what it already has.
     if (events.some((x) => x.seq < seq && (x.lane ?? MAIN_LANE) === lane && x.body.type === "run.started")) return false;
-    // A session started from a pull request (a /friday ask, Autopilot, one opened on a PR) works on that pull request's branch: parts
+    // A session started from a pull request (a /acode ask, Autopilot, one opened on a PR) works on that pull request's branch: parts
     // in copies of their own would end in a pull request of their own (found by e2e/local-pr-commands.spec.ts, release check v0.4.15).
     if (state.options.pr) return false;
     // An ask for a plan, or to change nothing yet (Code's "Refactor across the codebase", "Plan the invoice refactor"), is the agent's
@@ -3089,7 +3089,7 @@ export async function createApp(o: AppOptions) {
     if (b) {
       const events = await store.events(sid);
       if (!events.some((e) => e.body.type === "brain.briefed" && (e.lane ?? MAIN_LANE) === lane)) {
-        await store.append(sid, FRIDAY, { type: "brain.briefed", repo: repo.name, count: b.count, sessions: b.sessions, tools: b.tools }, { lane });
+        await store.append(sid, ACODE, { type: "brain.briefed", repo: repo.name, count: b.count, sessions: b.sessions, tools: b.tools }, { lane });
       }
     }
     return [map, dive, b?.text ?? ""].filter(Boolean).join("\n");
@@ -3125,7 +3125,7 @@ export async function createApp(o: AppOptions) {
     prCache.delete(`${state.workspaceId}|${watch.prUrl}`);
     const status = await prStatusFor(sid, lane, state.workspaceId, watch.prUrl).catch(() => null);
     const act = shepherdNext(state, events, status, now, { reviewer: false });
-    const say = (body: EventBody) => store.append(sid, FRIDAY, body, { lane });
+    const say = (body: EventBody) => store.append(sid, ACODE, body, { lane });
     switch (act.kind) {
       case "wait":
         return `wait: ${act.why}`;
@@ -3281,7 +3281,7 @@ export async function createApp(o: AppOptions) {
         if (teamResume && (await store.state(sid)).options.team) continue;
         const r = await core.handle(sid, { id: due.by, name: due.byName }, { type: "instruct", lane, text: RESUME_NUDGE });
         if (r.ok) sent.push(sid);
-        else await store.append(sid, FRIDAY, { type: "resume.cancelled", why: r.error ?? "It couldn't be sent." }, { lane });
+        else await store.append(sid, ACODE, { type: "resume.cancelled", why: r.error ?? "It couldn't be sent." }, { lane });
       } catch (err) {
         console.error(`[resume] ${entry}:`, err);
       }
@@ -3396,9 +3396,9 @@ export async function createApp(o: AppOptions) {
         const by = engine?.tool ? `${engine.hostName}'s ${ENGINE_NAMES[engine.tool]}` : (state.options.agent?.name ?? "ACode Code");
         try {
           const before = await brain.list(repo.key);
-          const [kept] = await brain.learn(repo.key, repo.name, [{ key: text.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40), kind, text }], { tool: engine?.tool ?? "friday", name: by, sid, title: state.title, surface: await surfaceFor(sid) });
+          const [kept] = await brain.learn(repo.key, repo.name, [{ key: text.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40), kind, text }], { tool: engine?.tool ?? "acode", name: by, sid, title: state.title, surface: await surfaceFor(sid) });
           if (!kept) return { output: "That looks like a key or password, so it wasn't kept. Name its environment variable instead.", isError: true };
-          for (const r of remembered(before, [kept])) await store.append(sid, FRIDAY, { type: "brain.remembered", repo: repo.key, repoName: repo.name, ...r }, { lane });
+          for (const r of remembered(before, [kept])) await store.append(sid, ACODE, { type: "brain.remembered", repo: repo.key, repoName: repo.name, ...r }, { lane });
           return { output: `Kept in ${repo.name}'s project memory as a ${kind}. Every agent working on ${repo.name} will be told it when it bears on their task.` };
         } catch (e) {
           return { output: (e as Error).message, isError: true };
@@ -3526,8 +3526,8 @@ export async function createApp(o: AppOptions) {
     const now = await store.state(sid).catch(() => null);
     if (!now || !laneToWake(now, lane, me.id, process.env.ACODE_MACHINE_NAME || hostname().replace(/\.local$/i, ""))) return;
     await callHost("start", { ...reattachParams(sid, linkToken(sid, state, "owner"), lane, e, signActor(o.secret, sid, me.id)), restore: true }, hostCtx(me))
-      .then(() => console.log(`[friday] ${lane === MAIN_LANE ? "agent" : lane} in ${sid} brought back for a message`))
-      .catch((err: Error) => console.error(`[friday] ${lane} in ${sid} not brought back for a message: ${err.message}`));
+      .then(() => console.log(`[acode] ${lane === MAIN_LANE ? "agent" : lane} in ${sid} brought back for a message`))
+      .catch((err: Error) => console.error(`[acode] ${lane} in ${sid} not brought back for a message: ${err.message}`));
   };
   /**
    * What each of your computers is and has now (placement.ts MachineFacts), for "Best" in Runs on and the map of your computers
@@ -3671,7 +3671,7 @@ export async function createApp(o: AppOptions) {
   // ── Automations (automations.ts): the coding tools working on their own ──────────────────────────
   const automations = new AutomationStore(redis, o.prefix);
   /** A coding tool started for an automation's run: on the main lane, or a lane of its own beside it; in its own copy of the folder, or a new project folder when there is none. */
-  const startTool = async (sid: string, owner: { id: string; name: string }, p: { tool: EngineTool; cwd: string; mode: EngineMode; copy: boolean; newLane?: string; project: string; /** With no `cwd`: this project folder (`~/ACode/Projects/…`), made if it isn't there, rather than a new one. */ projectDir?: string; /** The model to run, as the model picker sets it; none is the tool's own. */ model?: string; /** Started again on this lane, in its own copy (a new model or way of working, from Slack's Change). */ lane?: string; /** A copy on this branch, fetched first, the folder's own work left where it is (autopilot's, on a pull request's branch). */ aside?: string; /** Held to the go-ahead list: a Captain's own agent, acting on its own (runner.ts autoGuarded). */ guard?: boolean; /** A Captain's crew mate's rules for what it runs (captain-prefs.ts CrewRules). */ rules?: CrewRules; /** A copy on a new branch made from `base` (a ticket's friday/<issue>-<slug>, ship-loop.ts). */ branch?: { name: string; base: string }; /** Another of your computers to run it on (its id), or "any" with room (machine-pool.ts). */ machine?: string; /** Works in `cwd` beside another agent here, by choice (one writer per folder doesn't hold it back): an automation's steps sharing one copy. */ share?: boolean }) => {
+  const startTool = async (sid: string, owner: { id: string; name: string }, p: { tool: EngineTool; cwd: string; mode: EngineMode; copy: boolean; newLane?: string; project: string; /** With no `cwd`: this project folder (`~/ACode/Projects/…`), made if it isn't there, rather than a new one. */ projectDir?: string; /** The model to run, as the model picker sets it; none is the tool's own. */ model?: string; /** Started again on this lane, in its own copy (a new model or way of working, from Slack's Change). */ lane?: string; /** A copy on this branch, fetched first, the folder's own work left where it is (autopilot's, on a pull request's branch). */ aside?: string; /** Held to the go-ahead list: a Captain's own agent, acting on its own (runner.ts autoGuarded). */ guard?: boolean; /** A Captain's crew mate's rules for what it runs (captain-prefs.ts CrewRules). */ rules?: CrewRules; /** A copy on a new branch made from `base` (a ticket's acode/<issue>-<slug>, ship-loop.ts). */ branch?: { name: string; base: string }; /** Another of your computers to run it on (its id), or "any" with room (machine-pool.ts). */ machine?: string; /** Works in `cwd` beside another agent here, by choice (one writer per folder doesn't hold it back): an automation's steps sharing one copy. */ share?: boolean }) => {
     const brief = await laneBrief(sid, p.newLane ?? MAIN_LANE);
     const params = {
       sid,
@@ -3719,7 +3719,7 @@ export async function createApp(o: AppOptions) {
           machine: () => process.env.ACODE_MACHINE_NAME || hostname().replace(/\.local$/i, ""),
           teammates,
           pause: (on) => setPaused(on),
-          stopAll: () => stopAll({ id: "friday", name: "ACode" }),
+          stopAll: () => stopAll({ id: "acode", name: "ACode" }),
           reap: (sid) => hub.reap(sid, false),
           up: async () => {
             const team = await teammates.team();
@@ -3860,7 +3860,7 @@ export async function createApp(o: AppOptions) {
     if (had && (await store.exists(had))) {
       if (!crewTitled) {
         crewTitled = true;
-        if ((await store.state(had)).title === "Team") await store.append(had, FRIDAY, { type: "session.updated", options: {}, title: "Crew" }).catch(() => (crewTitled = false));
+        if ((await store.state(had)).title === "Team") await store.append(had, ACODE, { type: "session.updated", options: {}, title: "Crew" }).catch(() => (crewTitled = false));
       }
       return had;
     }
@@ -3905,7 +3905,7 @@ export async function createApp(o: AppOptions) {
   const git = (cwd: string, args: string[]) => new Promise<string>((resolve, reject) => execFileCb("git", ["-C", cwd, ...args], { timeout: 120_000 }, (e, out) => (e ? reject(e) : resolve(String(out)))));
   const copyFor = async (sid: string, t: Teammate): Promise<{ repo: string; path: string; branch: string } | null> => {
     const repo = projectsOf(t)[0];
-    if (!repo || t.tool === "friday") return null;
+    if (!repo || t.tool === "acode") return null;
     const list = await teammates!.list();
     const sharers = list.filter((x) => projectsOf(x).some((d) => d.toLowerCase() === repo.toLowerCase()));
     if (sharers.length < 2) return (copies.delete(t.id), null);
@@ -3919,7 +3919,7 @@ export async function createApp(o: AppOptions) {
     const home = sharers.find((x) => x.id !== t.id && inRepo(x)) ?? sharers.find((x) => x.lane === st?.lead) ?? sharers[0]!;
     if (home.id === t.id) return (copies.delete(t.id), null);
     const name = defaultFolder(t.name, "/").split("/").pop()!.toLowerCase().replace(/[^a-z0-9._-]+/g, "-") || "teammate";
-    const copy = { repo, path: path.join(o.teammatesHome ?? osHome(), "Friday", "worktrees", `${path.basename(top)}-${name}-${t.id.slice(0, 4)}`), branch: `friday/team-${name}` };
+    const copy = { repo, path: path.join(o.teammatesHome ?? osHome(), "ACode", "worktrees", `${path.basename(top)}-${name}-${t.id.slice(0, 4)}`), branch: `acode/team-${name}` };
     const there = (dir: string) => stat(path.join(dir, ".git")).then(() => true, () => false);
     // Found or made under the repo's own lock, the looking included: teammates brought back together (the page's reconnect, a
     // restart) each saw no copy, and while one added its branch another's `branch --list` had already said there was none, so its
@@ -3959,7 +3959,7 @@ export async function createApp(o: AppOptions) {
     }
   };
   const startTeammate = async (sid: string, owner: { id: string; name: string }, t: Teammate, more: Record<string, unknown> = {}, at?: { lane: string; keepAs: string }) => {
-    const tool = t.tool === "friday" ? undefined : t.tool;
+    const tool = t.tool === "acode" ? undefined : t.tool;
     // In a room, the folders the room adds for its crew mates, after its own (Room.folders).
     const roomId = at && !at.keepAs.includes(".visit.") ? at.keepAs.split(".")[1] : undefined;
     const room = roomId ? await teammates!.room(roomId).catch(() => null) : null;
@@ -4093,7 +4093,7 @@ export async function createApp(o: AppOptions) {
     events: (sid) => store.events(sid),
     windows: (sid, lane) => hub.usage(sid, lane),
     claim: async (k) => (await redis.set(`${o.prefix}budget-said:${k}`, "1", "EX", 3 * 86_400, "NX")) === "OK",
-    say: (sid, body) => store.append(sid, { id: "friday", name: "ACode", kind: "system" }, body, { lane: MAIN_LANE }),
+    say: (sid, body) => store.append(sid, { id: "acode", name: "ACode", kind: "system" }, body, { lane: MAIN_LANE }),
   });
   const teammateViews = async (sid: string): Promise<TeammateView[]> => {
     // How each stands across everywhere it is, the team and its rooms (team-views.ts TeamLooks.mates).
@@ -4102,7 +4102,7 @@ export async function createApp(o: AppOptions) {
     // One on its own model is online only while that model can run: set up in Settings, and its server answering when it is on
     // this computer. The team's owner is the one person in its session.
     const owner = Object.entries((await store.state(sid)).members).find(([, m]) => m.role === "owner");
-    const problems = new Map(await Promise.all(list.filter((t) => t.tool === "friday").map(async (t) => [t.id, owner ? await ownModelProblem({ id: owner[0], name: owner[1].name }, t.model ?? "") : ""] as const)));
+    const problems = new Map(await Promise.all(list.filter((t) => t.tool === "acode").map(async (t) => [t.id, owner ? await ownModelProblem({ id: owner[0], name: owner[1].name }, t.model ?? "") : ""] as const)));
     // One on another of your computers that isn't linked now: which, or that it was removed here, so it doesn't read as a tool
     // that isn't running, or wait as "Queued" with nothing said (2026-11-04 linking test: "Offline · Hub's computer").
     const away = localLinks ? list.filter((t) => !!t.machine && !problems.get(t.id) && !localLinks.connected(localLinks.current(t.machine))) : [];
@@ -4121,7 +4121,7 @@ export async function createApp(o: AppOptions) {
   };
   /** Each room as the app shows it: who is in it (their lanes there) and how many of them are working or need the person. */
   /**
-   * Each room member's copy of the room's project (room-project.ts; splashxmoon/friday-code#24), on the computer it runs on: this one's
+   * Each room member's copy of the room's project (room-project.ts; AdelEddarai/adeloopcode#24), on the computer it runs on: this one's
    * folders read with git, looked at again after ten seconds. Another computer's can't be read from here yet: away, a task on the
    * repo waits for it; linked, it may take the task and finds its own copy.
    */
@@ -4206,7 +4206,7 @@ export async function createApp(o: AppOptions) {
   /** A teammate's effort on one of its lanes (its tool's level, or none for Auto): its record's, set as the lane's own. */
   // A coding tool's alone: ACode Code on an own model takes no level (a teammate's record never has one there).
   const setEffort = async (sid: string, owner: { id: string; name: string }, lane: string, t: Teammate) =>
-    t.tool === "friday" ? undefined : store.append(sid, { id: owner.id, name: owner.name, kind: "human" }, { type: "lane.effort", effort: t.effort ?? null, tool: t.tool }, { lane });
+    t.tool === "acode" ? undefined : store.append(sid, { id: owner.id, name: owner.name, kind: "human" }, { type: "lane.effort", effort: t.effort ?? null, tool: t.tool }, { lane });
   /** The rooms as the Team room's teammates are told them: each one's members, who is working on what, and its last words. */
   const roomsBrief = async (list: Teammate[]): Promise<string> => teamLooks.roomsBrief((await teammates!.rooms()).filter((r) => !r.thread), (id) => list.find((t) => t.id === id)?.name);
   /**
@@ -4243,7 +4243,7 @@ export async function createApp(o: AppOptions) {
       return (e as Error).message;
     }
     // On an own model: one the person has set up here, now.
-    const refused = c.tool === "friday" ? await ownModelRefused(owner, c.model ?? "") : null;
+    const refused = c.tool === "acode" ? await ownModelRefused(owner, c.model ?? "") : null;
     if (refused) return refused;
     // Folders on another computer of yours are that computer's to have: not looked for here.
     const gone = c.machine ? null : await missingDirOf(c.projects);
@@ -4502,7 +4502,7 @@ export async function createApp(o: AppOptions) {
   const crewWoke = async (at: number, ms: number): Promise<void> => {
     const team = await teammates?.team();
     if (!team || ms < SLEEP_NOTE_MIN_MS) return;
-    await store.append(team, { id: "friday", name: "ACode", kind: "system" as const }, { type: "crew.slept", ms, at, text: sleepNote(ms, process.platform) }, { lane: MAIN_LANE }).catch((e: Error) => console.error(`[crew] slept note: ${e.message}`));
+    await store.append(team, { id: "acode", name: "ACode", kind: "system" as const }, { type: "crew.slept", ms, at, text: sleepNote(ms, process.platform) }, { lane: MAIN_LANE }).catch((e: Error) => console.error(`[crew] slept note: ${e.message}`));
     void runCheckIns(new Date()).catch(() => {});
   };
   /** The teammates' timers (switching back, check-ins), stopped as the app closes. */
@@ -4567,7 +4567,7 @@ export async function createApp(o: AppOptions) {
       const state = await store.state(sid);
       const owner = ownerIn(state);
       if (!owner || state.approvals[lane]?.id !== ev.body.id) return;
-      await store.append(sid, FRIDAY, { type: "goahead.trusted", id: ev.body.id, tag: ev.body.guard, name: t!.name, ...(step ? { step } : {}) }, { lane });
+      await store.append(sid, ACODE, { type: "goahead.trusted", id: ev.body.id, tag: ev.body.guard, name: t!.name, ...(step ? { step } : {}) }, { lane });
       await core.handle(sid, owner, { type: "approval.answer", lane, id: ev.body.id, approve: true });
     };
     overnightAnswer = async (sid, ev) => {
@@ -4586,7 +4586,7 @@ export async function createApp(o: AppOptions) {
       if (!(await redis.set(`${o.prefix}overnight:${sid}:${ev.body.id}`, "1", "EX", 86_400, "NX"))) return true;
       // One quiet line in the room, "Sage clicked “Submit” on futuretools.io · allowed overnight", with Undo where it has one; and the
       // morning brief lists it (team-away.ts teamBrief).
-      await store.append(sid, FRIDAY, { type: "goahead.trusted", id: ev.body.id, tag: ev.body.guard, name: t.name, overnight: { kind: hit.rule.kind, rule: ruleWords(hit.rule), did: hit.read.did, ...(UNDOABLE.has(hit.rule.kind) ? { undo: true as const } : {}) } }, { lane });
+      await store.append(sid, ACODE, { type: "goahead.trusted", id: ev.body.id, tag: ev.body.guard, name: t.name, overnight: { kind: hit.rule.kind, rule: ruleWords(hit.rule), did: hit.read.did, ...(UNDOABLE.has(hit.rule.kind) ? { undo: true as const } : {}) } }, { lane });
       await core.handle(sid, owner, { type: "approval.answer", lane, id: ev.body.id, approve: true });
       return true;
     };
@@ -4603,7 +4603,7 @@ export async function createApp(o: AppOptions) {
       if (!offer || t.overnightOffered?.includes(offer.kind) || t.overnight?.some((r) => r.kind === offer.kind && (r.scope === offer.scope || r.scope === "*"))) return;
       const took = await teammates.update(t.id, (cur) => (cur.overnightOffered?.includes(offer.kind) ? null : { ...cur, overnightOffered: [...(cur.overnightOffered ?? []), offer.kind] }));
       if (!took) return;
-      await store.append(sid, FRIDAY, { type: "overnight.offer", mate: t.id, name: t.name, kind: offer.kind, scope: offer.scope, rule: ruleWords(offer) }, { lane });
+      await store.append(sid, ACODE, { type: "overnight.offer", mate: t.id, name: t.name, kind: offer.kind, scope: offer.scope, rule: ruleWords(offer) }, { lane });
     };
     /** The teammate on a lane of a team session, and how its tool there keeps its conversation (the team's, or that room's). */
     const placeOf = async (sid: string, lane: string): Promise<{ id: string; keepAs?: string } | null> => {
@@ -4645,7 +4645,7 @@ export async function createApp(o: AppOptions) {
       return out;
     };
     /** ACode's own word to a teammate (the switch, a check-in, a retry): said as ACode, never as the person (ACode's notes). */
-    const ACODE_SAYS = { id: "friday", name: "ACode", kind: "system" as const };
+    const ACODE_SAYS = { id: "acode", name: "ACode", kind: "system" as const };
     /**
      * ACode telling a teammate's tool something on its lane, and waking it: as ACode, not the person, so it neither lifts a
      * person's hold, nor counts as the person steering it (autoWake's backoff, the board's sweep) (2026-10-27 audit).
@@ -5234,7 +5234,7 @@ export async function createApp(o: AppOptions) {
       if (!(await git(dir, ["status", "--porcelain"]).catch(() => "")).trim()) return;
       await git(dir, ["add", "-A"]);
       // Its own name where git has none set (a fresh Mac), rather than the commit failing.
-      await git(dir, ["commit", "-q", "--no-verify", "-m", why]).catch(() => git(dir, ["-c", "user.name=ACode", "-c", "user.email=friday@localhost", "commit", "-q", "--no-verify", "-m", why]));
+      await git(dir, ["commit", "-q", "--no-verify", "-m", why]).catch(() => git(dir, ["-c", "user.name=ACode", "-c", "user.email=acode@localhost", "commit", "-q", "--no-verify", "-m", why]));
     };
     // A room's project for its boards, and each crew mate's copy of it (room-project.ts): a board's tasks go only to one with a copy.
     mesh.roomProject = async (sid) => (await teammates.rooms()).find((r) => r.sid === sid && !r.thread)?.project ?? null;
@@ -5298,7 +5298,7 @@ export async function createApp(o: AppOptions) {
             else (await git(copy.path, ["merge", "--abort"]).catch(() => ""), unmerged.push(b));
           }
         }
-        await store.append(sid, FRIDAY, { type: "folder.switched", branch, from: now, noticed: true }, { lane }).catch(() => undefined);
+        await store.append(sid, ACODE, { type: "folder.switched", branch, from: now, noticed: true }, { lane }).catch(() => undefined);
         const said = exists
           ? `[ACode] You're on this task's own branch, ${branch}, with the work already done on it.`
           : `[ACode] You're on this task's own branch, ${branch}, cut from ${short}, ${board.project?.branch ? `${board.project.branch} as the board started` : "where the board started"}${merged.length ? `, with ${merged.join(" and ")} merged in so you build on ${merged.length === 1 ? "it" : "them"}` : ""}.`;
@@ -5465,10 +5465,10 @@ export async function createApp(o: AppOptions) {
             // The person's own models, by name, for a teammate on one: and which there are to pick for a new one (create's model).
             const mine = (await ownModelsHere(owner)) ?? [];
             const ownNames = new Map(mine.map((m) => [ownModelId(owner.id, m.id), m.name]));
-            const models = mine.length ? `\n\nThe person's own models a teammate can run on (create with tool "friday" and model set to one's name): ${mine.map((m) => m.name).join(", ")}.` : "";
+            const models = mine.length ? `\n\nThe person's own models a teammate can run on (create with tool "acode" and model set to one's name): ${mine.map((m) => m.name).join(", ")}.` : "";
             return {
               output: (list.length
-                ? list.map((t) => `${t.name}${t.id === me?.id ? " (you)" : ""}: ${t.tool === "friday" ? `own model ${ownNames.get(t.model ?? "") ?? "(not set up here now)"}` : `${ENGINE_NAMES[t.tool]}${t.model ? ` (${t.model})` : ""}`}${t.mode && t.mode !== "full" ? `, ${t.mode} mode` : ""}, works in ${where(t)}.\n  ${t.role || "No role written yet."}`).join("\n")
+                ? list.map((t) => `${t.name}${t.id === me?.id ? " (you)" : ""}: ${t.tool === "acode" ? `own model ${ownNames.get(t.model ?? "") ?? "(not set up here now)"}` : `${ENGINE_NAMES[t.tool]}${t.model ? ` (${t.model})` : ""}`}${t.mode && t.mode !== "full" ? `, ${t.mode} mode` : ""}, works in ${where(t)}.\n  ${t.role || "No role written yet."}`).join("\n")
                 : "There are no teammates yet.") + models,
             };
           }
@@ -5478,11 +5478,11 @@ export async function createApp(o: AppOptions) {
             // On one of the person's own models, named as they named it (or its id); none named, the one the asker runs on, or
             // the person's only one. Theirs alone, and set up here now: addTeammate checks it as it does the page's.
             let model = "";
-            if (tool === "friday") {
+            if (tool === "acode") {
               const mine = (await ownModelsHere(owner)) ?? [];
               const want = arg("model").toLowerCase();
-              const m = want ? mine.find((x) => x.name.toLowerCase() === want || x.id === want || ownModelId(owner.id, x.id) === want) : me?.tool !== "friday" && mine.length === 1 ? mine[0] : undefined;
-              model = m ? ownModelId(owner.id, m.id) : !want && me?.tool === "friday" ? (me.model ?? "") : "";
+              const m = want ? mine.find((x) => x.name.toLowerCase() === want || x.id === want || ownModelId(owner.id, x.id) === want) : me?.tool !== "acode" && mine.length === 1 ? mine[0] : undefined;
+              model = m ? ownModelId(owner.id, m.id) : !want && me?.tool === "acode" ? (me.model ?? "") : "";
               if (!model) return { output: mine.length ? `Say which of the person's own models it runs on, by name: ${mine.map((x) => x.name).join(", ")}.` : "The person has no models of their own set up (Settings › Your models), so a teammate can't run on one. Pick a coding tool, or ask them to add a model.", isError: true };
             }
             // At no more than the agent that made it may go.
@@ -5492,7 +5492,7 @@ export async function createApp(o: AppOptions) {
             await store.append(teamSid!, by, { type: "teammate.changed", name: made.name, lane: made.lane, added: true, role: made.role }, told);
             // For the person to keep or remove, as news in the Team room; it works meanwhile (2026-10-28).
             await store.append(teamSid!, ACODE_SAYS, { type: "teammate.proposed", id: made.id, name: made.name, lane: made.lane, madeBy }, { lane: MAIN_LANE });
-            return { output: `${made.name} joined the crew on ${made.tool === "friday" ? "the person's own model" : ENGINE_NAMES[made.tool]}${made.mode ? `, in ${made.mode} mode as you are` : ""}, working in ${where(made)}. It is starting now: brief it with ${inTeam ? "message_agent or assign_task" : `message_session, to "${teamSid}" and agent "${made.name}"`}.` };
+            return { output: `${made.name} joined the crew on ${made.tool === "acode" ? "the person's own model" : ENGINE_NAMES[made.tool]}${made.mode ? `, in ${made.mode} mode as you are` : ""}, working in ${where(made)}. It is starting now: brief it with ${inTeam ? "message_agent or assign_task" : `message_session, to "${teamSid}" and agent "${made.name}"`}.` };
           }
           case "update": {
             const t = list.find((x) => x.name.toLowerCase() === arg("name").toLowerCase());
@@ -5730,7 +5730,7 @@ export async function createApp(o: AppOptions) {
       if (!place) return false;
       // On the person's own model there is no plan of a coding tool's to run out of, and no backup to carry on: a busy or
       // unreachable model server is said in its chat as its run's end, and on its row (teammateViews), never a switch.
-      if ((await teammates.get(place.id))?.tool === "friday") return false;
+      if ((await teammates.get(place.id))?.tool === "acode") return false;
       const [events, state] = await Promise.all([store.events(sid), store.state(sid)]);
       const end = events.findLast((e) => e.body.type === "run.ended" && (e.lane ?? MAIN_LANE) === lane);
       if (end?.body.type !== "run.ended" || end.body.outcome !== "error") return false;
@@ -5757,7 +5757,7 @@ export async function createApp(o: AppOptions) {
       const switched = await teammates.locked(`t:${place.id}`, async () => {
         const t = await teammates.get(place.id);
         // Put on its own model meanwhile: nothing to switch (see above).
-        if (!t || t.tool === "friday") return false;
+        if (!t || t.tool === "acode") return false;
         let next: Teammate & { tool: EngineTool } = { ...t, tool: t.tool };
         if (ran === t.tool) {
           // The tool it is on ran out, its own or a fallback: the next of its fallbacks in its order (teammates.ts backupsOf), never
@@ -5852,7 +5852,7 @@ export async function createApp(o: AppOptions) {
               if (!cur?.switched || backAt(cur.switched) > Date.now()) return;
               // Put on its own model while on its backup: it went off the backup then (the edit cleared the switch).
               const was = cur.tool;
-              if (was === "friday") return;
+              if (was === "acode") return;
               const lanes = await lanesOfMate(cur);
               if (lanes.some((l) => l.busy)) return;
               const sw = cur.switched;
@@ -6043,7 +6043,7 @@ export async function createApp(o: AppOptions) {
     };
     /** A mate leaving work to the one who has it: one quiet line in its chat (crew.folded), and the news passed on when there is any. */
     const fold = async (sid: string, t: Teammate, what: string, d: Dupe & { judged?: true }, news?: string, lane = t.lane) => {
-      await store.append(sid, FRIDAY, { type: "crew.folded", what: what.slice(0, 140), with: d.work.who, withName: d.work.name, how: d.judged ? "judged" : "same" }, { lane });
+      await store.append(sid, ACODE, { type: "crew.folded", what: what.slice(0, 140), with: d.work.who, withName: d.work.name, how: d.judged ? "judged" : "same" }, { lane });
       console.log(`[teammates] ${foldedWords(what, d.work.name)} (${t.name}, ${d.work.from})`);
       const other = news ? await teammates.get(d.work.who) : null;
       const team = await teammates.team();
@@ -6188,7 +6188,7 @@ export async function createApp(o: AppOptions) {
     const heldHash = `${o.prefix}crew-held`;
     let windowsRead: { at: number; v: Promise<ToolOption[]> } | null = null;
     const windowsFor = async (t: Teammate): Promise<ToolWindow[]> => {
-      if (t.tool === "friday") return [];
+      if (t.tool === "acode") return [];
       // Tests stand a plan's windows in here (e2e/local-crew-wave5.spec.ts): {"claude":[{kind,usedPercent,resetsAt}]}.
       if (process.env.ACODE_TEST_WINDOWS) return ((JSON.parse(process.env.ACODE_TEST_WINDOWS) as Record<string, ToolWindow[]>)[t.tool] ?? []).map((w) => ({ ...w, ...(w.resetsAt && w.resetsAt < 0 ? { resetsAt: Math.round(Date.now() / 1000) - w.resetsAt } : {}) }));
       const team = await teammates.team();
@@ -6276,7 +6276,7 @@ export async function createApp(o: AppOptions) {
           const day = dayOf(lastActive || now, tz).day;
           const transcript = dayTranscript(events, t.lane, from, t.name);
           // One small call, on its own tool's cheapest model (its own model's mates ask Claude's, where it is here); none, and its last words stand in.
-          const tool: EngineTool | null = t.tool !== "friday" && cheapModel(t.tool) ? t.tool : cheapModel("claude") ? "claude" : null;
+          const tool: EngineTool | null = t.tool !== "acode" && cheapModel(t.tool) ? t.tool : cheapModel("claude") ? "claude" : null;
           const answer = await memoryLock(t.id, async () => {
             const file = path.join(t.folder, MEMORY_FILE);
             const before = await readFile(file, "utf8").catch(() => "");
@@ -6301,7 +6301,7 @@ export async function createApp(o: AppOptions) {
           await redis.set(rollKey(t.id), JSON.stringify(rec));
           noteMemory.delete(`${team} ${t.lane}`);
           // A fresh conversation: an own model's through a compaction to the brief; a coding tool's under its day's new mark.
-          if (t.tool === "friday") await store.append(team, FRIDAY, { type: "context.compacted", before: 0, summary: brief, upTo: (await store.state(team)).lastSeq, turns, model: "rollover" }, { lane: t.lane });
+          if (t.tool === "acode") await store.append(team, ACODE, { type: "context.compacted", before: 0, summary: brief, upTo: (await store.state(team)).lastSeq, turns, model: "rollover" }, { lane: t.lane });
           else {
             await stopOnMachine(team, owner, t.lane).catch(() => {});
             await startTeammate(team, owner, t).catch((e: Error) => console.error(`[rollover] ${t.name} didn't start again: ${e.message}`));
@@ -6348,9 +6348,9 @@ export async function createApp(o: AppOptions) {
           const asked = events.findLast((e) => (e.lane ?? MAIN_LANE) === lane && e.body.type === "agent.message" && e.body.toolCalls.some((c) => !results.has(c.id)));
           const open = asked?.body.type === "agent.message" ? asked.body.toolCalls.find((c) => !results.has(c.id) && (c.name === "shell" || c.name === "run_command")) : undefined;
           // Too long with nothing to show: ended, once for this silence, unless it waits on a ACode tool.
-          const onACode = asked?.body.type === "agent.message" && asked.body.toolCalls.some((c) => !results.has(c.id) && /^mcp__friday__/.test(c.name));
+          const onACode = asked?.body.type === "agent.message" && asked.body.toolCalls.some((c) => !results.has(c.id) && /^mcp__acode__/.test(c.name));
           if (!onACode && now - last.ts >= (open ? MATE_STUCK_COMMAND_MS : MATE_STUCK_MS) && (await redis.set(`${o.prefix}stuck:${p.sid}:${lane}:${last.seq}`, "1", "EX", 86_400, "NX"))) {
-            await store.append(p.sid, FRIDAY, { type: "run.stuck", minutes: Math.round((now - last.ts) / 60_000) }, { lane });
+            await store.append(p.sid, ACODE, { type: "run.stuck", minutes: Math.round((now - last.ts) / 60_000) }, { lane });
             continue;
           }
           if (!(await redis.set(`${o.prefix}quiet:${p.sid}:${lane}:${last.seq}`, "1", "EX", 86_400, "NX"))) continue;
@@ -6360,7 +6360,7 @@ export async function createApp(o: AppOptions) {
           } catch {
             command = "";
           }
-          await store.append(p.sid, FRIDAY, { type: "run.quiet", since: last.ts, ...(command ? { command } : { nudged: true }) }, { lane });
+          await store.append(p.sid, ACODE, { type: "run.quiet", since: last.ts, ...(command ? { command } : { nudged: true }) }, { lane });
           if (!command) await tellTeammate(p.sid, lane, `[ACode] Nothing has happened on your turn for ${Math.round((now - last.ts) / 60_000)} minutes. If you are stuck, wrap up: say in one line where it stands and what's left, and end the turn. If you are waiting on something, say what in one line; otherwise carry on.`);
         }
       }
@@ -6528,7 +6528,7 @@ export async function createApp(o: AppOptions) {
     // session's owner, whose team it is.
     runtime.laneOwn = async (sid, lane) => {
       const on = await noteOn(sid, lane);
-      if (!on || on.t.tool !== "friday" || !on.t.model) return null;
+      if (!on || on.t.tool !== "acode" || !on.t.model) return null;
       // ACode Code builds its context afresh each step: the note and what leads a coding tool's turn, together.
       // Its apps, as a coding tool's are (mate-apps.ts): the line in its note, and only the tools within each app's level.
       const [apps, appGate] = await Promise.all([appsLineFor(on.t.apps), appToolGate(on.t.apps)]);
@@ -6543,7 +6543,7 @@ export async function createApp(o: AppOptions) {
       update: (id, fn) => teammates.update(id, fn),
       lock: memoryLock,
       mateOn: async (sid, lane) => ((p) => (p ? teammates.get(p.id) : null))(await placeOf(sid, lane)),
-      say: async (sid, lane, body) => void (await store.append(sid, FRIDAY, body, { lane })),
+      say: async (sid, lane, body) => void (await store.append(sid, ACODE, body, { lane })),
       laneOf: async (sid, seq) => ((e) => (e ? (e.lane ?? MAIN_LANE) : null))((await store.events(sid)).find((e) => e.seq === seq)),
       refolded: async (was, now) => {
         const team = await teammates.team();
@@ -6564,7 +6564,7 @@ export async function createApp(o: AppOptions) {
     teamTimers.push(setInterval(() => void know.tick().catch((e) => closingOr("[knowledge]", e)), 10 * 60_000));
     teamTimers.at(-1)?.unref?.();
   }
-  /** ACode for Chrome (chrome-link.ts): set below where the crew is, on this computer's Friday. */
+  /** ACode for Chrome (chrome-link.ts): set below where the crew is, on this computer's ACode. */
   let chromeLink: ChromeLink | null = null;
   // Team workflows (team-workflows.ts): the Team's automations, each run a board in its room that the board machinery works
   // through (Arun, 2026-10-28: "make the automation for the teams platform different it can be like a workflow automation
@@ -6625,7 +6625,7 @@ export async function createApp(o: AppOptions) {
     // the browser"): the person's own Chrome, paired in Settings › Chrome, where a mate in the Crew room or one of its rooms works
     // in the tabs put in its group. Its tool is offered only while that Chrome is connected.
     if (o.local.chrome && localEdition()) {
-      const link = (chromeLink = new ChromeLink({ kv: redis, prefix: o.prefix, friday: o.appUrl ? new URL(o.appUrl).origin : `http://127.0.0.1:${o.port}`, log: (l) => console.log(`[chrome] ${l}`) }));
+      const link = (chromeLink = new ChromeLink({ kv: redis, prefix: o.prefix, acode: o.appUrl ? new URL(o.appUrl).origin : `http://127.0.0.1:${o.port}`, log: (l) => console.log(`[chrome] ${l}`) }));
       const crewSid = async (sid: string) => sid === (await teammates.team()) || (await teammates.rooms()).some((r) => r.sid === sid);
       mesh.chromeTools = chromeTool(link, crewSid, async (sid, lane) => {
         const team = await teammates.team();
@@ -6668,7 +6668,7 @@ export async function createApp(o: AppOptions) {
   /** The story diffs' notes, cached per turn and capped per session (edit-notes.ts). */
   const editNoter = new EditNoter();
   const preflightAsk = (a: Pick<Automation, "who" | "ownerId">): ((q: { system: string; prompt: string }) => Promise<string>) | null => {
-    const tool: EngineTool | null = a.who.tool !== "friday" && cheapModel(a.who.tool) ? a.who.tool : a.who.tool !== "friday" ? "claude" : null;
+    const tool: EngineTool | null = a.who.tool !== "acode" && cheapModel(a.who.tool) ? a.who.tool : a.who.tool !== "acode" ? "claude" : null;
     if (!tool) return null;
     const params = (q: { system: string; prompt: string }) => ({ tool, system: q.system, prompt: q.prompt, lean: true, model: cheapModel(tool) });
     const token = links.tokenFor(a.ownerId);
@@ -6771,12 +6771,12 @@ export async function createApp(o: AppOptions) {
       // Steps (auto-flow-model.ts): each a coding tool; ACode's own agent runs an automation only alone.
       const flow = isFlow(a);
       if (flow) {
-        if (stepsOf(a).some((x) => x.mate === "friday")) throw new Error("ACode's own agent runs an automation on its own. Pick a coding tool for each step.");
+        if (stepsOf(a).some((x) => x.mate === "acode")) throw new Error("ACode's own agent runs an automation on its own. Pick a coding tool for each step.");
         const fix = autoChecks({ name: a.name, when: a.when.kind === "github" ? { kind: "github", repo: a.when.repo } : a.when.kind === "schedule" ? { kind: "schedule", schedule: a.when.schedule } : { kind: a.when.kind }, steps: stepsOf(a) }).find((c) => c.level === "fix");
         if (fix) throw new Error(`${fix.text}.`);
       }
-      if ((tool as string) === "friday") throw new Error("Automations here run your coding tools. Pick one of them instead."); // as string: kept wide for the lines below
-      if (tool !== "friday" && !computerHere(a.ownerId)) {
+      if ((tool as string) === "acode") throw new Error("Automations here run your coding tools. Pick one of them instead."); // as string: kept wide for the lines below
+      if (tool !== "acode" && !computerHere(a.ownerId)) {
         if (a.limits.offline === "skip") return await set({ status: "skipped", note: "Your computer wasn't connected.", ended: Date.now() });
         if (!waiting) await redis.zadd(automations.waitingKey(), Date.now(), `${ws} ${a.id} ${run.id} ${Buffer.from(event).toString("base64url")}`);
         return await set({ status: "waiting", note: "Waiting for your computer to connect." });
@@ -6784,11 +6784,11 @@ export async function createApp(o: AppOptions) {
       const owner: Member = { id: a.ownerId, name: a.ownerName, role: "owner" };
       const agent = ((): NonNullable<Parameters<typeof store.create>[3]>["agent"] => null)(); // No saved agents here (typed, not narrowed to null).
       const sid = randomBytes(6).toString("base64url");
-      const model = tool === "friday" ? await allowedModel(ws, a.who.model || agent?.model || "", a.ownerId) : "";
+      const model = tool === "acode" ? await allowedModel(ws, a.who.model || agent?.model || "", a.ownerId) : "";
       await store.create(sid, a.name.slice(0, 120), owner, { webSearch: false, controlMode: "ask", mcp: true, model, agent, unattended: "automation" }, ws);
       await redis.set(automations.runOfKey(sid), JSON.stringify({ ws, id: a.id, run: run.id, ...(flow ? { flow: true } : {}) }), "EX", 14 * 24 * 3600);
-      if (tool !== "friday") await store.append(sid, { id: owner.id, name: owner.name, kind: "human" }, { type: "engine.expected", tool, hostId: owner.id, hostName: owner.name });
-      const team = tool === "friday" || flow ? [] : a.who.team;
+      if (tool !== "acode") await store.append(sid, { id: owner.id, name: owner.name, kind: "human" }, { type: "engine.expected", tool, hostId: owner.id, hostName: owner.name });
+      const team = tool === "acode" || flow ? [] : a.who.team;
       if (team.length) await core.handle(sid, owner, { type: "lead.set", lane: MAIN_LANE, auto: true });
       if (!flow) await core.handle(sid, owner, { type: "instruct", text: automationPrompt(a, event) });
       const invite = signInvite(o.secret, sid, "owner");
@@ -6821,7 +6821,7 @@ export async function createApp(o: AppOptions) {
         await flowsFor(ws).begin(a, run, sid, lanes, flowInput(a, event));
         return run;
       }
-      if (tool !== "friday") {
+      if (tool !== "acode") {
         // No folder: one project folder of its own that every run shares, named at its first run and kept on it (automations.ts).
         const workFolder = a.folder ? "" : a.workFolder || `~/ACode/Projects/${projectName(a.name)}-${a.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toLowerCase()}`;
         if (workFolder && !a.workFolder) await automations.keepWorkFolder(ws, a.id, workFolder);
@@ -6973,7 +6973,7 @@ export async function createApp(o: AppOptions) {
         hide: (sid, me) => store.forget(me.id, sid),
         instruct: async (sid, me, text) => void (await core.handle(sid, { id: me.id, name: me.name }, { type: "instruct", text })),
         tell: async (sid, lane, text) => {
-          const sent = await store.append(sid, { id: "friday", name: "ACode", kind: "system" as const }, { type: "instruction", text, interrupt: false }, { lane });
+          const sent = await store.append(sid, { id: "acode", name: "ACode", kind: "system" as const }, { type: "instruction", text, interrupt: false }, { lane });
           if (sent.ok) void bus.wake(sid, lane);
           return sent.ok;
         },
@@ -7141,7 +7141,7 @@ export async function createApp(o: AppOptions) {
           void proveRun({ sid, lane, owner: { id: me.id, name: me.name }, folder: "", key: `${o.prefix}clip-plan:${key}${how.asked ? `:${Date.now()}` : ""}`, ...(how.asked ? { asked: true } : {}), captain: { ...(how.summary ? { summary: how.summary } : {}) } }).catch((e) => console.error("[managers] proof clip", e));
           return true;
         },
-        // A finished goal out as its Captain's settings say: only the crew's files committed to its friday/ branch in the project
+        // A finished goal out as its Captain's settings say: only the crew's files committed to its acode/ branch in the project
         // folder, then pushed or a pull request opened by the folder's own publish (the person chose this in the Captain's settings).
         ship: async (sid, lane, how) => {
           const parse = (out: string) => {
@@ -7600,7 +7600,7 @@ export async function createApp(o: AppOptions) {
         const slot = dueAutomation(a, now);
         if (!slot) continue;
         // ACode's own agent runs on Team: on Solo its schedule waits, kept, rather than leaving a failed run each time.
-        if ((a.who.tool as string) === "friday") continue;
+        if ((a.who.tool as string) === "acode") continue;
         if (!(await automations.claimSlot(ws, a.id, slot))) continue;
         await go(ws, a, describeWhen(a.when), `It's ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`);
       }
@@ -7680,7 +7680,7 @@ export async function createApp(o: AppOptions) {
     }
     return started;
   };
-  // ── /friday in pull request comments (pr-commands.ts): asks on the person's pull requests, read by this computer's gh ──────────
+  // ── /acode in pull request comments (pr-commands.ts): asks on the person's pull requests, read by this computer's gh ──────────
   const prCommands = o.local && localEdition() ? new PrCommandStore(redis, o.prefix) : null;
   const prMe = () => ({ id: o.local?.user.id ?? "local", name: o.local?.user.name ?? "" });
   const prHost = <T,>(method: string, params: Record<string, unknown>) => callHost(method, params, hostCtx(prMe())) as Promise<T>;
@@ -7731,7 +7731,7 @@ export async function createApp(o: AppOptions) {
     await prKeepEyes(job.id, eyes);
     const owner: Member = { id: me.id, name: me.name, role: "owner" };
     const sid = randomBytes(6).toString("base64url");
-    await store.create(sid, `/friday ${job.verb === "task" ? job.text.split("\n")[0]!.slice(0, 40) : job.verb}: #${pr.number} ${pr.title}`.slice(0, 120), owner, { webSearch: false, controlMode: "ask", mcp: true, pr: { url: pr.url, repo: job.repo, number: pr.number, title: pr.title.slice(0, 200), head: pr.branch, ...(pr.base ? { base: pr.base } : {}) } }, LOCAL_WORKSPACE.id);
+    await store.create(sid, `/acode ${job.verb === "task" ? job.text.split("\n")[0]!.slice(0, 40) : job.verb}: #${pr.number} ${pr.title}`.slice(0, 120), owner, { webSearch: false, controlMode: "ask", mcp: true, pr: { url: pr.url, repo: job.repo, number: pr.number, title: pr.title.slice(0, 200), head: pr.branch, ...(pr.base ? { base: pr.base } : {}) } }, LOCAL_WORKSPACE.id);
     await store.append(sid, { id: owner.id, name: owner.name, kind: "human" }, { type: "engine.expected", tool, hostId: owner.id, hostName: owner.name });
     const going: PrJob = { ...job, state: "working", sid, invite: signInvite(o.secret, sid, "owner"), tool };
     await prCommands!.put(going);
@@ -7752,7 +7752,7 @@ export async function createApp(o: AppOptions) {
     const allowed = permissionFor(c.author, me, who, write);
     if (allowed === "ignore") return "ignored";
     // On an issue: its ticket (Ticket → PR). The person's own ask starts it; a collaborator's waits as a plan card for their Start.
-    if (c.onIssue) return ship ? await ship.fromIssueComment(c, mine, cmd.text).catch((e: Error) => (console.error("[tickets] /friday on an issue:", e.message), "failed")) : "none";
+    if (c.onIssue) return ship ? await ship.fromIssueComment(c, mine, cmd.text).catch((e: Error) => (console.error("[tickets] /acode on an issue:", e.message), "failed")) : "none";
     const entry = { id: c.id, kind: c.kind, author: c.author, url: c.url, text: cmd.text, ...(c.path ? { path: c.path } : {}), ...(c.line ? { line: c.line } : {}) };
     const active = await prCommands!.active(c.repo, c.pr);
     const how = coalesce(active, cmd);
@@ -7764,7 +7764,7 @@ export async function createApp(o: AppOptions) {
         const eyes = await prEyes(active.id);
         await prReact({ ...joined, comments: [entry] }, "eyes", eyes);
         await prKeepEyes(active.id, eyes);
-        if (how === "follow-up" && active.sid && (mine || allowed === "go")) await core.handle(active.sid, { id: prMe().id, name: prMe().name, role: "owner" } as Member, { type: "instruct", text: `[ACode] @${c.author} added on the pull request: /friday ${cmd.text}` }).catch(() => null);
+        if (how === "follow-up" && active.sid && (mine || allowed === "go")) await core.handle(active.sid, { id: prMe().id, name: prMe().name, role: "owner" } as Member, { type: "instruct", text: `[ACode] @${c.author} added on the pull request: /acode ${cmd.text}` }).catch(() => null);
       }
       return how;
     }
@@ -8022,7 +8022,7 @@ export async function createApp(o: AppOptions) {
     let said = false;
     const say = (stage: "server" | "recording" | "saving" | "failed", why?: string): Promise<unknown> => {
       said = true;
-      const append = () => store.append(j.sid, { id: "friday", name: "ACode", kind: "system" }, { type: "proof.status", stage, ...(why ? { why: why.slice(0, 200) } : {}), ...(j.asked ? { asked: true as const } : {}) }, { lane: j.lane });
+      const append = () => store.append(j.sid, { id: "acode", name: "ACode", kind: "system" }, { type: "proof.status", stage, ...(why ? { why: why.slice(0, 200) } : {}), ...(j.asked ? { asked: true as const } : {}) }, { lane: j.lane });
       // Its end has to land, or the card stays on the step before it for ever (proof-end.ts); the steps on the way are only news.
       return stage === "failed" ? appendSurely(append, "A clip's end") : append().catch(() => {});
     };
@@ -8082,7 +8082,7 @@ export async function createApp(o: AppOptions) {
       const ev = await proofClipBody(j.sid, done, "queued", j.lane);
       // A team's: from its lead, in the lead's lane, with what the whole team did rather than the last agent's words.
       if (ev && j.team) await store.append(j.sid, { id: `agent:${j.team.lead}`, name: j.team.name, kind: "agent" }, { ...ev, summary: j.team.summary, ...(j.team.files.length ? { files: j.team.files } : {}) }, { lane: j.team.lead });
-      else if (ev) await store.append(j.sid, { id: "friday", name: "ACode", kind: "system" }, { ...ev, ...(j.captain?.summary ? { summary: j.captain.summary.slice(0, 400) } : {}) }, { lane: j.lane });
+      else if (ev) await store.append(j.sid, { id: "acode", name: "ACode", kind: "system" }, { ...ev, ...(j.captain?.summary ? { summary: j.captain.summary.slice(0, 400) } : {}) }, { lane: j.lane });
       // Its file gone before it could be shown: the card said "Keeping the clip", and ends here rather than staying on it.
       else if (said) await say("failed", "The clip was made but couldn't be kept.");
     } catch (e) {
@@ -8091,7 +8091,7 @@ export async function createApp(o: AppOptions) {
   };
   /**
    * A proof clip in the pull request (Arun, 2026-11-21: "add clips to PRs"): when a clip with a GIF lands in a session whose pull
-   * request is open and the person's Settings allow it, the runner puts the GIF on the repository's friday-proof branch and writes the
+   * request is open and the person's Settings allow it, the runner puts the GIF on the repository's acode-proof branch and writes the
    * description's Proof block (pr.proof). A clip made before the pull request goes in as ACode opens it (the PR's body), not here.
    */
   core.proofForPr = async (sid) => {
@@ -8223,7 +8223,7 @@ export async function createApp(o: AppOptions) {
   mesh.repo = async (sid, lane, req) => (await hub.readRepo(sid, req, lane))?.output ?? null;
   mesh.baseline = (sid, lane, command) => baselineFor(sid, lane, command);
   // A proof's picture, taken by the teammate's runner (team-proof.ts), kept as a file of its session.
-  mesh.proofFiles = async (sid, data, type) => (await files.save(sid, { name: `proof.${type.split("/")[1] === "jpeg" ? "jpg" : type.split("/")[1]}`, type, data, uploadedBy: "friday" })).id;
+  mesh.proofFiles = async (sid, data, type) => (await files.save(sid, { name: `proof.${type.split("/")[1] === "jpeg" ? "jpg" : type.split("/")[1]}`, type, data, uploadedBy: "acode" })).id;
   mesh.usage = (sid, lane) => hub.usage(sid, lane);
   mesh.freehandAt = freehandAt;
   mesh.skills = new Strengths(redis, o.prefix);
@@ -8375,7 +8375,7 @@ export async function createApp(o: AppOptions) {
   const keyed = (req: http.IncomingMessage): boolean => {
     const key = o.local?.key;
     if (!key || hasKey(req, key, keyPort)) return true;
-    const given = req.headers["x-friday-vscode"];
+    const given = req.headers["x-acode-vscode"];
     if (typeof given !== "string" || !(req.url ?? "").startsWith("/api/vscode/")) return false;
     const want = Buffer.from(vscodeToken() ?? "");
     const got = Buffer.from(given);
@@ -8414,7 +8414,7 @@ export async function createApp(o: AppOptions) {
   // ── HTTP ─────────────────────────────────────────────────────────
   const server = http.createServer((req, res) => {
     if (closing) return json(res, 503, { error: "Server is shutting down" });
-    // ACode for Chrome's extension (chrome-link.ts): its few routes with its token, before the rule that only Friday's own page
+    // ACode for Chrome's extension (chrome-link.ts): its few routes with its token, before the rule that only ACode's own page
     // may ask anything: an extension's page has an address of its own, and holds no key.
     const viaChrome = chromeLink ? chromeRequest(req.method ?? "GET", (req.url ?? "/").split("?")[0]!, req.headers) : null;
     if (viaChrome) return void chromeEntry(req, res, viaChrome);
@@ -8432,16 +8432,16 @@ export async function createApp(o: AppOptions) {
    */
   const chromeEntry = (req: http.IncomingMessage, res: http.ServerResponse, kind: "pair" | "token"): void => {
     const pass = (id?: string) => {
-      for (const k of Object.keys(req.headers)) if (/^(cookie|authorization|x-friday-.*)$/i.test(k)) delete req.headers[k];
+      for (const k of Object.keys(req.headers)) if (/^(cookie|authorization|x-acode-.*)$/i.test(k)) delete req.headers[k];
       const origin = o.appUrl ? new URL(o.appUrl).origin : `http://127.0.0.1:${o.port}`;
       req.headers.host = new URL(origin).host;
       req.headers.origin = origin;
-      req.headers["x-friday-via"] = "chrome";
-      if (id) req.headers["x-friday-chrome-id"] = id;
+      req.headers["x-acode-via"] = "chrome";
+      if (id) req.headers["x-acode-chrome-id"] = id;
       serve(req, res);
     };
     if (kind === "pair") return pass();
-    void chromeLink!.check(req.headers["x-friday-chrome"]).then(
+    void chromeLink!.check(req.headers["x-acode-chrome"]).then(
       (b) => (b ? pass(b.id) : json(res, 401, { error: "This Chrome isn't paired with ACode now. Pair it again from ACode › Settings › Chrome." })),
       () => json(res, 500, { error: "Internal error" }),
     );
@@ -8517,11 +8517,11 @@ export async function createApp(o: AppOptions) {
    * list, then gone with everything it kept (removeSession). The space it took is freed: Redis, the Postgres copy, its files.
    */
   const endSession = async (sid: string, why: string) => {
-    const friday = { id: "system", name: "ACode", kind: "system" as const };
+    const acode = { id: "system", name: "ACode", kind: "system" as const };
     const state = await store.state(sid);
     for (const lane of [MAIN_LANE, ...state.lanes.map((l) => l.id)]) {
-      if (runOf(state, lane).status !== "idle") await store.append(sid, friday, { type: "run.cancel" }, { lane, bumpEpoch: true });
-      if (lane !== MAIN_LANE) await store.append(sid, friday, { type: "lane.removed", laneId: lane });
+      if (runOf(state, lane).status !== "idle") await store.append(sid, acode, { type: "run.cancel" }, { lane, bumpEpoch: true });
+      if (lane !== MAIN_LANE) await store.append(sid, acode, { type: "lane.removed", laneId: lane });
     }
     await hub.release(sid, why);
     await runtime.stopSession(sid, why);
@@ -8610,7 +8610,7 @@ export async function createApp(o: AppOptions) {
     // An agent outside ACode (outside-agents.ts), through the script it started (local/outside-mcp.ts): this computer only, never
     // a page (a browser always says where a page's request comes from, and the script never does), and only with this install's
     // token, which only the person's own account can read. So another account on the computer, or a site the person has open,
-    // can't drive ACode this way. Answered as runner/friday-mcp.ts answers: the headers at once and a space every 20 seconds
+    // can't drive ACode this way. Answered as runner/acode-mcp.ts answers: the headers at once and a space every 20 seconds
     // while a wait goes on, so the script's fetch never gives up on a quiet response; a call the agent gives up on stops waiting.
     if (url.pathname === "/api/outside/call") {
       const token = o.local?.outside?.token;
@@ -8649,7 +8649,7 @@ export async function createApp(o: AppOptions) {
     // while it was away asks for what is newer than the last it saw.
     if (url.pathname === "/api/vscode/ask" && req.method === "POST" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's VS Code." });
       return void readJson(req).then(
         (body) => {
@@ -8689,7 +8689,7 @@ export async function createApp(o: AppOptions) {
     // from the page, so the extension forwards them here, by the same token, and the page picks them up beside the asks.
     if (url.pathname === "/api/vscode/key" && req.method === "POST" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's VS Code." });
       return void readJson(req).then(
         (body) => {
@@ -8772,7 +8772,7 @@ export async function createApp(o: AppOptions) {
     // nothing is committed.
     if (url.pathname === "/api/vscode/commit-message" && req.method === "POST" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       return void readJson(req).then(
         async (body) => {
@@ -8795,7 +8795,7 @@ export async function createApp(o: AppOptions) {
     // in the terminal without pressing Enter.
     if (url.pathname === "/api/vscode/terminal-help" && req.method === "POST" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       return void readJson(req).then(
         async (body) => {
@@ -8867,7 +8867,7 @@ export async function createApp(o: AppOptions) {
     // right from the IDE with its token. The same entries, under the same repo key, that Agents' memory page and every briefing use.
     if (url.pathname === "/api/vscode/memory" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       const brain = tenant(LOCAL_WORKSPACE.id).brain;
       const one = async (folder: string, remote: string, op: string, b: Record<string, unknown>) => {
@@ -8940,9 +8940,9 @@ export async function createApp(o: AppOptions) {
       }
       if (req.method !== "GET") return json(res, 405, { error: "GET or POST." });
       // Read by the IDE (its token) and by ACode's own page (the footer's task line), as the page's other routes are.
-      if (req.headers["x-friday-vscode"] !== undefined) {
+      if (req.headers["x-acode-vscode"] !== undefined) {
         const want = Buffer.from(vscodeToken() ?? "");
-        const given = Buffer.from(String(req.headers["x-friday-vscode"]));
+        const given = Buffer.from(String(req.headers["x-acode-vscode"]));
         if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       }
       // Code's chats first, then the Agents sessions working in this folder, each saying where it lives (where: "code" | "agents").
@@ -9134,7 +9134,7 @@ export async function createApp(o: AppOptions) {
     if (url.pathname === "/api/vscode/dirty" && o.local && localEdition()) {
       if (req.method === "POST") {
         const want = Buffer.from(vscodeToken() ?? "");
-        const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+        const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
         if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
         return void readJson(req).then(
           (body) => (rememberDirty(vscodeDirty, readDirty(body, Date.now()), Date.now()), json(res, 200, { ok: true })),
@@ -9162,7 +9162,7 @@ export async function createApp(o: AppOptions) {
       }
       if (req.method !== "GET") return json(res, 405, { error: "GET or POST." });
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       return json(res, 200, palettePage);
     }
@@ -9171,7 +9171,7 @@ export async function createApp(o: AppOptions) {
     // and Restack (POST), by the IDE's token. The page's "Make the stack" goes by /api/runner/stack.make; the work is runner/stack-pr.ts.
     if (url.pathname === "/api/vscode/stack" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       if (req.method === "GET") return void stackOp("stack.status", { root: url.searchParams.get("root") ?? "" }).then((v) => json(res, 200, v as object), (e) => json(res, 200, { stacks: [], error: (e as Error).message }));
       if (req.method !== "POST") return json(res, 405, { error: "GET or POST." });
@@ -9185,7 +9185,7 @@ export async function createApp(o: AppOptions) {
     // line on, by the IDE's token. The runner owns the processes (runner/dev-servers.ts), so neither a run nor an IDE reload ends them.
     if (url.pathname === "/api/vscode/servers" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       const fail = (e: unknown) => json(res, 200, { error: (e as Error).message });
       if (req.method === "GET") {
@@ -9209,7 +9209,7 @@ export async function createApp(o: AppOptions) {
     // Read by the IDE with its token, as the task board is.
     if (url.pathname === "/api/vscode/ci" && req.method === "GET" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       const folder = str(url.searchParams.get("folder"), 4000);
       if (!folder) return json(res, 400, { error: "Which folder?" });
@@ -9263,9 +9263,9 @@ export async function createApp(o: AppOptions) {
         );
       }
       if (req.method !== "GET") return json(res, 405, { error: "GET or POST." });
-      if (req.headers["x-friday-vscode"] !== undefined) {
+      if (req.headers["x-acode-vscode"] !== undefined) {
         const want = Buffer.from(vscodeToken() ?? "");
-        const given = Buffer.from(String(req.headers["x-friday-vscode"]));
+        const given = Buffer.from(String(req.headers["x-acode-vscode"]));
         if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       }
       return json(res, 200, codeReview);
@@ -9278,7 +9278,7 @@ export async function createApp(o: AppOptions) {
     // as the person (the extension asks them first; it is the one button that speaks as them).
     if (url.pathname === "/api/vscode/pr" && req.method === "POST" && o.local && localEdition()) {
       const want = Buffer.from(vscodeToken() ?? "");
-      const given = Buffer.from(String(req.headers["x-friday-vscode"] ?? ""));
+      const given = Buffer.from(String(req.headers["x-acode-vscode"] ?? ""));
       if (!want.length || given.length !== want.length || !timingSafeEqual(given, want)) return json(res, 401, { error: "Not from ACode's IDE." });
       return void readJson(req).then(
         async (body) => {
@@ -9296,7 +9296,7 @@ export async function createApp(o: AppOptions) {
       const lines = outsideSetup(outsideCommand(o.local.outside.shim));
       if (req.method === "GET") return json(res, 200, { ...lines, shim: o.local.outside.shim });
       if (req.method === "POST") {
-        if (req.headers.origin === undefined && req.headers["x-friday-local"] !== "1") return json(res, 403, { error: "From ACode's own page only." });
+        if (req.headers.origin === undefined && req.headers["x-acode-local"] !== "1") return json(res, 403, { error: "From ACode's own page only." });
         const tool = str((await readJson(req)).tool, 20);
         if (tool !== "claude" && tool !== "codex") return json(res, 400, { error: "Add works for Claude Code and Codex. Copy Cursor's lines into its file." });
         return json(res, 200, await openInTerminal(lines[tool].argv));
@@ -9308,7 +9308,7 @@ export async function createApp(o: AppOptions) {
     if (url.pathname.startsWith("/api/channels") && channels) {
       const { linear, slack, bridge } = channels;
       const post = req.method === "POST";
-      if (post && req.headers.origin === undefined && req.headers["x-friday-local"] !== "1") return json(res, 403, { error: "From ACode's own page only." });
+      if (post && req.headers.origin === undefined && req.headers["x-acode-local"] !== "1") return json(res, 403, { error: "From ACode's own page only." });
       try {
         if (url.pathname === "/api/channels" && req.method === "GET") return json(res, 200, { linear: linear.status(), slack: slack.status(), slackNewApp: slackNewAppUrl() });
         if (url.pathname === "/api/channels/slack/connect" && post) {
@@ -9436,7 +9436,7 @@ export async function createApp(o: AppOptions) {
     if (req.method === "POST" && url.pathname === "/api/sessions") {
       const body = await readJson(req);
       // From your phone: nothing allowed in advance and no taking over, whatever it sends (Security review of the phone listener, 1).
-      if (o.local && req.headers["x-friday-via"] === "phone") {
+      if (o.local && req.headers["x-acode-via"] === "phone") {
         delete body.allow;
         delete body.controlMode;
       }
@@ -9566,7 +9566,7 @@ export async function createApp(o: AppOptions) {
         // The panel reads the title to offer starting the server itself, so it stays "Nothing answered"; on a preview host of
         // its own the panel can't read it, so once loaded it tells ACode, and only ACode, its parent.
         const why = previewTrouble((e as Error).message).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-        const page = `<!doctype html><meta charset="utf-8"><title>Nothing answered</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font:14px/1.5 system-ui,sans-serif;color:#9a9a9a;background:#1c1c1c"><div style="max-width:420px;padding:24px;text-align:center"><p style="color:#ededed;font-weight:600;margin:0 0 6px">Nothing is answering on port ${t.port}</p><p style="margin:0">${why}</p></div>${previewBase ? `<script>addEventListener("load",()=>parent.postMessage({type:"friday-preview",state:"nothing-answered"},${JSON.stringify(appOrigin)}))</script>` : ""}</body>`;
+        const page = `<!doctype html><meta charset="utf-8"><title>Nothing answered</title><body style="margin:0;display:grid;place-items:center;min-height:100vh;font:14px/1.5 system-ui,sans-serif;color:#9a9a9a;background:#1c1c1c"><div style="max-width:420px;padding:24px;text-align:center"><p style="color:#ededed;font-weight:600;margin:0 0 6px">Nothing is answering on port ${t.port}</p><p style="margin:0">${why}</p></div>${previewBase ? `<script>addEventListener("load",()=>parent.postMessage({type:"acode-preview",state:"nothing-answered"},${JSON.stringify(appOrigin)}))</script>` : ""}</body>`;
         res.writeHead(502, { ...previewHeaders(), "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
         return res.end(page);
       }
@@ -9626,13 +9626,13 @@ export async function createApp(o: AppOptions) {
       if (previewsNeedOrigin) return json(res, 503, { error: "Previews are off on this server until they have an address of their own. Whoever runs it sets PREVIEW_ORIGIN to a second hostname that reaches this server." });
       const picked = await pickedMachine(req);
       if ("error" in picked) return json(res, picked.status, { error: picked.error });
-      const token = picked.token ?? str(req.headers["x-friday-link"], 200);
-      const onThisMachine = !picked.token && isOwnMachine(req) && req.headers["x-friday-local"] === "1";
+      const token = picked.token ?? str(req.headers["x-acode-link"], 200);
+      const onThisMachine = !picked.token && isOwnMachine(req) && req.headers["x-acode-local"] === "1";
       // The link must be this person's own (a picked machine already is): someone else's token reads someone else's computer.
-      const useLink = !!token && (picked.token ? links.connected(token) : (await linkedFor(req, token)) === "yes") && (!onThisMachine || req.headers["x-friday-prefer"] === "link");
+      const useLink = !!token && (picked.token ? links.connected(token) : (await linkedFor(req, token)) === "yes") && (!onThisMachine || req.headers["x-acode-prefer"] === "link");
       // A preview running here needs no machine at all, which is the whole
       // point of it: the folder was uploaded precisely because there isn't one.
-      const here = req.headers["x-friday-here"] === "1";
+      const here = req.headers["x-acode-here"] === "1";
       if (!here && !onThisMachine && !useLink) return json(res, 403, { error: "No machine is connected." });
       const body = await readJson(req);
       const port = Number(body.port) || 0;
@@ -9682,7 +9682,7 @@ export async function createApp(o: AppOptions) {
       // whatever computer the page has picked for new work. Opening a session whose agent was on another computer used to start
       // it again here, in this computer's copy of the same path (2026-11-04 linking test).
       // A new agent for "Any computer with room" (machine-pool.ts): placed by the pool, in that computer's clone of the folder's repo.
-      if (localLinks && method === "start" && req.headers["x-friday-machine"] === "any" && typeof params.newLane === "string" && typeof params.cwd === "string" && typeof params.sid === "string") {
+      if (localLinks && method === "start" && req.headers["x-acode-machine"] === "any" && typeof params.newLane === "string" && typeof params.cwd === "string" && typeof params.sid === "string") {
         const who = await identity(req);
         if (!who) return json(res, 401, { error: "Sign in to start a coding agent." });
         params.actorToken = signActor(o.secret, params.sid, who.id);
@@ -9692,14 +9692,14 @@ export async function createApp(o: AppOptions) {
         } catch (e) {
           return json(res, 409, { error: (e as Error).message });
         }
-        delete req.headers["x-friday-machine"];
+        delete req.headers["x-acode-machine"];
       }
       const home = localLinks ? await laneHome(method, params) : undefined;
       if (home && "error" in home) return json(res, 503, { error: home.error });
       const picked = home ? (home.id ? { token: home.id } : {}) : await pickedMachine(req);
       if ("error" in picked) return json(res, picked.status, { error: picked.error });
-      const token = picked.token ?? str(req.headers["x-friday-link"], 200);
-      const onThisMachine = !picked.token && isOwnMachine(req) && req.headers["x-friday-local"] === "1";
+      const token = picked.token ?? str(req.headers["x-acode-link"], 200);
+      const onThisMachine = !picked.token && isOwnMachine(req) && req.headers["x-acode-local"] === "1";
       const link = await linkedFor(req, token);
       const linked = link === "yes";
       if (!onThisMachine && !linked) {
@@ -9714,14 +9714,14 @@ export async function createApp(o: AppOptions) {
         return json(res, 403, { error: linkRefusal(link) ?? `No machine is connected. Link yours to run ${toolList()}.` });
       }
       // With both available, the person chooses; otherwise there's one answer.
-      const useLink = linked && (!onThisMachine || req.headers["x-friday-prefer"] === "link");
+      const useLink = linked && (!onThisMachine || req.headers["x-acode-prefer"] === "link");
       // Starting a runner means acting as someone in a session. Mint that
       // permission here, where the signing secret is, rather than letting the
       // runner assert a user id when it connects back.
       // From your phone (local/phone.ts): an agent never started with full access, whatever it sends. It edits, or only plans,
       // and every command it runs asks first, answered on the phone (Arun, 2026-11-12, phase 1; Security review of the phone
       // listener, 1). And only here: never another computer's, never a copy to race in.
-      if (method === "start" && o.local && req.headers["x-friday-via"] === "phone") {
+      if (method === "start" && o.local && req.headers["x-acode-via"] === "phone") {
         params.mode = params.mode === "plan" ? "plan" : "edits";
         params.handMode = params.mode;
         delete params.allow;
@@ -10257,7 +10257,7 @@ export async function createApp(o: AppOptions) {
         if (never && !(await setProjectRecord(sid, lane, "never"))) return json(res, 400, { error: "This session has no project folder." });
         // The change as its check scoped it (the lane's live diff may be gone once the run ended).
         if (!never && !hasUiChange(v.files) && !hasUiChange((await store.state(sid)).diffs?.[lane]?.files ?? [])) return json(res, 400, { error: "This change draws nothing to record." });
-        await appendSurely(() => store.append(sid, FRIDAY, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks], ...(v.walks ? { walks: [...v.walks] } : {}), record: rec }, { lane }), "A verdict");
+        await appendSurely(() => store.append(sid, ACODE, { ...v, stages: v.stages.map((x) => ({ ...x })), checks: [...v.checks], ...(v.walks ? { walks: [...v.walks] } : {}), record: rec }, { lane }), "A verdict");
         if (!never) void recordRun(sid, lane, run).catch((e) => console.error("[proof] record:", e));
         return json(res, 200, { ok: true });
       }
@@ -10527,7 +10527,7 @@ export async function createApp(o: AppOptions) {
       const plain = plainMessage(files, asked?.type === "instruction" ? asked.text : "", style);
       let message = plain;
       const subject = message.split("\n")[0]!;
-      const branch = `friday/${subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "changes"}`;
+      const branch = `acode/${subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "changes"}`;
       return json(res, 200, { message, branch, remote });
     }
 
@@ -11091,9 +11091,9 @@ export async function createApp(o: AppOptions) {
     if (req.method === "POST" && deleteSessionRoute) {
       const me = await identity(req);
       if (!me) return json(res, 401, { error: "Not signed in." });
-      // From a page, it must be ACode's own; from the paired phone (only the phone listener sets x-friday-via, and it drops the
+      // From a page, it must be ACode's own; from the paired phone (only the phone listener sets x-acode-via, and it drops the
       // phone's Origin), it is the person's own phone, which asked them first.
-      if (!(o.local && req.headers["x-friday-via"] === "phone") && (!req.headers.origin || crossSite(req))) return json(res, 403, { error: "Not from ACode." });
+      if (!(o.local && req.headers["x-acode-via"] === "phone") && (!req.headers.origin || crossSite(req))) return json(res, 403, { error: "Not from ACode." });
       const sid = deleteSessionRoute[1]!;
       // A session whose history is gone (lost from Redis before the archive kept it): nothing is left to delete but its place
       // on this person's list, so that goes, and the delete is done. It said "No such session" and stayed on the list.
@@ -11128,7 +11128,7 @@ export async function createApp(o: AppOptions) {
       const me = { id: ctx.me.id, name: ctx.me.name };
       // From ACode for Chrome's side panel (chrome-link.ts): only what the crew waits on, the Crew room's and its rooms', never a
       // coding session's command, which is answered in ACode.
-      const crewOnly = req.headers["x-friday-via"] === "chrome" && teammates ? new Set([await teamSession(me, ctx.workspace.id), ...(await teammates.rooms()).map((r) => r.sid)]) : null;
+      const crewOnly = req.headers["x-acode-via"] === "chrome" && teammates ? new Set([await teamSession(me, ctx.workspace.id), ...(await teammates.rooms()).map((r) => r.sid)]) : null;
       if (url.pathname === "/api/needs-you" && (req.method === "GET" || req.method === "POST")) {
         const body = req.method === "POST" ? ((await readJson(req)) as { sids?: unknown }) : {};
         // And the pull requests' reviews put off, which the page reads on this computer and ranks itself.
@@ -11228,7 +11228,7 @@ export async function createApp(o: AppOptions) {
       const waitingIn = marks ? new Set(marks.needs.filter((n) => !n.putOff && n.sid).map((n) => n.sid!)) : null;
       const items = sortAttention(waitingIn ? found.filter((a) => waitingIn.has(a.sid)) : found);
       // On the paired phone, its Captains' questions too, each as a question on the thread it's about, answered through the Captain.
-      if (o.local && req.headers["x-friday-via"] === "phone" && managers) {
+      if (o.local && req.headers["x-acode-via"] === "phone" && managers) {
         for (const m of (await managers.list().catch(() => [])).filter((x) => x.on))
           for (const a of openAsks(m)) if (a.sid) items.unshift({ sid: a.sid, title: `${m.project.name} · Captain`, kind: "question", text: a.text, seq: a.at, lane: askLane(m.id, a.at), agent: "Captain" });
       }
@@ -11440,11 +11440,11 @@ export async function createApp(o: AppOptions) {
       return json(res, 404, { error: "Not found" });
     }
 
-    // /friday in pull request comments (pr-commands.ts): its settings, the last jobs, how each repository's last look went; a look now.
+    // /acode in pull request comments (pr-commands.ts): its settings, the last jobs, how each repository's last look went; a look now.
     if (url.pathname === "/api/pr-commands" || url.pathname === "/api/pr-commands/look") {
       const ctx = await context(req);
       if (!ctx) return json(res, 401, { error: "Sign in first." });
-      if (!prCommands) return json(res, 404, { error: "/friday in pull requests runs in ACode on your own computer." });
+      if (!prCommands) return json(res, 404, { error: "/acode in pull requests runs in ACode on your own computer." });
       const view = async () => {
         const settings = await prCommands.settings();
         const looks = Object.fromEntries(await Promise.all(settings.repos.map(async (r) => [r, await prCommands.look(r)] as const)));
@@ -11612,7 +11612,7 @@ export async function createApp(o: AppOptions) {
           const made: Automation = { id: randomBytes(6).toString("base64url"), ownerId: me.id, ownerName: me.name, created: Date.now(), ...(await inSession(cleanAutomation(await readJson(req)))) };
           // Made on the phone (local/phone.ts): on a schedule or Run now only, and it asks before it edits, like everything a
           // phone starts; more is given on the computer (Arun, 2026-11-17: "be able to setup automations too").
-          if (o.local && req.headers["x-friday-via"] === "phone") {
+          if (o.local && req.headers["x-acode-via"] === "phone") {
             if (made.when.kind !== "schedule" && made.when.kind !== "manual") return json(res, 403, { error: "From your phone an automation runs on a schedule or when you press Run now." });
             if (made.who.mode === "full") made.who = { ...made.who, mode: "edits" };
           }
@@ -11668,7 +11668,7 @@ export async function createApp(o: AppOptions) {
         if (req.method === "GET" && one[2] === "/runs") return json(res, 200, { runs: await withVerdicts(ws, a.id, await automations.runs(ws, a.id, 50)), ...(a.when.kind === "github" ? { look: await automations.lastLook(ws, a.id) } : {}) });
         if (a.ownerId !== me.id) return json(res, 403, { error: `This is ${a.ownerName}'s automation: only they can change or run it.` });
         // From the phone (local/phone.ts): run as it asks before it edits, like everything a phone starts; only turned on or off.
-        const viaPhoneHere = !!o.local && req.headers["x-friday-via"] === "phone";
+        const viaPhoneHere = !!o.local && req.headers["x-acode-via"] === "phone";
         // A workflow's run (auto-flows.ts): your answer to the OK it waits for, or tried again from the step it stopped at.
         const flowRun = one[2]?.match(/^\/runs\/([\w-]+)\/(answer|retry)$/);
         if (req.method === "POST" && flowRun) {
@@ -11797,7 +11797,7 @@ export async function createApp(o: AppOptions) {
           const text = typeof b.text === "string" ? b.text.trim() : "";
           if (text.length < 8) return json(res, 400, { error: "Say a little more about what it should do." });
           const [mates, rooms] = await Promise.all([teammates!.list(), teammates!.rooms()]);
-          const tool = mates.map((x) => x.tool).find((x): x is EngineTool => !!x && x !== "friday");
+          const tool = mates.map((x) => x.tool).find((x): x is EngineTool => !!x && x !== "acode");
           const m = await suggestWith({ id: ctx.me.id }, ctx.workspace?.id ?? "", tool);
           if (!m) return json(res, 503, { error: "Drafting needs a coding tool on one of your teammates. Build it from a template instead." });
           const q = draftPrompt(text, { mates: mates.map((x) => ({ name: x.name, role: x.role })), rooms: rooms.filter((r) => !r.thread).map((r) => ({ name: r.name })) });
@@ -12209,7 +12209,7 @@ export async function createApp(o: AppOptions) {
           const body = (await readJson(req)) as Record<string, unknown>;
           // Made from the phone (local/phone.ts): it asks before it edits, as everything a phone starts does, and runs here; more
           // access is given on the computer.
-          if (o.local && req.headers["x-friday-via"] === "phone") (body.mode = "edits"), delete body.machine, delete body.budget;
+          if (o.local && req.headers["x-acode-via"] === "phone") (body.mode = "edits"), delete body.machine, delete body.budget;
           const made = await addTeammate(sid, owner, body);
           return typeof made === "string" ? json(res, 400, { error: made }) : team();
         }
@@ -12275,7 +12275,7 @@ export async function createApp(o: AppOptions) {
             const ids = (k: string) => (Array.isArray(body[k]) ? (body[k] as unknown[]).filter((x): x is string => typeof x === "string") : []);
             return json(res, 200, { bundle: makeBundle(have, { teammates: ids("teammates"), workflows: ids("workflows"), skills: ids("skills") }, { name: typeof body.name === "string" ? body.name : "" }) });
           }
-          // From a project's .friday/ folder, here or on GitHub (crew-bundle-source.ts): the text only, for Add a crew to look at.
+          // From a project's .acode/ folder, here or on GitHub (crew-bundle-source.ts): the text only, for Add a crew to look at.
           if (url.pathname === "/api/teammates/bundle/fetch") {
             const got = await bundleTextFrom(String(body.from ?? ""));
             return typeof got === "string" ? json(res, 400, { error: got }) : json(res, 200, got);
@@ -12811,7 +12811,7 @@ export async function createApp(o: AppOptions) {
           const asked = (await readJson(req)) as Record<string, unknown>;
           // From the phone (Arun, 2026-11-17: "be able to edit a crews profile and stuff too like their model"): its name, what it
           // does, its tool and model, and its folders. Its access, budget, hours, computer and account stay the computer's to change.
-          const body = o.local && req.headers["x-friday-via"] === "phone" ? Object.fromEntries(Object.entries(asked).filter(([k]) => ["name", "role", "tool", "model", "effort", "projects"].includes(k))) : asked;
+          const body = o.local && req.headers["x-acode-via"] === "phone" ? Object.fromEntries(Object.entries(asked).filter(([k]) => ["name", "role", "tool", "model", "effort", "projects"].includes(k))) : asked;
           // Under the teammate's lock, from what is stored now: a usage-limit switch or a check-in in between isn't undone.
           /** Where it was busy, and starts again on the change as that run ends (restartEverywhere): said in the answer. */
           const later: string[] = [];
@@ -12821,7 +12821,7 @@ export async function createApp(o: AppOptions) {
             const c = cleanTeammate({ ...t2, ...body }, ENGINE_TOOLS, owner.id);
             // Put on one of the person's own models, or another of them: one set up here now (a model it already ran on is kept as it
             // was, so an edit of its role isn't refused for a model taken out of Settings meanwhile).
-            const refused = c.tool === "friday" && (t2.tool !== "friday" || c.model !== t2.model) ? await ownModelRefused(owner, c.model ?? "") : null;
+            const refused = c.tool === "acode" && (t2.tool !== "acode" || c.model !== t2.model) ? await ownModelRefused(owner, c.model ?? "") : null;
             if (refused) return refused;
             if (c.name.toLowerCase() !== t2.name.toLowerCase() && (await teammates.list()).some((x) => x.id !== t2.id && x.name.toLowerCase() === c.name.toLowerCase())) return `You already have a teammate called ${c.name}.`;
             // On its backup since its tool ran out: back on its own tool, it is given back the model, account and effort it had there
@@ -12994,7 +12994,7 @@ export async function createApp(o: AppOptions) {
       } else if (b.act === "skip") told = skipSignIn(sid, lane);
       else return json(res, 400, { error: "act is pause, resume, take, give, signin or skip." });
       if (told.tell) {
-        const sent = await store.append(sid, FRIDAY, { type: "instruction", text: told.tell, interrupt: false }, { lane });
+        const sent = await store.append(sid, ACODE, { type: "instruction", text: told.tell, interrupt: false }, { lane });
         if (sent.ok) void bus.wake(sid, lane);
       }
       return json(res, 200, { lanes: screensIn(sid) });
@@ -13169,7 +13169,7 @@ export async function createApp(o: AppOptions) {
       }
       return json(res, 400, { error: "Which?" });
     }
-    // A ```friday-graph diagram's facts from the code (ade.ts; ADE frame 4): which of its files are in the session's folder (a node
+    // A ```acode-graph diagram's facts from the code (ade.ts; ADE frame 4): which of its files are in the session's folder (a node
     // whose file isn't there is drawn as such, never as a link), and with `from`, the diagram itself drawn from that folder's imports
     // (Deep Dive's code graph, read on the computer the folder is on and kept five minutes).
     const graphRoute = url.pathname.match(/^\/api\/sessions\/([\w-]+)\/graph$/);
@@ -13469,8 +13469,8 @@ export async function createApp(o: AppOptions) {
     if (req.method === "GET" && url.pathname === "/api/me") {
       const me = await identity(req);
       // The desktop app asks this as it opens, signed in or not: its launch, its first one, and who the install is (analytics.ts).
-      const install = String(req.headers["x-friday-install"] ?? "");
-      const launch = String(req.headers["x-friday-launch"] ?? "");
+      const install = String(req.headers["x-acode-install"] ?? "");
+      const launch = String(req.headers["x-acode-launch"] ?? "");
       if (!me) return json(res, 401, { error: "Not signed in." });
       return json(res, 200, { user: publicAccount(me) });
     }
@@ -13491,13 +13491,13 @@ export async function createApp(o: AppOptions) {
       }
       return json(res, 404, { error: "Not found" });
     }
-    // ACode for Chrome (chrome-link.ts). From Friday's own page: the Chromes paired, a code to pair one, forgetting one, and the
-    // extension's folder shown for Load unpacked. From the extension (x-friday-via chrome, which only chromeEntry sets): pairing with
+    // ACode for Chrome (chrome-link.ts). From ACode's own page: the Chromes paired, a code to pair one, forgetting one, and the
+    // extension's folder shown for Load unpacked. From the extension (x-acode-via chrome, which only chromeEntry sets): pairing with
     // the code, the crew, keeping a passage in a mate's Knowledge, and forgetting itself.
     if (chromeLink && o.local && url.pathname.startsWith("/api/chrome")) {
       const link = chromeLink;
-      const fromChrome = req.headers["x-friday-via"] === "chrome";
-      const chromeId = fromChrome ? String(req.headers["x-friday-chrome-id"] ?? "") : "";
+      const fromChrome = req.headers["x-acode-via"] === "chrome";
+      const chromeId = fromChrome ? String(req.headers["x-acode-chrome-id"] ?? "") : "";
       if (req.method === "POST" && url.pathname === "/api/chrome/pair") {
         if (!fromChrome) return json(res, 403, { error: "Pair from the extension's side panel." });
         const b = await readJson(req);
@@ -13520,7 +13520,7 @@ export async function createApp(o: AppOptions) {
           return json(res, 200, {
             sid,
             invite: signInvite(o.secret, sid, "owner"),
-            friday: o.appUrl ? new URL(o.appUrl).origin : "",
+            acode: o.appUrl ? new URL(o.appUrl).origin : "",
             // Each room's mates, so the panel can talk to the whole room and show who is in it; a mate's own threads are its own.
             // A message to the room goes to its lead, who splits the work among the others, as the room's own box sends it.
             rooms: await Promise.all(
@@ -13555,7 +13555,7 @@ export async function createApp(o: AppOptions) {
         const onPath = (n: string) => (process.env.PATH ?? "").split(path.delimiter).map((d) => path.join(d, n)).find((f) => existsSync(f)) ?? null;
         const browsers = chromeBrowsers(process.platform, process.env, osHome(), existsSync, onPath).map((b) => ({ id: b.id, name: b.name, page: b.page }));
         const folder = from && o.local.chrome ? o.local.chrome : null;
-        // Said as a person reads it: ~/Friday/Friday for Chrome on macOS and Linux, the whole path on Windows.
+        // Said as a person reads it: ~/ACode/ACode for Chrome on macOS and Linux, the whole path on Windows.
         const short = folder && process.platform !== "win32" && folder.startsWith(osHome() + path.sep) ? `~${folder.slice(osHome().length)}` : folder;
         return json(res, 200, { ...v, folder, short, found: !!from, port: o.port, apps: browsers, platform: process.platform });
       }
@@ -13604,7 +13604,7 @@ export async function createApp(o: AppOptions) {
         const raw = (await readBody(req, 4 * 1024 * 1024)).toString();
         const got = JSON.parse(raw || "null") as { origin?: unknown; keys?: unknown } | null;
         if (!got || typeof got.origin !== "string" || !got.keys || typeof got.keys !== "object") return json(res, 400, { error: "Not a page's settings." });
-        const keys = Object.fromEntries(Object.entries(got.keys as Record<string, unknown>).filter(([k, v]) => /^(mpa|friday)\./.test(k) && typeof v === "string"));
+        const keys = Object.fromEntries(Object.entries(got.keys as Record<string, unknown>).filter(([k, v]) => /^(mpa|acode)\./.test(k) && typeof v === "string"));
         await redis.set(key, JSON.stringify({ origin: got.origin, at: Date.now(), keys }));
         return json(res, 200, { ok: true });
       }
@@ -14332,7 +14332,7 @@ export async function createApp(o: AppOptions) {
           machine: q("machine", 60),
           // Which of your other computers it came from, as only the device listener says it (local/phone.ts passedHeaders): where
           // the lane comes back when that computer links again, and the only place it is started again (EngineInfo.computer).
-          ...(o.local && req.headers["x-friday-via"] === "computer" ? { computer: String(req.headers["x-friday-device"] ?? "") } : {}),
+          ...(o.local && req.headers["x-acode-via"] === "computer" ? { computer: String(req.headers["x-acode-device"] ?? "") } : {}),
           shell: q("shell", 20),
           efforts: q("efforts", 60),
           model: q("model", 60),
@@ -14416,7 +14416,7 @@ export async function createApp(o: AppOptions) {
 
   wss.on("connection", (ws, req) => {
     // Through the phone listener, which marks what it passes on and lets no phone set the mark itself (local/phone.ts).
-    const viaPhone = !!o.local && req.headers["x-friday-via"] === "phone";
+    const viaPhone = !!o.local && req.headers["x-acode-via"] === "phone";
     const url = new URL(req.url ?? "/", "http://localhost");
     const sid = url.searchParams.get("session") ?? "";
     const inv = verifyInvite(o.secret, url.searchParams.get("invite"));
@@ -14786,8 +14786,8 @@ export async function createApp(o: AppOptions) {
         machine: process.env.ACODE_MACHINE_NAME || hostname().replace(/\.local$/i, ""),
         // Only this computer's: a lane on another of yours comes back there as it links (localLinks.onLinked below).
         computer: null,
-        log: (l) => console.log(`[friday] ${l}`),
-      }).catch((e) => console.error("[friday] bringing coding tools back:", e));
+        log: (l) => console.log(`[acode] ${l}`),
+      }).catch((e) => console.error("[acode] bringing coding tools back:", e));
       // Every teammate, whenever it last worked: they are always there (teammates.ts). Each on its own account, in its own folder,
       // its conversation kept by who it is; one already here is left as it is (ifOffline).
       const team = teammates ? await teammates.team() : null;
@@ -14800,14 +14800,14 @@ export async function createApp(o: AppOptions) {
               const liveRooms = new Set((await Promise.all(rooms.map(async (r) => ((await store.exists(r.sid).catch(() => false)) ? r.sid : "")))).filter(Boolean));
               for (const t of await teammates.list()) {
                 await startTeammate(team, me, t, { ifOffline: true })
-                  .then(() => console.log(`[friday] ${t.name} is back`))
-                  .catch((e: Error) => console.error(`[friday] ${t.name} didn't come back: ${e.message}`));
+                  .then(() => console.log(`[acode] ${t.name} is back`))
+                  .catch((e: Error) => console.error(`[acode] ${t.name} didn't come back: ${e.message}`));
                 // And in each room it is in, with the conversation it has there.
                 // Not in a room whose session is gone from the store: nothing to come back to.
                 for (const r of rooms.filter((x) => x.lanes[t.id] && liveRooms.has(x.sid)))
-                  await startTeammate(r.sid, me, t, { ifOffline: true }, { lane: r.lanes[t.id]!, keepAs: roomKeep(t.id, r.id) }).catch((e: Error) => console.error(`[friday] ${t.name} didn't come back in ${r.name}: ${e.message}`));
+                  await startTeammate(r.sid, me, t, { ifOffline: true }, { lane: r.lanes[t.id]!, keepAs: roomKeep(t.id, r.id) }).catch((e: Error) => console.error(`[acode] ${t.name} didn't come back in ${r.name}: ${e.message}`));
                 // And in each coding session it was brought into (crew-code.ts), in the folder it has there.
-                for (const v of await visits.ofMate(t.id)) await visitBack(me, t, v, { ifOffline: true }).catch((e: Error) => console.error(`[friday] ${t.name} didn't come back in ${v.sid}: ${e.message}`));
+                for (const v of await visits.ofMate(t.id)) await visitBack(me, t, v, { ifOffline: true }).catch((e: Error) => console.error(`[acode] ${t.name} didn't come back in ${v.sid}: ${e.message}`));
               }
             })()
           : Promise.resolve();
@@ -14827,8 +14827,8 @@ export async function createApp(o: AppOptions) {
       // Off the list once nothing is going there (a tool that couldn't come back, a run that ended): the next start skips it.
       for (const sid of look) await store.settleLive(sid, liveIn).catch(() => {});
       if (!listed) await store.liveReady();
-      console.log(`[friday] brought back what was going in ${wasLive.size} of ${look.length} sessions looked at, in ${Math.round(performance.now() - t0)} ms`);
-    })().catch((e) => console.error("[friday] bringing back what was going:", e));
+      console.log(`[acode] brought back what was going in ${wasLive.size} of ${look.length} sessions looked at, in ${Math.round(performance.now() - t0)} ms`);
+    })().catch((e) => console.error("[acode] bringing back what was going:", e));
     void restored.finally(() => (broughtBack = true));
   }
   // One of your other computers linked (local/computers.ts): the coding tools its sessions held come back there and carry on
@@ -15513,7 +15513,7 @@ function auditLine(e: SessionEvent): string {
  * words, so "model not found" is no missing tool and "the login shell" no sign-in (Fable review, 2026-11-11).
  */
 export function startWhy(t: Pick<Teammate, "tool">, error: string): string {
-  const name = t.tool === "friday" ? "Its model" : ENGINE_NAMES[t.tool];
+  const name = t.tool === "acode" ? "Its model" : ENGINE_NAMES[t.tool];
   if (/\bcouldn't find\b|\b(?:not|isn't) installed\b|\bENOENT\b|\bcommand not found\b|\bno such file or directory\b/i.test(error)) return `${name} isn't installed on this computer. Install it from Settings › Coding tools.`;
   if (/\bnot (?:logged|signed) in\b|\bplease (?:run \/)?log ?in\b|\/login\b|\bunauthori[sz]ed\b|\bauthentication (?:failed|required)\b|\b401\b|\bsign in (?:again|first|to)\b/i.test(error)) return `${name} isn't signed in on this computer. Sign in from Settings › Coding tools.`;
   const said = error.replace(/\s+/g, " ").trim().slice(0, 140);

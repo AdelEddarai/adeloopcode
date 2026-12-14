@@ -8,7 +8,7 @@ import { MCP_CATALOG } from "./client/mcp-catalog.js";
  */
 
 // Three of different colours: peach in front, violet and blue beside it.
-const SEEDS = ["v2:rail-a", "v2:mcp-4", "v2:friday-a"];
+const SEEDS = ["v2:rail-a", "v2:mcp-4", "v2:acode-a"];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 

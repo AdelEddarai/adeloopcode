@@ -150,7 +150,7 @@ export const chooseNotifications = (on: boolean) => write(KEYS.notify, on ? null
 /**
  * Whether you are away from ACode, so a banner is worth showing: its window hidden, or another app in front of it. "Hidden" alone
  * held every banner back while ACode's window sat behind an editor, which on a desktop is nearly always (Arun, 2026-11-18:
- * "ensure friday can send desktop notifications too").
+ * "ensure acode can send desktop notifications too").
  */
 export const awayFromApp = () => typeof document !== "undefined" && (document.visibilityState !== "visible" || !document.hasFocus());
 /** One soft sound when something needs you, window open or not; off is off. */
@@ -199,7 +199,7 @@ function followSystemTheme(): void {
 }
 
 export interface PrefsFile {
-  app: "friday";
+  app: "acode";
   version: 1;
   exportedAt: string;
   prefs: Record<string, string>;
@@ -211,7 +211,7 @@ export function exportPrefs(): PrefsFile {
     const v = read(k);
     if (v !== null) prefs[k] = v;
   }
-  return { app: "friday", version: 1, exportedAt: new Date().toISOString(), prefs };
+  return { app: "acode", version: 1, exportedAt: new Date().toISOString(), prefs };
 }
 
 /** Returns how many settings were taken, or throws with a sentence for the person. */
@@ -222,7 +222,7 @@ export function importPrefs(text: string): number {
   } catch {
     throw new Error("That file isn't a ACode settings file.");
   }
-  if (file.app !== "friday" || typeof file.prefs !== "object" || !file.prefs) throw new Error("That file isn't a ACode settings file.");
+  if (file.app !== "acode" || typeof file.prefs !== "object" || !file.prefs) throw new Error("That file isn't a ACode settings file.");
   let n = 0;
   for (const [k, v] of Object.entries(file.prefs)) {
     if (!EXPORTABLE.includes(k) || typeof v !== "string" || v.length > (LOOK_KEYS.includes(k) ? 60_000 : 4000)) continue;

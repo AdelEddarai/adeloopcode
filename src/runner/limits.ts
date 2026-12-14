@@ -665,7 +665,7 @@ function askCodex(home?: string): Promise<{ windows: LimitWindow[]; plan: string
           }
         }
       });
-      send({ method: "initialize", id: 0, params: { clientInfo: { name: "friday", version: "1" } } });
+      send({ method: "initialize", id: 0, params: { clientInfo: { name: "acode", version: "1" } } });
     });
   })().catch(() => null);
   codexAsked.set(home ?? "", { at: Date.now(), read });

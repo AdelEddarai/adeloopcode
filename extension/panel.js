@@ -1,20 +1,20 @@
-// Friday for Chrome's side panel (Arun, 2026-12-01: "way better design ... a chat interface that is easily usable and nicely designed
+// ACode for Chrome's side panel (Arun, 2026-12-01: "way better design ... a chat interface that is easily usable and nicely designed
 // along with easy connecting for the crew mates"). Who to talk to: each crew mate, and each room, whose mates share one tab group
 // and work in it together. Who is in Chrome now and what each is doing, with Stop. The picked one's chat, with what it did in
 // Chrome folded to a line, and what waits on the person, answered here. And the tab line: whether the tab in front of the person
-// is shared, with Share and Take back. Connecting needs nothing typed: Friday leaves a key in this extension's folder (link.js
-// autoPair); a code from Settings › Chrome is the fallback. Talks to Friday with this Chrome's token (link.js); sharing, taking
+// is shared, with Share and Take back. Connecting needs nothing typed: ACode leaves a key in this extension's folder (link.js
+// autoPair); a code from Settings › Chrome is the fallback. Talks to ACode with this Chrome's token (link.js); sharing, taking
 // back and stopping are the service worker's (background.js).
 (() => {
-  const L = globalThis.FridayLink;
-  const S = globalThis.FridaySafety;
+  const L = globalThis.ACodeLink;
+  const S = globalThis.ACodeSafety;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   /** For a check of the panel opened as a page: the tab it is about. */
   const PINNED = params.get("tab") ? Number(params.get("tab")) : null;
   const sw = (m) => chrome.runtime.sendMessage(m);
 
-  const st = { crew: null, target: null, tab: null, whose: null, events: [], needs: [], allNeeds: [], pending: [], sig: "", friday: "", live: {} };
+  const st = { crew: null, target: null, tab: null, whose: null, events: [], needs: [], allNeeds: [], pending: [], sig: "", acode: "", live: {} };
 
   // ── Who to talk to ──────────────────────────────────────────────────────────────────────────────────────────────────────
   /** The rooms the panel offers: several mates working together, never a mate's own thread. */
@@ -215,11 +215,11 @@
     $("pair").hidden = false;
     $("app").hidden = true;
     $("more").hidden = true;
-    $("openFriday").hidden = true;
+    $("openACode").hidden = true;
     $("link").hidden = true;
-    $("pairSay").textContent = say || "Open Friday on this computer, and this connects by itself.";
+    $("pairSay").textContent = say || "Open ACode on this computer, and this connects by itself.";
     $("pairErr").textContent = err;
-    // Keeps looking while the panel is open: Friday opened later connects without a click.
+    // Keeps looking while the panel is open: ACode opened later connects without a click.
     clearInterval(pairTimer);
     pairTimer = setInterval(async () => {
       if ($("pair").hidden || document.visibilityState !== "visible") return;
@@ -232,18 +232,18 @@
     $("pair").hidden = true;
     $("app").hidden = false;
     $("more").hidden = false;
-    $("openFriday").hidden = false;
+    $("openACode").hidden = false;
     $("link").hidden = false;
   }
 
   $("retry").addEventListener("click", async () => {
     $("retry").disabled = true;
     $("pairErr").textContent = "";
-    $("pairSay").textContent = "Looking for Friday on this computer…";
+    $("pairSay").textContent = "Looking for ACode on this computer…";
     try {
       const r = await sw({ t: "connect", auto: true });
       if (r?.link) return void (await start());
-      $("pairSay").textContent = "Friday isn't answering. Open it on this computer, and this connects by itself.";
+      $("pairSay").textContent = "ACode isn't answering. Open it on this computer, and this connects by itself.";
       $("codeBox").open = true;
     } finally {
       $("retry").disabled = false;
@@ -287,9 +287,9 @@
     await sw({ t: "stopAll" }).catch(() => {});
     $("stopAll").disabled = false;
   });
-  $("openFriday").addEventListener("click", async () => {
+  $("openACode").addEventListener("click", async () => {
     const link = await L.get();
-    const url = st.friday || link?.base;
+    const url = st.acode || link?.base;
     if (url) void chrome.tabs.create({ url });
   });
 
@@ -491,7 +491,7 @@
 
   // ── Who is in Chrome now ────────────────────────────────────────────────────────────────────────────────────────────────
   // A line outlives its mate's turn when the worker's clear-it-in-a-moment timer is lost (Chrome put the worker to sleep), and for
-  // that moment anyway: it said "Rex Picking from a menu" with Stop under Rex's finished answer. Gone once Friday says the mate
+  // that moment anyway: it said "Rex Picking from a menu" with Stop under Rex's finished answer. Gone once ACode says the mate
   // isn't working, or once the chat holds its answer (words, no more steps) from after the line was set.
   const answeredSince = (l) =>
     st.events.some((ev) => {
@@ -503,7 +503,7 @@
     });
   const liveNow = () => Object.values(st.live).filter((l) => {
     const m = mateById(l.id);
-    // Friday's word only once it was asked after the line was set: the crew is read every 8 s, so a mate just started can still read idle.
+    // ACode's word only once it was asked after the line was set: the crew is read every 8 s, so a mate just started can still read idle.
     const idle = !!m && !!m.status && m.status !== "working" && (st.crewAt || 0) > l.at;
     return !idle && !answeredSince(l);
   });
@@ -583,7 +583,7 @@
     const line = $("tabLine");
     line.replaceChildren();
     const tab = st.tab;
-    const usable = tab && S.pageAllowed(tab.url || tab.pendingUrl || "", st.friday);
+    const usable = tab && S.pageAllowed(tab.url || tab.pendingUrl || "", st.acode);
     const fav = () => {
       if (tab?.favIconUrl && /^https?:|^data:/.test(tab.favIconUrl)) {
         const i = el("img");
@@ -696,7 +696,7 @@
       return {};
     }
   };
-  const nameOfCall = (call) => String(call.name || "").replace(/^mcp__friday__|^friday[._]/, "");
+  const nameOfCall = (call) => String(call.name || "").replace(/^mcp__acode__|^acode[._]/, "");
 
   /** A message's Chrome steps, as [verb, what] pairs. */
   const stepsOf = (calls) => calls.filter((c) => nameOfCall(c) === "chrome").map((c) => stepLine(argsOf(c))).filter(Boolean);
@@ -746,7 +746,7 @@
     const t = target();
     if (!t) {
       const e = el("div", "empty");
-      e.append(face({ tint: "#c9c7c1" }, 44), el("h2", "", "No crew mates yet"), el("p", "", "Make one in Friday, and it can work in Chrome with you from here."));
+      e.append(face({ tint: "#c9c7c1" }, 44), el("h2", "", "No crew mates yet"), el("p", "", "Make one in ACode, and it can work in Chrome with you from here."));
       feed.append(e);
       return;
     }
@@ -816,7 +816,7 @@
   /** Who this is, what it can do in Chrome, and a few things to ask. */
   function empty(t) {
     const e = el("div", "empty");
-    const usable = st.tab && S.pageAllowed(st.tab.url || "", st.friday);
+    const usable = st.tab && S.pageAllowed(st.tab.url || "", st.acode);
     if (t.kind === "room") {
       e.append(stack(t.members, 36), el("h2", "", t.name), el("p", "", `${t.members.map((m) => m.name).join(", ")} work in one tab group here, together. Each opens what it needs; share a tab and all of them can use it.`));
     } else {
@@ -972,7 +972,7 @@
     const c = await L.api("/api/chrome/crew");
     st.crew = c;
     st.crewAt = Date.now();
-    st.friday = c.friday || "";
+    st.acode = c.acode || "";
     if (!st.target) {
       const saved = (await chrome.storage.local.get(["target", "mate"])) || {};
       st.target = saved.target || (saved.mate ? { kind: "mate", id: saved.mate } : null);
@@ -1018,7 +1018,7 @@
     const s = await sw({ t: "status" }).catch(() => null);
     if (!s?.link) return showPair(s?.statusWhy || "");
     renderLink(s.status);
-    // Said once, in the header's pill: "Reconnecting…" until Friday answers again.
+    // Said once, in the header's pill: "Reconnecting…" until ACode answers again.
   }
   async function refreshLive() {
     st.live = (await chrome.storage.session.get("live")).live || {};
@@ -1066,8 +1066,8 @@
   async function start() {
     if (!(await sameWorker())) return;
     if (!(await L.get())) {
-      // Not paired: by itself first (the key Friday left in this folder), then the connect screen.
-      showPair("Looking for Friday on this computer…");
+      // Not paired: by itself first (the key ACode left in this folder), then the connect screen.
+      showPair("Looking for ACode on this computer…");
       const r = await sw({ t: "connect" }).catch(() => null);
       if (!r?.link) return showPair();
     }

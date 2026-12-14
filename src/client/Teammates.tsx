@@ -275,7 +275,7 @@ export function workingInTeamRoom(t: Team): number {
  * lane there, how it stands in that chat: idle there while it works in another room says where it works.
  */
 export function mateStatus(m: TeammateView, at?: { sid: string; lane: string }): MateSays {
-  const opts = { paused: !!team?.paused, ...(m.tool === "friday" ? { model: modelLabel(m.tool, m.model) } : {}) };
+  const opts = { paused: !!team?.paused, ...(m.tool === "acode" ? { model: modelLabel(m.tool, m.model) } : {}) };
   if (!at) return sayMate(m, opts);
   const here = statusIn(at.sid, at.lane, m);
   const elsewhere = (team?.rooms ?? []).filter((r) => r.sid !== at.sid && !!r.doing && (r.lanes[m.id] ?? "") in r.doing).map((r) => r.name);
@@ -636,7 +636,7 @@ export function TeammateFolderCard({ identity, lane, trigger, onClose, notify }:
     <WorkspaceCard
       identity={identity}
       // Its tool's past conversations are a coding tool's to list; only repos are offered here, so one on its own model asks Claude Code's.
-      tool={m.tool === "friday" ? "claude" : m.tool}
+      tool={m.tool === "acode" ? "claude" : m.tool}
       trigger={trigger}
       only="repos"
       onClose={onClose}
@@ -827,14 +827,14 @@ export const namesSomeone = (sid: string, text: string) => namedIn(text, here(si
  * What a teammate runs on, by name: its coding tool, or "Your model" for one of the person's own models through ACode Code
  * (Settings › Your models; Arun, 2026-10-27: "be able to run your own models and stuff for teammates as well").
  */
-export const toolName = (tool: MateTool): string => (tool === "friday" ? "Your model" : ENGINE_NAMES[tool]);
+export const toolName = (tool: MateTool): string => (tool === "acode" ? "Your model" : ENGINE_NAMES[tool]);
 
 /** Its mark: its coding tool's, or ACode's own for one on the person's own model. */
-export const markOf = (tool: MateTool): EngineTool | "" => (tool === "friday" ? "" : tool);
+export const markOf = (tool: MateTool): EngineTool | "" => (tool === "acode" ? "" : tool);
 
 /** What a teammate runs on, in a few words: Smart routing, a model's name, or its tool's default; an own model by its name in Settings. */
 export function modelLabel(tool: MateTool, model?: string): string {
-  if (tool === "friday") return model ? ownName(model) : "No model picked";
+  if (tool === "acode") return model ? ownName(model) : "No model picked";
   if (model === "auto") return "Smart routing";
   if (!model) return "Default model";
   return ENGINE_MODEL_INFO[tool].find((m) => m.id === model)?.label ?? model;
@@ -846,7 +846,7 @@ export function modelLabel(tool: MateTool, model?: string): string {
  * the model selector we have for coding and work").
  */
 export function TeammatePicker({ identity, tool, model, effort, onChange, onEffort, runsOn }: { identity: Identity; tool: MateTool; model: string; effort?: EngineEffort | null; onChange: (tool: MateTool, model: string) => void; onEffort?: (e: EngineEffort | null) => void; /** The hosted service: the computer it runs on, whose tools and models it offers ("" for your own). */ runsOn?: string }) {
-  const levels = tool === "friday" ? [] : (EFFORT_LEVELS[tool] ?? []);
+  const levels = tool === "acode" ? [] : (EFFORT_LEVELS[tool] ?? []);
   let own = useOwnModels(identity);
   const { state: machine } = useMachine(identity);
   let here = machine.mode === "local" || machine.mode === "linked";
@@ -864,16 +864,16 @@ export function TeammatePicker({ identity, tool, model, effort, onChange, onEffo
   };
   return (
     <AgentModelPicker
-      engine={tool === "friday" ? "" : tool}
+      engine={tool === "acode" ? "" : tool}
       // Its own coding tools, and ACode Code on one of the person's own models (Settings › Your models), never ACode's: the
       // models are listed beside it, and with none set up yet it says how to add one (Arun, 2026-10-27: "be able to run your own
       // models and stuff for teammates as well").
-      onEngine={(t) => (t ? onChange(t, ENGINE_MODEL_INFO[t].some((m) => m.id === model) ? model : canRoute(t) ? "auto" : "") : onChange("friday", own.some((m) => m.choice === model) ? model : (own[0]?.choice ?? "")))}
-      model={tool === "friday" ? "" : model}
+      onEngine={(t) => (t ? onChange(t, ENGINE_MODEL_INFO[t].some((m) => m.id === model) ? model : canRoute(t) ? "auto" : "") : onChange("acode", own.some((m) => m.choice === model) ? model : (own[0]?.choice ?? "")))}
+      model={tool === "acode" ? "" : model}
       onModel={(id) => onChange(tool, id)}
-      fridayModelId={tool === "friday" ? model : ""}
-      onACodeModel={(id) => onChange("friday", id)}
-      fridayName="Your model"
+      acodeModelId={tool === "acode" ? model : ""}
+      onACodeModel={(id) => onChange("acode", id)}
+      acodeName="Your model"
       ownOnly
       plan="free"
       identity={identity}
@@ -904,11 +904,11 @@ export function TeammateBoxPicker({ identity, lane, notify }: { identity: Identi
       }
       onChange={(tool, model) =>
         // Your models picked with none set up: nothing to put it on yet, so it stays where it is.
-        tool === "friday" && !model
+        tool === "acode" && !model
           ? notify("Set up a model of your own first, in Settings › Your models.")
           : void api(identity, `/api/teammates/${m.id}`, { method: "PATCH", body: JSON.stringify({ tool, model }), headers: { "Content-Type": "application/json" } })
               .then(() => refreshTeam(identity))
-              .then(() => notify(tool !== m.tool ? `${m.name} runs on ${tool === "friday" ? modelLabel(tool, model) : ENGINE_NAMES[tool]} now: a new ${tool === "friday" || m.tool === "friday" ? "model" : "tool"} starts a new conversation.` : `${m.name} runs on ${modelLabel(tool, model)} now.`))
+              .then(() => notify(tool !== m.tool ? `${m.name} runs on ${tool === "acode" ? modelLabel(tool, model) : ENGINE_NAMES[tool]} now: a new ${tool === "acode" || m.tool === "acode" ? "model" : "tool"} starts a new conversation.` : `${m.name} runs on ${modelLabel(tool, model)} now.`))
               .catch((e: Error) => notify(e.message))
       }
     />
@@ -1295,7 +1295,7 @@ export function plainDoing(line: string): string {
   const l = line.replace(/^(is|are)\s+/i, "").trim();
   if (/^running\b/i.test(l)) return /\b(test|vitest|jest|pytest|playwright)\b/i.test(l) ? "Running the tests" : /\b(build|tsc|compile)\b/i.test(l) ? "Building" : "Running a command";
   if (/^search(ing)? the web|^looking up|^browsing|^reading the web|^fetching/i.test(l)) return "Searching the web";
-  if (/^using friday\b|message|asking|handing|^talking/i.test(l)) return "Talking to the crew";
+  if (/^using acode\b|message|asking|handing|^talking/i.test(l)) return "Talking to the crew";
   if (/^(reading|looking (at|through)|searching (the )?(code|files|for))/i.test(l)) return "Reading files";
   if (/^(editing|changing|writing (to )?[\w./-]+\.\w+|updating [\w./-]+\.\w+)/i.test(l)) return "Editing files";
   if (/^writing (its|their|the) answer|^writing$/i.test(l)) return "Writing its answer";
@@ -1672,7 +1672,7 @@ export function teamEmpty(mates: number, lane: string | null): [string, string] 
   if (lane) {
     const m = mateOn(lane);
     // Not "ready" while its coding tool isn't running (2026-10-27 audit: the sidebar said Offline, the chat "Pip is ready").
-    if (m?.status === "offline" && m.tool === "friday") return [`${m.name} is offline`, `${m.problem ?? "Its folder isn't attached."} What you write here waits, and ${m.name} picks it up once its model can run (right-click it in the sidebar, or its "…", and Restart it).`];
+    if (m?.status === "offline" && m.tool === "acode") return [`${m.name} is offline`, `${m.problem ?? "Its folder isn't attached."} What you write here waits, and ${m.name} picks it up once its model can run (right-click it in the sidebar, or its "…", and Restart it).`];
     if (m?.status === "offline") return [`${m.name} is offline`, `Its coding tool isn't running. What you write here waits, and ${m.name} picks it up once its tool is back (right-click it in the sidebar, or its "…", and Restart its tool).`];
     return [`${m?.name ?? "Your teammate"} is ready`, `Tell ${m?.name ?? "them"} what to work on. Their steps, changes and answers show here; the Crew room hears what they finish.`];
   }
@@ -1854,7 +1854,7 @@ export function queueWhy(lane: string): string | null {
   const m = mateOn(lane);
   if (!m) return null;
   if (m.status === "offline") return `until ${m.name} is back online`;
-  if (m.status === "limited" && m.tool === "friday") return `until ${modelLabel(m.tool, m.model)} answers again${limitedUntil(m) ? ` at ${limitedUntil(m)}` : ""}`;
+  if (m.status === "limited" && m.tool === "acode") return `until ${modelLabel(m.tool, m.model)} answers again${limitedUntil(m) ? ` at ${limitedUntil(m)}` : ""}`;
   if (m.status === "limited") {
     // On its backup already and that out too: nothing else takes it (team-status.ts backupFor).
     const b = backupFor(m);
@@ -1880,7 +1880,7 @@ export function teamHubAgents<A extends { lane: string; status: string; line: st
       const own = { ...a, model: modelLabel(m.tool, m.model), mode: m.mode ?? "full", line: s.line };
       if (s.state === "offline") return { ...own, status: "offline" };
       if (s.state === "limited") return { ...own, status: "limited" };
-      if (m.switched && a.status === "limited" && m.tool !== "friday") return { ...own, status: "ready", tool: m.tool };
+      if (m.switched && a.status === "limited" && m.tool !== "acode") return { ...own, status: "ready", tool: m.tool };
       return a.status === "working" || a.status === "waiting" ? { ...own, line: a.line || s.line } : own;
     });
 }
@@ -2165,7 +2165,7 @@ export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], mark
     const n = now?.teammates.find((x) => x.id === m.id);
     if (!n) return;
     const why = n.problem ?? n.line.replace(/^Offline(?: · )?/, "");
-    say(n.status === "offline" ? `${m.name} is still offline${why ? `: ${why}` : ""}.` : `${m.name} is back${n.tool === "friday" ? "" : ` on ${toolName(n.tool)}`}.`, n.status !== "offline");
+    say(n.status === "offline" ? `${m.name} is still offline${why ? `: ${why}` : ""}.` : `${m.name} is back${n.tool === "acode" ? "" : ` on ${toolName(n.tool)}`}.`, n.status !== "offline");
   };
   // A room taken away from its own header: back to the Team room.
   useEffect(() => {
@@ -2269,7 +2269,7 @@ export function SidebarTeammates({ identity, onOpen, activeSid, needs = [], mark
       : []),
     ...(m.held ? [{ label: "Lift the hold", icon: "play" as const, onSelect: () => void api(identity, "/api/teammates/lift", { method: "POST", body: JSON.stringify({ id: m.id }), headers: { "Content-Type": "application/json" } }).then(() => refreshTeam(identity)).catch(fail) }] : []),
     ...(lead !== m.lane ? [{ label: "Make them the lead", icon: "crown" as const, onSelect: () => void api(identity, `/api/teammates/${m.id}/lead`, { method: "POST" }).then(() => refreshTeam(identity)).catch(fail) }] : []),
-    { label: m.tool === "friday" ? "Restart them" : "Restart their tool", icon: "refresh", onSelect: () => void api(identity, `/api/teammates/${m.id}/reconnect`, { method: "POST" }).then(() => refreshTeam(identity)).then((now) => restarted(m, now)).catch(fail) },
+    { label: m.tool === "acode" ? "Restart them" : "Restart their tool", icon: "refresh", onSelect: () => void api(identity, `/api/teammates/${m.id}/reconnect`, { method: "POST" }).then(() => refreshTeam(identity)).then((now) => restarted(m, now)).catch(fail) },
     {
       label: "Remove…",
       icon: "trash",
@@ -2844,7 +2844,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
   const [role, setRole] = useState(editing?.role ?? "");
   const [tool, setTool] = useState<MateTool>(editing?.tool ?? (tools.includes("claude") ? "claude" : tools[0]!));
   // Smart routing unless picked otherwise (routing.ts): each message on the model most likely to get it right for the least.
-  const [model, setModel] = useState(editing ? (editing.model ?? "") : tool !== "friday" && canRoute(tool) ? "auto" : "");
+  const [model, setModel] = useState(editing ? (editing.model ?? "") : tool !== "acode" && canRoute(tool) ? "auto" : "");
   const [effort, setEffort] = useState<EngineEffort | null>(editing?.effort ?? null);
   // What it carries on with when its own tool runs out of usage: picked, or the other of Claude Code and Codex.
   const [backup, setBackup] = useState<EngineTool | "">(editing?.backup ?? "");
@@ -2868,7 +2868,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
   const pickTool = (x: MateTool) => {
     setTool(x);
     // On its own model there is no level, backup or tool's model to keep: the picker gives the model (TeammatePicker).
-    if (x === "friday") return setEffort(null);
+    if (x === "acode") return setEffort(null);
     // Its backup can't be the tool it now runs on: back to automatic.
     if (backup === x) setBackup("");
     // A level is its tool's: another tool that doesn't take it starts on Auto.
@@ -2949,7 +2949,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
     if (twice >= 0) return showCheckErr(twice, "This check-in is the same as one above it. Change it, or take it away.");
     const noDay = checkins.findIndex((c) => c.every === "weekly" && !c.days.length);
     if (noDay >= 0) return showCheckErr(noDay, "Pick at least one day for this weekly check-in.");
-    if (tool === "friday" && !model) {
+    if (tool === "acode" && !model) {
       setErr("Set up a model of your own first, in Settings › Your models, then pick it under Runs on.");
       return;
     }
@@ -2957,7 +2957,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
     try {
       // What is still in the field counts too: typed, and saved without pressing Enter.
       const all = project.trim() && !projects.includes(project.trim()) ? [...projects, project.trim()] : projects;
-      let body: Record<string, unknown> = { name, role, tool, model, effort: effort ?? "", backup, checkins, budget, look, mode, projects: all, machine, account: tool === "friday" || machine ? "" : account, ...(editing ? {} : folder.trim() ? { folder } : {}) };
+      let body: Record<string, unknown> = { name, role, tool, model, effort: effort ?? "", backup, checkins, budget, look, mode, projects: all, machine, account: tool === "acode" || machine ? "" : account, ...(editing ? {} : folder.trim() ? { folder } : {}) };
       // Its folder is made for it on the keeper's computer; the account is the one picked there.
       const r = await api<{ restartLater?: string[]; made?: string; teammates?: TeammateView[] }>(identity, editing ? `/api/teammates/${editing.id}` : "/api/teammates", { method: editing ? "PATCH" : "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
       const now = await refreshTeam(identity);
@@ -3086,7 +3086,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
           <TeammatePicker identity={identity} tool={tool} model={model} effort={effort} onEffort={setEffort} onChange={(t, m) => (pickTool(t), setModel(m))} {...(isLocal() ? {} : { runsOn: machine })} />
         </div>
         {/* On one of the person's own models: ACode Code runs it, with no tool's model, effort or backup to set. */}
-        {tool === "friday" ? (
+        {tool === "acode" ? (
           <small>
             {model ? (
               `ACode Code runs it on ${modelLabel(tool, model)}, on your key or your computer. No usage limits of a coding tool's, so no backup: if the model's server stops answering, it says so.`
@@ -3107,7 +3107,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
         )}
         {toolChanged && (
           <p className="tm-note" role="status">
-            <TriangleAlertIcon className="size-3.5" />A new {tool === "friday" || editing!.tool === "friday" ? "model" : "tool"} starts a new conversation: it won't remember what it said on {toolName(editing!.tool)}.
+            <TriangleAlertIcon className="size-3.5" />A new {tool === "acode" || editing!.tool === "acode" ? "model" : "tool"} starts a new conversation: it won't remember what it said on {toolName(editing!.tool)}.
           </p>
         )}
       </div>
@@ -3115,7 +3115,7 @@ export function TeammateForm({ identity, editing, onClose = () => {}, inline, on
   );
   const machinePart = (
     <>
-      {isLocal() && !machine && tool !== "friday" && <LocalAccount identity={identity} tool={tool} value={account} onChange={setAccount} />}
+      {isLocal() && !machine && tool !== "acode" && <LocalAccount identity={identity} tool={tool} value={account} onChange={setAccount} />}
       {isLocal() && (computers.length > 0 || !!machine) && (
         <label className="tm-row-field">
           <span className="tm-row-label">Runs on</span>
@@ -4003,7 +4003,7 @@ const ChevronIcon = ({ open }: { open: boolean }) => (
  */
 export function LocalAccount({ identity, tool, value, onChange }: { identity: Identity; tool: MateTool; value: string; onChange: (id: string) => void }) {
   const { state } = useMachine(identity);
-  if (tool === "friday") return null;
+  if (tool === "acode") return null;
   const accounts = state.tools.find((x) => x.tool === tool)?.accounts ?? [];
   if (accounts.length < 2 && !value) return null;
   const at = value && accounts.some((a) => a.id === value) ? value : value ? "?" : "default";

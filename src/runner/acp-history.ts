@@ -54,7 +54,7 @@ async function connect(tool: EngineTool, cwd: string) {
     child.stdin!.end();
     setTimeout(() => child.exitCode === null && child.kill(), 3000).unref?.();
   };
-  const init = await request("initialize", { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "friday", title: "ACode", version: "1" } });
+  const init = await request("initialize", { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "acode", title: "ACode", version: "1" } });
   if (init.error) {
     close();
     throw new Error(init.error.message ?? "it couldn't start");

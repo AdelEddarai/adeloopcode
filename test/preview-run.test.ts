@@ -28,7 +28,7 @@ test("a server that answers only on ::1 is found, and its pages can be fetched",
 });
 
 test("a project with missing dependencies gets them installed, then its dev script is started and shown", { timeout: 150_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-site-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-site-"));
   t.after(async () => {
     stopPreview(dir);
     await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
@@ -50,7 +50,7 @@ test("a project with missing dependencies gets them installed, then its dev scri
 });
 
 test("without the install allowance the dependencies are left alone", { timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-site-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-site-"));
   t.after(async () => {
     stopPreview(dir);
     await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
@@ -64,7 +64,7 @@ test("without the install allowance the dependencies are left alone", { timeout:
 });
 
 test("a dev server that colours its address and picks its own port is found where it really is, and its log is plain", { timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-site-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-site-"));
   t.after(async () => {
     stopPreview(dir);
     await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });

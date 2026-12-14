@@ -74,7 +74,7 @@ export async function placeAgent(o: { list: PoolMachine[]; settings: PoolSetting
   const cwd = repoOn(m.facts, r.repo)!;
   const [p] = rankPool([m], ask, o.settings);
   // A branch of its own there, from origin's copy of this one, fetched first: the branch itself may be checked out in that clone.
-  const own = `friday/${(o.tool ?? "agent").replace(/[^\w-]/g, "")}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  const own = `acode/${(o.tool ?? "agent").replace(/[^\w-]/g, "")}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   return { here: false, id, name: m.name, why: p?.why ?? [], cwd, ...(r.branch ? { aside: { branch: own, base: `origin/${r.branch}`, fetch: true as const } } : {}) };
 }
 

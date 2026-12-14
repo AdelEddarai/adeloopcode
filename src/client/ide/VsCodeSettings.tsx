@@ -60,7 +60,7 @@ export function EditorSettings({ identity }: { identity: Identity }) {
   const have = status?.installed ?? null;
   const kept = status?.dataBytes ? formatBytes(status.dataBytes) : "";
   const build = have && have.bytes > 0 ? formatBytes(have.bytes) : "";
-  // Shipped inside ACode's app (Arun, 2026-11-19: "just package it up within friday"): said so, with nothing to remove.
+  // Shipped inside ACode's app (Arun, 2026-11-19: "just package it up within acode"): said so, with nothing to remove.
   const hint = have?.bundled
     ? `Included with ACode · version ${have.version}${build ? ` · ${build}` : ""}.${kept ? ` Your extensions and settings take ${kept}.` : ""}`
     : have

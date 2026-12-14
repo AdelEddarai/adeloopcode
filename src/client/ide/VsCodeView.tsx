@@ -56,7 +56,7 @@ const CodeSearchHost = lazy(() => import("./CodeSearchHost.js").then((m) => ({ d
  * extension inside it brings the look (ACode Dark / Light) and ⌘L, which asks the agent about the selected code
  * (/api/vscode/asks, polled here).
  *
- * CodeSurface is what App shows for Code: always VS Code (Arun, 2026-11-19: "get rid of this friday ide thing we had before so it
+ * CodeSurface is what App shows for Code: always VS Code (Arun, 2026-11-19: "get rid of this acode ide thing we had before so it
  * doesnt load"), after a folder is picked, with the install card where it isn't on this computer yet.
  */
 
@@ -149,7 +149,7 @@ function VsCodeGate(props: IdeViewProps & { root: string; look: VsLook }) {
   const { status, failed, set, refresh } = look;
   const { view, note } = chooseView({ editor: "vscode", status, failed: failed && !status });
   if (view === "loading") return <div className="vsc-wrap"><div className="vsc-fill"><div className="vsc-opening vsc-blank" aria-busy="true" /></div></div>;
-  if (view === "friday") return <CannotRun note={note} />;
+  if (view === "acode") return <CannotRun note={note} />;
   if (view === "install") return <div className="vsc-wrap"><div className="vsc-fill"><InstallCard identity={identity} status={status!} onStatus={set} onRefresh={refresh} /></div></div>;
   return <VsCodeWorkspace identity={identity} {...rest} status={status!} onRefresh={refresh} />;
 }
@@ -294,7 +294,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       if (box) {
         if (!sized.current) {
           sized.current = true;
-          if (Math.abs(box.width - chatRef.current.width) >= 4) frameRef.current?.contentWindow?.postMessage({ fridayVsc: 1, kind: "aux-width", width: chatRef.current.width }, "*");
+          if (Math.abs(box.width - chatRef.current.width) >= 4) frameRef.current?.contentWindow?.postMessage({ acodeVsc: 1, kind: "aux-width", width: chatRef.current.width }, "*");
         } else if (box.width !== chatRef.current.width) setChat((c) => ({ ...c, width: box.width }));
       }
       // The first word from this IDE: it opens or closes to what ACode had, the person's last choice.
@@ -458,7 +458,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
   // folders are sent into the frame, and a click comes back here. Only messages from this frame are heard.
   const folders = useMemo(() => recent.map((r) => (typeof r === "string" ? { path: r, name: rootName(r) } : { path: r.path, name: r.name })), [recent]);
   const sendFolders = useCallback(() => {
-    frameRef.current?.contentWindow?.postMessage({ fridayVsc: 1, kind: "recents", folders, current: root, native: !!window.acodeDesktop?.pickPath }, "*");
+    frameRef.current?.contentWindow?.postMessage({ acodeVsc: 1, kind: "recents", folders, current: root, native: !!window.acodeDesktop?.pickPath }, "*");
   }, [folders, root]);
   useEffect(() => sendFolders(), [sendFolders, frameLoaded]);
   // The window bar's search pill over VS Code's editor area, not the window's middle (Arun, 2026-11-19: "make sure the search bar
@@ -490,7 +490,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       const pill = document.querySelector(".win-code-find")?.getBoundingClientRect();
       const f = frame.getBoundingClientRect();
       const x = pill && pill.width > 0 && f.width > 0 ? pill.left + pill.width / 2 - f.left : null;
-      frame.contentWindow?.postMessage({ fridayVsc: 1, kind: "pill", x }, "*");
+      frame.contentWindow?.postMessage({ acodeVsc: 1, kind: "pill", x }, "*");
     };
     tell();
     const ro = new ResizeObserver(tell);
@@ -503,8 +503,8 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (!frameRef.current || e.source !== frameRef.current.contentWindow) return;
-      const d = e.data as { fridayVsc?: number; kind?: string; path?: unknown } | null;
-      if (!d || d.fridayVsc !== 1) return;
+      const d = e.data as { acodeVsc?: number; kind?: string; path?: unknown } | null;
+      if (!d || d.acodeVsc !== 1) return;
       if (d.kind === "hello") sendFolders();
       else if (d.kind === "aux") {
         const b = (d as { box?: { left?: unknown; top?: unknown; width?: unknown; height?: unknown } | null }).box;
@@ -544,7 +544,7 @@ function VsCodeWorkspace({ identity, sid, root, agentWorking = null, status, onR
       void vs(identity, "command", { name, root, ...(typeof d === "object" && d.arg ? { arg: d.arg } : {}) }).catch(() => {});
     };
     window.addEventListener("acode:vsc-command", on);
-    // The Mac menu bar's VS Code menus (App, friday:vsc-run): a command by its id, checked again by the runner.
+    // The Mac menu bar's VS Code menus (App, acode:vsc-run): a command by its id, checked again by the runner.
     const run = (e: Event) => {
       frameRef.current?.focus();
       void vs(identity, "command", { name: (e as CustomEvent<string>).detail, root }).catch(() => {});

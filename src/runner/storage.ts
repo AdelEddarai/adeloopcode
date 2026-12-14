@@ -286,7 +286,7 @@ export async function emptyProject(dir: string): Promise<boolean> {
     return p.then((r) => r.stdout.trim());
   };
   try {
-    // ACode's own checkpoints of a run (refs/friday/…) are commits too: kept, so long as every one of them holds no file either.
+    // ACode's own checkpoints of a run (refs/acode/…) are commits too: kept, so long as every one of them holds no file either.
     // The empty tree is hashed from empty input, not from os.devNull: Git for Windows refuses \\.\nul as a path, so no made
     // folder ever counted as empty there (public CI, v0.4.11).
     const [branches, subject, trees, empty, copies] = await Promise.all([g(["rev-list", "--branches"]), g(["log", "-1", "--format=%s"]), g(["log", "--all", "--format=%T"]), g(["hash-object", "-t", "tree", "--stdin"]), g(["worktree", "list", "--porcelain"])]);

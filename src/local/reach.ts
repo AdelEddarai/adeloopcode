@@ -34,7 +34,7 @@ const KEY = (p: string) => `acode:reach:${p}`;
 export const relayedPorts = new Set<number>();
 
 /** ACode's relay, unless ACODE_RELAY names another (wss://…/api/relay) or says "off". */
-export const DEFAULT_RELAY = "wss://www.app.tryfridaywork.com/api/relay";
+export const DEFAULT_RELAY = "wss://www.app.acode.work/api/relay";
 export const relayBase = (env: NodeJS.ProcessEnv): string | null => {
   const v = env.ACODE_RELAY?.trim();
   if (v === "off" || v === "0") return null;
@@ -102,7 +102,7 @@ export class ReachHome {
     this.stopped = false;
     if (this.ws) return;
     const { id, secret } = await this.identity();
-    const ws = new WebSocket(`${this.o.relay}/home?id=${id}`, { headers: { "x-friday-secret": secret }, handshakeTimeout: 15_000 });
+    const ws = new WebSocket(`${this.o.relay}/home?id=${id}`, { headers: { "x-acode-secret": secret }, handshakeTimeout: 15_000 });
     this.ws = ws;
     ws.on("open", () => {
       this.connected = true;
@@ -139,7 +139,7 @@ export class ReachHome {
   private open(id: string, secret: string, n: string): void {
     const port = this.o.port();
     if (!port) return;
-    const ws = new WebSocket(`${this.o.relay}/stream/${n}?id=${id}`, { headers: { "x-friday-secret": secret }, handshakeTimeout: 15_000 });
+    const ws = new WebSocket(`${this.o.relay}/stream/${n}?id=${id}`, { headers: { "x-acode-secret": secret }, handshakeTimeout: 15_000 });
     const sock = net.connect(port, "127.0.0.1");
     const pair = { ws, sock };
     this.streams.add(pair);

@@ -17,7 +17,7 @@ const ivy = { lane: "l-ivy", name: "Ivy" };
 const rex = { lane: "l-rex", name: "Rex" };
 
 async function withStore(fn: (s: ArtifactStore) => Promise<void>) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "friday-artifacts-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "acode-artifacts-"));
   try {
     await fn(new ArtifactStore(dir));
   } finally {
@@ -99,17 +99,17 @@ test("the tools: made, listed, read, changed by title, noted; a page must be HTM
   }));
 
 test("a mate typing into an artifact: which one, the passage, and what it has typed so far", () => {
-  assert.equal(artifactAct("mcp__friday__edit_artifact"), "edit");
+  assert.equal(artifactAct("mcp__acode__edit_artifact"), "edit");
   assert.equal(artifactAct("make_artifact"), "make");
   assert.equal(artifactAct("list_artifacts"), "list");
   assert.equal(artifactAct("Edit"), null);
   assert.deepEqual({ ...partialString('{"a":"he\\"llo","b":"wor', "b"), end: 0 }, { value: "wor", open: true, end: 0 });
   assert.equal(partialString('{"a":"x\\', "a")!.value, "x", "an escape cut in half");
   const p = '{"artifact":"Launch brief","edits":[{"find":"38%","replace":"41% of their wee';
-  assert.deepEqual(artifactDraft("mcp__friday__edit_artifact", p), { act: "edit", ref: "Launch brief", find: "38%", typing: "41% of their wee", replace: "41% of their wee", open: true });
+  assert.deepEqual(artifactDraft("mcp__acode__edit_artifact", p), { act: "edit", ref: "Launch brief", find: "38%", typing: "41% of their wee", replace: "41% of their wee", open: true });
   assert.equal(artifactDraft("edit_artifact", '{"artifact":"Laun'), null, "not named yet");
   assert.deepEqual(artifactDraft("make_artifact", '{"kind":"doc","title":"Pricing","content":"# Pri'), { act: "make", ref: "Pricing", kind: "doc", typing: "# Pri" });
-  assert.equal(draftingWords("mcp__friday__make_artifact", '{"kind":"doc","title":"Pricing"'), "Making Pricing");
+  assert.equal(draftingWords("mcp__acode__make_artifact", '{"kind":"doc","title":"Pricing"'), "Making Pricing");
   assert.equal(draftingWords("edit_artifact", '{"artifact":"Launch brief"'), "Changing Launch brief");
   // Two edits: the pointer is on the second once its passage is quoted whole.
   const two = '{"artifact":"B","edits":[{"find":"one","replace":"1"},{"find":"two","replace":"2 and';
@@ -146,7 +146,7 @@ test("Claude Code writing an artifact's text: the pointer follows past where a f
   const parse = claude.parser({ prompt: "hi", system: "", mode: "full" } as unknown as TurnSpec);
   const feed = (m: unknown) => parse(JSON.stringify(m));
   feed({ type: "stream_event", event: { type: "message_start" } });
-  feed({ type: "stream_event", event: { type: "content_block_start", index: 0, content_block: { type: "tool_use", name: "mcp__friday__make_artifact" } } });
+  feed({ type: "stream_event", event: { type: "content_block_start", index: 0, content_block: { type: "tool_use", name: "mcp__acode__make_artifact" } } });
   const big = "x".repeat(5000);
   let last: AdapterOut | undefined;
   for (const c of ['{"kind":"doc","title":"Plan","content":"', big, "THE END"]) {
@@ -233,7 +233,7 @@ test("the four kinds: an old kind read as one of them, a table changed by row an
 });
 
 test("the tools on the four kinds: made with its format, a table's cell set by name and marked a row at a time, a question answered", async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "friday-art-kinds-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "acode-art-kinds-"));
   const store = new ArtifactStore(dir);
   const crew = [{ lane: "l1", name: "Ivy" }, { lane: "l2", name: "Rex" }];
   const tools = artifactTools(store, async (_sid, lane) => ({ sid: "s1", who: crew.find((c) => c.lane === lane) ?? crew[0]!, crew }));

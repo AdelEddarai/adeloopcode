@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 // A teammate's pull request checked out on the side (Arun, 2026-11-19, wave 3: "their branch checked out on the side"): a copy of its
 // own, the person's checkout untouched, the same copy used again, and what it is of kept in it.
-const tmp = mkdtempSync(path.join(os.tmpdir(), "friday-pr-checkout-"));
+const tmp = mkdtempSync(path.join(os.tmpdir(), "acode-pr-checkout-"));
 process.env.ACODE_WORKTREES = path.join(tmp, "worktrees");
 process.env.GH_TOKEN = "test-token";
 const { prCheckout, prDiff, prKeep, prKept, isOwnCheckout } = await import("../src/runner/git.js");
@@ -110,21 +110,21 @@ function repoWithPr(name: string, base: string, numbers: number[]) {
 test("a fork's #5 and its upstream's #5, or two clones of one repository, are different copies; a reused one is the same pull request of the same repository", async () => {
   const r = repoWithPr("collide", "main", [5]);
   const mine = r.clone;
-  const upstream = "https://github.com/splashxmoon/friday/pull/5";
-  const fork = "https://github.com/me/friday/pull/5";
-  const a = await prCheckout(mine, { name: "splashxmoon-friday-pr5", number: 5, base: "main", url: upstream });
+  const upstream = "https://github.com/splashxmoon/acode/pull/5";
+  const fork = "https://github.com/me/acode/pull/5";
+  const a = await prCheckout(mine, { name: "splashxmoon-acode-pr5", number: 5, base: "main", url: upstream });
   await prKeep(a.dir, JSON.stringify({ url: upstream }));
   // Same folder-name prefix (the older naming without the owner), other owner: not the first one's.
-  const b = await prCheckout(mine, { name: "splashxmoon-friday-pr5", number: 5, base: "main", url: fork });
+  const b = await prCheckout(mine, { name: "splashxmoon-acode-pr5", number: 5, base: "main", url: fork });
   assert.notEqual(b.dir, a.dir, "a copy is of one owner's pull request");
   assert.equal(b.reused, false);
   await prKeep(b.dir, JSON.stringify({ url: fork }));
-  assert.equal((await prCheckout(mine, { name: "splashxmoon-friday-pr5", number: 5, base: "main", url: fork })).dir, b.dir);
-  assert.equal((await prCheckout(mine, { name: "splashxmoon-friday-pr5", number: 5, base: "main", url: "https://github.com/SPLASHXMOON/FRIDAY/pull/5" })).dir, a.dir, "owner and repository compare without case");
+  assert.equal((await prCheckout(mine, { name: "splashxmoon-acode-pr5", number: 5, base: "main", url: fork })).dir, b.dir);
+  assert.equal((await prCheckout(mine, { name: "splashxmoon-acode-pr5", number: 5, base: "main", url: "https://github.com/SPLASHXMOON/ACODE/pull/5" })).dir, a.dir, "owner and repository compare without case");
   // A second clone of the same repository: the copy belongs to the first clone's repository, so this makes its own.
   const other = path.join(tmp, "collide-clone2");
   git(tmp, "clone", "-q", r.origin, other);
-  const c = await prCheckout(other, { name: "splashxmoon-friday-pr5", number: 5, base: "main", url: upstream });
+  const c = await prCheckout(other, { name: "splashxmoon-acode-pr5", number: 5, base: "main", url: upstream });
   assert.notEqual(c.dir, a.dir);
   assert.equal(c.reused, false);
   assert.equal(git(c.dir, "rev-parse", "HEAD"), r.heads[5]);

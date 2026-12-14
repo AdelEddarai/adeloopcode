@@ -30,7 +30,7 @@ const callName = (s: string) => s.replace(/[^A-Za-z0-9_-]/g, "_");
 
 /** The server a tool call's `mcp__<server>__…` names, among those handed to the tools. */
 async function serverNamed(name: string): Promise<Mounted | null> {
-  const all = await mountedServers("friday").catch(() => [] as Mounted[]);
+  const all = await mountedServers("acode").catch(() => [] as Mounted[]);
   return all.find((m) => m.name === name || callName(m.name) === name) ?? null;
 }
 

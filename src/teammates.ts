@@ -31,22 +31,22 @@ import { memoryRead } from "./mate-memory.js";
  *
  * Or on one of the person's own models (Settings › Your models: an OpenAI-format server such as Ollama or LM Studio, or a
  * provider on their key), through ACode Code (Arun, 2026-10-27: "be able to run your own models and stuff for teammates as
- * well"): `tool` "friday", `model` that model's id. Its lane is driven by ACode's own agent loop (agent/runtime.ts laneOwn) in
+ * well"): `tool` "acode", `model` that model's id. Its lane is driven by ACode's own agent loop (agent/runtime.ts laneOwn) in
  * its folder, lent by a runner with no coding tool behind it; it has no usage limits of ACode's, so no backup and no switch.
  *
  */
 
 /**
- * What a teammate runs on: one of the person's coding tools, or "friday", ACode Code on one of their own models (`model`).
+ * What a teammate runs on: one of the person's coding tools, or "acode", ACode Code on one of their own models (`model`).
  * A record from before own models has a coding tool, which still reads as one.
  */
-export type MateTool = EngineTool | "friday";
+export type MateTool = EngineTool | "acode";
 
 /** Whether a teammate runs on one of the person's own models, through ACode Code, rather than on a coding tool. */
-export const onOwnModel = (t: { tool: MateTool }): t is { tool: "friday" } => t.tool === "friday";
+export const onOwnModel = (t: { tool: MateTool }): t is { tool: "acode" } => t.tool === "acode";
 
 /** What a teammate runs on, in words for its note and the agents' lists: its coding tool, or the person's own model. */
-export const runsOnName = (t: { tool: MateTool }): string => (t.tool === "friday" ? "own model, through ACode Code" : ENGINE_NAMES[t.tool]);
+export const runsOnName = (t: { tool: MateTool }): string => (t.tool === "acode" ? "own model, through ACode Code" : ENGINE_NAMES[t.tool]);
 
 export interface Teammate {
   id: string;
@@ -54,7 +54,7 @@ export interface Teammate {
   /** What it is for, in the person's words: its standing instructions. */
   role: string;
   tool: MateTool;
-  /** One of its tool's own models; empty is the tool's default. On "friday", the person's own model it runs on (`own:<them>:<id>`). */
+  /** One of its tool's own models; empty is the tool's default. On "acode", the person's own model it runs on (`own:<them>:<id>`). */
   model?: string;
   /** The tool it switches to when its own runs out of usage (limit), to carry the work on; absent is the other of Claude Code and Codex. */
   backup?: EngineTool;
@@ -228,7 +228,7 @@ export interface Room {
    */
   work?: { cwd: string; carry?: boolean; from: string };
   /**
-   * The repo its work is on, and the branch that work starts from (splashxmoon/friday-code#24): a reference each crew mate's own copy
+   * The repo its work is on, and the branch that work starts from (AdelEddarai/adeloopcode#24): a reference each crew mate's own copy
    * is found by (room-project.ts), never a checkout or the room's folder. Absent: No project. Named rooms only, not threads.
    */
   project?: RoomProject;
@@ -289,7 +289,7 @@ export { checkInDue, checkInText, cleanCheckIn, describeCheckIn, keepRunState, M
  * tool's, never lent to another), and what it ran on before to go back to. Null when there is nothing to switch to.
  */
 export function onBackup<T extends Teammate>(t: T, resetsAt: number | null, now = Date.now(), pick?: EngineTool): (T & { tool: EngineTool }) | null {
-  if (t.tool === "friday") return null;
+  if (t.tool === "acode") return null;
   const to = pick ?? backupOf(t);
   if (to === t.tool) return null;
   const routes = ENGINE_MODEL_INFO[to].some((m) => m.id === "auto");
@@ -375,8 +375,9 @@ export function cleanTeammate(body: Record<string, unknown>, tools: readonly str
   // Letters, digits, spaces and . _ - ' only: a name is how it is @-named, and "C++" or "Nova!" never could be.
   const name = s(body.name, 40).replace(/[^\p{L}\p{N} ._'-]+/gu, "").replace(/\s+/g, " ").trim();
   if (!name) throw new Error("Give your teammate a name: letters, numbers and spaces.");
-  const tool = s(body.tool, 20) as MateTool;
-  const own = tool === "friday";
+  const toolRaw = s(body.tool, 20);
+  const tool = (toolRaw === "friday" ? "acode" : toolRaw) as MateTool; // "friday" in a teammate kept before the rename
+  const own = tool === "acode";
   if (!own && !tools.includes(tool)) throw new Error("Pick which coding tool it runs on.");
   // On the person's own model: one of theirs, by its id, and never somebody else's (Arun, 2026-10-27: "be able to run your own
   // models and stuff for teammates as well"). A coding tool's model is its own name, never an own model's id.
@@ -426,7 +427,7 @@ export async function makeFolder(folder: string): Promise<void> {
  */
 export function teammateNote(t: Teammate, team: readonly Pick<Teammate, "name" | "tool" | "role">[], room?: { name: string; with: string[]; purpose?: string; /** The Team room's session, where the rest of the team is reached. */ team?: string; /** One of its own threads with the person, not a room. */ thread?: boolean; /** Folders the room adds for its crew mates (Room.folders). */ folders?: string[] }, memory = "", copy?: { repo: string; path: string; branch: string }, /** Said another way where ACode keeps it elsewhere: who it is, and where its memory is and how it adds to it. */ kept?: { intro: string; memory: string; how: string }): string {
   const others = team.filter((o) => o.name !== t.name);
-  const who = (o: Pick<Teammate, "name" | "tool" | "role">) => `${o.name} (${o.tool === "friday" ? "own model" : ENGINE_NAMES[o.tool]}${o.role ? `: ${o.role.split("\n")[0]!.slice(0, 80)}` : ""})`;
+  const who = (o: Pick<Teammate, "name" | "tool" | "role">) => `${o.name} (${o.tool === "acode" ? "own model" : ENGINE_NAMES[o.tool]}${o.role ? `: ${o.role.split("\n")[0]!.slice(0, 80)}` : ""})`;
   // In a room only its members are lanes beside it, reachable with message_agent; the rest of the team is in the Team room
   // (2026-10-28 audit: a room's note offered the whole team, and message_agent to one not there failed).
   const here = room ? others.filter((o) => room.with.includes(o.name)) : others;

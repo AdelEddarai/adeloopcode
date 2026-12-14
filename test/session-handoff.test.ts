@@ -33,7 +33,7 @@ const git = (cwd: string, ...args: string[]) =>
   );
 
 async function setUp(t: { after: (f: () => Promise<void>) => void }) {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-handoff-"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-handoff-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const origin = path.join(root, "origin.git");
   const mine = path.join(root, "mine");
@@ -204,7 +204,7 @@ test("picking up: their clone is checked without being changed, and the agent is
 
 test("a handoff file is read carefully: not a commit isn't used as one, a newer ACode's says so", () => {
   const b = readHandoff({
-    friday: "handoff",
+    acode: "handoff",
     version: 1,
     title: "x",
     repo: { base: "abc123; rm -rf ~", remote: "https://u:p@github.com/a/b" },
@@ -212,7 +212,7 @@ test("a handoff file is read carefully: not a commit isn't used as one, a newer 
   assert.equal(b.repo.base, undefined);
   assert.equal(b.repo.remote, "https://github.com/a/b");
   assert.match(
-    readHandoff({ friday: "handoff", version: 9 }) as string,
+    readHandoff({ acode: "handoff", version: 9 }) as string,
     /newer ACode/,
   );
   assert.match(readHandoff("nope") as string, /isn't JSON/);

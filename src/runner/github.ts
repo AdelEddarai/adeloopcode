@@ -21,7 +21,7 @@ const HOST = "github.com";
 const SCOPES = "repo read:org workflow";
 const RECORD = () => path.join(acodeHome(), "github.json");
 
-export type TokenSource = "env" | "gh" | "git" | "friday";
+export type TokenSource = "env" | "gh" | "git" | "acode";
 interface Found {
   token: string;
   source: TokenSource;
@@ -110,7 +110,7 @@ async function find(): Promise<Found | null> {
   const pass = fill.out.match(/^password=(.+)$/m)?.[1]?.trim();
   if (pass) return { token: pass, source: "git" };
   const saved = await readSaved();
-  if (saved?.token) return { token: saved.token, source: "friday" };
+  if (saved?.token) return { token: saved.token, source: "acode" };
   return null;
 }
 
@@ -132,7 +132,7 @@ export function machineToken(): Promise<Found | null> {
  */
 export async function authEnv(): Promise<Record<string, string>> {
   const found = await machineToken();
-  if (!found || found.source !== "friday") return {};
+  if (!found || found.source !== "acode") return {};
   return {
     ACODE_GH_TOKEN: found.token,
     GH_TOKEN: found.token,
@@ -150,7 +150,7 @@ export function forgetToken(): void {
 
 // ACODE_GITHUB_API: a stand-in GitHub for the end-to-end tests (e2e/local-eng-a.spec.ts), never set in use.
 const apiBase = () => process.env.ACODE_GITHUB_API || "https://api.github.com";
-const headers = (token: string) => ({ Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "friday" });
+const headers = (token: string) => ({ Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "acode" });
 
 let who: { token: string; at: number; login: string; avatar: string } | null = null;
 async function whoAmI(token: string): Promise<{ login: string; avatar: string } | { status: number }> {
@@ -178,13 +178,13 @@ export async function githubStatus(): Promise<GithubStatus> {
     return { connected: false, ghInstalled, source: found.source, error: me.status === 401 ? "GitHub no longer accepts the login on this computer. Connect again." : "GitHub didn't answer. Try again in a moment." };
   }
   const saved = await readSaved();
-  const managed = !!saved && saved.login === me.login && ((found.source === "git" && !!saved.git) || (found.source === "gh" && !!saved.gh) || found.source === "friday");
+  const managed = !!saved && saved.login === me.login && ((found.source === "git" && !!saved.git) || (found.source === "gh" && !!saved.gh) || found.source === "acode");
   return { connected: true, login: me.login, avatar: me.avatar, source: found.source, managed, ghInstalled };
 }
 
 const form = (o: Record<string, string>) => new URLSearchParams(o).toString();
 async function post(url: string, body: Record<string, string>): Promise<Record<string, unknown>> {
-  const r = await fetch(url, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "friday" }, body: form(body), signal: AbortSignal.timeout(15_000) });
+  const r = await fetch(url, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "acode" }, body: form(body), signal: AbortSignal.timeout(15_000) });
   return (await r.json().catch(() => ({}))) as Record<string, unknown>;
 }
 

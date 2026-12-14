@@ -23,7 +23,7 @@ test("a picture from the web in an answer is not fetched until asked for, and sa
     assert.match(out, /a chart from evil\.example\./);
     assert.match(out, /<button type="button" class="link-btn"[^>]*>Show it<\/button>/);
   }
-  assert.match(answer("![x](https://friday.example@evil.example/c.png)"), /from evil\.example\./, "the host it would really be asked of");
+  assert.match(answer("![x](https://acode.example@evil.example/c.png)"), /from evil\.example\./, "the host it would really be asked of");
 });
 
 test("ACode's own pictures still show at once", () => {

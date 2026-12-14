@@ -138,4 +138,4 @@ export function folderItems(id: string, f: CrewFolders, save: (n: CrewFolders) =
 }
 
 /** Dragging a crew mate or a room onto a folder: what is being dragged, by its key. */
-export const DRAG_TYPE = "application/x-friday-crew";
+export const DRAG_TYPE = "application/x-acode-crew";

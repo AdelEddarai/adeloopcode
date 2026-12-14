@@ -2,7 +2,7 @@
  * Whether this copy of the desktop app can replace itself, apart from Electron (desktop-update.ts asks; tests read it plainly).
  *
  * On Linux the updater can only swap an AppImage, which its runtime marks with APPIMAGE (the file's path). ACode unpacked from
- * one and installed by a package manager (the AUR's friday-bin, #47) has no AppImage to swap: the check went round from
+ * one and installed by a package manager (the AUR's acode-bin, #47) has no AppImage to swap: the check went round from
  * "checking" to "The update stopped downloading" and back for good (Efer-Eder, 2026-11-26, testing the AUR package). There the
  * package manager updates ACode, so the app says so and doesn't try.
  */

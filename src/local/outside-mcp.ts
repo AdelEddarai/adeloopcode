@@ -10,7 +10,7 @@ import { OUTSIDE_INSTRUCTIONS, OUTSIDE_TOOLS } from "../outside-agents.js";
  * ACode's MCP server for agents outside it (outside-agents.ts): Claude Code, Codex, Cursor and anything else that speaks MCP,
  * on this computer, started by that agent as a stdio server (Arun, 2026-10-30).
  *
- * Like the server ACode hands the agents inside it (runner/friday-mcp.ts SHIM), it is a small script with no dependencies,
+ * Like the server ACode hands the agents inside it (runner/acode-mcp.ts SHIM), it is a small script with no dependencies,
  * written beside ACode's data, that any Node runs (the desktop app's own, with ELECTRON_RUN_AS_NODE). It knows the tools, so
  * they list while ACode is closed, and nothing else: each call goes to the ACode running on this folder (running.json), at
  * 127.0.0.1 only, with the token in `outside-token` beside it. That file is this person's alone (0600): another account on the
@@ -49,14 +49,14 @@ const text = (t, isError) => ({ content: [{ type: "text", text: String(t ?? "") 
 const live = new Map();
 let agent = process.env.ACODE_AGENT_NAME || "";
 // Where ACode is now: read each call, since it may have started, stopped or moved port since. Only ever this computer.
-function friday() {
+function acode() {
   let url = "", token = "";
   try { url = JSON.parse(readFileSync(join(home, "running.json"), "utf8")).url || ""; } catch {}
   try { token = readFileSync(join(home, "${TOKEN_FILE}"), "utf8").trim(); } catch {}
   return /^http:\\/\\/127\\.0\\.0\\.1:\\d+$/.test(url) && token ? { url, token } : null;
 }
 async function call(name, args, signal) {
-  const f = friday();
+  const f = acode();
   if (!f) return text("ACode isn't running on this computer. Open ACode, then try again.", true);
   let r;
   try {
@@ -80,7 +80,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
   try {
     if (method === "initialize") {
       agent ||= params?.clientInfo?.title || params?.clientInfo?.name || "";
-      return out({ id, result: { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "friday", title: "ACode", version: "1" }, instructions: INSTRUCTIONS } });
+      return out({ id, result: { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "acode", title: "ACode", version: "1" }, instructions: INSTRUCTIONS } });
     }
     if (method === "ping") return out({ id, result: {} });
     if (method === "tools/list") return out({ id, result: { tools: TOOLS } });
@@ -132,16 +132,16 @@ const shellWord = (s: string, win = process.platform === "win32") => (/^[\w@%+=:
  */
 export function outsideSetup(c: OutsideCommand): { claude: { line: string; argv: string[] }; codex: { line: string; toml: string; argv: string[] }; cursor: { json: string; file: string }; stdio: { line: string } } {
   const envFlags = Object.entries(c.env).flatMap(([k, v]) => ["--env", `${k}=${v}`]);
-  const claude = ["claude", "mcp", "add", "friday", "--scope", "user", ...envFlags, "--", c.command, ...c.args];
-  const codex = ["codex", "mcp", "add", "friday", ...envFlags, "--", c.command, ...c.args];
+  const claude = ["claude", "mcp", "add", "acode", "--scope", "user", ...envFlags, "--", c.command, ...c.args];
+  const codex = ["codex", "mcp", "add", "acode", ...envFlags, "--", c.command, ...c.args];
   const toml = [
-    "[mcp_servers.friday]",
+    "[mcp_servers.acode]",
     `command = ${JSON.stringify(c.command)}`,
     `args = [${c.args.map((a) => JSON.stringify(a)).join(", ")}]`,
     ...(Object.keys(c.env).length ? [`env = { ${Object.entries(c.env).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join(", ")} }`] : []),
     "tool_timeout_sec = 660",
   ].join("\n");
-  const cursor = JSON.stringify({ mcpServers: { friday: { command: c.command, args: c.args, ...(Object.keys(c.env).length ? { env: c.env } : {}) } } }, null, 2);
+  const cursor = JSON.stringify({ mcpServers: { acode: { command: c.command, args: c.args, ...(Object.keys(c.env).length ? { env: c.env } : {}) } } }, null, 2);
   return {
     claude: { line: claude.map((w) => shellWord(w)).join(" "), argv: claude },
     codex: { line: codex.map((w) => shellWord(w)).join(" "), toml, argv: codex },
@@ -152,7 +152,7 @@ export function outsideSetup(c: OutsideCommand): { claude: { line: string; argv:
 }
 
 /**
- * `friday mcp`: the server on this terminal's stdin and stdout, for an agent pointed at the command rather than the script. The
+ * `acode mcp`: the server on this terminal's stdin and stdout, for an agent pointed at the command rather than the script. The
  * script is written beside ACode's data (ACODE_HOME, else ~/.acode) and run here, so both ways are the same server.
  */
 export async function serveOutsideMcp(home = path.resolve(process.env.ACODE_HOME || path.join(acodeHome()))): Promise<void> {

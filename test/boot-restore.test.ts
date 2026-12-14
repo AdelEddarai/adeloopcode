@@ -9,7 +9,7 @@ import path from "node:path";
 import test from "node:test";
 
 // Nothing on this computer is started or read: the coding tools point nowhere, and their folders are under a scratch home.
-const scratch = await mkdtemp(path.join(tmpdir(), "friday-boot-"));
+const scratch = await mkdtemp(path.join(tmpdir(), "acode-boot-"));
 process.env.ACODE_STATE_DIR = path.join(scratch, "state");
 process.env.ACODE_WORKTREES = path.join(scratch, "worktrees");
 process.env.ACODE_CLAUDE_BIN = path.join(scratch, "no-claude");
@@ -26,21 +26,21 @@ test.after(() => rm(scratch, { recursive: true, force: true }));
 const me = { id: "local", name: "Me", kind: "human" } as const;
 const tool = { id: "engine:local", name: "Me's Claude Code", kind: "agent" } as const;
 
-async function friday(home: string, restoreAfter?: Promise<unknown>) {
+async function acode(home: string, restoreAfter?: Promise<unknown>) {
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" }, ...(restoreAfter ? { restoreAfter } : {}) } });
-  const post = (p: string, body: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<{ sessionId: string }>);
+  const post = (p: string, body: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<{ sessionId: string }>);
   return { kv, app, post, close: async () => (await app.close(), await kv.close()) };
 }
 
 test("the server answers before what was going is brought back; only sessions that had something going are read; a message to a lane not back yet waits for it", async (t) => {
   const home = path.join(scratch, "home1");
   const gone = path.join(scratch, "a-folder-since-deleted");
-  const first = await friday(home);
+  const first = await acode(home);
   await first.app.restored;
   // Working when ACode closed: its tool attached (by a ACode since gone) and a run under way.
   const working = (await first.post("/api/sessions", { title: "Working" })).sessionId;
-  await first.app.store.append(working, me, { type: "engine.attached", engine: { tool: "claude", cwd: gone, hostId: "local", hostName: "Me", mode: "full", node: "a-friday-gone" } });
+  await first.app.store.append(working, me, { type: "engine.attached", engine: { tool: "claude", cwd: gone, hostId: "local", hostName: "Me", mode: "full", node: "a-acode-gone" } });
   await first.app.core.handle(working, { id: "local", name: "Me" }, { type: "instruct", text: "Fix the login bug." });
   const asked = (await first.app.store.events(working)).findLast((e) => e.body.type === "instruction")!.seq;
   await first.app.store.appendAll(working, tool, [{ type: "run.started", causedBy: asked }, { type: "instructions.delivered", seqs: [asked] }]);
@@ -64,7 +64,7 @@ test("the server answers before what was going is brought back; only sessions th
   t.after(() => void (LogStore.prototype.warm = warm));
   let go!: () => void;
   const gate = new Promise<void>((r) => (go = r));
-  const second = await friday(home, gate);
+  const second = await acode(home, gate);
   t.after(() => second.close());
   assert.equal((await fetch(`${second.app.url}/api/info`)).ok, true, "answering");
   assert.deepEqual(read, [], "no session's log read to start");
@@ -90,11 +90,11 @@ test("the server answers before what was going is brought back; only sessions th
 
 test("a session looked over twice at once (ACode starting, a page opening it) is said offline once", async (t) => {
   const home = path.join(scratch, "home2");
-  const f = await friday(home);
+  const f = await acode(home);
   t.after(() => f.close());
   await f.app.restored;
   const sid = (await f.post("/api/sessions", { title: "Twice" })).sessionId;
-  await f.app.store.append(sid, me, { type: "engine.attached", engine: { tool: "claude", cwd: scratch, hostId: "local", hostName: "Me", mode: "full", node: "a-friday-gone" } });
+  await f.app.store.append(sid, me, { type: "engine.attached", engine: { tool: "claude", cwd: scratch, hostId: "local", hostName: "Me", mode: "full", node: "a-acode-gone" } });
   await Promise.all([f.app.hub.reap(sid, false), f.app.hub.reap(sid), f.app.hub.reap(sid, false)]);
   const events = await f.app.store.events(sid);
   assert.equal(events.filter((e) => e.body.type === "engine.detached").length, 1);
@@ -102,7 +102,7 @@ test("a session looked over twice at once (ACode starting, a page opening it) is
 
 test("what has something going is kept on the list as it is written, and taken off once nothing is", async (t) => {
   const home = path.join(scratch, "home3");
-  const f = await friday(home);
+  const f = await acode(home);
   t.after(() => f.close());
   await f.app.restored;
   assert.deepEqual(await f.app.store.liveSessions(), [], "filled at the first start (nothing then)");

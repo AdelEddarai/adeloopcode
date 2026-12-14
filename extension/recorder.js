@@ -1,10 +1,10 @@
-// Friday for Chrome, in the page's own world: what the page says went wrong (its console errors and warnings, uncaught errors,
+// ACode for Chrome, in the page's own world: what the page says went wrong (its console errors and warnings, uncaught errors,
 // rejected promises, and requests that failed), kept so a crew mate building a web app can ask for them (the chrome tool's
 // console). Put only into tabs in a crew mate's or a room's group (background.js listen), never into the person's own tabs, and
 // read only by the content script there when a mate asks. The last 100, the same line counted rather than kept twice.
 (() => {
-  if (window.__fridayRecorder) return;
-  window.__fridayRecorder = true;
+  if (window.__acodeRecorder) return;
+  window.__acodeRecorder = true;
   const list = [];
   const keep = (kind, text, where = "") => {
     const t = String(text).slice(0, 1200);
@@ -57,5 +57,5 @@
     this.addEventListener("loadend", () => this.status >= 400 || this.status === 0 ? keep("Request failed", `${this.status || "no answer"} ${String(method).toUpperCase()} ${url}`) : undefined);
     return open.call(this, method, url, ...rest);
   };
-  document.addEventListener("friday-console-ask", () => document.dispatchEvent(new CustomEvent("friday-console", { detail: JSON.stringify(list) })));
+  document.addEventListener("acode-console-ask", () => document.dispatchEvent(new CustomEvent("acode-console", { detail: JSON.stringify(list) })));
 })();

@@ -58,7 +58,7 @@ test("a phone's key and token are checked; the service is ACode's unless one is 
   assert.deepEqual(pushOf({ token: "AB".repeat(32), key: key.toString("base64url"), env: "sandbox" }), { token: "ab".repeat(32), env: "sandbox", key: key.toString("base64") });
   assert.equal(pushOf({ token: "not hex", key: key.toString("base64") }), null);
   assert.equal(pushOf({ token: "ab".repeat(32), key: "short" }), null);
-  assert.equal(relayFromEnv({}), "https://www.app.tryfridaywork.com/api/push/relay");
+  assert.equal(relayFromEnv({}), "https://www.app.acode.work/api/push/relay");
   assert.equal(relayFromEnv({ ACODE_PUSH_RELAY: "https://push.example.com/relay" }), "https://push.example.com/relay");
   assert.equal(relayFromEnv({ ACODE_PUSH_RELAY: "off" }), null);
 });

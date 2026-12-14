@@ -46,7 +46,7 @@ export function shownInCode(sid: string): boolean {
 }
 
 /**
- * Opens a wait where it lives. App's friday:open-session handler routes it (a Code chat in Code, in its folder; a session of
+ * Opens a wait where it lives. App's acode:open-session handler routes it (a Code chat in Code, in its folder; a session of
  * the list on Agents), so the routing is kept in that one place.
  */
 export function openWaiting(sid: string, invite?: string): void {

@@ -255,7 +255,7 @@ export function ColourThemesRow() {
   const share = (t: CustomTheme) => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([themeFile(t)], { type: "application/json" }));
-    a.download = `${t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme"}.friday-theme.json`;
+    a.download = `${t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme"}.acode-theme.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
@@ -561,7 +561,7 @@ export function AwayControl(p: { on?: boolean; setOn?: (v: boolean) => void; per
           size="sm"
           onClick={() => {
             try {
-              const n = new Notification("ACode", { body: "Notifications are on. You'll get one when an agent needs you or finishes while you're in another app.", tag: "friday-test" });
+              const n = new Notification("ACode", { body: "Notifications are on. You'll get one when an agent needs you or finishes while you're in another app.", tag: "acode-test" });
               n.onclick = () => (window.focus(), n.close());
             } catch {
               setPerm("denied");
@@ -687,10 +687,10 @@ export function BackupRow() {
     const blob = new Blob([JSON.stringify(exportPrefs(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "friday-settings.json";
+    a.download = "acode-settings.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    setNote({ ok: true, text: "Saved friday-settings.json." });
+    setNote({ ok: true, text: "Saved acode-settings.json." });
   };
   const upload = async (f: File | undefined) => {
     if (!f) return;

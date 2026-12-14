@@ -15,7 +15,7 @@ const APPEND = "redis.call('RPUSH', KEYS[1], ARGV[1]) return redis.call('LLEN', 
 const SET_IN_PLACE = "redis.call('LSET', KEYS[1], tonumber(ARGV[1]), ARGV[2]) return 1";
 
 async function home(t: { after(fn: () => Promise<void>): void }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-kv-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-kv-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }

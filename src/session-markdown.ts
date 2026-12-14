@@ -61,4 +61,4 @@ export function sessionMarkdown(title: string, events: SessionEvent[], laneName:
 
 /** A file name for it: the title in plain letters, dated. */
 export const markdownFileName = (title: string, ts = Date.now()) =>
-  `${(title || "friday-session").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "friday-session"}-${new Date(ts).toISOString().slice(0, 10)}.md`;
+  `${(title || "acode-session").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "acode-session"}-${new Date(ts).toISOString().slice(0, 10)}.md`;

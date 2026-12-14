@@ -128,14 +128,14 @@ test("handed in without proof: it is told to post it, and the proof says what it
   // ACode's check couldn't run there (a Manual machine): no checks still.
   await m.add({ type: "board.checked", id: "a", lane: "lb", command: "npm run typecheck", ok: true, output: "Manual mode", skipped: true }, "lb");
   p = taskProof(m.events, "a")!;
-  assert.deepEqual(p.checks, [{ command: "npm run typecheck", ok: true, by: "friday", skipped: true }]);
+  assert.deepEqual(p.checks, [{ command: "npm run typecheck", ok: true, by: "acode", skipped: true }]);
   assert.deepEqual(p.missing, ["a self-review", "checks"]);
   // Posted late, still before anyone took it again: it counts. ACode's failed check leads, with what it printed.
   await m.mesh.call("s", "lb", "post_proof", { id: "a", done: "Fixed the copy.", checked: "Read it.", unsure: "Nothing" });
   await m.add({ type: "board.checked", id: "a", lane: "lb", command: "npm run typecheck", ok: false, output: "src/a.ts(3,1): error TS2304" }, "lb");
   p = taskProof(m.events, "a")!;
   assert.deepEqual(p.missing, []);
-  assert.deepEqual(p.checks, [{ command: "npm run typecheck", ok: false, by: "friday", output: "src/a.ts(3,1): error TS2304" }]);
+  assert.deepEqual(p.checks, [{ command: "npm run typecheck", ok: false, by: "acode", output: "src/a.ts(3,1): error TS2304" }]);
   assert.match(proofSummary(p), /^ACode's check failed/);
 });
 

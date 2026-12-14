@@ -13,7 +13,7 @@ import { isLocal } from "./edition.js";
 type State = { on: boolean; told: boolean; offBy: string | null };
 
 /** Where the README says exactly what is sent. */
-export const WHAT = "https://github.com/splashxmoon/friday-code#privacy";
+export const WHAT = "https://github.com/AdelEddarai/adeloopcode#privacy";
 
 let now: State | null = null;
 const subs = new Set<() => void>();

@@ -71,7 +71,7 @@ test("voice: what Whisper writes is cleaned for the box, and told the session's 
   assert.equal(cleanText(" Thank you."), "", "made up from silence");
   assert.equal(cleanText(" Run the tests (music) now."), "Run the tests now.");
   assert.equal(joinParts([" first part. ", "", "second part."]), "first part. second part.");
-  assert.equal(promptFor({ repo: "friday", branch: "voice-input", text: "Fix the useEffect in price.ts" }), "Repo friday, branch voice-input. Fix the useEffect in price.ts");
+  assert.equal(promptFor({ repo: "acode", branch: "voice-input", text: "Fix the useEffect in price.ts" }), "Repo acode, branch voice-input. Fix the useEffect in price.ts");
   assert.equal(promptFor({}), "");
   // A long recording is cut at its quietest tenth of a second within the window.
   const levels = [5, 5, 1, 5, 5];
@@ -97,7 +97,7 @@ async function serve(t: { after(f: () => unknown): void }, handle: http.RequestL
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 
 test("voice: the model and its engine are downloaded once, pinned and checked, kept in models/, and served only from there", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-voice-models-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-voice-models-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   // A small model and engine of the real one's shape: the model from one host, transformers.js and its runtime from another.
   const body: Record<string, Buffer> = {
@@ -200,8 +200,8 @@ test("voice: the real model and engine are pinned, hashed, from Hugging Face and
 });
 
 test("voice: with your own key, the server sends the recording to that server's /audio/transcriptions with its key, which never reaches the page", async (t) => {
-  // runner/own-models.ts keeps them in ~/.friday/models.json: this test's, never the real one (USERPROFILE for Windows).
-  const home = await mkdtemp(path.join(tmpdir(), "friday-voice-key-"));
+  // runner/own-models.ts keeps them in ~/.acode/models.json: this test's, never the real one (USERPROFILE for Windows).
+  const home = await mkdtemp(path.join(tmpdir(), "acode-voice-key-"));
   const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
   t.after(async () => {
@@ -227,19 +227,19 @@ test("voice: with your own key, the server sends the recording to that server's 
   const models = new VoiceModels({ dir: path.join(home, "models") });
   const app = await serve(t, (req, res) => void voiceHttp(models, req, res, new URL(req.url!, "http://x")).then((done) => done || (res.writeHead(404), res.end())));
   const audio = wav(new Float32Array(16000));
-  const ask = (headers: Record<string, string>) => fetch(`${app}/api/voice/transcribe`, { method: "POST", headers: { "Content-Type": "audio/wav", "x-voice-own": model.id, "x-voice-model": "whisper-1", "x-voice-language": "en", "x-voice-prompt": encodeURIComponent("Repo friday, branch voice-input."), ...headers }, body: audio as BodyInit });
+  const ask = (headers: Record<string, string>) => fetch(`${app}/api/voice/transcribe`, { method: "POST", headers: { "Content-Type": "audio/wav", "x-voice-own": model.id, "x-voice-model": "whisper-1", "x-voice-language": "en", "x-voice-prompt": encodeURIComponent("Repo acode, branch voice-input."), ...headers }, body: audio as BodyInit });
 
   const r = await ask({});
   const said = await r.text();
   assert.equal(r.status, 200);
   assert.deepEqual(JSON.parse(said), { text: "Run the tests and fix what fails." });
-  assert.deepEqual(heard, [{ model: "whisper-1", language: "en", prompt: "Repo friday, branch voice-input.", bytes: audio.length, riff: "RIFF" }]);
+  assert.deepEqual(heard, [{ model: "whisper-1", language: "en", prompt: "Repo acode, branch voice-input.", bytes: audio.length, riff: "RIFF" }]);
   assert.ok(!said.includes(KEY));
 
   // A key the server refuses: said in ACode's words, the key never echoed back to the page.
-  const json = JSON.parse(await readFile(path.join(home, ".friday", "models.json"), "utf8")) as { models: { apiKey: string }[] };
+  const json = JSON.parse(await readFile(path.join(home, ".acode", "models.json"), "utf8")) as { models: { apiKey: string }[] };
   json.models[0]!.apiKey = "sk-wrong-key-98765";
-  await writeFile(path.join(home, ".friday", "models.json"), JSON.stringify(json));
+  await writeFile(path.join(home, ".acode", "models.json"), JSON.stringify(json));
   const bad = await ask({});
   const why = await bad.text();
   assert.equal(bad.status, 502);

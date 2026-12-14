@@ -37,7 +37,7 @@ const pidIn = async (file: string) => {
 };
 
 test("on quit, an agent's background command and a terminal's job end, and nothing started elsewhere does", { skip: process.platform === "win32", timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-owned-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-owned-"));
   const pids: number[] = [];
   t.after(async () => {
     for (const pid of pids) if (alive(pid)) process.kill(pid, "SIGKILL");
@@ -65,7 +65,7 @@ test("on quit, an agent's background command and a terminal's job end, and nothi
 });
 
 test("the same when the process just exits (a runner told to quit, its app gone)", { skip: process.platform === "win32", timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-owned-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-owned-"));
   let bg = 0;
   t.after(async () => {
     if (bg && alive(bg)) process.kill(bg, "SIGKILL");

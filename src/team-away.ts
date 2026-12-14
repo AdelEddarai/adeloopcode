@@ -163,11 +163,11 @@ function firstLine(s: string): string {
   return first.endsWith(":") && lines[1] ? `${first} ${plainText(lines[1])}` : first;
 }
 
-/** A branch named in a lead's wrap-up ("on friday/team-qa", "the shipping-fee branch", "branch `x`"), if one is. */
+/** A branch named in a lead's wrap-up ("on acode/team-qa", "the shipping-fee branch", "branch `x`"), if one is. */
 const NOT_BRANCH = new Set(["a", "an", "the", "local", "new", "own", "default", "feature", "separate", "same", "this", "that", "their", "your", "my", "one", "its", "his", "her", "our", "remote", "git", "each"]);
 export function branchIn(text: string): string | null {
   const t = text.replace(/[*_]/g, "");
-  for (const re of [/`((?:friday|feat|fix|feature)\/[\w./-]*\w)`/i, /\b((?:friday|feat|fix|feature)\/[\w./-]*\w)/i, /\bbranch\s+`?([\w][\w./-]*\w)`?/i, /`?([\w][\w./-]*\w)`?\s+branch\b/i]) {
+  for (const re of [/`((?:acode|feat|fix|feature)\/[\w./-]*\w)`/i, /\b((?:acode|feat|fix|feature)\/[\w./-]*\w)/i, /\bbranch\s+`?([\w][\w./-]*\w)`?/i, /`?([\w][\w./-]*\w)`?\s+branch\b/i]) {
     const m = re.exec(t);
     if (m && !NOT_BRANCH.has(m[1]!.toLowerCase())) return m[1]!;
   }
@@ -322,7 +322,7 @@ export function briefLine(b: TeamBrief): string {
 export const LOOP_EXCHANGES = 6;
 export const LOOP_WINDOW_MS = 30 * 60_000;
 /** ACode's own messaging tools: calling them is talking, not working. */
-const TALK = /^(?:mcp__friday__)?(?:message_agent|message_team|ask_agent|reply_to_agent|check_messages|post_update|wait_for_agent|list_agents|read_notes|list_tasks|wake_me_when|assign_task|steer_agent)$/;
+const TALK = /^(?:mcp__acode__)?(?:message_agent|message_team|ask_agent|reply_to_agent|check_messages|post_update|wait_for_agent|list_agents|read_notes|list_tasks|wake_me_when|assign_task|steer_agent)$/;
 const same = (a: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 400);
 export function loopBetween(events: readonly SessionEvent[], a: string, b: string, text: string, now = Date.now()): string | null {
   let exchanged = 0;

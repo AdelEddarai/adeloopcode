@@ -48,7 +48,7 @@ export function BudgetFields({ value, onChange, tool, model }: { value: MateBudg
         </div>
         <small className="tb-help">{priced ? "Tokens read fresh and written, wherever it works; cache reads aren't counted. Dollars at its model's API list price." : "Tokens read fresh and written, wherever it works. Its model has no known price, so only the token cap applies."}</small>
       </div>
-      {tool !== "friday" && (
+      {tool !== "acode" && (
         <div className="tb-row">
           <span className="tb-label">Plan's window</span>
           <div className="tb-ctl">

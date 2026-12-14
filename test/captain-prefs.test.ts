@@ -43,7 +43,7 @@ test("by default routine commands run and only shipping asks (crew-asks-only-imp
   assert.equal(commandRule("npm test", r).level, "allow");
   assert.equal(commandRule("npm install left-pad", r).level, "allow");
   assert.equal(commandRule("rm -rf build", r).level, "allow");
-  assert.equal(commandRule("git push origin friday/x", r).level, "ask");
+  assert.equal(commandRule("git push origin acode/x", r).level, "ask");
   assert.equal(commandRule("gh pr create --fill", r).level, "ask");
 });
 
@@ -61,7 +61,7 @@ test("a command is as strict as its strictest part, and kept-out paths are never
 test("kept-out globs match from the project root, inside a copy, and bare names at any depth", () => {
   assert.ok(keptOut("infra/main.tf", ["infra/**"]));
   assert.ok(keptOut("/Users/x/shop/infra/modules/a.tf", ["infra/**"]));
-  assert.ok(keptOut("/Users/x/.friday/worktrees/shop-2/infra/a.tf", ["infra/**"]));
+  assert.ok(keptOut("/Users/x/.acode/worktrees/shop-2/infra/a.tf", ["infra/**"]));
   assert.ok(keptOut("apps/web/.env.local", [".env*"]));
   assert.ok(!keptOut("src/infra.ts", ["infra/**"]));
   assert.ok(!keptOut("src/env.ts", [".env*"]));
@@ -70,7 +70,7 @@ test("kept-out globs match from the project root, inside a copy, and bare names 
 test("the runner answers a crew mate's asks by its Captain's rules", () => {
   const r = crewRulesOf({ perms: { deploy: "never" }, keepOut: ["infra/**"] });
   assert.equal(ruleVerdict("Bash", { command: "npm test" }, r).kind, "run");
-  const push = ruleVerdict("Bash", { command: "git push -u origin friday/x" }, r);
+  const push = ruleVerdict("Bash", { command: "git push -u origin acode/x" }, r);
   assert.equal(push.kind, "ask");
   assert.equal(push.kind === "ask" && push.tag, "rule");
   assert.equal(ruleVerdict("Bash", { command: "kubectl apply -f k8s/" }, r).kind, "never");
@@ -146,6 +146,6 @@ test("days off are quiet all day, and when it steps up follows the setting", () 
 });
 
 test("branches start with the person's prefix", () => {
-  assert.equal(branchFor(undefined, "csv-export", "ab12"), "friday/csv-export-ab12");
+  assert.equal(branchFor(undefined, "csv-export", "ab12"), "acode/csv-export-ab12");
   assert.equal(branchFor({ branchPrefix: "team/" }, "csv-export", "ab12"), "team/csv-export-ab12");
 });

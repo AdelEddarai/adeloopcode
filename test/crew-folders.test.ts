@@ -24,16 +24,16 @@ test("a folders record is checked: names trimmed and short, ids their own, place
 });
 
 test("the Agents sidebar's folders are kept on this computer's ACode and read back as they were written", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-crew-folders-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-crew-folders-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
-  const headers = { "Content-Type": "application/json", "x-friday-local": "1" };
+  const headers = { "Content-Type": "application/json", "x-acode-local": "1" };
   const url = `${app.url}/api/teammates/folders`;
   assert.deepEqual(await (await fetch(url, { headers })).json(), { folders: [], place: {} });
-  const put = await fetch(url, { method: "PUT", headers, body: JSON.stringify({ folders: [{ id: "f1", name: "edge" }, { id: "f2", name: "friday-site" }], place: { "mate:abc": "f1", "room:crew": "f2" } }) });
+  const put = await fetch(url, { method: "PUT", headers, body: JSON.stringify({ folders: [{ id: "f1", name: "edge" }, { id: "f2", name: "acode-site" }], place: { "mate:abc": "f1", "room:crew": "f2" } }) });
   assert.equal(put.status, 200);
-  assert.deepEqual(await (await fetch(url, { headers })).json(), { folders: [{ id: "f1", name: "edge" }, { id: "f2", name: "friday-site" }], place: { "mate:abc": "f1", "room:crew": "f2" } });
+  assert.deepEqual(await (await fetch(url, { headers })).json(), { folders: [{ id: "f1", name: "edge" }, { id: "f2", name: "acode-site" }], place: { "mate:abc": "f1", "room:crew": "f2" } });
   // Renamed, and one removed: what was in it is in no folder now.
   await fetch(url, { method: "PUT", headers, body: JSON.stringify({ folders: [{ id: "f1", name: "Edge app" }], place: { "mate:abc": "f1" } }) });
   assert.deepEqual(await (await fetch(url, { headers })).json(), { folders: [{ id: "f1", name: "Edge app" }], place: { "mate:abc": "f1" } });

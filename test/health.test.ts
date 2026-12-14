@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { errorTimes, health, logPath, type Health } from "../src/diagnostics.js";
 import { DATA_BIG, DISK_LOW, healthRows } from "../src/client/health-line.js";
 
-const sandbox = await mkdtemp(path.join(tmpdir(), "friday-health-"));
+const sandbox = await mkdtemp(path.join(tmpdir(), "acode-health-"));
 test.after(() => rm(sandbox, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 const iso = (ms: number) => new Date(ms).toISOString();
 const DAY = 86_400_000;
@@ -158,14 +158,14 @@ test("GET /api/local/health: this computer's own page only, the numbers whole", 
   t.after(() => {
     process.env.HOME = realHome;
   });
-  const home = path.join(sandbox, "person", ".friday");
+  const home = path.join(sandbox, "person", ".acode");
   await mkdir(path.dirname(logPath(home)), { recursive: true });
   await writeFile(logPath(home), `${iso(Date.now() - 1000)} error [runner] something went wrong\n`);
   const { startLocal } = await import("../src/local/start.js");
-  const friday = await startLocal({ home, port: 0 });
-  t.after(() => friday.close());
-  const key = { "x-friday-key": friday.key };
-  const r = await fetch(`${friday.url}/api/local/health`, { headers: key });
+  const acode = await startLocal({ home, port: 0 });
+  t.after(() => acode.close());
+  const key = { "x-acode-key": acode.key };
+  const r = await fetch(`${acode.url}/api/local/health`, { headers: key });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("cache-control"), "no-store");
   const h = (await r.json()) as Health;
@@ -175,6 +175,6 @@ test("GET /api/local/health: this computer's own page only, the numbers whole", 
   assert.equal(typeof h.data.measuring, "boolean");
   assert.ok(h.log.bytes > 0);
   assert.equal(h.errors.week, 1);
-  assert.equal((await fetch(`${friday.url}/api/local/health`, { headers: { Origin: "https://example.com" } })).status, 403, "another site's page is refused");
-  assert.equal((await fetch(`${friday.url}/api/local/health`, { method: "POST", headers: key })).status, 405);
+  assert.equal((await fetch(`${acode.url}/api/local/health`, { headers: { Origin: "https://example.com" } })).status, 403, "another site's page is refused");
+  assert.equal((await fetch(`${acode.url}/api/local/health`, { method: "POST", headers: key })).status, 405);
 });

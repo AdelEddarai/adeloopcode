@@ -6,8 +6,8 @@ import { byRepo, folderLine, folderName, madeByACode, ranked } from "../src/clie
 // A row shows only a branch somebody named (audit CODE-15 A); ACode's spares are never offered (audit CODE-16 A).
 test("named branches are told from generated ones", () => {
   for (const b of ["dev", "fix/export-timeout", "feature/login", "release/1.2"]) assert.equal(namedBranch(b), true, b);
-  for (const b of ["main", "master", "friday/2026-11-04-0519", "2026-11-04-1132", "friday/spare-3", "claude/b37001cc", "codex/fix-it", undefined, ""]) assert.equal(namedBranch(b), false, String(b));
-  assert.equal(spareBranch("friday/spare-ab12"), true);
+  for (const b of ["main", "master", "acode/2026-11-04-0519", "2026-11-04-1132", "acode/spare-3", "claude/b37001cc", "codex/fix-it", undefined, ""]) assert.equal(namedBranch(b), false, String(b));
+  assert.equal(spareBranch("acode/spare-ab12"), true);
   assert.equal(spareBranch("feature/spare-parts"), false);
 });
 
@@ -16,7 +16,7 @@ test("the folder picker lists a repository once, its worktrees under it", () => 
   const home = "/Users/ada";
   const repo = { path: `${home}/code/edge-app`, name: "edge-app", isRepo: true, branch: "fix/export-timeout", remote: "git@github.com:ada/edge-app.git" };
   // A worktree's .git is a file: it says no branch or origin, and its folder is "<repo>-<id>".
-  const wt = { path: `${home}/.friday/worktrees/edge-app-1a2b3c4d`, name: "edge-app-1a2b3c4d", isRepo: true };
+  const wt = { path: `${home}/.acode/worktrees/edge-app-1a2b3c4d`, name: "edge-app-1a2b3c4d", isRepo: true };
   const scratch = { path: `${home}/Library/Application Support/Claude/scratch-workspaces/9e41c2/scratch-2026-11-03-c0317b`, name: "scratch-2026-11-03-c0317b", isRepo: false };
   const rows = byRepo([wt, repo, scratch]);
   assert.equal(rows.length, 2);

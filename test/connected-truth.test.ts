@@ -13,11 +13,11 @@ import { pendingFor, project } from "../src/session/projection.js";
 import { MAIN_LANE, type SessionEvent } from "../src/types.js";
 
 test("a lane no runner holds reads offline: this server's own with its runner gone, and at start one a server before it held", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-connected-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-connected-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } } });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
-  const post = (p: string, body: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<{ sessionId: string }>);
+  const post = (p: string, body: unknown) => fetch(`${app.url}${p}`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<{ sessionId: string }>);
   const me = { id: "local", name: "Me", kind: "human" } as const;
   const attached = (sid: string, node: string) => app.store.append(sid, me, { type: "engine.attached", engine: { tool: "claude", cwd: home, hostId: "local", hostName: "Me", mode: "full", node } });
 

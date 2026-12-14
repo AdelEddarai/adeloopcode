@@ -16,7 +16,7 @@ export interface Culprit {
 }
 
 /** The fence the agent ends its report with: read by the chat (BisectCard). */
-export const BISECT_FENCE = "friday-bisect";
+export const BISECT_FENCE = "acode-bisect";
 
 const SHA = /^[0-9a-f]{7,40}$/i;
 export const shortSha = (c: string) => c.slice(0, 7);

@@ -1,5 +1,5 @@
 // Auto's go-ahead list (src/guardrails.ts), a teammate's and a coding session's alike. Since 2026-11-18 (Arun: "it can do anything,
-// but will wait for you on sensitive stuff like PRs, Merges, handling money", "FRIDAY SHOULDNT BE SO STRICT", "EVEN THE CODING
+// but will wait for you on sensitive stuff like PRs, Merges, handling money", "ACODE SHOULDNT BE SO STRICT", "EVEN THE CODING
 // SESSIONS TOO"): everything runs but opening or merging a pull request, landing on main, publishing and deploying, money, speaking as
 // you to people, changing who has access, and the few things that lose data for good. The floor still holds.
 import assert from "node:assert/strict";
@@ -92,7 +92,7 @@ test("files a tool writes: anywhere of yours runs, the floor holds", () => {
   assert.equal(guardPath("~/.zshrc", at).kind, "run");
   assert.equal(guardPath(`${home}/Desktop/x.txt`, at, true).kind, "run", "deleting past its folders runs");
   assert.equal(guardPath(`${home}/.ssh/config`, at).kind, "never");
-  assert.equal(guardPath(`${home}/.friday/data.json`, at).kind, "never");
+  assert.equal(guardPath(`${home}/.acode/data.json`, at).kind, "never");
   assert.equal(guardTool("Write", { file_path: `${home}/code/shop/a.ts` }, at).kind, "run");
   assert.equal(guardTool("Bash", { command: "git push --force origin main" }, at).kind, "ask");
 });
@@ -108,7 +108,7 @@ test("a tool from a connector is read by what it does", () => {
   assert.equal(tag("mcp__stripe__create_payment"), "money");
   assert.equal(tag("mcp__linear__delete_issue"), "run", "deleting through a connector runs");
   assert.equal(tag("mcp__notion__search"), "run");
-  assert.equal(tag("mcp__friday__send_message"), "run", "agents messaging each other");
+  assert.equal(tag("mcp__acode__send_message"), "run", "agents messaging each other");
 });
 
 test("a guarded full mode routes Claude Code's shell through ACode's go-ahead list; Full access doesn't; who is guarded", async () => {
@@ -187,7 +187,7 @@ test("an option before the subcommand does not hide it", () => {
 });
 
 test("a relative path is read from where the command runs, and a path that climbs is where it lands", () => {
-  for (const c of ["cd ~/.ssh && echo key >> authorized_keys", "cd ~ && echo key >> .ssh/authorized_keys", "cd ~/.aws; cp /tmp/x credentials", `echo key >> ../../.ssh/authorized_keys`, `echo key >> ${home}/code/../.ssh/authorized_keys`, "echo key >> ~/.SSH/authorized_keys", "cd ~ && cd .ssh && tee authorized_keys", "cd ~/.friday && echo x > connections.json"]) assert.equal(kind(c), "never", c);
+  for (const c of ["cd ~/.ssh && echo key >> authorized_keys", "cd ~ && echo key >> .ssh/authorized_keys", "cd ~/.aws; cp /tmp/x credentials", `echo key >> ../../.ssh/authorized_keys`, `echo key >> ${home}/code/../.ssh/authorized_keys`, "echo key >> ~/.SSH/authorized_keys", "cd ~ && cd .ssh && tee authorized_keys", "cd ~/.acode && echo x > connections.json"]) assert.equal(kind(c), "never", c);
   for (const c of ["cd src && echo x > notes.txt", "echo x >> README.md", "cd /tmp && echo x > out.txt", `cd "$DIR" && echo x > out.txt`, "cp a.txt b.txt", "npm test > out.log 2>&1"]) assert.equal(kind(c), "run", c);
 });
 

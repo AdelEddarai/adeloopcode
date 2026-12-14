@@ -14,7 +14,7 @@ import { TOOL_INFO, type EngineTool } from "../types.js";
 import { sandboxStateDir } from "./sandbox.js";
 
 export type SignIn = "token" | "login" | "inside";
-export type Base = "friday" | "devcontainer" | "dockerfile";
+export type Base = "acode" | "devcontainer" | "dockerfile";
 export interface FolderSetup {
   base: Base;
   /** The Dockerfile, relative to the folder, when base is "dockerfile". */
@@ -61,7 +61,7 @@ export async function saveSetup(s: SandboxSetup): Promise<void> {
 const PACKAGE = /^[a-z0-9][a-z0-9.+-]{0,60}$/;
 /** A folder's setup checked: a package that isn't a Debian name, a Dockerfile outside the folder or a command on several lines is refused. */
 export function cleanFolder(raw: Partial<FolderSetup>): FolderSetup {
-  const base: Base = raw.base === "devcontainer" || raw.base === "dockerfile" ? raw.base : "friday";
+  const base: Base = raw.base === "devcontainer" || raw.base === "dockerfile" ? raw.base : "acode";
   const packages = [...new Set((raw.packages ?? []).map((p) => String(p).trim()).filter(Boolean))];
   const bad = packages.find((p) => !PACKAGE.test(p));
   if (bad) throw new Error(`"${bad}" isn't a package name: one word, like python3 or postgresql-client.`);
@@ -76,7 +76,7 @@ export function cleanFolder(raw: Partial<FolderSetup>): FolderSetup {
 export function detectFolder(folder: string): { devcontainer?: string; dockerfile?: string; first?: string; node: boolean } {
   const at = (p: string) => existsSync(path.join(folder, p));
   const devcontainer = [".devcontainer/devcontainer.json", ".devcontainer.json"].find(at);
-  const dockerfile = [".friday/sandbox.Dockerfile"].find(at);
+  const dockerfile = [".acode/sandbox.Dockerfile"].find(at);
   const first = at("pnpm-lock.yaml") ? "corepack enable && pnpm install" : at("yarn.lock") ? "corepack enable && yarn install" : at("bun.lockb") || at("bun.lock") ? "npm install -g bun && bun install" : at("package-lock.json") || at("package.json") ? "npm install" : at("requirements.txt") ? "pip install -r requirements.txt" : at("pyproject.toml") && at("uv.lock") ? "pip install uv && uv sync" : undefined;
   return { ...(devcontainer ? { devcontainer } : {}), ...(dockerfile ? { dockerfile } : {}), ...(first ? { first } : {}), node: at("package.json") };
 }
@@ -86,14 +86,14 @@ export function folderSetup(s: SandboxSetup, folder: string): FolderSetup {
   const kept = s.folders[path.resolve(folder)];
   if (kept) return kept;
   const d = detectFolder(folder);
-  return { base: "friday", packages: [], ...(d.first ? { first: d.first } : {}) };
+  return { base: "acode", packages: [], ...(d.first ? { first: d.first } : {}) };
 }
 
-/** A tool's install line in the image: npm where it has a package, its own script otherwise, put under /opt/friday-tools. */
+/** A tool's install line in the image: npm where it has a package, its own script otherwise, put under /opt/acode-tools. */
 export function installLine(tool: EngineTool): string {
   const npm = NPM[tool] ?? TOOL_INFO[tool].install.npm;
   if (npm) return `npm install -g ${npm}`;
-  return `HOME=/opt/friday-tools bash -c ${JSON.stringify(TOOL_INFO[tool].install.unix!)}`;
+  return `HOME=/opt/acode-tools bash -c ${JSON.stringify(TOOL_INFO[tool].install.unix!)}`;
 }
 
 /** The parts of a devcontainer.json the base needs: its image, or its Dockerfile and context. Comments allowed, as VS Code allows. */
@@ -106,7 +106,7 @@ export function devcontainerBase(text: string, dir: string): { image: string } |
 }
 
 export interface ImagePlan {
-  /** The image's name: friday-sandbox:<hash of what it is built from>. */
+  /** The image's name: acode-sandbox:<hash of what it is built from>. */
   tag: string;
   dockerfile: string;
   /** Built first, when the image starts from the folder's own: its Dockerfile and context, tagged `tag`-base. */
@@ -120,7 +120,7 @@ export interface ImagePlan {
 export async function imagePlan(s: SandboxSetup, folder: string): Promise<ImagePlan> {
   const f = folderSetup(s, folder);
   let base: ImagePlan["base"];
-  let baseKey = "friday";
+  let baseKey = "acode";
   if (f.base === "devcontainer") {
     const dc = detectFolder(folder).devcontainer;
     if (!dc) throw new Error(`There's no dev container in ${path.basename(folder)}: .devcontainer/devcontainer.json.`);
@@ -129,8 +129,8 @@ export async function imagePlan(s: SandboxSetup, folder: string): Promise<ImageP
     base = "image" in parsed ? parsed : { tag: "", ...parsed };
     baseKey = "image" in parsed ? parsed.image : await readFile(parsed.dockerfile, "utf8").catch(() => parsed.dockerfile);
   } else if (f.base === "dockerfile") {
-    const df = path.join(folder, f.dockerfile ?? ".friday/sandbox.Dockerfile");
-    // Said as the project writes its paths (.friday/sandbox.Dockerfile), on Windows too.
+    const df = path.join(folder, f.dockerfile ?? ".acode/sandbox.Dockerfile");
+    // Said as the project writes its paths (.acode/sandbox.Dockerfile), on Windows too.
     if (!existsSync(df)) throw new Error(`There's no ${path.relative(folder, df).split(path.sep).join("/")} in ${path.basename(folder)}.`);
     base = { tag: "", dockerfile: df, context: folder };
     baseKey = await readFile(df, "utf8");
@@ -144,18 +144,18 @@ export async function imagePlan(s: SandboxSetup, folder: string): Promise<ImageP
     own
       ? `RUN command -v apt-get >/dev/null || { echo "ACode's sandbox needs a Debian or Ubuntu image (apt-get)."; exit 1; }; apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git bash ripgrep openssh-client ${extra.join(" ")} && (command -v npm >/dev/null || (curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs)) && rm -rf /var/lib/apt/lists/*`
       : `RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl bash ripgrep openssh-client ${extra.join(" ")} && rm -rf /var/lib/apt/lists/*`,
-    "RUN mkdir -p /opt/friday-tools",
+    "RUN mkdir -p /opt/acode-tools",
     ...tools.map((t) => `RUN ${installLine(t)}`),
     // Linked where every shell looks: a login shell (sh -l, the first command's and Sign in inside's) resets PATH from /etc/profile.
-    "RUN chmod -R a+rX /opt/friday-tools && for f in /opt/friday-tools/.local/bin/* /opt/friday-tools/bin/*; do [ -e \"$f\" ] && ln -sf \"$f\" /usr/local/bin/; done; npm cache clean --force 2>/dev/null; true",
-    "ENV PATH=/opt/friday-tools/.local/bin:/opt/friday-tools/bin:$PATH",
-    "ENV HOME=/home/friday",
-    "RUN mkdir -p /home/friday && chmod 0777 /home/friday",
+    "RUN chmod -R a+rX /opt/acode-tools && for f in /opt/acode-tools/.local/bin/* /opt/acode-tools/bin/*; do [ -e \"$f\" ] && ln -sf \"$f\" /usr/local/bin/; done; npm cache clean --force 2>/dev/null; true",
+    "ENV PATH=/opt/acode-tools/.local/bin:/opt/acode-tools/bin:$PATH",
+    "ENV HOME=/home/acode",
+    "RUN mkdir -p /home/acode && chmod 0777 /home/acode",
     "",
   ];
   const hash = createHash("sha256").update(JSON.stringify({ lines, baseKey })).digest("hex").slice(0, 12);
-  const tag = `friday-sandbox:${hash}`;
-  if (base && !("image" in base)) base = { ...base, tag: `friday-sandbox-base:${hash}` };
+  const tag = `acode-sandbox:${hash}`;
+  if (base && !("image" in base)) base = { ...base, tag: `acode-sandbox-base:${hash}` };
   const dockerfile = lines.join("\n").replace(/^FROM BASE$/m, `FROM ${base && !("image" in base) ? base.tag : ""}`);
   return { tag, dockerfile, ...(base ? { base } : {}) };
 }

@@ -43,7 +43,7 @@ export function MateOvernight({ identity, id, name }: { identity: Identity; id: 
   };
   const add = async (kind: OvernightKind, raw: string) => {
     const s = cleanScope(kind, raw);
-    if (!s) return setErr(kind === "form" ? "Give a site, like futuretools.io." : kind === "post" ? "Give a channel, like #updates." : kind === "reply" ? "Give a repository, like owner/repo, or “any”." : "Give a branch, like friday/*. Never main or a release branch.");
+    if (!s) return setErr(kind === "form" ? "Give a site, like futuretools.io." : kind === "post" ? "Give a channel, like #updates." : kind === "reply" ? "Give a repository, like owner/repo, or “any”." : "Give a branch, like acode/*. Never main or a release branch.");
     if (await save([...rules, { kind, scope: s }])) {
       setAdding(null);
       setScope("");

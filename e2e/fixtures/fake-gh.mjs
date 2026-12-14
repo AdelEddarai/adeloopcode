@@ -4,7 +4,7 @@
 //   checks-<n>.json for one pull request), log-<job>.txt (gh run view --job <job> --log-failed); and Ticket → PR's and the CI fixer's
 //   calls (issue view, pr create, pr merge, run rerun, pr list), below.
 // - FAKE_GH_STATE (stacked pull requests): keeps its pull requests and every call it was given in that JSON file, and answers the
-//   few calls Friday makes: auth status, pr create, pr edit, pr view.
+//   few calls ACode makes: auth status, pr create, pr edit, pr view.
 import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -38,8 +38,8 @@ if (process.env.FAKE_GH_DIR) {
   // Watching for failing checks (gh.watch "ci"): the default branch, and the workflow runs on it in runs.json, newest first.
   else if (args[0] === "repo" && args[1] === "view") process.stdout.write("main\n");
   else if (args[0] === "run" && args[1] === "list") process.stdout.write(read("runs.json") ?? "[]");
-  // /friday in pull request comments (pr-commands.ts): the comments in pr-comments.json, permissions in perm-<login>.txt, and the
-  // reactions and replies Friday posts, kept in posted.json for the spec to read.
+  // /acode in pull request comments (pr-commands.ts): the comments in pr-comments.json, permissions in perm-<login>.txt, and the
+  // reactions and replies ACode posts, kept in posted.json for the spec to read.
   else if (args[0] === "api" && /\/issues\/comments\?/.test(args[1] ?? "")) process.stdout.write(read("pr-comments.json") ?? "[]");
   else if (args[0] === "api" && /\/pulls\/comments\?/.test(args[1] ?? "")) process.stdout.write("[]");
   else if (args[0] === "api" && /\/collaborators\/[^/]+\/permission$/.test(args[1] ?? "")) process.stdout.write(`${(read(`perm-${args[1].split("/").at(-2)}.txt`) ?? "read").trim()}\n`);

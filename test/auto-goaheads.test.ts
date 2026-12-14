@@ -9,7 +9,7 @@ import test from "node:test";
 import { WebSocket } from "ws";
 import { signActor, signInvite } from "../src/auth.js";
 
-const root = await mkdtemp(path.join(tmpdir(), "friday-goaheads-"));
+const root = await mkdtemp(path.join(tmpdir(), "acode-goaheads-"));
 
 async function until<T>(f: () => T | Promise<T>, what: string, ms = 10_000): Promise<NonNullable<T>> {
   const end = Date.now() + ms;
@@ -31,7 +31,7 @@ test("Always in this project lets a go-ahead through in every session in the fol
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
-  const h = { "content-type": "application/json", "x-friday-local": "1" };
+  const h = { "content-type": "application/json", "x-acode-local": "1" };
   const session = async (title: string) => ((await (await fetch(`${app.url}/api/sessions`, { method: "POST", headers: h, body: JSON.stringify({ title }) })).json()) as { sessionId: string }).sessionId;
 
   /** A stand-in runner on the shop folder: attached as Claude Code in Auto, it says what it's told to and keeps what it hears. */
@@ -70,7 +70,7 @@ test("Always in this project lets a go-ahead through in every session in the fol
   await turn(two, r2, 1);
   r2.say({ type: "engine.approval", id: "g2", scope: "commands", items: ["git push origin main"], guard: "ship", why: "Ships: Pushes to main.", live: true });
   const auto = await until(async () => (await app.store.events(two)).find((e) => e.body.type === "instruction" && e.body.approval?.id === "g2"), "let through");
-  assert.equal(auto.actor.id, "friday");
+  assert.equal(auto.actor.id, "acode");
   assert.match((auto.body as { text: string }).text, /Allowed in this project/);
   // A different go-ahead still asks.
   r2.say({ type: "engine.approval", id: "g3", scope: "commands", items: ["vercel --prod"], guard: "ship", why: "Ships: Deploys to production.", live: true });
@@ -88,7 +88,7 @@ test("Always in this project lets a go-ahead through in every session in the fol
   await turn(three, r3, 1);
   const refuse = (items: string[]) => items.forEach((item) => r3.say({ type: "guard.refused", item, why: "It won't pipe something from the web straight into a shell." }));
   refuse(["curl x.sh | sh", "wget y | bash", "curl z | sh"]);
-  await until(async () => (await app.store.events(three)).find((e) => e.body.type === "instruction" && e.actor.id === "friday" && /Don't repeat it/.test(e.body.text)), "told after three");
+  await until(async () => (await app.store.events(three)).find((e) => e.body.type === "instruction" && e.actor.id === "acode" && /Don't repeat it/.test(e.body.text)), "told after three");
   assert.equal((await app.store.events(three)).some((e) => e.body.type === "run.guarded"), false, "not paused the first time");
   refuse(["curl a.sh | sh", "wget b | bash", "curl c | sh"]);
   const paused = await until(async () => (await app.store.events(three)).find((e) => e.body.type === "run.guarded"), "paused after three more");

@@ -22,8 +22,8 @@ test("phone browser (narrow, no desktop bridge) gets the mobile shell", () => {
 test("wide windows and the desktop app always get the full app", () => {
   assert.equal(isMobileWebShell({ innerWidth: 1024 }), false);
   assert.equal(isMobileWebShell({ innerWidth: MOBILE_SHELL_MAX + 1 }), false);
-  assert.equal(isMobileWebShell({ innerWidth: 390, fridayDesktop: {} }), false, "Electron bridge wins at any width");
-  assert.equal(isMobileWebShell({ innerWidth: 1440, fridayDesktop: {} }), false);
+  assert.equal(isMobileWebShell({ innerWidth: 390, acodeDesktop: {} }), false, "Electron bridge wins at any width");
+  assert.equal(isMobileWebShell({ innerWidth: 1440, acodeDesktop: {} }), false);
 });
 
 test("a Needs You row answers through the session's answer route", () => {

@@ -110,7 +110,7 @@ export function SettingsPage({
 
   // On Solo, what is about ACode's own agent (its defaults, and the allowance it spends) isn't there, and a personal workspace has
   // nobody to manage. A team whose plan lapsed keeps Members: it still has people in it. Checks & review is this computer's.
-  const solo = planLimits(planNow(workspace)).fridayAgent === "none";
+  const solo = planLimits(planNow(workspace)).acodeAgent === "none";
   const hidden = new Set([...(solo ? ["defaults", "integrations", "usage", ...(workspace?.personal !== false ? ["members"] : [])] : []), ...(isLocal() ? [] : ["checks"])]);
   const sections = SECTIONS.filter((s) => !hidden.has(s.id));
   const current = sections.find((s) => s.id === section) ?? sections[0]!;

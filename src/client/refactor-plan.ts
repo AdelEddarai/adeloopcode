@@ -5,9 +5,9 @@
  */
 
 /** The fence the agent ends its plan with: read by the chat (RefactorPlanCard). */
-export const PLAN_FENCE = "friday-plan";
+export const PLAN_FENCE = "acode-plan";
 /** The fence it ends the work with: a short "Done: N files, checks passed" line, and the IDE's review opens. */
-export const DONE_FENCE = "friday-refactor-done";
+export const DONE_FENCE = "acode-refactor-done";
 
 export interface PlanFile {
   path: string;

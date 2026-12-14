@@ -48,7 +48,7 @@ test("an undo is refused when another agent in the same folder worked while the 
 });
 
 test("a checkpoint leaves big files and pictures out, and an undo never deletes or writes over what it didn't keep", async (t) => {
-  const repo = await mkdtemp(path.join(tmpdir(), "friday-leftout-"));
+  const repo = await mkdtemp(path.join(tmpdir(), "acode-leftout-"));
   t.after(() => rm(repo, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const g = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
   g("init", "-q");

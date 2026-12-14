@@ -165,8 +165,8 @@ export function stepName(cmd: string): string {
   return cap(prog);
 }
 
-/** The marker each step prints as it ends: `@@friday-step <n> <exit> <ms since epoch>@@`, on a line of its own. */
-const MARK = /^@@friday-step (\d+) (-?\d+) (\d+)@@$/;
+/** The marker each step prints as it ends: `@@acode-step <n> <exit> <ms since epoch>@@`, on a line of its own. */
+const MARK = /^@@acode-step (\d+) (-?\d+) (\d+)@@$/;
 
 /**
  * A command line as a POSIX script that runs the same steps in the same shell, in order, with the shell's own rules for `&&`, `||`
@@ -179,7 +179,7 @@ export function steppedScript(command: string): string | null {
   if (steps.length < 2) return null;
   const lines = [
     `__ft() { perl -MTime::HiRes=time -e 'printf "%d", time*1000' 2>/dev/null || echo "$(( $(date +%s) * 1000 ))"; }`,
-    `__fm() { printf '\\n@@friday-step %s %s %s@@\\n' "$1" "$2" "$(__ft)"; }`,
+    `__fm() { printf '\\n@@acode-step %s %s %s@@\\n' "$1" "$2" "$(__ft)"; }`,
     `__fe=0; __fm 0 0`,
   ];
   steps.forEach((s, i) => {
@@ -199,7 +199,7 @@ const tailLines = (s: string, n = 40) => s.replace(/\s+$/, "").split(/\r?\n/).sl
  */
 export function readSteps(command: string, output: string): CheckStep[] | null {
   const steps = splitSteps(command);
-  if (steps.length < 2 || !output.includes("@@friday-step ")) return null;
+  if (steps.length < 2 || !output.includes("@@acode-step ")) return null;
   const marks: { n: number; exit: number; at: number; line: number }[] = [];
   const lines = output.split(/\r?\n/);
   lines.forEach((l, i) => {

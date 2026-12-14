@@ -63,7 +63,7 @@ test("a stepped run records each step's own exit and time, honours && and ;, and
   assert.equal(steps[2]!.out, "254 passed");
   assert.equal(steps[5]!.out, "x=1", "the steps share one shell: a variable set early is there later");
   assert.equal(failedStepOf(steps)?.cmd, "(exit 1)");
-  assert.ok(!withoutMarks(out).includes("@@friday-step"));
+  assert.ok(!withoutMarks(out).includes("@@acode-step"));
   assert.equal(steppedScript("npm test"), null, "one step: nothing to split");
 });
 
@@ -74,7 +74,7 @@ test("an agent's own output carries no markers, so its command is never split in
 
 // ── The session's checks ──
 let seq = 0;
-const ev = (body: SessionEvent["body"], o: { lane?: string; ts?: number; actor?: SessionEvent["actor"] } = {}): SessionEvent => ({ seq: ++seq, ts: o.ts ?? 1_700_000_000_000 + seq * 60_000, actor: o.actor ?? { id: "friday", name: "ACode", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) });
+const ev = (body: SessionEvent["body"], o: { lane?: string; ts?: number; actor?: SessionEvent["actor"] } = {}): SessionEvent => ({ seq: ++seq, ts: o.ts ?? 1_700_000_000_000 + seq * 60_000, actor: o.actor ?? { id: "acode", name: "ACode", kind: "system" }, body, ...(o.lane ? { lane: o.lane } : {}) });
 const human = { id: "u1", name: "Arun", kind: "human" as const };
 function verdict(run: number, o: Partial<VerdictBody>): VerdictBody {
   return { type: "proof.verdict", run, root: run, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "src/a.ts", add: 3, del: 1 }], notChecked: [], where: "This computer", started: 0, ...o };

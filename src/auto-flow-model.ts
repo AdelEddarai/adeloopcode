@@ -28,7 +28,7 @@ export type AutoStep = WorkflowStep & {
 };
 
 /** Who may do a step: a coding tool, or ACode's own agent (Team only, and only as the one step). */
-export type StepTool = EngineTool | "friday";
+export type StepTool = EngineTool | "acode";
 
 /** The id an automation from before steps gives its one step. */
 export const ONE_STEP = "s1";
@@ -59,7 +59,7 @@ export function agentsOf(steps: readonly AutoStep[]): { key: string; tool: StepT
   return out;
 }
 
-const toolName = (t: string) => (t === "friday" ? "ACode" : (ENGINE_NAMES[t as EngineTool] ?? t));
+const toolName = (t: string) => (t === "acode" ? "ACode" : (ENGINE_NAMES[t as EngineTool] ?? t));
 
 /** Who does it, in a few words: "Claude Code", "Claude Code, then Codex", "Claude Code and Codex, then Cursor". */
 export function describeSteps(steps: readonly AutoStep[]): string {
@@ -127,7 +127,7 @@ export function autoChecks(d: { name: string; when: Pick<AutomationWhen, "kind">
     }
     if (s.kind === "approve") return;
     if (!s.mate) out.push({ level: "fix", text: `Pick the coding tool ${s.kind === "check" ? "that checks at" : "for"} step ${n}`, on: s.id });
-    else if (s.mate === "friday") {
+    else if (s.mate === "acode") {
       if (o.local) out.push({ level: "fix", text: `Step ${n}: automations here run your coding tools. Pick one of them`, on: s.id });
       else if (steps.length > 1) out.push({ level: "fix", text: `Step ${n}: ACode's own agent runs an automation alone. Pick a coding tool for a workflow of steps`, on: s.id });
     } else if (o.installed?.length && !o.installed.includes(s.mate)) out.push({ level: "warn", text: `Step ${n}: ${toolName(s.mate)} isn't on this computer`, on: s.id });

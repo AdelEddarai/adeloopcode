@@ -15,7 +15,7 @@ export type VsMenuItem =
   | { sep: true }
   | { role: "cut" | "copy" | "paste" | "close" }
   | { label: string; command: string; key?: string }
-  | { label: string; friday: VsMenuACode; key?: string }
+  | { label: string; acode: VsMenuACode; key?: string }
   | { label: string; submenu: VsMenuItem[] }
   /** Open Recent's folders, filled in by the app from the ones ACode knows (desktop.ts setMenus). */
   | { recent: true };
@@ -35,7 +35,7 @@ export const VSCODE_MENUS: VsMenu[] = [
     items: [
       { label: "New Text File", command: "workbench.action.files.newUntitledFile", key: "CmdOrCtrl+N" },
       { label: "New File…", command: "welcome.showNewFileEntries", key: "Ctrl+Alt+Command+N" },
-      { label: "New Window", friday: "new-window", key: "CmdOrCtrl+Shift+N" },
+      { label: "New Window", acode: "new-window", key: "CmdOrCtrl+Shift+N" },
       {
         label: "New Window with Profile",
         submenu: [
@@ -44,10 +44,10 @@ export const VSCODE_MENUS: VsMenu[] = [
           { label: "Profiles", command: "workbench.profiles.actions.manageProfiles" },
         ],
       },
-      { label: "New Agent Window", friday: "new-agent-window" },
+      { label: "New Agent Window", acode: "new-agent-window" },
       S,
       { label: "Open…", command: "workbench.action.files.openFile", key: "CmdOrCtrl+O" },
-      { label: "Open Folder…", friday: "open-folder" },
+      { label: "Open Folder…", acode: "open-folder" },
       { label: "Open Workspace from File…", command: "workbench.action.openWorkspace" },
       { label: "Open Recent", submenu: [{ recent: true }, S, { label: "More…", command: "workbench.action.openRecent", key: "Ctrl+R" }] },
       S,
@@ -72,7 +72,7 @@ export const VSCODE_MENUS: VsMenu[] = [
       S,
       { label: "Revert File", command: "workbench.action.files.revert" },
       { label: "Close Editor", command: "workbench.action.closeActiveEditor", key: "CmdOrCtrl+W" },
-      { label: "Close Folder", friday: "close-folder" },
+      { label: "Close Folder", acode: "close-folder" },
       { role: "close" },
     ],
   },
@@ -135,7 +135,7 @@ export const VSCODE_MENUS: VsMenu[] = [
       S,
       { label: "Toggle Side Bar", command: "workbench.action.toggleSidebarVisibility", key: "CmdOrCtrl+B" },
       { label: "Toggle Panel", command: "workbench.action.togglePanel", key: "CmdOrCtrl+J" },
-      { label: "Toggle Agent", friday: "agent", key: "CmdOrCtrl+Alt+B" },
+      { label: "Toggle Agent", acode: "agent", key: "CmdOrCtrl+Alt+B" },
       S,
       { label: "Word Wrap", command: "editor.action.toggleWordWrap", key: "Alt+Z" },
       { label: "Minimap", command: "editor.action.toggleMinimap" },

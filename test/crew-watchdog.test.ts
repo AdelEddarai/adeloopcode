@@ -25,11 +25,11 @@ async function closeThenRemove(app: { close: () => Promise<unknown> }, kv: { clo
 
 /** A crew mate quiet mid-turn is said in its chat once a quiet spell, and asked once how it stands (app.ts watchQuiet). */
 test("the watchdog: a crew mate quiet mid-turn is said once and nudged once; one waiting on a command it ran is said, not nudged", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-quiet-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-quiet-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(() => closeThenRemove(app, kv, home));
-  const call = async (p: string, method = "GET", json?: unknown) => (await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) })).json() as Promise<any>;
+  const call = async (p: string, method = "GET", json?: unknown) => (await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) })).json() as Promise<any>;
   await call("/api/teammates", "POST", { name: "Sage", tool: "claude", folder: path.join(home, "Sage") });
   await call("/api/teammates", "POST", { name: "Ivy", tool: "claude", folder: path.join(home, "Ivy") });
   const team = await call("/api/teammates");
@@ -62,10 +62,10 @@ test("the watchdog: a crew mate quiet mid-turn is said once and nudged once; one
 
   // Still nothing to show (Arun, 2026-12-01: "fix this now"): ended as an error at 40 minutes, a command at 90, once; never while it
   // waits on a ACode tool.
-  await app.store.append(sid, bot("Sage"), { type: "agent.message", text: "", toolCalls: [{ id: "w1", name: "mcp__friday__wait_for_agent", arguments: "{}" }] }, { lane: lane("Sage") });
+  await app.store.append(sid, bot("Sage"), { type: "agent.message", text: "", toolCalls: [{ id: "w1", name: "mcp__acode__wait_for_agent", arguments: "{}" }] }, { lane: lane("Sage") });
   await app.teammates.quiet(Date.now() + 45 * 60_000);
   assert.equal((await app.store.events(sid)).filter((e) => e.body.type === "run.stuck").length, 0, "waiting on a ACode tool, and a command under 90 minutes");
-  await app.store.append(sid, bot("Sage"), { type: "tool.result", callId: "w1", name: "mcp__friday__wait_for_agent", output: "Kit finished.", isError: false }, { lane: lane("Sage") });
+  await app.store.append(sid, bot("Sage"), { type: "tool.result", callId: "w1", name: "mcp__acode__wait_for_agent", output: "Kit finished.", isError: false }, { lane: lane("Sage") });
   await app.teammates.quiet(Date.now() + 41 * 60_000);
   const stuck = (await app.store.events(sid)).filter((e) => e.body.type === "run.stuck");
   assert.deepEqual(stuck.map((e) => e.lane), [lane("Sage")]);
@@ -77,11 +77,11 @@ test("the watchdog: a crew mate quiet mid-turn is said once and nudged once; one
 });
 
 test("trust that grows: a go-ahead of a kind its crew mate is trusted with is said yes to, with a receipt; another kind still waits", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-trust-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-trust-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(() => closeThenRemove(app, kv, home));
-  const call = async (p: string, method = "GET", json?: unknown) => (await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) })).json() as Promise<any>;
+  const call = async (p: string, method = "GET", json?: unknown) => (await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) })).json() as Promise<any>;
   await call("/api/teammates", "POST", { name: "Kit", tool: "claude", folder: path.join(home, "Kit") });
   const team = await call("/api/teammates");
   const kit = team.teammates[0];

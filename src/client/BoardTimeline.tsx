@@ -114,7 +114,7 @@ const TOOL_WORDS = [...Object.values(ENGINE_NAMES), "ACode Code"];
 const toolNamed = (card: BoardCard) => TOOL_WORDS.some((w) => card.agent === w || card.agent.endsWith(`'s ${w}`));
 const PLAIN_TITLE = /^(new thread|untitled session|crew)$/i;
 /**
- * A row's name (Arun, 2026-11-28: "timeline is just showing random stuff like friday code"): an agent with a name of its own (a
+ * A row's name (Arun, 2026-11-28: "timeline is just showing random stuff like acode code"): an agent with a name of its own (a
  * Captain's crew) by that name; otherwise by what it works on, the thread's title or its task, with the tool beside it.
  */
 const nameOf = (card: BoardCard, solo: boolean) => {

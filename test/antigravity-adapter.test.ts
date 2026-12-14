@@ -89,7 +89,7 @@ test("Antigravity starts as `agy acp`, the folders beside its own as --add-dir, 
 
 /** A stand-in `agy`: a Node script (behind an npm-style shim on Windows), answering `models` as FAKE_AGY says, its arguments kept. */
 async function fakeAgy(t: { after(fn: () => unknown): void }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-agy-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-agy-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   const script = `import { writeFileSync } from "node:fs";
 writeFileSync(${JSON.stringify(path.join(dir, "args.json"))}, JSON.stringify(process.argv.slice(2)));
@@ -322,7 +322,7 @@ test("recorded (1.5.2): Manual puts its command to you, allowed it runs, and the
 });
 
 test("recorded (1.5.2): a command that fails is an error, though Antigravity calls the call completed (its exit_code)", () => {
-  const r = replay("failing-command", { prompt: "Run exactly this shell command once: ls /no-such-dir-friday — then reply with just its exit code as a number.", mode: "full" });
+  const r = replay("failing-command", { prompt: "Run exactly this shell command once: ls /no-such-dir-acode — then reply with just its exit code as a number.", mode: "full" });
   const ran = r.outs.find((o) => o.kind === "result");
   assert.ok(ran?.kind === "result" && ran.name === "shell");
   assert.match(ran.output, /exited with code 1/);

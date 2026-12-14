@@ -279,7 +279,7 @@ export async function postReview(p: { url: string; head?: string; body?: string;
   const inline = keep.filter((c) => c.path && c.line).map((c) => ({ path: c.path, line: c.line, side: "RIGHT", body: c.body.slice(0, 4000) }));
   const loose = keep.filter((c) => !(c.path && c.line)).map((c) => (c.path ? `**${c.path}**: ${c.body}` : c.body));
   const payload = { event: "COMMENT", body: [p.body?.trim() ?? "", ...loose].filter(Boolean).join("\n\n"), comments: inline, ...(p.head ? { commit_id: p.head } : {}) };
-  const file = path.join(tmpdir(), `friday-review-${randomUUID()}.json`);
+  const file = path.join(tmpdir(), `acode-review-${randomUUID()}.json`);
   await writeFile(file, JSON.stringify(payload));
   const r = asList(`[${await gh(homedir(), ["api", "-X", "POST", `repos/${repo}/pulls/${number}/reviews`, "--input", file])}]`)[0] ?? {};
   await logOut({ kind: "review", what: `Posted ${keep.length} comment${keep.length === 1 ? "" : "s"} on ${repo}#${number}`, detail: keep.map((c) => c.body).join(" · ").slice(0, 200), url: String(r.html_url ?? p.url) });

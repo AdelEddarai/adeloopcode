@@ -4,7 +4,7 @@
  * test command its agent ran, its last attempt (one that failed and was then fixed is a pass), whether it passed, the counts its runner
  * printed, the tests that failed by name (baseline.ts failingTests), how long it took, and the end of its output. Kept as a proof.tests
  * event as the run ends, so the chat, the phone and Code Review show the same thing; ACode's own run of a check a reply only claimed
- * comes the same way (by: "friday").
+ * comes the same way (by: "acode").
  */
 import { failingTests } from "./baseline.js";
 import { commandFailed, keyOf, lastPiece, piecesOf, splitCommand, TEST_CMD } from "./receipt.js";

@@ -7,7 +7,7 @@ test("raw commands, queries and tool names become a few plain words", () => {
   assert.equal(plainDoing("Running find / -path /proc -prune -o -name x"), "Running a command");
   assert.equal(plainDoing("Running npm test -- cart"), "Running the tests");
   assert.equal(plainDoing("Searching the web for “developer tools pricing”"), "Searching the web");
-  assert.equal(plainDoing("Using friday: message_agent"), "Talking to the crew");
+  assert.equal(plainDoing("Using acode: message_agent"), "Talking to the crew");
   assert.equal(plainDoing("Reading src/cart/totals.ts"), "Reading files");
   assert.equal(plainDoing("Editing totals.ts"), "Editing files");
   assert.equal(plainDoing("Writing its answer"), "Writing its answer");

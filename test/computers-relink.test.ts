@@ -65,7 +65,7 @@ test("a link from a new code is a new pairing; the one it was set up with is the
   t.after(() => (join.stop(), there.close()));
   // As a pairing saved by join(), from the code ABCDEFGH (a hash of it, never the code).
   const { createHash } = await import("node:crypto");
-  const paired = createHash("sha256").update("friday-join:ABCDEFGH").digest("hex").slice(0, 32);
+  const paired = createHash("sha256").update("acode-join:ABCDEFGH").digest("hex").slice(0, 32);
   await kv.set("acode:join:hub", JSON.stringify({ name: "Studio", addresses: ["127.0.0.1"], port, scheme: "http", token: "t", paired }));
   const link = (code: string) => `acode://computer?h=127.0.0.1&p=${port}&c=${code}&s=http&n=Studio`;
   assert.equal(await join.pairedWith(link("ABCDEFGH")), true, "the service restarting with the link it was set up with");
@@ -213,7 +213,7 @@ test("two computers of the same name are told apart; a call an older ACode can't
   const links = new LocalLinks({ id: "local", name: "Maya" });
   const ID = "0123456789abcdef";
   const first = new FakeWs();
-  links.accept(first as never, { headers: { "x-friday-via": "computer", "x-friday-device": ID, "x-friday-device-name": encodeURIComponent("Arun's Mac Studio"), "x-friday-device-address": "192.168.1.20" } } as never);
+  links.accept(first as never, { headers: { "x-acode-via": "computer", "x-acode-device": ID, "x-acode-device-name": encodeURIComponent("Arun's Mac Studio"), "x-acode-device-address": "192.168.1.20" } } as never);
   first.emit("message", JSON.stringify({ kind: "hello", machine: { name: "studio-2", platform: "darwin" }, tools: [] }));
   assert.equal(computerDetail(links.list()[0]!), "macOS · studio-2");
   assert.equal(computerDetail({ name: "mini", platform: "linux", host: "mini", address: "10.0.0.4" }), "Linux · 10.0.0.4");
@@ -224,7 +224,7 @@ test("two computers of the same name are told apart; a call an older ACode can't
   await assert.rejects(asked, /runs ACode 0\.2\.10, which can't do that yet\. Update ACode there/);
   // The same computer linking again: the old link closes with its own code, not "removed".
   const second = new FakeWs();
-  links.accept(second as never, { headers: { "x-friday-via": "computer", "x-friday-device": ID, "x-friday-device-name": "Mac" } } as never);
+  links.accept(second as never, { headers: { "x-acode-via": "computer", "x-acode-device": ID, "x-acode-device-name": "Mac" } } as never);
   second.emit("message", JSON.stringify({ kind: "hello", machine: { name: "studio-2", platform: "darwin" }, tools: [] }));
   assert.equal(first.closed?.[0], LINKED_AGAIN);
   // Paired again under a new id: its old id's lanes and teammates are the new one's.
@@ -233,7 +233,7 @@ test("two computers of the same name are told apart; a call an older ACode can't
   assert.deepEqual(links.aliasMap(), { [ID]: "fedcba9876543210" });
   // And a session or teammate that still names the old id is asked of the computer as it is now.
   const now = new FakeWs();
-  links.accept(now as never, { headers: { "x-friday-via": "computer", "x-friday-device": "fedcba9876543210", "x-friday-device-name": "Mac" } } as never);
+  links.accept(now as never, { headers: { "x-acode-via": "computer", "x-acode-device": "fedcba9876543210", "x-acode-device-name": "Mac" } } as never);
   now.emit("message", JSON.stringify({ kind: "hello", machine: { name: "studio-2", platform: "darwin" }, tools: [] }));
   assert.equal(links.connected(ID), true);
   assert.deepEqual(await links.machineToken("local", ID), { token: "fedcba9876543210", label: "Mac" });

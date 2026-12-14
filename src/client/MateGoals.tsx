@@ -338,7 +338,7 @@ function GoalEditor({ name, start, onCancel, onSave }: { name: string; start: Dr
           </div>
           <label className="rt-field">
             <span>Where the number comes from</span>
-            <Textarea value={d.metric} maxLength={400} rows={2} placeholder="GitHub release downloads of splashxmoon/friday-code, last 7 days" onChange={(e) => put({ metric: e.target.value })} />
+            <Textarea value={d.metric} maxLength={400} rows={2} placeholder="GitHub release downloads of AdelEddarai/adeloopcode, last 7 days" onChange={(e) => put({ metric: e.target.value })} />
           </label>
         </>
       )}

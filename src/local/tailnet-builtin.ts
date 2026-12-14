@@ -6,12 +6,12 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 /**
- * Tailscale built into ACode (spec 21, Arun 2026-12-06: "package tailscale within friday too", "also have it auto be activated too").
+ * Tailscale built into ACode (spec 21, Arun 2026-12-06: "package tailscale within acode too", "also have it auto be activated too").
  *
  * On a computer without Tailscale, ACode starts its own small Tailscale node (tailnet/main.go, built on Tailscale's tsnet: userspace,
  * no VPN, no admin rights) as soon as it opens. It joins the person's own tailnet with their own Tailscale sign-in, in their browser
  * (ACode never sees a credential or holds a key); after that one sign-in it comes back signed in every time ACode opens. It shows on
- * the tailnet as friday-<computer>, lets the tailnet reach this ACode's device listener (TLS end to end, ACode's own pinned
+ * the tailnet as acode-<computer>, lets the tailnet reach this ACode's device listener (TLS end to end, ACode's own pinned
  * certificate), and answers the same status JSON `tailscale status --json` prints, so tailnet.ts reads both one way.
  *
  * A computer that has Tailscale installed uses that one, as before: this never starts beside it.
@@ -28,7 +28,7 @@ export interface BuiltinState {
   error?: string;
 }
 
-const exe = process.platform === "win32" ? "friday-tailnet.exe" : "friday-tailnet";
+const exe = process.platform === "win32" ? "acode-tailnet.exe" : "acode-tailnet";
 const plat = () => `${process.platform === "win32" ? "win" : process.platform === "darwin" ? "mac" : "linux"}-${process.arch}`;
 
 /** Where the helper is: ACODE_TAILNET_BIN (a stand-in, for tests), the app's Resources/tailnet, else a build beside the source. */
@@ -40,9 +40,9 @@ export function builtinBin(env = process.env): string | null {
   return tries.find((t) => existsSync(t)) ?? null;
 }
 
-/** Its name on the tailnet: friday-<this computer>, in the letters a tailnet name takes. */
+/** Its name on the tailnet: acode-<this computer>, in the letters a tailnet name takes. */
 export const builtinName = (host = process.env.ACODE_MACHINE_NAME || hostname()): string =>
-  `friday-${host
+  `acode-${host
     .replace(/\.local$/i, "")
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")
@@ -139,7 +139,7 @@ export class BuiltinTailnet {
 
   private async ask<T>(method: "GET" | "POST", p: string, body?: unknown): Promise<T> {
     if (!this.control) throw new Error("ACode's Tailscale isn't running.");
-    const r = await fetch(this.control.url + p, { method, headers: { "x-friday-tailnet-key": this.control.key, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12_000) });
+    const r = await fetch(this.control.url + p, { method, headers: { "x-acode-tailnet-key": this.control.key, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12_000) });
     const j = (await r.json().catch(() => ({}))) as T & { error?: string };
     if (!r.ok) throw new Error(j.error || `ACode's Tailscale said ${r.status}.`);
     return j;

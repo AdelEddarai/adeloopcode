@@ -44,11 +44,11 @@ test("Done when without acceptance criteria: its checklist, else reproduce steps
   assert.deepEqual(filesNamed(["Bump to 1.2.3 on www.example.com, see ./lib/a.py and lib/a.py"]), ["lib/a.py"], "versions and domains aren't files; once each");
 });
 
-test("the branch: friday/<number or id>-<slug>", () => {
-  assert.equal(ticketBranch({ source: "github", number: 42, key: "acme/site#42" }, "Export reports as CSV!"), "friday/42-export-reports-as-csv");
-  assert.equal(ticketBranch({ source: "linear", id: "ENG-7", key: "ENG-7" }, "Fix the login page"), "friday/eng-7-fix-the-login-page");
-  assert.equal(ticketBranch({ source: "github", number: 1, key: "a/b#1" }, "A".repeat(80)).length <= "friday/1-".length + 40, true);
-  assert.equal(ticketBranch({ source: "github", number: 3, key: "a/b#3" }, "!!!"), "friday/3");
+test("the branch: acode/<number or id>-<slug>", () => {
+  assert.equal(ticketBranch({ source: "github", number: 42, key: "acme/site#42" }, "Export reports as CSV!"), "acode/42-export-reports-as-csv");
+  assert.equal(ticketBranch({ source: "linear", id: "ENG-7", key: "ENG-7" }, "Fix the login page"), "acode/eng-7-fix-the-login-page");
+  assert.equal(ticketBranch({ source: "github", number: 1, key: "a/b#1" }, "A".repeat(80)).length <= "acode/1-".length + 40, true);
+  assert.equal(ticketBranch({ source: "github", number: 3, key: "a/b#3" }, "!!!"), "acode/3");
 });
 
 test("the brief fences the ticket's words, carries the plan, and says ACode commits and opens the pull request", () => {

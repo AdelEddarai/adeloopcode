@@ -22,7 +22,7 @@ const X64 = 0x3e;
 const ARM64 = 0xb7;
 
 function rig() {
-  const root = mkdtempSync(path.join(tmpdir(), "friday-pty-arch-"));
+  const root = mkdtempSync(path.join(tmpdir(), "acode-pty-arch-"));
   const mod = path.join(root, "project", "node_modules", "@homebridge", "node-pty-prebuilt-multiarch");
   for (const [dir, machine] of [["linux-x64", X64], ["linux-arm64", ARM64]] as const) {
     mkdirSync(path.join(mod, "prebuilds", dir), { recursive: true });

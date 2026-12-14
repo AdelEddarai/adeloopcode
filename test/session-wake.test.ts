@@ -50,13 +50,13 @@ test("a tick late by a sleep counts as one; a busy page's late tick doesn't", ()
 /** A live session on a fake socket, with the desktop app's onResume when `bridge`. */
 function live(t: test.TestContext, bridge: boolean) {
   const g = globalThis as Record<string, unknown>;
-  const saved = { WebSocket: g.WebSocket, location: g.location, fridayDesktop: g.fridayDesktop };
+  const saved = { WebSocket: g.WebSocket, location: g.location, acodeDesktop: g.acodeDesktop };
   FakeSocket.all = [];
   let resume: (() => void) | null = null;
   g.WebSocket = FakeSocket;
   g.location = { protocol: "http:", host: "localhost" };
-  if (bridge) g.fridayDesktop = { onResume: (fn: () => void) => ((resume = fn), () => (resume = null)) };
-  else delete g.fridayDesktop;
+  if (bridge) g.acodeDesktop = { onResume: (fn: () => void) => ((resume = fn), () => (resume = null)) };
+  else delete g.acodeDesktop;
   (g.document as Record<string, unknown>).visibilityState = "visible";
   mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: 1_000_000 });
   const seen: string[] = [];
@@ -69,7 +69,7 @@ function live(t: test.TestContext, bridge: boolean) {
     act(() => root.unmount());
     mock.timers.reset();
     Object.assign(g, saved);
-    if (!saved.fridayDesktop) delete g.fridayDesktop;
+    if (!saved.acodeDesktop) delete g.acodeDesktop;
   });
   act(() => root.render(h(Page)));
   const first = FakeSocket.all[0]!;

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ciBrief, ciFixComment, ciGiveUpComment, ciLine, ciMoved, ciNext, CI_DEFAULTS, CI_MARK, cleanCiSettings, failingCommand, firstError, fixesLeft, localRerun, mayTouch, trimCiLog, type CiLook, type CiWatch } from "../src/ci-fixer.js";
 
-const watch = (over: Partial<CiWatch> = {}): CiWatch => ({ id: "acme/site#43", repo: "acme/site", pr: 43, url: "https://github.com/acme/site/pull/43", branch: "friday/42-csv", base: "main", origin: "friday", state: "watching", at: 0, stateAt: 0, tries: 0, reran: [], attempts: [], line: "CI watched", history: [], ...over });
+const watch = (over: Partial<CiWatch> = {}): CiWatch => ({ id: "acme/site#43", repo: "acme/site", pr: 43, url: "https://github.com/acme/site/pull/43", branch: "acode/42-csv", base: "main", origin: "acode", state: "watching", at: 0, stateAt: 0, tries: 0, reran: [], attempts: [], line: "CI watched", history: [], ...over });
 const red = (head = "a1"): CiLook => ({ pr: "open", head, state: "failing", failing: [{ name: "test", runId: "900", jobId: "901" }] });
 const green = (head = "a1"): CiLook => ({ pr: "open", head, state: "passing", failing: [] });
 const S = { tries: 2, perDay: 4 };
@@ -43,14 +43,14 @@ test("the day's cap: fixes a pull request a day, at most", () => {
 });
 
 test("guardrails: never main or the default branch, never a fork, only ACode's own pull requests unless the person's are turned on", () => {
-  assert.deepEqual(mayTouch({ branch: "friday/42-csv", base: "main" }, "friday", { scope: "friday" }, ""), { ok: true });
-  assert.equal(mayTouch({ branch: "main", base: "develop" }, "friday", { scope: "friday" }, "").ok, false);
-  assert.equal(mayTouch({ branch: "trunk", base: "x" }, "friday", { scope: "mine" }, "").ok, false, "named like a mainline");
-  assert.equal(mayTouch({ branch: "release-2", base: "release-2" }, "friday", { scope: "friday" }, "").ok, false, "its own base");
-  assert.equal(mayTouch({ branch: "feature", base: "dev", defaultBranch: "feature" }, "friday", { scope: "friday" }, "").ok, false, "the default branch, whatever it's called");
-  assert.equal(mayTouch({ branch: "feature", base: "main", fork: true }, "friday", { scope: "friday" }, "").ok, false);
-  assert.equal(mayTouch({ branch: "", base: "main" }, "friday", { scope: "friday" }, "").ok, false);
-  assert.equal(mayTouch({ branch: "ada/fix", base: "main", author: "ada" }, "mine", { scope: "friday" }, "ada").ok, false, "the person's own only when turned on");
+  assert.deepEqual(mayTouch({ branch: "acode/42-csv", base: "main" }, "acode", { scope: "acode" }, ""), { ok: true });
+  assert.equal(mayTouch({ branch: "main", base: "develop" }, "acode", { scope: "acode" }, "").ok, false);
+  assert.equal(mayTouch({ branch: "trunk", base: "x" }, "acode", { scope: "mine" }, "").ok, false, "named like a mainline");
+  assert.equal(mayTouch({ branch: "release-2", base: "release-2" }, "acode", { scope: "acode" }, "").ok, false, "its own base");
+  assert.equal(mayTouch({ branch: "feature", base: "dev", defaultBranch: "feature" }, "acode", { scope: "acode" }, "").ok, false, "the default branch, whatever it's called");
+  assert.equal(mayTouch({ branch: "feature", base: "main", fork: true }, "acode", { scope: "acode" }, "").ok, false);
+  assert.equal(mayTouch({ branch: "", base: "main" }, "acode", { scope: "acode" }, "").ok, false);
+  assert.equal(mayTouch({ branch: "ada/fix", base: "main", author: "ada" }, "mine", { scope: "acode" }, "ada").ok, false, "the person's own only when turned on");
   assert.deepEqual(mayTouch({ branch: "ada/fix", base: "main", author: "Ada" }, "mine", { scope: "mine" }, "ada"), { ok: true });
   assert.equal(mayTouch({ branch: "kim/fix", base: "main", author: "kim" }, "mine", { scope: "mine" }, "ada").ok, false, "never someone else's");
 });

@@ -35,7 +35,7 @@ export interface SlackConfig {
   /** xapp-: the app-level token Socket Mode connects with. Empty for ACode's own app, which comes through ACode's relay. */
   app: string;
   /** Added with ACode's own Slack app (Add to Slack, spec 11): its events come through ACode's relay, not Socket Mode. */
-  via?: "friday";
+  via?: "acode";
   team?: { id: string; name: string; url?: string };
   botUser?: string;
   /** The person at this computer, in Slack. */

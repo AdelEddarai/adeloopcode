@@ -176,7 +176,7 @@ export function clipTargets(diff: string, max = MAX_TARGETS): ClipTarget[] {
  * sign out or publish something. Kept in the world the recorder runs scripts in (the desktop app's own isolated world).
  */
 export const KIT_SCRIPT = `(() => {
-  if (window.__fridayClipKit) return true;
+  if (window.__acodeClipKit) return true;
   const norm = (s) => String(s || "").replace(/[\\u2018\\u2019]/g, "'").replace(/[\\u201C\\u201D]/g, '"').replace(/\\s+/g, " ").trim().toLowerCase();
   const visible = (el) => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); return cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0.05; };
   const RISKY = /\\b(delete|remove|destroy|discard|sign ?out|log ?out|pay|buy|purchase|checkout|subscribe|unsubscribe|reset|erase|send|publish|deploy|merge|archive|cancel (?:my )?(?:plan|subscription)|close account)\\b/i;
@@ -198,7 +198,7 @@ export const KIT_SCRIPT = `(() => {
     if (!a) return;
     try { const u = new URL(a.getAttribute("href"), location.href); if (u.origin !== location.origin || a.target === "_blank") e.preventDefault(); } catch (x) { e.preventDefault(); }
   }, true);
-  window.__fridayClipKit = { norm, visible, pressable, targets: [] };
+  window.__acodeClipKit = { norm, visible, pressable, targets: [] };
   return true;
 })()`;
 
@@ -208,7 +208,7 @@ export const KIT_SCRIPT = `(() => {
  * words is the place; words split across tags ("Save <b>changes</b>") are found by climbing a few levels from where the first word is.
  */
 export const findScript = (texts: string[]): string => `(() => {
-  const k = window.__fridayClipKit; if (!k || !document.body) return [];
+  const k = window.__acodeClipKit; if (!k || !document.body) return [];
   const nodes = [];
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n && nodes.length < 20000; n = w.nextNode()) {
@@ -237,18 +237,18 @@ export const findScript = (texts: string[]): string => `(() => {
 })()`;
 
 /** Scrolls the i-th target to the middle of the window, smoothly. */
-export const toTargetScript = (i: number): string => `(() => { const el = window.__fridayClipKit && window.__fridayClipKit.targets[${i}]; if (!el || !el.isConnected) return false; el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" }); return true; })()`;
+export const toTargetScript = (i: number): string => `(() => { const el = window.__acodeClipKit && window.__acodeClipKit.targets[${i}]; if (!el || !el.isConnected) return false; el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" }); return true; })()`;
 
 /** Where the i-th target is now, in the window (what is pressable about it, when something is), and how far the page is scrolled. */
 export const rectScript = (i: number): string => `(() => {
-  const k = window.__fridayClipKit; const el = k && k.targets[${i}]; if (!el || !el.isConnected) return null;
+  const k = window.__acodeClipKit; const el = k && k.targets[${i}]; if (!el || !el.isConnected) return null;
   const box = (k.pressable(el) || el).getBoundingClientRect();
   if (box.width < 2 || box.height < 2) return null;
   return { x: box.left, y: box.top, w: box.width, h: box.height, sy: Math.round(scrollY) };
 })()`;
 
 /** Presses the i-th target when it may be pressed; says whether it was. */
-export const pressScript = (i: number): string => `(() => { const k = window.__fridayClipKit; const el = k && k.targets[${i}]; const c = el && el.isConnected && k.pressable(el); if (!c) return false; c.click(); return true; })()`;
+export const pressScript = (i: number): string => `(() => { const k = window.__acodeClipKit; const el = k && k.targets[${i}]; const c = el && el.isConnected && k.pressable(el); if (!c) return false; c.click(); return true; })()`;
 
 const tallScript = "Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)";
 const scrollToScript = (y: number) => `new Promise((done) => { window.scrollTo({ top: ${Math.max(0, Math.round(y))}, behavior: "smooth" }); setTimeout(done, ${WALK.stopScroll}); })`;
@@ -366,7 +366,7 @@ export function gifTries(width: number, height: number): { width: number; height
 export const GIF_MAX_BYTES = 4_000_000;
 
 /**
- * The script that makes the WebM, run in a page that holds the frames as `window.__fridayClip` ([ms, base64 JPEG] pairs): each frame
+ * The script that makes the WebM, run in a page that holds the frames as `window.__acodeClip` ([ms, base64 JPEG] pairs): each frame
  * drawn onto a canvas that is never shown, at the pace it was recorded, with the cursor, ring, captions and badge drawn over it, while
  * MediaRecorder records the canvas. Resolves to { data: base64 } or { error }.
  */
@@ -375,8 +375,8 @@ export function encodeScript(a: EncodeAsk): string {
   const A = ${JSON.stringify(a)};
   const W = A.width, H = A.height, D = A.durationMs;
   const bytes = (b64) => { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
-  const list = (await Promise.all((window.__fridayClip || []).map(([t, b]) => createImageBitmap(new Blob([bytes(b)], { type: "image/jpeg" })).then((i) => ({ t, i }), () => null)))).filter(Boolean);
-  window.__fridayClip = null;
+  const list = (await Promise.all((window.__acodeClip || []).map(([t, b]) => createImageBitmap(new Blob([bytes(b)], { type: "image/jpeg" })).then((i) => ({ t, i }), () => null)))).filter(Boolean);
+  window.__acodeClip = null;
   if (!list.length) return { error: "No frame could be read." };
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
@@ -490,7 +490,7 @@ export function encodeScript(a: EncodeAsk): string {
       gg.imageSmoothingQuality = "high";
       const shot = (t) => { let k = 0; while (k + 1 < list.length && list[k + 1].t <= t) k++; draw(list[k].i, t); gg.drawImage(c, 0, 0, tr.width, tr.height); return gg.getImageData(0, 0, tr.width, tr.height).data; };
       const step = 1000 / tr.fps;
-      const mk = fridayGif(tr.width, tr.height, [0.05, 0.35, 0.65, 0.95].map((f) => shot(D * f)), ${JSON.stringify(GIF_FIXED)});
+      const mk = acodeGif(tr.width, tr.height, [0.05, 0.35, 0.65, 0.95].map((f) => shot(D * f)), ${JSON.stringify(GIF_FIXED)});
       let fits = true;
       for (let t = 0; t < D; t += step) { mk.add(shot(t), step / 10); if (mk.size() > A.gif.maxBytes) { fits = false; break; } }
       if (fits) { gif = b64(mk.finish()); break; }

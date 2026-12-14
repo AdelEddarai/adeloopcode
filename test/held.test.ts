@@ -78,9 +78,9 @@ test("a stop from the team's lead holds a teammate once it says it is holding as
 
 test("on hold, what the other agents and ACode queue for it waits; a person's message goes, and takes it all with it", () => {
   const kit = "kit";
-  const friday = (text: string) => ({ seq: ++seq, ts: seq, lane: kit, actor: { id: "friday", name: "ACode", kind: "system" }, body: { type: "instruction", text, interrupt: false } }) as unknown as SessionEvent;
+  const acode = (text: string) => ({ seq: ++seq, ts: seq, lane: kit, actor: { id: "acode", name: "ACode", kind: "system" }, body: { type: "instruction", text, interrupt: false } }) as unknown as SessionEvent;
   const stop = ask("stop", kit);
-  const note = friday("[Check-in] Stand-up");
+  const note = acode("[Check-in] Stand-up");
   assert.deepEqual(runnableQueue([stop, note], kit, [note.seq]), [], "held: ACode's check-in waits");
   const go = ask("carry on", kit);
   assert.deepEqual(runnableQueue([stop, note, go], kit, [note.seq, go.seq]), [note.seq, go.seq], "the person's word goes, and the check-in with it");

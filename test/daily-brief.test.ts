@@ -234,7 +234,7 @@ test("the Crew: teammates' work and proof, a room gone quiet, check-ins later to
   assert.match(quiet.risk.find((r) => r.kind === "quiet")?.text ?? "", /Acme launch went quiet 5h ago with 2 tasks not done/);
   // The person was away and the Away brief told the night: one line for it, the crew's lines before it not again.
   const tb = { since, until: Date.now(), done: [{ lane: "l-nova", name: "Nova", title: "Write the FAQ" }], failed: [], waiting: [], assumptions: [], usage: [] };
-  await add("s-team", { type: "team.brief", ...tb }, MAIN_LANE, { id: "friday", name: "ACode", kind: "system" });
+  await add("s-team", { type: "team.brief", ...tb }, MAIN_LANE, { id: "acode", name: "ACode", kind: "system" });
   sessions = await read("s-team", "s-room");
   const after = collectBrief(base({ since, until: Date.now() + MIN, sessions, crew: crew(sessions) }))!;
   assert.equal(after.done.filter((d) => d.who === "Nova").length, 0, "Nova's FAQ was in the Away brief");
@@ -248,12 +248,12 @@ test("the open-source edition: /api/brief on demand, settings, and the morning b
   process.env.ACODE_EDITION = "local";
   // Not this computer's own coding tools: their limits would be in the brief.
   process.env.ACODE_LOCAL_RUNNER = "0";
-  const home = await mkdtemp(path.join(tmpdir(), "friday-brief-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-brief-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Maya Chen" } } });
   t.after(async () => (delete process.env.ACODE_EDITION, delete process.env.ACODE_LOCAL_RUNNER, await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const send = async (url: string, method = "GET", body?: unknown) => {
-    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return (await r.json()) as Record<string, any>;
   };
   // Nothing yet: no brief, and the defaults in the page's zone.
@@ -285,7 +285,7 @@ test("the open-source edition: /api/brief on demand, settings, and the morning b
 test("a board task keeps each check run on its latest hand-in", async () => {
   const { project } = await import("../src/session/projection.js");
   let seq = 0;
-  const ev = (body: Record<string, unknown>) => ({ seq: ++seq, ts: seq, actor: { id: "friday", name: "ACode", kind: "system" }, lane: "main", body }) as never;
+  const ev = (body: Record<string, unknown>) => ({ seq: ++seq, ts: seq, actor: { id: "acode", name: "ACode", kind: "system" }, lane: "main", body }) as never;
   const st = project("s", [
     ev({ type: "session.created", title: "t", ownerId: "u", ownerName: "U" }),
     ev({ type: "board.posted", fromLane: "main", fromName: "Lead", tasks: [{ id: "a", title: "A", detail: "", owns: [], after: [] }] }),

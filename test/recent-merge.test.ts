@@ -25,7 +25,7 @@ test("filed by its opener before it's opened: the opener's project", () => {
 
 test("opened, it reports a copy of the same repo: kept first, with where it really edits", () => {
   const filed = row({ openedFrom: "cve", repos: [edge] });
-  const mine: RepoUse = { name: "edge", path: "/w/edge", live: true, worktree: true, cwd: "/wt/sidecar", branch: "friday/sidecar" };
+  const mine: RepoUse = { name: "edge", path: "/w/edge", live: true, worktree: true, cwd: "/wt/sidecar", branch: "acode/sidecar" };
   const r = homeFirst(filed, row({ repos: [mine] }))!;
   assert.deepEqual(names(r), ["edge"]);
   assert.equal(r[0]!.cwd, "/wt/sidecar", "its own report, which says where it edits");

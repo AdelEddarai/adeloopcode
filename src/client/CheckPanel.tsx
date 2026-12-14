@@ -956,7 +956,7 @@ function WalkBody({ v, sid, invite, wide, again, busy }: { v: VerdictBody; sid: 
       {yaml && v.walk?.yaml && (
         <div className="cp-yaml">
           <p className="cp-mu cp-sm">{WALK_SOURCE[v.walk.source ?? "plan"]} It runs again as written on the next try.</p>
-          <CodeBlock code={v.walk.yaml} language="yaml" filename={`.friday/walks/${walkSlug(v.walk.name ?? "walk")}.yaml`} />
+          <CodeBlock code={v.walk.yaml} language="yaml" filename={`.acode/walks/${walkSlug(v.walk.name ?? "walk")}.yaml`} />
         </div>
       )}
     </div>

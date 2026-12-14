@@ -13,7 +13,7 @@ import { MAIN_LANE, type DiffFile, type SessionEvent } from "./types.js";
  */
 
 /** Who the loop acts as, in the log. */
-export const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
+export const ACODE = { id: "acode", name: "ACode", kind: "system" as const };
 
 /** Rounds of failing checks ACode will hand to the agent before saying a person is needed. */
 export const MAX_CHECK_ROUNDS = 3;
@@ -83,7 +83,7 @@ export function shepherdNext(state: SessionState, events: SessionEvent[], status
     if (reason === "checks") return { kind: "end", outcome: "stopped", text: "The agent didn't change anything for the failing checks. It may think they aren't caused by this change. A person needs to look." };
   }
 
-  if (lastCommit && lastCommit.actor.id === FRIDAY.id && now - lastCommit.ts < PUSH_SETTLE_MS) return { kind: "wait", why: "GitHub is picking up the push" };
+  if (lastCommit && lastCommit.actor.id === ACODE.id && now - lastCommit.ts < PUSH_SETTLE_MS) return { kind: "wait", why: "GitHub is picking up the push" };
   if (lastPushed && now - lastPushed.ts < PUSH_SETTLE_MS) return { kind: "wait", why: "GitHub is picking up the push" };
   // A conflict with the base: the agent merges the base in, resolves it, runs the tests and pushes the merge itself (a merge commit
   // isn't a diff ACode can commit for it). Twice at most; a conflict it couldn't settle is a person's.

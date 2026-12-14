@@ -10,7 +10,7 @@ import { after, test } from "node:test";
 import { linePath, releaseOp } from "../src/runner/release.js";
 import type { GateResult } from "../src/release-gates.js";
 
-const scratch = await mkdtemp(path.join(tmpdir(), "friday-release-test-"));
+const scratch = await mkdtemp(path.join(tmpdir(), "acode-release-test-"));
 after(() => rm(scratch, { recursive: true, force: true, maxRetries: 5 }));
 
 interface Look {
@@ -43,9 +43,9 @@ test("a release's gates: checked in order, approved by hand, and published only 
   await writeFile(path.join(dir, "NOTES.md"), "# v1.4.3: quieter\n\n- Less text\n");
   await mkdir(path.join(dir, "covers", "1.4.3"), { recursive: true });
   await writeFile(path.join(dir, "covers", "1.4.3", "cover.png"), PNG);
-  await mkdir(path.join(dir, ".friday"));
+  await mkdir(path.join(dir, ".acode"));
   await writeFile(
-    path.join(dir, ".friday", "release.json"),
+    path.join(dir, ".acode", "release.json"),
     JSON.stringify({
       version: { from: "package.json", bump: "patch" },
       notes: "NOTES.md",
@@ -99,7 +99,7 @@ test("a release's gates: checked in order, approved by hand, and published only 
   assert.equal(l.results.publish!.state, "pass", l.results.publish!.out);
   assert.equal(await readFile(path.join(dir, "published.txt"), "utf8"), "v1.4.3: quieter");
   // Kept in the git folder, per version: none of it shows in the repository's changes.
-  assert.ok(existsSync(path.join(dir, ".git", "friday-release.json")));
+  assert.ok(existsSync(path.join(dir, ".git", "acode-release.json")));
 
   // A new version starts closed again.
   l = (await releaseOp("release.version", { root: dir, version: "v1.5.0" })) as Look;
@@ -112,11 +112,11 @@ test("a release's gates: checked in order, approved by hand, and published only 
 // On Windows a gate's line runs in Git Bash, which reads a backslash as an escape: the "Export check" gate above got a {tmp}
 // folder with every separator gone and failed there (public CI, v0.4.11). sh reads the line the same way, so it shows it here.
 test("a Windows folder filled into a gate's line reaches the program whole through Git Bash", { skip: process.platform === "win32" }, () => {
-  const tmp = "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\friday-release-ab12";
+  const tmp = "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\acode-release-ab12";
   const got = (p: string) => execFileSync("/bin/sh", ["-c", `node -e "process.stdout.write(process.argv[1])" ${p}`], { encoding: "utf8" });
-  assert.equal(got(tmp), "C:UsersRUNNER~1AppDataLocalTempfriday-release-ab12", "filled in as it was");
-  assert.equal(got(linePath(tmp, "win32")), "C:/Users/RUNNER~1/AppData/Local/Temp/friday-release-ab12");
-  assert.equal(linePath("/tmp/friday-release-ab12", "darwin"), "/tmp/friday-release-ab12");
+  assert.equal(got(tmp), "C:UsersRUNNER~1AppDataLocalTempacode-release-ab12", "filled in as it was");
+  assert.equal(got(linePath(tmp, "win32")), "C:/Users/RUNNER~1/AppData/Local/Temp/acode-release-ab12");
+  assert.equal(linePath("/tmp/acode-release-ab12", "darwin"), "/tmp/acode-release-ab12");
 });
 
 test("without a checklist: ACode's default, or Arun's for ACode's own repository; a broken one says why", async () => {
@@ -129,11 +129,11 @@ test("without a checklist: ACode's default, or Arun's for ACode's own repository
   assert.deepEqual(l.checklist.gates.map((g) => g.id), ["types", "tests", "changelog", "look", "publish"]);
 
 
-  await mkdir(path.join(plain, ".friday"));
-  await writeFile(path.join(plain, ".friday", "release.json"), JSON.stringify({ gates: [{ title: "x", kind: "command" }] }));
+  await mkdir(path.join(plain, ".acode"));
+  await writeFile(path.join(plain, ".acode", "release.json"), JSON.stringify({ gates: [{ title: "x", kind: "command" }] }));
   l = (await releaseOp("release.read", { root: plain })) as typeof l;
   assert.equal(l.source, "default");
-  assert.match(l.error!, /\.friday\/release\.json: "x" is a command gate with nothing to run/);
+  assert.match(l.error!, /\.acode\/release\.json: "x" is a command gate with nothing to run/);
   // Approvals and commands only for the gates of that kind.
   await assert.rejects(releaseOp("release.approve", { root: plain, id: "tests" }), /isn't one you approve/);
   await assert.rejects(releaseOp("release.run", { root: plain, id: "publish" }), /isn't one ACode checks/);

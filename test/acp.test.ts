@@ -245,7 +245,7 @@ test("a tool kept from the last turn is not initialized again, and its open conv
 });
 
 test("WarmAcp: one process for every turn, started and with its conversation open before the first", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-acp-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-acp-"));
   const warm = new WarmAcp(10_000);
   t.after(async () => {
     warm.close();

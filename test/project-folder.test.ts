@@ -32,7 +32,7 @@ test("a title in another language names its folder in its own words, never cut m
 });
 
 test("it is a new git repository, and a name already taken is never reused", async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-projects-"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-projects-"));
   t.after(() => rm(root, { recursive: true, force: true }));
 
   const first = await projectFolder("a snake game", { name: "Ada" }, root);

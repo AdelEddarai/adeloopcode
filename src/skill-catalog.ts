@@ -1085,13 +1085,13 @@ This runs shell commands on the machine connected to this session. Check you hav
 **2. Set up the toolchain once, in a virtualenv.** Modern Pythons refuse \`pip install\` into the system environment (PEP 668), so don't fight it:
 
 \`\`\`bash
-python3 -m venv .friday/venv 2>/dev/null || python -m venv .friday/venv
-.friday/venv/bin/pip install -q python-docx
+python3 -m venv .acode/venv 2>/dev/null || python -m venv .acode/venv
+.acode/venv/bin/pip install -q python-docx
 \`\`\`
 
-On Windows the paths are \`.friday\\\\venv\\\\Scripts\\\\pip\` and \`...\\\\python\`. Check \`.friday/venv/bin/python -c "import docx; print(docx.__version__)"\` before going further; if the install failed, say why rather than working around it silently.
+On Windows the paths are \`.acode\\\\venv\\\\Scripts\\\\pip\` and \`...\\\\python\`. Check \`.acode/venv/bin/python -c "import docx; print(docx.__version__)"\` before going further; if the install failed, say why rather than working around it silently.
 
-**3. Write a generator script, not a one-liner.** Put it at \`.friday/build_<name>.py\` and run it. A script can be re-run after a correction, read by the team, and edited by them; a 400-character \`python3 -c\` cannot.
+**3. Write a generator script, not a one-liner.** Put it at \`.acode/build_<name>.py\` and run it. A script can be re-run after a correction, read by the team, and edited by them; a 400-character \`python3 -c\` cannot.
 
 \`\`\`python
 from docx import Document
@@ -1134,8 +1134,8 @@ doc.save("out/q3-pricing-review.docx")
 **5. Run it and verify by reopening the file.** Never report a document you haven't read back:
 
 \`\`\`bash
-mkdir -p out && .friday/venv/bin/python .friday/build_q3.py
-.friday/venv/bin/python -c "import docx;d=docx.Document('out/q3-pricing-review.docx');print(len(d.paragraphs),'paragraphs',len(d.tables),'tables')"
+mkdir -p out && .acode/venv/bin/python .acode/build_q3.py
+.acode/venv/bin/python -c "import docx;d=docx.Document('out/q3-pricing-review.docx');print(len(d.paragraphs),'paragraphs',len(d.tables),'tables')"
 ls -lh out/q3-pricing-review.docx
 \`\`\`
 
@@ -1175,11 +1175,11 @@ This needs a machine connected in "can run commands" mode. Without one, say so a
 **2. Set up once.**
 
 \`\`\`bash
-python3 -m venv .friday/venv 2>/dev/null || python -m venv .friday/venv
-.friday/venv/bin/pip install -q python-pptx
+python3 -m venv .acode/venv 2>/dev/null || python -m venv .acode/venv
+.acode/venv/bin/pip install -q python-pptx
 \`\`\`
 
-**3. Start from a template when there is one.** \`Presentation("brand.pptx")\` inherits that file's theme, fonts and layouts, which is the difference between "on brand" and "obviously generated". Ask whether one exists before falling back to the default. Then write \`.friday/build_<name>.py\`:
+**3. Start from a template when there is one.** \`Presentation("brand.pptx")\` inherits that file's theme, fonts and layouts, which is the difference between "on brand" and "obviously generated". Ask whether one exists before falling back to the default. Then write \`.acode/build_<name>.py\`:
 
 \`\`\`python
 from pptx import Presentation
@@ -1222,8 +1222,8 @@ prs.save("out/q3-pricing-review.pptx")
 **6. Run and verify.**
 
 \`\`\`bash
-mkdir -p out && .friday/venv/bin/python .friday/build_q3.py
-.friday/venv/bin/python -c "from pptx import Presentation;p=Presentation('out/q3-pricing-review.pptx');print(len(p.slides),'slides');[print(' -',s.shapes.title.text if s.shapes.title else '(no title)') for s in p.slides]"
+mkdir -p out && .acode/venv/bin/python .acode/build_q3.py
+.acode/venv/bin/python -c "from pptx import Presentation;p=Presentation('out/q3-pricing-review.pptx');print(len(p.slides),'slides');[print(' -',s.shapes.title.text if s.shapes.title else '(no title)') for s in p.slides]"
 \`\`\`
 
 That listing is also your proof the deck says what you think: read the titles back and check they tell the story in order.
@@ -1264,11 +1264,11 @@ Needs a machine connected in "can run commands" mode. Without one, say so and of
 **2. Set up once.**
 
 \`\`\`bash
-python3 -m venv .friday/venv 2>/dev/null || python -m venv .friday/venv
-.friday/venv/bin/pip install -q openpyxl
+python3 -m venv .acode/venv 2>/dev/null || python -m venv .acode/venv
+.acode/venv/bin/pip install -q openpyxl
 \`\`\`
 
-**3. Write \`.friday/build_<name>.py\`:**
+**3. Write \`.acode/build_<name>.py\`:**
 
 \`\`\`python
 from openpyxl import Workbook
@@ -1323,8 +1323,8 @@ wb.save("out/mrr-model.xlsx")
 **6. Run and verify. Twice, because openpyxl does not calculate.**
 
 \`\`\`bash
-mkdir -p out && .friday/venv/bin/python .friday/build_mrr.py
-.friday/venv/bin/python -c "import openpyxl;w=openpyxl.load_workbook('out/mrr-model.xlsx');s=w.active;print(s.title,s.dimensions);print('first closing cell:',s['E7'].value)"
+mkdir -p out && .acode/venv/bin/python .acode/build_mrr.py
+.acode/venv/bin/python -c "import openpyxl;w=openpyxl.load_workbook('out/mrr-model.xlsx');s=w.active;print(s.title,s.dimensions);print('first closing cell:',s['E7'].value)"
 \`\`\`
 
 That prints \`=B7+C7+D7\`, not a number — reading it back shows the formula text: openpyxl writes formulas but never evaluates them, so **you cannot see the answers**. If the numbers themselves matter to the decision, compute them in Python as well and report those, or install LibreOffice and recalculate (\`soffice --headless --convert-to xlsx --outdir out/calc out/mrr-model.xlsx\`). Never state a total you have not computed somewhere.
@@ -1381,8 +1381,8 @@ pandoc out/report.md -o out/report.pdf --pdf-engine=weasyprint -V geometry:margi
 **3. From HTML you control** — when layout matters (an invoice, a one-pager, anything with a grid). Write the HTML with print CSS and render it:
 
 \`\`\`bash
-.friday/venv/bin/pip install -q weasyprint
-.friday/venv/bin/python -c "from weasyprint import HTML; HTML('out/invoice.html').write_pdf('out/invoice.pdf')"
+.acode/venv/bin/pip install -q weasyprint
+.acode/venv/bin/python -c "from weasyprint import HTML; HTML('out/invoice.html').write_pdf('out/invoice.pdf')"
 \`\`\`
 
 Use \`@page { size: A4; margin: 18mm }\`, \`page-break-inside: avoid\` on rows and cards, and a real font stack. Check it against both A4 and Letter if the audience is mixed.
@@ -1392,7 +1392,7 @@ A PDF that renders blank or loses its last page is a common and silent failure:
 
 \`\`\`bash
 ls -lh out/report.pdf
-pdfinfo out/report.pdf 2>/dev/null || .friday/venv/bin/python -c "import pypdf;r=pypdf.PdfReader('out/report.pdf');print(len(r.pages),'pages');print(r.pages[0].extract_text()[:200])"
+pdfinfo out/report.pdf 2>/dev/null || .acode/venv/bin/python -c "import pypdf;r=pypdf.PdfReader('out/report.pdf');print(len(r.pages),'pages');print(r.pages[0].extract_text()[:200])"
 \`\`\`
 
 Read that first-page text back. If it is empty, the render failed even though the command exited 0.

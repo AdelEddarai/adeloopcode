@@ -35,7 +35,7 @@ export interface Thread {
   answered: boolean;
 }
 
-const BOT = /\[bot\]$|^(dependabot|renovate|github-actions|codecov|vercel|netlify|sonarcloud|coderabbitai|friday)/i;
+const BOT = /\[bot\]$|^(dependabot|renovate|github-actions|codecov|vercel|netlify|sonarcloud|coderabbitai|acode)/i;
 
 /** A comment that asks for something: a question, a request, a suggestion block. Praise and "LGTM" don't. */
 export function asksForChange(body: string): boolean {

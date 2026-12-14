@@ -118,12 +118,12 @@ export function spendOf(places: readonly Place[], from: number, tz?: string): Sp
         model = b.model || (set === "auto" ? routed.get(lane) : set) || undefined;
       } else if (b.type === "agent.message" && b.tokens) {
         t = { ...NO_TOKENS, input: b.tokens };
-        tool = "friday";
+        tool = "acode";
       }
       if (!t || e.ts < from) continue;
       const price = priceFor(tool, model, e.ts);
       const cost = price ? usdOf(t, price) : null;
-      const name = model ? plainModel(model) : tool === "friday" ? "ACode's own model" : `${(tool && ENGINE_NAMES[tool as EngineTool]) || tool || "A coding tool"}'s own pick`;
+      const name = model ? plainModel(model) : tool === "acode" ? "ACode's own model" : `${(tool && ENGINE_NAMES[tool as EngineTool]) || tool || "A coding tool"}'s own pick`;
       tokens = add(tokens, t);
       turns += b.type === "agent.usage" ? 1 : 0;
       if (cost === null || !price) unpriced += tokensTotal(t);

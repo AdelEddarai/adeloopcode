@@ -27,7 +27,7 @@ test("a skill's details are checked: a name, when, and steps; inputs, check and 
 test("a teammate's note lists only the skills it may use, by name and when, and use_skill's text carries the steps and the check", () => {
   const open = skill();
   const kits = skill({ id: "s2", name: "Triage a bug report", when: "A new bug comes in.", for: ["kit"] });
-  const asked = skill({ id: "s3", name: "Weekly changelog", when: "ACodes.", proposed: { for: { id: "local", name: "Me" }, sid: "x", lane: "l", at: 1 } });
+  const asked = skill({ id: "s3", name: "Weekly changelog", when: "Fridays.", proposed: { for: { id: "local", name: "Me" }, sid: "x", lane: "l", at: 1 } });
   assert.equal(usableBy(kits, "nova"), false);
   assert.equal(usableBy(kits, "kit"), true);
   assert.equal(usableBy(asked, "kit"), false, "a proposal isn't offered until it's kept");
@@ -46,12 +46,12 @@ test("a teammate's note lists only the skills it may use, by name and when, and 
 });
 
 test("on this computer: the person makes a skill, a teammate sees it in its note and uses it, proposes another, and the person keeps it", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-skills-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-skills-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const call = async <T = { skills: SkillView[]; made?: string; error?: string }>(p: string, method = "GET", json?: unknown) => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     return { status: r.status, body: (await r.json()) as T };
   };
   const team = (await call<{ sid: string; teammates: TeammateView[] }>("/api/teammates", "POST", { name: "Nova", tool: "claude", folder: path.join(home, "Nova") })).body;
@@ -84,7 +84,7 @@ test("on this computer: the person makes a skill, a teammate sees it in its note
   assert.deepEqual([after.uses, after.lastUsed?.by], [1, "Nova"], "counted, by whom");
 
   // Nova proposes one from a run that went well: a card in the Crew room, not offered until the person keeps it.
-  const saved = await app.mesh.call(team.sid, nova.lane, "save_skill", { name: "Write the weekly changelog", when: "ACode afternoons.", steps: "1. Read the merged PRs.\n2. Write it up.", check: "It reads well to someone outside the team." });
+  const saved = await app.mesh.call(team.sid, nova.lane, "save_skill", { name: "Write the weekly changelog", when: "Friday afternoons.", steps: "1. Read the merged PRs.\n2. Write it up.", check: "It reads well to someone outside the team." });
   assert.equal(saved.isError, undefined, saved.output);
   assert.match(saved.output, /Proposed “Write the weekly changelog” to Me/);
   const card = (await app.store.events(team.sid)).findLast((e) => e.body.type === "skill.proposed");
@@ -99,7 +99,7 @@ test("on this computer: the person makes a skill, a teammate sees it in its note
   const kept = await call(`/api/teammates/skills/${proposed.id}`, "PATCH", { keep: true });
   assert.equal(kept.status, 200, kept.body.error);
   assert.equal(kept.body.skills.find((s) => s.id === proposed.id)!.proposed, undefined);
-  assert.match((await app.teammates.note(team.sid, kit.lane)) ?? "", /- Write the weekly changelog: ACode afternoons\./);
+  assert.match((await app.teammates.note(team.sid, kit.lane)) ?? "", /- Write the weekly changelog: Friday afternoons\./);
 
   // Edited and deleted by the person.
   const edited = await call(`/api/teammates/skills/${release.id}`, "PATCH", { when: "When main is green and a version is ready.", for: [nova.id] });
@@ -117,7 +117,7 @@ test("on this computer: the person makes a skill, a teammate sees it in its note
 });
 
 test("an out-of-date skill gets a teammate's change, kept in place; one kept for a teammate since removed is open to all; a name gone is said with what there is", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-skills-unit-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-skills-unit-"));
   const kv = await localKV(home);
   try {
     const store = new SkillStore(kv.redis, "t:");
@@ -152,7 +152,7 @@ test("an out-of-date skill gets a teammate's change, kept in place; one kept for
     assert.equal((await store.list()).length, 1);
 
     // A name another teammate already proposed is theirs; a name since deleted is said with what there is.
-    await tools.call("s", "nova", "save_skill", { name: "Weekly changelog", when: "ACodes.", steps: "1. Write it." });
+    await tools.call("s", "nova", "save_skill", { name: "Weekly changelog", when: "Fridays.", steps: "1. Write it." });
     mates.set("kit", "Kit");
     assert.match((await tools.call("s", "kit", "save_skill", { name: "weekly changelog", when: "x", steps: "y" })).output, /Nova already proposed/);
     const gone = await tools.call("s", "kit", "use_skill", { name: "Triage a bug report" });
@@ -169,7 +169,7 @@ test("an out-of-date skill gets a teammate's change, kept in place; one kept for
 });
 
 test("a crew mate's list_skills and use_skill have the person's own skills too, the Skills page's, beside the crew's", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-skills-lib-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-skills-lib-"));
   const kv = await localKV(home);
   t.after(async () => (await kv.close(), await rm(home, { recursive: true, force: true })));
   const file = path.join(home, ".agents", "skills", "review-pr", "SKILL.md");

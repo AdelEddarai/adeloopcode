@@ -14,7 +14,7 @@ import { meshHead } from "../src/mesh-note.js";
 import { promptFor } from "../src/engine/hub.js";
 import { ENGINE_TOOLS, modeRefusal, NO_AGENT_TOOLS, TOOL_MODES, type MeshNote, type SessionEvent } from "../src/types.js";
 
-const friday = { command: "/usr/local/bin/node", args: ["/home/me/.friday/friday-mcp.mjs"], env: { ACODE_MESH_FILE: "/home/me/.friday/mesh/abc.url" } };
+const acode = { command: "/usr/local/bin/node", args: ["/home/me/.acode/acode-mcp.mjs"], env: { ACODE_MESH_FILE: "/home/me/.acode/mesh/abc.url" } };
 const spec = (s: Partial<TurnSpec> = {}): TurnSpec => ({ prompt: "Look", system: "", resumeId: null, mode: "full", ...s });
 const run = (parse: ReturnType<typeof plainText>, lines: string[], code: number | null = 0): AdapterOut[] => [...lines.flatMap((l) => parse(l)), ...(parse.end?.(code) ?? [])];
 
@@ -38,7 +38,7 @@ test("a mode a tool can't be held to is refused in one place, with why, and the 
 // ── Crush ────────────────────────────────────────────────────────────
 
 function crushHome() {
-  const home = mkdtempSync(path.join(tmpdir(), "friday-crush-"));
+  const home = mkdtempSync(path.join(tmpdir(), "acode-crush-"));
   const real = path.join(home, ".config", "crush");
   mkdirSync(real, { recursive: true });
   return { home, real, env: {} as NodeJS.ProcessEnv };
@@ -54,24 +54,24 @@ test("Crush: ACode's MCP server goes in a config of ACode's that is the person's
   const { home, real, env } = crushHome();
   // Their own config, written as Crush's docs write it: a comment and trailing commas.
   writeFileSync(path.join(real, "crush.json"), `{\n  // mine\n  "providers": { "anthropic": { "api_key": "$ANTHROPIC_API_KEY", }, },\n  "mcp": { "db": { "type": "stdio", "command": "db-mcp" } },\n  "options": { "debug": true },\n}\n`);
-  const dir = crushConfig(spec({ friday }), env, home)!;
-  assert.ok(dir.startsWith(path.join(home, ".friday", "crush")));
+  const dir = crushConfig(spec({ acode }), env, home)!;
+  assert.ok(dir.startsWith(path.join(home, ".acode", "crush")));
   const j = JSON.parse(readFileSync(path.join(dir, "crush.json"), "utf8"));
   assert.deepEqual(j.providers, { anthropic: { api_key: "$ANTHROPIC_API_KEY" } });
   assert.deepEqual(j.mcp.db, { type: "stdio", command: "db-mcp" });
-  assert.deepEqual(j.mcp.friday, { type: "stdio", command: friday.command, args: friday.args, env: friday.env, timeout: 30 });
+  assert.deepEqual(j.mcp.acode, { type: "stdio", command: acode.command, args: acode.args, env: acode.env, timeout: 30 });
   assert.equal(j.options.debug, true);
   assert.deepEqual(j.options.global_context_paths, [path.join(real, "CRUSH.md"), path.join(home, ".config", "AGENTS.md")]);
   assert.equal(j.options.disabled_tools, undefined, "Auto hides nothing");
   assert.ok(!existsSync(path.join(dir, "crushrc")), "no crushrc of theirs, none of ACode's");
   // The same turn again uses the same folder.
-  assert.equal(crushConfig(spec({ friday }), env, home), dir);
+  assert.equal(crushConfig(spec({ acode }), env, home), dir);
 });
 
 test("Crush: their own crush.json that isn't JSON is left to run alone outside Plan, never rewritten", () => {
   const { home, real, env } = crushHome();
   writeFileSync(path.join(real, "crush.json"), "{ not json");
-  assert.equal(crushConfig(spec({ friday }), env, home), null);
+  assert.equal(crushConfig(spec({ acode }), env, home), null);
 });
 
 test("Crush in Plan: its editing and shell tools are hidden in the JSON and, after their own crushrc, in a crushrc of ACode's", () => {
@@ -113,25 +113,25 @@ test("Crush's CRLF output reads as its answer, and its Plan turns are offered", 
 // ── Muse ─────────────────────────────────────────────────────────────
 
 test("Muse: ACode's server is asked for with sessionMcp and goes with session/start only once Muse grants it", () => {
-  assert.deepEqual(JSON.parse(muse.stdin(spec({ friday }))).params.capabilities.requestedCapabilities, ["sessionMcp"]);
+  assert.deepEqual(JSON.parse(muse.stdin(spec({ acode }))).params.capabilities.requestedCapabilities, ["sessionMcp"]);
   assert.deepEqual(JSON.parse(muse.stdin(spec())).params.capabilities.requestedCapabilities, []);
-  assert.deepEqual(museMcp(friday, ["sessionMcp"]), { config: { mcpServers: { friday: { transport: "stdio", command: friday.command, args: friday.args, env: friday.env, mode: "optional" } } } });
-  assert.deepEqual(museMcp(friday, []), {});
+  assert.deepEqual(museMcp(acode, ["sessionMcp"]), { config: { mcpServers: { acode: { transport: "stdio", command: acode.command, args: acode.args, env: acode.env, mode: "optional" } } } });
+  assert.deepEqual(museMcp(acode, []), {});
   assert.deepEqual(museMcp(undefined, ["sessionMcp"]), {});
 
   const sent: any[] = [];
-  const parse = muse.parser(spec({ friday }), { cwd: "/work", write: (l) => void sent.push(JSON.parse(l)), end: () => {} });
+  const parse = muse.parser(spec({ acode }), { cwd: "/work", write: (l) => void sent.push(JSON.parse(l)), end: () => {} });
   parse(JSON.stringify({ jsonrpc: "2.0", id: 0, result: { grantedCapabilities: ["sessionMcp"] } }));
   const start = sent.find((m) => m.method === "session/start");
-  assert.equal(start.params.config.mcpServers.friday.command, friday.command);
+  assert.equal(start.params.config.mcpServers.acode.command, acode.command);
   // An older Muse that grants nothing: the conversation opens as before.
   const old: any[] = [];
-  muse.parser(spec({ friday }), { cwd: "/work", write: (l) => void old.push(JSON.parse(l)), end: () => {} })(JSON.stringify({ jsonrpc: "2.0", id: 0, result: {} }));
+  muse.parser(spec({ acode }), { cwd: "/work", write: (l) => void old.push(JSON.parse(l)), end: () => {} })(JSON.stringify({ jsonrpc: "2.0", id: 0, result: {} }));
   assert.equal(old.find((m) => m.method === "session/start").params.config, undefined);
   // A conversation carried on gets it too.
   const again: any[] = [];
-  muse.parser(spec({ friday, resumeId: "s-1" }), { cwd: "/work", write: (l) => void again.push(JSON.parse(l)), end: () => {} })(JSON.stringify({ jsonrpc: "2.0", id: 0, result: { grantedCapabilities: ["sessionMcp"] } }));
-  assert.ok(again.find((m) => m.method === "session/resume").params.config.mcpServers.friday);
+  muse.parser(spec({ acode, resumeId: "s-1" }), { cwd: "/work", write: (l) => void again.push(JSON.parse(l)), end: () => {} })(JSON.stringify({ jsonrpc: "2.0", id: 0, result: { grantedCapabilities: ["sessionMcp"] } }));
+  assert.ok(again.find((m) => m.method === "session/resume").params.config.mcpServers.acode);
 });
 
 test("Muse: a turn refused on its plan's allowance is said as a usage limit with when it lifts", () => {

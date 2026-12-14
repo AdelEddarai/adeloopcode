@@ -237,7 +237,7 @@ function Switch({ state, me, identity, sid, invite, lane, events = [], notify, o
   };
 
   // The agent a lane carries keeps its name; a bare ACode lane is ACode Code.
-  const fridayName = (lane === MAIN_LANE ? state.options.agent?.name : state.lanes.find((l) => l.id === lane)?.agent?.name) ?? "ACode Code";
+  const acodeName = (lane === MAIN_LANE ? state.options.agent?.name : state.lanes.find((l) => l.id === lane)?.agent?.name) ?? "ACode Code";
   // An agent added on one of your own models (model-lane.ts): its model is its lane's, and another of yours is swapped in on the same
   // folder and lane, never the session's model changed under the other agents.
   const laneModel = laneOwnModel(state, lane);
@@ -249,9 +249,9 @@ function Switch({ state, me, identity, sid, invite, lane, events = [], notify, o
       onEngine={choose}
       model={engine?.model ?? ""}
       onModel={(m) => (running ? wait() : m !== (engine?.model ?? "") && void swap(current, m))}
-      fridayModelId={laneModel ?? state.options.model ?? ""}
+      acodeModelId={laneModel ?? state.options.model ?? ""}
       onACodeModel={laneModel ? onLaneModel : onACodeModel}
-      fridayName={fridayName}
+      acodeName={acodeName}
       plan={plan}
       identity={identity}
       toolState={(t) => ({ disabled: !!engine && ((running && t !== current) || busy), hint: engine ? status(t).word : "on your computer", ...(engine ? { ready: status(t).ready, absent: status(t).word === "not installed" } : {}) })}

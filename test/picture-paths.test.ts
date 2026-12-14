@@ -42,7 +42,7 @@ test("not in links or code, not a web address, not a bare extension", () => {
 });
 
 test("a whole path on a computer to a picture, and nothing else, is shown from where it is", () => {
-  for (const p of ["/Users/a/.friday/shots/tool-1.png", "~/Desktop/x.svg", "C:\\Users\\a\\x.jpeg", "file:///tmp/a.gif"]) assert.ok(pictureAbs(p), p);
+  for (const p of ["/Users/a/.acode/shots/tool-1.png", "~/Desktop/x.svg", "C:\\Users\\a\\x.jpeg", "file:///tmp/a.gif"]) assert.ok(pictureAbs(p), p);
   for (const p of ["docs/a.png", "/Users/a/notes.md", "/Users/a/my shot.png", "/etc/passwd"]) assert.ok(!pictureAbs(p), p);
 });
 

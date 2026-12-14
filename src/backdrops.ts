@@ -175,7 +175,7 @@ and picks it, and shows a change to it a moment after it is saved.
 }
 export const GUIDE_MARK = "<!-- ACode writes this file. Take this line out to keep your own changes. -->";
 const SKILL = (dir: string) => `---
-name: friday-backdrop
+name: acode-backdrop
 description: Make or change a backdrop for the ACode app's window (a picture, a video, or an animated canvas/shader page shown behind the whole app). Use when someone asks for a ACode backdrop, background or wallpaper.
 ---
 
@@ -208,7 +208,7 @@ export class BackdropStore {
       if (now === null || (ours(now) && now !== text)) await fs.mkdir(path.dirname(file), { recursive: true }).then(() => fs.writeFile(file, text));
     };
     await keep(path.join(this.root, "AGENTS.md"), backdropGuide(this.root), (now) => now.startsWith(GUIDE_MARK));
-    if (this.skills) await keep(path.join(this.skills, "friday-backdrop", "SKILL.md"), SKILL(this.root), (now) => now.includes(GUIDE_MARK));
+    if (this.skills) await keep(path.join(this.skills, "acode-backdrop", "SKILL.md"), SKILL(this.root), (now) => now.includes(GUIDE_MARK));
   }
 
   /** Made and watched: a saved change is told 250 ms after the last write of a burst. */

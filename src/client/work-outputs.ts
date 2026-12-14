@@ -148,7 +148,7 @@ export function mcpUsed(events: SessionEvent[], names: Map<string, string>): { s
     if (e.body.type !== "agent.message") continue;
     for (const c of e.body.toolCalls) {
       const m = /^mcp__(.+?)__(.+)$/.exec(c.name);
-      if (!m || /^(friday|claude-in-chrome)$/.test(m[1]!)) continue;
+      if (!m || /^(acode|claude-in-chrome)$/.test(m[1]!)) continue;
       const u = seen.get(m[1]!) ?? { calls: 0, tools: new Set<string>(), by: new Set<string>(), at: 0 };
       u.calls++;
       u.tools.add(m[2]!.replace(/_/g, " "));

@@ -5,8 +5,8 @@ import type { Identity, RecentSession } from "./storage.js";
 
 /**
  * Issues that start threads by themselves (Arun, 2026-11-16, "Do 2": as Devin takes work from a ticket; tickets since 2026-12-06, ship-loop.ts): a project turned on
- * from its thread card has every open GitHub issue carrying its label (`friday` unless changed) started as a thread of its own,
- * the issue its brief, in a worktree on friday/<number>-<title>, with the coding tool chosen when it was turned on. Read through
+ * from its thread card has every open GitHub issue carrying its label (`acode` unless changed) started as a thread of its own,
+ * the issue its brief, in a worktree on acode/<number>-<title>, with the coding tool chosen when it was turned on. Read through
  * the gh this computer is signed in with (runner repo.items), every two minutes while ACode is open. Each issue starts once:
  * taking it off the label and putting it back doesn't start it again. Three at most a round, so a label put on twenty
  * issues at once doesn't start twenty agents in a minute.
@@ -85,7 +85,7 @@ export function startIntake(identity: Identity, remember: () => (r: RecentSessio
           take(x.url);
           started++;
           try {
-            // A ticket now (Ticket → PR, ship-loop.ts): planned, started on friday/<number>-<title> in its own copy, checked, reviewed,
+            // A ticket now (Ticket → PR, ship-loop.ts): planned, started on acode/<number>-<title> in its own copy, checked, reviewed,
             // and opened as a pull request for the person to merge. The server reads the issue through this computer's gh.
             const { api } = await import("./api.js");
             const { ticket } = await api<{ ticket: { sid?: string; invite?: string; title: string; branch: string; ref: { number?: number } } }>(identity, "/api/tickets", { method: "POST", body: JSON.stringify({ ref: x.url, folder: path, tool: it.tool, start: true, origin: "label" }) });

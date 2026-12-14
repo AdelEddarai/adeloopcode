@@ -38,7 +38,7 @@ let fake = "";
 const mode = (m: string) => writeFile(path.join(dir, "login-mode"), m);
 
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-accounts-flows-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-accounts-flows-"));
   home = path.join(dir, "home");
   await mkdir(home, { recursive: true });
   fake = path.join(dir, "fake-claude.mjs");

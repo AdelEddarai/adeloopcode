@@ -17,7 +17,7 @@ const fill = async (dir: string, n: number, needleAt: number) => {
 };
 
 test("in a plain folder of a thousand files, a match in the last of them is found", { timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-search-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-search-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   await fill(dir, 1000, 999);
   const out = await readRepo(dir, { op: "search", query: "ZEBRA-needle", mode: "plan" });
@@ -26,7 +26,7 @@ test("in a plain folder of a thousand files, a match in the last of them is foun
 });
 
 test("in a git repository the search is git's own, so it covers every file and respects .gitignore", { timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-search-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-search-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   await fill(dir, 800, 799);
   await mkdir(path.join(dir, "ignored"), { recursive: true });
@@ -40,7 +40,7 @@ test("in a git repository the search is git's own, so it covers every file and r
 });
 
 test("a search that runs out of time says how far it got, instead of \"no matches\"", { timeout: 60_000 }, async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-search-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-search-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   await fill(dir, 300, 299);
   // A clock that runs fast once the search starts reading: its eight seconds are gone after a few files, as on a busy machine.

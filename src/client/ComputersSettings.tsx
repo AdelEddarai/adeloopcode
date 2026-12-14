@@ -209,7 +209,7 @@ export function ComputersSettings({ adding = false, onDone }: { /** Opened from 
   // holds something else, opens a field to paste it into (`typing`, with the hooks above).
   const fromClipboard = async () => {
     const text = await navigator.clipboard?.readText().catch(() => "");
-    if (text?.trim().startsWith("acode://computer") || text?.trim().startsWith("friday://computer")) return void join(text.trim());
+    if (text?.trim().startsWith("acode://computer") || text?.trim().startsWith("acode://computer")) return void join(text.trim());
     setTyping(true);
   };
   const leave = async () => {

@@ -11,7 +11,7 @@ import { PushRelay, relayServer } from "../src/push-relay.js";
 import { ShareDrops } from "../src/share-drop.js";
 
 async function relay(t: { after: (f: () => Promise<void>) => void }, now = () => Date.now()) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-drops-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-drops-"));
   const drops = new ShareDrops({ dir, now, sweepMs: 0 });
   const server = relayServer(new PushRelay(null), { drops });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
@@ -19,7 +19,7 @@ async function relay(t: { after: (f: () => Promise<void>) => void }, now = () =>
   return { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, dir, drops };
 }
 
-const CREW = JSON.stringify({ friday: "crew", version: 1, name: "Ship crew", teammates: [{ ref: "m1", name: "Reviewer", role: "Reviews pull requests carefully.", tool: "claude" }] });
+const CREW = JSON.stringify({ acode: "crew", version: 1, name: "Ship crew", teammates: [{ ref: "m1", name: "Reviewer", role: "Reviews pull requests carefully.", tool: "claude" }] });
 
 test("a link opens to what was shared, and the relay only ever held ciphertext", async (t) => {
   const { base, dir } = await relay(t);
@@ -47,7 +47,7 @@ test("once means once; a wrong key, another host or a bad link says so plainly",
   assert.match((await openLink(url, { base })) as string, /expired or was already opened/);
   const { url: kept } = (await makeLink(CREW, "crew", { base })) as { url: string };
   assert.match((await openLink(kept, { base: "https://share.example.com" })) as string, /not the share service this ACode uses/);
-  assert.match((await openLink("https://share.tryfridaywork.com/s/nope", { base })) as string, /isn't a ACode share link/);
+  assert.match((await openLink("https://share.acode.work/s/nope", { base })) as string, /isn't a ACode share link/);
 });
 
 test("it goes after its days, and the relay refuses what isn't a crew or a handoff, or is too big", async (t) => {
@@ -59,6 +59,6 @@ test("it goes after its days, and the relay refuses what isn't a crew or a hando
   assert.match(await (await fetch(url.split("#")[0]!)).text(), /This link has expired/);
   assert.equal(await drops.sweep(), 0);
   const put = (headers: Record<string, string>, body: Uint8Array<ArrayBuffer>) => fetch(`${base}/api/drop`, { method: "POST", headers, body });
-  assert.equal((await put({ "x-friday-kind": "other" }, new Uint8Array(10))).status, 400);
-  assert.equal((await put({ "x-friday-kind": "crew" }, new Uint8Array(5_000_001)).catch(() => ({ status: 413 }))).status, 413);
+  assert.equal((await put({ "x-acode-kind": "other" }, new Uint8Array(10))).status, 400);
+  assert.equal((await put({ "x-acode-kind": "crew" }, new Uint8Array(5_000_001)).catch(() => ({ status: 413 }))).status, 413);
 });

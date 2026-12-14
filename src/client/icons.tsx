@@ -1,4 +1,4 @@
-import { MARK_DARK, MARK_LIGHT } from "./friday-mark.js";
+import { MARK_DARK, MARK_LIGHT } from "./acode-mark.js";
 import type { CSSProperties } from "react";
 import type { ReactNode } from "react";
 
@@ -525,10 +525,10 @@ export function AgentMark({ size = 24 }: { size?: number }) {
   );
 }
 
-/** The company mark (friday-mark.ts): each theme's own strokes, in the ink of the page around it. */
+/** The company mark (acode-mark.ts): each theme's own strokes, in the ink of the page around it. */
 export function ACodeMark({ size = 22, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" fill="currentColor" className={`friday-mark${className ? ` ${className}` : ""}`} style={{ color: "var(--ink)" }} aria-hidden="true" focusable="false">
+    <svg width={size} height={size} viewBox="0 0 100 100" fill="currentColor" className={`acode-mark${className ? ` ${className}` : ""}`} style={{ color: "var(--ink)" }} aria-hidden="true" focusable="false">
       <path className="fm-light" d={MARK_LIGHT} />
       <path className="fm-dark" d={MARK_DARK} />
     </svg>

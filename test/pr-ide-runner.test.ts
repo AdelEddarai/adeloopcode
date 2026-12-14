@@ -8,7 +8,7 @@ import { test } from "node:test";
 // The runner's half of Review in the IDE (Arun, 2026-11-19, wave 3), with a fake `gh` and a fake coding tool on this computer's
 // PATH: a review that goes up once even when a reply fails, a copy that is not trusted, and a first pass that never starts a tool
 // in a stranger's folder. (A script on PATH, so not on Windows, where the e2e's own stand-ins are the same.)
-const tmp = mkdtempSync(path.join(os.tmpdir(), "friday-pr-runner-"));
+const tmp = mkdtempSync(path.join(os.tmpdir(), "acode-pr-runner-"));
 const bin = path.join(tmp, "bin");
 mkdirSync(bin);
 process.env.ACODE_WORKTREES = path.join(tmp, "worktrees");
@@ -154,13 +154,13 @@ process.stdin.on("end", () => {
   const asked = readFileSync(seen, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { cwd: string; args: string[]; instructed: boolean });
   assert.equal(asked.length, 1);
   assert.notEqual(realpathSync(asked[0]!.cwd), realpathSync(made.dir), "not in the copy");
-  assert.equal(path.basename(asked[0]!.cwd), "friday-ask", "in ACode's scratch folder");
+  assert.equal(path.basename(asked[0]!.cwd), "acode-ask", "in ACode's scratch folder");
   assert.equal(asked[0]!.instructed, false, "so the copy's CLAUDE.md is not its instructions");
   const at = asked[0]!.args.indexOf("--add-dir");
   assert.ok(at >= 0 && asked[0]!.args[at + 1] === made.dir, "the copy is given to read");
   assert.ok(asked[0]!.args.includes("plan"), "read-only");
   assert.equal(existsSync(path.join(made.dir, "hook-ran")), false, "the hook in the copy's settings did not run");
-  assert.equal(existsSync(path.join(path.join(os.tmpdir(), "friday-ask"), "hook-ran")), false);
+  assert.equal(existsSync(path.join(path.join(os.tmpdir(), "acode-ask"), "hook-ran")), false);
 });
 
 test("the IDE's route: a folder that is not a copy of ACode's is nobody's, an unknown op or verdict is refused", { skip: win }, async () => {

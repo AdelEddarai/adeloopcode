@@ -15,8 +15,8 @@ test("front matter is read, and a file without it is all prompt", () => {
 });
 
 test("agents are found where Claude Code, Codex and Cursor keep them, and nothing else is read", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-ai-home-"));
-  const proj = await mkdtemp(path.join(tmpdir(), "friday-ai-proj-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-ai-home-"));
+  const proj = await mkdtemp(path.join(tmpdir(), "acode-ai-proj-"));
   t.after(() => Promise.all([rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }), rm(proj, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })]));
   await mkdir(path.join(home, ".claude", "agents"), { recursive: true });
   await writeFile(path.join(home, ".claude", "agents", "code-reviewer.md"), "---\nname: Code reviewer\ndescription: Reviews diffs\ntools: Read, Grep\nmodel: sonnet\n---\nReview the diff for bugs.\n");

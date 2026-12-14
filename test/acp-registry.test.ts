@@ -26,7 +26,7 @@ test("the platform as the registry names it, and how an agent comes to it", () =
 });
 
 async function rig(o: { sha?: "right" | "wrong" | "none"; url?: string } = {}) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-reg-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-reg-test-"));
   const src = path.join(dir, "src");
   await mkdir(src);
   await writeFile(path.join(src, "goose"), "#!/bin/sh\necho stand-in goose\n");

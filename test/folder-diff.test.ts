@@ -16,7 +16,7 @@ import { diffSince, dropShadow, repoInfo, shadowSnapshot } from "../src/runner/g
 
 let dir = "";
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-folder-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-folder-"));
 });
 after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 

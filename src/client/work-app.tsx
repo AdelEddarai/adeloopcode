@@ -19,7 +19,7 @@ type Device = "desktop" | "tablet" | "phone";
 const WIDTH: Record<Device, string> = { desktop: "100%", tablet: "768px", phone: "390px" };
 
 /** Put into the page while picking: outlines what the pointer is over, and says what was clicked (its tag, class and HTML). */
-const PICKER = `<script>(function(){var o=document.createElement('div');o.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #3b6fd8;border-radius:6px;background:rgba(59,111,216,.08);transition:all .08s';document.documentElement.appendChild(o);function n(e){var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[].slice.call(e.classList,0,2).join('.');return s}document.addEventListener('mouseover',function(e){var r=e.target.getBoundingClientRect();o.style.left=r.left+'px';o.style.top=r.top+'px';o.style.width=r.width+'px';o.style.height=r.height+'px'},true);document.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var t=e.target;var r=t.getBoundingClientRect();parent.postMessage({friday:'pick',name:n(t),html:t.outerHTML.slice(0,600),text:(t.innerText||'').slice(0,200),x:r.left,y:r.bottom},'*')},true)})();</script>`;
+const PICKER = `<script>(function(){var o=document.createElement('div');o.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #3b6fd8;border-radius:6px;background:rgba(59,111,216,.08);transition:all .08s';document.documentElement.appendChild(o);function n(e){var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[].slice.call(e.classList,0,2).join('.');return s}document.addEventListener('mouseover',function(e){var r=e.target.getBoundingClientRect();o.style.left=r.left+'px';o.style.top=r.top+'px';o.style.width=r.width+'px';o.style.height=r.height+'px'},true);document.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var t=e.target;var r=t.getBoundingClientRect();parent.postMessage({acode:'pick',name:n(t),html:t.outerHTML.slice(0,600),text:(t.innerText||'').slice(0,200),x:r.left,y:r.bottom},'*')},true)})();</script>`;
 
 export function AppKind(p: KindProps) {
   // Only the page: the code is the mate's to write, and stays a Copy or Download away in More (Arun, 2026-12-08, a dashboard:
@@ -41,8 +41,8 @@ export function AppKind(p: KindProps) {
   useEffect(() => {
     if (!picking) return;
     const on = (e: MessageEvent) => {
-      const d = e.data as { friday?: string; name?: string; html?: string; text?: string; x?: number; y?: number };
-      if (d?.friday !== "pick" || !stage.current) return;
+      const d = e.data as { acode?: string; name?: string; html?: string; text?: string; x?: number; y?: number };
+      if (d?.acode !== "pick" || !stage.current) return;
       const f = stage.current.querySelector("iframe");
       if (f && e.source !== f.contentWindow) return;
       const r = f?.getBoundingClientRect();

@@ -109,7 +109,7 @@ test("globs in a gate's command are expanded the same on every platform, quoted 
   ]);
   assert.ok(globTest("local-*.spec.ts").test("local-land.spec.ts"));
   assert.ok(!globTest("local-*.spec.ts").test("hosted-home.spec.ts"));
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-globs-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-globs-"));
   try {
     await mkdir(path.join(dir, "e2e"));
     for (const f of ["local-b.spec.ts", "local-a.spec.ts", "hosted.spec.ts"]) await writeFile(path.join(dir, "e2e", f), "");

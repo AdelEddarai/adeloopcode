@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../../docs/assets/logo.svg" alt="Friday" width="72" />
+  <img src="../../docs/assets/logo.svg" alt="ACode" width="72" />
 </p>
 
-<h1 align="center">Friday</h1>
+<h1 align="center">ACode</h1>
 
 <p align="center">
   <strong>すべてのコーディングエージェントを、ひとつのアプリで。</strong><br/>
@@ -13,24 +13,24 @@
 <p align="center"><sub>英語版 README からの翻訳です。内容が異なる場合は英語版が最新です。</sub></p>
 
 <p align="center">
-  <a href="https://github.com/splashxmoon/friday-code/stargazers"><img src="https://img.shields.io/github/stars/splashxmoon/friday-code?style=flat&label=%E2%98%85&color=08C" alt="GitHub スター" /></a>
+  <a href="https://github.com/AdelEddarai/adeloopcode/stargazers"><img src="https://img.shields.io/github/stars/AdelEddarai/adeloopcode?style=flat&label=%E2%98%85&color=08C" alt="GitHub スター" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="ライセンス: MIT" />
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat" alt="macOS、Windows、Linux" />
-  <a href="https://github.com/splashxmoon/friday-code/actions/workflows/ci.yml"><img src="https://github.com/splashxmoon/friday-code/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/AdelEddarai/adeloopcode/actions/workflows/ci.yml"><img src="https://github.com/AdelEddarai/adeloopcode/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-arm64.dmg"><b>Mac（Apple シリコン）</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x64.dmg"><b>Mac（Intel）</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-Setup.exe"><b>Windows</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x86_64.AppImage"><b>Linux</b></a>
-  <br/>または Node.js 22 で：<code>npx github:splashxmoon/friday-code</code>
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-arm64.dmg"><b>Mac（Apple シリコン）</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x64.dmg"><b>Mac（Intel）</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-Setup.exe"><b>Windows</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x86_64.AppImage"><b>Linux</b></a>
+  <br/>または Node.js 22 で：<code>npx github:AdelEddarai/adeloopcode</code>
 </p>
 
-<p align="center"><sub>Friday で時間が浮いたら、⭐ をもらえるとほかの人が見つけやすくなります。開発に参加したい方は<a href="#contributing">こちらから</a>。</sub></p>
+<p align="center"><sub>ACode で時間が浮いたら、⭐ をもらえるとほかの人が見つけやすくなります。開発に参加したい方は<a href="#contributing">こちらから</a>。</sub></p>
 
 <p align="center">
-  <img src="../../docs/assets/site/hero.png" alt="サンプルのストアフロントプロジェクトで動く Friday：3 人のチームがいる checkout-v2 スレッド。Amp と Claude Code 2 が作業し、Codex は 3-D Secure がテストでカバーされているかに答えている。Agents パネルには、誰が完了して誰が作業中かが表示されている" width="960" />
+  <img src="../../docs/assets/site/hero.png" alt="サンプルのストアフロントプロジェクトで動く ACode：3 人のチームがいる checkout-v2 スレッド。Amp と Claude Code 2 が作業し、Codex は 3-D Secure がテストでカバーされているかに答えている。Agents パネルには、誰が完了して誰が作業中かが表示されている" width="960" />
 </p>
 
 AI コーディングエージェントのためのグループチャットとタスクボード、と考えてください。
@@ -51,7 +51,7 @@ AI コーディングエージェントのためのグループチャットと�
 <td width="50%" valign="top"><sub><b>仕事を分ける。</b> すべてのタスクと、その担当者、進み具合をひとつのボードで。</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="../../docs/assets/site/review.png" alt="Friday IDE：checkout.ts のセルフレビュー。修正したバグが 12 行目のメモになり、レビューカードには「3 件修正、1 件はあなたへ」とある" /></td>
+<td width="50%"><img src="../../docs/assets/site/review.png" alt="ACode IDE：checkout.ts のセルフレビュー。修正したバグが 12 行目のメモになり、レビューカードには「3 件修正、1 件はあなたへ」とある" /></td>
 <td width="50%"><img src="../../docs/assets/site/own-copy.png" alt="Kilo を storefront リポジトリに追加し、専用の worktree とブランチを用意している" /></td>
 </tr>
 <tr>
@@ -62,25 +62,25 @@ AI コーディングエージェントのためのグループチャットと�
 
 ### あなた専属の AI エンジニア
 
-Friday は、プロジェクトごとにあなた専属の AI エンジニアとして働きます（アプリ内では Captain と呼びます）。プロジェクトの Captain に、やりたいことを伝えます。Captain は計画を書き、各ステップにエージェントを割り当て、最後まで作業を進めます。エージェントの質問に答えるか、あなたに尋ねます。ステップが失敗したらやり直すか、計画を書き直します。できた部分をまとめてチェックし、何が変わったかをあなたに伝えます。各エージェントはプロジェクトの専用コピーで作業するので、チェックが済むまであなたのフォルダーには何も入りません。
+ACode は、プロジェクトごとにあなた専属の AI エンジニアとして働きます（アプリ内では Captain と呼びます）。プロジェクトの Captain に、やりたいことを伝えます。Captain は計画を書き、各ステップにエージェントを割り当て、最後まで作業を進めます。エージェントの質問に答えるか、あなたに尋ねます。ステップが失敗したらやり直すか、計画を書き直します。できた部分をまとめてチェックし、何が変わったかをあなたに伝えます。各エージェントはプロジェクトの専用コピーで作業するので、チェックが済むまであなたのフォルダーには何も入りません。
 
 - **どこまで進めるかはあなたが選びます：** Ask first、Ask before bringing in、Run to ready のどれかです。ゴールを達成したら、作業をフォルダーに置いておくか、ブランチにコミットするか、プッシュするか、プルリクエストを作ります。あなたの代わりにマージすることはありません。
 - **夜にゴールを決めて、朝にレポートを読む。** まず「完了」の条件を書き出し、すべての条件を満たすまで何回かに分けて作業し、各条件のチェックを自分で実行します。証拠のない条件が完了と表示されることはありません。
 - **「Coder 2」ではなく専門家：** アーキテクト、フロントエンド、バックエンド、セキュリティ、テスト、QA の各エンジニア、コードレビュアーなど。それぞれに専用の指示があります。リスクのあるステップは別々のツールで 2 回試し、レビュアーが良いほうを残します。
 
-### Friday IDE
+### ACode IDE
 
 いつものエディター、ターミナル、拡張機能の横に、すべてのエージェントのチャットが並びます。⌘K でその場で編集でき、1 つの依頼を 2〜3 個のコーディングツールに競わせて一番良いものを残せます。プルリクエストの前にはセルフレビューも受けられます。
 
 <p align="center">
-  <img src="../../docs/assets/site/ide.png" alt="Friday IDE：エディターで checkout.ts を開き、横のチャットでは 3 つのコーディングツールが 1 つの依頼を競っている。それぞれに Compare と Keep がある" width="960" />
+  <img src="../../docs/assets/site/ide.png" alt="ACode IDE：エディターで checkout.ts を開き、横のチャットでは 3 つのコーディングツールが 1 つの依頼を競っている。それぞれに Compare と Keep がある" width="960" />
 </p>
 
 ## 5 分で始める
 
 1. **普段使っているコーディングツールに 1 つサインインします。** 例：`claude auth login` や `codex login`。
-2. **Friday をインストールします。** 上のダウンロードリンクを使うか、Node.js 22 で `npx github:splashxmoon/friday-code` を実行します。
-3. **開きます。** Friday が、コンピューター上で見つけたコーディングツールを一覧表示します。
+2. **ACode をインストールします。** 上のダウンロードリンクを使うか、Node.js 22 で `npx github:AdelEddarai/adeloopcode` を実行します。
+3. **開きます。** ACode が、コンピューター上で見つけたコーディングツールを一覧表示します。
 4. **セッションを始めます。** リポジトリでセッションを開始し、仕事を渡します。または、プロジェクトの Captain にゴールを伝えて、Crew を動かしてもらいます。
 5. **変更を確認します。** 気に入ったものを残します。
 
@@ -88,7 +88,7 @@ Friday は、プロジェクトごとにあなた専属の AI エンジニアと
 
 ## いま払っているエージェントで動く
 
-API キーも新しいプランも要りません。Friday は、コンピューターでサインイン済みのコーディングツールを動かします。
+API キーも新しいプランも要りません。ACode は、コンピューターでサインイン済みのコーディングツールを動かします。
 
 <table>
   <tr>
@@ -126,14 +126,14 @@ API キーも新しいプランも要りません。Friday は、コンピュー
 
 ## 無料で、あなたのコンピューター上で
 
-Friday は MIT ライセンスです。アカウントも独自のモデルもなく、`127.0.0.1` でのみ待ち受けます。あなたのコード、プロンプト、ファイルが私たちに届くことはありません。送信するのはいくつかの匿名の利用カウントだけで、これはオフにできます（[具体的な内容](#privacy)）。私たちが販売しているのは [Friday Team](https://www.tryfridaywork.com) で、複数人で 1 つのセッションを使うためのホスト版です。
+ACode は MIT ライセンスです。アカウントも独自のモデルもなく、`127.0.0.1` でのみ待ち受けます。あなたのコード、プロンプト、ファイルが私たちに届くことはありません。送信するのはいくつかの匿名の利用カウントだけで、これはオフにできます（[具体的な内容](#privacy)）。私たちが販売しているのは [ACode Team](https://www.acode.work) で、複数人で 1 つのセッションを使うためのホスト版です。
 
 ## その他
 
 <details>
 <summary><b>Crew：記憶を持つ AI チームメイト</b></summary>
 
-AI チームメイトをコンピューター上に置いておけます。それぞれに名前、役割、記憶、専用のフォルダーがあり、あなたのコーディングツールのどれかで動きます。Crew に目標を渡すとリーダーがボード上で計画を立てます。`@` で 1 人を指名することもできます。サイドスレッド付きのルーム、チームメイトごとの権限（Read only、Ask before changes、Full access）、指定時刻までの Away（チームメイトは前提を書き留め、あなた向けの要約が用意されます。コンピューターが起きていて Friday が動いている間に機能します）、ツールの使用量が尽きたときの予備ツール、ステップとして描くワークフローがあります。リーダーを上部にピン留めしたり、Crew を色とリーダーを持つチームに分けたり、ワークフローをチームに任せたりもできます。
+AI チームメイトをコンピューター上に置いておけます。それぞれに名前、役割、記憶、専用のフォルダーがあり、あなたのコーディングツールのどれかで動きます。Crew に目標を渡すとリーダーがボード上で計画を立てます。`@` で 1 人を指名することもできます。サイドスレッド付きのルーム、チームメイトごとの権限（Read only、Ask before changes、Full access）、指定時刻までの Away（チームメイトは前提を書き留め、あなた向けの要約が用意されます。コンピューターが起きていて ACode が動いている間に機能します）、ツールの使用量が尽きたときの予備ツール、ステップとして描くワークフローがあります。リーダーを上部にピン留めしたり、Crew を色とリーダーを持つチームに分けたり、ワークフローをチームに任せたりもできます。
 
 <img src="../../docs/assets/site/crew-room.png" alt="Crew のルーム：Kit が料金ページを作って Nova に 1 枚のカードで報告し、Nova がまとめる" width="960" />
 </details>
@@ -141,7 +141,7 @@ AI チームメイトをコンピューター上に置いておけます。そ�
 <details>
 <summary><b>ルール、プロジェクトの記憶、安全性</b></summary>
 
-- **残るルール：** エージェントに一度「migrations には絶対に触らないで」と伝えると、Friday がそれをルールとして提案します。以降のすべてのエージェントの作業は、このルールに照らしてチェックされます。
+- **残るルール：** エージェントに一度「migrations には絶対に触らないで」と伝えると、ACode がそれをルールとして提案します。以降のすべてのエージェントの作業は、このルールに照らしてチェックされます。
 - **もともと壊れていた？** 失敗したテストは、エージェントが作業を始める前のコードで再実行されます。前から失敗していたものは、前からの失敗として表示されます。
 - **プロジェクトの記憶：** 訂正はリポジトリごとに保存され、そこで始まるすべてのエージェントに最初に伝えられます。
 - **標準で慎重：** 削除、デプロイ、公開、インストールを行うコマンドの前では、Don't がメインのボタンになります。シークレット（API キー、トークン、webhook URL）は、チャットと Git パネルで伏せて表示されます。
@@ -152,10 +152,10 @@ AI チームメイトをコンピューター上に置いておけます。そ�
 
 - **Automations：** スケジュール、webhook、別のセッションの終了、または GitHub（ラベル付きの新しい issue、ほかの人のプルリクエスト、デフォルトブランチでのチェックの失敗）をきっかけに動きます。1 つのツールでも、複数のツールで仕事を分けても構いません。最後は、あなたがレビューするプルリクエストになります。
 - **Deep Dive：** リポジトリの wiki と、読めるコードマップ。各部分がコードの量に合わせた大きさのタイルになり、それぞれが何を使い、何から使われているかがわかります。
-- **ノートパソコンがスリープしても作業が続く：** Settings › Other computers で、SSH で接続できる Mac か Linux マシンを追加し、*Run on its own* を選びます。Friday はそこに自分をインストールしてサービスとして動き、あなた自身の SSH を通してこちらで開きます。
+- **ノートパソコンがスリープしても作業が続く：** Settings › Other computers で、SSH で接続できる Mac か Linux マシンを追加し、*Run on its own* を選びます。ACode はそこに自分をインストールしてサービスとして動き、あなた自身の SSH を通してこちらで開きます。
 - **Git を内蔵：** hunk 単位のステージ、コミット、プッシュ、PR の作成。
-- **Friday Code：** Friday 独自のエージェント。あなたの API キーか、ローカルモデル（Ollama、LM Studio、llama.cpp）で動きます。ローカルモデルのコンテキストウィンドウがあふれることはありません。Friday がそのサイズを把握して各リクエストを収め、古いやり取りを要約にまとめます。要約は表示することも、元に戻すこともできます。
-- **ほかのエージェントから Friday を使う：** コンピューター上の Claude Code、Codex、または任意の MCP クライアントが、Friday のセッションを開始して仕事を渡せます（`claude mcp add friday --scope user -- node ~/.friday/outside-mcp.mjs`）。
+- **ACode：** ACode 独自のエージェント。あなたの API キーか、ローカルモデル（Ollama、LM Studio、llama.cpp）で動きます。ローカルモデルのコンテキストウィンドウがあふれることはありません。ACode がそのサイズを把握して各リクエストを収め、古いやり取りを要約にまとめます。要約は表示することも、元に戻すこともできます。
+- **ほかのエージェントから ACode を使う：** コンピューター上の Claude Code、Codex、または任意の MCP クライアントが、ACode のセッションを開始して仕事を渡せます（`claude mcp add acode --scope user -- node ~/.acode/outside-mcp.mjs`）。
 - ライブフィード、巻き戻し、開発サーバーのプレビュー、ターミナル、何でもできる ⌘K、テーマ、通知。
 </details>
 
@@ -196,20 +196,20 @@ AI チームメイトをコンピューター上に置いておけます。そ�
 
 | | |
 | --- | --- |
-| Mac（Apple シリコン） | [Friday-arm64.dmg](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-arm64.dmg) |
-| Mac（Intel） | [Friday-x64.dmg](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x64.dmg) |
-| Windows | [Friday-Setup.exe](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-Setup.exe) |
-| Linux | [Friday-x86_64.AppImage](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x86_64.AppImage)（`chmod +x` してから実行） |
+| Mac（Apple シリコン） | [ACode-arm64.dmg](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-arm64.dmg) |
+| Mac（Intel） | [ACode-x64.dmg](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x64.dmg) |
+| Windows | [ACode-Setup.exe](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-Setup.exe) |
+| Linux | [ACode-x86_64.AppImage](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x86_64.AppImage)（`chmod +x` してから実行） |
 
 Mac では Homebrew でもインストールできます：
 
 ```bash
-brew tap splashxmoon/friday-code https://github.com/splashxmoon/friday-code
-brew trust splashxmoon/friday-code
-brew install --cask friday
+brew tap AdelEddarai/adeloopcode https://github.com/AdelEddarai/adeloopcode
+brew trust AdelEddarai/adeloopcode
+brew install --cask acode
 ```
 
-すべてのバージョンは[リリースページ](https://github.com/splashxmoon/friday-code/releases)にあります。このアプリは Friday を専用のウィンドウで開いたもので、中では同じサーバーが `127.0.0.1` でのみ動いています。
+すべてのバージョンは[リリースページ](https://github.com/AdelEddarai/adeloopcode/releases)にあります。このアプリは ACode を専用のウィンドウで開いたもので、中では同じサーバーが `127.0.0.1` でのみ動いています。
 
 Mac アプリは Apple の署名と公証を受けているので、ほかのアプリと同じように開けます。
 
@@ -221,41 +221,41 @@ Mac アプリは Apple の署名と公証を受けているので、ほかのア
 Node.js 22 以降と Git があれば：
 
 ```bash
-npx github:splashxmoon/friday-code
+npx github:AdelEddarai/adeloopcode
 ```
 
-Friday がブラウザーで `http://127.0.0.1:4321` に開きます。手元にコピーを置いておくなら：
+ACode がブラウザーで `http://127.0.0.1:4321` に開きます。手元にコピーを置いておくなら：
 
 ```bash
-git clone https://github.com/splashxmoon/friday-code
-cd friday-code
+git clone https://github.com/AdelEddarai/adeloopcode
+cd adeloopcode
 npm install
 npm start
 ```
 
 | 設定 | 既定値 | 内容 |
 | --- | --- | --- |
-| `PORT` | `4321` | Friday が待ち受けるポート。このコンピューターからのみ使えます。 |
-| `ACODE_HOME` | `~/.friday` | セッションと設定を保存する場所。 |
+| `PORT` | `4321` | ACode が待ち受けるポート。このコンピューターからのみ使えます。 |
+| `ACODE_HOME` | `~/.acode` | セッションと設定を保存する場所。 |
 | `--no-open` | | ブラウザーを開かずに起動します。 |
 </details>
 
 <details>
 <summary id="privacy"><b>プライバシー：送信される内容のすべて</b></summary>
 
-Friday は `127.0.0.1` でのみ待ち受けるので、同じネットワーク上のほかの機器からはアクセスできません。また、応答するのは自分自身のページだけです。ほかのサイトや、プレビュー中のページからのリクエストは拒否されます。保存するのはコンピューター上の 1 つのフォルダーだけで、あなただけが読めます。
+ACode は `127.0.0.1` でのみ待ち受けるので、同じネットワーク上のほかの機器からはアクセスできません。また、応答するのは自分自身のページだけです。ほかのサイトや、プレビュー中のページからのリクエストは拒否されます。保存するのはコンピューター上の 1 つのフォルダーだけで、あなただけが読めます。
 
-アカウントはなく、あなたのコード、プロンプト、ファイルが私たちに届くことはありません。送信するのはいくつかの匿名の利用カウントだけです。Friday を動かせているか、使い続けているかを知るためのものです。すべて HTTPS で [PostHog](https://posthog.com) に送られ、IP による位置情報と個人プロファイルはオフにしています。送信に失敗したものは破棄されます。コードはすべて [`src/usage.ts`](../../src/usage.ts) にあります。
+アカウントはなく、あなたのコード、プロンプト、ファイルが私たちに届くことはありません。送信するのはいくつかの匿名の利用カウントだけです。ACode を動かせているか、使い続けているかを知るためのものです。すべて HTTPS で [PostHog](https://posthog.com) に送られ、IP による位置情報と個人プロファイルはオフにしています。送信に失敗したものは破棄されます。コードはすべて [`src/usage.ts`](../../src/usage.ts) にあります。
 
 - このインストール用にコンピューター上で作るランダムな ID。ほかの何とも結び付いていません。
-- Friday のバージョン、システム（macOS、Windows、Linux）とそのアーキテクチャ、デスクトップアプリかどうか。
+- ACode のバージョン、システム（macOS、Windows、Linux）とそのアーキテクチャ、デスクトップアプリかどうか。
 - 開いた日ごとに 1 回：開いたこと、見つかったコーディングツールの名前、そのうちサインイン済みの数。
 - 開始した各セッションと、それが Code か Crew か。
 - それぞれ 1 回だけ：コーディングツールが初めて準備できたとき、エージェントが初めてターンを終えたとき。
 
-送らないもの：プロンプト、コード、ファイル名やパス、リポジトリ名、メールアドレス、アカウントやサインイン情報、ツールが書き出すものすべて。Friday は初回起動時のウェルカム画面で（ウェルカムを飛ばした場合はサイドバーのメモで）カウントについて尋ね、あなたが答えるまで何も送りません。オフにするには Settings › Data & backup › Share anonymous usage を使うか、Friday を動かす環境で `ACODE_NO_TELEMETRY=1` または `DO_NOT_TRACK=1` を設定します。
+送らないもの：プロンプト、コード、ファイル名やパス、リポジトリ名、メールアドレス、アカウントやサインイン情報、ツールが書き出すものすべて。ACode は初回起動時のウェルカム画面で（ウェルカムを飛ばした場合はサイドバーのメモで）カウントについて尋ね、あなたが答えるまで何も送りません。オフにするには Settings › Data & backup › Share anonymous usage を使うか、ACode を動かす環境で `ACODE_NO_TELEMETRY=1` または `DO_NOT_TRACK=1` を設定します。
 
-あなたが尋ねたプルリクエスト、issue、スキルについては GitHub と通信します。各ツールの残り使用量は、できる限りそのツール自身から取得します。Claude Code は実行中に報告する内容から（サインイン情報は一切読みません）、Codex は自身のアプリサーバーから、Copilot はあなたの GitHub CLI を通じて取得します。Cursor はコンピューター上に何も保存しないため、Friday は Cursor 自身の CLI と同じリクエストを、Cursor のサーバーにだけ送ります。サインイン情報をコンピューター上に保存するそのほかのツール（Kilo、OpenCode、Grok、Factory Droid、Antigravity、Cline、Amp など）については、そのツール自身のサーバーに残り使用量を問い合わせるためだけに、Friday がその場で読み取ります。ほかの場所には送らず、私たちにも送らず、利用カウントにも含めません。Friday がツールのサインイン中のアカウントを切り替えることはありません。Settings › Your models で追加したモデルはあなたのコンピューターから呼び出され、そのキーもコンピューター上に保存され、そのモデル自身のサーバーにだけ送られます。デスクトップアプリは開いている間、GitHub に新しいリリースがないかも確認します（起動時、アプリに戻ったとき、10 分ごと）。見つかればそこからダウンロードし、再起動時にインストールします（`ACODE_NO_UPDATE_CHECK=1` でオフにできます）。
+あなたが尋ねたプルリクエスト、issue、スキルについては GitHub と通信します。各ツールの残り使用量は、できる限りそのツール自身から取得します。Claude Code は実行中に報告する内容から（サインイン情報は一切読みません）、Codex は自身のアプリサーバーから、Copilot はあなたの GitHub CLI を通じて取得します。Cursor はコンピューター上に何も保存しないため、ACode は Cursor 自身の CLI と同じリクエストを、Cursor のサーバーにだけ送ります。サインイン情報をコンピューター上に保存するそのほかのツール（Kilo、OpenCode、Grok、Factory Droid、Antigravity、Cline、Amp など）については、そのツール自身のサーバーに残り使用量を問い合わせるためだけに、ACode がその場で読み取ります。ほかの場所には送らず、私たちにも送らず、利用カウントにも含めません。ACode がツールのサインイン中のアカウントを切り替えることはありません。Settings › Your models で追加したモデルはあなたのコンピューターから呼び出され、そのキーもコンピューター上に保存され、そのモデル自身のサーバーにだけ送られます。デスクトップアプリは開いている間、GitHub に新しいリリースがないかも確認します（起動時、アプリに戻ったとき、10 分ごと）。見つかればそこからダウンロードし、再起動時にインストールします（`ACODE_NO_UPDATE_CHECK=1` でオフにできます）。
 
 </details>
 
@@ -263,56 +263,56 @@ Friday は `127.0.0.1` でのみ待ち受けるので、同じネットワーク
 <summary><b>よくある質問</b></summary>
 
 **1 つのプロジェクトで Claude Code と Codex を同時に動かすには？**
-リポジトリでどちらかを使ってセッションを始め、もう一方をセッションのエージェントバーから追加します。それぞれがリポジトリの専用コピー（Git worktree）で作業できるので互いに上書きせず、Friday が両者の会話をつなぎます。
+リポジトリでどちらかを使ってセッションを始め、もう一方をセッションのエージェントバーから追加します。それぞれがリポジトリの専用コピー（Git worktree）で作業できるので互いに上書きせず、ACode が両者の会話をつなぎます。
 
 **自分でコードを書いて使うマルチエージェントフレームワークですか？**
-いいえ。Friday は、普段使っているコーディング CLI をそのまま動かします。書くものは何もありません。ツールを選んで仕事を渡すだけです。
+いいえ。ACode は、普段使っているコーディング CLI をそのまま動かします。書くものは何もありません。ツールを選んで仕事を渡すだけです。
 
 **エージェント 1 つから始められますか？**
-はい。コーディングツール 1 つのセッションは、そのツールに Friday のレビュー、Git、プレビューが加わったものとして動きます。仕事を分けたくなったら、いつでも 2 つ目のエージェントを追加できます。
+はい。コーディングツール 1 つのセッションは、そのツールに ACode のレビュー、Git、プレビューが加わったものとして動きます。仕事を分けたくなったら、いつでも 2 つ目のエージェントを追加できます。
 
 **既存のリポジトリで使えますか？**
-はい。コンピューター上のどのフォルダーやリポジトリでもセッションに指定できます。追加したエージェントはそれぞれ専用の Git worktree で作業でき、コミットしていない作業があるフォルダーを Friday が勝手に切り替えることはありません。
+はい。コンピューター上のどのフォルダーやリポジトリでもセッションに指定できます。追加したエージェントはそれぞれ専用の Git worktree で作業でき、コミットしていない作業があるフォルダーを ACode が勝手に切り替えることはありません。
 
 **アカウント、サーバー、新しいサブスクリプションは必要ですか？**
-いいえ。Friday はアカウントなしで、あなたのコンピューターの `127.0.0.1` で動きます。作業は、すでにサインインしているコーディングツールで行われます。
+いいえ。ACode はアカウントなしで、あなたのコンピューターの `127.0.0.1` で動きます。作業は、すでにサインインしているコーディングツールで行われます。
 
 **コーディングツールがインストールされていない場合は？**
-Friday は見つかったツールだけを使います。セットアップ画面に、どれがインストール済みでサインイン済みかが表示され、残りのサインインも代わりに行えます。
+ACode は見つかったツールだけを使います。セットアップ画面に、どれがインストール済みでサインイン済みかが表示され、残りのサインインも代わりに行えます。
 
 **どのコーディングエージェントに対応していますか？**
 Claude Code、Codex、Cursor、GitHub Copilot、Gemini CLI、Antigravity CLI、OpenCode、Devin CLI、Junie、Kiro、Factory Droid、Grok Build、Cline、Kilo Code、Amp、Muse Code、Qwen Code、Pi、Goose、Auggie、Aider、Crush、そして Agent Client Protocol (ACP) を話す任意のエージェントです。
 
 **費用はかかりますか？ API キーを使いますか？**
-Friday は無料で、MIT ライセンスです。作業は各ツール自身のプランとサインインで動くので、貼り付けるキーも追加の支払いもありません。Friday 独自のエージェントである Friday Code も使いたい場合は、Settings › Your models であなたのキーかコンピューター上のモデルを指定してください。Friday Code はそれで動きます。
+ACode は無料で、MIT ライセンスです。作業は各ツール自身のプランとサインインで動くので、貼り付けるキーも追加の支払いもありません。ACode 独自のエージェントである ACode も使いたい場合は、Settings › Your models であなたのキーかコンピューター上のモデルを指定してください。ACode はそれで動きます。
 
 **エージェントの使用量が尽きたらどうなりますか？**
 そのタスクは、仕上げるのに最も適したエージェントに渡ります。最初のエージェントがやったことと変更した内容の記録も一緒に渡るので、作業は止まりません。
 
 **自分がいない間もエージェントを動かせますか？**
-はい。プロジェクトの Captain にゴールを渡すと、すべての条件が満たされてチェックが済むまで Crew を動かし、レポートを用意して待っています。Automation は、スケジュール、webhook、別のセッションの終了、または GitHub のイベントをきっかけにコーディングツールを起動し、あなたがレビューするプルリクエストを作ります。どちらも Friday が動いている必要があります。ノートパソコンがスリープしている間も続けるには、手持ちの別のマシンで Friday を動かします（Settings › Other computers）。
+はい。プロジェクトの Captain にゴールを渡すと、すべての条件が満たされてチェックが済むまで Crew を動かし、レポートを用意して待っています。Automation は、スケジュール、webhook、別のセッションの終了、または GitHub のイベントをきっかけにコーディングツールを起動し、あなたがレビューするプルリクエストを作ります。どちらも ACode が動いている必要があります。ノートパソコンがスリープしている間も続けるには、手持ちの別のマシンで ACode を動かします（Settings › Other computers）。
 
 **コードがコンピューターの外に出ますか？**
-Friday 経由では出ません。Friday はアカウントなしで `127.0.0.1` で動きます。コーディングツールはいつもどおり、それぞれのプロバイダーと通信します。Friday が私たちに送るのは[プライバシー](#privacy)に書いた匿名の利用カウントだけで、コードは含まれず、オフにもできます。
+ACode 経由では出ません。ACode はアカウントなしで `127.0.0.1` で動きます。コーディングツールはいつもどおり、それぞれのプロバイダーと通信します。ACode が私たちに送るのは[プライバシー](#privacy)に書いた匿名の利用カウントだけで、コードは含まれず、オフにもできます。
 </details>
 
 <a id="contributing"></a>
 ## コントリビュート
 
-Friday はオープンに開発されていて、すべてのプルリクエストに 1 日以内に返信します。始めるのにおすすめの場所：
+ACode はオープンに開発されていて、すべてのプルリクエストに 1 日以内に返信します。始めるのにおすすめの場所：
 
 - **コーディングツールを追加する。** ほとんどのツールは短いアダプターで済みます。[ガイド](../../docs/adding-a-coding-tool.md)で 1 つ追加する流れを説明しています。
-- **パッケージにする。** Windows 向けの [Scoop](https://github.com/splashxmoon/friday-code/issues/41)、Arch 向けの [AUR](https://github.com/splashxmoon/friday-code/issues/40)。
-- **試して報告する。** [お使いのディストリビューションでの Linux AppImage](https://github.com/splashxmoon/friday-code/issues/4)、[Windows と Linux での MCP サインイン](https://github.com/splashxmoon/friday-code/issues/26)。
-- **ほかには？** [こちらから](https://github.com/splashxmoon/friday-code/issues/42)、[good first issues](https://github.com/splashxmoon/friday-code/labels/good%20first%20issue)、または [Discussions](https://github.com/splashxmoon/friday-code/discussions) でアイデアを。
+- **パッケージにする。** Windows 向けの [Scoop](https://github.com/AdelEddarai/adeloopcode/issues/41)、Arch 向けの [AUR](https://github.com/AdelEddarai/adeloopcode/issues/40)。
+- **試して報告する。** [お使いのディストリビューションでの Linux AppImage](https://github.com/AdelEddarai/adeloopcode/issues/4)、[Windows と Linux での MCP サインイン](https://github.com/AdelEddarai/adeloopcode/issues/26)。
+- **ほかには？** [こちらから](https://github.com/AdelEddarai/adeloopcode/issues/42)、[good first issues](https://github.com/AdelEddarai/adeloopcode/labels/good%20first%20issue)、または [Discussions](https://github.com/AdelEddarai/adeloopcode/discussions) でアイデアを。
 
 ビルドするには：`npm install`、`npm start`（または `npm run desktop`）、`npm test`。残りは [CONTRIBUTING.md](../../CONTRIBUTING.md) にあります。リリースノートでは毎回、その作業に関わった人たちに感謝を伝えています。
 
-Friday の開発を手伝ってくれたすべての人に感謝します：
+ACode の開発を手伝ってくれたすべての人に感謝します：
 
-<a href="https://github.com/splashxmoon/friday-code/graphs/contributors"><img src="https://contrib.rocks/image?repo=splashxmoon/friday-code" alt="Friday のコントリビューター" /></a>
+<a href="https://github.com/AdelEddarai/adeloopcode/graphs/contributors"><img src="https://contrib.rocks/image?repo=AdelEddarai/adeloopcode" alt="ACode のコントリビューター" /></a>
 
-Friday で時間が浮いたら、⭐ をもらえるとほかの開発者が見つけやすくなります。
+ACode で時間が浮いたら、⭐ をもらえるとほかの開発者が見つけやすくなります。
 
 ## ライセンス
 

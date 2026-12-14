@@ -113,18 +113,18 @@ function draw(error: unknown): void {
   root.replaceChildren(box);
 }
 
-/** What a page the e2e suite marked (`window.__fridayE2E`) can be asked to do: fail at its root, to show this screen. */
-type E2EWindow = Window & { __fridayE2E?: boolean; __fridayE2ECrash?: () => void };
+/** What a page the e2e suite marked (`window.__acodeE2E`) can be asked to do: fail at its root, to show this screen. */
+type E2EWindow = Window & { __acodeE2E?: boolean; __acodeE2ECrash?: () => void };
 
 /**
- * Nothing at all, except on a page the e2e suite marked before it loaded (e2e/local-guard.spec.ts): there, `__fridayE2ECrash()`
+ * Nothing at all, except on a page the e2e suite marked before it loaded (e2e/local-guard.spec.ts): there, `__acodeE2ECrash()`
  * makes the root fail as a real crash would, so the crash screen can be checked. No production page is ever marked.
  */
 export function CrashForTests() {
   const [boom, setBoom] = useState<Error | null>(null);
   useEffect(() => {
     const w = window as E2EWindow;
-    if (w.__fridayE2E === true) w.__fridayE2ECrash = () => setBoom(new Error("The e2e suite asked the page to fail"));
+    if (w.__acodeE2E === true) w.__acodeE2ECrash = () => setBoom(new Error("The e2e suite asked the page to fail"));
   }, []);
   if (boom) throw boom;
   return null;

@@ -25,7 +25,7 @@ async function hub(t: test.TestContext) {
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
   const { PhoneAccess } = await import("../src/local/phone.js");
-  const home = await mkdtemp(path.join(tmpdir(), "friday-comp-set-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-comp-set-"));
   const kv = await localKV(home);
   // ACode's port isn't known until it listens: the listener is told it after.
   const phone = new PhoneAccess({ kv: kv.redis, home, appPort: 0, computer: "Studio", addresses: () => [{ address: "127.0.0.1", via: "tailscale" }], version: "0.2.11" });
@@ -42,7 +42,7 @@ async function hub(t: test.TestContext) {
     await rm(home, { recursive: true, force: true });
   });
   const call = async (p: string, method = "GET", json?: unknown) => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     return { status: r.status, body: (await r.json().catch(() => ({}))) as Record<string, unknown> };
   };
   /** Another computer pairing with a code, as its ACode does (join.ts): its install's id, its token and device. */
@@ -60,7 +60,7 @@ async function hub(t: test.TestContext) {
   };
   /** Its link, as the listener hands it over. */
   const link = async (device: string, name: string) => {
-    const sock = new WebSocket(`${app.url.replace(/^http/, "ws")}/link`, { headers: { "x-friday-via": "computer", "x-friday-device": device, "x-friday-device-name": encodeURIComponent(name), "x-friday-device-address": "192.168.1.20" } });
+    const sock = new WebSocket(`${app.url.replace(/^http/, "ws")}/link`, { headers: { "x-acode-via": "computer", "x-acode-device": device, "x-acode-device-name": encodeURIComponent(name), "x-acode-device-address": "192.168.1.20" } });
     open.push(sock);
     await new Promise((r) => sock.once("open", r));
     const linked = new Promise((r) => sock.on("message", (raw) => JSON.parse(String(raw)).kind === "linked" && r(null)));

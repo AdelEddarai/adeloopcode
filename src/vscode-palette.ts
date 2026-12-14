@@ -1,6 +1,6 @@
 /**
  * ACode's palette in the IDE (Arun, 2026-11-19, wave 4: "ACode command palette: one key for every ACode action from the IDE: new
- * chat, hand off, review, race, switch tool, open a session, search"). The IDE's quick pick (src/vscode-ext/friday/palette.js) runs
+ * chat, hand off, review, race, switch tool, open a session, search"). The IDE's quick pick (src/vscode-ext/acode/palette.js) runs
  * some actions itself (an IDE command) and hands the rest to ACode's page as a key "action" with one of these ids, over
  * /api/vscode/key; the page runs it (src/client/ide/palette-run.ts). One list of the ids, so the server only passes on what the page
  * knows. The extension is packed apart from src/, so it keeps its own copy of the ids: test/vscode-palette.test.ts holds them equal.

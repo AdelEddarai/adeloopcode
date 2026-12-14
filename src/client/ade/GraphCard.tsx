@@ -6,7 +6,7 @@ import { prefillComposer } from "../prefill.js";
 import "./ade.css";
 
 /**
- * A code diagram (ADE frame 4; Arun, 2026-12-06): a ```friday-graph fence, or one drawn from a folder's imports (`from: src/checkout`),
+ * A code diagram (ADE frame 4; Arun, 2026-12-06): a ```acode-graph fence, or one drawn from a folder's imports (`from: src/checkout`),
  * laid out by ACode rather than Mermaid so each node opens its file. Paths are checked against the session's folder first (a node
  * whose file isn't there says so and opens nothing); a file changed in this session carries a dot.
  */

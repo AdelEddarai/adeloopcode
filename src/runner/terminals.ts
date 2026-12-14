@@ -53,7 +53,7 @@ interface Shell {
 const KEEP = 256_000;
 const PTY_PACKAGE = "@homebridge/node-pty-prebuilt-multiarch";
 const PTY_VERSION = "0.14.1";
-const OWN_MODULES = path.join(homedir(), ".friday-runner");
+const OWN_MODULES = path.join(homedir(), ".acode-runner");
 
 function usable(dir: string): string | null {
   if (!dir) return null;

@@ -5,7 +5,7 @@ import { ENGINE_MODEL_INFO, ENGINE_TOOLS, type EngineMode, type EngineTool } fro
 /**
  * ACode in Slack, from this computer (spec 08): Slack's side only. The person makes a Slack app of their own from the manifest
  * below (one link that fills in Slack's new-app form), installs it, and pastes its two tokens. ACode then holds a Socket Mode
- * connection: Slack sends mentions, thread replies, DMs, button presses, `/friday` and the "Send to ACode" shortcut down it, and
+ * connection: Slack sends mentions, thread replies, DMs, button presses, `/acode` and the "Send to ACode" shortcut down it, and
  * nothing has to reach this computer from outside. Replies go out with Slack's Web API.
  *
  * The hosted Team edition's Slack app (src/slack.ts) is a different thing: one app for many workspaces, over HTTP events.
@@ -68,8 +68,8 @@ export function slackManifest(name = "ACode") {
       bot_user: { display_name: name, always_online: false },
       app_home: { home_tab_enabled: false, messages_tab_enabled: true, messages_tab_read_only_enabled: false },
       assistant_view: { assistant_description: ASSISTANT_DESCRIPTION, suggested_prompts: SUGGESTED_PROMPTS },
-      slash_commands: [{ command: "/friday", description: "Start work, or see what's running", usage_hint: "[what to do]", should_escape: false }],
-      shortcuts: [{ name: "Send to ACode", type: "message", callback_id: "send_to_friday", description: "Turn this message into work for ACode" }],
+      slash_commands: [{ command: "/acode", description: "Start work, or see what's running", usage_hint: "[what to do]", should_escape: false }],
+      shortcuts: [{ name: "Send to ACode", type: "message", callback_id: "send_to_acode", description: "Turn this message into work for ACode" }],
     },
     oauth_config: { scopes: { bot: SLACK_BOT_SCOPES } },
     settings: {
@@ -567,7 +567,7 @@ export function runWords(text: string, tool?: EngineTool): RunPick {
 export function channelRunAsk(text: string, tools: { id: string; names: string[] }[]): (RunPick & { reset?: true }) | null {
   const t = text.trim().replace(/[.!]+$/, "");
   if (t.length > 120 || !/\b(this channel|in here|here)\b/i.test(t)) return null;
-  if (/^(reset|clear|forget)( the)? (this )?channel'?s? (settings|defaults|tool|model)|^(reset|clear) this channel$|^this channel uses friday'?s pick$/i.test(t)) return { reset: true };
+  if (/^(reset|clear|forget)( the)? (this )?channel'?s? (settings|defaults|tool|model)|^(reset|clear) this channel$|^this channel uses acode'?s pick$/i.test(t)) return { reset: true };
   if (!/^(this channel( uses| runs| is on| works with)?[:\s]|(always |by default )?(use|run|plan|ask|work with|on)\b.*\b(here|in this channel|for this channel)$|(here|in this channel),? (use|always|run))/i.test(t)) return null;
   const tool = askedOf(t.replace(/^this channel( uses| runs| is on| works with)?[:\s]\s*/i, "use "), tools, []).tool as EngineTool | undefined;
   const words = runWords(t.replace(/^this channel( uses| runs| is on| works with)?[:\s]\s*/i, "use ").replace(/,\s*/g, ", use "), tool);

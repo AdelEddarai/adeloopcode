@@ -54,7 +54,7 @@ export function AuditLog({ identity, sids, onClose }: { identity: Identity; sids
     const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), rows: rows ?? [] }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `friday-audit-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `acode-audit-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -141,7 +141,7 @@ export function AuditLog({ identity, sids, onClose }: { identity: Identity; sids
                       {r.checks.length
                         ? r.checks.map((c, i) => (
                             <span key={i} className="aud-cmd">
-                              <code>{c.command}</code> {c.ran ? `exit ${c.exit ?? (c.ok ? 0 : "?")}` : "didn't run"} · {c.by === "friday" ? "ACode" : r.agent}
+                              <code>{c.command}</code> {c.ran ? `exit ${c.exit ?? (c.ok ? 0 : "?")}` : "didn't run"} · {c.by === "acode" ? "ACode" : r.agent}
                             </span>
                           ))
                         : "None"}

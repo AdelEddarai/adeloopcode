@@ -26,7 +26,7 @@ type Line = { lane: string } & (
 /** The words the spinner says while it works: one per turn, the same each time that turn is drawn. */
 const MOODS = ["Thinking", "Noodling", "Tinkering", "Percolating", "Scheming", "Wrangling", "Brewing", "Conjuring", "Pondering", "Hatching", "Untangling", "Whittling", "Simmering", "Plotting"];
 const SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
-/** FRIDAY in quarter blocks: three rows, drawn once at the top of the view. */
+/** ACODE in quarter blocks: three rows, drawn once at the top of the view. */
 const BANNER = ["▄▀▀ █▀▄ █ █▀▄ ▄▀▄ ▀▄▀", "█▀  █▀▄ █ █ █ █▀█  █ ", "▀   ▀ ▀ ▀ ▀▀  ▀ ▀  ▀ "];
 
 const parse = (raw: string): Record<string, unknown> => {

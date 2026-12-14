@@ -36,7 +36,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Its own session, in memory: no cookies or storage shared with ACode's window, and nothing a page asks for is granted. */
 function shots(own?: unknown) {
-  const s = session.fromPartition("friday-screenshots");
+  const s = session.fromPartition("acode-screenshots");
   s.setPermissionRequestHandler((_wc, _p, grant) => grant(false));
   // ACode's own page, loaded here, would be ACode's own origin drawn for an agent: its other sessions in the picture, and a
   // clip's walk pressing what it finds there. Every request of these windows to it is refused, whatever led there (the address
@@ -235,9 +235,9 @@ export async function recordClip(ask: ClipAsk): Promise<ClipResult> {
     // The GIF is made once, with the first video: a lighter video doesn't change it.
     let gif: string | undefined;
     for (const bitrate of [2_500_000, 1_200_000, 600_000]) {
-      await run("window.__fridayClip = []; 0");
+      await run("window.__acodeClip = []; 0");
       // In parts, so no one call carries the whole clip.
-      for (let i = 0; i < frames.length; i += 20) await run(`window.__fridayClip.push(...${JSON.stringify(frames.slice(i, i + 20).map((f) => [f.t, f.jpeg.toString("base64")]))}); 0`);
+      for (let i = 0; i < frames.length; i += 20) await run(`window.__acodeClip.push(...${JSON.stringify(frames.slice(i, i + 20).map((f) => [f.t, f.jpeg.toString("base64")]))}); 0`);
       const out = await run<{ data?: string; gif?: string; mp4?: string; error?: string }>(encodeScript({ width, height, durationMs: walked.durationMs, fps: FPS, bitrate, beats: walked.beats, mp4: true, ...(badge ? { badge } : {}), ...(gif === undefined ? { gif: { tries: gifTries(width, height), maxBytes: GIF_MAX_BYTES } } : {}) }));
       if (gif === undefined) gif = out?.gif ?? "";
       if (!out?.data) return { error: out?.error || "The clip couldn't be made." };

@@ -76,7 +76,7 @@ function lit(text: string, needle: string): ReactNode {
 
 /** A shelf's mark: its tool's, or a folder for a project's skills, which every tool working there reads. */
 function ShelfMark({ shelf, size }: { shelf: Shelf; size: number }) {
-  return shelf.kind === "friday" ? <Icon name="skills" size={size} /> : shelf.kind === "project" || !shelf.tool ? <Icon name="folder" size={size} /> : <EngineMark tool={shelf.tool} size={size} />;
+  return shelf.kind === "acode" ? <Icon name="skills" size={size} /> : shelf.kind === "project" || !shelf.tool ? <Icon name="folder" size={size} /> : <EngineMark tool={shelf.tool} size={size} />;
 }
 
 /** Where a tool's skill comes from, when not its own folder. */
@@ -289,7 +289,7 @@ export function SkillsPage({ identity, onUse, onTab }: { identity: Identity; /**
               <nav className="mdir-filters" aria-label="Where skills are">
                 {filter("mine", "Your skills", mine.filter((s) => matches(s, null)).length, <Icon name="user" size={14} />)}
                 {shelves.length > 0 && filter("all", "All", total, <Icon name="grid" size={14} />)}
-                {shelves.filter((sh) => sh.kind === "friday").map(shelfFilter)}
+                {shelves.filter((sh) => sh.kind === "acode").map(shelfFilter)}
                 {RAIL.map((g) => {
                   const here = shelves.filter((sh) => g.kinds.includes(sh.kind));
                   return here.length ? [<span key={g.label} className="mdir-rail-label">{g.label}</span>, ...here.map(shelfFilter)] : null;
@@ -445,7 +445,7 @@ export function SkillsPage({ identity, onUse, onTab }: { identity: Identity; /**
       {creating && (
         <NewSkill
           identity={identity}
-          shelves={shelves.filter((s) => s.kind !== "friday")}
+          shelves={shelves.filter((s) => s.kind !== "acode")}
           onClose={() => setCreating(false)}
           onImport={() => (setCreating(false), setImporting(true))}
           onShelf={(id) => (setCreating(false), setView(id))}
@@ -571,7 +571,7 @@ function SkillDetail({ identity, item, have, onBack, onOpenMine, onChanged, onUs
   // A tool's own or a project's (Arun, 2026-11-20: "also allow for deleting of skills too"); not one that comes with its tool, a
   // plugin's, a synced set's or a managed one, which are theirs (skill-library.ts removeAt).
   // Nor one ACode writes (skill-library.ts ACODE_WRITES): it would be back the next time ACode starts.
-  const ours = item.shelf?.kind === "friday";
+  const ours = item.shelf?.kind === "acode";
   const deletable = !mine && !!item.shelf && item.shelf.kind !== "plugins" && !ours && !item.row.from;
   return (
     <div className="skl-detail-in">

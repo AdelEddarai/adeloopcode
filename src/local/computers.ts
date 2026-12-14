@@ -82,22 +82,22 @@ export class LocalLinks {
   constructor(private me: { id: string; name: string }) {}
 
   /**
-   * A paired computer's link, as the device listener hands it over (phone.ts marks it `x-friday-via: computer` with the device
+   * A paired computer's link, as the device listener hands it over (phone.ts marks it `x-acode-via: computer` with the device
    * it is, once its token checked out): its hello, then calls both ways until it goes.
    */
   accept(ws: WebSocket, req: http.IncomingMessage): void {
-    const id = String(req.headers["x-friday-device"] ?? "");
-    if (req.headers["x-friday-via"] !== "computer" || !/^[0-9a-f]{16}$/.test(id)) {
+    const id = String(req.headers["x-acode-device"] ?? "");
+    if (req.headers["x-acode-via"] !== "computer" || !/^[0-9a-f]{16}$/.test(id)) {
       ws.close(4003, "Only a computer paired in Settings › Your computers links here.");
       return;
     }
     let label = "Computer";
     try {
-      label = decodeURIComponent(String(req.headers["x-friday-device-name"] ?? "")).slice(0, 60) || label;
+      label = decodeURIComponent(String(req.headers["x-acode-device-name"] ?? "")).slice(0, 60) || label;
     } catch {
       // A name that didn't decode: the plain word does.
     }
-    const address = String(req.headers["x-friday-device-address"] ?? "").replace(/^::ffff:/, "").slice(0, 64);
+    const address = String(req.headers["x-acode-device-address"] ?? "").replace(/^::ffff:/, "").slice(0, 64);
     let conn: Conn | null = null;
     const hello = setTimeout(() => !conn && ws.close(1008, "Expected a hello"), 15_000);
     ws.on("message", (raw) => {

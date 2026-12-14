@@ -328,7 +328,7 @@ test("the session's parts are read as the pull request body reads it", () => {
 });
 
 test("the runner fills the repo's template when it has one, and leaves the body alone when it has none", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "friday-prt-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "acode-prt-"));
   try {
     execFileSync("git", ["init", "-q"], { cwd: dir });
     assert.equal(await templatedBody(dir, "BODY", JSON.stringify(parts())), "BODY");
@@ -345,7 +345,7 @@ test("the runner fills the repo's template when it has one, and leaves the body 
 });
 
 test("opening a pull request through the runner puts the filled template in gh's body", { skip: process.platform === "win32" }, async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "friday-pub-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "acode-pub-"));
   try {
     const run = (cwd: string, ...a: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd, stdio: "pipe" });
     const origin = path.join(dir, "origin.git");
@@ -390,8 +390,8 @@ test("opening a pull request through the runner puts the filled template in gh's
 // ---- the extension's reading of git
 
 test("the extension reads the staged diff, the files and the last commits from git itself", async () => {
-  const ext = require("../src/vscode-ext/friday/commitmsg.js");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "friday-cm-"));
+  const ext = require("../src/vscode-ext/acode/commitmsg.js");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "acode-cm-"));
   const g = (...a: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
   try {
     g("init", "-q");
@@ -418,7 +418,7 @@ test("the extension reads the staged diff, the files and the last commits from g
     assert.match((await ext.collect("git", os.tmpdir())).error ?? "", /isn't a git repository/);
     // A link to a file outside the repository is not sent, and a huge diff is cut fairly to what the request can carry.
     if (process.platform !== "win32") {
-      const secret = path.join(os.tmpdir(), `friday-secret-${process.pid}.txt`);
+      const secret = path.join(os.tmpdir(), `acode-secret-${process.pid}.txt`);
       fs.writeFileSync(secret, "TOP SECRET\n");
       fs.symlinkSync(secret, path.join(dir, "link.txt"));
       g("reset", "-q");
@@ -436,8 +436,8 @@ test("the extension reads the staged diff, the files and the last commits from g
 });
 
 test("a repository with no commit yet still has its changes read", async () => {
-  const ext = require("../src/vscode-ext/friday/commitmsg.js");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "friday-cm0-"));
+  const ext = require("../src/vscode-ext/acode/commitmsg.js");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "acode-cm0-"));
   try {
     execFileSync("git", ["init", "-q"], { cwd: dir });
     fs.writeFileSync(path.join(dir, "x.md"), "hello\n");
@@ -450,7 +450,7 @@ test("a repository with no commit yet still has its changes read", async () => {
 });
 
 test("name-status and log output are parsed", () => {
-  const ext = require("../src/vscode-ext/friday/commitmsg.js");
+  const ext = require("../src/vscode-ext/acode/commitmsg.js");
   assert.deepEqual(ext.parseNameStatus("M\0a.ts\0A\0b.ts\0D\0c.ts\0R100\0old.ts\0new.ts\0"), [{ status: "modified", path: "a.ts" }, { status: "added", path: "b.ts" }, { status: "deleted", path: "c.ts" }, { status: "renamed", path: "new.ts" }]);
   assert.deepEqual(ext.parseLog("one\x1f\x1e\ntwo\x1fbody here\n\x1e"), [{ subject: "one", body: false }, { subject: "two", body: true }]);
   assert.match(ext.doneNote({ source: "tool", tool: "Claude Code", chat: "Notes" }), /Written by Claude Code from the chat's reason/);
@@ -458,7 +458,7 @@ test("name-status and log output are parsed", () => {
 });
 
 test("the package puts the action in the commit box, the title and the palette", () => {
-  const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday", "package.json"), "utf8"));
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode", "package.json"), "utf8"));
   const cmd = pkg.contributes.commands.find((c: { command: string }) => c.command === "acode.writeCommitMessage");
   assert.equal(cmd.title, "✳ Write message");
   assert.ok(!/VS Code/i.test(cmd.title));

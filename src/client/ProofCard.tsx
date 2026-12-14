@@ -109,7 +109,7 @@ export function ProofDetail({ proof }: { proof: Proof }) {
               <li key={`${c.by}:${c.command}`} data-tone={c.skipped ? "none" : c.ok ? "ok" : "bad"}>
                 {c.skipped ? <CircleDashedIcon /> : c.ok ? <CircleCheckIcon /> : <CircleXIcon />}
                 <code title={c.command}>{c.command}</code>
-                <span className="pf-by">{c.skipped ? "couldn't run" : c.by === "friday" ? "run by ACode" : "run by them"}</span>
+                <span className="pf-by">{c.skipped ? "couldn't run" : c.by === "acode" ? "run by ACode" : "run by them"}</span>
                 {c.output && <pre className="pf-out">{c.output}</pre>}
               </li>
             ))}

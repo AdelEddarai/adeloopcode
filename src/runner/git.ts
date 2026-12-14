@@ -43,7 +43,7 @@ export interface Shadow {
 const at = (cwd: string, shadow?: Shadow): string[] => (shadow ? ["--git-dir", shadow.gitDir, "--work-tree", cwd] : []);
 
 /**
- * Paths past Windows' 260 characters. A checkpoint is a ref named for its commit, so `.git/refs/friday/checkpoints/<sha>.lock`
+ * Paths past Windows' 260 characters. A checkpoint is a ref named for its commit, so `.git/refs/acode/checkpoints/<sha>.lock`
  * adds 70 characters to the repository's own path, and in a deep folder git refused to write it: no checkpoint, so no undo.
  * Git for Windows reads this; everywhere else it is an unknown key that git ignores.
  */
@@ -82,9 +82,9 @@ const DRAWS_DIFF = new Set(["diff", "show", "log", "diff-tree", "diff-index", "d
 let nothingAt: { hooks: string; config: string } | null = null;
 function nothing(): { hooks: string; config: string } {
   if (nothingAt && existsSync(nothingAt.hooks) && existsSync(nothingAt.config)) return nothingAt;
-  const hooks = path.join(tmpdir(), "friday-git-nothing", "hooks");
+  const hooks = path.join(tmpdir(), "acode-git-nothing", "hooks");
   mkdirSync(hooks, { recursive: true });
-  const config = path.join(tmpdir(), "friday-git-nothing", "empty.gitconfig");
+  const config = path.join(tmpdir(), "acode-git-nothing", "empty.gitconfig");
   if (!existsSync(config)) writeFileSync(config, "");
   return (nothingAt = { hooks, config });
 }
@@ -273,15 +273,15 @@ export async function trackBranch(cwd: string, name: string): Promise<void> {
 // tasks run, and Finder's .DS_Store (Arun, 2026-11-03: a teammate's changes listed `.claude/scheduled_tasks.lock`).
 // And Aider's repo map cache, which it writes at the repository's root (with --no-gitignore it no longer ignores it itself): a binary
 // sqlite folder that showed in the Diff panel and went into commits and copies (sweep, 2026-11-28).
-const OURS = /^(friday-runner\.mjs|runner\.log|\.friday\/(?!rules\.md$)|\.claude\/scheduled_tasks\.lock$|\.aider\.tags\.cache\.v\d+\/)|(^|\/)\.DS_Store$/;
+const OURS = /^(acode-runner\.mjs|runner\.log|\.acode\/(?!rules\.md$)|\.claude\/scheduled_tasks\.lock$|\.aider\.tags\.cache\.v\d+\/)|(^|\/)\.DS_Store$/;
 /**
- * The pathspecs that leave ACode's own .friday/ out of a commit or a copy's patch: everything in it but rules.md, which is the repo's
+ * The pathspecs that leave ACode's own .acode/ out of a commit or a copy's patch: everything in it but rules.md, which is the repo's
  * (a rule saved in a chat travels with the team's commits; Arun, 2026-11-19: "correct the agent once ... it becomes a rule every tool
  * follows"). A pathspec can't name "all but one", so each other entry is named.
  */
-async function fridayExcludes(root: string): Promise<string[]> {
+async function acodeExcludes(root: string): Promise<string[]> {
   const names = await readdir(path.join(root, ".acode")).catch(() => [] as string[]);
-  return [...names.filter((n) => n !== "rules.md").map((n) => `:(exclude,literal).friday/${n}`), ":(exclude,glob).aider.tags.cache.v*/**"];
+  return [...names.filter((n) => n !== "rules.md").map((n) => `:(exclude,literal).acode/${n}`), ":(exclude,glob).aider.tags.cache.v*/**"];
 }
 
 /**
@@ -355,8 +355,8 @@ export async function shadowSnapshot(cwd: string, onSkip?: (why: string) => void
     );
     return null;
   }
-  const gitDir = path.join(tmpdir(), `friday-shadow-${randomUUID().slice(0, 8)}`);
-  const id = ["-c", "user.email=runner@friday.local", "-c", "user.name=ACode"];
+  const gitDir = path.join(tmpdir(), `acode-shadow-${randomUUID().slice(0, 8)}`);
+  const id = ["-c", "user.email=runner@acode.local", "-c", "user.name=ACode"];
   try {
     await git(cwd, ["init", "-q", "--bare", gitDir]);
     await writeFile(path.join(gitDir, "info", "exclude"), `${NEVER.join("\n")}\n`, "utf8");
@@ -372,7 +372,7 @@ export async function shadowSnapshot(cwd: string, onSkip?: (why: string) => void
 }
 
 /** Where racing agents get their own checkouts, and one of the two places they are ever deleted from. */
-const RACE_DIR = /friday-(?:race|base)-[0-9a-f]{8}$/;
+const RACE_DIR = /acode-(?:race|base)-[0-9a-f]{8}$/;
 /** A lane's own worktree: `<repo>-<id>`, under the worktrees folder and nowhere else. */
 const LANE_DIR = /-[0-9a-f]{8}$/;
 
@@ -404,8 +404,8 @@ const slug = (s: string) =>
  * agent that cannot run the tests has nothing to show for itself.
  *
  * With a `name` the copy is a lane's own: it lives under the worktrees folder
- * and its branch is `friday/<name>-<id>`. Without one it is a racer's, in the
- * temp folder, on `friday/race-<id>`.
+ * and its branch is `acode/<name>-<id>`. Without one it is a racer's, in the
+ * temp folder, on `acode/race-<id>`.
  *
  * With `carry` the folder's changes that are not committed yet come along, still uncommitted: an agent taking work over
  * from another carries on from where it was, not from the last commit.
@@ -595,7 +595,7 @@ export async function startRepo(cwd: string, who: { name: string; email?: string
   await git(dir, ["add", "-A"], [0], 120_000);
   // As the person, when git doesn't know who they are: the commit needs a name, and it is theirs.
   const known = (await git(dir, ["config", "user.email"], [0, 1]).catch(() => "")).trim();
-  const ident = known ? [] : ["-c", `user.name=${who.name || "ACode"}`, "-c", `user.email=${who.email || "friday@localhost"}`];
+  const ident = known ? [] : ["-c", `user.name=${who.name || "ACode"}`, "-c", `user.email=${who.email || "acode@localhost"}`];
   await git(dir, [...ident, "commit", "-q", "--allow-empty", "--no-verify", "-m", "Starting point\n\nWhat was in this folder when ACode made it a git repository, so each agent can work in its own copy."], [0], 120_000);
 }
 
@@ -611,8 +611,8 @@ export async function addWorktree(cwd: string, name?: string, carry = false, on?
   // Not for a branch of its own: a spare is cut at the folder's HEAD, on a branch of ACode's.
   const spare = own && !on ? await takeSpare(root, own) : null;
   const id = spare?.id ?? randomUUID().slice(0, 8);
-  const dir = spare?.dir ?? (own ? path.join(worktreeRoot(), `${slug(path.basename(root)) || "repo"}-${id}`) : path.join(tmpdir(), `friday-race-${id}`));
-  const branch = on?.branch ?? (own ? `friday/${own}-${id}` : `friday/race-${id}`);
+  const dir = spare?.dir ?? (own ? path.join(worktreeRoot(), `${slug(path.basename(root)) || "repo"}-${id}`) : path.join(tmpdir(), `acode-race-${id}`));
+  const branch = on?.branch ?? (own ? `acode/${own}-${id}` : `acode/race-${id}`);
   if (on) await worktreeAdd(root, on.base ? ["-q", "-b", on.branch, dir, on.base] : ["-q", dir, on.branch], 120_000);
   else if (!spare) await worktreeAdd(root, ["-q", "-b", branch, dir, "HEAD"]);
   if (carry) {
@@ -663,13 +663,13 @@ export async function addWorktree(cwd: string, name?: string, carry = false, on?
 }
 
 /**
- * A spare copy is detached until a lane takes it and makes its branch. It had a branch of its own (friday/spare-…), which the
+ * A spare copy is detached until a lane takes it and makes its branch. It had a branch of its own (acode/spare-…), which the
  * agents in the folder found in `git branch` and took for somebody's work (benchmarks, 2026-11-17). Only a runner from before
  * that leaves one, and the sweep still clears those.
  */
-const SPARE_BRANCH = "friday/spare-";
+const SPARE_BRANCH = "acode/spare-";
 /** The mark in a spare's own git folder (.git/worktrees/<name>), so the sweep knows a detached copy is a spare and nobody's work. */
-const SPARE_MARK = "friday-spare";
+const SPARE_MARK = "acode-spare";
 const spareMark = async (dir: string): Promise<string> => path.join((await git(dir, ["rev-parse", "--absolute-git-dir"])).trim(), SPARE_MARK);
 /** Whether a copy is a spare (made ahead for a lane, nobody's work), by its mark or the branch older runners gave it (storage.ts). */
 export async function isSpareCopy(dir: string): Promise<boolean> {
@@ -681,7 +681,7 @@ export async function isSpareCopy(dir: string): Promise<boolean> {
  * Which ACode made a copy, in its own git folder: "local" for the app on this computer (storage.ts puts away its copies no session
  * names any more). A linked ACode's runner shares the worktrees folder, and leaves what it made unmarked.
  */
-const MADE_MARK = "friday-made";
+const MADE_MARK = "acode-made";
 export async function markMadeHere(dir: string): Promise<void> {
   await writeFile(path.join((await git(dir, ["rev-parse", "--absolute-git-dir"])).trim(), MADE_MARK), "local\n");
 }
@@ -772,7 +772,7 @@ async function takeSpare(root: string, own: string): Promise<{ id: string; dir: 
     const [head, mark] = await Promise.all([git(root, ["rev-parse", "HEAD"]).then((o) => o.trim()), spareMark(s.dir)]);
     // Nothing is in a spare to lose: it was made clean and nobody has had it since.
     if (head !== s.head) await git(s.dir, ["reset", "-q", "--hard", head]);
-    await git(s.dir, ["checkout", "-q", "-b", `friday/${own}-${s.id}`]);
+    await git(s.dir, ["checkout", "-q", "-b", `acode/${own}-${s.id}`]);
     await rm(mark, { force: true });
     return s;
   } catch {
@@ -883,7 +883,7 @@ async function copyIgnored(root: string, dir: string, matching: string[]): Promi
 /** The top of one of our worktrees that `dir` is in, or null for anything else. */
 function ownTop(dir: string): string | null {
   const norm = dir.split(path.sep).join("/");
-  const race = norm.match(/^(.*friday-(?:race|base)-[0-9a-f]{8})(\/|$)/)?.[1];
+  const race = norm.match(/^(.*acode-(?:race|base)-[0-9a-f]{8})(\/|$)/)?.[1];
   if (race && RACE_DIR.test(race) && path.resolve(race).indexOf(path.resolve(tmpdir())) === 0) return path.resolve(race);
   const base = worktreeRoot().split(path.sep).join("/");
   if (!norm.startsWith(`${base}/`)) return null;
@@ -937,7 +937,7 @@ const DEP_DIRS = ["node_modules", ".venv", "venv"];
  */
 export async function baseCopy(cwd: string, ref: string): Promise<{ dir: string; top: string; links: string[] }> {
   const root = await toplevel(cwd);
-  const top = path.join(tmpdir(), `friday-base-${randomUUID().slice(0, 8)}`);
+  const top = path.join(tmpdir(), `acode-base-${randomUUID().slice(0, 8)}`);
   await worktreeAdd(root, ["-q", "--detach", top, ref], 120_000);
   const links: string[] = [];
   const link = async (rel: string) => {
@@ -1150,10 +1150,10 @@ export async function restoreLane(dir: string, copyOf?: string): Promise<string 
       return null;
     }
     if (!rec && copyOf) {
-      // Cleared without a record: its branch, `friday/<name>-<id>`, by the id at the end of its folder's name.
+      // Cleared without a record: its branch, `acode/<name>-<id>`, by the id at the end of its folder's name.
       const id = /-([0-9a-f]{8})$/.exec(top)?.[1];
       const from = await git(copyOf, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).then((s) => path.resolve(s.trim()), () => "");
-      const refs = id && from ? (await git(from, ["for-each-ref", "--format=%(refname:short)", `refs/heads/friday/*-${id}`]).catch(() => "")).split("\n").filter(Boolean) : [];
+      const refs = id && from ? (await git(from, ["for-each-ref", "--format=%(refname:short)", `refs/heads/acode/*-${id}`]).catch(() => "")).split("\n").filter(Boolean) : [];
       if (refs.length === 1) {
         const root = path.basename(from) === ".git" ? path.dirname(from) : from;
         rec = { dir: top, branch: refs[0]!, head: "", root, common: from, at: 0, bytes: 0, made: true, env: {} };
@@ -1395,7 +1395,7 @@ async function ignoredIn(root: string, tree: string, paths: string[]): Promise<S
   if (!paths.length) return new Set();
   const rules = (await git(root, ["ls-tree", "-r", "-z", "--name-only", tree])).split("\0").filter((p) => IGNORE_FILE.test(p));
   const gitDir = (await git(root, ["rev-parse", "--absolute-git-dir"])).trim();
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-ignore-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-ignore-"));
   try {
     for (const r of rules) {
       const bytes = await blobAt(root, `${tree}:${r}`);
@@ -1470,11 +1470,11 @@ const headerPath = (h: string) => h.replace(/^diff --git a\//, "").replace(/ b\/
 //
 // Built without touching anything the person owns: a throwaway index instead of
 // theirs, a commit object nobody's branch points at, and a ref under
-// refs/friday/ so git's garbage collector keeps it. Their HEAD, their staged
+// refs/acode/ so git's garbage collector keeps it. Their HEAD, their staged
 // changes and their stash are exactly as they left them. Ignored files are
 // neither saved nor restored, which is what keeps node_modules out of it.
 
-const ACODE_IDENT = { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "checkpoint@friday.local", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "checkpoint@friday.local" };
+const ACODE_IDENT = { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "checkpoint@acode.local", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "checkpoint@acode.local" };
 
 /**
  * Undo has to give back the bytes that were there, so line-ending conversion is
@@ -1516,7 +1516,7 @@ const keptIndex = (root: string) => path.join(acodeHome(), "snapshot-index", cre
 /**
  * Untracked files a snapshot leaves out: a picture, video or sound over a megabyte, anything over 25 MB, and, past
  * SNAPSHOT_LIMITS.bytes of untracked files in all (weighFolder's limit), the largest until it is under. Hashed into the folder's
- * git store with every checkpoint, and kept there for good by refs/friday/checkpoints, a folder's renders and frames grew it by
+ * git store with every checkpoint, and kept there for good by refs/acode/checkpoints, a folder's renders and frames grew it by
  * their size with each run and held every run's start up while they were hashed (Arun, 2026-10-28: "iron everything and
  * ensure we are good… any logic errors"). A tracked file is always in, as the person put it in git; an icon or a logo is too.
  */
@@ -1798,8 +1798,8 @@ export async function checkpoint(cwd: string, label: string): Promise<string | n
   });
   if (!snap) return null;
   const { tree, head } = snap;
-  const sha = (await gitEnv(root, ["commit-tree", tree, ...(head ? ["-p", head] : []), "-m", `friday checkpoint: ${label}`.slice(0, 200)], ACODE_IDENT)).trim();
-  await git(root, ["update-ref", `refs/friday/checkpoints/${sha}`, sha]);
+  const sha = (await gitEnv(root, ["commit-tree", tree, ...(head ? ["-p", head] : []), "-m", `acode checkpoint: ${label}`.slice(0, 200)], ACODE_IDENT)).trim();
+  await git(root, ["update-ref", `refs/acode/checkpoints/${sha}`, sha]);
   return sha;
 }
 
@@ -1850,7 +1850,7 @@ export async function restore(cwd: string, sha: string, until?: string): Promise
   // was there before (a `.env`, say), so it is never removed: only what the checkpoint's own rules would have kept is.
   const kept = changed.some((f) => IGNORE_FILE.test(f)) ? await ignoredIn(root, target, created) : new Set<string>();
   const added = new Set(created.filter((f) => !kept.has(f)));
-  const index = path.join(tmpdir(), `friday-index-${randomUUID()}`);
+  const index = path.join(tmpdir(), `acode-index-${randomUUID()}`);
   try {
     await gitEnv(root, ["read-tree", target], { GIT_INDEX_FILE: index });
     const made = new Set(created);
@@ -1879,7 +1879,7 @@ export async function restore(cwd: string, sha: string, until?: string): Promise
 // from the last commit: otherwise the person's own unfinished edits are listed (and shipped) as the agent's. Kept as a
 // ref in the repository, so a reconnect measures from the same place instead of starting over.
 
-const baseRef = (key: string) => `refs/friday/base/${key}`;
+const baseRef = (key: string) => `refs/acode/base/${key}`;
 
 /** The folder's starting point for this session and folder, taken now if there isn't one yet (unless `create` is off). Null outside git. */
 export async function sessionBase(cwd: string, key: string, create = true): Promise<string | null> {
@@ -1912,13 +1912,13 @@ export async function baseAfterCommit(cwd: string, base: string, from: string, t
   const root = (await git(cwd, ["rev-parse", "--show-toplevel"])).trim();
   const paths = (await git(root, ["diff", "--name-only", "--no-renames", "-z", from, to])).split("\0").filter(Boolean);
   if (!paths.length) return base;
-  const index = path.join(tmpdir(), `friday-index-${randomUUID()}`);
+  const index = path.join(tmpdir(), `acode-index-${randomUUID()}`);
   try {
     const env = { GIT_INDEX_FILE: index };
     await gitEnv(root, ["read-tree", base], env);
     await gitEnv(root, ["--literal-pathspecs", "reset", "-q", to, "--pathspec-from-file=-", "--pathspec-file-nul"], env, { input: `${paths.join("\0")}\0` });
     const tree = (await gitEnv(root, ["write-tree"], env)).trim();
-    return (await gitEnv(root, ["commit-tree", tree, "-p", to, "-m", "friday base: after a commit"], ACODE_IDENT)).trim();
+    return (await gitEnv(root, ["commit-tree", tree, "-p", to, "-m", "acode base: after a commit"], ACODE_IDENT)).trim();
   } finally {
     await rm(index, { force: true }).catch(() => {});
   }
@@ -1947,7 +1947,7 @@ const inStyleOf = (b: Buffer, like: Buffer | null) => (like?.includes("\r\n") ? 
  * is binary): the person's stays, and it is named as a clash.
  */
 async function mergeOne(base: Buffer | null, ours: Buffer, theirs: Buffer): Promise<{ out: Buffer; clean: boolean } | null> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-merge-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-merge-"));
   try {
     const [o, b, t] = [path.join(dir, "ours"), path.join(dir, "base"), path.join(dir, "theirs")];
     await Promise.all([writeFile(o, lf(ours)), writeFile(b, base ? lf(base) : ""), writeFile(t, lf(theirs))]);
@@ -1978,7 +1978,7 @@ export async function applyCopy(copy: string, base: string, into: string): Promi
   const { tree } = await snapshotTree(root);
   const files = (await git(root, ["diff", "--name-only", "--no-renames", "-z", base, tree])).split("\0").filter((f) => f && !OURS.test(f));
   if (!files.length) return { files, conflicts: [], tree };
-  const patch = await gitEnv(root, ["diff", "--binary", "--full-index", "--no-color", "--no-ext-diff", "--no-renames", base, tree, "--", ".", ":(exclude)friday-runner.mjs", ":(exclude)runner.log", ...(await fridayExcludes(root))], {});
+  const patch = await gitEnv(root, ["diff", "--binary", "--full-index", "--no-color", "--no-ext-diff", "--no-renames", base, tree, "--", ".", ":(exclude)acode-runner.mjs", ":(exclude)runner.log", ...(await acodeExcludes(root))], {});
   const plain = await gitEnv(dest, ["apply", "--whitespace=nowarn"], {}, { input: patch }).then(() => true, () => false);
   if (plain) return { files, conflicts: [], tree };
   // A copy is a worktree of the same repository, so every version of every file is readable from here. Each path as git sees it
@@ -2197,7 +2197,7 @@ export async function commitAll(cwd: string, message: string, branch?: string, o
       // Literal: `app/[id].tsx` is one file, not a pattern that also takes `app/i.tsx` along.
       await git(root, ["--literal-pathspecs", "add", "-A", "--", ...named]);
     } else {
-      await git(root, ["add", "-A", "--", ".", ":(exclude)friday-runner.mjs", ":(exclude)runner.log", ...(await fridayExcludes(root))]);
+      await git(root, ["add", "-A", "--", ".", ":(exclude)acode-runner.mjs", ":(exclude)runner.log", ...(await acodeExcludes(root))]);
     }
     const staged = (await git(root, ["diff", "--cached", "--name-only", "--no-renames", "-z"])).split("\0").filter(Boolean);
     if (!staged.length) throw new Error("There's nothing to commit — the folder matches the last commit.");
@@ -2329,7 +2329,7 @@ export async function publish(cwd: string, opts: { pr: boolean; title: string; b
   // The body goes through a file: a session's account of itself can run past what a command line holds (32 K characters
   // on Windows), and that failed silently. And gh's own reason for not opening the pull request is kept, so the person
   // reads why (not signed in, gh not installed, the base branch missing) instead of just getting GitHub's page.
-  const bodyFile = path.join(tmpdir(), `friday-pr-${randomUUID()}.md`);
+  const bodyFile = path.join(tmpdir(), `acode-pr-${randomUUID()}.md`);
   await writeFile(bodyFile, opts.body ?? "");
   const auth = await authEnv();
   const { url: created, why } = await new Promise<{ url: string | null; why: string }>((resolve) => {
@@ -2615,7 +2615,7 @@ export async function discardFiles(cwd: string, paths: string[], untracked: bool
 export async function applyPatch(cwd: string, patch: string, o: { cached?: boolean; reverse?: boolean }): Promise<{ applied: true }> {
   const root = await toplevel(cwd);
   if (!/^diff --git /m.test(patch) || !/^@@ /m.test(patch)) throw new Error("That isn't a hunk with its file header.");
-  const file = path.join(tmpdir(), `friday-hunk-${randomUUID().slice(0, 12)}.patch`);
+  const file = path.join(tmpdir(), `acode-hunk-${randomUUID().slice(0, 12)}.patch`);
   await writeFile(file, patch.endsWith("\n") ? patch : `${patch}\n`);
   try {
     await git(root, ["apply", "--recount", "--whitespace=nowarn", ...(o.cached ? ["--cached"] : []), ...(o.reverse ? ["-R"] : []), file]);
@@ -2865,7 +2865,7 @@ export async function prCheckout(cwd: string, p: { name: string; number: number;
   const env = { ...NO_PROMPT, ...(await authEnv()) };
   const number = Math.floor(p.number);
   // Into refs of its own, read back by name: a shared FETCH_HEAD is overwritten by a second pull request opened at the same time.
-  const headRef = `refs/friday/pr/${number}`;
+  const headRef = `refs/acode/pr/${number}`;
   await gitEnv(root, ["fetch", "-q", "origin", `+pull/${number}/head:${headRef}`], env, { timeout: 120_000 });
   const sha = (await git(root, ["rev-parse", "--verify", `${headRef}^{commit}`])).trim();
   if (SAFE_BASE.test(p.base)) await gitEnv(root, ["fetch", "-q", "origin", `+refs/heads/${p.base}:refs/remotes/origin/${p.base}`], env, { timeout: 120_000 }).catch(() => {});
@@ -2928,12 +2928,12 @@ async function showVscode(dir: string): Promise<void> {
 /** What a pull request's checkout is of (pr-ide.ts PrContext), kept in the copy's own git folder, where nothing else looks. */
 export async function prKeep(dir: string, json: string): Promise<void> {
   if (!isOwnCheckout(dir)) throw new Error("That isn't a copy ACode made.");
-  await writeFile(path.join((await git(dir, ["rev-parse", "--absolute-git-dir"])).trim(), "friday-pr.json"), json);
+  await writeFile(path.join((await git(dir, ["rev-parse", "--absolute-git-dir"])).trim(), "acode-pr.json"), json);
 }
 export async function prKept(dir: string): Promise<string | null> {
   if (!isOwnCheckout(dir)) return null;
   const at = await git(dir, ["rev-parse", "--absolute-git-dir"]).then((s) => s.trim(), () => "");
-  return at ? readFile(path.join(at, "friday-pr.json"), "utf8").catch(() => null) : null;
+  return at ? readFile(path.join(at, "acode-pr.json"), "utf8").catch(() => null) : null;
 }
 
 /** The change a pull request makes, as git sees it in its copy: what the head has that the base's merge point doesn't. Read-only. */

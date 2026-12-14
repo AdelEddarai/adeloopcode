@@ -46,7 +46,7 @@ test("the error page says what happened plainly, offers its three buttons, and l
   assert.match(html, /reloaded 3 times in the last minute/);
   assert.match(html, /Your sessions and agents are still running/);
   for (const b of ["Reload", "Copy diagnostics", "Show log file"]) assert.match(html, new RegExp(`>${b}</button>`));
-  assert.match(html, /fridayDesktop\.recover\(what\)/, "its buttons go through the preload's recover");
+  assert.match(html, /acodeDesktop\.recover\(what\)/, "its buttons go through the preload's recover");
   assert.match(html, /default-src 'none'/, "nothing loaded from anywhere");
   assert.ok(!/https?:\/\//.test(html), "no address in it");
   assert.match(html, /prefers-color-scheme: dark/, "both themes");

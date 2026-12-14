@@ -24,11 +24,11 @@ test("an automation's schedule from what an agent says: days, a time, every hour
 });
 
 test("from any session a coding tool sees, reads, searches and tells the others (Code, Work and the team's), starts one, runs automations and the team", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-app-tools-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-app-tools-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
-  const post = <T>(url: string, body: unknown) => fetch(`${app.url}${url}`, { method: "POST", headers: { "Content-Type": "application/json", "x-friday-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>);
+  const post = <T>(url: string, body: unknown) => fetch(`${app.url}${url}`, { method: "POST", headers: { "Content-Type": "application/json", "x-acode-local": "1" }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>);
   const me = { id: "local", name: "Me", kind: "human" } as const;
   const agent = { id: "agent", name: "Claude Code", kind: "agent" } as const;
 
@@ -83,7 +83,7 @@ test("from any session a coding tool sees, reads, searches and tells the others 
   assert.ok((await call("manage_automation", { action: "pause", name: "nope" })).isError);
   // An agent's automation may do no more than the agent may: this one, with no tool yet, is allowed edits.
   type Auto = { name: string; who: { mode: string } };
-  const autos = () => fetch(`${app.url}/api/automations`, { headers: { "x-friday-local": "1" } }).then((r) => r.json() as Promise<{ automations: Auto[] }>);
+  const autos = () => fetch(`${app.url}/api/automations`, { headers: { "x-acode-local": "1" } }).then((r) => r.json() as Promise<{ automations: Auto[] }>);
   assert.equal((await autos()).automations.find((a) => a.name === "Nightly tests")?.who.mode, "edits");
   // One the person made with full access is theirs to run: the agent can pause it, not run or change it.
   await post("/api/automations", { name: "Deploy", does: "Deploy the site", who: { tool: "claude", mode: "full" } });
@@ -129,9 +129,9 @@ test("from any session a coding tool sees, reads, searches and tells the others 
   assert.match((await call("manage_teammate", { action: "rooms" })).output, /"Mobile" .*: Pip\. For: The phone layout/);
   assert.match((await call("manage_teammate", { action: "create_room", name: "X", members: ["Zed"] })).output, /Not in the crew: zed/);
   // A room the person removed is gone for the agents too.
-  const mobile = (await fetch(`${app.url}/api/teammates`, { headers: { "x-friday-local": "1" } }).then((r) => r.json() as Promise<{ rooms: { id: string; name: string; sid: string }[] }>)).rooms.find((r) => r.name === "Mobile")!;
+  const mobile = (await fetch(`${app.url}/api/teammates`, { headers: { "x-acode-local": "1" } }).then((r) => r.json() as Promise<{ rooms: { id: string; name: string; sid: string }[] }>)).rooms.find((r) => r.name === "Mobile")!;
   assert.match((await call("list_sessions", {})).output, /Crew room "Mobile"/);
-  await fetch(`${app.url}/api/teammates/rooms/${mobile.id}`, { method: "DELETE", headers: { "x-friday-local": "1" } });
+  await fetch(`${app.url}/api/teammates/rooms/${mobile.id}`, { method: "DELETE", headers: { "x-acode-local": "1" } });
   assert.doesNotMatch((await call("list_sessions", {})).output, /Mobile/);
   assert.ok((await call("read_session", { to: mobile.sid })).isError, "not by its id either");
 });

@@ -15,7 +15,7 @@ import { readRepo } from "../src/runner/repo-read.js";
 const run = (cwd: string, args: string[]) => new Promise<void>((ok, no) => execFile("git", args, { cwd, windowsHide: true }, (e) => (e ? no(e) : ok())));
 
 test("a folder with nothing staged shows only what changed since the checkpoint", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-diff-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-diff-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   await run(dir, ["init", "-q"]);
   await writeFile(path.join(dir, "a.ts"), "export const a = 1;\n");

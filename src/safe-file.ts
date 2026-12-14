@@ -234,7 +234,7 @@ export function updateJson<T, R>(file: string, o: { shape: (v: unknown) => T | n
           cur = (await readShaped(file, o.shape)) ?? o.empty();
         } catch (e) {
           const aside = await setAside(file);
-          console.error(`[friday] couldn't read ${file} (${(e as Error).message}); kept it as ${aside ?? "it was"} and started it again.`);
+          console.error(`[acode] couldn't read ${file} (${(e as Error).message}); kept it as ${aside ?? "it was"} and started it again.`);
           // Not moved (it went meanwhile, or can't be): nothing is written over it either.
           if (!aside && (await fs.stat(file).then(() => true, () => false))) throw new Error(`ACode couldn't read ${file}, and couldn't set it aside to start it again.`);
           cur = o.empty();

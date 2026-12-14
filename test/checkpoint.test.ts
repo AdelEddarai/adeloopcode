@@ -18,7 +18,7 @@ const g = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding
 const exists = (f: string) => stat(path.join(repo, f)).then(() => true, () => false);
 
 before(async () => {
-  repo = await mkdtemp(path.join(tmpdir(), "friday-ckpt-"));
+  repo = await mkdtemp(path.join(tmpdir(), "acode-ckpt-"));
   g("init", "-q");
   g("config", "user.email", "t@example.com");
   g("config", "user.name", "T");
@@ -72,7 +72,7 @@ test("ignored files are never saved or touched", async () => {
 });
 
 test("outside a git repository there is no checkpoint, rather than a failure", async () => {
-  const plain = await mkdtemp(path.join(tmpdir(), "friday-plain-"));
+  const plain = await mkdtemp(path.join(tmpdir(), "acode-plain-"));
   assert.equal(await checkpoint(plain, "x"), null);
   await rm(plain, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
@@ -85,12 +85,12 @@ test("a made-up id is refused", async () => {
 test("commit stages what the Files tab shows, minus ACode's own files, on a new branch if asked", async () => {
   const { commitAll, githubSlug } = await import("../src/runner/git.js");
   await writeFile(path.join(repo, "feature.ts"), "export const f = 1;\n");
-  await writeFile(path.join(repo, "friday-runner.mjs"), "// ours\n");
+  await writeFile(path.join(repo, "acode-runner.mjs"), "// ours\n");
   const c = await commitAll(repo, "Add feature", "feat/thing");
   assert.equal(c.branch, "feat/thing");
   assert.match(c.sha, /^[0-9a-f]{40}$/);
   assert.ok(g("show", "--name-only", "--format=", "HEAD").includes("feature.ts"));
-  assert.ok(!g("show", "--name-only", "--format=", "HEAD").includes("friday-runner.mjs"), "our runner never lands in their history");
+  assert.ok(!g("show", "--name-only", "--format=", "HEAD").includes("acode-runner.mjs"), "our runner never lands in their history");
   await assert.rejects(commitAll(repo, "again"), /nothing to commit/);
   await assert.rejects(commitAll(repo, "   "), /commit message/);
   await assert.rejects(commitAll(repo, "x", "bad..name"), /isn't a branch name/);
@@ -107,7 +107,7 @@ test("publishing without a remote says so instead of hanging on a prompt", async
 
 test("push goes to origin, and a pull request from the default branch is refused", async () => {
   const { publish } = await import("../src/runner/git.js");
-  const bare = await mkdtemp(path.join(tmpdir(), "friday-bare-"));
+  const bare = await mkdtemp(path.join(tmpdir(), "acode-bare-"));
   execFileSync("git", ["init", "-q", "--bare"], { cwd: bare });
   g("remote", "add", "origin", bare);
   const p = await publish(repo, { pr: false, title: "x" });
@@ -174,36 +174,36 @@ test("branches can be listed, made and moved between", async () => {
 test("a branch checked out in another worktree is listed with where it is, and not as this folder's", async () => {
   const { branchesOf } = await import("../src/runner/git.js");
   g("switch", "-q", "-C", "main");
-  const other = await mkdtemp(path.join(tmpdir(), "friday-wt-other-"));
+  const other = await mkdtemp(path.join(tmpdir(), "acode-wt-other-"));
   await rm(other, { recursive: true, force: true });
-  g("worktree", "add", "-q", "-b", "friday/claude-b37001cc", other);
+  g("worktree", "add", "-q", "-b", "acode/claude-b37001cc", other);
   try {
     const { current, branches } = await branchesOf(repo);
     assert.equal(current, "main");
-    const there = branches.find((b) => b.name === "friday/claude-b37001cc");
+    const there = branches.find((b) => b.name === "acode/claude-b37001cc");
     assert.ok(there?.elsewhere, "the worktree's branch says which folder has it");
     assert.equal(await realpath(there!.elsewhere!), await realpath(other));
     assert.equal(branches.find((b) => b.name === "main")?.elsewhere, undefined, "this folder's own branch is not elsewhere");
     // From inside the worktree it is the other way round.
     const inside = await branchesOf(other);
-    assert.equal(inside.current, "friday/claude-b37001cc");
+    assert.equal(inside.current, "acode/claude-b37001cc");
     assert.ok(inside.branches.find((b) => b.name === "main")?.elsewhere, "main is in the first folder");
   } finally {
     g("worktree", "remove", "--force", other);
-    g("branch", "-q", "-D", "friday/claude-b37001cc");
+    g("branch", "-q", "-D", "acode/claude-b37001cc");
   }
 });
 
 test("a folder that is not a repository says so rather than failing obscurely", async () => {
   const { branchesOf, switchTo } = await import("../src/runner/git.js");
-  const plain = await mkdtemp(path.join(tmpdir(), "friday-plain-"));
+  const plain = await mkdtemp(path.join(tmpdir(), "acode-plain-"));
   await assert.rejects(branchesOf(plain), /isn't a git repository/);
   await assert.rejects(switchTo(plain, "main"), /isn't a git repository/);
   await rm(plain, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
 
 test("a snapshot after the first only re-reads what changed, and comes out the same as one read from scratch", async () => {
-  const r = await mkdtemp(path.join(tmpdir(), "friday-ckpt-kept-"));
+  const r = await mkdtemp(path.join(tmpdir(), "acode-ckpt-kept-"));
   const run = (...args: string[]) => execFileSync("git", args, { cwd: r, encoding: "utf8" }).trim();
   // What a snapshot built from nothing would be: HEAD, then the folder on top, bytes as they are on disk.
   const fresh = async () => {
@@ -263,14 +263,14 @@ test("a snapshot after the first only re-reads what changed, and comes out the s
 });
 
 test("the kept snapshot index is in the person's own home, not the shared temp folder, and a worktree's goes with it", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-ckpt-home-"));
-  const r = await mkdtemp(path.join(tmpdir(), "friday-ckpt-wt-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-ckpt-home-"));
+  const r = await mkdtemp(path.join(tmpdir(), "acode-ckpt-wt-"));
   // os.homedir() reads USERPROFILE on Windows, HOME everywhere else.
   const homeVar = process.platform === "win32" ? "USERPROFILE" : "HOME";
   const saved = { home: process.env[homeVar], worktrees: process.env.ACODE_WORKTREES };
   process.env[homeVar] = home;
   process.env.ACODE_WORKTREES = path.join(home, "worktrees");
-  const kept = () => readdir(path.join(home, ".friday", "snapshot-index")).catch(() => [] as string[]);
+  const kept = () => readdir(path.join(home, ".acode", "snapshot-index")).catch(() => [] as string[]);
   try {
     const run = (...args: string[]) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: r, stdio: "ignore" });
     await writeFile(path.join(r, "a.txt"), "one\n");
@@ -318,14 +318,14 @@ test("a commit takes the file named, not every file its name would match as a pa
 test("a commit to a new branch with nothing to commit leaves the folder where it was", async () => {
   const { commitAll } = await import("../src/runner/git.js");
   g("switch", "-q", "-C", "main");
-  await assert.rejects(commitAll(repo, "nothing", "friday/empty"), /nothing to commit/);
+  await assert.rejects(commitAll(repo, "nothing", "acode/empty"), /nothing to commit/);
   assert.equal(g("rev-parse", "--abbrev-ref", "HEAD"), "main", "not moved to a branch the session doesn't know about");
-  assert.doesNotMatch(g("branch", "--list", "friday/empty"), /friday\/empty/);
+  assert.doesNotMatch(g("branch", "--list", "acode/empty"), /acode\/empty/);
 });
 
 /** A repository of its own for each test below, with a.txt and b.txt committed on main. */
 async function own(t: TestContext): Promise<{ dir: string; run: (...a: string[]) => string; has: (f: string) => Promise<boolean> }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-ship-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-ship-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const run = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   run("init", "-q");
@@ -430,9 +430,9 @@ test("a commit a hook refuses leaves the folder on its branch, without the branc
   const { dir, run } = await own(t);
   await hook(path.join(dir, ".git", "hooks", "pre-commit"), "echo 'lint failed' >&2\nexit 1");
   await writeFile(path.join(dir, "a.txt"), "a, edited\n");
-  await assert.rejects(commitAll(dir, "x", "friday/new", ["a.txt"]), /lint failed/);
+  await assert.rejects(commitAll(dir, "x", "acode/new", ["a.txt"]), /lint failed/);
   assert.equal(run("rev-parse", "--abbrev-ref", "HEAD"), "main");
-  assert.equal(run("branch", "--list", "friday/new"), "");
+  assert.equal(run("branch", "--list", "acode/new"), "");
   assert.equal(await readFile(path.join(dir, "a.txt"), "utf8"), "a, edited\n");
 });
 
@@ -456,7 +456,7 @@ test("a commit gives back what the person had staged themselves, and skips a lis
 
 test("a remote that refuses a push says why, and only a remote that is ahead says pull first", async (t) => {
   const { dir, run } = await own(t);
-  const bare = await mkdtemp(path.join(tmpdir(), "friday-bare-"));
+  const bare = await mkdtemp(path.join(tmpdir(), "acode-bare-"));
   t.after(() => rm(bare, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   execFileSync("git", ["init", "-q", "--bare"], { cwd: bare });
   run("remote", "add", "origin", bare);

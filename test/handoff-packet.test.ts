@@ -8,7 +8,7 @@ const facts: PacketFacts = {
   title: "Add a Notes section",
   folder: "/work/app/",
   state: "PR #12 open",
-  branch: "friday/notes",
+  branch: "acode/notes",
   files: [
     { path: "/work/app/README.md", add: 6, del: 1 },
     { path: "/work/app/src/a.ts", add: 3, del: 0 },
@@ -32,13 +32,13 @@ test("the packet for a teammate has the ask, state, files with counts, the open 
   assert.ok(!/Branch:|Still open|Next step/.test(t), "said once, by the hand-off");
   // Without the hand-off's own notes (the default) they are in the sections.
   const all = packetSections(facts).join("\n");
-  assert.match(all, /Branch: friday\/notes/);
+  assert.match(all, /Branch: acode\/notes/);
   assert.match(all, /Still open: 2 things; 1 decision made/);
   assert.match(all, /Next step: Add the Usage section/);
 });
 
 test("a copy of the folder is the same repo to the project memory, so the teammate is briefed from it on its own", () => {
-  assert.equal(repoKeyOf(null, "/home/me/.friday/worktrees/app-0123abcd")?.key, repoKeyOf(null, "/work/app")?.key);
+  assert.equal(repoKeyOf(null, "/home/me/.acode/worktrees/app-0123abcd")?.key, repoKeyOf(null, "/work/app")?.key);
   assert.equal(repoKeyOf({ github: "Acme/App" }, "/x/app-0123abcd")?.key, repoKeyOf({ github: "acme/app" }, "/work/app")?.key);
 });
 
@@ -64,7 +64,7 @@ test("Send to Agents still says what it always said, and leaves the rules to its
   assert.match(plain, /^Moved from Code to Agents: “Add a Notes section” \(in app\)\./);
   assert.match(plain, /Add a short hand-off to your next reply/);
   const rich = buildPacket(facts, { kind: "agents" });
-  assert.match(rich, /It stands on friday\/notes, 2 files changed \(\+9 -1\)\./);
+  assert.match(rich, /It stands on acode\/notes, 2 files changed \(\+9 -1\)\./);
   assert.ok(!/Rules for this repo|README\.md/.test(rich), "one line of facts, not the list");
 });
 
@@ -82,7 +82,7 @@ test("the teammate's brief starts with the packet, then who handed it on; the fi
 });
 
 test("a path outside the folder is cut to its last parts, and a drive letter's case does not matter", () => {
-  assert.equal(shortPath("/home/me/.friday/worktrees/app-1/src/deep/a.ts", "/work/app"), "src/deep/a.ts");
+  assert.equal(shortPath("/home/me/.acode/worktrees/app-1/src/deep/a.ts", "/work/app"), "src/deep/a.ts");
   assert.equal(shortPath("/work/app/src/a.ts", "/work/app"), "src/a.ts");
   assert.equal(shortPath("c:\\work\\app\\src\\a.ts", "C:\\work\\app"), "src/a.ts");
   assert.equal(shortPath("src/a.ts", "/work/app"), "src/a.ts");

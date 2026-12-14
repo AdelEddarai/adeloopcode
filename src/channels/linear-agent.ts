@@ -160,7 +160,7 @@ export class LinearAgent implements SideAdapter {
     const creds = this.relayCreds();
     const urls = linearRelayUrls(creds.id, this.d.env ?? process.env);
     if (!urls) return;
-    const ws = new WebSocket(`${urls.home}?id=${creds.id}`, { headers: { "x-friday-secret": creds.secret } });
+    const ws = new WebSocket(`${urls.home}?id=${creds.id}`, { headers: { "x-acode-secret": creds.secret } });
     this.wakeWs = ws;
     ws.on("message", (raw) => {
       let m: { type?: string };

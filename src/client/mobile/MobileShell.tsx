@@ -1180,7 +1180,7 @@ export function MobileShell() {
                         </optgroup>
                       )}
                       <optgroup label="Coding tools on your computer">
-                        {ENGINE_TOOLS.filter((t) => t !== "friday").map((t) => (
+                        {ENGINE_TOOLS.filter((t) => t !== "acode").map((t) => (
                           <option key={t} value={t}>
                             {ENGINE_NAMES[t]}
                           </option>

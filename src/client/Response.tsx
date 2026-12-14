@@ -154,7 +154,7 @@ const hostOf = (u: string) => {
  * A call to ACode's own tools (agent-mesh.ts), said as what it did: talking with the crew ("@", counted together in a run's line
  * as "talked with the crew"), the board, notes and ACode's browser.
  */
-function fridayStep(tool: string, s: (...keys: string[]) => string): Pick<Step, "mark" | "verb" | "target"> {
+function acodeStep(tool: string, s: (...keys: string[]) => string): Pick<Step, "mark" | "verb" | "target"> {
   const to = s("to", "agent", "name", "to_agent");
   switch (tool) {
     case "message_agent":
@@ -259,8 +259,8 @@ export function stepFor(call: ToolCall, args: Record<string, unknown>, askedName
       if (call.name.startsWith("mcp__")) {
         const [, server = "", ...rest] = call.name.split("__");
         const tool = rest.join("__");
-        // ACode's own tools, in plain words: "friday" alone stood for every one of them ("Worked 55s · ran 3 commands, friday").
-        if (server === "friday") return fridayStep(tool, s);
+        // ACode's own tools, in plain words: "acode" alone stood for every one of them ("Worked 55s · ran 3 commands, acode").
+        if (server === "acode") return acodeStep(tool, s);
         return { mark: "⇄", verb: `Used ${tool.replace(/_/g, " ")}`, target: server };
       }
       const first = Object.values(args).find((v) => typeof v === "string") as string | undefined;

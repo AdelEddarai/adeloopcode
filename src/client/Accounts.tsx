@@ -69,18 +69,18 @@ export function preferredAccount(tool: EngineTool, rows: Row[] | undefined): str
 /** ACode's other windows in this browser told of a pick at once, as the storage event used to tell them. */
 // Only in a page: in Node (the unit tests import this file) an open channel kept the process from ever exiting, and the whole suite
 // hung on every file that reached it (2026-11-26).
-const told: BroadcastChannel | null = typeof window !== "undefined" && typeof document !== "undefined" && typeof BroadcastChannel === "function" ? new BroadcastChannel("friday-account-default") : null;
+const told: BroadcastChannel | null = typeof window !== "undefined" && typeof document !== "undefined" && typeof BroadcastChannel === "function" ? new BroadcastChannel("acode-account-default") : null;
 // Never what keeps a process running, where there is one (a test that sets up a window in Node).
 (told as { unref?: () => void } | null)?.unref?.();
 if (told)
   told.onmessage = (e: MessageEvent<{ tool?: EngineTool; id?: string }>) => {
     if (!e.data?.tool || !e.data.id) return;
     pickedNow.set(e.data.tool, e.data.id);
-    dispatchEvent(new Event("friday-account-default"));
+    dispatchEvent(new Event("acode-account-default"));
   };
 async function setPreferred(identity: Identity, tool: EngineTool, id: string): Promise<void> {
   pickedNow.set(tool, id);
-  dispatchEvent(new Event("friday-account-default"));
+  dispatchEvent(new Event("acode-account-default"));
   told?.postMessage({ tool, id });
   await hostApi(identity, "/api/runner/accounts.prefer", { method: "POST", body: JSON.stringify({ tool, id }) });
   try {
@@ -111,9 +111,9 @@ export function usePreferredAccount(tool: EngineTool | null | undefined, rows: R
   const [n, setN] = useState(0);
   useEffect(() => {
     const again = () => setN((x) => x + 1);
-    addEventListener("friday-account-default", again);
+    addEventListener("acode-account-default", again);
     addEventListener("storage", again);
-    return () => (removeEventListener("friday-account-default", again), removeEventListener("storage", again));
+    return () => (removeEventListener("acode-account-default", again), removeEventListener("storage", again));
   }, []);
   void n;
   return tool ? preferredAccount(tool, rows) : "default";
@@ -160,7 +160,7 @@ function setSignIn(tool: EngineTool, id: string, v: SignIn | null): void {
 const SIGN_IN_TTL = 20 * 60_000;
 let polling: ReturnType<typeof setInterval> | null = null;
 /** Told when a sign-in ends signed in, so every list of accounts looks at the computer again. */
-const ACCOUNTS_CHANGED = "friday-accounts-changed";
+const ACCOUNTS_CHANGED = "acode-accounts-changed";
 function pollSignIns(): void {
   const waiting = [...signIns.values()].filter((s) => s.phase === "waiting");
   if (!waiting.length) {
@@ -280,7 +280,7 @@ export function AddAccount({ identity, tool, taken, onAdded, onCancel, row = fal
           {busy ? "Starting…" : "Sign in"}
         </button>
       </div>
-      {/* A seat is one person's (Arun, 2026-11-02: "we should have these guardrails in place btw … for friday team"): Anthropic's
+      {/* A seat is one person's (Arun, 2026-11-02: "we should have these guardrails in place btw … for acode team"): Anthropic's
           Team seats are "assigned to one named individual, and only that person may use it", and OpenAI's business seats the same. */}
       {clash ? (
         <p role="alert" className="acct-add-note bad">
@@ -413,12 +413,12 @@ export function useAccountActions(identity: Identity, tool: LocalTool, onChanged
       // The one new sessions used is gone: the computer said which they use now (accounts.ts afterRemoving).
       if (pickedNow.get(tool.tool) === id || pickId === id) {
         pickedNow.set(tool.tool, r.preferred ?? "default");
-        dispatchEvent(new Event("friday-account-default"));
+        dispatchEvent(new Event("acode-account-default"));
       }
     });
   const prefer = (id: string) => {
     setErr("");
-    void setPreferred(identity, tool.tool, id).then(onChanged, (e: Error) => (pickedNow.delete(tool.tool), setErr(e.message), setErrOn(id), dispatchEvent(new Event("friday-account-default"))));
+    void setPreferred(identity, tool.tool, id).then(onChanged, (e: Error) => (pickedNow.delete(tool.tool), setErr(e.message), setErrOn(id), dispatchEvent(new Event("acode-account-default"))));
   };
   const rename = (id: string, label: string) => {
     const l = label.trim();

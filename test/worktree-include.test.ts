@@ -9,7 +9,7 @@ import test from "node:test";
 import { addWorktree, checkpoint, copyIncluded, diffSince, dropWorktree } from "../src/runner/git.js";
 
 async function repo(files: Record<string, string>): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-include-"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-include-"));
   const g = (...a: string[]) => execFileSync("git", a, { cwd: root, stdio: "ignore" });
   g("init", "-q");
   for (const [rel, body] of Object.entries(files)) {
@@ -30,7 +30,7 @@ test("by default the ignored .env files come across; untracked work, big files a
     "secrets/key.txt": "s",
     "notes.txt": "work in progress, not ignored",
   });
-  const dest = await mkdtemp(path.join(tmpdir(), "friday-include-dest-"));
+  const dest = await mkdtemp(path.join(tmpdir(), "acode-include-dest-"));
   t.after(() => Promise.all([rm(root, { recursive: true, force: true }), rm(dest, { recursive: true, force: true })]));
   await writeFile(path.join(dest, ".env.local"), "ALREADY");
   const copied = await copyIncluded(root, dest);
@@ -64,7 +64,7 @@ test(".worktreeinclude names what comes instead, and only what git ignores", asy
     "secrets/key.txt": "s",
     "notes.txt": "named but not ignored",
   });
-  const dest = await mkdtemp(path.join(tmpdir(), "friday-include-dest-"));
+  const dest = await mkdtemp(path.join(tmpdir(), "acode-include-dest-"));
   t.after(() => Promise.all([rm(root, { recursive: true, force: true }), rm(dest, { recursive: true, force: true })]));
   assert.deepEqual(await copyIncluded(root, dest), ["secrets/key.txt"]);
 });

@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 
 // Arun, 2026-11-17: MCP servers set up once in ACode and handed to every coding tool (connections.ts).
-process.env.ACODE_STATE_DIR = await mkdtemp(path.join(tmpdir(), "friday-conns-"));
+process.env.ACODE_STATE_DIR = await mkdtemp(path.join(tmpdir(), "acode-conns-"));
 const C = await import("../src/runner/connections.js");
 
 test("a URL is a remote server, named after its host; /sse is the older transport", () => {
@@ -131,8 +131,8 @@ test("testing a remote server: JSON and event-stream answers, a refused key, a s
 
 test("added: on when it answers, off with its reason when it doesn't; kept in a file only this person can read, keys never in the view", async () => {
   const f = await stdioStub(["one"]);
-  const good = await C.addConnection({ name: "friday", transport: "stdio", command: process.execPath, args: [f], env: { TOKEN: "secret-value" }, needs: [] });
-  assert.equal(good.name, "friday-mcp", "ACode's own name is never taken");
+  const good = await C.addConnection({ name: "acode", transport: "stdio", command: process.execPath, args: [f], env: { TOKEN: "secret-value" }, needs: [] });
+  assert.equal(good.name, "acode-mcp", "ACode's own name is never taken");
   assert.equal(good.enabled, true);
   const bad = await C.addConnection({ name: "broken", transport: "stdio", command: "no-such-mcp-command-xyz", args: [], needs: [] });
   assert.equal(bad.enabled, false);
@@ -147,18 +147,18 @@ test("added: on when it answers, off with its reason when it doesn't; kept in a 
 
 test("handed to each tool: only those on; Claude Code a private file, Codex its keys in its environment and never on argv, ACP its list", async () => {
   const mounted = await C.mountedServers("codex");
-  assert.deepEqual(mounted.map((m) => m.name), ["friday-mcp"]);
+  assert.deepEqual(mounted.map((m) => m.name), ["acode-mcp"]);
   const codex = C.codexMount([...mounted, { name: "remote", transport: "http", url: "https://r.example/mcp", headers: { Authorization: "Bearer tok-123" } }]);
   assert.ok(!codex.args.join(" ").includes("secret-value") && !codex.args.join(" ").includes("tok-123"), "no key on the command line");
-  assert.ok(codex.args.includes('mcp_servers.friday-mcp.env_vars=["TOKEN"]'));
+  assert.ok(codex.args.includes('mcp_servers.acode-mcp.env_vars=["TOKEN"]'));
   assert.equal(codex.env.TOKEN, "secret-value");
   assert.ok(codex.args.some((a) => a.startsWith("mcp_servers.remote.env_http_headers=")));
   assert.equal(codex.env.ACODE_MCP_REMOTE_AUTHORIZATION, "Bearer tok-123");
   const file = await C.claudeMountFile(mounted, "t1");
   const j = JSON.parse(await readFile(file!, "utf8"));
-  assert.equal(j.mcpServers["friday-mcp"].env.TOKEN, "secret-value");
+  assert.equal(j.mcpServers["acode-mcp"].env.TOKEN, "secret-value");
   if (process.platform !== "win32") assert.equal((await stat(file!)).mode & 0o777, 0o600);
-  assert.deepEqual(C.acpMount(mounted)[0], { name: "friday-mcp", command: process.execPath, args: mounted[0]!.args, env: [{ name: "TOKEN", value: "secret-value" }] });
+  assert.deepEqual(C.acpMount(mounted)[0], { name: "acode-mcp", command: process.execPath, args: mounted[0]!.args, env: [{ name: "TOKEN", value: "secret-value" }] });
 });
 
 test("each tool's command line carries them: Claude Code its file (allowed in Auto), Codex its settings with the keys in its environment", async () => {
@@ -190,11 +190,11 @@ test("signing in with OAuth: discovery, registration, PKCE, the token used to te
     const json = (o: unknown, code = 200) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(o));
     if (u.pathname === "/.well-known/oauth-protected-resource/mcp") return json({ resource: `${base}/mcp`, authorization_servers: [base] });
     if (u.pathname === "/.well-known/oauth-authorization-server") return json({ issuer: base, authorization_endpoint: `${base}/authorize`, token_endpoint: `${base}/token`, registration_endpoint: `${base}/register` });
-    if (u.pathname === "/register") return json({ client_id: "friday-client" }, 201);
+    if (u.pathname === "/register") return json({ client_id: "acode-client" }, 201);
     if (u.pathname === "/token") {
       const f = new URLSearchParams(body);
       if (f.get("grant_type") === "authorization_code") {
-        const ok = f.get("code") === "the-code" && createHash("sha256").update(f.get("code_verifier")!).digest("base64url") === challenge && f.get("client_id") === "friday-client";
+        const ok = f.get("code") === "the-code" && createHash("sha256").update(f.get("code_verifier")!).digest("base64url") === challenge && f.get("client_id") === "acode-client";
         if (!ok) return json({ error: "invalid_grant" }, 400);
         return json({ access_token: `tok-${++issued}`, refresh_token: "r1", expires_in: 60 });
       }
@@ -218,7 +218,7 @@ test("signing in with OAuth: discovery, registration, PKCE, the token used to te
     const { authorizeUrl } = await C.startSignin({ url: `${base}/mcp`, name: "issues", catalog: "linear", redirect: "http://127.0.0.1:4321/api/mcp/signed-in" });
     const a = new URL(authorizeUrl);
     assert.equal(a.origin + a.pathname, `${base}/authorize`);
-    assert.equal(a.searchParams.get("client_id"), "friday-client");
+    assert.equal(a.searchParams.get("client_id"), "acode-client");
     assert.equal(a.searchParams.get("code_challenge_method"), "S256");
     assert.equal(a.searchParams.get("resource"), `${base}/mcp`);
     challenge = a.searchParams.get("code_challenge")!;

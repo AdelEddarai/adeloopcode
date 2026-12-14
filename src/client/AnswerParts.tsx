@@ -19,12 +19,12 @@ import { IdeLink } from "./ide/IdeLink.js";
 // while it is still being written.
 const FenceCard = lazy(() => import("./fence-cards.js"));
 const CARD_FENCES: Record<string, { cls: string; writing: string }> = {
-  "friday-review": { cls: "sfr-writing", writing: "Writing the review…" },
-  "friday-bisect": { cls: "bsc-writing", writing: "Writing up what it found…" },
-  "friday-plan": { cls: "rfp-writing", writing: "Writing the plan…" },
-  "friday-refactor-done": { cls: "rfp-writing", writing: "Finishing up…" },
-  "friday-stack": { cls: "stk-writing", writing: "Writing the split…" },
-  "friday-graph": { cls: "rfp-writing", writing: "Drawing the diagram…" },
+  "acode-review": { cls: "sfr-writing", writing: "Writing the review…" },
+  "acode-bisect": { cls: "bsc-writing", writing: "Writing up what it found…" },
+  "acode-plan": { cls: "rfp-writing", writing: "Writing the plan…" },
+  "acode-refactor-done": { cls: "rfp-writing", writing: "Finishing up…" },
+  "acode-stack": { cls: "stk-writing", writing: "Writing the split…" },
+  "acode-graph": { cls: "rfp-writing", writing: "Drawing the diagram…" },
 };
 import { chipLabel, titlesChanged, titlesNow } from "./work-outputs.js";
 

@@ -750,7 +750,7 @@ export interface Landing {
   /** Work waiting for the person's go to be brought together (POST plans/:pid/merge). */
   hold: boolean;
 }
-const SHIP_WORDS: Record<string, string> = { folder: "lands in the project folder", branch: "is committed to a friday/ branch", push: "is pushed on a friday/ branch", pr: "opens as a pull request" };
+const SHIP_WORDS: Record<string, string> = { folder: "lands in the project folder", branch: "is committed to a acode/ branch", push: "is pushed on a acode/ branch", pr: "opens as a pull request" };
 export function landingOf(m: Cap, p: Plan): Landing {
   const ts = realTasks(p);
   const inFolder = ts.filter((t) => t.status === "done" && (t.applied || !t.copy)).length;

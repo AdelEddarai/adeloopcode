@@ -15,7 +15,7 @@ import type { SeenRaw } from "../beside.js";
  * computer, and it writes nothing while the window is in the background.
  */
 
-export const EXT_ID = "friday.friday-beside";
+export const EXT_ID = "acode.acode-beside";
 export const EXT_VERSION = "0.1.0";
 export const besideDir = () => path.join(acodeHome(), "beside");
 
@@ -27,7 +27,7 @@ const os = require("os");
 const path = require("path");
 
 function activate(context) {
-  const dir = path.join(acodeHome(), "beside");
+  const dir = path.join(process.env.ACODE_HOME || path.join(process.env.HOME || os.homedir(), ".acode"), "beside");
   const app = (vscode.env.appName || "Code").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "code";
   const file = path.join(dir, "editor-" + app + ".json");
   let timer;
@@ -77,17 +77,17 @@ module.exports = { activate, deactivate };
 `;
 
 const PACKAGE_JSON = {
-  name: "friday-beside",
+  name: "acode-beside",
   displayName: "ACode beside you",
   description: "Lets ACode's ⌘⇧Space box see the file and selection you're on. Stays on your computer.",
   version: EXT_VERSION,
-  publisher: "friday",
+  publisher: "acode",
   engines: { vscode: "^1.70.0" },
   categories: ["Other"],
   activationEvents: ["onStartupFinished"],
   main: "./extension.js",
   license: "MIT",
-  repository: { type: "git", url: "https://github.com/splashxmoon/friday-code" },
+  repository: { type: "git", url: "https://github.com/AdelEddarai/adeloopcode" },
 };
 
 /** The .vsix: a zip with the manifest VS Code reads, its content types, and the extension under extension/. */
@@ -102,7 +102,7 @@ export async function packVsix(): Promise<Buffer> {
     `<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Language="en-US" Id="friday-beside" Version="${EXT_VERSION}" Publisher="friday"/>
+    <Identity Language="en-US" Id="acode-beside" Version="${EXT_VERSION}" Publisher="acode"/>
     <DisplayName>ACode beside you</DisplayName>
     <Description xml:space="preserve">${PACKAGE_JSON.description}</Description>
     <Categories>Other</Categories>
@@ -160,7 +160,7 @@ export async function addToEditor(name: EditorName): Promise<{ ok: boolean; erro
   const cli = e?.cli.find((c) => c && existsSync(c));
   if (!e || !cli) return { ok: false, error: `${name} isn't installed here.` };
   await mkdir(besideDir(), { recursive: true });
-  const vsix = path.join(besideDir(), `friday-beside-${EXT_VERSION}.vsix`);
+  const vsix = path.join(besideDir(), `acode-beside-${EXT_VERSION}.vsix`);
   await writeFile(vsix, await packVsix());
   return new Promise((done) =>
     execFile(cli, ["--install-extension", vsix, "--force"], { timeout: 60_000, shell: process.platform === "win32" }, (err, _out, stderr) =>

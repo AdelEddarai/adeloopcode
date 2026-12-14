@@ -56,7 +56,7 @@ export const WORK_NOTE = [
  */
 export const BROWSER_NOTE = [
   "Browsers you can use here, and when:",
-  "- ACode's browser (the friday `browser` tool): pages open in this session's Browser panel, where the person watches. Use it",
+  "- ACode's browser (the acode `browser` tool): pages open in this session's Browser panel, where the person watches. Use it",
   "  for research, reading docs, checking a site or a page you built. It has its own cookies: the person isn't signed in there.",
   "- The person's own browser, with their sign-ins, when you have it: Claude Code's Claude in Chrome tools, or Codex's browser",
   "  plugin with its Chrome backend (the Codex extension). Use it for what needs their accounts (their social profiles, analytics,",
@@ -76,12 +76,12 @@ export const BROWSER_NOTE = [
  */
 export const CREW_BROWSER_NOTE = [
   "Browsers you can use here, and when:",
-  "- The person's own Chrome, signed in as them: Friday's `chrome` tool (ACode for Chrome). This is what they mean by \"my Chrome\",",
+  "- The person's own Chrome, signed in as them: ACode's `chrome` tool (ACode for Chrome). This is what they mean by \"my Chrome\",",
   "  \"my browser\" or \"you have access\". Use it for anything that needs their accounts (social sites, analytics, dashboards, mail,",
   "  their product pages) or a site that blocks other browsers, and whenever they ask you to work in their Chrome. Start with",
   "  list_tabs or just search/open: it opens in your own tab group, nothing needs sharing first. In a room you share one tab group",
   "  and one tab with the others. If the tool says Chrome isn't connected, say so once and carry on another way.",
-  "- ACode's browser (the friday `browser` tool): ACode's own, not signed in as anyone, shown in the session's Browser panel.",
+  "- ACode's browser (the acode `browser` tool): ACode's own, not signed in as anyone, shown in the session's Browser panel.",
   "  For quick public reading only.",
   "There is no other Chrome for you: don't look for Claude in Chrome or another browser extension.",
   "Never type passwords, card numbers or other secrets, and ask before you submit, send, post, buy or delete anything.",

@@ -4,7 +4,7 @@ import { createHold, type Held } from "./quiet-queue.js";
 /**
  * ACode's pings that respect focus (Arun, 2026-11-19, wave 4: "while you're typing in the editor, ACode holds its pings; they
  * arrive as a quiet summary when you pause"). The IDE's skin says each key pressed in an editor (vscode-skin.ts), the extension its
- * setting (friday.quietWhileTyping); Attention.tsx asks `hold` before a chime, a toast or a system notification. Held ones come back
+ * setting (acode.quietWhileTyping); Attention.tsx asks `hold` before a chime, a toast or a system notification. Held ones come back
  * as ONE toast (DoneToasts.tsx, press it to open) and a soft sound once the editor has been left alone for 20 seconds.
  *
  * Scope: Attention.tsx's pings (a run finished, something waits on you), the ones that land while you are in the IDE. The other

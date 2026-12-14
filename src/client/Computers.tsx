@@ -54,7 +54,7 @@ export interface State {
 export const versions = (there: string | undefined, here: string | undefined) => (!there ? "" : here && here !== there ? `ACode ${there} there, ${here} here` : `ACode ${there}`);
 
 export const call = async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
-  const r = await fetch(path, { credentials: "same-origin", ...init, headers: { "Content-Type": "application/json", "x-friday-local": "1", ...init.headers } });
+  const r = await fetch(path, { credentials: "same-origin", ...init, headers: { "Content-Type": "application/json", "x-acode-local": "1", ...init.headers } });
   const b = (await r.json().catch(() => ({}))) as T & { error?: string };
   if (!r.ok) throw new Error(b.error || "Couldn't reach ACode.");
   return b;

@@ -9,7 +9,7 @@ import type { ActorRef, EventBody, SessionEvent } from "../src/types.js";
 
 const human: ActorRef = { id: "u", name: "Arun", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const acode: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const log = (rows: [ActorRef, EventBody, string?][]): SessionEvent[] => rows.map(([actor, body, lane], i) => ({ seq: i + 1, ts: 1000 * (i + 1), actor, body, ...(lane ? { lane } : {}) }) as SessionEvent);
 const said = (text: string): EventBody => ({ type: "agent.message", text, toolCalls: [] });
 const crew: [ActorRef, EventBody, string?][] = [
@@ -70,7 +70,7 @@ test("CREW-4: told to keep going with nothing to show for it, a teammate isn't t
     [tool, { type: "instructions.delivered", seqs: [2] }],
     [tool, todo("completed", "completed", "pending")],
     [tool, said("## What I changed\n\n- the export")],
-    [friday, nudge],
+    [acode, nudge],
     [tool, { type: "instructions.delivered", seqs: [7] }],
     [tool, said("Done: I added a **Notes** section.")],
   ];
@@ -78,10 +78,10 @@ test("CREW-4: told to keep going with nothing to show for it, a teammate isn't t
   const e1 = log(rows);
   assert.ok(keepGoingNote(project("s", e1), e1, "main"));
   // The second got the same words again and no step done: stop.
-  const e2 = log([...rows, [friday, nudge], [tool, { type: "instructions.delivered", seqs: [10] }], [tool, said("Done: I added a Notes section.")]]);
+  const e2 = log([...rows, [acode, nudge], [tool, { type: "instructions.delivered", seqs: [10] }], [tool, said("Done: I added a Notes section.")]]);
   assert.equal(keepGoingNote(project("s", e2), e2, "main"), null);
   // The same words, but a step of its plan closed: that is progress.
-  const e3 = log([...rows, [friday, nudge], [tool, { type: "instructions.delivered", seqs: [10] }], [tool, todo("completed", "completed", "completed")], [tool, said("Done: I added a Notes section.")]]);
+  const e3 = log([...rows, [acode, nudge], [tool, { type: "instructions.delivered", seqs: [10] }], [tool, todo("completed", "completed", "completed")], [tool, said("Done: I added a Notes section.")]]);
   assert.equal(keepGoingNote(project("s", e3), e3, "main"), null, "its plan is done now: nothing to nudge for");
   // In the room: the repeat after a nudge is posted once; the person's own question answered the same way twice still shows.
   assert.deepEqual([...nudgedRepeats(e2)], [12]);

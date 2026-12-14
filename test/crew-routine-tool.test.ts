@@ -15,11 +15,11 @@ process.env.ACODE_MINE = "1";
 process.env.ACODE_TEAMMATES_DRY = "1";
 
 test("a crew mate keeps its own routines with manage_routine; another session names whose, and may change only one that may do no more than it", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-routine-tool-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-routine-tool-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
-  const local = { "Content-Type": "application/json", "x-friday-local": "1" };
+  const local = { "Content-Type": "application/json", "x-acode-local": "1" };
   const post = <T>(url: string, body: unknown) => fetch(`${app.url}${url}`, { method: "POST", headers: local, body: JSON.stringify(body) }).then((r) => r.json() as Promise<T>);
   const team = await post<{ sid: string; teammates: TeammateView[] }>("/api/teammates", { name: "Ivy", tool: "claude", folder: path.join(home, "Ivy") });
   const ivy = team.teammates[0]!;
@@ -33,7 +33,7 @@ test("a crew mate keeps its own routines with manage_routine; another session na
   // From Ivy's own chat: its own routine, nobody named.
   const asIvy = (args: Record<string, unknown>) => app.mesh.call(team.sid, ivy.lane, "manage_routine", args);
   assert.match((await asIvy({ action: "list" })).output, /Ivy has no routines yet/);
-  const does = "Count the installer downloads of splashxmoon/friday-code and say the change since yesterday.";
+  const does = "Count the installer downloads of AdelEddarai/adeloopcode and say the change since yesterday.";
   const made = await asIvy({ action: "create", name: "Daily downloads update", does, at: "9:00" });
   assert.ok(!made.isError, made.output);
   assert.match(made.output, /Made Ivy's routine "Daily downloads update" \[id [\w-]+\]: every day at 09:00, in Ivy's own chat, next /);

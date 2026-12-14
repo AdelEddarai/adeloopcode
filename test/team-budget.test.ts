@@ -105,12 +105,12 @@ const me = { id: "local", name: "Me", kind: "human" } as const;
 type Team = { sid: string; teammates: TeammateView[]; selfRuns?: Record<string, { goal: string; budget?: { tokens?: number; until?: number } }>; error?: string };
 
 async function crew(t: TestContext) {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-team-budget-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-team-budget-"));
   const kv = await localKV(home);
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Me" } }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close(), await rm(home, { recursive: true, force: true })));
   const send = async <T = Team>(url: string, method = "GET", body?: unknown) => {
-    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const r = await fetch(`${app.url}${url}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: r.status, body: (await r.json()) as T };
   };
   let team: Team | null = null;

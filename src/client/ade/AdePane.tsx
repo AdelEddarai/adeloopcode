@@ -39,7 +39,7 @@ export function AdePane({ sid, invite, view, state, events, send }: { sid: strin
   if (view.type === "data") return <PinBoard sid={sid} invite={invite} events={events} state={state} />;
   if (view.type === "graph") {
     const e = events.find((x) => x.seq === view.seq);
-    const code = e?.body.type === "agent.message" ? [...e.body.text.matchAll(/```friday-graph\s*\n([\s\S]*?)```/g)][view.at]?.[1] : undefined;
+    const code = e?.body.type === "agent.message" ? [...e.body.text.matchAll(/```acode-graph\s*\n([\s\S]*?)```/g)][view.at]?.[1] : undefined;
     return <div className="adep"><div className="adep-b" style={{ padding: 12 }}>{code ? <GraphCard code={code} sid={sid} invite={invite} big /> : <div className="adep-empty">That diagram isn't in this session any more.</div>}</div></div>;
   }
   return <Shelf sid={sid} invite={invite} pick={view.pick} state={state} events={events} send={send} />;
@@ -254,7 +254,7 @@ function Shelf({ sid, invite, pick, state, events, send }: { sid: string; invite
             </div>
             <div className="doc-b">
               {item.kind === "page" && draft === null && <iframe title={item.title} sandbox="allow-scripts" srcDoc={`${PAGE_CSP}${src}`} />}
-              {item.kind === "diagram" && item.lang === "friday-graph" && draft === null && <GraphCard code={src} sid={sid} invite={invite} big />}
+              {item.kind === "diagram" && item.lang === "acode-graph" && draft === null && <GraphCard code={src} sid={sid} invite={invite} big />}
               {item.kind === "diagram" && item.lang === "svg" && draft === null && <img alt={item.title} style={{ maxWidth: "100%" }} src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(src)}`} />}
               {editable && (draft !== null || item.lang === "mermaid") && <textarea aria-label={`Edit ${item.title}`} value={draft ?? src} onChange={(e) => setDraft(e.target.value)} />}
               {item.kind === "test" || item.kind === "log" ? (

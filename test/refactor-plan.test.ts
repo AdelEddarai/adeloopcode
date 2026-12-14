@@ -151,7 +151,7 @@ test("the plan ask names the fence, the symbol and a first line for the tab", ()
 import { createRequire } from "node:module";
 import path from "node:path";
 const require = createRequire(import.meta.url);
-const refactorJs = require(path.join(import.meta.dirname, "..", "src", "vscode-ext", "friday", "refactor.js"));
+const refactorJs = require(path.join(import.meta.dirname, "..", "src", "vscode-ext", "acode", "refactor.js"));
 
 function fake(word: string, typed: string | undefined, scheme = "file") {
   const handlers: Record<string, (x?: string) => Promise<unknown>> = {};

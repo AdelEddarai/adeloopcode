@@ -15,8 +15,8 @@
      "terminal": false
     },
     "clientInfo": {
-     "name": "friday",
-     "title": "Friday",
+     "name": "acode",
+     "title": "ACode",
      "version": "1"
     }
    }
@@ -528,7 +528,7 @@
     "prompt": [
      {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nReply exactly ACODE_AGY_PLAN. Do not use tools."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[ACode] The message:\nReply exactly ACODE_AGY_PLAN. Do not use tools."
      }
     ]
    }
@@ -797,7 +797,7 @@
      "sessionUpdate": "user_message_chunk",
      "content": {
       "type": "text",
-      "text": " Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nReply exactly ACODE_AGY_PLAN. Do not use tools."
+      "text": " Work only in this temporary repository. Keep your answer brief.\n\n[ACode] The message:\nReply exactly ACODE_AGY_PLAN. Do not use tools."
      }
     }
    }
@@ -812,7 +812,7 @@
     "sessionId": "347e782a-cd1d-45b0-9b2e-a0b63bf244a3",
     "update": {
      "sessionUpdate": "session_info_update",
-     "title": "Friday Agy Plan Reply"
+     "title": "ACode Agy Plan Reply"
     }
    }
   }

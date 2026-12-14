@@ -14,7 +14,7 @@ import { outsideCommand, outsideSetup } from "../src/local/outside-mcp.js";
 
 // Everything this file starts keeps to a folder of its own: the runner's state, the coding tool (a stand-in for Claude Code that
 // answers each task with the marker in it), and the home folder, so nothing reads or writes the person's own.
-const root = await mkdtemp(path.join(tmpdir(), "friday-outside-"));
+const root = await mkdtemp(path.join(tmpdir(), "acode-outside-"));
 process.env.HOME = path.join(root, "home");
 process.env.USERPROFILE = process.env.HOME;
 process.env.ACODE_STATE_DIR = path.join(root, "state");
@@ -100,23 +100,23 @@ test("names, titles and statuses as an outside agent reads them", () => {
   assert.equal(outsideName("my-bot<script>"), "my-botscript");
   assert.equal(outsideName(""), "An outside agent");
   assert.equal(titleOf("Fix the flaky checkout test in the payments package and make sure it passes on CI every time\nmore"), "Fix the flaky checkout test in the payments package and…");
-  const lines = outsideSetup(outsideCommand("/Users/a b/.friday/outside-mcp.mjs", "/usr/local/bin/node", false));
+  const lines = outsideSetup(outsideCommand("/Users/a b/.acode/outside-mcp.mjs", "/usr/local/bin/node", false));
   // Quoted for the shell it is pasted into: PowerShell or cmd on Windows, a POSIX shell elsewhere.
-  const shim = process.platform === "win32" ? '"/Users/a b/.friday/outside-mcp.mjs"' : "'/Users/a b/.friday/outside-mcp.mjs'";
-  assert.equal(lines.claude.line, `claude mcp add friday --scope user -- /usr/local/bin/node ${shim}`);
-  assert.equal(lines.codex.line, `codex mcp add friday -- /usr/local/bin/node ${shim}`);
-  assert.match(lines.codex.toml, /^\[mcp_servers\.friday\]\ncommand = "\/usr\/local\/bin\/node"\nargs = \["\/Users\/a b\/\.friday\/outside-mcp\.mjs"\]\ntool_timeout_sec = 660$/);
-  assert.deepEqual(JSON.parse(lines.cursor.json), { mcpServers: { friday: { command: "/usr/local/bin/node", args: ["/Users/a b/.friday/outside-mcp.mjs"] } } });
+  const shim = process.platform === "win32" ? '"/Users/a b/.acode/outside-mcp.mjs"' : "'/Users/a b/.acode/outside-mcp.mjs'";
+  assert.equal(lines.claude.line, `claude mcp add acode --scope user -- /usr/local/bin/node ${shim}`);
+  assert.equal(lines.codex.line, `codex mcp add acode -- /usr/local/bin/node ${shim}`);
+  assert.match(lines.codex.toml, /^\[mcp_servers\.acode\]\ncommand = "\/usr\/local\/bin\/node"\nargs = \["\/Users\/a b\/\.acode\/outside-mcp\.mjs"\]\ntool_timeout_sec = 660$/);
+  assert.deepEqual(JSON.parse(lines.cursor.json), { mcpServers: { acode: { command: "/usr/local/bin/node", args: ["/Users/a b/.acode/outside-mcp.mjs"] } } });
   // The desktop app is a Node only when told so.
   const desk = outsideSetup(outsideCommand("/x/outside-mcp.mjs", "/Applications/ACode.app/Contents/MacOS/ACode", true));
-  assert.equal(desk.claude.line, "claude mcp add friday --scope user --env ELECTRON_RUN_AS_NODE=1 -- /Applications/ACode.app/Contents/MacOS/ACode /x/outside-mcp.mjs");
+  assert.equal(desk.claude.line, "claude mcp add acode --scope user --env ELECTRON_RUN_AS_NODE=1 -- /Applications/ACode.app/Contents/MacOS/ACode /x/outside-mcp.mjs");
   assert.match(desk.codex.toml, /env = \{ ELECTRON_RUN_AS_NODE = "1" \}/);
 });
 
 test("only an agent on this computer with this install's token gets in: not a page, not another site, not a wrong token", async (t) => {
   const home = path.join(root, "auth");
-  const friday = await startLocal({ home, port: 0 });
-  t.after(() => friday.close());
+  const acode = await startLocal({ home, port: 0 });
+  t.after(() => acode.close());
   const token = (await readFile(path.join(home, "outside-token"), "utf8")).trim();
   assert.ok(token.length >= 40);
   if (process.platform !== "win32") assert.equal((await stat(path.join(home, "outside-token"))).mode & 0o077, 0, "nobody but this person can read it");
@@ -124,14 +124,14 @@ test("only an agent on this computer with this install's token gets in: not a pa
   assert.ok(!shim.includes(token), "the script holds no secret: it reads the token when it calls");
 
   const call = (headers: Record<string, string>) =>
-    fetch(`${friday.url}/api/outside/call`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ name: "list_sessions", arguments: {}, agent: "claude-code" }) });
+    fetch(`${acode.url}/api/outside/call`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ name: "list_sessions", arguments: {}, agent: "claude-code" }) });
   assert.equal((await call({})).status, 401, "no token");
   assert.equal((await call({ authorization: `Bearer ${"x".repeat(token.length)}` })).status, 401, "a wrong one");
   assert.equal((await call({ authorization: `Bearer ${token}`, origin: "https://evil.example" })).status, 403, "a page on another site");
-  assert.equal((await call({ authorization: `Bearer ${token}`, origin: friday.url })).status, 403, "even ACode's own page: only an agent");
+  assert.equal((await call({ authorization: `Bearer ${token}`, origin: acode.url })).status, 403, "even ACode's own page: only an agent");
   // fetch won't send a Host of its own choosing; a page that rebinds its name to 127.0.0.1 would.
   const rebound = await new Promise<number>((resolve, reject) => {
-    const u = new URL(friday.url);
+    const u = new URL(acode.url);
     const req = http.request({ host: "127.0.0.1", port: u.port, path: "/api/outside/call", method: "POST", headers: { host: `evil.example:${u.port}`, authorization: `Bearer ${token}`, "content-type": "application/json" } }, (res) => (res.resume(), resolve(res.statusCode ?? 0)));
     req.on("error", reject);
     req.end(JSON.stringify({ name: "list_sessions" }));
@@ -142,11 +142,11 @@ test("only an agent on this computer with this install's token gets in: not a pa
   assert.deepEqual(JSON.parse(JSON.parse((await ok.text()).trim()).output), { sessions: [] });
 
   // Settings' lines, for ACode's own page.
-  const setup = (await (await fetch(`${friday.url}/api/outside/setup`, { headers: { "x-friday-local": "1", "x-friday-key": friday.key } })).json()) as { claude: { line: string }; codex: { toml: string }; shim: string };
+  const setup = (await (await fetch(`${acode.url}/api/outside/setup`, { headers: { "x-acode-local": "1", "x-acode-key": acode.key } })).json()) as { claude: { line: string }; codex: { toml: string }; shim: string };
   assert.equal(setup.shim, path.join(home, "outside-mcp.mjs"));
-  assert.ok(setup.claude.line.startsWith("claude mcp add friday --scope user -- "), setup.claude.line);
+  assert.ok(setup.claude.line.startsWith("claude mcp add acode --scope user -- "), setup.claude.line);
   assert.ok(setup.claude.line.replace(/["']$/, "").endsWith(path.join(home, "outside-mcp.mjs")), setup.claude.line);
-  const add = await fetch(`${friday.url}/api/outside/setup`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1", "x-friday-key": friday.key }, body: JSON.stringify({ tool: "cursor" }) });
+  const add = await fetch(`${acode.url}/api/outside/setup`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1", "x-acode-key": acode.key }, body: JSON.stringify({ tool: "cursor" }) });
   assert.equal(add.status, 400, "Cursor has no mcp add: its file only");
 });
 
@@ -154,8 +154,8 @@ test("an outside agent starts a session, waits for it, steers it and reads it ba
   const home = path.join(root, "e2e");
   const folder = path.join(root, "project");
   await mkdir(folder, { recursive: true });
-  const friday = await startLocal({ home, port: 0 });
-  t.after(() => friday.close());
+  const acode = await startLocal({ home, port: 0 });
+  t.after(() => acode.close());
   const mcp = client(path.join(home, "outside-mcp.mjs"));
   t.after(() => mcp.close());
 
@@ -199,7 +199,7 @@ test("an outside agent starts a session, waits for it, steers it and reads it ba
   assert.ok((await mcp.call("read_session", { session: "no-such-session" })).isError);
 
   // ACode closed: the agent is told so, and its tools still list.
-  await friday.close();
+  await acode.close();
   assert.match((await mcp.call("list_sessions")).text, /ACode isn't running/);
   assert.equal((await mcp.rpc("tools/list", {})).result!.tools!.length, 8);
 });
@@ -226,7 +226,7 @@ test("an outside agent sees what waits on the person and answers it, and the ses
     }
     return { ...j, json };
   };
-  const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title: "Deploy the docs" }) });
+  const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ title: "Deploy the docs" }) });
   const { sessionId: sid } = (await r.json()) as { sessionId: string };
   // A coding tool asking before it runs a command, as its runner reports it.
   await app.store.append(sid, { id: "agent", name: "Claude Code", kind: "agent" }, { type: "engine.approval", id: "ap1", tool: "claude", scope: "commands", items: ["npm run deploy"] });
@@ -255,7 +255,7 @@ test("an outside agent sees what waits on the person and answers it, and the ses
   // The Crew: listed, and a teammate asked in its room, as from the agent.
   const nova = path.join(home, "nova");
   await mkdir(nova, { recursive: true });
-  const added = await fetch(`${app.url}/api/teammates`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ name: "Nova", role: "Writes the launch posts", tool: "claude", folder: nova }) });
+  const added = await fetch(`${app.url}/api/teammates`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ name: "Nova", role: "Writes the launch posts", tool: "claude", folder: nova }) });
   assert.equal(added.status, 200, await added.clone().text());
   const crew = await call("list_teammates", {});
   assert.deepEqual((crew.json.teammates as { name: string; role: string; tool: string }[]).map((m) => [m.name, m.role, m.tool]), [["Nova", "Writes the launch posts", "claude"]]);

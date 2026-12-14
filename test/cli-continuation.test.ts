@@ -22,7 +22,7 @@ after(async () => {
 });
 /** A home of its own per test, so one fixture never changes what another lists. */
 const own = async () => {
-  home = await mkdtemp(path.join(tmpdir(), "friday-continue-"));
+  home = await mkdtemp(path.join(tmpdir(), "acode-continue-"));
   homes.push(home);
   return home;
 };
@@ -43,7 +43,7 @@ const said = (cwd: string, sessionId: string, type: "user" | "assistant", conten
 
 test("Cursor: today's chats (a folder per chat, keyed by the md5 of where it ran) are listed and read back", async () => {
   const h = await own();
-  const cwd = await dir("Desktop", "friday site");
+  const cwd = await dir("Desktop", "acode site");
   const id = "67bd93de-0962-496d-8a2f-14a73cdc1c48";
   const chat = await dir(".cursor", "chats", createHash("md5").update(cwd).digest("hex"), id);
   await writeFile(path.join(chat, "meta.json"), JSON.stringify({ schemaVersion: 1, createdAtMs: 1, hasConversation: true, updatedAtMs: Date.parse("2026-10-01T04:13:00Z"), cwd }));
@@ -288,10 +288,10 @@ test("Claude Code: continued in the folder its project is, on the branch it ende
     path.join(proj, `${id}.jsonl`),
     jsonl(
       said(real, id, "user", "Start a feature", { gitBranch: "main" }),
-      said(real, id, "assistant", "Made friday/feature and switched to it.", { gitBranch: "friday/feature" }),
+      said(real, id, "assistant", "Made acode/feature and switched to it.", { gitBranch: "acode/feature" }),
       // The shell went into a subfolder, then into a sibling that has since been deleted.
-      said(path.join(real, "src"), id, "user", "Run the tests", { gitBranch: "friday/feature" }),
-      said(path.join(h, "Desktop", "edge-020"), id, "assistant", "All green.", { gitBranch: "friday/feature" }),
+      said(path.join(real, "src"), id, "user", "Run the tests", { gitBranch: "acode/feature" }),
+      said(path.join(h, "Desktop", "edge-020"), id, "assistant", "All green.", { gitBranch: "acode/feature" }),
     ),
   );
   const ended = "e790a143-1111-2222-3333-444444444444";
@@ -300,17 +300,17 @@ test("Claude Code: continued in the folder its project is, on the branch it ende
   const { sessions } = await listCliSessions({ home: h, tools: ["claude"] });
   const s = sessions.find((x) => x.id === id)!;
   assert.equal(s.cwd, real, "its project, not the last folder the shell was in, and not dropped for that folder being gone");
-  assert.equal(s.branch, "friday/feature", "where it ended, not where it began");
+  assert.equal(s.branch, "acode/feature", "where it ended, not where it began");
   assert.equal(sessions.find((x) => x.id === ended)!.branch, undefined, "ended detached: nothing to switch to");
   const t = await readCliTranscript({ tool: "claude", id, home: h });
-  assert.equal(t.branch, "friday/feature");
+  assert.equal(t.branch, "acode/feature");
 });
 
 test("ACode's own questions to a CLI are not offered as the person's sessions", async () => {
   const h = await own();
-  const ask = path.join(tmpdir(), "friday-ask");
+  const ask = path.join(tmpdir(), "acode-ask");
   await mkdir(ask, { recursive: true });
-  const proj = await dir(".claude", "projects", "-friday-ask");
+  const proj = await dir(".claude", "projects", "-acode-ask");
   const id = "2b927148-1111-2222-3333-444444444444";
   await writeFile(path.join(proj, `${id}.jsonl`), jsonl(said(ask, id, "user", "Count from one to forty in words"), said(ask, id, "assistant", "One, two…")));
   const { sessions, notes } = await listCliSessions({ home: h, tools: ["claude"] });

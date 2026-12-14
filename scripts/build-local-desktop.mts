@@ -21,9 +21,9 @@ process.env.ACODE_EDITION = "local";
 const { clientBuildOptions } = await import("../src/client-build.js");
 
 // ACode's own sign-in apps (src/runner/builtin-apps.ts), from a file on the building computer and never from the source:
-// ~/.friday-build/builtin-apps.json, or ACODE_BUILTIN_APPS_FILE, as { "GOOGLE": { "id": "…", "secret": "…" } }. None, and the
+// ~/.acode-build/builtin-apps.json, or ACODE_BUILTIN_APPS_FILE, as { "GOOGLE": { "id": "…", "secret": "…" } }. None, and the
 // app asks for an app of the person's own, as before.
-const appsFile = process.env.ACODE_BUILTIN_APPS_FILE || path.join(os.homedir(), ".friday-build", "builtin-apps.json");
+const appsFile = process.env.ACODE_BUILTIN_APPS_FILE || path.join(os.homedir(), ".acode-build", "builtin-apps.json");
 let builtInApps = "{}";
 if (existsSync(appsFile)) {
   const parsed = JSON.parse(readFileSync(appsFile, "utf8"));
@@ -36,15 +36,15 @@ await build(clientBuildOptions(path.join(dist, "client"), true));
 // public/ beside it, its stylesheet without its comments and indentation (whitespace only, as src/css-minify.ts makes the hosted
 // build's, which the export leaves out: no rule merged, reordered or rewritten), as the hosted build serves it: 1.33 MB
 // as written, every first screen waited for all of it (spec 13). The app serves this copy (PUBLIC_DIR, set in main.mjs's banner);
-// the folder as written stays as it is for `npx friday`.
+// the folder as written stays as it is for `npx acode`.
 await cp(path.join(root, "public"), path.join(dist, "public"), { recursive: true });
 {
   const css = path.join(dist, "public", "style.css");
   await writeFile(css, (await transform(await readFile(css, "utf8"), { loader: "css", minifyWhitespace: true, logLevel: "silent" })).code);
 }
 // The ACode extension for the optional VS Code (src/vscode-ext/): plain files beside main.mjs, where src/runner/vscode.ts looks.
-await cp(path.join(root, "src", "vscode-ext", "friday"), path.join(dist, "vscode-ext", "friday"), { recursive: true });
-// Friday for Chrome's extension (extension/): plain files beside main.mjs, where src/chrome-link.ts looks, copied from there into
+await cp(path.join(root, "src", "vscode-ext", "acode"), path.join(dist, "vscode-ext", "acode"), { recursive: true });
+// ACode for Chrome's extension (extension/): plain files beside main.mjs, where src/chrome-link.ts looks, copied from there into
 // ACode's own folder for Chrome's Load unpacked (Settings › Chrome). In the open-source edition since v0.4.10 (Arun, 2026-12-02).
 await cp(path.join(root, "extension"), path.join(dist, "chrome-extension"), { recursive: true });
 // VS Code itself, packed per platform into build/code-server for electron-builder's extraResources (scripts/vscode-bundle.mts).
@@ -96,7 +96,7 @@ await build({
 // very version whatever the public package is (Resources/host-package/acode.tgz). Only when this is the open-source package.
 {
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { name?: string };
-  if (pkg.name === "friday-work") {
+  if (pkg.name === "acode-work") {
     const out = path.join(root, "build", "host-package");
     await rm(out, { recursive: true, force: true });
     mkdirSync(out, { recursive: true });

@@ -51,13 +51,13 @@ async function fakeModel() {
 }
 
 test("a teammate may run on its owner's own model only: never another person's, and with no coding tool's account, effort or backup", () => {
-  const c = cleanTeammate({ name: "Ollie", tool: "friday", model: "own:local:abc123", effort: "high", backup: "codex", account: "work" }, undefined, "local");
-  assert.deepEqual(c, { name: "Ollie", role: "", tool: "friday", model: "own:local:abc123" });
-  assert.throws(() => cleanTeammate({ name: "Ollie", tool: "friday", model: "own:someone:abc123" }, undefined, "local"), /one of your own models/, "somebody else's");
-  assert.throws(() => cleanTeammate({ name: "Ollie", tool: "friday", model: "own:local:abc123" }), /one of your own models/, "nobody said whose team it is");
-  assert.throws(() => cleanTeammate({ name: "Ollie", tool: "friday", model: "gpt-5" }, undefined, "local"), /one of your own models/, "not an own model");
+  const c = cleanTeammate({ name: "Ollie", tool: "acode", model: "own:local:abc123", effort: "high", backup: "codex", account: "work" }, undefined, "local");
+  assert.deepEqual(c, { name: "Ollie", role: "", tool: "acode", model: "own:local:abc123" });
+  assert.throws(() => cleanTeammate({ name: "Ollie", tool: "acode", model: "own:someone:abc123" }, undefined, "local"), /one of your own models/, "somebody else's");
+  assert.throws(() => cleanTeammate({ name: "Ollie", tool: "acode", model: "own:local:abc123" }), /one of your own models/, "nobody said whose team it is");
+  assert.throws(() => cleanTeammate({ name: "Ollie", tool: "acode", model: "gpt-5" }, undefined, "local"), /one of your own models/, "not an own model");
   assert.equal(cleanTeammate({ name: "Kit", tool: "claude", model: "own:local:abc123" }, undefined, "local").model, undefined, "a coding tool never gets an own model's id");
-  const ollie: Teammate = { id: "t1", name: "Ollie", role: "Reads the issues", tool: "friday", model: "own:local:abc123", folder: "/u/ACode/teammates/Ollie", lane: "l1", created: 1 };
+  const ollie: Teammate = { id: "t1", name: "Ollie", role: "Reads the issues", tool: "acode", model: "own:local:abc123", folder: "/u/ACode/teammates/Ollie", lane: "l1", created: 1 };
   const kit: Teammate = { id: "t2", name: "Kit", role: "Builds the site", tool: "codex", folder: "/u/ACode/teammates/Kit", lane: "l2", created: 2 };
   const note = teammateNote(ollie, [ollie, kit]);
   assert.match(note, /running on their own model, through ACode Code/);
@@ -66,8 +66,8 @@ test("a teammate may run on its owner's own model only: never another person's, 
 });
 
 test("on this computer: a teammate on your own model is made, run by ACode Code in its folder, reached by the team, and never switched for usage", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-team-own-"));
-  // runner/own-models.ts keeps the models in ~/.friday/models.json: this test's, never the real one.
+  const home = await mkdtemp(path.join(tmpdir(), "acode-team-own-"));
+  // runner/own-models.ts keeps the models in ~/.acode/models.json: this test's, never the real one.
   // USERPROFILE too: Windows finds the home folder there, and another test's models were read from the CI machine's own.
   const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
@@ -84,7 +84,7 @@ test("on this computer: a teammate on your own model is made, run by ACode Code 
   });
   type Team = { sid: string; teammates: TeammateView[]; rooms: { id: string; sid: string; lanes: Record<string, string> }[]; room?: string };
   const call = async <T = Team & { error?: string },>(p: string, method = "GET", json?: unknown): Promise<{ status: number; body: T }> => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     return { status: r.status, body: (await r.json()) as T };
   };
   const me = { id: "local", name: "Me" };
@@ -107,16 +107,16 @@ test("on this computer: a teammate on your own model is made, run by ACode Code 
   const nova = (await call("/api/teammates", "POST", { name: "Nova", tool: "claude" })).body.teammates[0]!;
 
   // Not somebody else's, and not one that isn't set up here.
-  assert.equal((await call("/api/teammates", "POST", { name: "Zed", tool: "friday", model: "own:someone:abc123" })).status, 400);
-  const missing = await call("/api/teammates", "POST", { name: "Zed", tool: "friday", model: "own:local:nothere1" });
+  assert.equal((await call("/api/teammates", "POST", { name: "Zed", tool: "acode", model: "own:someone:abc123" })).status, 400);
+  const missing = await call("/api/teammates", "POST", { name: "Zed", tool: "acode", model: "own:local:nothere1" });
   assert.equal(missing.status, 400);
   assert.match(missing.body.error ?? "", /isn't set up on this computer/);
 
   // As the dialog sends it: what it runs on is Your models, with the model picked; effort and backup as the form left them.
-  const made = await call("/api/teammates", "POST", { name: "Ollie", role: "Reads the issues", tool: "friday", model, effort: "", backup: "", checkins: [], look: "Ollie", projects: [] });
+  const made = await call("/api/teammates", "POST", { name: "Ollie", role: "Reads the issues", tool: "acode", model, effort: "", backup: "", checkins: [], look: "Ollie", projects: [] });
   assert.equal(made.status, 200, made.body.error);
   const ollie = made.body.teammates.find((x) => x.name === "Ollie")!;
-  assert.equal(ollie.tool, "friday");
+  assert.equal(ollie.tool, "acode");
   assert.equal(ollie.model, model);
   assert.equal(ollie.backup, undefined);
   const start = app.teammates.starts.at(-1)!;
@@ -165,10 +165,10 @@ test("on this computer: a teammate on your own model is made, run by ACode Code 
   const listed = await app.mesh.call(sid, nova.lane, "manage_teammate", { action: "list" });
   assert.match(listed.output, /Ollie: own model Fake Llama/);
   assert.match(listed.output, /own models a teammate can run on .*Fake Llama/);
-  const byAgent = await app.mesh.call(sid, nova.lane, "manage_teammate", { action: "create", name: "Pip", tool: "friday", model: "fake llama" });
+  const byAgent = await app.mesh.call(sid, nova.lane, "manage_teammate", { action: "create", name: "Pip", tool: "acode", model: "fake llama" });
   assert.ok(!byAgent.isError, byAgent.output);
   assert.equal((await call("/api/teammates")).body.teammates.find((x) => x.name === "Pip")?.model, model);
-  const nope = await app.mesh.call(sid, nova.lane, "manage_teammate", { action: "create", name: "Rex", tool: "friday", model: "gpt-9" });
+  const nope = await app.mesh.call(sid, nova.lane, "manage_teammate", { action: "create", name: "Rex", tool: "acode", model: "gpt-9" });
   assert.ok(nope.isError);
   assert.match(nope.output, /by name: Fake Llama/);
 
@@ -191,7 +191,7 @@ test("on this computer: a teammate on your own model is made, run by ACode Code 
   const events: SessionEvent[] = await app.store.events(sid);
   assert.ok(!events.some((e) => e.body.type === "teammate.switched"), "no switch");
   assert.ok(!app.teammates.starts.slice(starts).some((p) => p.tool), "no coding tool started for it");
-  assert.equal((await call("/api/teammates")).body.teammates.find((x) => x.id === ollie.id)!.tool, "friday");
+  assert.equal((await call("/api/teammates")).body.teammates.find((x) => x.id === ollie.id)!.tool, "acode");
 
   // Edited as the dialog does: back to a coding tool (its own model's id never goes with it), and onto another own model.
   const onClaude = await call(`/api/teammates/${ollie.id}`, "PATCH", { tool: "claude", model: "auto" });
@@ -199,7 +199,7 @@ test("on this computer: a teammate on your own model is made, run by ACode Code 
   assert.equal(app.teammates.starts.at(-1)!.tool, "claude");
   const down = await call<{ model: { id: string } }>("/api/runner/models.own.save", "POST", { provider: "custom", baseUrl: "http://127.0.0.1:9/v1", model: "gone-1", name: "Off" });
   const offModel = `own:local:${down.body.model.id}`;
-  const onOff = await call(`/api/teammates/${ollie.id}`, "PATCH", { tool: "friday", model: offModel });
+  const onOff = await call(`/api/teammates/${ollie.id}`, "PATCH", { tool: "acode", model: offModel });
   assert.equal(onOff.status, 200, onOff.body.error);
   assert.equal(app.teammates.starts.at(-1)!.tool, undefined);
   // A model server on this computer that doesn't answer: offline, and why.

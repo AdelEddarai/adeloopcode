@@ -50,7 +50,7 @@ export const BUILTINS: readonly BuiltinBackdrop[] = [
 ];
 export type Shown = { from: "builtin"; b: BuiltinBackdrop } | { from: "folder"; b: FolderBackdrop };
 
-// ── What is picked, on this screen (kept with the page's other settings: local page-keep mirrors friday.* keys) ──────────────
+// ── What is picked, on this screen (kept with the page's other settings: local page-keep mirrors acode.* keys) ──────────────
 export type Dim = 0 | 20 | 40 | 60;
 export type Blur = 0 | 8 | 24;
 export interface Pick {
@@ -403,9 +403,9 @@ function BackdropLayer() {
 
 /** Behind the app, from the first draw: its own root, first in the page's body, read and kept current from then on. */
 export function mountBackdrop(): void {
-  if (typeof document === "undefined" || document.getElementById("friday-backdrop")) return;
+  if (typeof document === "undefined" || document.getElementById("acode-backdrop")) return;
   const host = document.createElement("div");
-  host.id = "friday-backdrop";
+  host.id = "acode-backdrop";
   document.body.prepend(host);
   startBackdrops();
   createRoot(host).render(<BackdropLayer />);

@@ -18,7 +18,7 @@ test("a commit, a command and a push for a lane go to that lane's own folder", a
   const seen: { op: string; lane?: string }[] = [];
   const folder = async (_sid: string, req: { op: string }, lane?: string) => {
     seen.push({ op: req.op, ...(lane ? { lane } : {}) });
-    if (req.op === "commit") return { output: JSON.stringify({ sha: "b".repeat(40), branch: "friday/seo-1", files: 1 }) };
+    if (req.op === "commit") return { output: JSON.stringify({ sha: "b".repeat(40), branch: "acode/seo-1", files: 1 }) };
     if (req.op === "publish") return { output: JSON.stringify({ pushed: true }) };
     if (req.op === "shell") return { output: "$ npm test\n(exited 0)" };
     return { output: "" };
@@ -51,7 +51,7 @@ test("a commit that isn't pushed records whether the folder has anywhere to push
   const store = new SessionStore(redis, prefix);
   let remote: { url?: string } = {};
   const folder = async (_sid: string, req: { op: string }) => {
-    if (req.op === "commit") return { output: JSON.stringify({ sha: "c".repeat(40), branch: "friday/x", files: 1 }) };
+    if (req.op === "commit") return { output: JSON.stringify({ sha: "c".repeat(40), branch: "acode/x", files: 1 }) };
     if (req.op === "remote") return { output: JSON.stringify(remote) };
     return { output: "" };
   };

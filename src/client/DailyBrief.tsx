@@ -78,7 +78,7 @@ function open(b: DailyBrief, w: BriefWhere | undefined) {
 }
 
 /**
- * A web address in a line, as a reader says it: its site and the start of its path, cut short ("tiktok.com/@fridayworkai/vi…").
+ * A web address in a line, as a reader says it: its site and the start of its path, cut short ("tiktok.com/@acodeworkai/vi…").
  * A raw TikTok link ran the panel wide and scrolled it sideways (Arun, 2026-11-02: "design this better for production too").
  */
 const tidy = (t: string) => t.replace(/https?:\/\/(?:www\.)?([^\s/]+)(\/[^\s]*)?/g, (_m, host: string, rest = "") => ((s) => (s.length > 36 ? `${s.slice(0, 35)}…` : s))(`${host}${rest === "/" ? "" : rest}`));

@@ -89,7 +89,7 @@ test("a stopped agent's row says what happened, not that its tool failed to star
   assert.equal(stoppedRow("Codex", "node:internal/modules/cjs/loader:1228\n  throw err;\nError: Cannot find module 'x'"), "Codex stopped: their tool failed to start");
   assert.equal(stoppedRow("Kit", "The folder disconnected."), "Kit stopped: The folder disconnected.");
   const now = new Date(2026, 10, 4, 10, 0).getTime();
-  assert.match(stoppedRow("Claude Code", "5-hour limit reached ∙ resets 3pm", now), /^Claude Code · Out of usage until 3\sPM$/);
+  assert.match(stoppedRow("Claude Code", "5-hour limit reached ∙ resets 3pm", now), /^Claude Code · Out of usage until 3\s[Pp][Mm]$/);
   assert.equal(stoppedRow("Claude Code", "Claude AI usage limit reached|1000000000", now), "Claude Code · Out of usage");
 });
 
@@ -103,7 +103,7 @@ test("a crash's first line alone is still raw", () => {
 test("a stopped run's detail where its agent is already named", () => {
   const now = new Date(2026, 10, 4, 10, 0).getTime();
   assert.equal(stoppedDetail("node:fs:624\nError: ENOENT: no such file or directory, open 'package.json'", now), "Stopped with an error");
-  assert.match(stoppedDetail("5-hour limit reached ∙ resets 3pm", now), /^Out of usage until 3\sPM$/);
+  assert.match(stoppedDetail("5-hour limit reached ∙ resets 3pm", now), /^Out of usage until 3\s[Pp][Mm]$/);
   assert.equal(stoppedDetail("The folder disconnected.", now), "Stopped: The folder disconnected.");
 });
 

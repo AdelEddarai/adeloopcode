@@ -28,10 +28,10 @@ import { runStep, type StepRun } from "./step-run.js";
  * the person has said "Release v… now" and then confirmed again (release.publish refuses otherwise).
  *
  * What the person said (approvals, "release now", a version they typed) is kept per version in the repository's own git folder
- * (friday-release.json), so a new version starts with every gate closed again.
+ * (acode-release.json), so a new version starts with every gate closed again.
  */
 
-const STATE = "friday-release.json";
+const STATE = "acode-release.json";
 const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
 const MAX_PICTURE = 6 * 1024 * 1024;
 
@@ -73,19 +73,19 @@ async function saveKept(top: string, k: Kept): Promise<void> {
   await writeFile(await stateFile(top), `${JSON.stringify(k, null, 2)}\n`, "utf8");
 }
 
-/** The repository's checklist: its own .friday/release.json, Arun's for ACode's repository, else ACode's default. */
-async function checklistOf(top: string): Promise<{ list: Checklist; source: "repo" | "friday" | "default"; error?: string }> {
+/** The repository's checklist: its own .acode/release.json, Arun's for ACode's repository, else ACode's default. */
+async function checklistOf(top: string): Promise<{ list: Checklist; source: "repo" | "acode" | "default"; error?: string }> {
   const own = await read(path.join(top, ".acode", "release.json"));
   if (own !== null) {
     try {
       return { list: parseChecklist(own), source: "repo" };
     } catch (e) {
-      return { list: DEFAULT_CHECKLIST, source: "default", error: `.friday/release.json: ${(e as Error).message}` };
+      return { list: DEFAULT_CHECKLIST, source: "default", error: `.acode/release.json: ${(e as Error).message}` };
     }
   }
   const pkg = await read(path.join(top, "package.json"));
   const hasExport = await stat(path.join(top, "scripts", "oss-export.mts")).then(() => true, () => false);
-  return isACodeRepo(pkg, hasExport) && ACODE_CHECKLIST ? { list: ACODE_CHECKLIST, source: "friday" } : { list: DEFAULT_CHECKLIST, source: "default" };
+  return isACodeRepo(pkg, hasExport) && ACODE_CHECKLIST ? { list: ACODE_CHECKLIST, source: "acode" } : { list: DEFAULT_CHECKLIST, source: "default" };
 }
 
 const home = () => homedir();
@@ -204,7 +204,7 @@ async function look(top: string): Promise<unknown> {
 /** Run one command gate (or the locked one's publish), recording its result as it goes. */
 async function runCommand(top: string, g: Gate, version: string, title: string | null): Promise<GateResult> {
   const l = liveOf(top, version);
-  const tmp = /\{tmp\}/.test(g.run!) ? await mkdtemp(path.join(tmpdir(), "friday-release-")) : undefined;
+  const tmp = /\{tmp\}/.test(g.run!) ? await mkdtemp(path.join(tmpdir(), "acode-release-")) : undefined;
   const cmd = fill(g.run!, { version, home: linePath(home()), ...(tmp ? { tmp: linePath(tmp) } : {}), ...(title ? { title } : {}) });
   const t0 = Date.now();
   l.results[g.id] = { id: g.id, state: "run", detail: cmd, at: t0 };
@@ -330,13 +330,13 @@ export async function releaseOp(method: string, p: Record<string, unknown>): Pro
       return { url: `data:image/${type};base64,${(await readFile(file)).toString("base64")}`, name: path.basename(file) };
     }
     case "release.save": {
-      // Writes the checklist the page shows into .friday/release.json, for the person to edit; never over one already there.
+      // Writes the checklist the page shows into .acode/release.json, for the person to edit; never over one already there.
       const file = path.join(top, ".acode", "release.json");
-      if ((await read(file)) !== null) return { path: ".friday/release.json", made: false };
+      if ((await read(file)) !== null) return { path: ".acode/release.json", made: false };
       const { list } = await checklistOf(top);
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, `${JSON.stringify(list, null, 2)}\n`, "utf8");
-      return { path: ".friday/release.json", made: true };
+      return { path: ".acode/release.json", made: true };
     }
     default:
       throw new Error(`Unknown: ${method}`);

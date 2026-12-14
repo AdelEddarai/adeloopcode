@@ -56,7 +56,7 @@ export const hereHost = (): Promise<string | null> => bridge()?.list().then((l) 
 export async function listHosts(): Promise<{ here: string | null; hosts: HostView[]; ssh?: string[]; available?: boolean }> {
   const b = bridge();
   if (b) return b.list();
-  const r = await fetch("/api/hosts", { headers: { "x-friday-local": "1" } });
+  const r = await fetch("/api/hosts", { headers: { "x-acode-local": "1" } });
   if (!r.ok) return { here: null, hosts: [], available: false };
   const j = (await r.json()) as { hosts: HostView[]; ssh?: string[]; available?: boolean };
   return { here: null, ...j };
@@ -66,7 +66,7 @@ export function openHost(h: HostView | "here"): void {
   const b = bridge();
   if (b) return b.open(h === "here" ? "here" : h.id);
   // Through this ACode, which hands the browser on with a pass the host's ACode lets it in by (local/local-key.ts).
-  if (h !== "here") window.open(`/api/hosts/${h.id}/open`, `friday-host-${h.id}`, "noopener");
+  if (h !== "here") window.open(`/api/hosts/${h.id}/open`, `acode-host-${h.id}`, "noopener");
 }
 
 export function openHostSettings(): void {

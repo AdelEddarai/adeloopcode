@@ -10,9 +10,9 @@ import type { CheckIn } from "./teammate-checkins.js";
 import type { Teammate } from "./teammates.js";
 
 /**
- * A crew in one file, to hand to someone else (Arun, 2026-11-28: "making a friday code ecosystem like users can collabrate with
- * each other", layer 1: share what you built, no server). Teammates, workflows and skills go out as `friday-crew.json`: committed to
- * a repo's `.friday/`, sent in a chat, or put in a gallery. The other person's ACode reads it, shows what it would add, and adds it
+ * A crew in one file, to hand to someone else (Arun, 2026-11-28: "making a acode code ecosystem like users can collabrate with
+ * each other", layer 1: share what you built, no server). Teammates, workflows and skills go out as `acode-crew.json`: committed to
+ * a repo's `.acode/`, sent in a chat, or put in a gallery. The other person's ACode reads it, shows what it would add, and adds it
  * only when they say so.
  *
  * What leaves: what makes the crew the crew (names, roles, tools, models, how hard they think, fallbacks, faces, check-ins, the
@@ -27,7 +27,7 @@ import type { Teammate } from "./teammates.js";
 
 export const BUNDLE_KIND = "crew";
 export const BUNDLE_VERSION = 1;
-export const BUNDLE_FILE = "friday-crew.json";
+export const BUNDLE_FILE = "acode-crew.json";
 /** Bigger than any real crew; past it, it isn't one. */
 export const BUNDLE_MAX_BYTES = 1_000_000;
 const MAX = { teammates: 50, workflows: 100, skills: 200 };
@@ -74,7 +74,7 @@ export interface BundleSkill {
 }
 
 export interface CrewBundle {
-  friday: typeof BUNDLE_KIND;
+  acode: typeof BUNDLE_KIND;
   version: number;
   name: string;
   made: string;
@@ -129,7 +129,7 @@ export function makeBundle(
   const asMate = (id: string) =>
     id === LEAD || id === "" ? id : (mateRef.get(id) ?? "");
   return {
-    friday: BUNDLE_KIND,
+    acode: BUNDLE_KIND,
     version: BUNDLE_VERSION,
     name: o.name?.trim().slice(0, 80) || "Crew",
     made: (o.now ?? new Date()).toISOString().slice(0, 10),
@@ -227,7 +227,7 @@ export function readBundle(raw: unknown): CrewBundle | string {
     }
   }
   const b = v as Record<string, unknown> | null;
-  if (!b || typeof b !== "object" || b.friday !== BUNDLE_KIND)
+  if (!b || typeof b !== "object" || b.acode !== BUNDLE_KIND)
     return "That isn't a ACode crew file.";
   if (typeof b.version !== "number" || b.version > BUNDLE_VERSION)
     return "That crew was made by a newer ACode. Update ACode to add it.";
@@ -291,7 +291,7 @@ export function readBundle(raw: unknown): CrewBundle | string {
   if (!teammates.length && !workflows.length && !skills.length)
     return "That crew file has nothing in it.";
   return {
-    friday: BUNDLE_KIND,
+    acode: BUNDLE_KIND,
     version: b.version,
     name: str(b.name, 80) || "Crew",
     made: str(b.made, 10),
@@ -335,7 +335,7 @@ export function planImport(
     const use = has(have.teammates, t.name);
     const notes: string[] = [];
     // One on its owner's own model needs one of yours picked; Add teammate can't make it from a file.
-    if (!use && t.tool === "friday") {
+    if (!use && t.tool === "acode") {
       lines.push({
         kind: "teammate",
         name: t.name,

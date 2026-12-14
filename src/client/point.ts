@@ -37,7 +37,7 @@ export interface Pick {
  * written out: the previewed page has none of ACode's variables.
  */
 export const POINT_SCRIPT = `(() => new Promise((resolve) => {
-  if (window.__fridayPointCancel) window.__fridayPointCancel();
+  if (window.__acodePointCancel) window.__acodePointCancel();
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;z-index:2147483647;pointer-events:none;border:2px solid #2563eb;background:rgba(37,99,235,.1);border-radius:4px;left:0;top:0;width:0;height:0";
   const tip = document.createElement("div");
@@ -125,7 +125,7 @@ export const POINT_SCRIPT = `(() => new Promise((resolve) => {
     removeEventListener("keydown", onKey, true);
     box.remove(); tip.remove();
     document.documentElement.style.cursor = prevCursor;
-    window.__fridayPointCancel = undefined;
+    window.__acodePointCancel = undefined;
     resolve(v);
   };
   const onClick = (e) => { stop(e); if (e.type === "click" && cur) done(describe(cur)); };
@@ -133,11 +133,11 @@ export const POINT_SCRIPT = `(() => new Promise((resolve) => {
   addEventListener("mousemove", move, true);
   for (const t of ["click", "mousedown", "mouseup", "pointerdown", "pointerup"]) addEventListener(t, onClick, true);
   addEventListener("keydown", onKey, true);
-  window.__fridayPointCancel = () => done(null);
+  window.__acodePointCancel = () => done(null);
 }))()`;
 
 /** Stops a pick that is under way, from outside the page. */
-export const POINT_CANCEL = `window.__fridayPointCancel && window.__fridayPointCancel()`;
+export const POINT_CANCEL = `window.__acodePointCancel && window.__acodePointCancel()`;
 
 /**
  * For a preview served on a site of its own, which ACode can't reach into: ACode puts this in the page (/api/preview in
@@ -154,18 +154,18 @@ export function pointBridge(parentOrigin: string): string {
     if (e.source !== parent || e.origin !== ${to} || !d) return;
     // The browser panel asking for one of the page's own files, for a console error's source map (source-map.ts): only this
     // page's own address, and only ACode's window asking.
-    if (d.type === "friday-fetch" && typeof d.url === "string") {
+    if (d.type === "acode-fetch" && typeof d.url === "string") {
       let same = false;
       try { same = new URL(d.url, location.href).origin === location.origin; } catch (x) {}
-      if (!same) return void parent.postMessage({ type: "friday-fetch", id: d.id, text: null }, ${to});
-      fetch(d.url).then((r) => (r.ok ? r.text() : null)).then((text) => parent.postMessage({ type: "friday-fetch", id: d.id, text: text && text.length < 8e6 ? text : null }, ${to}), () => parent.postMessage({ type: "friday-fetch", id: d.id, text: null }, ${to}));
+      if (!same) return void parent.postMessage({ type: "acode-fetch", id: d.id, text: null }, ${to});
+      fetch(d.url).then((r) => (r.ok ? r.text() : null)).then((text) => parent.postMessage({ type: "acode-fetch", id: d.id, text: text && text.length < 8e6 ? text : null }, ${to}), () => parent.postMessage({ type: "acode-fetch", id: d.id, text: null }, ${to}));
       return;
     }
-    if (d.type === "friday-overflow") return void parent.postMessage({ type: "friday-overflow", id: d.id, over: ${OVERFLOW_SCRIPT} }, ${to});
-    if (d.type !== "friday-point") return;
-    if (d.cancel) return void (window.__fridayPointCancel && window.__fridayPointCancel());
-    parent.postMessage({ type: "friday-point", id: d.id, ready: true }, ${to});
-    ${POINT_SCRIPT}.then((pick) => parent.postMessage({ type: "friday-point", id: d.id, pick: pick }, ${to}));
+    if (d.type === "acode-overflow") return void parent.postMessage({ type: "acode-overflow", id: d.id, over: ${OVERFLOW_SCRIPT} }, ${to});
+    if (d.type !== "acode-point") return;
+    if (d.cancel) return void (window.__acodePointCancel && window.__acodePointCancel());
+    parent.postMessage({ type: "acode-point", id: d.id, ready: true }, ${to});
+    ${POINT_SCRIPT}.then((pick) => parent.postMessage({ type: "acode-point", id: d.id, pick: pick }, ${to}));
   });
 })();`;
 }
@@ -180,10 +180,10 @@ function consoleShim(to: string): string {
   return `(() => {
     let sent = 0;
     // A new document: what the last one said is gone, as a browser's console starts again.
-    try { parent.postMessage({ type: "friday-console", reset: true }, ${to}); } catch (x) {}
+    try { parent.postMessage({ type: "acode-console", reset: true }, ${to}); } catch (x) {}
     const say = (level, text, stack, source, line, col) => {
       if (sent++ > 300) return;
-      try { parent.postMessage({ type: "friday-console", level, text: String(text).slice(0, 2000), stack: stack ? String(stack).slice(0, 4000) : undefined, source, line, col }, ${to}); } catch (x) {}
+      try { parent.postMessage({ type: "acode-console", level, text: String(text).slice(0, 2000), stack: stack ? String(stack).slice(0, 4000) : undefined, source, line, col }, ${to}); } catch (x) {}
     };
     const show = (a) => a.map((v) => (v instanceof Error ? v.message : typeof v === "string" ? v : (() => { try { return JSON.stringify(v); } catch (x) { return String(v); } })())).join(" ");
     const stackOf = (a) => { const e = a.find((v) => v instanceof Error); return e ? e.stack : undefined; };

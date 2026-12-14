@@ -367,7 +367,7 @@ test("ACode's skin is linked from the workbench page once, and the Accounts defa
   await vs.slimBuild(dir);
   await vs.slimBuild(dir);
   const html = readFileSync(path.join(wb, "workbench.html"), "utf8");
-  assert.equal(html.split("/workbench/friday.css").length - 1, 1);
+  assert.equal(html.split("/workbench/acode.css").length - 1, 1);
   assert.ok(readFileSync(path.join(wb, "acode.css"), "utf8").includes(".activitybar"));
   assert.equal(readFileSync(path.join(wb, "workbench.js"), "utf8"), `a.getBoolean(wj.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,0,!1)`);
 });
@@ -375,7 +375,7 @@ test("ACode's skin is linked from the workbench page once, and the Accounts defa
 test("every command the runner may ask for is one the extension will run", async () => {
   const vs = await import("../src/runner/vscode.js");
   const menu = await import("../src/vscode-menu.js");
-  const ext = readFileSync(path.join(import.meta.dirname, "..", "src", "vscode-ext", "friday", "extension.js"), "utf8");
+  const ext = readFileSync(path.join(import.meta.dirname, "..", "src", "vscode-ext", "acode", "extension.js"), "utf8");
   const src = /const ALLOWED = (\/.+\/);/.exec(ext)![1]!;
   const allowed = new Function(`return ${src}`)() as RegExp;
   for (const c of [...Object.values(vs.VSCODE_COMMANDS), ...menu.VSCODE_MENU_COMMANDS]) assert.ok(allowed.test(c), c);

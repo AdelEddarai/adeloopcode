@@ -245,7 +245,7 @@ export interface Manager {
   threadTool?: EngineTool | "";
   /**
    * How far a finished goal goes on its own (Arun, 2026-11-28: "user chooses"): left in the folder uncommitted (absent, the
-   * default), committed to a friday/ branch on this Mac, that branch pushed, or a pull request opened. Never merged.
+   * default), committed to a acode/ branch on this Mac, that branch pushed, or a pull request opened. Never merged.
    */
   ship?: ShipHow;
   /** Its own settings beyond these (captain-prefs.ts): the crew's tools and models, roles, what the crew may run, checks, shipping, spend. */
@@ -1148,7 +1148,7 @@ export interface Plan {
   /** Which round of its goal this is (1 when absent): a goal not met after a round gets another plan, up to ROUNDS_MAX. */
   round?: number;
   /** The Captain's judgement of the goal after this round, criterion by criterion, from what was run and seen. */
-  verdict?: { met: boolean; why?: string; criteria?: { text: string; ok: boolean; proof?: string; check?: string; friday?: { cmd: string; ok: boolean; out?: string } }[] };
+  verdict?: { met: boolean; why?: string; criteria?: { text: string; ok: boolean; proof?: string; check?: string; acode?: { cmd: string; ok: boolean; out?: string } }[] };
   /** Assumptions the Captain or crew made while the person was away, for the morning report's Keep or Change. */
   assumed?: string[];
   /** How the finished work went out, as the Captain's settings say (Manager.ship): its branch and commit, pushed, its pull request. */
@@ -1962,10 +1962,10 @@ export function provenVerdict(v: NonNullable<Plan["verdict"]>, final?: Plan["fin
   const thin = (p?: string) => !p || p.replace(/[^a-z0-9]/gi, "").length < 5 || /^(n\/?a|none|tbd|yes|done|ok|passes|works|verified|checked)\.?$/i.test(p.trim());
   // ACode's own run of a criterion's check decides it: a fail is never done, a pass is proof enough.
   const criteria = v.criteria?.map((c) =>
-    c.friday && !c.friday.ok
-      ? { ...c, ok: false, proof: `ACode ran \`${c.friday.cmd}\` and it failed${c.proof ? ` (the Captain said: ${c.proof})` : ""}` }
-      : c.friday?.ok && c.ok
-        ? { ...c, proof: `ACode ran \`${c.friday.cmd}\` and it passes${c.proof ? `. ${c.proof}` : ""}` }
+    c.acode && !c.acode.ok
+      ? { ...c, ok: false, proof: `ACode ran \`${c.acode.cmd}\` and it failed${c.proof ? ` (the Captain said: ${c.proof})` : ""}` }
+      : c.acode?.ok && c.ok
+        ? { ...c, proof: `ACode ran \`${c.acode.cmd}\` and it passes${c.proof ? `. ${c.proof}` : ""}` }
         : c.ok && thin(c.proof)
           ? { ...c, ok: false, proof: c.proof ? `Marked done, but "${c.proof}" isn't proof` : "Marked done with no proof" }
           : c,
@@ -2029,7 +2029,7 @@ export function recordText(m: Pick<Manager, "project" | "agents" | "goals" | "pl
     if (p.final) r.push(`Check of the whole: ${p.final.status}${p.final.why ? `, ${one(p.final.why)}` : ""} (${when(p.final.at)})`);
     if (p.verdict) {
       r.push(`Verdict: ${p.verdict.met ? "met" : "not yet"}${p.verdict.why ? `, ${p.verdict.why}` : ""}`);
-      for (const c of p.verdict.criteria ?? []) r.push(`- [${c.ok ? "x" : " "}] ${c.text}${c.proof ? `: ${one(c.proof)}` : ""}${c.friday ? `\n  ACode ran \`${c.friday.cmd}\`: ${c.friday.ok ? "passed" : "failed"}${c.friday.out ? `, ending: ${one(c.friday.out).slice(-300)}` : ""}` : ""}`);
+      for (const c of p.verdict.criteria ?? []) r.push(`- [${c.ok ? "x" : " "}] ${c.text}${c.proof ? `: ${one(c.proof)}` : ""}${c.acode ? `\n  ACode ran \`${c.acode.cmd}\`: ${c.acode.ok ? "passed" : "failed"}${c.acode.out ? `, ending: ${one(c.acode.out).slice(-300)}` : ""}` : ""}`);
     }
     if (p.assumed?.length) r.push(`Assumed:\n${p.assumed.map((x) => `- ${one(x)}`).join("\n")}`);
     if (p.shipped) r.push(`Went out: ${p.shipped.how}${p.shipped.branch ? `, branch ${p.shipped.branch}` : ""}${p.shipped.sha ? ` at ${p.shipped.sha.slice(0, 9)}` : ""}${p.shipped.pushed ? ", pushed" : ""}${p.shipped.prUrl ? `, ${p.shipped.prUrl}` : ""}${p.shipped.error ? ` (${one(p.shipped.error)})` : ""}`);

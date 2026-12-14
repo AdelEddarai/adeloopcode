@@ -178,7 +178,7 @@ export function SessionView({
   // Asked again once this person is in: the plan answers members only, and someone arriving by a link isn't one yet.
   const sessionPlan = sessionWorkspace.useSessionPlan(sid, invite, s.me?.id);
   // Until the session's own workspace answers, the one the app has open: almost always the same, and no Team header flashing first.
-  const solo = sessionPlan ? !sessionPlan.team : planLimits(plan).fridayAgent === "none";
+  const solo = sessionPlan ? !sessionPlan.team : planLimits(plan).acodeAgent === "none";
   /** Where the scrubber is, or null for now. */
   const [replayAt, setReplayAt] = useState<number | null>(null);
   /** The history panel, beside the conversation. It and the workbench share the right-hand side, so only one is open. */

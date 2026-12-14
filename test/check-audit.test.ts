@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { lastPiece, splitCommand, unwrapShell } from "../src/receipt.js";
-import { agentChecks, decide, fridayCheck, kindOf, type VerdictBody } from "../src/verdict.js";
+import { agentChecks, decide, acodeCheck, kindOf, type VerdictBody } from "../src/verdict.js";
 import { backgrounded, noneFailed, readRun, testCounts, toldExit } from "../src/test-proof.js";
 import { failingTests } from "../src/baseline.js";
 import { checks } from "../src/claims.js";
@@ -17,7 +17,7 @@ import { checkStateOf } from "../src/check-state.js";
 import type { SessionEvent } from "../src/types.js";
 
 const T0 = Date.now() - 5 * 60_000;
-const ev = (seq: number, body: unknown, lane?: string, ts = T0 + seq * 1000): SessionEvent => ({ seq, ts, actor: { id: "friday", name: "ACode", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
+const ev = (seq: number, body: unknown, lane?: string, ts = T0 + seq * 1000): SessionEvent => ({ seq, ts, actor: { id: "acode", name: "ACode", kind: "system" }, body, ...(lane ? { lane } : {}) }) as unknown as SessionEvent;
 const shell = (seq: number, id: string, command: string) => ev(seq, { type: "agent.message", text: "", toolCalls: [{ id, name: "shell", arguments: JSON.stringify({ command }) }] });
 const result = (seq: number, id: string, output: string, isError = false) => ev(seq, { type: "tool.result", callId: id, name: "shell", output, isError });
 const isTests = (p: string) => checks("tests", p);
@@ -76,10 +76,10 @@ test("a project runner's own last summary is the run's, not the first runner's i
   ].join("\n");
   assert.deepEqual(testCounts(out), { passed: 247, failed: 2, skipped: 8 });
   assert.deepEqual(failingTests(out), ["test-autopatch-helper.js", "test-reservoir-persist.js"]);
-  const c = fridayCheck("tests", "npm test", `$ npm test\n(exited 1)\n${out}`, 430_319);
+  const c = acodeCheck("tests", "npm test", `$ npm test\n(exited 1)\n${out}`, 430_319);
   assert.equal(c.ok, false);
   assert.equal(c.failed, 2);
-  assert.match(decide({ claims: [], agent: [], friday: [c], tries: 1 }).why!, /^2 tests failed$/);
+  assert.match(decide({ claims: [], agent: [], acode: [c], tries: 1 }).why!, /^2 tests failed$/);
 });
 
 test("a hundred and forty failing said as 140, not as the 2 the first runner printed", () => {
@@ -142,7 +142,7 @@ test("output sent to a file: the tool's own failed flag is the test's, said with
   const [c] = agentChecks(events, "main", 1, 4);
   assert.equal(c!.ok, false);
   assert.equal(c!.failed, undefined);
-  assert.equal(decide({ claims: [], agent: [c!], friday: [], tries: 1 }).why, "the tests failed");
+  assert.equal(decide({ claims: [], agent: [c!], acode: [], tries: 1 }).why, "the tests failed");
 });
 
 // ── Stable ──

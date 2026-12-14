@@ -22,18 +22,18 @@ test("a clean thread just switches folders, and says its conversation starts fre
 });
 
 test("a thread with changes or commits not pushed says they stay where they are, on their branch", () => {
-  const p = planFolderMove({ ...base, git: { branch: "friday/login", changed: 3, unpushed: 2 } });
+  const p = planFolderMove({ ...base, git: { branch: "acode/login", changed: 3, unpushed: 2 } });
   assert.equal(p.kind, "work");
-  assert.match(p.body, /^Its 3 changed files and 2 commits not pushed stay on branch friday\/login in \/code\/web\. Nothing is moved or deleted\./);
+  assert.match(p.body, /^Its 3 changed files and 2 commits not pushed stay on branch acode\/login in \/code\/web\. Nothing is moved or deleted\./);
   assert.match(p.body, /It works in \/code\/edge from its next message/);
   assert.match(planFolderMove({ ...base, git: { branch: "main", changed: 1, unpushed: 0 } }).body, /Its 1 changed file stays on branch main/);
 });
 
 test("a thread in a copy of its own keeps that copy and gets a new one there", () => {
-  const p = planFolderMove({ ...base, cwd: "/code/web-1a2b3c4d", copyOf: "/code/web", git: { branch: "friday/claude", changed: 0, unpushed: 0 } });
+  const p = planFolderMove({ ...base, cwd: "/code/web-1a2b3c4d", copyOf: "/code/web", git: { branch: "acode/claude", changed: 0, unpushed: 0 } });
   assert.equal(p.kind, "work");
   assert.equal("copy" in p && p.copy, true);
-  assert.match(p.body, /^Its copy at \/code\/web-1a2b3c4d stays as it is on branch friday\/claude\./);
+  assert.match(p.body, /^Its copy at \/code\/web-1a2b3c4d stays as it is on branch acode\/claude\./);
   assert.match(p.body, /It works in a copy of its own made from \/code\/edge from its next message/);
 });
 
@@ -58,14 +58,14 @@ test("a branch never pushed counts its own commits as not pushed; the default br
   g("init", "-q", "-b", "main");
   g("commit", "-q", "--allow-empty", "-m", "init");
   assert.equal(await unpushedOf(dir, { branch: "main", upstream: null, ahead: 0 }), 0);
-  g("checkout", "-q", "-b", "friday/notes");
+  g("checkout", "-q", "-b", "acode/notes");
   writeFileSync(path.join(dir, "a.txt"), "a");
   g("add", "a.txt");
   g("commit", "-qm", "notes");
-  assert.equal(await unpushedOf(dir, { branch: "friday/notes", upstream: null, ahead: 0 }), 1);
+  assert.equal(await unpushedOf(dir, { branch: "acode/notes", upstream: null, ahead: 0 }), 1);
   g("checkout", "-q", "main");
-  g("merge", "-q", "--ff-only", "friday/notes");
-  g("checkout", "-q", "friday/notes");
-  assert.equal(await unpushedOf(dir, { branch: "friday/notes", upstream: null, ahead: 0 }), 0, "on main too, so kept there");
-  assert.equal(await unpushedOf(dir, { branch: "friday/notes", upstream: "origin/friday/notes", ahead: 2 }), 2);
+  g("merge", "-q", "--ff-only", "acode/notes");
+  g("checkout", "-q", "acode/notes");
+  assert.equal(await unpushedOf(dir, { branch: "acode/notes", upstream: null, ahead: 0 }), 0, "on main too, so kept there");
+  assert.equal(await unpushedOf(dir, { branch: "acode/notes", upstream: "origin/acode/notes", ahead: 2 }), 2);
 });

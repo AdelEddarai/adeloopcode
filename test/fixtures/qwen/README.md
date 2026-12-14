@@ -8,7 +8,7 @@ environment variables removed. No model request was made.
 The recording contains both directions of the initialization and session creation
 exchange. The temporary working-directory path was replaced with `/work/repo`;
 the protocol payloads are otherwise unchanged. Replay remaps JSON-RPC IDs because
-Friday allocates them across parser instances.
+ACode allocates them across parser instances.
 
 To reproduce, launch the same version in an empty home, send the recorded
 `initialize` request followed by `session/new` using the temporary directory as
@@ -18,7 +18,7 @@ creation response. Do not capture credentials or use a project containing secret
 ## Authenticated validation
 
 `success.json` was recorded from Qwen Code 0.26.5 on Windows with Node 24.22.2
-using Friday's actual adapter and OpenRouter's `openrouter/free` route. It includes
+using ACode's actual adapter and OpenRouter's `openrouter/free` route. It includes
 the initialization, session creation, prompt, text chunks, and completion response.
 Unrelated session notifications (commands, thoughts, plans, and status metadata)
 were omitted to keep the fixture focused. The working directory and session ID
@@ -26,7 +26,7 @@ were replaced with `/work/repo` and `qwen-session-1` respectively. No credential
 are present; the provider key was held only by an ephemeral local gateway.
 
 Live checks also exercised reading and editing a temporary `add.mjs`, fixing
-subtraction to addition, asking Friday for shell permission, and running
+subtraction to addition, asking ACode for shell permission, and running
 `node --test add.test.mjs` successfully. A separate conversation was reloaded
 through `session/load` and correctly repeated its previous answer. The first
 coding conversation's follow-up hit the gateway's local request cap; the separate

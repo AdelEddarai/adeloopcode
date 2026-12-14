@@ -7,7 +7,7 @@ import { askFromVscode } from "../src/client/ide/vscode-util.js";
 import { ACODE_SKIN_CSS, ACODE_SKIN_JS } from "../src/runner/vscode-skin.js";
 
 const require = createRequire(import.meta.url);
-const lens = require(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday", "lens.js"));
+const lens = require(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode", "lens.js"));
 
 const K = { Function: 11, Method: 5, Constructor: 8, Class: 4, Variable: 12 };
 const r = (a: number, b: number) => ({ start: { line: a, character: 0 }, end: { line: b, character: 1 } });

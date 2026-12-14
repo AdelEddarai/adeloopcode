@@ -16,7 +16,7 @@ import { branchName, branchRef } from "../src/client/Branches.js";
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } }).trim();
 
 function repos() {
-  const dir = mkdtempSync(path.join(tmpdir(), "friday-branch-pick-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "acode-branch-pick-"));
   const origin = path.join(dir, "origin");
   const work = path.join(dir, "work");
   git(dir, "init", "-q", "-b", "main", origin);
@@ -65,7 +65,7 @@ test("a new branch starts from the branch picked, origin's included; an existing
 });
 
 test("a typed branch name is made one git takes, so a session isn't stopped on git's \"not a valid branch name\"", (t) => {
-  const dir = mkdtempSync(path.join(tmpdir(), "friday-branch-name-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "acode-branch-name-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   git(dir, "init", "-q", "-b", "main");
   for (const [typed, want] of [
@@ -77,7 +77,7 @@ test("a typed branch name is made one git takes, so a session isn't stopped on g
     ["ends.lock", "ends"],
     [".hidden/-dash/trail.", "hidden/dash/trail"],
     ["x@{1}", "x-1}"],
-    ["friday/2026-11-02-1102", "friday/2026-11-02-1102"],
+    ["acode/2026-11-02-1102", "acode/2026-11-02-1102"],
     ["   ", ""],
   ] as const) {
     assert.equal(branchName(typed), want, typed);

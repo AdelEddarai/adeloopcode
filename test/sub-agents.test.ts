@@ -11,9 +11,9 @@ test("every coding tool is told when its own sub-agents save time, and when they
   assert.match(SYSTEM_NOTE, /Start the independent ones together, in one step/);
   assert.match(SYSTEM_NOTE, /keep the edits to yourself, unless the pieces are separate files/);
   assert.match(SYSTEM_NOTE, /Not for a small task, or for steps that wait on each other/);
-  // Its sub-agents are its helpers, the session's agents its teammates, and the friday tools stay with it.
+  // Its sub-agents are its helpers, the session's agents its teammates, and the acode tools stay with it.
   assert.match(MESH_INSTRUCTIONS, /Your own sub-agents are helpers inside your task, in your folder; the agents here are teammates/);
-  assert.match(MESH_INSTRUCTIONS, /These friday tools are yours, not your sub-agents'/);
+  assert.match(MESH_INSTRUCTIONS, /These acode tools are yours, not your sub-agents'/);
 });
 
 test("a task is big enough to split with sub-agents when it owns several files or says a lot, never a small one", () => {

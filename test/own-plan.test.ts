@@ -12,7 +12,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type SessionEvent } from "../
 
 const ada: ActorRef = { id: "u-ada", name: "Ada", kind: "human" };
 const bo: ActorRef = { id: "u-bo", name: "Bo", kind: "human" };
-const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const acode: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const agent: ActorRef = { id: "agent", name: "Codex", kind: "agent" };
 
 const engine = (over: Partial<LaneEngine> = {}): LaneEngine => ({ tool: "claude", hostId: ada.id, hostName: "Ada", cwd: "/w", online: true, sinceSeq: 0, mode: "full", ...over }) as LaneEngine;
@@ -33,7 +33,7 @@ test("a tool on its host's own plan takes its host's work alone; on an API key, 
 test("whose work a turn is, followed through agents, hand-offs and ACode's own nudges", () => {
   const events = log([
     [ada, say("Fix the cart total."), "lc"],
-    [friday, say("Keep going", { keepGoing: true }), "lc"],
+    [acode, say("Keep going", { keepGoing: true }), "lc"],
     [bo, say("Write the release notes."), "lx"],
     // Bo's Codex asks Ada's Claude Code something: it is Bo's work.
     [agent, say("What did you change?", { mesh: { id: "m1", kind: "ask", fromLane: "lx", fromName: "Codex", toName: "Claude Code", hop: 1, by: { id: bo.id, name: "Bo" } } }), "lc"],

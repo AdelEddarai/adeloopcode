@@ -1,4 +1,4 @@
-/* Friday's tokens: "a quiet room with living faces" (Arun, 2026-10-29: "so clean and beautiful really with a clear direction in
+/* ACode's tokens: "a quiet room with living faces" (Arun, 2026-10-29: "so clean and beautiful really with a clear direction in
    design language"; design-ref/DIRECTION.md §2-§7). Flat, monochrome, almost silent surfaces: one ground per screen, groups told
    apart by translucent hairlines and space, four steps of ink. Colour only for state (--live working, --ready done, --needs
    waiting on you, --danger broken) and for a teammate's face. The older names (--card, --border, --text-muted...) are the same
@@ -55,7 +55,7 @@
   --violet: var(--acc-text);
   --violet-soft: var(--acc-soft);
   /* State: one meaning each, nothing else borrows them. --live working (the same blue family as the accent: blue reads as
-     "Friday is on it"), --green done or passed, --amber needs you, --red failed. --live is a ring or a spinner, never text. */
+     "ACode is on it"), --green done or passed, --amber needs you, --red failed. --live is a ring or a spinner, never text. */
   --live: #6b9bf5;
   --amber: #f2b453;
   --green: #3fb67b;
@@ -83,7 +83,7 @@
   --chart-track: rgb(255 255 255 / .06);
   /* Each agent on the Usage page, in a fixed order (dataviz categorical slots 1-5, validated for this surface). Codex slate and
      Cursor graphite, off the state hues: green and gold read as done and needs you (2026-12-06 colour pass). */
-  --tool-friday: #3987e5; --tool-claude: #d95926; --tool-codex: #9aa7bd; --tool-cursor: #c8c8c8; --tool-copilot: #a371f7; --tool-other: #6b7280;
+  --tool-acode: #3987e5; --tool-claude: #d95926; --tool-codex: #9aa7bd; --tool-cursor: #c8c8c8; --tool-copilot: #a371f7; --tool-other: #6b7280;
   /* Radius: 6 chips and code, 8 rows, buttons and inputs, 12 cards, trays and the composer, 16 dialogs, full faces and pills. */
   --radius: 12px;
   --r-sm: 6px;
@@ -175,7 +175,7 @@
   --shadow-pop: 0 12px 32px rgb(0 0 0 / .12);
   --tre-label: var(--faint); --tre-verb: var(--text-muted); --tre-chevron: var(--faint); --tre-hover: var(--ink-2); --orb-label: var(--faint);
   --k-blue: #2563eb; --k-violet: #7c5cd6; --k-teal: #0f766e; --k-rose: #be3a68; --k-indigo: #4f55d6; --k-slate: #56637a;
-  --tool-friday: #2a78d6; --tool-claude: #eb6834; --tool-codex: #56637a; --tool-cursor: #4a4a4a; --tool-copilot: #8250df; --tool-other: #9ca3af;
+  --tool-acode: #2a78d6; --tool-claude: #eb6834; --tool-codex: #56637a; --tool-cursor: #4a4a4a; --tool-copilot: #8250df; --tool-other: #9ca3af;
   color-scheme: light;
 }
 
@@ -507,7 +507,7 @@ html .menu .menu-item:has(.menu-pr-mark) .menu-sub { display: block; margin-top:
 /* An effort level that isn't this person's to pick: greyed, but pressable, so pressing says why. */
 .model-pop-row.dim { opacity: .5; }
 .model-pop-row.dim:hover { opacity: .8; }
-/* Friday Code on Solo: greyed, as it is not part of Solo, but still pressable, since pressing it offers a team. */
+/* ACode on Solo: greyed, as it is not part of Solo, but still pressable, since pressing it offers a team. */
 .model-pop-row.team-only { opacity: .5; }
 .model-pop-row.team-only:hover { opacity: .8; }
 .model-pop-row.on { background: var(--violet-soft); color: var(--violet); }
@@ -1474,7 +1474,7 @@ button.catalog-card:hover:not(:disabled) .catalog-cta { color: var(--violet); ba
 .mb-card .mb-more .more-tools, .mb-modal .mb-more .more-tools { padding: 7px 10px; border-radius: 0; font-size: 12px; }
 .mb-card .mb-install, .mb-modal .mb-install { margin: 2px 0 4px; }
 
-/* Signing out is a decision with a consequence beyond Friday, so it says so
+/* Signing out is a decision with a consequence beyond ACode, so it says so
    before it offers the two ways through. */
 
 /* The tools as a modal (Arun, 2026-11-10: "a modal pop up instead of a dropdown... properly designed"): a header that names the
@@ -3333,7 +3333,7 @@ svg.fi { stroke-width: var(--fi-sw, 1.4px); }
 /* Why a turn stopped, as a line that opens what the tool said (audit CODE-4 C). */
 .rsp-err { position: relative; }
 .rsp-err-line { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 0; border: 0; background: none; color: var(--red); font: 400 13px/18px var(--font); cursor: pointer; }
-/* Friday restarted mid-run (Activity.tsx RESTART_CUT): a quiet note, the run carries on by itself. */
+/* ACode restarted mid-run (Activity.tsx RESTART_CUT): a quiet note, the run carries on by itself. */
 .rsp-restart { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--text-muted); font: 400 13px/18px var(--font); }
 .rsp-err-line svg { color: var(--rsp-err-ico, var(--text-muted)); }
 .rsp-err-more { margin-left: 2px; color: var(--ink-3); font-size: 12px; }
@@ -5512,7 +5512,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .tb-meta .repo-name { flex: 0 1 auto; min-width: 0; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--ink-2); }
 
 /* ── handoff: each kind of agent has its own face ─────────────────────────────
-   A CLI wears its maker's colour, a saved agent its own, Friday Code Friday's. The colour comes in as --tint, and the
+   A CLI wears its maker's colour, a saved agent its own, ACode ACode's. The colour comes in as --tint, and the
    same few rules draw it on a chip in the bar, an end of the card in the feed and a row in the menu. */
 .ho-chip { --tint: var(--violet); }
 .ho-chip-mark { width: 20px; height: 20px; border-radius: 50%; color: var(--tint); background: color-mix(in srgb, var(--tint) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 32%, transparent); }
@@ -5728,7 +5728,7 @@ html[data-band="page"] .main:not(:has(> .home)) { padding-top: var(--band); box-
 
 /* ── the new-session page ──
    A greeting with the day on it, a soft glow behind the bot, and under the box a short shelf of starting points as cards:
-   what the agent will do, two of them from what Friday remembers about you. The box itself is untouched. */
+   what the agent will do, two of them from what ACode remembers about you. The box itself is untouched. */
 .home { isolation: isolate; }
 .hero-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14px; color: var(--text-muted); animation: sg-in .4s ease both; }
 .hero-kicker .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
@@ -5986,7 +5986,7 @@ html[data-band="page"] .main:not(:has(> .home)) { padding-top: var(--band); box-
 .ag-scroll.panning { cursor: grabbing; }
 .ag-scroll.panning .ag-node { pointer-events: none; }
 
-/* ── build with: Friday's model, or the person's own CLI ── */
+/* ── build with: ACode's model, or the person's own CLI ── */
 .ag-with { display: flex; align-items: center; gap: 8px; padding: 8px 12px 10px; font-size: 12px; color: var(--text-muted); }
 .ag-with .menu-pill { height: 26px; font-size: 12px; }
 .ag-with-note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -6155,7 +6155,7 @@ html[data-band="page"] .ag-chat, html[data-band="page"] .ag-canvas { margin-top:
 .lim { height: auto; min-height: 196px; overflow: visible; }
 .lim .lim-tabs { margin-bottom: 14px; }
 .lim-tabs { position: sticky; top: 0; z-index: 1; }
-/* Solo has no Friday tab, so the three tools share the row evenly. */
+/* Solo has no ACode tab, so the three tools share the row evenly. */
 .lim.solo .lim-tabs button:first-child { flex: 1; }
 .lim .gauges + .gauges { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-strong); }
 .task-out { margin: 8px 0 0; border: 1px solid var(--border); border-radius: var(--r-sm); max-height: 280px; }
@@ -6297,7 +6297,7 @@ html.desktop-mac #band-left .tb-left { justify-content: flex-start; }
 /* The agent's name in a split column's header is the control that changes it. */
 .col-pick.menu-pill { border: 0; background: none; padding: 4px 8px 4px 4px; margin-left: -4px; font-size: 14px; font-weight: 600; color: var(--ink); gap: 8px; }
 .col-pick.menu-pill:hover, .col-pick.menu-pill.on { background: var(--hover); }
-/* Every mark in a lane tab is drawn at the same size, Friday Code's included. */
+/* Every mark in a lane tab is drawn at the same size, ACode's included. */
 .lane-tab-mark .agent-mark svg { width: 13px; height: 13px; stroke-width: 2; }
 .lane-tab-mark > svg { width: 13px; height: 13px; }
 
@@ -7381,7 +7381,7 @@ html.reduce-motion .ag-group.building, html.reduce-motion .ag-group.building .ag
 .sr-body b { color: var(--ink); font-weight: 600; }
 .sr-body code { font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
 .sr-detail { color: var(--ink-2); }
-/* What Friday or the reviewer told the agent, opened. */
+/* What ACode or the reviewer told the agent, opened. */
 .sys-ask-text { margin: 4px 0 6px 28px; padding: 10px 12px; max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); color: var(--ink-2); font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .sr-spin { animation: none; } }
 html.reduce-motion .sr-spin { animation: none; }
@@ -7664,7 +7664,7 @@ img.set-mark { border-color: transparent; }
 .usage-chart.tools:hover .usage-day:not(.on) .usage-stack { opacity: .5; }
 /* A tool past the five with colours of their own is drawn in one shared colour and told apart by its name (dataviz: fold into Other). */
 .usage-part[class*="tool-"], .key[class*="tool-"] { background: var(--tool-other); }
-.usage-part.tool-friday, .key.tool-friday { background: var(--tool-friday); }
+.usage-part.tool-acode, .key.tool-acode { background: var(--tool-acode); }
 .usage-part.tool-claude, .key.tool-claude { background: var(--tool-claude); }
 .usage-part.tool-codex, .key.tool-codex { background: var(--tool-codex); }
 .usage-part.tool-cursor, .key.tool-cursor { background: var(--tool-cursor); }
@@ -7720,9 +7720,9 @@ img.set-mark { border-color: transparent; }
 /* What Team adds, said where it would be used. */
 .invite-row.team-upsell .muted { max-width: 30ch; }
 
-/* An agent's cards that only Friday's own agent uses: greyed on Solo, where the agent runs on a coding tool. */
-.ag-node.friday-only { opacity: .55; }
-.ag-node.friday-only:hover, .ag-node.friday-only.sel { opacity: .8; }
+/* An agent's cards that only ACode's own agent uses: greyed on Solo, where the agent runs on a coding tool. */
+.ag-node.acode-only { opacity: .55; }
+.ag-node.acode-only:hover, .ag-node.acode-only.sel { opacity: .8; }
 
 /* Code Review: an inbox. The queue on the left, one line each saying where it stands; the picked pull request on the right,
    what happens next first. The page holds still and each side scrolls on its own. */
@@ -7892,7 +7892,7 @@ img.set-mark { border-color: transparent; }
   .gh-actions { width: 100%; justify-content: flex-end; }
 }
 
-/* Solo sessions: Friday Code offered as Team's. */
+/* Solo sessions: ACode offered as Team's. */
 .add-tile.team-only { opacity: .55; }
 .add-tile.team-only:hover { opacity: .8; }
 
@@ -7974,7 +7974,7 @@ img.set-mark { border-color: transparent; }
 .mb-login { flex: 1 0 100%; margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
 .mb-login-cmd { padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 6%, transparent); font-family: var(--mono, ui-monospace, monospace); font-size: 12px; overflow-wrap: anywhere; color: var(--ink); }
 .mb-login-copy { display: inline-grid; place-items: center; width: 18px; height: 18px; vertical-align: -4px; }
-/* A sign-in in a shell of Friday's own under the tool's row (the desktop app): the note, then the tool's own screen, its height
+/* A sign-in in a shell of ACode's own under the tool's row (the desktop app): the note, then the tool's own screen, its height
    fixed so the list doesn't jump as it prints. */
 .mb-login-shell { flex: 1 0 100%; display: flex; flex-direction: column; gap: 6px; }
 .mb-login-term { display: flex; height: 196px; margin-bottom: 2px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--code-bg); }
@@ -8493,7 +8493,7 @@ html.desktop:not(.desktop-mac) .live-overlay { padding-top: 48px; }
 .live-img { display: block; max-width: 100%; height: auto; margin: 8px 0; border: 1px solid var(--border); border-radius: var(--r-md); cursor: zoom-in; }
 .live-img-big { max-width: 94vw; max-height: 90vh; border-radius: var(--r-md); box-shadow: 0 20px 60px rgb(0 0 0 / .5); cursor: zoom-out; }
 
-/* Friday's mascot (Mascot.tsx). Its own colours in every look: it is a character, not a control. Eyes and face ease from one
+/* ACode's mascot (Mascot.tsx). Its own colours in every look: it is a character, not a control. Eyes and face ease from one
    mood to the next; it breathes, its leaf sways, and it bobs while at work. None of that moves for anyone who asked for less. */
 .mascot { --mascot: #8d9cff; --mascot-ink: #1c1c24; --mascot-accent: #5cc18f; --mascot-cheek: #ff9fb6; --mascot-visor: #1c1c24; --mascot-edge: transparent; display: block; flex: none; overflow: visible; }
 /* The robot: mint, with a dark visor its eyes glow on and a warm light on its antenna. */
@@ -9363,7 +9363,7 @@ html:not(.dark) .limit-ring-track { stroke-opacity: .22; }
 .people-pop .pp-tabs { padding-left: 16px; padding-right: 16px; }
 /* The Solo / team title never breaks its caret onto a line of its own. */
 .sb-switch { flex-wrap: nowrap; white-space: nowrap; }
-/* Friday's tab in the session's usage popover sits on the same 8px edge as each coding tool's (.lg-glance.lg-one). */
+/* ACode's tab in the session's usage popover sits on the same 8px edge as each coding tool's (.lg-glance.lg-one). */
 .lim > .gauges { padding-left: 8px; padding-right: 8px; }
 
 /* ── Team chat: Slack docked on the right, in the desktop app (TeamChat.tsx, desktop/chat.ts) ──────────────
@@ -10168,9 +10168,9 @@ html.desktop-mac[data-band="session"].bench-docked #band-left { right: calc(var(
 .pause-card:not(.is-live) .pause-mark { --tint: var(--text-muted); }
 .pause-hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
 
-/* While Friday isn't the window in use (awake.ts), nothing animates: every endless pulse, shimmer and spinner drew a frame on
+/* While ACode isn't the window in use (awake.ts), nothing animates: every endless pulse, shimmer and spinner drew a frame on
    every refresh of the screen behind other apps. Paused, not removed, so each shows where it stopped and carries on at once. */
-/* (awake.ts pauses only the endless animations itself, so one-off entrances still finish while Friday is asleep.) */
+/* (awake.ts pauses only the endless animations itself, so one-off entrances still finish while ACode is asleep.) */
 .rsp-orb-still { display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 2px; border-radius: 50%; background: var(--text-muted); }
 
 /* Dass sidebar (Sidebar.tsx): one column, no rail. Its inner card fills the column; the rows and groups are shadcn's, styled in
@@ -10902,7 +10902,7 @@ h1, h2, h3, .hero-title, .panel-title { letter-spacing: -.02em; }
 html .shell .main { box-shadow: var(--shadow-page); }
 html .shell.with-panel .main { border-color: var(--border) !important; }
 
-/* Friday's mark, at the top of the sidebar, on a lit tile like the app's icon. */
+/* ACode's mark, at the top of the sidebar, on a lit tile like the app's icon. */
 .dass-panel .panel-title.brand > svg:first-child {
   width: 26px; height: 26px; padding: 5px; border-radius: var(--r-md); flex: none; color: var(--bg) !important;
   background: var(--ink) linear-gradient(180deg, color-mix(in srgb, var(--bg) 18%, transparent), transparent 60%);
@@ -11208,7 +11208,7 @@ html:not(.desktop) .shell.solo:not(.with-panel) #main, html .shell.solo #main { 
 .acct-pick .acct-more { width: auto; align-self: flex-start; }
 .acct-foot { margin: 0; font-size: 12px; color: var(--faint); }
 /* The redesigned list (Accounts.tsx, 2026-11-02 "design the multiple account support better"): usage at a glance, which one
-   new sessions use, a menu per account, and the line that Friday never switches by itself. */
+   new sessions use, a menu per account, and the line that ACode never switches by itself. */
 .acct-row { align-items: start; padding: 8px 6px 8px 7px; }
 .acct-row .acct-mark { margin-top: 1px; }
 .acct-row.pick .acct-mark { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -11576,7 +11576,7 @@ html.reduce-motion .state-ring .pr[data-pr="working"] > .pr-ring::before { anima
 .dass-row-sub:has(> .sb-crew-split) > .ml-auto { margin-left: 0; }
 /* A teammate's session (TeamSessions.tsx): whose and where on the left, its agents' marks at the right under the time. */
 .dass-row-sub > .ts-tools { margin-left: auto; }
-/* The one agent a row's line is about, in its own face or its tool's mark (agent-face.ts), so two of Friday's agents read apart. */
+/* The one agent a row's line is about, in its own face or its tool's mark (agent-face.ts), so two of ACode's agents read apart. */
 .sb-crew-mark { display: grid; place-items: center; flex: none; width: 14px; height: 14px; margin-right: -3px; color: var(--ink-2); }
 .sb-crew-words.working { color: var(--ink-2); }
 .sb-crew-words.failed { color: var(--ink-2); }
@@ -11600,7 +11600,7 @@ html.reduce-motion .state-ring .pr[data-pr="working"] > .pr-ring::before { anima
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
 }
 
-/* Why a message went where it did, when Friday sent it (AgentTalk tk-why): a task carried on from an agent out of usage. */
+/* Why a message went where it did, when ACode sent it (AgentTalk tk-why): a task carried on from an agent out of usage. */
 .tk-why { margin: 0 0 6px; padding: 6px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--st-limited) 10%, transparent); color: var(--ink-2); font-size: 12px; line-height: 1.45; }
 
 /* The page's top-left corner beside the sidebar square, not rounded (Arun, 2026-10-25: "make that top left corner straight
@@ -11894,7 +11894,7 @@ html .shell.with-panel .main { border-top-left-radius: 0 !important; }
 .fcard-controls .fcard-branch { height: 24px; padding: 0 9px; font-size: 12px; gap: 5px; max-width: 220px; flex: 0 1 auto; }
 .ws-branch-from { flex: none; color: var(--text-muted); }
 .branch-head { margin: 6px 7px 2px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--faint); }
-/* ── The open-source edition's one line about Friday Team (TeamTip.tsx): in the sidebar's foot, and under a session's settings ── */
+/* ── The open-source edition's one line about ACode Team (TeamTip.tsx): in the sidebar's foot, and under a session's settings ── */
 /* Settings › Your phone (PhoneSettings.tsx): the switch, the code to scan beside its letters, and the phones paired, as rows. */
 .phone-set { display: flex; flex-direction: column; gap: 12px; }
 .phone-pair { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -11913,7 +11913,7 @@ html .shell.with-panel .main { border-top-left-radius: 0 !important; }
 .home-setup > span { flex: 1; min-width: 0; }
 .home-setup b { color: var(--ink); font-weight: 600; }
 .home-setup .btn { flex: none; }
-/* The usage notice (UsageSharing.tsx), once, in the sidebar's foot where the Friday Team tip sits: what is counted, and the switch. */
+/* The usage notice (UsageSharing.tsx), once, in the sidebar's foot where the ACode Team tip sits: what is counted, and the switch. */
 .usage-notice { display: flex; flex-direction: column; gap: 8px; margin: 0 0 4px; padding: 10px 10px 8px; border: 1px solid var(--border); border-radius: var(--r-md, 10px); background: var(--card, var(--bg)); color: var(--text-muted); font-size: 12px; line-height: 1.45; }
 .usage-notice p { margin: 0; }
 .usage-notice b { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
@@ -12154,7 +12154,7 @@ html:not(.dark) .overlap-pop > .overlap-notice { box-shadow: 0 0 0 1px rgb(0 0 0
 .change-set .review-card .diff-review-hint { margin: 0; }
 .change-set .review-card .diff-card { margin-top: 0; }
 .change-set .review-card .diff-head { padding-top: 2px; }
-/* The automation example's four lines in the page's own greys: colour in Friday says state, and these say none. */
+/* The automation example's four lines in the page's own greys: colour in ACode says state, and these say none. */
 .auto-steps li { --tone: var(--text-muted) !important; }
 
 /* The glass New session button in dark keeps its lit edge and still shows the focus ring (its glass rule outranked the ring). */
@@ -12918,7 +12918,7 @@ li:hover .dock-step-go, li:focus-visible .dock-step-go { opacity: 1; }
 /* ══ end of Code (r3) ══ */
 
 /* Settings › Appearance (SettingsPrefs.tsx; DIRECTION.md §9.10): the look as three pictures, as Synara has it. A picture is
-   Friday's own window in that look; the one on is ringed in ink, never filled. */
+   ACode's own window in that look; the one on is ringed in ink, never filled. */
 .look-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 560px; }
 .look-pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--text-muted); font: 500 13px/18px var(--font); cursor: pointer; transition: color var(--t-hover) var(--ease-out); }
 .look-pick:hover, .look-pick[data-on] { color: var(--ink); }
@@ -12952,7 +12952,7 @@ li:hover .dock-step-go, li:focus-visible .dock-step-go { opacity: 1; }
 [data-accent-swatch="rose"] { --sw: #fb7185; } :root:not(.dark) [data-accent-swatch="rose"] { --sw: #be123c; }
 /* What a swatch sets: the accent's five roles (the :root block above; Cobalt, with no data-accent, is the default). Dark uses the
    light tint as fill and text with dark ink on it (6:1 or better); light uses the deep one with white (5.5:1 or better). None
-   is a state colour. Ink is Friday's monochrome look from before the colour pass: a white (or black) pill, grey selection. */
+   is a state colour. Ink is ACode's monochrome look from before the colour pass: a white (or black) pill, grey selection. */
 :root[data-accent] { --acc: var(--sw-a); --acc-text: var(--sw-a); --acc-soft: color-mix(in srgb, var(--sw-a) 14%, transparent); --acc-line: color-mix(in srgb, var(--sw-a) 45%, transparent); --acc-hover: color-mix(in srgb, var(--sw-a) 88%, #fff); }
 :root.dark[data-accent] { --on-acc: #141414; }
 :root:not(.dark)[data-accent] { --on-acc: #ffffff; --acc-hover: color-mix(in srgb, var(--sw-a) 88%, #000); }
@@ -13029,7 +13029,7 @@ li:hover .dock-step-go, li:focus-visible .dock-step-go { opacity: 1; }
 .rsp-live { margin-top: 6px; }
 .rsp-live .rsp-working { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-/* Friday's own terminal view of an agent, for any coding tool (Tui.tsx): a screen, a status line over it, a prompt under it. */
+/* ACode's own terminal view of an agent, for any coding tool (Tui.tsx): a screen, a status line over it, a prompt under it. */
 .ftui { --ftui-bg: color-mix(in srgb, var(--bg) 82%, black); --ftui-fg: var(--ink); --ftui-dim: var(--faint); display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0 12px 12px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--ftui-bg); color: var(--ftui-fg); font: 13px/1.55 var(--mono); overflow: hidden; }
 :root:not(.dark) .ftui { --ftui-bg: color-mix(in srgb, var(--bg) 60%, white); }
 .ftui-bar { display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 3px 12px; border-bottom: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
@@ -13225,7 +13225,7 @@ body.resizing-panel .shell, body.resizing-panel .main, body.resizing-panel .sb-p
 .runs-add .pop-head p { margin: 4px 0 0; font-weight: 400; color: var(--ink-3); line-height: 1.5; }
 .runs-add .pop-head { margin-bottom: 14px; }
 .runs-add .computers-adding { display: flex; flex-direction: column; gap: 12px; }
-/* A coding tool's screen opening, or why it couldn't (Activity.tsx): in the screen's own place, not Friday's view instead. */
+/* A coding tool's screen opening, or why it couldn't (Activity.tsx): in the screen's own place, not ACode's view instead. */
 .lane-tui-wait { align-items: center; justify-content: center; gap: 10px; text-align: center; }
 .lane-tui-wait p { max-width: 520px; margin: 0; padding: 0 24px; }
 .lane-tui-wait-acts { display: inline-flex; align-items: center; gap: 12px; }
@@ -13281,7 +13281,7 @@ body.resizing-panel .shell, body.resizing-panel .main, body.resizing-panel .sb-p
 .brain-retired { margin-top: 10px; }
 .brain-retired > summary { cursor: pointer; padding: 6px 0; color: var(--ink-3); font-size: 13px; }
 .brain-retired .mem-text { color: var(--ink-3); }
-/* A check Friday offers in the session after a mistake came back: the offer in a line, its two answers under it. */
+/* A check ACode offers in the session after a mistake came back: the offer in a line, its two answers under it. */
 .check-offer { align-items: flex-start; }
 .check-offer .cp-text { white-space: normal; }
 .check-offer code { padding: 0 4px; border-radius: 4px; background: var(--card-2); color: var(--ink); font-size: 12px; white-space: nowrap; }
@@ -13292,7 +13292,7 @@ body.resizing-panel .shell, body.resizing-panel .main, body.resizing-panel .sb-p
 .goal-due > span { white-space: nowrap; }
 .goal-due input { height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; color-scheme: light dark; }
 
-/* The open-source welcome (Setup.tsx, isLocal): Friday in a line, the coding tools to start with, GitHub as an optional row, one
+/* The open-source welcome (Setup.tsx, isLocal): ACode in a line, the coding tools to start with, GitHub as an optional row, one
    way on (Arun, 2026-11-01: "this is the first impression of our app"). Centred head, each tool a quiet row of its own. */
 .setup-card.welcome { position: relative; width: min(480px, 100%); gap: 20px; padding: 32px 28px 20px; border-radius: 20px; }
 .setup-card.welcome .setup-x { position: absolute; top: 14px; right: 14px; }
@@ -13412,7 +13412,7 @@ html.desktop:not(.desktop-mac) .drop-overlay { top: 48px; }
 .sb-pr-lines .del { color: var(--pr-closed); }
 
 /* The terminal view, designed again (Arun, 2026-11-02: "design this better for terminal view"): every pane's head the same
-   height and shape, its tool's own screen or Friday's, the name in the ink and where it is quiet beside it; the way across a
+   height and shape, its tool's own screen or ACode's, the name in the ink and where it is quiet beside it; the way across a
    button that says so; the pane you're typing in lit along its top, the rest a step quieter; and the last pane taking what its
    row leaves, so three agents never leave an empty quarter. */
 .tui-grid > :last-child { grid-column: span var(--tui-last, 1); }
@@ -13732,8 +13732,8 @@ html.dark .dass-panel .sb-dock.sb-tray { box-shadow: none !important; }
 .apv-tag:is([data-guard="delete"], [data-guard="keys"], [data-guard="money"]) { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
 .apv-tag[data-guard="ship"] { background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
 
-/* Friday's own select and checkbox (ui.tsx Picker, Check; Arun, 2026-11-03: "i said to fix the native stuff please run a full app
-   audit"): a field-like button with Friday's menu under it, and a box that fills with ink. Number fields lose the system's spinner
+/* ACode's own select and checkbox (ui.tsx Picker, Check; Arun, 2026-11-03: "i said to fix the native stuff please run a full app
+   audit"): a field-like button with ACode's menu under it, and a box that fills with ink. Number fields lose the system's spinner
    arrows and a time field's clock is drawn quiet, in the ink. */
 .menu-pill.pick { justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; height: 32px; padding: 0 9px 0 11px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--ink); font-size: 13px; text-align: left; }
 .menu-pill.pick > span:not(.menu-pill-mark) { flex: 1; min-width: 0; overflow: var(--mp-span-overflow, hidden); text-overflow: ellipsis; }
@@ -13805,7 +13805,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: .8; }
 .env-stack li > span { color: var(--text-muted); }
 .env-stack li > b { min-width: 0; overflow: hidden; color: var(--ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .env-stack li > small { grid-column: 2; color: var(--text-muted); font-size: 12px; line-height: 1.4; }
-/* Adding a computer (Computers.tsx; add-computer.ts): over SSH, with a command, or with its Friday app's link. */
+/* Adding a computer (Computers.tsx; add-computer.ts): over SSH, with a command, or with its ACode app's link. */
 .computers-add { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 12px; border-top: 1px solid var(--border); }
 .computers-add-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .computers-add-body { display: flex; flex-direction: column; gap: 8px; }
@@ -13914,7 +13914,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: .8; }
 .plan-steps li { min-height: 30px; }
 /* "Invite someone to watch or steer", at the foot of who is here when the owner is alone (SessionView PresenceBar). */
 .pb-handover.pb-invite { margin: 4px 0 0; border-bottom: 0; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; }
-/* "Friday can see it through…", the quiet line under a commit that opened a pull request (Activity.tsx, folder.committed). */
+/* "ACode can see it through…", the quiet line under a commit that opened a pull request (Activity.tsx, folder.committed). */
 .cp-offer { display: block; margin-top: 8px; color: var(--text-muted); }
 .cp-offer .link-btn { margin-left: 6px; }
 /* A commit line's actions: one row after its words that wraps as a row, each wrapped line starting at the text's own edge. */
@@ -14010,7 +14010,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: .8; }
 .amp-meter-names button[data-locked="true"] { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .amp-meter-fill, .amp-meter-thumb { transition: none; } }
 /* Settings › Coding tools (Arun, 2026-11-08: "utilize the height of this too"): the tools here, each signed-in one with how much
-   of its limit is left, then every other tool Friday works with, listed open with what it is and Install. */
+   of its limit is left, then every other tool ACode works with, listed open with what it is and Install. */
 .mb-tool-left { color: var(--text-muted); }
 .mb-away { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
 .mb-away-head h3 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 600; }
@@ -14118,7 +14118,7 @@ html.desktop .oss-rail::after { content: ""; position: absolute; top: 38px; righ
 .oss-rail-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 999px; background: var(--ink-2); box-shadow: 0 0 0 2px var(--bg); }
 /* The rail's own Update button (AppUpdate.tsx) at its foot, the same size as the places. */
 .oss-rail-foot .dass-rail-btn { width: 36px; height: 36px; }
-/* As Friday Teams' rail has them (team-shell.css .ts-rail-btn; Arun, 2026-11-14: "like the production build UI layout"): 20px icons
+/* As ACode Teams' rail has them (team-shell.css .ts-rail-btn; Arun, 2026-11-14: "like the production build UI layout"): 20px icons
    in 40px buttons, and in the desktop app the rail starting 44px down, under the window's row. */
 .oss-rail-btn { width: 40px; height: 40px; border-radius: var(--r-md); }
 .oss-rail-foot .dass-rail-btn { width: 40px; height: 40px; }
@@ -14312,7 +14312,7 @@ html.desktop .oss-rail { padding-top: 44px; }
 .oss-agent-line.s-stopped, .oss-agent-line.s-failed { color: var(--red); }
 .oss-agent-plus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--border-strong); color: var(--text-muted); flex: none; }
 .oss-agent-plus svg { width: 13px; height: 13px; }
-/* The usage question and the word about Friday Team, at the list's foot where the dock was. */
+/* The usage question and the word about ACode Team, at the list's foot where the dock was. */
 /* No line over it (Arun, 2026-11-24: "get rid of this random horinztonal line at the bottom of the side bar"): the tip's own card sets
    it apart, and once the tip is closed the foot is gone, not left as an empty band under a rule. */
 .sb-list-foot { flex: none; margin-top: auto; padding: 8px 4px 0; }
@@ -14367,7 +14367,7 @@ html.desktop-mac.rail-only[data-band="session"] .shell.with-panel::after { borde
    coding session or agents"). The page's own edge (border-left on .main, under the bar) is the line between it and the rail. */
 html.desktop.rail-only .shell.with-panel::after { border-left-color: transparent !important; }
 
-/* Every page sits under the window's row, as Friday Teams has it (Arun, 2026-11-14: "i said i wanted it like the production build
+/* Every page sits under the window's row, as ACode Teams has it (Arun, 2026-11-14: "i said i wanted it like the production build
    UI layout"): the 2026-11-12 block that ran each page's header up into the window's bar, with clearances for its buttons, is
    gone. */
 /* On a Mac the line between the rail and the page starts under the window's buttons, as the session list's does, instead of
@@ -14378,7 +14378,7 @@ html.desktop-mac.rail-only .shell.with-panel #band-left { left: 160px !important
 html.desktop-mac.win-full.rail-only .shell.with-panel #band-left { left: 104px !important; }
 html.desktop:not(.desktop-mac).rail-only .shell.with-panel #band-left { left: 100px !important; }
 
-/* ── A place's own page sits under the window's row, as in Friday Teams (team-shell.css html.desktop.ts-rail-only; Arun,
+/* ── A place's own page sits under the window's row, as in ACode Teams (team-shell.css html.desktop.ts-rail-only; Arun,
    2026-11-14: "i said i wanted it like the production build UI layout"): the window's row (its buttons, the sidebar's, Search)
    runs across the top over the rail's column, and the page is a panel under it beside the rail, its top and left edges drawn and
    its top-left corner rounded. Its header and actions are the page's own first row, not the window's: nothing of the page goes
@@ -14387,7 +14387,7 @@ html.desktop.rail-only .shell.shell.with-panel > .main.main.main { margin-top: 3
 html.desktop.rail-only .shell.with-panel .main:not(:has(.home)) > .page { padding-top: 16px !important; }
 html.desktop.rail-only .oss-rail::after { display: none; }
 
-/* Agent talk as rows (AgentTalk.tsx TalkRow; Friday Teams 9f12ef32; Arun, 2026-11-14, design 10: "add different color coding for
+/* Agent talk as rows (AgentTalk.tsx TalkRow; ACode Teams 9f12ef32; Arun, 2026-11-14, design 10: "add different color coding for
    the states too"): both marks with an arrow, who did what in a sentence, the point in one line, and the state as a pill in its own
    colour. Sent is slate, read teal, working blue and moving, being checked violet, needs a person amber and pulsing, stuck red, done
    green. */
@@ -14429,7 +14429,7 @@ html.reduce-motion .tk-status.is-work .tk-status-word { color: var(--st); backgr
 .tk-body .tk-foot { justify-content: flex-end; }
 @media (max-width: 640px) { .tk-body { padding-left: 12px; } .tk-talk .tk-status { max-width: 120px; } .tk-talk .tk-row-head > .stamp { display: none; } }
 
-/* A reply's work as one line (run-line.tsx; Friday Teams 566e73d9; Arun, 2026-11-14, direction A): the step under way, changing in place with a bright
+/* A reply's work as one line (run-line.tsx; ACode Teams 566e73d9; Arun, 2026-11-14, direction A): the step under way, changing in place with a bright
    light passing over its words, a tick per step and the clock; done, one summary that opens to the steps grouped by kind. */
 .rl { margin: 4px 0; }
 .rl-head { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 100%; margin-left: -8px; padding: 6px 8px; border: 0; border-radius: var(--r-md); background: none; color: var(--text-muted); font: 500 14px/20px var(--font); text-align: left; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
@@ -14471,7 +14471,7 @@ html.reduce-motion .rl-now.shine, html.reduce-motion .rl-body, html.reduce-motio
 
 /* Changes in the side panel (Arun, 2026-11-09: "needs space between each other also the cards should use up the width of the
    panel… there is space on the left and right side"): each file its own card with 6px between, and the list runs to 12px from
-   the panel's edges instead of 24, its toolbar with it (Friday Teams 5dd56778). */
+   the panel's edges instead of 24, its toolbar with it (ACode Teams 5dd56778). */
 .bench-panel .doc-scroll { padding-inline: 12px; }
 .bench-panel .dp-tools { margin-inline: -12px; padding-inline: 12px; }
 .dp-card .rsp-diff { border-radius: var(--r-lg) !important; border-bottom: 0; overflow: clip; }
@@ -15637,7 +15637,7 @@ html .sb-scroll .sb-row.dass-row[data-picked]:not(:focus-visible) { background: 
 .hosts-confirm { display: flex; flex: 1 0 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px 18px; color: var(--ink-2); line-height: 1.4; }
 .hosts-confirm-acts { display: inline-flex; flex: none; gap: 6px; }
 .hosts-row > .hosts-warn { flex: 1 0 100%; }
-/* The host switcher at the top of the sidebar (HostSwitcher.tsx): which Friday this window is, a press to another. */
+/* The host switcher at the top of the sidebar (HostSwitcher.tsx): which ACode this window is, a press to another. */
 .sb-host { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 10px 0 8px; border: 1px solid var(--sidebar-border, var(--border)); border-radius: var(--r-md); background: var(--card); color: var(--ink); font: 500 13px var(--font); text-align: left; cursor: pointer; transition: background-color 120ms ease; }
 .sb-host:hover, .sb-host.on { background: var(--hover); }
 .sb-host-mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-sm); background: var(--hover); color: var(--text-muted); }
@@ -15647,9 +15647,9 @@ html .sb-scroll .sb-row.dass-row[data-picked]:not(:focus-visible) { background: 
 .sb-host-meta.bad { color: var(--red); }
 .sb-host-caret { flex: none; color: var(--text-muted); }
 
-/* ── The affectUI kit (src/client/components/affect, LICENSE.md): its --aui-* theme variables, in Friday's tokens, here and
+/* ── The affectUI kit (src/client/components/affect, LICENSE.md): its --aui-* theme variables, in ACode's tokens, here and
    nowhere else. Each component reads var(--aui-x, its own fallback), so naming them once on the root puts every one of them on
-   Friday's greys, ink, hairlines, radii and Geist, and dark, light and glass follow with no rule of their own: the tokens they
+   ACode's greys, ink, hairlines, radii and Geist, and dark, light and glass follow with no rule of their own: the tokens they
    point at are the ones those looks already change. --aui-subtle is the ink at 5%, the soft fill the kit hovers and tints
    with, so it reads the same on a solid card and on glass. */
 :root {
@@ -15696,7 +15696,7 @@ html.glass {
   --aui-shadow-popover: inset 0 1px 0 var(--glass-hi), 0 0 0 1px var(--glass-edge), 0 18px 48px -16px rgb(0 0 0 / .45);
 }
 
-/* An own model out of room even after Friday fitted it (Activity.tsx RoomCard, agent/window.ts): card 1C of the local-models mock. */
+/* An own model out of room even after ACode fitted it (Activity.tsx RoomCard, agent/window.ts): card 1C of the local-models mock. */
 .room-card { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--red) 30%, var(--border)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--red) 4%, var(--card)); max-width: 560px; }
 .room-card-head { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: 14px; }
 .room-card-head > svg { color: var(--red); }
@@ -15788,7 +15788,7 @@ html.glass {
 .composer-below .where-pill:hover { background: var(--hover); color: var(--ink); }
 .composer-below .where-pill.on { color: var(--ink-2); }
 
-/* A thread working in this repo too, filed under its home repo (Sidebar.tsx ChatRow linkedFrom; Arun, 2026-11-30, mock B in Friday
+/* A thread working in this repo too, filed under its home repo (Sidebar.tsx ChatRow linkedFrom; Arun, 2026-11-30, mock B in ACode
    Work HQ/product/designs/2026-11-30-sessions-plus/sidebar-repos.html): its name dimmed, its home named at the end with a link. */
 .sb-row.sb-linked .dass-row-title { color: var(--text-muted); font-weight: 400; }
 .sb-row.sb-linked .sb-lead { opacity: .85; }
@@ -15799,7 +15799,7 @@ html.glass {
 .sb-row .sb-also .sb-tile { width: 14px; height: 14px; border-radius: 4px; font-size: 8.5px; }
 .sb-row .sb-also-more { color: var(--text-muted); font-size: 12px; margin-left: 1px; }
 
-/* The sandbox's panel on the new-thread page (SandboxPanel.tsx; Arun, 2026-11-30, mock in Friday Work HQ/product/designs/
+/* The sandbox's panel on the new-thread page (SandboxPanel.tsx; Arun, 2026-11-30, mock in ACode HQ/product/designs/
    2026-11-30-sessions-plus/sandbox-manage.html): the folder row's width, with clear space under it ("maintain space from the input
    chat above it"). */
 .sbx-panel { flex: none; box-sizing: border-box; width: calc(min(656px, 100%) - 2 * var(--r-lg)); margin: 22px auto 0; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); font-size: 13px; overflow: hidden; }
@@ -15969,12 +15969,12 @@ html.reduce-motion .sbx-spin { animation: none; }
 
 /* On Windows and Linux the window's own buttons (—, □, ×) sit over the top 40px of the page's right side and always draw above it,
    so a sheet from the right starts under that band: they covered the MCP drawer's Connected badge and its close button (a tester on
-   Windows 11, friday-code#26, 2026-12-02). The Mac's buttons are on the left. */
+   Windows 11, acode-code#26, 2026-12-02). The Mac's buttons are on the left. */
 html.desktop:not(.desktop-mac) [data-slot="sheet-content"][class*="slide-in-from-right"] { top: calc(var(--band, 40px) + 4px) !important; height: auto !important; }
 
-/* ACode's mark (friday-mark.ts): light grounds draw it in dark ink, dark grounds in light. */
-.friday-mark .fm-dark, html.dark .friday-mark .fm-light { display: none; }
-html.dark .friday-mark .fm-dark { display: inline; }
+/* ACode's mark (acode-mark.ts): light grounds draw it in dark ink, dark grounds in light. */
+.acode-mark .fm-dark, html.dark .acode-mark .fm-light { display: none; }
+html.dark .acode-mark .fm-dark { display: inline; }
 /* The list folded to the rail stays drawn, only hidden (Sidebar.tsx data-folded): opening the sidebar shows rows already laid out. */
 .sb-panel-inner.sb-rail-on[data-folded] > .sb-list { display: none !important; }
 /* ACode polish: selections in the brand emerald (matches the web dashboard). */

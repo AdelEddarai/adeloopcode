@@ -15,8 +15,8 @@
      "terminal": false
     },
     "clientInfo": {
-     "name": "friday",
-     "title": "Friday",
+     "name": "acode",
+     "title": "ACode",
      "version": "1"
     }
    }
@@ -349,7 +349,7 @@
     "prompt": [
      {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun the shell command: echo ACODE_AGY_CMD \u2014 then reply with exactly what it printed."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[ACode] The message:\nRun the shell command: echo ACODE_AGY_CMD \u2014 then reply with exactly what it printed."
      }
     ]
    }
@@ -553,7 +553,7 @@
      "sessionUpdate": "user_message_chunk",
      "content": {
       "type": "text",
-      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[Friday] The message:\nRun the shell command: echo ACODE_AGY_CMD \u2014 then reply with exactly what it printed."
+      "text": "Work only in this temporary repository. Keep your answer brief.\n\n[ACode] The message:\nRun the shell command: echo ACODE_AGY_CMD \u2014 then reply with exactly what it printed."
      }
     }
    }
@@ -763,7 +763,7 @@
      "sessionUpdate": "agent_message_chunk",
      "content": {
       "type": "text",
-      "text": "FRIDAY"
+      "text": "ACODE"
      }
     }
    }

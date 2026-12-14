@@ -33,7 +33,7 @@ const noFiles = { get: async () => null } as unknown as FileStore;
 const FOREIGN = "[uploaded]\n\tbyTheArchive = true\n";
 
 async function folders(t: { after: (fn: () => unknown) => void }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-upgit-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-upgit-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   return { dir, up: new UploadedFolders(noFiles, dir) };
 }
@@ -104,10 +104,10 @@ test("a .git already in an uploaded folder that ACode did not make is replaced b
   assert.ok(existsSync(`${root}.repo.json`), "and marked as ACode's beside the folder, where no upload can write");
 
   // ACode's own is kept from then on: undo depends on it.
-  await writeFile(path.join(root, ".git", "friday-kept"), "1");
+  await writeFile(path.join(root, ".git", "acode-kept"), "1");
   await up.read("s3", [], { op: "branches" });
   await up.read("s3", [], { op: "tree" });
-  assert.ok(existsSync(path.join(root, ".git", "friday-kept")));
+  assert.ok(existsSync(path.join(root, ".git", "acode-kept")));
 });
 
 test("git in an uploaded folder is given no hooks, no outside settings, no diff programs and none of the server's environment", async (t) => {

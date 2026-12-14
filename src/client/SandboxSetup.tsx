@@ -16,7 +16,7 @@ import { MoreTools, Picker, Segmented, Switch } from "./ui.js";
 import { ENGINE_NAMES, type EngineTool } from "../types.js";
 
 type SignIn = "token" | "login" | "inside";
-type Base = "friday" | "devcontainer" | "dockerfile";
+type Base = "acode" | "devcontainer" | "dockerfile";
 interface FolderSetup {
   base: Base;
   dockerfile?: string;
@@ -153,7 +153,7 @@ export default function SandboxSetup({ identity, folder, open, onClose, onChange
       ) : null}
     </div>
   );
-  const d = draft ?? v?.folder ?? { base: "friday" as Base, packages: [] };
+  const d = draft ?? v?.folder ?? { base: "acode" as Base, packages: [] };
   const addPkg = () => {
     const p = pkg.trim();
     if (p && !d.packages.includes(p)) setDraft({ ...d, packages: [...d.packages, p] });
@@ -184,9 +184,9 @@ export default function SandboxSetup({ identity, folder, open, onClose, onChange
             <div className="sbs-label">Starts from</div>
             {(
               [
-                ["friday", "ACode's image", "Node 22, git, ripgrep, and the tools you picked", true],
+                ["acode", "ACode's image", "Node 22, git, ripgrep, and the tools you picked", true],
                 ["devcontainer", "This repo's dev container", v.found?.devcontainer ? `${v.found.devcontainer}, found in ${folderName(folder)}` : `None in ${folderName(folder)}`, !!v.found?.devcontainer],
-                ["dockerfile", "A Dockerfile", v.found?.dockerfile ? `${v.found.dockerfile}, found in ${folderName(folder)}` : ".friday/sandbox.Dockerfile in the folder", !!v.found?.dockerfile],
+                ["dockerfile", "A Dockerfile", v.found?.dockerfile ? `${v.found.dockerfile}, found in ${folderName(folder)}` : ".acode/sandbox.Dockerfile in the folder", !!v.found?.dockerfile],
               ] as [Base, string, string, boolean][]
             ).map(([b, label, sub, can]) => (
               <label key={b} className="sbs-radio" data-off={!can || undefined}>

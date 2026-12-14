@@ -276,10 +276,10 @@ test("the gate is written once into ACode's folder, and asks ACode about every t
   const home = await mkdtemp(path.join(tmpdir(), "pi-gate-"));
   try {
     const file = piGate(home);
-    assert.ok(file.startsWith(path.join(home, ".friday", "pi")));
+    assert.ok(file.startsWith(path.join(home, ".acode", "pi")));
     const src = await readFile(file, "utf8");
     assert.match(src, /pi\.on\("tool_call"/);
-    assert.match(src, /friday:tool/);
+    assert.match(src, /acode:tool/);
     assert.match(src, /said !== "yes"/, "anything but a yes blocks the call");
     assert.equal(piGate(home), file, "the same file for the same gate");
   } finally {

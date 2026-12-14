@@ -37,7 +37,7 @@ for (const t of targets) {
   if (!goos[o!] || !goarch[a!]) throw new Error(`Not a target: ${t}`);
   const out = path.join(root, "build", "tailnet", t);
   mkdirSync(out, { recursive: true });
-  const exe = path.join(out, o === "win" ? "friday-tailnet.exe" : "friday-tailnet");
+  const exe = path.join(out, o === "win" ? "acode-tailnet.exe" : "acode-tailnet");
   execFileSync(go, ["build", "-trimpath", "-ldflags", "-s -w", "-o", exe, "."], { cwd: src, stdio: "inherit", env: { ...process.env, CGO_ENABLED: "0", GOOS: goos[o!], GOARCH: goarch[a!] } });
   // Go's module cache is read-only, and so is a copy of its file: the last build's goes first.
   rmSync(path.join(out, "TAILSCALE-LICENSE.txt"), { force: true });

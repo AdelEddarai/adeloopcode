@@ -172,7 +172,7 @@ export const skillSlug = (name: string) =>
     .slice(0, 60) || "skill";
 
 /** Marks a SKILL.md that ACode wrote, so adding it again updates it and one somebody wrote is never overwritten. */
-const WRITTEN_BY_FRIDAY = "<!-- Added from ACode. Adding it again from ACode updates this file. -->";
+const WRITTEN_BY_ACODE = "<!-- Added from ACode. Adding it again from ACode updates this file. -->";
 
 /**
  * One of ACode's skills, written into each chosen tool as a skill of its own: it is then in that tool's `/` menu (`$name` in
@@ -187,7 +187,7 @@ export async function installSkill(
   const homes = skillHomes(home);
   // One line, in quotes, with nothing that could end the quote or the header.
   const description = (s.description || s.name).replace(/\s+/g, " ").replace(/["\\]/g, "'").trim().slice(0, 300);
-  const text = `---\nname: ${slug}\ndescription: "${description}"\n---\n\n${WRITTEN_BY_FRIDAY}\n\n${s.instructions.trim()}\n`;
+  const text = `---\nname: ${slug}\ndescription: "${description}"\n---\n\n${WRITTEN_BY_ACODE}\n\n${s.instructions.trim()}\n`;
   const added: { tool: EngineTool; file: string; call: string }[] = [];
   const skipped: { tool: EngineTool; why: string }[] = [];
   for (const tool of tools) {
@@ -198,7 +198,7 @@ export async function installSkill(
     }
     const file = path.join(at, slug, "SKILL.md");
     const before = await readFile(file, "utf8").catch(() => null);
-    if (before !== null && !before.includes(WRITTEN_BY_FRIDAY)) {
+    if (before !== null && !before.includes(WRITTEN_BY_ACODE)) {
       skipped.push({ tool, why: `${ENGINE_NAMES[tool]} already has a skill called ${slug} of its own, so it was left as it is.` });
       continue;
     }

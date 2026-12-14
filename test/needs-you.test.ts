@@ -127,7 +127,7 @@ test("a hosted ask from another keeper: Take it on, as your work, blocking its b
 
 test("the model's suggestion must be one of the answers, and 'none' is no suggestion", () => {
   const [f] = needsIn(session("s1", { openQuestions: question() }), [], ME.id, NOW);
-  assert.deepEqual(parseSuggestion('{"answer":"store credit","reason":"Keeps the money in the shop."}', f!), { answer: "Store credit", reason: "Keeps the money in the shop.", by: "friday" });
+  assert.deepEqual(parseSuggestion('{"answer":"store credit","reason":"Keeps the money in the shop."}', f!), { answer: "Store credit", reason: "Keeps the money in the shop.", by: "acode" });
   assert.equal(parseSuggestion('{"answer":"Bank transfer","reason":"x"}', f!), null);
   assert.equal(parseSuggestion('{"answer":"none","reason":"Depends on policy."}', f!), null);
   assert.equal(parseSuggestion("not json", f!), null);
@@ -215,7 +215,7 @@ test("a suggestion is asked for once and kept: the next look reads it, without a
   assert.equal(first[0]!.thinking, true);
   await new Promise((r) => setTimeout(r, 10));
   const again = await q.list(ME, "w1");
-  assert.deepEqual(again[0]!.suggestion, { answer: "Card", reason: "Matches how they paid.", by: "friday" });
+  assert.deepEqual(again[0]!.suggestion, { answer: "Card", reason: "Matches how they paid.", by: "acode" });
   await q.list(ME, "w1");
   assert.equal(calls(), 1);
 });
@@ -371,13 +371,13 @@ test("a Captain's plan waiting for Start is on the queue, as the sidebar counts 
 test("a mate stopped after three of your no's is in Needs you, with what it was refused and Carry on without it (crew review, 2026-12-01)", async () => {
   const { project } = await import("../src/session/projection.js");
   const human = { id: ME.id, name: ME.name, kind: "human" as const };
-  const friday = { id: "friday", name: "ACode", kind: "system" as const };
+  const acode = { id: "acode", name: "ACode", kind: "system" as const };
   const tool = { id: "engine", name: "Claude Code", kind: "agent" as const };
   const rows = [
     { actor: human, body: { type: "session.created", title: "t", ownerId: ME.id, ownerName: ME.name } },
     { actor: human, body: { type: "instruction", text: "Post the three drafts", interrupt: false } },
     { actor: tool, body: { type: "run.started", causedBy: 2 } },
-    { actor: friday, body: { type: "run.pause", refused: "Click “Post” on www.reddit.com in Chrome" } },
+    { actor: acode, body: { type: "run.pause", refused: "Click “Post” on www.reddit.com in Chrome" } },
   ].map((e, i) => ({ seq: i + 1, ts: NOW - 1000 + i, ...e })) as SessionEvent[];
   const s = project("s1", rows);
   assert.deepEqual(s.refusedStop?.main, { seq: 4, item: "Click “Post” on www.reddit.com in Chrome" });

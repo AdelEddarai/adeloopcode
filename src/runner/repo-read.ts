@@ -301,7 +301,7 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
       }
       const [title, ...rest] = (req.message ?? "").split("\n");
       // A push ACode makes on its own waits for the person when it touches a protected path (spec 26, item 12; Arun, 2026-12-09:
-      // "protected paths wait for you"): migrations, infra, CI, CODEOWNERS and the repo's own .friday/protected.
+      // "protected paths wait for you"): migrations, infra, CI, CODEOWNERS and the repo's own .acode/protected.
       if (req.auto) {
         const held = await protectedInPush(base).catch(() => []);
         if (held.length) {
@@ -312,7 +312,7 @@ export async function readRepo(root: string, req: RepoRequest): Promise<string> 
       }
       const published = await publish(base, { pr: !!req.pr, title: title ?? "", body: req.pr ? await templatedBody(base, rest.join("\n").trim(), req.prParts) : rest.join("\n").trim(), ...(req.base ? { base: req.base } : {}), ...(req.pr && req.draft === true ? { draft: true } : {}) });
       // The session's proof clip in the description it was just opened with (Arun, 2026-11-21: "add clips to PRs"): its GIFs onto
-      // friday-proof and the proof block added. A clip that can't go in says why beside a pull request that opened all the same.
+      // acode-proof and the proof block added. A clip that can't go in says why beside a pull request that opened all the same.
       await logOut(published.prCreated ? { kind: "pr", what: `Opened a pull request: ${title ?? ""}`.slice(0, 200), url: published.prUrl ?? "", by: req.auto ? "ACode" : "you" } : { kind: "push", what: `Pushed ${published.branch}`, detail: title ?? "", by: req.auto ? "ACode" : "you" });
       const proof = req.pr && req.proof && published.prCreated && published.prUrl ? await publishedProof(base, published.prUrl, req.proof) : undefined;
       return JSON.stringify({ ...published, ...(proof ? { proof } : {}) });

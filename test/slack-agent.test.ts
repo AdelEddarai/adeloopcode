@@ -1,4 +1,4 @@
-// ACode in Slack, from this computer (spec 08, Arun 2026-11-18): over Socket Mode, an @mention, a DM or `/friday` becomes a
+// ACode in Slack, from this computer (spec 08, Arun 2026-11-18): over Socket Mode, an @mention, a DM or `/acode` becomes a
 // thread here; plain replies in the Slack thread steer it; one status message shows the tool, its step and plan, with Stop; the
 // answer goes to the thread; a teammate's ask waits for the person's Start in their DMs. Slack is a stand-in: its Web API, which
 // keeps what ACode posted, and a Socket Mode WebSocket that sends events and checks each is acknowledged.
@@ -12,7 +12,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { SlackApi, SlackError, askedOf, channelProject, channelRunAsk, cutForSlack, plainIntent, plainSlack, raceAsk, runLine, runWords, slackManifest, toMrkdwn, took, withoutMention } from "../src/channels/slack.js";
 import { writeFakeClaude } from "./fake-claude.js";
 
-const root = await mkdtemp(path.join(tmpdir(), "friday-slack-"));
+const root = await mkdtemp(path.join(tmpdir(), "acode-slack-"));
 process.env.HOME = path.join(root, "home");
 process.env.USERPROFILE = process.env.HOME;
 process.env.ACODE_STATE_DIR = path.join(root, "state");
@@ -21,7 +21,7 @@ process.env.ACODE_NO_TELEMETRY = "1";
 await mkdir(process.env.HOME, { recursive: true });
 // Nothing of this computer's own: ACODE_HOME (set wherever this runs from inside ACode) would point ACode's trash, skills
 // and worktrees at the person's real ones, and a GitHub login would make the Merge button below merge for real.
-process.env.ACODE_HOME = path.join(process.env.HOME, ".friday");
+process.env.ACODE_HOME = path.join(process.env.HOME, ".acode");
 process.env.XDG_CONFIG_HOME = path.join(process.env.HOME, ".config");
 process.env.GH_CONFIG_DIR = path.join(process.env.HOME, ".config", "gh");
 for (const k of ["GITHUB_TOKEN", "GH_TOKEN", "GIT_CONFIG_COUNT"]) delete process.env[k];
@@ -101,7 +101,7 @@ const stand = http.createServer((req, res) => {
     if (auth !== "Bearer xoxb-good") return send({ ok: false, error: "invalid_auth" });
     if (method.startsWith("assistant.threads.")) return (slack.pane.push({ method, ...(a as { channel_id: string; thread_ts: string }) }), send({ ok: true }));
     if (method === "auth.test") return send({ ok: true, team: "Acme", team_id: "T1", user_id: "UBOT", bot_id: "B1", url: "https://acme.slack.com/" });
-    if (method === "bots.info") return send({ ok: true, bot: { id: a.bot, app_id: "A0FRIDAY" } });
+    if (method === "bots.info") return send({ ok: true, bot: { id: a.bot, app_id: "A0ACODE" } });
     if (method === "users.lookupByEmail") {
       const u = Object.values(people).find((p) => p.profile.email === a.email);
       return send(u ? { ok: true, user: u } : { ok: false, error: "users_not_found" });
@@ -134,7 +134,7 @@ const stand = http.createServer((req, res) => {
     if (method === "chat.postEphemeral") return (slack.ephemerals.push({ channel: a.channel, user: a.user, text: a.text }), send({ ok: true }));
     if (method === "chat.getPermalink") return send({ ok: true, permalink: `https://acme.slack.com/archives/${a.channel}/p${String(a.message_ts).replace(".", "")}` });
     if (method === "users.info") return send({ ok: true, user: people[a.user] });
-    if (method === "users.list") return send({ ok: true, members: [...Object.values(people), { id: "UBOT", name: "friday", is_bot: true }] });
+    if (method === "users.list") return send({ ok: true, members: [...Object.values(people), { id: "UBOT", name: "acode", is_bot: true }] });
     if (method === "conversations.open") return send({ ok: true, channel: { id: `D-${a.users}` } });
     if (method === "conversations.replies") return send({ ok: true, messages: [...Object.values(slack.history).flat().filter((m) => m.ts === a.ts || m.thread_ts === a.ts), ...slack.msgs.filter((m) => m.ts === a.ts || m.thread_ts === a.ts).map((m) => ({ ...m, bot_id: "B1" }))].sort((x, y) => Number(x.ts) - Number(y.ts)) });
     return send({ ok: false, error: "unknown_method" });
@@ -186,7 +186,7 @@ test("Slack's words in and ACode's out", () => {
   const m = slackManifest();
   assert.equal(m.settings.socket_mode_enabled, true, "nothing has to reach this computer");
   assert.ok(m.settings.event_subscriptions.bot_events.includes("message.channels"), "thread replies come too");
-  assert.deepEqual(m.features.slash_commands.map((c) => c.command), ["/friday"]);
+  assert.deepEqual(m.features.slash_commands.map((c) => c.command), ["/acode"]);
   // Spec 11: proof clips posted, the channels it's in read for missed asks, reactions both ways.
   for (const s of ["files:write", "channels:read", "reactions:read", "im:read"]) assert.ok(m.oauth_config.scopes.bot.includes(s), s);
   assert.ok(m.settings.event_subscriptions.bot_events.includes("reaction_added"));
@@ -212,15 +212,15 @@ test("plain words: who's asked, what a short reply means, a channel's project, h
   assert.deepEqual([took(40_000), took(6 * 60_000), took(72 * 60_000)], ["40 s", "6 min", "1 h 12 min"]);
 });
 
-test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, through Socket Mode", LIMIT, async (t) => {
+test("a mention, a thread reply, a DM, /acode, a teammate's ask and Stop, through Socket Mode", LIMIT, async (t) => {
   const { startLocal } = await import("../src/local/start.js");
-  const home = path.join(root, "friday");
+  const home = path.join(root, "acode");
   const web = path.join(root, "web");
   await mkdir(web, { recursive: true });
-  const friday = await startLocal({ home, port: 0 });
-  t.after(() => friday.close());
-  const h = { "content-type": "application/json", "x-friday-local": "1", "x-friday-key": friday.key };
-  const post = (p: string, body: unknown) => fetch(`${friday.url}${p}`, { method: "POST", headers: h, body: JSON.stringify(body) });
+  const acode = await startLocal({ home, port: 0 });
+  t.after(() => acode.close());
+  const h = { "content-type": "application/json", "x-acode-local": "1", "x-acode-key": acode.key };
+  const post = (p: string, body: unknown) => fetch(`${acode.url}${p}`, { method: "POST", headers: h, body: JSON.stringify(body) });
 
   // Connecting: each token checked with Slack first.
   const bad = await post("/api/channels/slack/connect", { bot: "xoxb-bad", app: "xapp-good" });
@@ -230,17 +230,17 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   // Spec 11's setup: the bot token first, checked, and the app's own token page to open.
   assert.equal((await post("/api/channels/slack/check-bot", { bot: "xoxb-bad" })).status, 400);
   const checked = (await (await post("/api/channels/slack/check-bot", { bot: "xoxb-good" })).json()) as { team: string; tokenPage: string };
-  assert.deepEqual(checked, { team: "Acme", tokenPage: "https://api.slack.com/apps/A0FRIDAY/general#app-level-tokens" });
+  assert.deepEqual(checked, { team: "Acme", tokenPage: "https://api.slack.com/apps/A0ACODE/general#app-level-tokens" });
   const ok = (await (await post("/api/channels/slack/connect", { bot: "xoxb-good", app: "xapp-good" })).json()) as { slack: { connected: boolean; team: string; me: { id: string } | null } };
   assert.deepEqual([ok.slack.connected, ok.slack.team, ok.slack.me?.id], [true, "Acme", "UADA"], "found by the git email, no pick");
   await until(() => socket, "Socket Mode connected");
-  const ppl = (await (await fetch(`${friday.url}/api/channels/slack/people`, { headers: h })).json()) as { people: { id: string }[] };
+  const ppl = (await (await fetch(`${acode.url}/api/channels/slack/people`, { headers: h })).json()) as { people: { id: string }[] };
   assert.deepEqual(ppl.people.map((p) => p.id), ["UADA", "USAM"], "people, not bots");
   await post("/api/channels/slack", { me: { id: "UADA", name: "Ada" }, channel: { id: "C1", folder: web } });
   // Try it: a hello in Ada's DMs.
   assert.equal((await post("/api/channels/slack/hello", {})).status, 200);
   await until(() => slack.msgs.find((m) => m.channel === "D-UADA" && /Hi, it's ACode/.test(m.text)), "the hello");
-  const st = (await (await fetch(`${friday.url}/api/channels`, { headers: h })).json()) as { slack: { state: string; me: { name: string }; dms: boolean }; slackNewApp: string };
+  const st = (await (await fetch(`${acode.url}/api/channels`, { headers: h })).json()) as { slack: { state: string; me: { name: string }; dms: boolean }; slackNewApp: string };
   assert.deepEqual([st.slack.state, st.slack.me.name, st.slack.dms], ["on", "Ada", false], "needs-you DMs off until turned on");
   assert.match(st.slackNewApp, /^https:\/\/api\.slack\.com\/apps\?new_app=1&manifest_json=/);
 
@@ -323,8 +323,8 @@ test("a mention, a thread reply, a DM, /friday, a teammate's ask and Stop, throu
   await event({ type: "app_mention", user: "UADA", channel: "C2", ts: "401.1", text: "<@UBOT> MARKER-c2" });
   await until(() => inThread("401.1").some((m) => m.text === "Got MARKER-c2"), "worked in web without asking");
 
-  // /friday on its own lists what came from Slack.
-  await deliver("slash_commands", { command: "/friday", text: "", user_id: "UADA", channel_id: "C1", response_url: `http://127.0.0.1:${port}/respond` });
+  // /acode on its own lists what came from Slack.
+  await deliver("slash_commands", { command: "/acode", text: "", user_id: "UADA", channel_id: "C1", response_url: `http://127.0.0.1:${port}/respond` });
   const listed = await until(() => slack.responses.at(-1), "the list");
   assert.match(listed.text, /What ACode has from Slack/);
 });
@@ -342,7 +342,7 @@ test("an agent's approval comes to its Slack thread as buttons, and, with needs-
   t.after(async () => (await app.close(), await kv.close()));
   await until(() => app.channels?.slack.status().state === "on", "connected");
   const made = async (title: string) => {
-    const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title }) });
+    const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ title }) });
     return ((await r.json()) as { sessionId: string }).sessionId;
   };
   // A thread from Slack (linked as a mention would link it), and its agent asking to run a command.
@@ -381,7 +381,7 @@ test("the live card follows a hand-off; proof and tests land in the thread; the 
   const app = await createApp({ port: 0, redisUrl: "", prefix: "acode:", secret: "s", driverGraceMs: 15_000, llm: NO_MODELS, dataDir: path.join(home, "uploads"), local: { redis: kv.redis, sub: kv.sub, user: { id: "local", name: "Ada" }, channels: path.join(home, "channels.json") }, teammatesHome: home });
   t.after(async () => (await app.close(), await kv.close()));
   await until(() => app.channels?.slack.status().state === "on", "connected");
-  const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title: "Fix checkout" }) });
+  const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ title: "Fix checkout" }) });
   const sid = ((await r.json()) as { sessionId: string }).sessionId;
   // The card, as a mention would have posted it.
   const card = { channel: "C5", ts: "500.2", thread_ts: "500.1", text: "card" } as Msg;
@@ -465,8 +465,8 @@ test("asks sent while ACode was closed are found when it's back, and answered", 
     { user: "UADA", text: "<@UBOT> MARKER-missed please", ts: `${Math.floor(now / 1000) - 300}.000100` },
     { user: "UADA", text: "<@UBOT> MARKER-ancient", ts: `${Math.floor(now / 1000) - 3600}.000100` },
   ];
-  const friday = await startLocal({ home, port: 0 });
-  t.after(() => friday.close());
+  const acode = await startLocal({ home, port: 0 });
+  t.after(() => acode.close());
   const ts = slack.history.C7[1]!.ts;
   await until(() => inThread(ts).some((m) => /ACode was closed when you asked/.test(m.text)), "the sorry");
   await until(() => inThread(ts).some((m) => m.text === "Got MARKER-missed"), "the missed ask answered");
@@ -497,7 +497,7 @@ test("an ask that names a crew mate goes to that crew mate, in a thread of its o
     else process.env[k] = v;
   });
   await until(() => app.channels?.slack.status().state === "on", "connected");
-  const made = await fetch(`${app.url}/api/teammates`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ name: "Ivy", role: "Reviews.", tool: "claude", folder: path.join(home, "Ivy") }) });
+  const made = await fetch(`${app.url}/api/teammates`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ name: "Ivy", role: "Reviews.", tool: "claude", folder: path.join(home, "Ivy") }) });
   const ivy = ((await made.json()) as { teammates: { id: string; name: string }[] }).teammates.find((x) => x.name === "Ivy")!;
   await event({ type: "app_mention", user: "UADA", channel: "C8", ts: "800.1", text: "<@UBOT> ask Ivy to review MARKER-ivy" });
   const card = await until(() => inThread("800.1").find((m) => /Ivy/.test(words(m))), "Ivy's card");
@@ -528,7 +528,7 @@ test("how it runs, said in the ask: the model, how careful, the folder; a channe
   assert.equal(runLine({ agent: "Claude Code", tool: "claude", model: "opus", mode: "plan", folder: "~/code/web" }), "Claude Code · Opus 5.5 · Plan first · ~/code/web");
 });
 
-test("controls from Slack: help, a channel's own tool, model and care, an ask's words winning, Change on the card, and /friday's form", LIMIT, async (t) => {
+test("controls from Slack: help, a channel's own tool, model and care, an ask's words winning, Change on the card, and /acode's form", LIMIT, async (t) => {
   const { createApp } = await import("../src/app.js");
   const { localKV } = await import("../src/local/kv.js");
   const { NO_MODELS } = await import("../src/local/no-models.js");
@@ -553,7 +553,7 @@ test("controls from Slack: help, a channel's own tool, model and care, an ask's 
   await event({ type: "app_mention", user: "UADA", channel: "C11", ts: "1100.1", text: "<@UBOT> help" });
   const help = await until(() => inThread("1100.1").find((m) => /How to use ACode/.test(m.text)), "the help");
   assert.match(words(help), /_on Opus_/);
-  assert.match(words(help), /`\/friday` on its own/);
+  assert.match(words(help), /`\/acode` on its own/);
 
   // The channel's own way: plan first, then on Opus (Claude Code's); said once, kept.
   await event({ type: "app_mention", user: "UADA", channel: "C11", ts: "1100.2", text: "<@UBOT> plan first in this channel" });
@@ -599,8 +599,8 @@ test("controls from Slack: help, a channel's own tool, model and care, an ask's 
   }, "the second run");
   assert.deepEqual([b.engine!.model, b.engine!.mode], ["haiku", "edits"]);
 
-  // /friday on its own: the New task form, with the channel's way chosen; picking another tool redraws the models.
-  await deliver("slash_commands", { command: "/friday", text: "", user_id: "UADA", channel_id: "C11", trigger_id: "trig-1" });
+  // /acode on its own: the New task form, with the channel's way chosen; picking another tool redraws the models.
+  await deliver("slash_commands", { command: "/acode", text: "", user_id: "UADA", channel_id: "C11", trigger_id: "trig-1" });
   const nt = await until(() => slack.views.find((v) => v.view.callback_id === "new_task"), "the New task form");
   const ntBlocks = nt.view.blocks!;
   assert.deepEqual(ntBlocks.map((x) => String(x.block_id ?? x.type).split(":")[0]), ["task", "who", "model", "mode", "project", "keep"]);
@@ -759,7 +759,7 @@ test("race from Slack: the same ask to two tools in copies of their own, a row e
 
 test("a run cut off mid-turn (ACode restarting) is a note on the card, not the end", LIMIT, async (t) => {
   const app = await boot(t, "cut", {});
-  const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ title: "Cut" }) });
+  const r = await fetch(`${app.url}/api/sessions`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ title: "Cut" }) });
   const sid = ((await r.json()) as { sessionId: string }).sessionId;
   const card = { channel: "C12", ts: "970.2", thread_ts: "970.1", text: "card" } as Msg;
   slack.msgs.push(card);

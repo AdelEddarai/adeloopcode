@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../../docs/assets/logo.svg" alt="Friday" width="72" />
+  <img src="../../docs/assets/logo.svg" alt="ACode" width="72" />
 </p>
 
-<h1 align="center">Friday</h1>
+<h1 align="center">ACode</h1>
 
 <p align="center">
   <strong>Eine App für alle deine Coding-Agents.</strong><br/>
@@ -13,24 +13,24 @@
 <p align="center"><sub>Aus dem englischen README übersetzt. Bei Abweichungen ist die englische Fassung die aktuelle.</sub></p>
 
 <p align="center">
-  <a href="https://github.com/splashxmoon/friday-code/stargazers"><img src="https://img.shields.io/github/stars/splashxmoon/friday-code?style=flat&label=%E2%98%85&color=08C" alt="GitHub-Sterne" /></a>
+  <a href="https://github.com/AdelEddarai/adeloopcode/stargazers"><img src="https://img.shields.io/github/stars/AdelEddarai/adeloopcode?style=flat&label=%E2%98%85&color=08C" alt="GitHub-Sterne" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Lizenz: MIT" />
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat" alt="macOS, Windows und Linux" />
-  <a href="https://github.com/splashxmoon/friday-code/actions/workflows/ci.yml"><img src="https://github.com/splashxmoon/friday-code/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/AdelEddarai/adeloopcode/actions/workflows/ci.yml"><img src="https://github.com/AdelEddarai/adeloopcode/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-arm64.dmg"><b>Mac (Apple silicon)</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x64.dmg"><b>Mac (Intel)</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-Setup.exe"><b>Windows</b></a> ·
-  <a href="https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x86_64.AppImage"><b>Linux</b></a>
-  <br/>oder, mit Node.js 22: <code>npx github:splashxmoon/friday-code</code>
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-arm64.dmg"><b>Mac (Apple silicon)</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x64.dmg"><b>Mac (Intel)</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-Setup.exe"><b>Windows</b></a> ·
+  <a href="https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x86_64.AppImage"><b>Linux</b></a>
+  <br/>oder, mit Node.js 22: <code>npx github:AdelEddarai/adeloopcode</code>
 </p>
 
-<p align="center"><sub>Wenn dir Friday Zeit spart, hilft ein ⭐ anderen, es zu finden. Lust, mitzubauen? <a href="#contributing">Hier geht's los</a>.</sub></p>
+<p align="center"><sub>Wenn dir ACode Zeit spart, hilft ein ⭐ anderen, es zu finden. Lust, mitzubauen? <a href="#contributing">Hier geht's los</a>.</sub></p>
 
 <p align="center">
-  <img src="../../docs/assets/site/hero.png" alt="Friday an einem Beispielprojekt für einen Onlineshop: der Thread checkout-v2 mit einem Dreierteam, Amp und Claude Code 2 arbeiten, während Codex beantwortet, ob 3-D Secure durch einen Test abgedeckt ist, und das Agents-Panel zeigt, wer fertig ist und wer noch arbeitet" width="960" />
+  <img src="../../docs/assets/site/hero.png" alt="ACode an einem Beispielprojekt für einen Onlineshop: der Thread checkout-v2 mit einem Dreierteam, Amp und Claude Code 2 arbeiten, während Codex beantwortet, ob 3-D Secure durch einen Test abgedeckt ist, und das Agents-Panel zeigt, wer fertig ist und wer noch arbeitet" width="960" />
 </p>
 
 Stell es dir als Gruppenchat und Aufgabenboard für deine KI-Coding-Agents vor.
@@ -51,7 +51,7 @@ Und wenn einem Agent das Kontingent ausgeht, übernimmt ein anderer seine Aufgab
 <td width="50%" valign="top"><sub><b>Sie teilen die Arbeit auf.</b> Jede Aufgabe, wer sie hat und wie weit sie ist, auf einem Board.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="../../docs/assets/site/review.png" alt="Friday IDE: ein Selbst-Review von checkout.ts mit dem behobenen Bug als Notiz in Zeile 12 und der Review-Karte: drei behoben, einer für dich" /></td>
+<td width="50%"><img src="../../docs/assets/site/review.png" alt="ACode IDE: ein Selbst-Review von checkout.ts mit dem behobenen Bug als Notiz in Zeile 12 und der Review-Karte: drei behoben, einer für dich" /></td>
 <td width="50%"><img src="../../docs/assets/site/own-copy.png" alt="Kilo wird dem Shop-Repo hinzugefügt, auf einem eigenen Worktree und Branch" /></td>
 </tr>
 <tr>
@@ -62,25 +62,25 @@ Und wenn einem Agent das Kontingent ausgeht, übernimmt ein anderer seine Aufgab
 
 ### Dein persönlicher KI-Engineer
 
-Friday arbeitet wie dein eigener KI-Engineer, einer pro Projekt (in der App heißt er Captain). Sag dem Captain eines Projekts, was du willst. Er schreibt einen Plan, setzt auf jeden Schritt einen Agent an und hält die Arbeit bis zum Ende in Gang: Er beantwortet die Fragen seiner Agents oder fragt dich, versucht es erneut oder schreibt den Plan um, wenn ein Schritt scheitert, führt die Teile zusammen, prüft sie und sagt dir dann, was sich geändert hat. Jeder Agent arbeitet in seiner eigenen Kopie deines Projekts, also landet nichts in deinem Ordner, bevor es geprüft ist.
+ACode arbeitet wie dein eigener KI-Engineer, einer pro Projekt (in der App heißt er Captain). Sag dem Captain eines Projekts, was du willst. Er schreibt einen Plan, setzt auf jeden Schritt einen Agent an und hält die Arbeit bis zum Ende in Gang: Er beantwortet die Fragen seiner Agents oder fragt dich, versucht es erneut oder schreibt den Plan um, wenn ein Schritt scheitert, führt die Teile zusammen, prüft sie und sagt dir dann, was sich geändert hat. Jeder Agent arbeitet in seiner eigenen Kopie deines Projekts, also landet nichts in deinem Ordner, bevor es geprüft ist.
 
 - **Du bestimmst, wie weit er geht:** Ask first, Ask before bringing in oder Run to ready. Ist ein Ziel erreicht, lässt er die Arbeit in deinem Ordner, committet auf einen Branch, pusht oder öffnet einen Pull Request. Er merged nie für dich.
 - **Abends ein Ziel setzen, morgens den Bericht lesen.** Er schreibt zuerst auf, was fertig bedeutet, arbeitet in Runden, bis jedes Kriterium erfüllt ist, und führt die Prüfung jedes Kriteriums selbst aus. Ein Kriterium ohne Nachweis wird nie als fertig angezeigt.
 - **Spezialisten statt „Coder 2“:** Architektur-, Frontend-, Backend-, Security-, Test- und QA-Engineers, ein Code-Reviewer und mehr, jeder mit eigenem Briefing. Riskante Schritte bekommen zwei Versuche mit verschiedenen Tools, und ein Reviewer behält den besseren.
 
-### Friday IDE
+### ACode IDE
 
 Dein Editor, dein Terminal und deine Extensions, mit dem Chat jedes Agents direkt daneben. Bearbeite direkt mit ⌘K, lass zwei oder drei Coding-Tools um dieselbe Anfrage antreten und behalte das beste Ergebnis, und hol dir ein Selbst-Review vor dem Pull Request.
 
 <p align="center">
-  <img src="../../docs/assets/site/ide.png" alt="Friday IDE: checkout.ts im Editor geöffnet, daneben im Chat drei Coding-Tools, die um dieselbe Anfrage antreten, jedes mit Compare und Keep" width="960" />
+  <img src="../../docs/assets/site/ide.png" alt="ACode IDE: checkout.ts im Editor geöffnet, daneben im Chat drei Coding-Tools, die um dieselbe Anfrage antreten, jedes mit Compare und Keep" width="960" />
 </p>
 
 ## In fünf Minuten startklar
 
 1. **Melde dich bei einem Coding-Tool an**, das du schon nutzt, zum Beispiel mit `claude auth login` oder `codex login`.
-2. **Installiere Friday** über einen der Download-Links oben, oder führe `npx github:splashxmoon/friday-code` mit Node.js 22 aus.
-3. **Öffne es.** Friday listet die Coding-Tools auf, die es auf deinem Rechner gefunden hat.
+2. **Installiere ACode** über einen der Download-Links oben, oder führe `npx github:AdelEddarai/adeloopcode` mit Node.js 22 aus.
+3. **Öffne es.** ACode listet die Coding-Tools auf, die es auf deinem Rechner gefunden hat.
 4. **Starte eine Session** in deinem Repo und gib ihr eine Aufgabe, oder nenne dem Captain des Projekts das Ziel und lass ihn eine Crew führen.
 5. **Prüfe die Änderungen** und behalte, was dir gefällt.
 
@@ -88,7 +88,7 @@ Ein Agent reicht für den Anfang. Nimm einen zweiten dazu, wenn sie sich die Arb
 
 ## Funktioniert mit den Agents, für die du schon zahlst
 
-Keine API-Keys und kein neues Abo: Friday steuert die Coding-Tools, die auf deinem Rechner angemeldet sind.
+Keine API-Keys und kein neues Abo: ACode steuert die Coding-Tools, die auf deinem Rechner angemeldet sind.
 
 <table>
   <tr>
@@ -126,14 +126,14 @@ Keine API-Keys und kein neues Abo: Friday steuert die Coding-Tools, die auf dein
 
 ## Kostenlos, und auf deinem Rechner
 
-Friday steht unter der MIT-Lizenz, hat kein Konto und kein eigenes Modell und lauscht nur auf `127.0.0.1`. Dein Code, deine Prompts und deine Dateien landen nie bei uns. Das Einzige, was es sendet, sind ein paar anonyme Nutzungszahlen, die du abschalten kannst ([was genau](#privacy)). Was wir verkaufen, ist [Friday Team](https://www.tryfridaywork.com), die gehostete Version für mehrere Personen in einer Session.
+ACode steht unter der MIT-Lizenz, hat kein Konto und kein eigenes Modell und lauscht nur auf `127.0.0.1`. Dein Code, deine Prompts und deine Dateien landen nie bei uns. Das Einzige, was es sendet, sind ein paar anonyme Nutzungszahlen, die du abschalten kannst ([was genau](#privacy)). Was wir verkaufen, ist [ACode Team](https://www.acode.work), die gehostete Version für mehrere Personen in einer Session.
 
 ## Mehr
 
 <details>
 <summary><b>Crew: KI-Teammitglieder mit Gedächtnis</b></summary>
 
-Halte KI-Teammitglieder auf deinem Rechner, jedes mit Namen, Rolle, Gedächtnis und eigenem Ordner, auf einem deiner Coding-Tools. Gib der Crew ein Ziel und die Leitung plant es auf einem Board, oder sprich eines davon mit `@` an. Dazu gibt es Räume mit Neben-Threads, Rechte pro Teammitglied (Read only, Ask before changes, Full access) und Away bis zu einer bestimmten Uhrzeit (die Teammitglieder notieren ihre Annahmen und eine Zusammenfassung wartet auf dich; das funktioniert, solange dein Rechner an bleibt und Friday läuft). Außerdem ein Ersatz-Tool, wenn einem das Kontingent ausgeht, und Workflows, die als Schritte gezeichnet sind. Pinne deine Leads nach oben, teile die Crew in Teams mit einer Farbe und einer Leitung ein und gib einem Team einen Workflow.
+Halte KI-Teammitglieder auf deinem Rechner, jedes mit Namen, Rolle, Gedächtnis und eigenem Ordner, auf einem deiner Coding-Tools. Gib der Crew ein Ziel und die Leitung plant es auf einem Board, oder sprich eines davon mit `@` an. Dazu gibt es Räume mit Neben-Threads, Rechte pro Teammitglied (Read only, Ask before changes, Full access) und Away bis zu einer bestimmten Uhrzeit (die Teammitglieder notieren ihre Annahmen und eine Zusammenfassung wartet auf dich; das funktioniert, solange dein Rechner an bleibt und ACode läuft). Außerdem ein Ersatz-Tool, wenn einem das Kontingent ausgeht, und Workflows, die als Schritte gezeichnet sind. Pinne deine Leads nach oben, teile die Crew in Teams mit einer Farbe und einer Leitung ein und gib einem Team einen Workflow.
 
 <img src="../../docs/assets/site/crew-room.png" alt="Ein Crew-Raum: Kit baut die Preisseite und meldet sich in einer Karte bei Nova zurück, und Nova fasst zusammen" width="960" />
 </details>
@@ -141,7 +141,7 @@ Halte KI-Teammitglieder auf deinem Rechner, jedes mit Namen, Rolle, Gedächtnis 
 <details>
 <summary><b>Regeln, Projektgedächtnis und Sicherheit</b></summary>
 
-- **Regeln, die bleiben:** Sag einem Agent einmal „fass niemals die Migrationen an“, und Friday bietet es als Regel an, an der die spätere Arbeit jedes Agents geprüft wird.
+- **Regeln, die bleiben:** Sag einem Agent einmal „fass niemals die Migrationen an“, und ACode bietet es als Regel an, an der die spätere Arbeit jedes Agents geprüft wird.
 - **War es schon kaputt?** Ein fehlschlagender Test wird auf dem Code von vor dem Start des Agents erneut ausgeführt, damit alte Fehler als alt markiert werden.
 - **Projektgedächtnis:** Korrekturen werden pro Repo gespeichert, und jeder Agent, der dort startet, erfährt sie zuerst.
 - **Standardmäßig vorsichtig:** Vor einem Befehl, der löscht, deployt, veröffentlicht oder installiert, ist Don't der Hauptbutton. Secrets (API-Keys, Tokens, Webhook-URLs) werden im Chat und im Git-Panel verborgen.
@@ -152,10 +152,10 @@ Halte KI-Teammitglieder auf deinem Rechner, jedes mit Namen, Rolle, Gedächtnis 
 
 - **Automationen:** nach Zeitplan, per Webhook, wenn eine andere Session fertig ist, oder bei GitHub-Ereignissen (ein neues Issue mit einem Label, ein Pull Request von jemand anderem, ein fehlschlagender Check auf dem Standard-Branch); ein Tool oder mehrere, die sich die Arbeit teilen; am Ende steht ein Pull Request, den du prüfst.
 - **Deep Dive:** ein Wiki deines Repositorys und eine lesbare Code-Karte: Jeder Teil ist eine Kachel, so groß wie sein Code, mit dem, was er nutzt, und dem, was ihn nutzt.
-- **Arbeitet weiter, während dein Laptop schläft:** Füge unter Settings › Other computers einen Mac oder Linux-Rechner hinzu, den du per SSH erreichst, und wähle *Run on its own*. Friday installiert sich dort, läuft als Dienst und öffnet sich hier über dein eigenes SSH.
+- **Arbeitet weiter, während dein Laptop schläft:** Füge unter Settings › Other computers einen Mac oder Linux-Rechner hinzu, den du per SSH erreichst, und wähle *Run on its own*. ACode installiert sich dort, läuft als Dienst und öffnet sich hier über dein eigenes SSH.
 - **Git eingebaut:** Hunks stagen, committen, pushen, einen PR öffnen.
-- **Friday Code:** Fridays eigener Agent, mit einem deiner API-Keys oder einem lokalen Modell (Ollama, LM Studio, llama.cpp). Ein lokales Modell läuft nie über sein Fenster hinaus: Friday lernt dessen Größe, passt jede Anfrage an und fasst ältere Runden zu einer Zusammenfassung zusammen, die du ansehen oder rückgängig machen kannst.
-- **Andere Agents Friday nutzen lassen:** Claude Code, Codex oder jeder MCP-Client auf deinem Rechner kann Friday-Sessions starten und ihnen Arbeit übergeben (`claude mcp add friday --scope user -- node ~/.friday/outside-mcp.mjs`).
+- **ACode:** ACodes eigener Agent, mit einem deiner API-Keys oder einem lokalen Modell (Ollama, LM Studio, llama.cpp). Ein lokales Modell läuft nie über sein Fenster hinaus: ACode lernt dessen Größe, passt jede Anfrage an und fasst ältere Runden zu einer Zusammenfassung zusammen, die du ansehen oder rückgängig machen kannst.
+- **Andere Agents ACode nutzen lassen:** Claude Code, Codex oder jeder MCP-Client auf deinem Rechner kann ACode-Sessions starten und ihnen Arbeit übergeben (`claude mcp add acode --scope user -- node ~/.acode/outside-mcp.mjs`).
 - Live-Feed, Zurückspulen, Vorschau des Dev-Servers, Terminal, ⌘K für alles, Themes, Benachrichtigungen.
 </details>
 
@@ -196,20 +196,20 @@ Halte KI-Teammitglieder auf deinem Rechner, jedes mit Namen, Rolle, Gedächtnis 
 
 | | |
 | --- | --- |
-| Mac, Apple silicon | [Friday-arm64.dmg](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-arm64.dmg) |
-| Mac, Intel | [Friday-x64.dmg](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x64.dmg) |
-| Windows | [Friday-Setup.exe](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-Setup.exe) |
-| Linux | [Friday-x86_64.AppImage](https://github.com/splashxmoon/friday-code/releases/latest/download/Friday-x86_64.AppImage) (mit `chmod +x` ausführbar machen, dann starten) |
+| Mac, Apple silicon | [ACode-arm64.dmg](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-arm64.dmg) |
+| Mac, Intel | [ACode-x64.dmg](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x64.dmg) |
+| Windows | [ACode-Setup.exe](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-Setup.exe) |
+| Linux | [ACode-x86_64.AppImage](https://github.com/AdelEddarai/adeloopcode/releases/latest/download/ACode-x86_64.AppImage) (mit `chmod +x` ausführbar machen, dann starten) |
 
 Auf dem Mac geht es auch mit Homebrew:
 
 ```bash
-brew tap splashxmoon/friday-code https://github.com/splashxmoon/friday-code
-brew trust splashxmoon/friday-code
-brew install --cask friday
+brew tap AdelEddarai/adeloopcode https://github.com/AdelEddarai/adeloopcode
+brew trust AdelEddarai/adeloopcode
+brew install --cask acode
 ```
 
-Alle Versionen findest du auf der [Releases-Seite](https://github.com/splashxmoon/friday-code/releases). Die App ist Friday in einem eigenen Fenster, mit demselben Server darin, nur auf `127.0.0.1`.
+Alle Versionen findest du auf der [Releases-Seite](https://github.com/AdelEddarai/adeloopcode/releases). Die App ist ACode in einem eigenen Fenster, mit demselben Server darin, nur auf `127.0.0.1`.
 
 Die Mac-App ist von Apple signiert und notarisiert, sie öffnet sich also wie jede andere.
 
@@ -221,41 +221,41 @@ Die Mac-App ist von Apple signiert und notarisiert, sie öffnet sich also wie je
 Mit Node.js 22 oder neuer und Git:
 
 ```bash
-npx github:splashxmoon/friday-code
+npx github:AdelEddarai/adeloopcode
 ```
 
-Friday öffnet sich in deinem Browser unter `http://127.0.0.1:4321`. Für eine eigene Kopie:
+ACode öffnet sich in deinem Browser unter `http://127.0.0.1:4321`. Für eine eigene Kopie:
 
 ```bash
-git clone https://github.com/splashxmoon/friday-code
-cd friday-code
+git clone https://github.com/AdelEddarai/adeloopcode
+cd adeloopcode
 npm install
 npm start
 ```
 
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |
-| `PORT` | `4321` | Wo Friday lauscht, nur auf diesem Rechner. |
-| `ACODE_HOME` | `~/.friday` | Wo es deine Sessions und Einstellungen speichert. |
+| `PORT` | `4321` | Wo ACode lauscht, nur auf diesem Rechner. |
+| `ACODE_HOME` | `~/.acode` | Wo es deine Sessions und Einstellungen speichert. |
 | `--no-open` | | Starten, ohne den Browser zu öffnen. |
 </details>
 
 <details>
 <summary id="privacy"><b>Datenschutz: genau das, was gesendet wird</b></summary>
 
-Friday lauscht nur auf `127.0.0.1`, sodass nichts anderes in deinem Netzwerk es erreichen kann, und es antwortet nur seiner eigenen Seite: Eine Anfrage von einer anderen Website oder von einer Seite in der Vorschau wird abgelehnt. Was es speichert, liegt in einem einzigen Ordner auf deinem Rechner, den nur du lesen kannst.
+ACode lauscht nur auf `127.0.0.1`, sodass nichts anderes in deinem Netzwerk es erreichen kann, und es antwortet nur seiner eigenen Seite: Eine Anfrage von einer anderen Website oder von einer Seite in der Vorschau wird abgelehnt. Was es speichert, liegt in einem einzigen Ordner auf deinem Rechner, den nur du lesen kannst.
 
-Es hat kein Konto, und dein Code, deine Prompts und deine Dateien landen nie bei uns. Was es sendet, sind ein paar anonyme Nutzungszahlen, damit wir sehen, ob Leute Friday zum Laufen bringen und weiter nutzen. Jede davon geht per HTTPS an [PostHog](https://posthog.com), mit abgeschalteter IP-basierter Standortbestimmung und abgeschalteten Personenprofilen; eine fehlgeschlagene Übertragung wird verworfen. Der gesamte Code steht in [`src/usage.ts`](../../src/usage.ts).
+Es hat kein Konto, und dein Code, deine Prompts und deine Dateien landen nie bei uns. Was es sendet, sind ein paar anonyme Nutzungszahlen, damit wir sehen, ob Leute ACode zum Laufen bringen und weiter nutzen. Jede davon geht per HTTPS an [PostHog](https://posthog.com), mit abgeschalteter IP-basierter Standortbestimmung und abgeschalteten Personenprofilen; eine fehlgeschlagene Übertragung wird verworfen. Der gesamte Code steht in [`src/usage.ts`](../../src/usage.ts).
 
 - Eine zufällige ID, die auf deinem Rechner für diese Installation erzeugt wird und mit nichts anderem verknüpft ist.
-- Fridays Version, dein System (macOS, Windows oder Linux) und dessen Architektur, und ob es die Desktop-App ist.
+- ACodes Version, dein System (macOS, Windows oder Linux) und dessen Architektur, und ob es die Desktop-App ist.
 - Einmal an jedem Tag, an dem du es öffnest: dass du es geöffnet hast, die Namen der gefundenen Coding-Tools und wie viele davon angemeldet sind.
 - Jede gestartete Session, und ob es eine Code- oder Crew-Session ist.
 - Jeweils einmal: das erste Mal, dass ein Coding-Tool bereit ist, und das erste Mal, dass ein Agent einen Turn beendet.
 
-Niemals: Prompts, Code, Dateinamen oder Pfade, Repository-Namen, E-Mail-Adressen, Konten oder Anmeldungen, oder irgendetwas, das ein Tool schreibt. Friday fragt beim ersten Öffnen in seinem Willkommensbildschirm nach den Nutzungszahlen (oder in einem Hinweis in der Seitenleiste, wenn du die Begrüßung überspringst) und sendet nichts, bevor du antwortest. Abschalten kannst du sie unter Settings › Data & backup › Share anonymous usage, oder indem du `ACODE_NO_TELEMETRY=1` oder `DO_NOT_TRACK=1` dort setzt, wo Friday läuft.
+Niemals: Prompts, Code, Dateinamen oder Pfade, Repository-Namen, E-Mail-Adressen, Konten oder Anmeldungen, oder irgendetwas, das ein Tool schreibt. ACode fragt beim ersten Öffnen in seinem Willkommensbildschirm nach den Nutzungszahlen (oder in einem Hinweis in der Seitenleiste, wenn du die Begrüßung überspringst) und sendet nichts, bevor du antwortest. Abschalten kannst du sie unter Settings › Data & backup › Share anonymous usage, oder indem du `ACODE_NO_TELEMETRY=1` oder `DO_NOT_TRACK=1` dort setzt, wo ACode läuft.
 
-Es spricht mit GitHub für die Pull Requests, Issues und Skills, nach denen du fragst. Das verbleibende Kontingent jedes Tools kommt, wo immer möglich, vom Tool selbst: bei Claude Code aus dem, was es während der Ausführung meldet (seine Anmeldung wird nie gelesen), bei Codex von dessen eigenem App-Server, bei Copilot über deine GitHub CLI. Cursor speichert nichts auf deinem Rechner, deshalb stellt Friday dieselbe Anfrage wie Cursors eigene CLI, an Cursors Server und nirgendwo sonst hin. Bei den anderen Tools, die eine Anmeldung auf deinem Rechner speichern (Kilo, OpenCode, Grok, Factory Droid, Antigravity, Cline, Amp und ein paar weitere), liest Friday sie dort nur, um den eigenen Server dieses Tools zu fragen, wie viel Kontingent du noch hast. Sie geht nirgendwo sonst hin, nie zu uns und nie in die Nutzungszahlen. Friday wechselt nie das Konto, mit dem ein Tool angemeldet ist. Ein Modell, das du unter Settings › Your models hinzufügst, wird von deinem Rechner aus aufgerufen, und sein Key bleibt dort und wird nur an den eigenen Server dieses Modells gesendet. Die Desktop-App fragt außerdem bei GitHub nach einer neueren Version, solange sie offen ist (beim Start, wenn du zu ihr zurückkehrst, und alle zehn Minuten), lädt sie von dort herunter und installiert sie beim Neustart (`ACODE_NO_UPDATE_CHECK=1` schaltet das ab).
+Es spricht mit GitHub für die Pull Requests, Issues und Skills, nach denen du fragst. Das verbleibende Kontingent jedes Tools kommt, wo immer möglich, vom Tool selbst: bei Claude Code aus dem, was es während der Ausführung meldet (seine Anmeldung wird nie gelesen), bei Codex von dessen eigenem App-Server, bei Copilot über deine GitHub CLI. Cursor speichert nichts auf deinem Rechner, deshalb stellt ACode dieselbe Anfrage wie Cursors eigene CLI, an Cursors Server und nirgendwo sonst hin. Bei den anderen Tools, die eine Anmeldung auf deinem Rechner speichern (Kilo, OpenCode, Grok, Factory Droid, Antigravity, Cline, Amp und ein paar weitere), liest ACode sie dort nur, um den eigenen Server dieses Tools zu fragen, wie viel Kontingent du noch hast. Sie geht nirgendwo sonst hin, nie zu uns und nie in die Nutzungszahlen. ACode wechselt nie das Konto, mit dem ein Tool angemeldet ist. Ein Modell, das du unter Settings › Your models hinzufügst, wird von deinem Rechner aus aufgerufen, und sein Key bleibt dort und wird nur an den eigenen Server dieses Modells gesendet. Die Desktop-App fragt außerdem bei GitHub nach einer neueren Version, solange sie offen ist (beim Start, wenn du zu ihr zurückkehrst, und alle zehn Minuten), lädt sie von dort herunter und installiert sie beim Neustart (`ACODE_NO_UPDATE_CHECK=1` schaltet das ab).
 
 </details>
 
@@ -263,56 +263,56 @@ Es spricht mit GitHub für die Pull Requests, Issues und Skills, nach denen du f
 <summary><b>FAQ</b></summary>
 
 **Wie lasse ich Claude Code und Codex gleichzeitig in einem Projekt laufen?**
-Starte mit einem der beiden eine Session in deinem Repository und füge den anderen über die Agent-Leiste der Session hinzu. Jeder kann in seiner eigenen Kopie des Repositorys arbeiten (einem Git-Worktree), damit sie sich nicht gegenseitig überschreiben, und Friday sorgt dafür, dass sie miteinander reden.
+Starte mit einem der beiden eine Session in deinem Repository und füge den anderen über die Agent-Leiste der Session hinzu. Jeder kann in seiner eigenen Kopie des Repositorys arbeiten (einem Git-Worktree), damit sie sich nicht gegenseitig überschreiben, und ACode sorgt dafür, dass sie miteinander reden.
 
 **Ist das ein Multi-Agent-Framework, gegen das ich programmieren muss?**
-Nein. Friday steuert die Coding-CLIs, die du schon nutzt, so wie sie sind. Es gibt nichts zu schreiben: Du wählst die Tools aus und gibst ihnen die Aufgabe.
+Nein. ACode steuert die Coding-CLIs, die du schon nutzt, so wie sie sind. Es gibt nichts zu schreiben: Du wählst die Tools aus und gibst ihnen die Aufgabe.
 
 **Kann ich mit nur einem Agent anfangen?**
-Ja. Eine Session mit einem Coding-Tool funktioniert wie dieses Tool, ergänzt um Fridays Review, Git und Vorschau. Nimm einen zweiten Agent dazu, wann immer sie sich die Arbeit teilen sollen.
+Ja. Eine Session mit einem Coding-Tool funktioniert wie dieses Tool, ergänzt um ACodes Review, Git und Vorschau. Nimm einen zweiten Agent dazu, wann immer sie sich die Arbeit teilen sollen.
 
 **Funktioniert es mit meinem bestehenden Repo?**
-Ja. Richte eine Session auf einen beliebigen Ordner oder ein Repository auf deinem Rechner. Hinzugefügte Agents können jeweils in einem eigenen Git-Worktree davon arbeiten, und Friday wechselt einen Ordner mit nicht committeter Arbeit nicht einfach unter dir weg.
+Ja. Richte eine Session auf einen beliebigen Ordner oder ein Repository auf deinem Rechner. Hinzugefügte Agents können jeweils in einem eigenen Git-Worktree davon arbeiten, und ACode wechselt einen Ordner mit nicht committeter Arbeit nicht einfach unter dir weg.
 
 **Brauche ich ein Konto, einen Server oder ein neues Abo?**
-Nein. Friday läuft auf deinem Rechner unter `127.0.0.1`, ohne Konto, und die Arbeit läuft über die Coding-Tools, bei denen du schon angemeldet bist.
+Nein. ACode läuft auf deinem Rechner unter `127.0.0.1`, ohne Konto, und die Arbeit läuft über die Coding-Tools, bei denen du schon angemeldet bist.
 
 **Was, wenn ein Coding-Tool nicht installiert ist?**
-Friday nutzt nur die Tools, die es findet. Sein Einrichtungsbildschirm zeigt, welche installiert und angemeldet sind, und kann die übrigen für dich anmelden.
+ACode nutzt nur die Tools, die es findet. Sein Einrichtungsbildschirm zeigt, welche installiert und angemeldet sind, und kann die übrigen für dich anmelden.
 
 **Welche Coding-Agents werden unterstützt?**
 Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity CLI, OpenCode, Devin CLI, Junie, Kiro, Factory Droid, Grok Build, Cline, Kilo Code, Amp, Muse Code und jeder Agent, der das Agent Client Protocol (ACP) spricht.
 
 **Kostet es etwas, oder nutzt es meine API-Keys?**
-Friday ist kostenlos und steht unter der MIT-Lizenz. Die Arbeit läuft über das Abo und die Anmeldung jedes Tools, es gibt also keine Keys einzufügen und nichts extra zu bezahlen. Wenn du auch Friday Code möchtest, Fridays eigenen Agent, gib ihm unter Settings › Your models einen deiner Keys oder ein Modell auf deinem Rechner: Dann läuft er damit.
+ACode ist kostenlos und steht unter der MIT-Lizenz. Die Arbeit läuft über das Abo und die Anmeldung jedes Tools, es gibt also keine Keys einzufügen und nichts extra zu bezahlen. Wenn du auch ACode möchtest, ACodes eigenen Agent, gib ihm unter Settings › Your models einen deiner Keys oder ein Modell auf deinem Rechner: Dann läuft er damit.
 
 **Was passiert, wenn einem Agent das Kontingent ausgeht?**
 Seine Aufgabe geht an den Agent, der sie am besten zu Ende bringen kann, mit einer Aufzeichnung dessen, was der erste getan und geändert hat, damit die Arbeit weitergeht.
 
 **Kann es meine Agents laufen lassen, während ich nicht da bin?**
-Ja. Gib dem Captain eines Projekts ein Ziel, und er lässt eine Crew arbeiten, bis jedes Kriterium erfüllt und geprüft ist; ein Bericht wartet dann auf dich. Eine Automation startet ein Coding-Tool nach Zeitplan, per Webhook, wenn eine andere Session fertig ist, oder bei einem GitHub-Ereignis, und öffnet einen Pull Request, den du prüfst. Friday muss für beides laufen; damit es weitergeht, während dein Laptop schläft, lass Friday auf einem anderen Rechner von dir laufen (Settings › Other computers).
+Ja. Gib dem Captain eines Projekts ein Ziel, und er lässt eine Crew arbeiten, bis jedes Kriterium erfüllt und geprüft ist; ein Bericht wartet dann auf dich. Eine Automation startet ein Coding-Tool nach Zeitplan, per Webhook, wenn eine andere Session fertig ist, oder bei einem GitHub-Ereignis, und öffnet einen Pull Request, den du prüfst. ACode muss für beides laufen; damit es weitergeht, während dein Laptop schläft, lass ACode auf einem anderen Rechner von dir laufen (Settings › Other computers).
 
 **Verlässt mein Code meinen Rechner?**
-Nicht über Friday. Es läuft auf `127.0.0.1` ohne Konto; deine Coding-Tools sprechen wie immer mit ihren eigenen Anbietern. Das Einzige, was Friday an uns sendet, sind die anonymen Nutzungszahlen unter [Datenschutz](#privacy), die nie Code enthalten, und du kannst sie abschalten.
+Nicht über ACode. Es läuft auf `127.0.0.1` ohne Konto; deine Coding-Tools sprechen wie immer mit ihren eigenen Anbietern. Das Einzige, was ACode an uns sendet, sind die anonymen Nutzungszahlen unter [Datenschutz](#privacy), die nie Code enthalten, und du kannst sie abschalten.
 </details>
 
 <a id="contributing"></a>
 ## Mitmachen
 
-Friday wird offen entwickelt, und jeder Pull Request bekommt innerhalb eines Tages eine Antwort. Gute Einstiegspunkte:
+ACode wird offen entwickelt, und jeder Pull Request bekommt innerhalb eines Tages eine Antwort. Gute Einstiegspunkte:
 
 - **Ein Coding-Tool hinzufügen.** Die meisten Tools brauchen nur einen kurzen Adapter, und [die Anleitung](../../docs/adding-a-coding-tool.md) geht einen Schritt für Schritt durch.
-- **Es paketieren.** [Scoop](https://github.com/splashxmoon/friday-code/issues/41) für Windows, [das AUR](https://github.com/splashxmoon/friday-code/issues/40) für Arch.
-- **Ausprobieren und berichten.** [Das Linux-AppImage auf deiner Distribution](https://github.com/splashxmoon/friday-code/issues/4), [MCP-Anmeldung unter Windows und Linux](https://github.com/splashxmoon/friday-code/issues/26).
-- **Etwas anderes?** [Hier geht's los](https://github.com/splashxmoon/friday-code/issues/42), die [Good First Issues](https://github.com/splashxmoon/friday-code/labels/good%20first%20issue), oder eine Idee in den [Discussions](https://github.com/splashxmoon/friday-code/discussions).
+- **Es paketieren.** [Scoop](https://github.com/AdelEddarai/adeloopcode/issues/41) für Windows, [das AUR](https://github.com/AdelEddarai/adeloopcode/issues/40) für Arch.
+- **Ausprobieren und berichten.** [Das Linux-AppImage auf deiner Distribution](https://github.com/AdelEddarai/adeloopcode/issues/4), [MCP-Anmeldung unter Windows und Linux](https://github.com/AdelEddarai/adeloopcode/issues/26).
+- **Etwas anderes?** [Hier geht's los](https://github.com/AdelEddarai/adeloopcode/issues/42), die [Good First Issues](https://github.com/AdelEddarai/adeloopcode/labels/good%20first%20issue), oder eine Idee in den [Discussions](https://github.com/AdelEddarai/adeloopcode/discussions).
 
 Zum Bauen: `npm install`, `npm start` (oder `npm run desktop`), `npm test`. Den Rest findest du in [CONTRIBUTING.md](../../CONTRIBUTING.md). Jede Release-Note dankt den Leuten, deren Arbeit darin steckt.
 
-Danke an alle, die beim Bau von Friday geholfen haben:
+Danke an alle, die beim Bau von ACode geholfen haben:
 
-<a href="https://github.com/splashxmoon/friday-code/graphs/contributors"><img src="https://contrib.rocks/image?repo=splashxmoon/friday-code" alt="Fridays Mitwirkende" /></a>
+<a href="https://github.com/AdelEddarai/adeloopcode/graphs/contributors"><img src="https://contrib.rocks/image?repo=AdelEddarai/adeloopcode" alt="ACodes Mitwirkende" /></a>
 
-Wenn dir Friday Zeit spart, hilft ein ⭐ anderen Entwicklerinnen und Entwicklern, es zu finden.
+Wenn dir ACode Zeit spart, hilft ein ⭐ anderen Entwicklerinnen und Entwicklern, es zu finden.
 
 ## Lizenz
 

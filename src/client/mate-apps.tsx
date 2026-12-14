@@ -46,7 +46,7 @@ function Mark({ c, size = 28 }: { c: ConnectionView; size?: number }) {
 }
 
 /** The coding tools held to Read and Draft tool by tool (connections.ts): the rest get all of an app's tools once given it. */
-const BY_TOOL = new Set(["claude", "codex", "friday"]);
+const BY_TOOL = new Set(["claude", "codex", "acode"]);
 
 const SHORT: Record<AppLevel, string> = { read: "Reads only", draft: "Reads, drafts; you send", act: "Does it all; asks before it sends" };
 

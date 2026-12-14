@@ -8,7 +8,7 @@ import { watchBorrowed } from "../src/local/borrowed.js";
  * The open-source app opened on a ACode it didn't start (the terminal edition's, on the same folder: start.ts `already`). When
  * that one stopped, the window was left on an address nothing answered. The app now hears it go and starts its own.
  */
-async function friday(): Promise<{ url: string; close: () => Promise<void> }> {
+async function acode(): Promise<{ url: string; close: () => Promise<void> }> {
   const s = http.createServer((req, res) => (req.url === "/api/info" ? res.end("{}") : (res.statusCode = 404, res.end())));
   await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
   return { url: `http://127.0.0.1:${(s.address() as AddressInfo).port}`, close: () => new Promise((r) => (s.closeAllConnections(), s.close(() => r()))) };
@@ -16,7 +16,7 @@ async function friday(): Promise<{ url: string; close: () => Promise<void> }> {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test("a borrowed ACode that stops answering is said gone, once", async () => {
-  const f = await friday();
+  const f = await acode();
   let gone = 0;
   const stop = watchBorrowed(f.url, () => gone++, { everyMs: 50 });
   await wait(300);
@@ -52,7 +52,7 @@ test("a ACode already running on the folder is handed over with its process, so 
   const { tmpdir } = await import("node:os");
   const path = await import("node:path");
   const { startLocal } = await import("../src/local/start.js");
-  const home = await mkdtemp(path.join(tmpdir(), "friday-borrowed-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-borrowed-"));
   const first = await startLocal({ home, port: 0 });
   t.after(async () => {
     await first.close();

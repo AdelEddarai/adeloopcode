@@ -262,7 +262,7 @@ async function claudeState(dir: string): Promise<void> {
     }
     const next = mergeClaudeState(current, from);
     if (JSON.stringify(next) === JSON.stringify(current)) return;
-    const tmp = `${real}.friday-${process.pid}-${Date.now()}.tmp`;
+    const tmp = `${real}.acode-${process.pid}-${Date.now()}.tmp`;
     await writeFile(tmp, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
     await rename(tmp, real).catch(async (e) => {
       await rm(tmp, { force: true });

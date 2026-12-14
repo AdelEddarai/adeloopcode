@@ -8,7 +8,7 @@ import { MAIN_LANE, type EventBody, type SessionEvent } from "../src/types.js";
 
 const ada = { id: "ada", name: "Ada", kind: "human" as const };
 const kit = { id: "agent:kit", name: "Kit", kind: "agent" as const };
-const friday = { id: "friday", name: "ACode", kind: "system" as const };
+const acode = { id: "acode", name: "ACode", kind: "system" as const };
 let seq = 0;
 const ev = (actor: SessionEvent["actor"], body: EventBody, lane = MAIN_LANE): SessionEvent => ({ seq: ++seq, ts: seq, actor, body, ...(lane !== MAIN_LANE ? { lane } : {}) }) as SessionEvent;
 const say = (actor: SessionEvent["actor"], text: string, more: Record<string, unknown> = {}) => ev(actor, { type: "instruction", text, interrupt: false, attachments: [], ...more } as EventBody);
@@ -32,31 +32,31 @@ test("what a person slipped into a turn is owed until it is checked on; one the 
   seq = 0;
   const a = say(ada, "fix the cart");
   const started = ev(ada, { type: "run.started", causedBy: a.seq } as EventBody);
-  const d0 = ev(friday, { type: "instructions.delivered", seqs: [a.seq], turn: "t1" } as EventBody);
+  const d0 = ev(acode, { type: "instructions.delivered", seqs: [a.seq], turn: "t1" } as EventBody);
   const b = say(ada, "also the receipts");
-  const db = ev(friday, { type: "instructions.delivered", seqs: [b.seq], steer: true } as EventBody);
+  const db = ev(acode, { type: "instructions.delivered", seqs: [b.seq], steer: true } as EventBody);
   const m = say(kit, "tests are flaky");
-  const dm = ev(friday, { type: "instructions.delivered", seqs: [m.seq], steer: true } as EventBody);
+  const dm = ev(acode, { type: "instructions.delivered", seqs: [m.seq], steer: true } as EventBody);
   const c = say(ada, "and the docs");
-  const dc = ev(friday, { type: "instructions.delivered", seqs: [c.seq], steer: true } as EventBody);
-  const back = ev(friday, { type: "instructions.requeued", seqs: [c.seq], steer: true } as EventBody);
+  const dc = ev(acode, { type: "instructions.delivered", seqs: [c.seq], steer: true } as EventBody);
+  const back = ev(acode, { type: "instructions.requeued", seqs: [c.seq], steer: true } as EventBody);
   let events = [a, started, d0, b, db, m, dm, c, dc, back];
   assert.deepEqual(steeredOwed(events, MAIN_LANE), [b.seq], "the person's, taken, not the agent's, not the one put back");
   // A teammate's message slipped into a turn that then failed goes back too (agents), never ACode's own.
   const km = say(kit, "can you check the flaky test?", { mesh: { id: "k1", kind: "ask", fromLane: "lk", fromName: "Kit", toName: "Ada", hop: 1, by: null } });
-  const dk = ev(friday, { type: "instructions.delivered", seqs: [km.seq], steer: true } as EventBody);
+  const dk = ev(acode, { type: "instructions.delivered", seqs: [km.seq], steer: true } as EventBody);
   const fm = say({ id: "agent", name: "ACode", kind: "agent" }, "The board is stuck", { mesh: { id: "f1", kind: "tell", fromLane: "x", fromName: "ACode", toName: "Ada", hop: 1, by: null } });
-  const df = ev(friday, { type: "instructions.delivered", seqs: [fm.seq], steer: true } as EventBody);
+  const df = ev(acode, { type: "instructions.delivered", seqs: [fm.seq], steer: true } as EventBody);
   assert.deepEqual(steeredOwed([...events, km, dk, fm, df], MAIN_LANE, true), [b.seq, km.seq]);
   assert.deepEqual(steeredOwed([...events, km, dk, fm, df], MAIN_LANE), [b.seq], "the check at a run's end asks only after the person's");
   const note = owedNote(events, [b.seq]);
   assert.ok(note.startsWith(OWED_HEAD));
   assert.match(note, /Ada: also the receipts/);
   const d = say(ada, "and the changelog");
-  const dd = ev(friday, { type: "instructions.delivered", seqs: [d.seq], steer: true } as EventBody);
+  const dd = ev(acode, { type: "instructions.delivered", seqs: [d.seq], steer: true } as EventBody);
   assert.match(owedNote([...events, d, dd], [b.seq, d.seq]), /in this order:\n1\. Ada: also the receipts\n2\. Ada: and the changelog/);
   // Checked on: owed no longer, until something new is slipped in.
-  const check = say(friday, note, { keepGoing: true });
+  const check = say(acode, note, { keepGoing: true });
   events = [...events, check];
   assert.deepEqual(steeredOwed(events, MAIN_LANE), []);
   assert.deepEqual(steeredOwed([...events, d, dd], MAIN_LANE), [d.seq]);
@@ -69,7 +69,7 @@ test("a server gone mid-turn puts back everything the turn held, not only the la
   const a = say(ada, "fix the cart");
   const b = say(ada, "also the receipts");
   const c = say(ada, "and the docs");
-  const events = [a, ev(ada, { type: "run.started", causedBy: a.seq } as EventBody), ev(friday, { type: "instructions.delivered", seqs: [a.seq], turn: "t1" } as EventBody), b, ev(friday, { type: "instructions.delivered", seqs: [b.seq], steer: true } as EventBody), c, ev(friday, { type: "instructions.delivered", seqs: [c.seq], steer: true } as EventBody)];
+  const events = [a, ev(ada, { type: "run.started", causedBy: a.seq } as EventBody), ev(acode, { type: "instructions.delivered", seqs: [a.seq], turn: "t1" } as EventBody), b, ev(acode, { type: "instructions.delivered", seqs: [b.seq], steer: true } as EventBody), c, ev(acode, { type: "instructions.delivered", seqs: [c.seq], steer: true } as EventBody)];
   assert.deepEqual(cutTurnOf(events, MAIN_LANE), { seqs: [a.seq, b.seq, c.seq], turn: "t1" });
 });
 

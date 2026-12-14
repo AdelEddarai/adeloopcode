@@ -345,7 +345,7 @@ export const severityWord = (s: ReviewFinding["severity"]): string => SEV[s];
 
 // ── what the checkout is of ─────────────────────────────────────────────────────────────────────────────────────────────
 
-/** What a pull request's checkout keeps, in the copy's own git folder (friday-pr.json), for the IDE and the runner to read. */
+/** What a pull request's checkout keeps, in the copy's own git folder (acode-pr.json), for the IDE and the runner to read. */
 export interface PrContext {
   url: string;
   owner: string;

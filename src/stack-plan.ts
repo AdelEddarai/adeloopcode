@@ -6,7 +6,7 @@
  */
 
 /** The fence the agent ends its proposal with: read by the chat (StackCard). */
-export const STACK_FENCE = "friday-stack";
+export const STACK_FENCE = "acode-stack";
 
 export { BIG_FILES, BIG_LINES, isBig } from "./stack-big.js";
 const MAX_PARTS = 12;

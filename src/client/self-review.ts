@@ -14,7 +14,7 @@ export interface Finding {
 }
 
 /** The fence the agent ends its report with: read by the chat (SelfReviewCard) and the IDE's comment threads. */
-export const REVIEW_FENCE = "friday-review";
+export const REVIEW_FENCE = "acode-review";
 
 const FORMAT = `End your report with one fenced block, \`\`\`${REVIEW_FENCE}, holding one JSON object, {"files": how many files you went over, "findings": an array with one object per finding: {"title": a short name, "severity": "bug" | "security" | "test" | "style" | "for-you", "status": "fixed" | "open", "detail": one plain line, "file": the file's path, "line": the line number}}. Use "for-you" for what only I can decide. Leave "file" empty and "line" 0 when a finding has none. An empty findings array if you found nothing.`;
 

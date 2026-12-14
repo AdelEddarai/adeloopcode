@@ -9,7 +9,7 @@
  * Each frame after the first carries only the box that changed, with what stayed the same left transparent, which is what keeps a
  * scrolling walk of a page under a few megabytes; a frame that changed nothing just lengthens the one before it.
  */
-export const GIF_JS = String.raw`function fridayGif(W, H, samples, fixed) {
+export const GIF_JS = String.raw`function acodeGif(W, H, samples, fixed) {
   // The palette: 255 colours (the 256th is "unchanged"), the overlay's first, then the clip's commonest, spread so near-twins don't crowd out an accent.
   const counts = new Uint32Array(32768);
   for (const px of samples) for (let i = 0; i < px.length; i += 12) counts[((px[i] >> 3) << 10) | ((px[i + 1] >> 3) << 5) | (px[i + 2] >> 3)]++;
@@ -115,7 +115,7 @@ export interface GifMaker {
 
 /** The same encoder for Node: frames as RGBA, the palette from `samples`. */
 export function gifMaker(width: number, height: number, samples: (Uint8Array | Uint8ClampedArray)[]): GifMaker {
-  return new Function(`${GIF_JS}; return fridayGif;`)()(width, height, samples, GIF_FIXED) as GifMaker;
+  return new Function(`${GIF_JS}; return acodeGif;`)()(width, height, samples, GIF_FIXED) as GifMaker;
 }
 
 /** A GIF's size for a clip: about 800 wide (never wider than it was recorded), its height to scale. */

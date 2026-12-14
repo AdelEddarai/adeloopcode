@@ -15,9 +15,9 @@ async function hub(t: test.TestContext) {
   const wss = new WebSocketServer({ noServer: true });
   server.on("upgrade", (req, sock, head) => {
     // As the device listener hands a paired computer's link over (local/phone.ts).
-    req.headers["x-friday-via"] = "computer";
-    req.headers["x-friday-device"] = MINI;
-    req.headers["x-friday-device-name"] = "Mac%20mini";
+    req.headers["x-acode-via"] = "computer";
+    req.headers["x-acode-device"] = MINI;
+    req.headers["x-acode-device-name"] = "Mac%20mini";
     wss.handleUpgrade(req, sock, head, (ws) => links.accept(ws, req));
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));

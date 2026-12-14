@@ -10,7 +10,7 @@ const win = process.platform === "win32";
 const noFakeGh = win && "a stand-in gh can't be put on PATH on Windows";
 // Real git against a bare "origin" on disk, and a stand-in gh (e2e/fixtures/fake-gh.mjs) that remembers every call.
 // A folder name with a space in it: nothing in the runner may rely on paths without one.
-const sandbox = realpathSync(mkdtempSync(path.join(tmpdir(), "friday stack ")));
+const sandbox = realpathSync(mkdtempSync(path.join(tmpdir(), "acode stack ")));
 const ghState = path.join(sandbox, "gh.json");
 const oldPath = process.env.PATH;
 const home = path.join(sandbox, "home");

@@ -17,16 +17,16 @@ import { keepPage, takeKeptPage } from "./page-keep.js";
 import { installPointKey } from "./point-key.js";
 
 // On an address that has kept nothing yet (another app had ACode's usual port), the settings kept beside the data first (page-keep.ts).
-// Browser storage kept under friday.* before the rename moves to acode.* once, first of all.
+// Browser storage kept under acode.* before the rename moves to acode.* once, first of all.
 try {
   const moved: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k?.startsWith("friday.")) moved.push(k);
+    if (k?.startsWith("acode.")) moved.push(k);
   }
   for (const k of moved) {
     const v = localStorage.getItem(k);
-    if (v !== null && localStorage.getItem("acode." + k.slice("friday.".length)) === null) localStorage.setItem("acode." + k.slice("friday.".length), v);
+    if (v !== null && localStorage.getItem("acode." + k.slice("acode.".length)) === null) localStorage.setItem("acode." + k.slice("acode.".length), v);
     localStorage.removeItem(k);
   }
 } catch {}

@@ -151,7 +151,7 @@ export const HOST_METHODS = [
   // An automation's script preflight, run in its project (preflight-script.ts), and the same over past events for Try it.
   "preflight.script",
   "preflight.try",
-  // /friday in pull request comments (pr-commands.ts): the comments since a time, and one GitHub call for a job, as the person.
+  // /acode in pull request comments (pr-commands.ts): the comments since a time, and one GitHub call for a job, as the person.
   "gh.prComments",
   "gh.prAct",
   // Ticket → PR and the CI fixer (ship-loop.ts): an issue, a comment, a pull request's checks and logs, a re-run, Merge on a press.
@@ -285,7 +285,7 @@ export const HOST_METHODS = [
   "ios.input",
   // The simulator live, on a page this runner serves on 127.0.0.1 (ios-live.ts).
   "ios.live",
-  // A repo's rules, .friday/rules.md (repo-rules.ts): read for the chat's "Save as a rule" card, changed by it.
+  // A repo's rules, .acode/rules.md (repo-rules.ts): read for the chat's "Save as a rule" card, changed by it.
   "rules.read",
   "rules.write",
   // A repo's way of working (spec 26 item 3, repo-ways.ts): its commands, PR template, commit style and CODEOWNERS.
@@ -311,7 +311,7 @@ export const HOST_METHODS = [
   // A web walk of a check (runner/walk.ts, spec 19): one width walked and recorded, and the project's e2e specs read for its planner.
   "walk.run",
   "walk.context",
-  // A proof clip's GIF into a pull request's description, kept on the repository's friday-proof branch (runner/pr-proof.ts).
+  // A proof clip's GIF into a pull request's description, kept on the repository's acode-proof branch (runner/pr-proof.ts).
   "pr.proof",
   "background.stop",
   // One command an agent of yours is running, stopped from the Tasks tab (stop-command.ts).
@@ -1674,7 +1674,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       }
       return { models: [] };
     }
-    // The new-thread page's sandbox panel (sandbox-manage.ts; Arun, 2026-11-30: "spin up and manage the sandboxes within friday"):
+    // The new-thread page's sandbox panel (sandbox-manage.ts; Arun, 2026-11-30: "spin up and manage the sandboxes within acode"):
     // how Docker, the image, the tools' sign-in and each lane's sandbox stand, and what it can do to them.
     case "sandbox.status":
       return await sandboxStatus(str(params.folder, 600) || undefined);

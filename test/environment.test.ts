@@ -6,7 +6,7 @@ import test from "node:test";
 
 /** A session's environment on someone's computer (runner/environment.ts): what is kept for a folder, and what is said of it. */
 
-const home = mkdtempSync(path.join(os.tmpdir(), "friday-env-home-"));
+const home = mkdtempSync(path.join(os.tmpdir(), "acode-env-home-"));
 process.env.HOME = home;
 // Windows finds the home folder through USERPROFILE.
 process.env.USERPROFILE = home;
@@ -38,13 +38,13 @@ test("variables kept for a folder reach what runs there, never over PATH or HOME
 test("what is kept is the owner's alone, in their home, never in the folder", () => {
   const dir = project();
   saveEnvironment(dir, { vars: { KEY: "v" } });
-  const kept = path.join(home, ".friday", "environments");
+  const kept = path.join(home, ".acode", "environments");
   // Windows has no Unix modes to read: there it's the profile folder's own permissions that keep it the owner's.
   if (process.platform !== "win32") {
     assert.equal(statSync(kept).mode & 0o777, 0o700);
     for (const f of readdirSync(kept)) assert.equal(statSync(path.join(kept, f)).mode & 0o777, 0o600, `${f} is read by its owner only`);
   } else assert.ok(statSync(kept).isDirectory());
-  for (const f of ["env", ".friday.json", "environment.json"]) assert.throws(() => statSync(path.join(dir, f)), { code: "ENOENT" }, `nothing written in the folder (${f})`);
+  for (const f of ["env", ".acode.json", "environment.json"]) assert.throws(() => statSync(path.join(dir, f)), { code: "ENOENT" }, `nothing written in the folder (${f})`);
 });
 
 test("a separate copy of a repository shares its settings", () => {

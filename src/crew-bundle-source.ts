@@ -6,14 +6,14 @@ import { openLink, parseLink } from "./drop-link.js";
 
 /**
  * Where a crew file comes from, besides a file picked or text pasted (crew-bundle.ts): a project that keeps its crew in
- * `.friday/friday-crew.json`, on this computer or on GitHub. A team commits its crew once and everyone adds it from the repo.
+ * `.acode/acode-crew.json`, on this computer or on GitHub. A team commits its crew once and everyone adds it from the repo.
  *
  * Only reads, and only that one file name (or a .json address given in full), never more than a crew could be. Nothing is added
  * here: the text goes back to Add a crew, which shows it in full first, as any other.
  */
 
 /** Where in a project a crew is looked for, in order. */
-export const BUNDLE_PLACES = [`.friday/${BUNDLE_FILE}`, BUNDLE_FILE];
+export const BUNDLE_PLACES = [`.acode/${BUNDLE_FILE}`, BUNDLE_FILE];
 
 export async function bundleTextFrom(
   where: string,
@@ -73,5 +73,5 @@ async function fromFolder(
     if (s.size > BUNDLE_MAX_BYTES) return "That file is too big to be a crew.";
     return { text: await readFile(f, "utf8"), from: f };
   }
-  return `There's no ${BUNDLE_FILE} in ${dir} (looked in .friday and the folder itself).`;
+  return `There's no ${BUNDLE_FILE} in ${dir} (looked in .acode and the folder itself).`;
 }

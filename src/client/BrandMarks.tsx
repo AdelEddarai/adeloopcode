@@ -14,7 +14,7 @@
  * 2026-10-29: "can we bring back some for the coding tool icons like their actual icons like claude should be that orange").
  */
 
-import { MARK_DARK, MARK_LIGHT } from "./friday-mark.js";
+import { MARK_DARK, MARK_LIGHT } from "./acode-mark.js";
 import { BotIcon, FactoryIcon, HeartIcon, UsersIcon } from "lucide-react";
 import { ENGINE_NAMES, type EngineTool } from "../types.js";
 import { useId, type ReactNode } from "react";
@@ -113,9 +113,9 @@ export function AntigravityMark({ size = 16, className }: MarkProps) {
  * as a missing image rather than as "this one is ours".
  */
 export function ACodeMark({ size = 16, className }: MarkProps) {
-  // The company mark itself since the new logo (friday-mark.ts), in the colour of the row around it.
+  // The company mark itself since the new logo (acode-mark.ts), in the colour of the row around it.
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={`friday-mark${className ? ` ${className}` : ""}`} fill="currentColor">
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={`acode-mark${className ? ` ${className}` : ""}`} fill="currentColor">
       <path className="fm-light" d={MARK_LIGHT} />
       <path className="fm-dark" d={MARK_DARK} />
     </svg>

@@ -18,7 +18,7 @@ const has = (() => {
   }
 })();
 const skip = !has && "ffmpeg with libx264 isn't installed";
-const dir = has ? mkdtempSync(path.join(os.tmpdir(), "friday-mp4-")) : "";
+const dir = has ? mkdtempSync(path.join(os.tmpdir(), "acode-mp4-")) : "";
 const make = (name: string, flags: string[]) => {
   const f = path.join(dir, name);
   // 3 seconds at 15 frames a second, keyframes every second, as a recorder's would be.

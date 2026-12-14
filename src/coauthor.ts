@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 /**
- * ACode as a co-author on the commits made through it (Arun, 2026-12-07: "look into adding a friday collaborator thing too"), as
+ * ACode as a co-author on the commits made through it (Arun, 2026-12-07: "look into adding a acode collaborator thing too"), as
  * Claude Code and Cursor are: a Co-authored-by line whose email belongs to ACode's GitHub account, so the repo's Contributors list
  * shows ACode. On unless the person turns it off (Settings › Agents), kept in ~/.acode/git.json.
  */
@@ -33,7 +33,7 @@ export const coauthorFile = file;
 /** A commit message with ACode's line at its end, once: as a trailer, after a blank line. */
 export function withACodeTrailer(message: string, on = coauthorOn()): string {
   const m = message.trimEnd();
-  if (!on || !m || new RegExp(`^co-authored-by:\\s*(?:acode|friday)\\b`, "im").test(m)) return m;
+  if (!on || !m || new RegExp(`^co-authored-by:\\s*(?:acode|acode)\\b`, "im").test(m)) return m;
   // Already ends in trailers (another Co-authored-by, Signed-off-by): ACode's joins them, no blank line between.
   const last = m.split("\n").at(-1) ?? "";
   return /^[A-Za-z-]+: .+/.test(last) && m.includes("\n\n") ? `${m}\n${ACODE_TRAILER}` : `${m}\n\n${ACODE_TRAILER}`;

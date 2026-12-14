@@ -1,7 +1,7 @@
 /**
  * Crew mates' screens, as this window knows them (Arun, 2026-11-30, the crew powers: "4 · A screen you can watch"): which mate has a
  * page open, what it is doing on it this moment, and who holds it. The desktop app asks for a screen when a mate opens its first page
- * and tells each step (local/desktop-browser.ts, friday:screen-open and friday:screen-act); the page itself is drawn by ScreenHost
+ * and tells each step (local/desktop-browser.ts, acode:screen-open and acode:screen-act); the page itself is drawn by ScreenHost
  * (MateScreen.tsx), loaded only once there is one. Small and always loaded: the "On screen" dot on a mate's row and the tab beside
  * its chat read it from anywhere.
  *

@@ -90,7 +90,7 @@ export function doingWords(d: { name: string; target?: string }): string {
       if (art === "note") return t ? `Writing a note on ${cut(t, 36)}` : "Writing a note";
       if (art === "list") return "Looking at the room's work";
       if (/(?:^|__)room_plan$/.test(d.name)) return "Planning the room's work";
-      // ACode's browser (browser-driver.ts): "Browsing github.com", not "Using friday".
+      // ACode's browser (browser-driver.ts): "Browsing github.com", not "Using acode".
       if (/(?:^|__|\.)browser$/i.test(d.name)) return t && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+/i.test(t) ? `Browsing ${host(t)}` : "Browsing";
       if (d.name.startsWith("mcp__")) return `Using ${d.name.split("__")[1] ?? "a tool"}`;
       if (SUBAGENT.test(d.name)) return t ? `Sending off a subagent: ${cut(t, 40)}` : "Sending off a subagent";
@@ -225,7 +225,7 @@ export function workingStep(agents: readonly { state: string; doing?: { name: st
   return a ? liveWords(a) : null;
 }
 
-/** Which of the artifacts' tools (artifacts.ts) a tool is, by its name as any coding tool gives it ("mcp__friday__edit_artifact"). */
+/** Which of the artifacts' tools (artifacts.ts) a tool is, by its name as any coding tool gives it ("mcp__acode__edit_artifact"). */
 export function artifactAct(tool: string): "make" | "edit" | "note" | "read" | "list" | null {
   const m = /(?:^|__|\.|\/)(make|edit|note|read)_artifact$/i.exec(tool) ?? /(?:^|__|\.|\/)(list)_artifacts$/i.exec(tool);
   if (!m && /(?:^|__|\.|\/)update_table$/i.test(tool)) return "edit";

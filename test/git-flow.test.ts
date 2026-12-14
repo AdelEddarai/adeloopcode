@@ -11,7 +11,7 @@ import { midwayLabel, nextStep, type StepInput } from "../src/client/git-flow.js
 const git = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();
 
 async function setup(t: test.TestContext): Promise<{ r: string; other: string; bare: string }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-gitflow-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-gitflow-"));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const bare = path.join(dir, "remote.git");
   const r = path.join(dir, "soak");
@@ -29,7 +29,7 @@ async function setup(t: test.TestContext): Promise<{ r: string; other: string; b
   git(r, "commit", "-qm", "init");
   git(r, "remote", "add", "origin", bare);
   git(r, "push", "-q", "-u", "origin", "main");
-  git(r, "switch", "-q", "-c", "friday/soak-rounding");
+  git(r, "switch", "-q", "-c", "acode/soak-rounding");
   git(dir, "clone", "-q", bare, other);
   git(other, "config", "user.email", "other@example.com");
   git(other, "config", "user.name", "Other");
@@ -76,7 +76,7 @@ test("only what is staged is committed; the rest stays as it was", async (t) => 
   await assert.rejects(commitStaged(r, "  "), /Write a commit message/);
   const c = await commitStaged(r, "Round to 4");
   assert.equal(c.files, 1);
-  assert.equal(c.branch, "friday/soak-rounding");
+  assert.equal(c.branch, "acode/soak-rounding");
   s = await flowStatusOf(r);
   assert.deepEqual(s.untracked, ["notes.md"]);
   assert.equal(git(r, "log", "-1", "--format=%s"), "Round to 4");
@@ -109,7 +109,7 @@ test("publish, push, fetch, then sync merges in the other side and pushes", asyn
   assert.equal(s.ahead, 0);
   // Someone else pushes to the same branch; we commit too: one behind, one ahead.
   git(other, "fetch", "-q");
-  git(other, "switch", "-q", "friday/soak-rounding");
+  git(other, "switch", "-q", "acode/soak-rounding");
   await writeFile(path.join(other, "b.txt"), "b\n");
   git(other, "add", "b.txt");
   git(other, "commit", "-qm", "Add b");
@@ -136,7 +136,7 @@ test("a sync that clashes stops with the files; Continue waits for them, Abort p
   const { r, other } = await setup(t);
   await pushOf(r);
   git(other, "fetch", "-q");
-  git(other, "switch", "-q", "friday/soak-rounding");
+  git(other, "switch", "-q", "acode/soak-rounding");
   await writeFile(path.join(other, "soak.py"), "def soak(x):\n    return round(x, 3)\n");
   git(other, "commit", "-qam", "Round to 3");
   git(other, "push", "-q");

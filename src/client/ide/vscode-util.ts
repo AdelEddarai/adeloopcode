@@ -20,10 +20,10 @@ export interface VsStatus {
   running: { url: string; root: string; ready?: boolean } | null;
 }
 
-export type Editor = "vscode" | "friday";
+export type Editor = "vscode" | "acode";
 
 /** The stored choice as an editor: VS Code unless ACode's own was picked. */
-export const editorOf = (saved: string | null | undefined): Editor => (saved === "friday" ? "friday" : "vscode");
+export const editorOf = (saved: string | null | undefined): Editor => (saved === "acode" ? "acode" : "vscode");
 
 /** A size in the units a person reads: 214 MB, 1.2 GB. Megabytes are 1000 × 1000 here, as the download's own size is quoted. */
 export function formatBytes(n: number | null | undefined): string {
@@ -51,16 +51,16 @@ export function progressOf(p: NonNullable<VsStatus["installing"]>): { fraction: 
   return { fraction, line: `${word} · ${formatBytes(p.received)} of ${formatBytes(p.total)}` };
 }
 
-export type CodeView = "loading" | "friday" | "install" | "vscode";
+export type CodeView = "loading" | "acode" | "install" | "vscode";
 
 /**
  * Which view fills Code. ACode's editor when it is the choice, or where VS Code can't run (said in `note`); while the first look
  * at the runner is out, a loading state rather than a flash of the wrong view.
  */
 export function chooseView(a: { editor: Editor; status: VsStatus | null; failed?: boolean }): { view: CodeView; note: string } {
-  if (a.editor === "friday") return { view: "friday", note: "" };
-  if (!a.status) return a.failed ? { view: "friday", note: "ACode couldn't reach this computer's runner. Restart ACode and open Code again." } : { view: "loading", note: "" };
-  if (!a.status.supported) return { view: "friday", note: `ACode IDE has no build for this computer (${a.status.platform || "unknown"}).` };
+  if (a.editor === "acode") return { view: "acode", note: "" };
+  if (!a.status) return a.failed ? { view: "acode", note: "ACode couldn't reach this computer's runner. Restart ACode and open Code again." } : { view: "loading", note: "" };
+  if (!a.status.supported) return { view: "acode", note: `ACode IDE has no build for this computer (${a.status.platform || "unknown"}).` };
   return { view: a.status.installed ? "vscode" : "install", note: "" };
 }
 
@@ -157,7 +157,7 @@ export function sameRoot(a: string, b: string): boolean {
 
 /** A failure text as a plain sentence for the person: the browser's own wording for a dropped connection is not one. */
 export function plainTrouble(text: string): string {
-  if (/failed to fetch|networkerror|load failed|couldn't reach friday/i.test(text)) return "ACode couldn't reach this computer's runner. Check that ACode is still running, then try again.";
+  if (/failed to fetch|networkerror|load failed|couldn't reach acode/i.test(text)) return "ACode couldn't reach this computer's runner. Check that ACode is still running, then try again.";
   return text || "Something went wrong.";
 }
 

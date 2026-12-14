@@ -24,7 +24,7 @@ export const SAME_CALL = 4;
 
 const EDITS = new Set(["edit", "write", "write_file", "edit_file", "apply_patch", "create_file", "delete_file"]);
 /**
- * Working on a browser page: Friday's own Browser panel, ACode for Chrome, or any other browser tool, whatever the action. A page
+ * Working on a browser page: ACode's own Browser panel, ACode for Chrome, or any other browser tool, whatever the action. A page
  * changes without any file here changing (it reloads, the app it shows moves on, a person clicks in it), so reading it again is
  * watching it, and pressing a key or clicking again is working through it (a list a row at a time, a slow button), never a loop
  * (Arun, 2026-11-16: "Stopped: it did browser read 4 times with nothing changed in between ... get rid of this since it is viewing

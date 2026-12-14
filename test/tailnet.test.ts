@@ -69,10 +69,10 @@ test("each machine says what ACode knows of it and the one thing that can be don
   const v = Object.fromEntries(
     viewPeers(t, { linked: [{ id: "0123456789abcdef", address: "100.101.1.3", name: "Build box" }], nearby: [{ id: "abcdabcdabcdabcd", address: "100.101.1.2" }], listening: new Set() }).map((p) => [p.name, p]),
   );
-  assert.equal(v["build-box"]!.friday, "linked");
+  assert.equal(v["build-box"]!.acode, "linked");
   assert.equal(v["build-box"]!.computer, "0123456789abcdef");
   assert.equal(v["build-box"]!.action, null);
-  assert.equal(v["mac-mini"]!.friday, "open", "its page answered nearby at its tailnet address");
+  assert.equal(v["mac-mini"]!.acode, "open", "its page answered nearby at its tailnet address");
   assert.equal(v["mac-mini"]!.action, "link");
   assert.equal(v["mac-mini"]!.nearbyId, "abcdabcdabcdabcd");
   assert.equal(v["sams-laptop"]!.action, null, "never someone else's");
@@ -86,11 +86,11 @@ test("each machine says what ACode knows of it and the one thing that can be don
   // No ACode found on a Linux or Mac: set up over SSH; on Windows: the command to paste.
   const none = Object.fromEntries(viewPeers(t, { linked: [], nearby: [], listening: new Set(["100.101.1.3"]) }).map((p) => [p.name, p]));
   assert.equal(none["mac-mini"]!.action, "ssh");
-  assert.equal(none["build-box"]!.friday, "listening");
+  assert.equal(none["build-box"]!.acode, "listening");
   const win = parseStatus({ ...STATUS, Peer: { x: { ...STATUS.Peer["nodekey:f"], Online: true } } });
   assert.equal(viewPeers(win, { linked: [], nearby: [], listening: new Set() })[0]!.action, "command");
   // Linked by its host name when its address isn't the tailnet one (it linked over the Wi-Fi).
-  assert.equal(viewPeers(t, { linked: [{ id: "fedcba9876543210", address: "192.168.1.9", host: "mac-mini.local" }], nearby: [], listening: new Set() }).find((p) => p.name === "mac-mini")!.friday, "linked");
+  assert.equal(viewPeers(t, { linked: [{ id: "fedcba9876543210", address: "192.168.1.9", host: "mac-mini.local" }], nearby: [], listening: new Set() }).find((p) => p.name === "mac-mini")!.acode, "linked");
 });
 
 test("nearby asks only your online machines that can run ACode, by IPv4", () => {

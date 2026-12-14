@@ -6,7 +6,7 @@ import "./rule-card.css";
 
 /**
  * "Save as a rule": under a message of yours that states a convention in this repo ("we use pnpm, not npm", "never X"), a small card
- * offers to keep it in .friday/rules.md, where every coding tool in the repo follows it (Arun, 2026-11-19: "correct the agent once
+ * offers to keep it in .acode/rules.md, where every coding tool in the repo follows it (Arun, 2026-11-19: "correct the agent once
  * ... and it becomes a rule every tool follows"). Nothing is saved without a press, and what is saved shows with Edit and Undo for as
  * long as the chat is open. What the card did is remembered here, by message, so a reload shows the same.
  */

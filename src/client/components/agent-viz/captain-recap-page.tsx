@@ -24,7 +24,7 @@ type Plan = {
   report?: string;
   final?: { status: string; why?: string };
   round?: number;
-  verdict?: { met: boolean; why?: string; criteria?: { text: string; ok: boolean; proof?: string; friday?: { cmd: string; ok: boolean; out?: string } }[] };
+  verdict?: { met: boolean; why?: string; criteria?: { text: string; ok: boolean; proof?: string; acode?: { cmd: string; ok: boolean; out?: string } }[] };
   assumed?: string[];
   shipped?: { how: string; branch?: string; sha?: string; pushed?: boolean; prUrl?: string; error?: string };
 };
@@ -284,13 +284,13 @@ export default function CaptainRecapPage({ identity, m, a, open, onBack }: { ide
                       <span className="crp-crit-t">
                         {c.text}
                         {/* With ACode's own run beside it, only the Captain's words (the badge says what ACode ran). */}
-                        {((p) => p && <em>{p}</em>)("friday" in c && c.friday ? (c.proof ?? "").replace(/^ACode ran `[^`]*` and it (?:passes|failed)(?:\. | \(the Captain said: )?/, "").replace(/\)$/, "") : c.proof)}
+                        {((p) => p && <em>{p}</em>)("acode" in c && c.acode ? (c.proof ?? "").replace(/^ACode ran `[^`]*` and it (?:passes|failed)(?:\. | \(the Captain said: )?/, "").replace(/\)$/, "") : c.proof)}
                         {/* ACode's own run of its check (managers-run judged), its output's end on hover. */}
-                        {"friday" in c && c.friday && (
-                          <span className={`crp-ran ${c.friday.ok ? "ok" : "bad"}`} title={c.friday.out ?? ""}>
+                        {"acode" in c && c.acode && (
+                          <span className={`crp-ran ${c.acode.ok ? "ok" : "bad"}`} title={c.acode.out ?? ""}>
                             <Icon name="terminal" size={11} />
-                            <code>{c.friday.cmd}</code>
-                            {c.friday.ok ? "passes" : "fails"}
+                            <code>{c.acode.cmd}</code>
+                            {c.acode.ok ? "passes" : "fails"}
                           </span>
                         )}
                       </span>

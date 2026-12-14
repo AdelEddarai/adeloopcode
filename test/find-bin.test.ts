@@ -10,8 +10,8 @@ import { findBin, loginStatusCached } from "../src/runner/adapters.js";
  * answer: the first folder that has the program still wins.
  */
 test("the earlier folder on PATH wins when two have the same program, and a missing one is null", async (t) => {
-  const a = await mkdtemp(path.join(tmpdir(), "friday-bin-a-"));
-  const b = await mkdtemp(path.join(tmpdir(), "friday-bin-b-"));
+  const a = await mkdtemp(path.join(tmpdir(), "acode-bin-a-"));
+  const b = await mkdtemp(path.join(tmpdir(), "acode-bin-b-"));
   const was = { PATH: process.env.PATH, bin: process.env.ACODE_CODEX_BIN };
   t.after(async () => {
     process.env.PATH = was.PATH;
@@ -41,7 +41,7 @@ test("a sign-in answer is shared by everyone asking at once, and looked up only 
 });
 
 test("signed in is answered at once, and looked at again behind that answer once it is ten minutes old", async (t) => {
-  const d = await mkdtemp(path.join(tmpdir(), "friday-login-"));
+  const d = await mkdtemp(path.join(tmpdir(), "acode-login-"));
   t.after(() => rm(d, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   // A stand-in for `claude auth status --json`, which says what the file says and counts how often it was asked.
   const bin = path.join(d, "claude.mjs");

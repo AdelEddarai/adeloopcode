@@ -10,7 +10,7 @@ import type { DiffFile } from "./types.js";
  */
 
 /** Folders and files coding tools and their installers write for themselves: skills, settings, caches. */
-const TOOL_PATH = /(^|\/)(?:\.claude|\.agents|\.cursor|\.codex|\.gemini|\.windsurf|\.kiro|\.continue|\.aider[^/]*|\.friday[^/]*|node_modules|__pycache__|\.venv|\.pytest_cache|\.mypy_cache|\.ruff_cache)\/|(^|\/)(?:skills-lock\.json|\.DS_Store|\.aider[^/]*)$/;
+const TOOL_PATH = /(^|\/)(?:\.claude|\.agents|\.cursor|\.codex|\.gemini|\.windsurf|\.kiro|\.continue|\.aider[^/]*|\.acode[^/]*|node_modules|__pycache__|\.venv|\.pytest_cache|\.mypy_cache|\.ruff_cache)\/|(^|\/)(?:skills-lock\.json|\.DS_Store|\.aider[^/]*)$/;
 /** A lockfile, and the manifest whose change makes its change part of the work. */
 const LOCKS: [RegExp, string[]][] = [
   [/(^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$/, ["package.json"]],

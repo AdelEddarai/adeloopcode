@@ -11,7 +11,7 @@ export const soloWindow = (): boolean => typeof location !== "undefined" && new 
 /** Open a session in its own window, or bring the one it has forward. */
 export function openSessionWindow(sid: string, invite: string): void {
   const url = `/?session=${encodeURIComponent(sid)}&invite=${encodeURIComponent(invite)}&window=solo`;
-  const w = window.open(url, `friday-session-${sid}`, "popup,width=1040,height=820");
+  const w = window.open(url, `acode-session-${sid}`, "popup,width=1040,height=820");
   w?.focus();
 }
 

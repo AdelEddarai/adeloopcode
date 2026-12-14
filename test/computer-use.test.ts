@@ -56,7 +56,7 @@ test("text for Windows' PowerShell goes as ASCII, any character escaped, and rea
 });
 
 test("off on a computer until its owner turns it on", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-cu-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-cu-"));
   const was = process.env.ACODE_STATE_DIR;
   process.env.ACODE_STATE_DIR = dir;
   try {
@@ -116,7 +116,7 @@ test("only the owner's work drives their computer: not a teammate's message give
 });
 
 test("an action points at the screen the agent saw: with none yet, nothing is done and it's shown one", async () => {
-  const steps = path.join(await mkdtemp(path.join(tmpdir(), "friday-cu-")), "steps");
+  const steps = path.join(await mkdtemp(path.join(tmpdir(), "acode-cu-")), "steps");
   process.env.ACODE_COMPUTER_FAKE = steps;
   try {
     const first = await act({ action: "click", x: 5, y: 5 }, null);

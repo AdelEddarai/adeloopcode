@@ -43,7 +43,7 @@ export interface PhonePushKV {
 export type RelaySend = (url: string, body: Record<string, unknown>) => Promise<number>;
 
 /** ACode's push service, unless ACODE_PUSH_RELAY names another (one you run yourself) or says "off". */
-export const DEFAULT_RELAY = "https://www.app.tryfridaywork.com/api/push/relay";
+export const DEFAULT_RELAY = "https://www.app.acode.work/api/push/relay";
 
 export const relayFromEnv = (env: NodeJS.ProcessEnv): string | null => {
   const v = env.ACODE_PUSH_RELAY?.trim();

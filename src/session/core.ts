@@ -1397,8 +1397,8 @@ export class SessionCore {
         // The plan limits ACode's own agents, which cost us something, whoever adds them. Someone's own coding tools run on their machine, any number.
         if (!cmd.engine) {
           const cap = await this.laneCap(state.workspaceId);
-          const friday = state.lanes.filter((l) => !l.engine && !state.engines[l.id]?.tool).length;
-          if (friday >= cap) {
+          const acode = state.lanes.filter((l) => !l.engine && !state.engines[l.id]?.tool).length;
+          if (acode >= cap) {
             return fail("ACode's own agents aren't part of this edition: add your own Claude Code, Codex, Cursor or another coding tool instead.");
           }
         }

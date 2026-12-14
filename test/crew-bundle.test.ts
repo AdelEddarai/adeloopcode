@@ -104,26 +104,26 @@ test("what leaves is the crew, not this computer: no folders, accounts, own mode
 test("a file that isn't a crew, or is from a newer ACode, says so", () => {
   assert.match(readBundle("{nope") as string, /isn't JSON/);
   assert.match(
-    readBundle({ friday: "other" }) as string,
+    readBundle({ acode: "other" }) as string,
     /isn't a ACode crew/,
   );
   assert.match(
     readBundle({
-      friday: "crew",
+      acode: "crew",
       version: 99,
       teammates: [{ ref: "m1", name: "A", tool: "claude" }],
     }) as string,
     /newer ACode/,
   );
   assert.match(
-    readBundle({ friday: "crew", version: 1 }) as string,
+    readBundle({ acode: "crew", version: 1 }) as string,
     /nothing in it/,
   );
 });
 
 test("the look before adding: a name you have is yours, someone's own model is left out, everything arrives off", () => {
   const b = readBundle({
-    friday: "crew",
+    acode: "crew",
     version: 1,
     name: "Ship crew",
     teammates: [
@@ -135,7 +135,7 @@ test("the look before adding: a name you have is yours, someone's own model is l
         tool: "codex",
         checkins: [{ text: "Sweep", every: "daily" }],
       },
-      { ref: "m3", name: "Loc", role: "y", tool: "friday" },
+      { ref: "m3", name: "Loc", role: "y", tool: "acode" },
     ],
     workflows: [
       {
@@ -170,7 +170,7 @@ test("the look before adding: a name you have is yours, someone's own model is l
 
 test("on two computers: a crew made on one is added on the other, its workflow pointing at the new teammates, off", async (t) => {
   const boot = async (name: string) => {
-    const home = await mkdtemp(path.join(tmpdir(), `friday-bundle-${name}-`));
+    const home = await mkdtemp(path.join(tmpdir(), `acode-bundle-${name}-`));
     const kv = await localKV(home);
     const app = await createApp({
       port: 0,
@@ -201,7 +201,7 @@ test("on two computers: a crew made on one is added on the other, its workflow p
     ) => {
       const r = await fetch(`${app.url}${p}`, {
         method,
-        headers: { "Content-Type": "application/json", "x-friday-local": "1" },
+        headers: { "Content-Type": "application/json", "x-acode-local": "1" },
         ...(json === undefined ? {} : { body: JSON.stringify(json) }),
       });
       return {
@@ -291,28 +291,28 @@ test("on two computers: a crew made on one is added on the other, its workflow p
   assert.deepEqual(again.body.added, { teammates: 0, workflows: 0, skills: 0 });
 });
 
-test("from a project: .friday/friday-crew.json on this computer or on GitHub, and a plain answer when it isn't there", async (t) => {
+test("from a project: .acode/acode-crew.json on this computer or on GitHub, and a plain answer when it isn't there", async (t) => {
   const { bundleTextFrom } = await import("../src/crew-bundle-source.js");
   const { mkdir, writeFile } = await import("node:fs/promises");
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-bundle-src-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-bundle-src-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await mkdir(path.join(dir, ".friday"));
-  await writeFile(path.join(dir, ".friday", "friday-crew.json"), '{"friday":"crew"}');
-  assert.deepEqual(await bundleTextFrom(dir), { text: '{"friday":"crew"}', from: path.join(dir, ".friday", "friday-crew.json") });
-  assert.match((await bundleTextFrom(path.join(dir, "nope"))) as string, /There's no friday-crew.json/);
+  await mkdir(path.join(dir, ".acode"));
+  await writeFile(path.join(dir, ".acode", "acode-crew.json"), '{"acode":"crew"}');
+  assert.deepEqual(await bundleTextFrom(dir), { text: '{"acode":"crew"}', from: path.join(dir, ".acode", "acode-crew.json") });
+  assert.match((await bundleTextFrom(path.join(dir, "nope"))) as string, /There's no acode-crew.json/);
 
   const asked: string[] = [];
   const github = (async (url: string) => {
     asked.push(url);
-    const there = url.endsWith("/HEAD/friday-crew.json");
-    return { ok: there, status: there ? 200 : 404, text: async () => '{"friday":"crew"}', json: async () => ({}), headers: { get: () => null } };
+    const there = url.endsWith("/HEAD/acode-crew.json");
+    return { ok: there, status: there ? 200 : 404, text: async () => '{"acode":"crew"}', json: async () => ({}), headers: { get: () => null } };
   }) as never;
   const got = await bundleTextFrom("github.com/acme/app", github);
-  assert.deepEqual(got, { text: '{"friday":"crew"}', from: "acme/app/friday-crew.json" });
-  // .friday first, then the top of the repo.
-  assert.deepEqual(asked, ["https://raw.githubusercontent.com/acme/app/HEAD/.friday/friday-crew.json", "https://raw.githubusercontent.com/acme/app/HEAD/friday-crew.json"]);
+  assert.deepEqual(got, { text: '{"acode":"crew"}', from: "acme/app/acode-crew.json" });
+  // .acode first, then the top of the repo.
+  assert.deepEqual(asked, ["https://raw.githubusercontent.com/acme/app/HEAD/.acode/acode-crew.json", "https://raw.githubusercontent.com/acme/app/HEAD/acode-crew.json"]);
   const missing = (async () => ({ ok: false, status: 404, text: async () => "", json: async () => ({}), headers: { get: () => null } })) as never;
-  assert.match((await bundleTextFrom("acme/app", missing)) as string, /There's no friday-crew.json in acme\/app/);
+  assert.match((await bundleTextFrom("acme/app", missing)) as string, /There's no acode-crew.json in acme\/app/);
   const private_ = (async () => ({ ok: false, status: 403, text: async () => "", json: async () => ({}), headers: { get: () => null } })) as never;
   assert.match((await bundleTextFrom("acme/app", private_)) as string, /private repository/);
   assert.match((await bundleTextFrom("not a repo at all")) as string, /doesn't look like a GitHub repository/);

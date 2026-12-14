@@ -77,7 +77,7 @@ export function withNamed(made: readonly MadeFile[], named: readonly MadeFile[])
 const sizeOf = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 /** A crew mate's own bookkeeping, never shown as something it made: its memory, its notes, a tool's own folder. */
-const OWN = /(^|[\\/])(MEMORY\.md|NOTES?\.md)$|(^|[\\/])\.(friday|claude|codex|git|cursor)[\\/]/i;
+const OWN = /(^|[\\/])(MEMORY\.md|NOTES?\.md)$|(^|[\\/])\.(acode|claude|codex|git|cursor)[\\/]/i;
 
 /**
  * The files of a turn, once each: its folder's diff first (what is there now), then whatever it wrote outside that folder, by the

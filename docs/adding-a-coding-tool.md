@@ -1,17 +1,17 @@
 # Adding a Non-ACP Coding Tool Adapter
 
-Friday supports multiple AI coding tools. When a tool natively implements the Agent Client Protocol (ACP), adding it is straightforward using the `acp({...})` helper. However, several major coding assistants—such as **Claude Code**, **Codex**, and **Cursor**—do not speak ACP. Instead, Friday interacts with them by launching their CLI binaries directly, communicating over `stdio`, parsing their output lines, and managing their permission policies.
+ACode supports multiple AI coding tools. When a tool natively implements the Agent Client Protocol (ACP), adding it is straightforward using the `acp({...})` helper. However, several major coding assistants—such as **Claude Code**, **Codex**, and **Cursor**—do not speak ACP. Instead, ACode interacts with them by launching their CLI binaries directly, communicating over `stdio`, parsing their output lines, and managing their permission policies.
 
-This document walks through the architecture of coding tool integration in Friday (evaluated at commit `7abfb71b06c15b4464965fe0107d1e5bde6561c1`). It covers:
+This document walks through the architecture of coding tool integration in ACode (evaluated at commit `7abfb71b06c15b4464965fe0107d1e5bde6561c1`). It covers:
 1. The **three essential places** every new tool must touch (`src/types.ts`, `src/client/BrandMarks.tsx`, and `src/runner/adapters.ts`).
 2. The core non-ACP `Adapter` architecture (auth lifecycle, process spawning, `stdio` streaming, output parsing, and permission mode mappings).
-3. Worked examples from existing tools, including Qwen Code's integration ([PR #10](https://github.com/splashxmoon/friday-code/pull/10)).
+3. Worked examples from existing tools, including Qwen Code's integration ([PR #10](https://github.com/AdelEddarai/adeloopcode/pull/10)).
 
 ---
 
 ## 1. The Three Integration Points
 
-Regardless of whether a tool speaks ACP or uses a custom CLI adapter, registering a new tool in Friday requires entries in three places across the codebase. [PR #10](https://github.com/splashxmoon/friday-code/pull/10) (which added Qwen Code) serves as a canonical reference.
+Regardless of whether a tool speaks ACP or uses a custom CLI adapter, registering a new tool in ACode requires entries in three places across the codebase. [PR #10](https://github.com/AdelEddarai/adeloopcode/pull/10) (which added Qwen Code) serves as a canonical reference.
 
 ### 1.1 Type Definitions and Metadata (`src/types.ts`)
 
@@ -43,7 +43,7 @@ Regardless of whether a tool speaks ACP or uses a custom CLI adapter, registerin
      },
    };
    ```
-3. **Derived Lists**: Friday automatically derives `ENGINE_TOOLS` and `ENGINE_NAMES` from `TOOL_INFO`:
+3. **Derived Lists**: ACode automatically derives `ENGINE_TOOLS` and `ENGINE_NAMES` from `TOOL_INFO`:
    ```typescript
    export const ENGINE_TOOLS = Object.keys(TOOL_INFO) as EngineTool[];
    export const ENGINE_NAMES = Object.fromEntries(
@@ -78,7 +78,7 @@ In `src/client/BrandMarks.tsx`:
 
 ### 1.3 The Runner Adapter (`src/runner/adapters.ts`)
 
-This is where Friday communicates with the tool process.
+This is where ACode communicates with the tool process.
 - For ACP tools: declare an `acp({...})` profile (see Qwen in PR #10, Kilo, or Grok).
 - For non-ACP tools: implement the full `Adapter` interface described below.
 - Finally, register the adapter in `ADAPTERS`:
@@ -125,7 +125,7 @@ export interface Adapter {
 Key fields:
 - **`bins`**: Executable binary names to locate on the host `$PATH` (e.g. `["claude"]`, `["codex"]`, `["cursor-agent"]`).
 - **`login` / `logout`**: Arguments passed to the binary to authenticate or de-authenticate.
-- **`status`**: How Friday checks whether the user is already signed in without inspecting raw credentials.
+- **`status`**: How ACode checks whether the user is already signed in without inspecting raw credentials.
 - **`args(t)`**: Function producing CLI arguments for a turn based on the turn specification (`TurnSpec`).
 - **`stdin(t)`**: Payload written to the process's standard input (prompts, initial handshake, or empty string).
 - **`parser(t, io)`**: Factory returning a line parser `(line: string) => AdapterOut[]` for the turn.
@@ -134,11 +134,11 @@ Key fields:
 
 ## 2. Authentication Lifecycle (`login`, `logout`, and `status`)
 
-Friday does not store or manage third-party API tokens directly. Instead, it delegates account management to the CLI tool itself.
+ACode does not store or manage third-party API tokens directly. Instead, it delegates account management to the CLI tool itself.
 
 ### `login` and `logout`
 
-- **`login`**: Interactive command arguments. Friday opens an interactive terminal for the user if necessary.
+- **`login`**: Interactive command arguments. ACode opens an interactive terminal for the user if necessary.
 - **`logout`**: Non-interactive command arguments to revoke or clear stored credentials.
 
 Examples from `src/runner/adapters.ts`:
@@ -158,7 +158,7 @@ logout: ["logout"],
 
 ### `status` Checking
 
-Friday checks authentication status periodically or when loading settings:
+ACode checks authentication status periodically or when loading settings:
 
 - **Command with status check**:
   ```typescript
@@ -211,11 +211,11 @@ Codex is run as an interactive long-lived server (`app-server`) communicating ov
 Excerpt from `src/runner/adapters.ts` (`codex`, line 968):
 ```typescript
 dialect: "codex",
-args: (t) => [...(t.friday ? codexConfig(t.friday) : []), ...codexExtras(t), "app-server"],
+args: (t) => [...(t.acode ? codexConfig(t.acode) : []), ...codexExtras(t), "app-server"],
 interactive: true,
-stdin: () => `${JSON.stringify({ id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "Friday", version: "1" } } })}\n`,
+stdin: () => `${JSON.stringify({ id: 0, method: "initialize", params: { clientInfo: { name: "acode", title: "ACode", version: "1" } } })}\n`,
 ```
-Because `interactive: true` is set, `stdin` stays open, and Friday sends turns and interrupts dynamically via JSON-RPC.
+Because `interactive: true` is set, `stdin` stays open, and ACode sends turns and interrupts dynamically via JSON-RPC.
 
 ### Cursor (`cursor`)
 
@@ -240,9 +240,9 @@ stdin: (t) => (t.stdinPrompt || tooLongForArgv(notedPrompt(t)) ? notedPrompt(t) 
 
 ---
 
-## 4. Output Parsing into Friday Events (`parser`)
+## 4. Output Parsing into ACode Events (`parser`)
 
-The `parser` function transforms raw stdout lines into Friday's internal `AdapterOut` events (`src/runner/adapters.ts`, line 28):
+The `parser` function transforms raw stdout lines into ACode's internal `AdapterOut` events (`src/runner/adapters.ts`, line 28):
 - `kind: "delta"`: Real-time streamed text or reasoning chunks.
 - `kind: "message"`: Completed text response or tool calls.
 - `kind: "result"`: Output of a tool call or command execution.
@@ -266,7 +266,7 @@ parser(t) {
         return [{ kind: "delta", text: m.text, channel: "text" }];
       }
       case "control_request": {
-        // Maps mid-turn permission requests to Friday's `ask` event
+        // Maps mid-turn permission requests to ACode's `ask` event
         return [{
           kind: "ask",
           requestId: m.request_id,
@@ -311,7 +311,7 @@ case "tool_call": {
 
 ## 5. Permission Modes (Plan, Manual, Auto)
 
-Friday defines three user-facing permission modes (`EngineMode` in `src/types.ts`, line 336):
+ACode defines three user-facing permission modes (`EngineMode` in `src/types.ts`, line 336):
 1. **`plan` (Plan)**: Read and propose changes only; no file edits or shell executions.
 2. **`edits` (Manual)**: Edits allowed to files, but asks the user before executing shell commands or tools.
 3. **`full` (Auto)**: Full autonomous execution; file edits and shell commands run without interactive prompts.

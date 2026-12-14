@@ -7,7 +7,7 @@
  *   offered under finished work (Test it) and made when pressed;
  * - before: also record the page as it was, from a copy of the code before the change (a second dev server, so a minute longer);
  * - phone: also record it at a phone's width;
- * - pr: put the clip in the pull request's description (as a GIF kept on a branch of the repository named friday-proof).
+ * - pr: put the clip in the pull request's description (as a GIF kept on a branch of the repository named acode-proof).
  */
 import { useEffect, useState } from "react";
 import { api } from "./api.js";

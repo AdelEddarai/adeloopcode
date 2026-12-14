@@ -14,12 +14,12 @@ test("held awake, the runner says busy until the hold lapses, then not", async (
   try {
     holdAwake(150);
     holdAwake(150);
-    assert.deepEqual(said, ["[friday] busy 1"], "said once, renewed quietly");
+    assert.deepEqual(said, ["[acode] busy 1"], "said once, renewed quietly");
     await new Promise((r) => setTimeout(r, 300));
-    assert.deepEqual(said, ["[friday] busy 1", "[friday] busy 0"], "lapsed by itself");
+    assert.deepEqual(said, ["[acode] busy 1", "[acode] busy 0"], "lapsed by itself");
     holdAwake(5000);
     holdAwake(0);
-    assert.deepEqual(said.slice(-2), ["[friday] busy 1", "[friday] busy 0"], "let go when told");
+    assert.deepEqual(said.slice(-2), ["[acode] busy 1", "[acode] busy 0"], "let go when told");
   } finally {
     process.stdout.write = write;
   }

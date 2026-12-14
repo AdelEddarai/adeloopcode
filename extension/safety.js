@@ -1,4 +1,4 @@
-// Friday for Chrome: what a crew mate may never do in the person's browser, kept here where the page is and the same as Friday's
+// ACode for Chrome: what a crew mate may never do in the person's browser, kept here where the page is and the same as ACode's
 // own copy (src/chrome-safety.ts; test/chrome-safety.test.ts checks the two agree). Loaded by the service worker (importScripts)
 // and the content script, before either's own code.
 (() => {
@@ -27,7 +27,7 @@
 
   /** Pages a mate never acts on. */
   const BLOCKED_HOSTS = ["chromewebstore.google.com", "chrome.google.com"];
-  const pageAllowed = (url, friday) => {
+  const pageAllowed = (url, acode) => {
     let u;
     try {
       u = new URL(url);
@@ -37,9 +37,9 @@
     if (u.protocol !== "http:" && u.protocol !== "https:") return false;
     const host = u.hostname.toLowerCase();
     if (BLOCKED_HOSTS.includes(host) && (host !== "chrome.google.com" || u.pathname.startsWith("/webstore"))) return false;
-    if (friday) {
+    if (acode) {
       try {
-        const f = new URL(friday);
+        const f = new URL(acode);
         const local = (h) => /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0)$/i.test(h);
         if (local(u.hostname) && local(f.hostname) && (u.port || "80") === (f.port || "80")) return false;
       } catch {}
@@ -69,5 +69,5 @@
     return best;
   };
 
-  globalThis.FridaySafety = { SUBMIT_WORDS, submitKind, SECRET_AUTOCOMPLETE, SECRET_NAME, secretField, BLOCKED_HOSTS, pageAllowed, groupColour };
+  globalThis.ACodeSafety = { SUBMIT_WORDS, submitKind, SECRET_AUTOCOMPLETE, SECRET_NAME, secretField, BLOCKED_HOSTS, pageAllowed, groupColour };
 })();

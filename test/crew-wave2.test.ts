@@ -31,8 +31,8 @@ test("the run ends by itself only on GOAL REACHED or BLOCKED ON YOU", () => {
 });
 
 test("work keys: the same link, issue, pull request or file", () => {
-  assert.deepEqual(workKeys("Fix https://github.com/splashxmoon/friday-code/issues/42 today"), ["gh:splashxmoon/friday-code#42"]);
-  assert.deepEqual(workKeys("Look at splashxmoon/friday-code#42"), ["gh:splashxmoon/friday-code#42"]);
+  assert.deepEqual(workKeys("Fix https://github.com/AdelEddarai/adeloopcode/issues/42 today"), ["gh:adeleddarai/adeloopcode#42"]);
+  assert.deepEqual(workKeys("Look at AdelEddarai/adeloopcode#42"), ["gh:adeleddarai/adeloopcode#42"]);
   assert.deepEqual(workKeys("Submit to https://www.futuretools.io/submit-a-tool?ref=x."), ["url:futuretools.io/submit-a-tool"]);
   assert.deepEqual(workKeys("Tidy src/client/Activity.tsx"), ["file:src/client/activity.tsx"]);
   assert.equal(likeness("Reply on https://github.com/a/b/issues/7", "Triage a/b#7 and answer the reporter"), 1);
@@ -50,7 +50,7 @@ test("near-identical words are the same work; a close call is unclear; different
   assert.equal(findDuplicate("Write the changelog for v0.4.14", "rex", crew), null, "never its own work");
   assert.equal(findDuplicate("Check status", "sage", [w("ivy", "Ivy", "Check status of the deploy")])?.how, "unclear", "two words alone are a close call at most");
   assert.equal(findDuplicate("Fix #12", "sage", [w("ivy", "Ivy", "Look into o/r#12 crash", "board")]), null, "an issue number with no repository is no key");
-  assert.equal(findDuplicate("Fix splashxmoon/friday-code#12", "sage", [w("ivy", "Ivy", "Answer https://github.com/splashxmoon/friday-code/issues/12", "board")])?.how, "same");
+  assert.equal(findDuplicate("Fix AdelEddarai/adeloopcode#12", "sage", [w("ivy", "Ivy", "Answer https://github.com/AdelEddarai/adeloopcode/issues/12", "board")])?.how, "same");
   assert.equal(findDuplicate("", "sage", crew), null);
 });
 

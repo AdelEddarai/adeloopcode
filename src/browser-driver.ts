@@ -1,6 +1,6 @@
 /**
  * ACode's own browser for the agents (Arun, 2026-10-26: "the coding tools can use our own browser side panel or use the users
- * personal browser if they have the extension"): one `browser` tool on the friday MCP server (agent-mesh.ts), with which any
+ * personal browser if they have the extension"): one `browser` tool on the acode MCP server (agent-mesh.ts), with which any
  * coding tool opens, reads, clicks, types in and looks at pages in the session's Browser panel, the one the person watches.
  *
  * The page is drawn by the desktop app, which registers the driver (local/desktop-browser.ts); without it (ACode in a terminal,

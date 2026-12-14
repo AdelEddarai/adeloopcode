@@ -25,7 +25,7 @@ rl.on("line", (line) => {
 `;
 
 async function setup(t: test.TestContext) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-pics-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-pics-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const bin = path.join(dir, "fake-claude.mjs");
   await writeFile(bin, FAKE);

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { agentsInFolder, codeForBoard, dirKey, mergeTasks, sameDir } from "../src/vscode-board.js";
 
 const require = createRequire(import.meta.url);
-const label = require("../src/vscode-ext/friday/board-label.js") as {
+const label = require("../src/vscode-ext/acode/board-label.js") as {
   whereLabel: (x: unknown) => string;
   contextOf: (x: unknown) => string;
   ownTasks: (x: unknown[]) => { sid: string }[];

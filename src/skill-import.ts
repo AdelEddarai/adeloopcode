@@ -68,14 +68,14 @@ const api = (r: RepoRef) => `https://api.github.com/repos/${r.owner}/${r.repo}/g
 const raw = (r: RepoRef, path: string) => `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${encodeURIComponent(r.ref)}/${path.split("/").map(encodeURIComponent).join("/")}`;
 
 function headers(): Record<string, string> {
-  const h: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "friday-skill-import" };
+  const h: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "acode-skill-import" };
   if (process.env.GITHUB_TOKEN) h.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return h;
 }
 
 async function get(fetcher: Fetcher, url: string, hdrs?: Record<string, string>) {
   try {
-    return await fetcher(url, { headers: hdrs ?? { "User-Agent": "friday-skill-import" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return await fetcher(url, { headers: hdrs ?? { "User-Agent": "acode-skill-import" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch {
     throw new AgentError(502, "Couldn't reach GitHub. Check the connection and try again.");
   }

@@ -65,7 +65,7 @@ export function signalsOf(text: string): Signals {
 }
 
 /** Project names that are also everyday words in a task: never read as the project being named. */
-const COMMON = new Set("test tests docs main home site blog code project projects work demo example examples sample app apps web server client frontend backend mobile shared common utils core api lib libs src tools scripts infra config data notes playground sandbox scratch temp tmp friday".split(" "));
+const COMMON = new Set("test tests docs main home site blog code project projects work demo example examples sample app apps web server client frontend backend mobile shared common utils core api lib libs src tools scripts infra config data notes playground sandbox scratch temp tmp acode".split(" "));
 
 export interface HintProject {
   name: string;

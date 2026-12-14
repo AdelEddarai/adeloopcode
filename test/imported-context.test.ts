@@ -24,7 +24,7 @@ let seq = 0;
 const ev = (body: EventBody, actor = AGENT): SessionEvent => ({ seq: ++seq, ts: Date.now(), actor, body });
 
 before(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "friday-imported-"));
+  home = await mkdtemp(path.join(tmpdir(), "acode-imported-"));
   const project = path.join(home, ".claude", "projects", "C--work-api");
   await mkdir(project, { recursive: true });
   const cwd = path.join(home, "api");

@@ -34,7 +34,7 @@ export interface PlanInput {
 }
 
 /** Marks the planner's prompt, so a stand-in model (scripts/ui-checks/stand-in-claude.mjs) knows what it is asked. */
-export const PLAN_MARK = "FRIDAY-WALK-PLAN";
+export const PLAN_MARK = "ACODE-WALK-PLAN";
 
 export const PLAN_SYSTEM = [
   `${PLAN_MARK}. You write one short walk that proves a web change works, the way a careful person would check it in a browser.`,

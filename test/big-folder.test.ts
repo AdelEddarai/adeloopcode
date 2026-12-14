@@ -6,7 +6,7 @@ import test from "node:test";
 import { shadowSnapshot, weighFolder, dropShadow } from "../src/runner/git.js";
 
 const make = async (files: Record<string, string>) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-big-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-big-"));
   for (const [rel, body] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(dir, rel)), { recursive: true });
     await writeFile(path.join(dir, rel), body);

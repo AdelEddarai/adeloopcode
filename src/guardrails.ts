@@ -1,6 +1,6 @@
 import { touchesSecrets } from "./command-class.js";
 /**
- * Since 2026-11-18 (Arun: "it can do anything, but will wait for you on sensitive stuff like PRs, Merges, handling money", "FRIDAY
+ * Since 2026-11-18 (Arun: "it can do anything, but will wait for you on sensitive stuff like PRs, Merges, handling money", "ACODE
  * SHOULDNT BE SO STRICT", "EVEN THE CODING SESSIONS TOO"): Auto, a teammate's or a coding session's, runs everything but a short
  * list: opening or merging a pull request, landing on main (a push there, a force-push), publishing and deploying, money, speaking
  * as you to people, and changing who has access. Deleting, reading keys, sending data, your computer's settings and the rest run.
@@ -89,7 +89,7 @@ function sacred(p: string, home: string): string | null {
   const h = home.replace(/\/$/, "").toLowerCase();
   p = p.toLowerCase();
   if (under(p, `${h}/.ssh`) || under(p, `${h}/.gnupg`) || under(p, `${h}/.aws`) || under(p, `${h}/.kube`)) return "your keys and credentials";
-  if (under(p, `${h}/.friday`) || under(p, `${h}/library/application support/friday`)) return "ACode's own data";
+  if (under(p, `${h}/.acode`) || under(p, `${h}/library/application support/acode`)) return "ACode's own data";
   if (under(p, `${h}/library/keychains`)) return "your keychain";
   return null;
 }
@@ -374,7 +374,7 @@ function guardPiece(piece: string, at: GuardPlace, depth = 0): Verdict {
   // ── the floor ──
   if (/^mkfs/.test(cmd) || (cmd === "dd" && has(/^of=\/dev\//)) || (cmd === "diskutil" && /^(erase|zero|reformat|partition)/i.test(sub))) return never("It won't erase or overwrite a disk.");
   if (/^(shutdown|reboot|halt|poweroff)$/.test(cmd) || (cmd === "systemctl" && /^(poweroff|reboot|halt|kexec)$/.test(sub))) return never("It won't restart or shut down your computer.");
-  if ((cmd === "pkill" || cmd === "killall") && has(/friday/i)) return never("It won't stop ACode itself.");
+  if ((cmd === "pkill" || cmd === "killall") && has(/acode/i)) return never("It won't stop ACode itself.");
   if (cmd === "rm" && (has(/^-[a-zA-Z]*r/) || has(/^--recursive$/))) {
     for (const t of args.filter((a) => !a.startsWith("-"))) {
       const p = norm(t, at.home);
@@ -529,7 +529,7 @@ const clip = (s: string) => (s.length > 80 ? `${s.slice(0, 79)}…` : s);
 export function guardTool(name: string, input: Record<string, unknown>, at: GuardPlace): Verdict {
   const n = name.toLowerCase();
   // ACode's own (talking to the other teammates, the board, its memory) and a browser it only reads with.
-  if (n.startsWith("mcp__friday")) return RUN;
+  if (n.startsWith("mcp__acode")) return RUN;
   if (n.startsWith("mcp__")) {
     const verb = n.split("__").slice(2).join("_");
     if (/(pay|purchase|checkout|buy|charge|order_create|place_order|transfer_funds|refund)/.test(verb)) return ask("money", `Spends money (${name}).`);

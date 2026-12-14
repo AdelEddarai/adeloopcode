@@ -45,11 +45,11 @@ if (process.env.ACODE_BADDAY_CHILD) {
 const { startLocal, ACodeAlreadyOpen } = await import("../src/local/start.js");
 const { logFile } = await import("../src/local/logs.js");
 
-const sandbox = mkdtempSync(path.join(tmpdir(), "friday-bad-days-"));
+const sandbox = mkdtempSync(path.join(tmpdir(), "acode-bad-days-"));
 // A home folder of its own: nothing here reads this computer's settings or sign-ins.
 process.env.HOME = process.env.USERPROFILE = path.join(sandbox, "person");
 let n = 0;
-const freshHome = () => path.join(sandbox, `home-${++n}`, ".friday");
+const freshHome = () => path.join(sandbox, `home-${++n}`, ".acode");
 /** startLocal, closed after the tests whatever happens (closing twice is closing once): one left open holds the process up. */
 const opened: { close(): Promise<void> }[] = [];
 test.after(async () => {
@@ -66,7 +66,7 @@ const start = async (home: string) => {
 };
 
 async function call<T>(url: string, p: string, method = "GET", json?: unknown): Promise<T> {
-  const r = await fetch(`${url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1", "x-friday-key": keys.get(url) ?? "" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+  const r = await fetch(`${url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1", "x-acode-key": keys.get(url) ?? "" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
   const text = await r.text();
   assert.ok(r.ok, `${method} ${p}: ${r.status} ${text}`);
   return JSON.parse(text) as T;

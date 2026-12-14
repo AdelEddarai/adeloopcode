@@ -63,7 +63,7 @@ export const PR_REVIEW_EVENT = EVENT;
  * multi-file diff as a teammate's pull request, VsCodeView takes `takePrReviewWanted`).
  */
 export function reviewOwnPrInIde(pr: { folder: string; base?: string; head?: string; label?: string }): void {
-  // Linking the session sets the folder (App's friday:code-session-root), on the pull request's own folder when that isn't the
+  // Linking the session sets the folder (App's acode:code-session-root), on the pull request's own folder when that isn't the
   // session's main one (a teammate's or a race lane's), so the chat's tab is in the column Code opens on. Said again, as a fallback, for a
   // session App can't place.
   if (getMode() === "agents") window.dispatchEvent(new CustomEvent("acode:code-session-root", { detail: { review: false, folder: pr.folder } }));

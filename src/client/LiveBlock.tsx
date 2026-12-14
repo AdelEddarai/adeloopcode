@@ -42,7 +42,7 @@ const CSP = [
 // The body's own height, not the document's scroll height: that one is never less than the frame, so a frame never shrank
 // to its content, and a diagram that measured itself before it was drawn stayed a sliver. Asked again as the page changes
 // (a library drawing, fonts arriving) and every quarter second for the first few, which is when that happens.
-const SIZER = `<script>(()=>{let last=0;const say=()=>{const b=document.body;const h=Math.ceil(b.dataset.pz?b.getBoundingClientRect().height:Math.max(b.scrollHeight,b.getBoundingClientRect().height));if(h&&h!==last){last=h;parent.postMessage({friday:"live-size",h},"*")}};new ResizeObserver(say).observe(document.body);new MutationObserver(say).observe(document.body,{subtree:true,childList:true,attributes:true});addEventListener("load",say);let n=0;const t=setInterval(()=>{say();if(++n>24)clearInterval(t)},250);say()})()</script>`;
+const SIZER = `<script>(()=>{let last=0;const say=()=>{const b=document.body;const h=Math.ceil(b.dataset.pz?b.getBoundingClientRect().height:Math.max(b.scrollHeight,b.getBoundingClientRect().height));if(h&&h!==last){last=h;parent.postMessage({acode:"live-size",h},"*")}};new ResizeObserver(say).observe(document.body);new MutationObserver(say).observe(document.body,{subtree:true,childList:true,attributes:true});addEventListener("load",say);let n=0;const t=setInterval(()=>{say();if(++n>24)clearInterval(t)},250);say()})()</script>`;
 
 /**
  * Moving around a drawing or a diagram (Arun, 2026-10-20: "able to drag and zoom into the live diagram"): drag to move it,
@@ -111,7 +111,7 @@ const chartTheme = (t: Theme) => `<script>(()=>{const T=${JSON.stringify(t)};let
 const p=d.plugins;p.legend.labels.usePointStyle=true;p.legend.labels.boxWidth=8;p.legend.labels.padding=14;p.legend.labels.color=T.muted;Object.assign(p.tooltip,{backgroundColor:T.raised,titleColor:T.fg,bodyColor:T.fg,borderColor:T.border,borderWidth:1,padding:10,cornerRadius:8,boxPadding:4,usePointStyle:true});if(p.colors)p.colors.enabled=false;
 d.elements.bar.borderRadius=4;d.elements.bar.borderSkipped="start";d.elements.line.borderWidth=2;d.elements.line.tension=.3;d.elements.point.radius=0;d.elements.point.hoverRadius=4;d.elements.arc.borderWidth=2;d.elements.arc.borderColor=T.surface;
 d.scale.grid.color=T.grid;d.scale.border.display=false;d.scale.ticks.color=T.muted;
-v.register({id:"friday",beforeUpdate(ch){const round=["pie","doughnut","polarArea"].includes(ch.config.type);ch.data.datasets.forEach((ds,i)=>{if(ds.backgroundColor||ds.borderColor)return;if(round){ds.backgroundColor=ch.data.labels.map((_,j)=>T.series[j%8]);return}const c=T.series[i%8];ds.borderColor=c;ds.backgroundColor=(ds.type||ch.config.type)==="line"?c+"22":c;if((ds.type||ch.config.type)==="line"&&ds.fill===undefined)ds.fill=ch.data.datasets.length===1})}})}catch(e){}}})})()</script>`;
+v.register({id:"acode",beforeUpdate(ch){const round=["pie","doughnut","polarArea"].includes(ch.config.type);ch.data.datasets.forEach((ds,i)=>{if(ds.backgroundColor||ds.borderColor)return;if(round){ds.backgroundColor=ch.data.labels.map((_,j)=>T.series[j%8]);return}const c=T.series[i%8];ds.borderColor=c;ds.backgroundColor=(ds.type||ch.config.type)==="line"?c+"22":c;if((ds.type||ch.config.type)==="line"&&ds.fill===undefined)ds.fill=ch.data.datasets.length===1})}})}catch(e){}}})})()</script>`;
 
 /** Mermaid in ACode's look: its own surfaces, borders and type, rounded boxes and soft curves. */
 const mermaidInit = (t: Theme, dark: boolean) =>
@@ -147,7 +147,7 @@ export function liveDocument(kind: LiveKind, code: string, dark: boolean, big = 
     const fit = big
       ? ""
       : `const fit=()=>{const g=p.querySelector("svg");if(!g)return;const w=g.viewBox.baseVal.width;if(!w)return;const narrow=w*0.7>document.body.clientWidth;g.style.maxWidth=narrow?"none":w+"px";g.style.width=narrow?Math.round(w*0.7)+"px":"";g.style.flex=narrow?"none":"";document.body.style.overflowX=narrow?"auto":"";p.style.justifyContent=narrow?"flex-start":"center"};fit();new ResizeObserver(fit).observe(document.body);`;
-    return `<!doctype html><html><head>${base}<style>${big ? `${fill}.mermaid{width:100%;height:100%}.mermaid svg{width:100%!important;height:100%!important;max-width:none!important}` : ""}.mermaid{display:flex;justify-content:center;margin:0;font:inherit}.mermaid svg{height:auto}.mermaid .node rect,.mermaid .node polygon,.mermaid .cluster rect{rx:9px;ry:9px}.mermaid .edgeLabel{font-size:12px;color:var(--muted)}</style></head><body><pre class="mermaid">${src}</pre><script type="module">import m from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";m.initialize(${mermaidInit(t, dark)});${draw}${fit}addEventListener("message",e=>{if(e.data&&e.data.friday==="live-export")parent.postMessage({friday:"live-svg",svg:(p.querySelector("svg")||{}).outerHTML||""},"*")});parent.postMessage({friday:"live-drawn"},"*");</script>${panZoom(big)}${SIZER}</body></html>`;
+    return `<!doctype html><html><head>${base}<style>${big ? `${fill}.mermaid{width:100%;height:100%}.mermaid svg{width:100%!important;height:100%!important;max-width:none!important}` : ""}.mermaid{display:flex;justify-content:center;margin:0;font:inherit}.mermaid svg{height:auto}.mermaid .node rect,.mermaid .node polygon,.mermaid .cluster rect{rx:9px;ry:9px}.mermaid .edgeLabel{font-size:12px;color:var(--muted)}</style></head><body><pre class="mermaid">${src}</pre><script type="module">import m from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";m.initialize(${mermaidInit(t, dark)});${draw}${fit}addEventListener("message",e=>{if(e.data&&e.data.acode==="live-export")parent.postMessage({acode:"live-svg",svg:(p.querySelector("svg")||{}).outerHTML||""},"*")});parent.postMessage({acode:"live-drawn"},"*");</script>${panZoom(big)}${SIZER}</body></html>`;
   }
   // A page: the agent's own, with ACode's policy first in it, straight after the doctype (a policy can only be narrowed by
   // another, never widened). First in the page, not first in its <head>: a script written above the head ran before the
@@ -220,12 +220,12 @@ function LiveFrame({ kind, code, tall, exporter }: { kind: LiveKind; code: strin
         const w = frame.current?.contentWindow;
         if (!w) return done("");
         const on = (e: MessageEvent) => {
-          if (e.source !== w || (e.data as { friday?: string })?.friday !== "live-svg") return;
+          if (e.source !== w || (e.data as { acode?: string })?.acode !== "live-svg") return;
           removeEventListener("message", on);
           done(String((e.data as { svg?: string }).svg ?? ""));
         };
         addEventListener("message", on);
-        w.postMessage({ friday: "live-export" }, "*");
+        w.postMessage({ acode: "live-export" }, "*");
         setTimeout(() => (removeEventListener("message", on), done("")), 3000);
       });
     return () => {
@@ -258,8 +258,8 @@ function LiveFrame({ kind, code, tall, exporter }: { kind: LiveKind; code: strin
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return;
-      const d = e.data as { friday?: string; h?: number };
-      if (d?.friday === "live-size" && typeof d.h === "number") {
+      const d = e.data as { acode?: string; h?: number };
+      if (d?.acode === "live-size" && typeof d.h === "number") {
         const next = Math.max(48, Math.min(d.h, 4000));
         SEEN.set(key, next);
         if (SEEN.size > 200) SEEN.delete(SEEN.keys().next().value!);
@@ -267,7 +267,7 @@ function LiveFrame({ kind, code, tall, exporter }: { kind: LiveKind; code: strin
         // Shown once it has said how tall it is; a diagram waits until it has drawn, since before that it is its source.
         if (kind !== "mermaid") setReady(true);
       }
-      if (d?.friday === "live-drawn") setReady(true);
+      if (d?.acode === "live-drawn") setReady(true);
     };
     addEventListener("message", on);
     return () => removeEventListener("message", on);
@@ -348,14 +348,14 @@ function DraftFrame({ kind, code }: { kind: LiveKind; code: string }) {
   const [loaded, setLoaded] = useState(false);
   const dark = isDark();
   const doc = useMemo(
-    () => liveDocument("html", `<div id="fd"></div><script>addEventListener("message",function(e){var d=e.data;if(e.source===parent&&d&&d.type==="friday-draft")document.getElementById("fd").innerHTML=d.html})</script>`, dark),
+    () => liveDocument("html", `<div id="fd"></div><script>addEventListener("message",function(e){var d=e.data;if(e.source===parent&&d&&d.type==="acode-draft")document.getElementById("fd").innerHTML=d.html})</script>`, dark),
     [dark],
   );
   const latest = useRef(code);
   latest.current = code;
   useEffect(() => {
     if (!loaded) return;
-    const put = () => frame.current?.contentWindow?.postMessage({ type: "friday-draft", html: kind === "svg" ? draftOf(latest.current).replace(/(<svg\b[^>]*)>/i, '$1 style="max-width:100%;height:auto">') : draftOf(latest.current) }, "*");
+    const put = () => frame.current?.contentWindow?.postMessage({ type: "acode-draft", html: kind === "svg" ? draftOf(latest.current).replace(/(<svg\b[^>]*)>/i, '$1 style="max-width:100%;height:auto">') : draftOf(latest.current) }, "*");
     put();
     const t = setInterval(put, 150);
     return () => clearInterval(t);
@@ -559,7 +559,7 @@ export function LiveImage(props: React.ImgHTMLAttributes<HTMLImageElement> & { /
     );
   (rest as { onError?: () => void }).onError = () => (own && tries < 2 ? void window.setTimeout(() => setTries((n) => n + 1), 1500 * (tries + 1)) : setGone(true));
   // In a Work session a picture from its folder opens in the rail's one picture viewer, with its title, Copy, Download and Show in
-  // folder, among the others beside it (WorkRail, friday:work-open), not a second viewer of its own with a path for a caption
+  // folder, among the others beside it (WorkRail, acode:work-open), not a second viewer of its own with a path for a caption
   // (Arun, 2026-10-28: "iron everything… focusing on UI and UX"; the critique's "make one viewer").
   const named = typeof props.src === "string" ? props.src.replace(/^file:\/\//i, "") : "";
   if (src && named && !/^(\/|~|[a-z]:[\\/])/i.test(named) && document.documentElement.classList.contains("work-session")) enlarge = () => dispatchEvent(new CustomEvent("acode:work-open", { detail: { path: named } }));

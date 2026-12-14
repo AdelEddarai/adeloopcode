@@ -35,9 +35,9 @@ test("Windows: netstat is asked for IPv6 too, and a process tree is walked by pa
 });
 
 test("a server ACode's list never had: found once it answers HTTP, as this project's when it runs in a folder inside it", { skip: process.platform === "win32" && "Windows has no working folder to read" }, async () => {
-  const project = mkdtempSync(path.join(os.tmpdir(), "friday-ports-"));
+  const project = mkdtempSync(path.join(os.tmpdir(), "acode-ports-"));
   mkdirSync(path.join(project, "web"));
-  const elsewhere = mkdtempSync(path.join(os.tmpdir(), "friday-ports-other-"));
+  const elsewhere = mkdtempSync(path.join(os.tmpdir(), "acode-ports-other-"));
   const port = await new Promise<number>((r) => {
     const s = net.createServer().listen(0, "127.0.0.1", () => {
       const p = (s.address() as net.AddressInfo).port;
@@ -87,7 +87,7 @@ test("the server menu: the preview, what a task printed, then what was found, on
 });
 
 test("a server stopped from its row in the menu: what listens on that port ends, and a port nobody serves says so", { skip: process.platform === "win32" && "Windows has no working folder to read" }, async () => {
-  const project = mkdtempSync(path.join(os.tmpdir(), "friday-ports-stop-"));
+  const project = mkdtempSync(path.join(os.tmpdir(), "acode-ports-stop-"));
   const port = await new Promise<number>((r) => {
     const s = net.createServer().listen(0, "127.0.0.1", () => {
       const p = (s.address() as net.AddressInfo).port;

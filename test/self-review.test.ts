@@ -41,15 +41,15 @@ test("the self-review ask runs where the agent can edit, never in Plan", () => {
 });
 
 test("the asks name the fence and the pull request", () => {
-  assert.match(SELF_REVIEW_ASK, /friday-review/);
+  assert.match(SELF_REVIEW_ASK, /acode-review/);
   assert.match(SELF_REVIEW_ASK, /git diff/);
-  assert.match(TICKET_REVIEW_STEP, /friday-review/);
+  assert.match(TICKET_REVIEW_STEP, /acode-review/);
   assert.match(OPEN_PR_ASK, /Open the pull request now/);
   assert.doesNotMatch(SELF_REVIEW_ASK + TICKET_REVIEW_STEP, /VS Code/);
 });
 
 test("the IDE makes threads only for findings with a file, relative ones from the folder", () => {
-  const { reviewThreads, watchReview } = require("../src/vscode-ext/friday/review.js");
+  const { reviewThreads, watchReview } = require("../src/vscode-ext/acode/review.js");
   const root = path.join(path.sep, "w", "app");
   const t = reviewThreads(
     [
@@ -73,7 +73,7 @@ test("the IDE makes threads only for findings with a file, relative ones from th
 });
 
 test("the IDE draws each finding as a read-only thread, and replaces them when a newer review comes", async () => {
-  const { watchReview } = require("../src/vscode-ext/friday/review.js");
+  const { watchReview } = require("../src/vscode-ext/acode/review.js");
   const made: { file: string; line: number; canReply?: boolean; disposed?: boolean; collapsibleState?: number; comments: { body: string; label: string }[] }[] = [];
   const vscode = {
     comments: { createCommentController: () => ({ createCommentThread: (uri: { fsPath: string }, range: { line: number }, comments: never[]) => { const t = { file: uri.fsPath, line: range.line + 1, comments, dispose() { t.disposed = true; } } as (typeof made)[number] & { dispose(): void }; made.push(t); return t; }, dispose() {} }) },
@@ -84,7 +84,7 @@ test("the IDE draws each finding as a read-only thread, and replaces them when a
   };
   let body = { seq: 1, folder: path.join(path.sep, "w"), findings: [{ title: "Bug A", severity: "bug", status: "open", detail: "why", file: "a.ts", line: 3 }] };
   const real = globalThis.fetch;
-  globalThis.fetch = (async (_u: string, init: { headers: Record<string, string> }) => ((init.headers["x-friday-vscode"] === "tok") ? { ok: true, json: async () => body } : { ok: false })) as never;
+  globalThis.fetch = (async (_u: string, init: { headers: Record<string, string> }) => ((init.headers["x-acode-vscode"] === "tok") ? { ok: true, json: async () => body } : { ok: false })) as never;
   process.env.ACODE_URL = "http://x";
   process.env.ACODE_VSCODE_TOKEN = "tok";
   const subs: { dispose(): void }[] = [];

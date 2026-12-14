@@ -7,7 +7,7 @@ import { askFromVscode } from "../src/client/ide/vscode-util.js";
 import { fixText } from "../src/client/ide/AgentPanel.js";
 
 const require = createRequire(import.meta.url);
-const dbg = require(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "friday", "debug.js"));
+const dbg = require(path.resolve(import.meta.dirname, "..", "src", "vscode-ext", "acode", "debug.js"));
 
 /** A debug session that answers like a debug adapter, from a table; unknown requests throw as an adapter's would. */
 function fake(answers: Record<string, unknown>, calls: { cmd: string; args: unknown }[] = []) {

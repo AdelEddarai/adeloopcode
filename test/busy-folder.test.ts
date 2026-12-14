@@ -13,7 +13,7 @@ import { addWorktree, applyCopy, baseAfterCommit, checkpoint, commitAll, diffTre
  */
 
 async function repo(): Promise<{ dir: string; g: (...a: string[]) => string; done: () => Promise<void> }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-busy-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-busy-"));
   const g = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   g("init", "-q");
   g("config", "user.email", "t@example.com");

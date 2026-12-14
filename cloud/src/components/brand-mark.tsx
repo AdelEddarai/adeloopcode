@@ -1,7 +1,7 @@
 /**
  * The ACode mark (from the Adeloop logo files): four strokes forming two nested
  * chevrons, drawn in currentColor so it reads on light and dark grounds alike.
- * The same drawing as public/favicon.svg and the desktop's friday-mark.ts.
+ * The same drawing as public/favicon.svg and the desktop's acode-mark.ts.
  * (The phone shell carries the same paths inline in MobileShell.tsx.)
  */
 export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {

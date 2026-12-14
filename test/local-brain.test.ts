@@ -8,7 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import { MAIN_LANE } from "../src/types.js";
 
-// A Claude Code that only answers a question (runner/ask.ts runs it in a scratch folder named friday-ask): what it was asked is
+// A Claude Code that only answers a question (runner/ask.ts runs it in a scratch folder named acode-ask): what it was asked is
 // kept, and a run that began with a correction is filed as one, with the command that would catch it.
 const FAKE = `#!/usr/bin/env node
 import { appendFileSync } from "node:fs";
@@ -17,7 +17,7 @@ const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
 let input = "";
 process.stdin.on("data", (d) => (input += d));
 process.stdin.on("end", () => {
-  if (path.basename(process.cwd()) !== "friday-ask") process.exit(1);
+  if (path.basename(process.cwd()) !== "acode-ask") process.exit(1);
   appendFileSync(process.env.FAKE_ASK_LOG, input + "\\n---\\n");
   const answer = input.includes("How this run began:") ? JSON.stringify([{ key: "migrate-first", kind: "correction", text: "Run npm run db:migrate before the API tests: agents keep skipping it.", check: "node check.mjs" }]) : "[]";
   out({ type: "system", subtype: "init", session_id: "ask", cwd: process.cwd() });
@@ -28,7 +28,7 @@ process.stdin.on("end", () => {
 
 test("on this computer, a run that began with a correction is read by its own coding tool and kept as one, to tend on the Memory page", async (t) => {
   process.env.ACODE_LOCAL_RUNNER = "0";
-  const home = await mkdtemp(path.join(tmpdir(), "friday-local-brain-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-local-brain-"));
   const fake = path.join(home, "fake-claude.mjs");
   await writeFile(fake, FAKE);
   await chmod(fake, 0o755);
@@ -49,7 +49,7 @@ test("on this computer, a run that began with a correction is read by its own co
     for (const [k, v] of [["ACODE_CLAUDE_BIN", had.bin], ["FAKE_ASK_LOG", had.log]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
   });
   const call = async <T,>(p: string, method = "GET", json?: unknown): Promise<T> => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     const text = await r.text();
     assert.ok(r.ok, `${method} ${p}: ${r.status} ${text}`);
     return JSON.parse(text) as T;

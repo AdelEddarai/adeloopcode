@@ -45,7 +45,8 @@ export function tolerateVerdict<E extends { body: { type: string } }>(e: E): E {
     if (typeof c.command !== "string") c.command = "";
     if (typeof c.ran !== "boolean") c.ran = c.ok !== undefined;
     if (typeof c.ok !== "boolean") c.ok = false;
-    if (c.by !== "agent" && c.by !== "friday") c.by = "agent";
+    if (c.by === "friday") c.by = "acode"; // a check kept by an older ACode, before the rename
+    if (c.by !== "agent" && c.by !== "acode") c.by = "agent";
   }
   for (const w of (b.walks as Record<string, unknown>[] | undefined) ?? []) for (const k of ["steps", "console", "network"]) if (!Array.isArray(w[k])) w[k] = [];
   if (b.review && typeof b.review === "object") {

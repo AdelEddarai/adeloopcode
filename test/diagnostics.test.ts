@@ -16,7 +16,7 @@ process.env.ACODE_NO_TOOL_UPDATES = "1";
 
 const { RotatingLog, redact, redactSecrets, tailLog, logPath, editionLine } = await import("../src/diagnostics.js");
 
-const sandbox = await mkdtemp(path.join(tmpdir(), "friday-diag-"));
+const sandbox = await mkdtemp(path.join(tmpdir(), "acode-diag-"));
 test.after(() => rm(sandbox, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 /**
@@ -61,9 +61,9 @@ const ORDINARY = [
   "[stall] the server was held up for 3.2s",
   "tokens: 1520 in, 380 out",
   "Basic authentication isn't set up",
-  "friday-worktrees/claude-fix-the-login-page-and-tests",
+  "acode-worktrees/claude-fix-the-login-page-and-tests",
   "ERR_MODULE_NOT_FOUND_IN_THE_RUNNER_STARTUP_CHECK",
-  "session a1b2c3 lane main, branch friday/2026-10-20-1715",
+  "session a1b2c3 lane main, branch acode/2026-10-20-1715",
 ];
 
 test("every shape of secret is taken out, wherever it sits in a line", () => {
@@ -84,11 +84,11 @@ test("ordinary text is left alone", () => {
 });
 
 test("the home folder is said as ~, however the path spells it, and only a whole folder name", () => {
-  assert.equal(redact("/Users/maya/.friday/diagnostics/friday.log", "/Users/maya"), "~/.friday/diagnostics/friday.log");
+  assert.equal(redact("/Users/maya/.acode/diagnostics/acode.log", "/Users/maya"), "~/.acode/diagnostics/acode.log");
   assert.equal(redact("at /home/sam/code/app.ts:3", "/home/sam"), "at ~/code/app.ts:3");
-  assert.equal(redact("C:\\Users\\Maya\\.friday\\data.json", "C:\\Users\\Maya"), "~\\.friday\\data.json");
-  assert.equal(redact("C:/Users/Maya/.friday", "C:\\Users\\Maya"), "~/.friday", "a Windows home written with forward slashes");
-  assert.equal(redact("/tmp/x/sandbox-1/.friday and /tmp/x/sandbox-12", "/tmp/x/sandbox-1"), "~/.friday and /tmp/x/sandbox-12", "not a folder that only starts the same");
+  assert.equal(redact("C:\\Users\\Maya\\.acode\\data.json", "C:\\Users\\Maya"), "~\\.acode\\data.json");
+  assert.equal(redact("C:/Users/Maya/.acode", "C:\\Users\\Maya"), "~/.acode", "a Windows home written with forward slashes");
+  assert.equal(redact("/tmp/x/sandbox-1/.acode and /tmp/x/sandbox-12", "/tmp/x/sandbox-1"), "~/.acode and /tmp/x/sandbox-12", "not a folder that only starts the same");
   assert.equal(redact("copied from /Users/someone-else/notes", "/Users/maya"), "copied from ~/notes", "anybody's home too");
 });
 
@@ -101,7 +101,7 @@ test("the log rotates at its size, keeping three files, oldest dropped", async (
   assert.deepEqual(files, ["acode.log", "acode.log.1", "acode.log.2"]);
   for (const f of files) assert.ok((await stat(path.join(dir, f))).size <= 1000, `${f} over its size`);
   const newest = await readFile(path.join(dir, "acode.log"), "utf8");
-  assert.match(newest, /line 059/, "the newest line is in friday.log");
+  assert.match(newest, /line 059/, "the newest line is in acode.log");
   const all = (await Promise.all(files.map((f) => readFile(path.join(dir, f), "utf8")))).join("");
   assert.ok(!all.includes("line 000 "), "the oldest went with the file that rotated out");
   assert.match(newest.split("\n")[0]!, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z info  line \d{3} x+$/, "each line has its time and level");
@@ -164,8 +164,8 @@ test("a process with the log installed writes its errors there and carries on af
   assert.match(log, /error an error with \[redacted\] in it/);
   assert.ok(!log.includes("sk-ant-api03"), "the key never reached the file");
   assert.match(log, /warn  a warning/);
-  assert.match(log, /error \[friday\] uncaught exception: Error: thrown from a timer/);
-  assert.match(log, /error \[friday\] unhandled rejection: Error: nobody waited on this/);
+  assert.match(log, /error \[acode\] uncaught exception: Error: thrown from a timer/);
+  assert.match(log, /error \[acode\] unhandled rejection: Error: nobody waited on this/);
 });
 
 test("Copy diagnostics: this computer's own page only, redacted, with the version, sessions and the last of the log", async (t) => {
@@ -179,36 +179,36 @@ test("Copy diagnostics: this computer's own page only, redacted, with the versio
     for (const [k, v] of Object.entries(real)) if (v === undefined) delete process.env[k];
     else process.env[k] = v;
   });
-  const home = path.join(fakeHome, ".friday");
+  const home = path.join(fakeHome, ".acode");
   await mkdir(path.dirname(logPath(home)), { recursive: true });
   const planted = fake("ghp_", "PlantedToken0123456789abcdefghijKLMN");
   await writeFile(logPath(home), `2026-11-24T10:00:00.000Z error [runner] push failed with ${planted} for ${home}/worktrees/x\n`);
   const { startLocal } = await import("../src/local/start.js");
-  const friday = await startLocal({ home, port: 0 });
-  t.after(() => friday.close());
+  const acode = await startLocal({ home, port: 0 });
+  t.after(() => acode.close());
 
   // As ACode's own page asks: with this install's key (local-key.ts).
-  const key = { "x-friday-key": friday.key };
-  const r = await fetch(`${friday.url}/api/local/diagnostics`, { headers: key });
+  const key = { "x-acode-key": acode.key };
+  const r = await fetch(`${acode.url}/api/local/diagnostics`, { headers: key });
   assert.equal(r.status, 200);
   const b = (await r.json()) as { text: string; logFile: string };
   assert.equal(b.logFile, logPath(home), "the page gets the real place, to show it");
   assert.match(b.text, /^ACode diagnostics\n/);
   assert.match(b.text, /ACode \d+\.\d+\.\d+ \(open source, from the command line\)/);
   assert.match(b.text, /System: (macOS|Windows|Linux) /);
-  assert.match(b.text, /Data folder: ~[\\/]\.friday/);
+  assert.match(b.text, /Data folder: ~[\\/]\.acode/);
   assert.match(b.text, /Sessions: 0/);
-  assert.match(b.text, /Log file: ~[\\/]\.friday[\\/]diagnostics[\\/]friday\.log/);
-  assert.match(b.text, /push failed with \[redacted\] for ~[\\/]\.friday\/worktrees\/x/);
+  assert.match(b.text, /Log file: ~[\\/]\.acode[\\/]diagnostics[\\/]acode\.log/);
+  assert.match(b.text, /push failed with \[redacted\] for ~[\\/]\.acode\/worktrees\/x/);
   assert.ok(!b.text.includes(planted), "the planted token is gone");
   assert.ok(!b.text.includes(fakeHome), "the home folder never appears as it is");
 
-  const where = (await (await fetch(`${friday.url}/api/local/diagnostics?path=1`, { headers: key })).json()) as { logFile: string; exists: boolean };
-  assert.deepEqual(where, { logFile: logPath(home), shown: ["~", ".friday", "diagnostics", "acode.log"].join(path.sep), exists: true });
+  const where = (await (await fetch(`${acode.url}/api/local/diagnostics?path=1`, { headers: key })).json()) as { logFile: string; exists: boolean };
+  assert.deepEqual(where, { logFile: logPath(home), shown: ["~", ".acode", "diagnostics", "acode.log"].join(path.sep), exists: true });
 
   // Another site's page, or a name that only resolves here (DNS rebinding): refused before anything is read.
-  const port = new URL(friday.url).port;
-  const other = await fetch(`${friday.url}/api/local/diagnostics`, { headers: { Origin: "https://example.com" } });
+  const port = new URL(acode.url).port;
+  const other = await fetch(`${acode.url}/api/local/diagnostics`, { headers: { Origin: "https://example.com" } });
   assert.equal(other.status, 403);
   const rebound = await new Promise<number>((resolve, reject) => {
     import("node:http").then(({ request }) => {
@@ -218,7 +218,7 @@ test("Copy diagnostics: this computer's own page only, redacted, with the versio
     });
   });
   assert.equal(rebound, 403);
-  assert.equal((await fetch(`${friday.url}/api/local/diagnostics`, { method: "POST", headers: key })).status, 405);
+  assert.equal((await fetch(`${acode.url}/api/local/diagnostics`, { method: "POST", headers: key })).status, 405);
   assert.ok(existsSync(logPath(home)));
 });
 

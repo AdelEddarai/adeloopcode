@@ -18,7 +18,7 @@ export type MateState = "working" | "waiting" | "stopped" | "limited" | "offline
 /** What a teammate's status is read from: its record as the server sends it (TeammateView), only what this needs. */
 export interface MateLike {
   name: string;
-  tool: EngineTool | "friday";
+  tool: EngineTool | "acode";
   model?: string;
   backup?: EngineTool;
   status: MateState;
@@ -73,7 +73,7 @@ export function sayMate(m: MateLike, opts: { here?: MateState; elsewhere?: strin
   if (m.status === "limited") {
     const until = untilIn(m.line);
     const out = until ? `Out until ${until}` : "Out of usage";
-    if (m.tool === "friday") return { state: "limited", line: `${out} · waits for ${opts.model ?? "its model"}` };
+    if (m.tool === "acode") return { state: "limited", line: `${out} · waits for ${opts.model ?? "its model"}` };
     const b = backupFor(m);
     return { state: "limited", line: b ? `${out} · ${ENGINE_NAMES[b]} covers` : `${out} · ${ENGINE_NAMES[m.switched!.from]} out too` };
   }
@@ -87,7 +87,7 @@ export function sayMate(m: MateLike, opts: { here?: MateState; elsewhere?: strin
     return { state: "idle", line: `Idle here · ${m.status === "waiting" ? "needs you" : "working"} ${where}` };
   }
   // On its backup, its own tool out: the time it is back first, then what it is doing on the backup.
-  const on = m.switched && m.tool !== "friday" ? ENGINE_NAMES[m.tool] : "";
+  const on = m.switched && m.tool !== "acode" ? ENGINE_NAMES[m.tool] : "";
   const back = m.switched?.until ? ` until ${timeOf(m.switched.until, opts.now)}` : "";
   if (here === "waiting") {
     // What it asks, not "Needs a decision: …" after "Needs you" (audit CREW-25, 2026-11-04).

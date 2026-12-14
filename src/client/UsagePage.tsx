@@ -26,7 +26,7 @@ import { AnimatedNumber } from "@/components/motion/animated-number";
  * work there, less what ACode passed on. Both measured; that redoing the work would have cost as much again is the estimate.
  */
 
-const NAMES: Record<UsageTool, string> = { friday: "ACode", ...ENGINE_NAMES };
+const NAMES: Record<UsageTool, string> = { acode: "ACode", ...ENGINE_NAMES };
 const RANGES: ["7" | "30" | "90", string][] = [
   ["7", "7 days"],
   ["30", "30 days"],
@@ -59,7 +59,7 @@ function keepRange(r: Range): void {
 const sum = (t: Tokens) => t.input + t.output;
 
 function Mark({ tool }: { tool: UsageTool }) {
-  return tool === "friday" ? <ACodeMark size={16} /> : <EngineMark tool={tool} size={16} />;
+  return tool === "acode" ? <ACodeMark size={16} /> : <EngineMark tool={tool} size={16} />;
 }
 
 /** The newest of a reading's windows: when the limits on the page were read. */
@@ -115,7 +115,7 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
   const installed = new Set<string>(machine.tools.filter((t) => t.path).map((t) => t.tool));
 
   // The figures, read for the range picked, and again while agents spend: every minute the window is in sight, when it comes back
-  // into sight, and when something is answered or finished (friday:attention). The old figures stay up until the new ones land, so
+  // into sight, and when something is answered or finished (acode:attention). The old figures stay up until the new ones land, so
   // a re-read never flashes the placeholders; one that fails with figures on the page keeps them and says nothing.
   const [beat, setBeat] = useState(0);
   useEffect(() => {
@@ -314,7 +314,7 @@ export function UsagePage({ identity, solo = false }: { identity: Identity; solo
                       <span role="columnheader" className="text-right">Written</span>
                       <span role="columnheader" className="text-right" title="Read fresh and written: what is read from the cache isn't counted">Used</span>
                     </div>
-                    {USAGE_TOOLS.filter((t) => totals.by[t].turns > 0 || (t === "friday" ? !solo : installed.has(t) || !installed.size)).map((t) => {
+                    {USAGE_TOOLS.filter((t) => totals.by[t].turns > 0 || (t === "acode" ? !solo : installed.has(t) || !installed.size)).map((t) => {
                       const x = totals.by[t];
                       return (
                         <div key={t} className={cn(ROW, "border-b border-[var(--border)] py-2.5 text-[13px] tabular-nums text-[var(--ink-2)] last:border-b-0", !x.turns && "text-[var(--text-muted)]")} role="row">

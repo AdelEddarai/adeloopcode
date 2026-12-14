@@ -73,7 +73,7 @@ export const typedCode = (s: unknown): string => (typeof s === "string" ? s.toUp
  * the ten minutes the code lasts.
  */
 export function offerProof(code: string, fingerprint: string, from: string, to: string): Promise<string> {
-  return new Promise((resolve, reject) => scrypt(typedCode(code), `friday-nearby:${fingerprint.toLowerCase()}:${from}:${to}`, 32, { N: 16384, r: 8, p: 1 }, (e, key) => (e ? reject(e) : resolve(key.toString("hex")))));
+  return new Promise((resolve, reject) => scrypt(typedCode(code), `acode-nearby:${fingerprint.toLowerCase()}:${from}:${to}`, 32, { N: 16384, r: 8, p: 1 }, (e, key) => (e ? reject(e) : resolve(key.toString("hex")))));
 }
 
 /** A link without its code, and with one put back. */
@@ -88,7 +88,7 @@ function withCode(link: string, code: string | null): string {
 }
 
 /** Whether this computer is used from the one asking, said so only the asker can tell: a hash of its nonce and that ACode's certificate. */
-const pairedTag = (nonce: string, fingerprint: string) => createHash("sha256").update(`friday-nearby-paired:${nonce}:${fingerprint.toLowerCase()}`).digest("hex").slice(0, 32);
+const pairedTag = (nonce: string, fingerprint: string) => createHash("sha256").update(`acode-nearby-paired:${nonce}:${fingerprint.toLowerCase()}`).digest("hex").slice(0, 32);
 
 /** Each network's broadcast address, and the general one: Wi-Fi drops the general one on some routers. */
 function broadcasts(): string[] {

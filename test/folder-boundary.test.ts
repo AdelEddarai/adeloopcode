@@ -21,15 +21,15 @@ const OUT = "That path is outside the folder this agent is working in.";
 const edits = { mode: "edits" as const };
 
 before(async () => {
-  top = await mkdtemp(path.join(tmpdir(), "friday-bound-"));
+  top = await mkdtemp(path.join(tmpdir(), "acode-bound-"));
   repo = path.join(top, "repo");
   outside = path.join(top, "outside");
   await mkdir(path.join(repo, "src"), { recursive: true });
-  await mkdir(path.join(repo, ".friday"), { recursive: true });
+  await mkdir(path.join(repo, ".acode"), { recursive: true });
   await mkdir(outside, { recursive: true });
   await writeFile(path.join(outside, "secret.txt"), "top secret\n");
   await writeFile(path.join(repo, "src", "app.ts"), "export const x = 1;\n");
-  await writeFile(path.join(repo, ".friday", "x"), "friday state\n");
+  await writeFile(path.join(repo, ".acode", "x"), "acode state\n");
   // "dir" makes a junction on Windows, which needs no special rights; a file link may, so those tests skip without.
   await symlink(outside, path.join(repo, "linked"), "junction");
   await symlink(path.join(outside, "secret.txt"), path.join(repo, "leak.txt")).catch(() => {});
@@ -69,12 +69,12 @@ test("a link that points at nothing yet can't be written through", async (t) => 
 });
 
 test("ACode's own folder is refused however it is spelled", { skip: process.platform === "linux" && "case-sensitive file system" }, async () => {
-  for (const p of [".friday/x", ".FRIDAY/x", ".ACode/x"]) assert.equal(await readRepo(repo, { op: "read", path: p }), OUT, p);
-  assert.equal(await readRepo(repo, { op: "write", path: ".FRIDAY/y", content: "x", ...edits }), OUT);
+  for (const p of [".acode/x", ".ACODE/x", ".ACode/x"]) assert.equal(await readRepo(repo, { op: "read", path: p }), OUT, p);
+  assert.equal(await readRepo(repo, { op: "write", path: ".ACODE/y", content: "x", ...edits }), OUT);
 });
 
 test("ordinary paths and brand-new files in new folders still work", async () => {
-  assert.equal(await readRepo(repo, { op: "read", path: ".friday/x" }), OUT);
+  assert.equal(await readRepo(repo, { op: "read", path: ".acode/x" }), OUT);
   assert.match(await readRepo(repo, { op: "read", path: "src/app.ts" }), /export const x = 1/);
   assert.match(await readRepo(repo, { op: "write", path: "src/deep/new/file.ts", content: "a\n", ...edits }), /^Created/);
   assert.match(await readRepo(repo, { op: "edit", path: "src/deep/new/file.ts", find: "a", content: "b", ...edits }), /^Edited/);

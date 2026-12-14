@@ -70,7 +70,7 @@ export const SETTINGS: SettingDef[] = [
   { id: "send-when-stop", page: "general", card: "Voice › More", label: "Send when you stop", words: "voice dictation auto send", control: () => <SendWhenStopControl />, when: local },
   // General › Beside you
   { id: "beside", page: "general", card: "Beside you", label: "See what you're on", words: "beside you context terminal browser mail email front app quick start shortcut privacy read" , when: local },
-  { id: "beside-who", page: "general", card: "Beside you", label: "Who takes a task", words: "beside you friday decides pick crew mate coding tool route agent who box", when: local },
+  { id: "beside-who", page: "general", card: "Beside you", label: "Who takes a task", words: "beside you acode decides pick crew mate coding tool route agent who box", when: local },
   { id: "beside-place", page: "general", card: "Beside you", label: "Where ACode sits", words: "beside you notch dock taskbar corner island top place position menu bar", when: local },
   { id: "beside-notice", page: "general", card: "Beside you", label: "Notice failed commands", words: "beside you terminal iterm failed command tests error fix notice corner", when: local },
   { id: "beside-clip", page: "general", card: "Beside you", label: "Notice copied stack traces", words: "beside you clipboard copy stack trace exception error explain corner", when: local },
@@ -128,7 +128,7 @@ export const SETTINGS: SettingDef[] = [
   { id: "reset", page: "data", card: "Reset", label: "Reset settings", words: "defaults start over" },
 
   // About
-  { id: "version", page: "about", card: "About", label: "Version", words: "friday update updates release notes what's new changelog restart" },
+  { id: "version", page: "about", card: "About", label: "Version", words: "acode update updates release notes what's new changelog restart" },
   { id: "health", page: "about", card: "About", label: "Health", words: "saving disk errors log size data folder", when: local },
   { id: "diagnostics", page: "about", card: "About", label: "Diagnostics", words: "copy log file bug report crash", when: local },
   { id: "setup", page: "about", card: "Help", label: "Set up again", words: "setup onboarding welcome intro tour" },

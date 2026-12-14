@@ -5,10 +5,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-// A test's copies of folders in a folder of its own, never the real ~/.friday/worktrees: tests that made copies without saying
+// A test's copies of folders in a folder of its own, never the real ~/.acode/worktrees: tests that made copies without saying
 // where left 213 folders there on one computer (Arun, 2026-11-19, storage). Every test process loads this file; a test that
 // sets ACODE_WORKTREES itself still decides.
-if (!process.env.ACODE_WORKTREES) process.env.ACODE_WORKTREES = mkdtempSync(path.join(tmpdir(), "friday-test-copies-"));
+if (!process.env.ACODE_WORKTREES) process.env.ACODE_WORKTREES = mkdtempSync(path.join(tmpdir(), "acode-test-copies-"));
 // Nor the ACode folder of whoever runs them. Run from inside ACode, ACODE_HOME is set, and it wins over HOME for the trash,
 // skills, storage and the IDE (ide.ts, skill-library.ts, storage.ts): a test that gave itself a HOME of its own still reached the
 // real folder (test/ide-git.test.ts discarded into the real trash). Dropped here, a test's HOME decides, as from a terminal; a

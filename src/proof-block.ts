@@ -6,8 +6,8 @@
  * publish) and a clip that lands after it was opened (runner/pr-proof.ts).
  */
 
-export const PROOF_START = "<!-- friday-proof -->";
-export const PROOF_END = "<!-- /friday-proof -->";
+export const PROOF_START = "<!-- acode-proof -->";
+export const PROOF_END = "<!-- /acode-proof -->";
 
 export interface ProofBlockParts {
   /** The page the clip walked, "/checkout". */
@@ -51,7 +51,7 @@ export function withProofBlock(body: string, block: string): string {
   return trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`;
 }
 
-/** Where a pull request's GIF is kept on the friday-proof branch: "pr-42/checkout-1a2b3c.gif". */
+/** Where a pull request's GIF is kept on the acode-proof branch: "pr-42/checkout-1a2b3c.gif". */
 export function proofPath(number: number, page: string, id: string, kind: "after" | "before" = "after"): string {
   const slug = page.replace(/^\/+|\/+$/g, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "home";
   return `pr-${number}/${slug}${kind === "before" ? "-before" : ""}-${id}.gif`;

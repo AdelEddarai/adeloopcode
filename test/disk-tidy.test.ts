@@ -10,12 +10,12 @@ import os, { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const home = mkdtempSync(path.join(tmpdir(), "friday-disk-tidy-"));
+const home = mkdtempSync(path.join(tmpdir(), "acode-disk-tidy-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home;
-process.env.ACODE_HOME = path.join(home, ".friday");
-process.env.ACODE_WORKTREES = path.join(home, ".friday", "worktrees");
-process.env.ACODE_STACKS = path.join(home, ".friday", "stacks.json");
+process.env.ACODE_HOME = path.join(home, ".acode");
+process.env.ACODE_WORKTREES = path.join(home, ".acode", "worktrees");
+process.env.ACODE_STACKS = path.join(home, ".acode", "stacks.json");
 process.env.CLAUDE_CONFIG_DIR = path.join(home, ".claude");
 // As on Windows: os.devNull is \\.\nul there, which Git for Windows won't open as a path (emptyProject hashed it, CI v0.4.11).
 Object.defineProperty(os, "devNull", { value: "\\\\.\\nul" });
@@ -165,14 +165,14 @@ test("a made project folder with nothing in it goes to the trash; one with work,
   // ACode's own checkpoints of a run: one of the empty folder keeps it empty, one holding a file doesn't.
   const checked = await projectFolder("checkpointed", { name: "Ada" }, root);
   const emptyTree = git(checked, "hash-object", "-t", "tree", "/dev/null");
-  git(checked, "update-ref", "refs/friday/checkpoints/a", git(checked, "commit-tree", emptyTree, "-m", "friday checkpoint: run"));
+  git(checked, "update-ref", "refs/acode/checkpoints/a", git(checked, "commit-tree", emptyTree, "-m", "acode checkpoint: run"));
   assert.equal(await emptyProject(checked), true);
   writeFileSync(path.join(checked, "gone.txt"), "was here\n");
   git(checked, "add", "gone.txt");
   const tree = git(checked, "write-tree");
   git(checked, "rm", "-q", "--cached", "gone.txt");
   rmSync(path.join(checked, "gone.txt"));
-  git(checked, "update-ref", "refs/friday/checkpoints/b", git(checked, "commit-tree", tree, "-m", "friday checkpoint: run"));
+  git(checked, "update-ref", "refs/acode/checkpoints/b", git(checked, "commit-tree", tree, "-m", "acode checkpoint: run"));
   assert.equal(await emptyProject(checked), false, "a checkpoint held a file");
   assert.equal(await retireProject(named, new Set(), new Set([named])), false, "a session names it");
   assert.equal(await retireProject(empty, new Set([empty]), null), false, "an agent works in it");
@@ -180,7 +180,7 @@ test("a made project folder with nothing in it goes to the trash; one with work,
   assert.equal(r.projects, 1);
   assert.ok(!existsSync(empty));
   assert.ok(existsSync(used) && existsSync(named));
-  const trashed = readdirSync(path.join(home, ".friday", "trash", "projects"));
+  const trashed = readdirSync(path.join(home, ".acode", "trash", "projects"));
   assert.equal(trashed.length, 1);
   assert.ok(trashed[0]!.startsWith(path.basename(empty)));
 });

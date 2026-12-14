@@ -12,7 +12,7 @@ const key = (f: string) => f.toLowerCase();
 test("cleanManager keeps the project a Captain was added from, and an older one without it still works", () => {
   const m = cleanManager({ folder: "/Users/a/ACode/Projects/launch-plan", name: "Launch plan", projectId: "ab12cd34" }, null, key);
   assert.ok(typeof m !== "string");
-  assert.deepEqual(m.project, { key: "/users/a/friday/projects/launch-plan", name: "Launch plan", folder: "/Users/a/ACode/Projects/launch-plan", projectId: "ab12cd34" });
+  assert.deepEqual(m.project, { key: "/users/a/acode/projects/launch-plan", name: "Launch plan", folder: "/Users/a/ACode/Projects/launch-plan", projectId: "ab12cd34" });
   // A change never moves it to another project.
   const changed = cleanManager({ projectId: "other", level: "help" }, m, key);
   assert.ok(typeof changed !== "string");
@@ -58,12 +58,12 @@ let t = 0;
 const row = (sid: string, name: string, path?: string, extra: Partial<RecentSession> = {}): RecentSession => ({ sid, title: sid, invite: "i", role: "owner", openedAt: ++t, repos: [{ name, live: false, ...(path ? { path } : {}) }], ...extra });
 
 test("repo cards: one folder by a name keeps the name as its key; two folders by one name are two cards", () => {
-  const one = [row("a", "shop", "/code/shop"), row("b", "shop", "/code/shop"), row("c", "shop", "/Users/a/.friday/worktrees/shop-1a2b3c4d")];
+  const one = [row("a", "shop", "/code/shop"), row("b", "shop", "/code/shop"), row("c", "shop", "/Users/a/.acode/worktrees/shop-1a2b3c4d")];
   const g1 = repoGroupsOf(one);
   assert.deepEqual(g1.map((g) => [g.key, g.chats.map((c) => c.sid)]), [["shop", ["a", "b", "c"]]]);
   assert.equal(g1[0]!.folder, "/code/shop");
 
-  const two = [row("w1", "web", "/code/acme/web"), row("w2", "web", "/code/acme/web"), row("w3", "web", "/code/side-project/web"), row("w4", "web", "/Users/a/.friday/worktrees/web-1a2b3c4d"), row("w5", "web")];
+  const two = [row("w1", "web", "/code/acme/web"), row("w2", "web", "/code/acme/web"), row("w3", "web", "/code/side-project/web"), row("w4", "web", "/Users/a/.acode/worktrees/web-1a2b3c4d"), row("w5", "web")];
   const g2 = repoGroupsOf(two);
   // The busiest folder keeps the name (its place and fold kept); the other gets its own card; copies and folderless go with the busiest.
   assert.deepEqual(
@@ -97,6 +97,6 @@ test("same name, the parent folder said faint, only then", () => {
 
 test("capFolder: a folder ACode made is a project's folder for its Captain; ACode's copies and crew homes never", () => {
   assert.equal(capFolder([row("m", "notes-site", "/Users/a/ACode/Projects/notes-site", {})]), "/Users/a/ACode/Projects/notes-site");
-  assert.equal(capFolder([row("c", "web", "/Users/a/.friday/worktrees/web-1"), row("d", "web", "/Users/a/ACode/teammates/Ivy")]), undefined);
-  assert.equal(capFolder([row("c", "web", "/Users/a/.friday/worktrees/web-1"), row("e", "web", "/code/web")]), "/code/web");
+  assert.equal(capFolder([row("c", "web", "/Users/a/.acode/worktrees/web-1"), row("d", "web", "/Users/a/ACode/teammates/Ivy")]), undefined);
+  assert.equal(capFolder([row("c", "web", "/Users/a/.acode/worktrees/web-1"), row("e", "web", "/code/web")]), "/code/web");
 });

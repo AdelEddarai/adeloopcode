@@ -9,8 +9,8 @@ import { addRule, detectRule, editRule, parseRules, removeRule, rulesNote, setRu
 import { commitAll, diffSince } from "../src/runner/git.js";
 import { mainFolderOf, readRules, repoOf, rulesNoteFor, rulesRoot, writeRules } from "../src/runner/repo-rules.js";
 
-const twin = createRequire(import.meta.url)("../src/vscode-ext/friday/rules.js");
-const view = createRequire(import.meta.url)("../src/vscode-ext/friday/rules-view.js");
+const twin = createRequire(import.meta.url)("../src/vscode-ext/acode/rules.js");
+const view = createRequire(import.meta.url)("../src/vscode-ext/acode/rules-view.js");
 
 const FILE = `# Rules for this repo
 
@@ -94,7 +94,7 @@ test("detects a stated convention, and only that", () => {
 });
 
 test("the runner reads and writes a folder's rules at the repo's root", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "friday-rules-"));
+  const root = await mkdtemp(path.join(tmpdir(), "acode-rules-"));
   await mkdir(path.join(root, ".git"));
   await mkdir(path.join(root, "src", "deep"), { recursive: true });
   const deep = path.join(root, "src", "deep");
@@ -102,7 +102,7 @@ test("the runner reads and writes a folder's rules at the repo's root", async ()
   assert.deepEqual((await readRules(deep)).rules, []);
   assert.equal(await rulesNoteFor(deep, "claude"), "");
   const w = await writeRules(deep, { op: "add", text: "Use pnpm, never npm", from: "a chat" });
-  assert.equal(w.file, path.join(root, ".friday", "rules.md"));
+  assert.equal(w.file, path.join(root, ".acode", "rules.md"));
   assert.match(await readFile(w.file, "utf8"), /- \[x\] Use pnpm, never npm {2}<!-- from: a chat, at: \d{4}-\d\d-\d\d, tools: all -->/);
   assert.match(await rulesNoteFor(deep, "codex"), /Use pnpm, never npm/);
   await writeRules(deep, { op: "toggle", index: 0, on: false });
@@ -110,7 +110,7 @@ test("the runner reads and writes a folder's rules at the repo's root", async ()
   await writeRules(deep, { op: "toggle", index: 0, on: true });
   await writeRules(deep, { op: "removeText", text: "use PNPM, never npm" });
   assert.deepEqual((await readRules(deep)).rules, []);
-  await writeFile(path.join(root, ".friday", "rules.md"), FILE);
+  await writeFile(path.join(root, ".acode", "rules.md"), FILE);
   assert.equal((await readRules(root)).rules.length, 4);
 });
 
@@ -140,7 +140,7 @@ test("the day is the person's own, not UTC's", () => {
 });
 
 async function repo(): Promise<string> {
-  const r = await realpath(await mkdtemp(path.join(tmpdir(), "friday-rules-repo-")));
+  const r = await realpath(await mkdtemp(path.join(tmpdir(), "acode-rules-repo-")));
   const g = (...a: string[]) => execFileSync("git", a, { cwd: r, stdio: "ignore" });
   g("init", "-q");
   // CI machines have no global identity, and ACode's own Commit runs plain git: the repo carries one.
@@ -154,26 +154,26 @@ async function repo(): Promise<string> {
 
 test("a worktree's rules are its repository's: saved from the copy, read from the main folder and the IDE", async () => {
   const main = await repo();
-  const copy = path.join(await realpath(await mkdtemp(path.join(tmpdir(), "friday-rules-wt-"))), "copy");
+  const copy = path.join(await realpath(await mkdtemp(path.join(tmpdir(), "acode-rules-wt-"))), "copy");
   execFileSync("git", ["worktree", "add", "-q", "-b", "lane", copy], { cwd: main });
   assert.equal(repoOf(copy), main);
   assert.equal(rulesRoot(path.join(copy)), main);
   assert.equal(view.rulesRoot(copy), main, "the IDE finds the same folder");
   await writeRules(copy, { op: "add", text: "Use pnpm, never npm", from: "a lane" });
-  assert.match(await readFile(path.join(main, ".friday", "rules.md"), "utf8"), /Use pnpm/);
+  assert.match(await readFile(path.join(main, ".acode", "rules.md"), "utf8"), /Use pnpm/);
   assert.match(await rulesNoteFor(main, "codex"), /Use pnpm/);
   assert.match(await rulesNoteFor(copy, "codex"), /Use pnpm/);
-  assert.equal(await readFile(path.join(copy, ".friday", "rules.md"), "utf8").catch(() => ""), "", "nothing is left in the copy");
+  assert.equal(await readFile(path.join(copy, ".acode", "rules.md"), "utf8").catch(() => ""), "", "nothing is left in the copy");
 });
 
 test("a .git file with a Windows gitdir resolves to the repository's folder", async () => {
   const main = await repo();
-  const fake = await mkdtemp(path.join(tmpdir(), "friday-rules-win-"));
+  const fake = await mkdtemp(path.join(tmpdir(), "acode-rules-win-"));
   // The main folder as a Windows path would name it is not here, so only the shape is checked: a relative gitdir resolves.
   await mkdir(path.join(main, ".git", "worktrees", "w"), { recursive: true });
   await writeFile(path.join(fake, ".git"), `gitdir: ${path.join(main, ".git", "worktrees", "w")}\n`);
   assert.equal(repoOf(fake), main);
-  const rel = await mkdtemp(path.join(tmpdir(), "friday-rules-rel-"));
+  const rel = await mkdtemp(path.join(tmpdir(), "acode-rules-rel-"));
   await writeFile(path.join(rel, ".git"), `gitdir: ${path.relative(rel, path.join(main, ".git", "worktrees", "w"))}\n`);
   assert.equal(repoOf(rel), main);
   await writeFile(path.join(fake, ".git"), "gitdir: C:\\Users\\a\\proj\\.git\\worktrees\\w\n");
@@ -201,16 +201,16 @@ test("the home folder is never where rules live, and a rule there doesn't reach 
   assert.equal(rulesRoot(path.join(r)), r);
 });
 
-test("ACode's own Commit carries rules.md and nothing else from .friday/", async () => {
+test("ACode's own Commit carries rules.md and nothing else from .acode/", async () => {
   const r = await repo();
   await writeRules(r, { op: "add", text: "Use pnpm, never npm" });
-  await writeFile(path.join(r, ".friday", "environment.json"), "{}");
+  await writeFile(path.join(r, ".acode", "environment.json"), "{}");
   const seen = (await diffSince(r, "HEAD")).map((f) => f.path);
-  assert.ok(seen.includes(".friday/rules.md"), "the changes list shows the rules file");
+  assert.ok(seen.includes(".acode/rules.md"), "the changes list shows the rules file");
   assert.ok(!seen.some((f) => f.includes("environment.json")), "and not ACode's own files");
   await commitAll(r, "Add a rule");
   const tracked = execFileSync("git", ["ls-files"], { cwd: r }).toString();
-  assert.match(tracked, /\.friday\/rules\.md/);
+  assert.match(tracked, /\.acode\/rules\.md/);
   assert.doesNotMatch(tracked, /environment\.json/);
 });
 

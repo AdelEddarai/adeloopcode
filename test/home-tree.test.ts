@@ -10,7 +10,7 @@ const ctx = { serverUrl: "http://127.0.0.1:1", user: { id: "u", name: "U" }, run
 
 // "#" in the new-session box names the files of the folder picked, read before there is a session (audit CODE-9).
 test("the computer lists a folder's files for the new-session box", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-tree-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-tree-"));
   try {
     await mkdir(path.join(dir, "src"));
     await writeFile(path.join(dir, "README.md"), "hi");

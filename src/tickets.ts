@@ -8,7 +8,7 @@ import { untrusted, UNTRUSTED_NOTE } from "./untrusted.js";
  *
  * A GitHub issue (a link, or owner/name#12) or, in Arun's own build, a Linear issue (a link or ENG-42) is read with its title, text,
  * labels and comments; ACode writes a short plan card from it (what, the files it names, Done when from its acceptance criteria);
- * on Start a session works it on friday/<issue>-<slug> in its own copy; the check ACode already runs after every run (the verdict,
+ * on Start a session works it on acode/<issue>-<slug> in its own copy; the check ACode already runs after every run (the verdict,
  * its cross-tool review and the fix rounds it sends back) decides; a proven change opens a pull request through the person's own gh
  * with a body that says what changed, what was checked and who reviewed it, closing the issue; a comment goes back on the ticket. The
  * person merges, by pressing Merge: never ACode by itself.
@@ -157,11 +157,11 @@ export function ticketPlan(t: Pick<Ticket, "title" | "body" | "comments">): Tick
   return { what, files: filesNamed([body, ...t.comments.map((c) => c.body)]), doneWhen, parts };
 }
 
-/** The ticket's branch: friday/<number or identifier>-<slug of its title>, as the label intake names one (github-issue.ts issueBranch). */
+/** The ticket's branch: acode/<number or identifier>-<slug of its title>, as the label intake names one (github-issue.ts issueBranch). */
 export function ticketBranch(t: Pick<TicketRef, "source" | "number" | "id" | "key">, title: string): string {
   const head = t.source === "github" && t.number ? String(t.number) : (t.id ?? t.key).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
-  return `friday/${head}${slug ? `-${slug}` : ""}`;
+  return `acode/${head}${slug ? `-${slug}` : ""}`;
 }
 
 /** What the session is told: the ticket fenced as someone else's words, the plan, and what it may and may not do. */
@@ -198,7 +198,7 @@ export interface TicketJob {
   at: number;
   stageAt: number;
   history: { stage: TicketStage; at: number }[];
-  /** Where it came from: the box, ⌘K or the Tickets list, `/friday` on the issue, the friday label, Linear. */
+  /** Where it came from: the box, ⌘K or the Tickets list, `/acode` on the issue, the acode label, Linear. */
   origin: "box" | "palette" | "comment" | "label" | "linear";
   /** The folder its copy is made from; the repository (owner/name) its pull request opens in. */
   folder?: string;
@@ -209,7 +209,7 @@ export interface TicketJob {
   invite?: string;
   /** Asked to split across this many agents. */
   split?: number;
-  /** Extra words with the ask (`/friday …` on the issue). */
+  /** Extra words with the ask (`/acode …` on the issue). */
   extra?: string;
   prUrl?: string;
   prNumber?: number;
@@ -223,7 +223,7 @@ export interface TicketJob {
   commented?: boolean;
   /** Why it waits on the person, or what went wrong. */
   note?: string;
-  /** The issue comment that asked, to react on (`/friday` on an issue). */
+  /** The issue comment that asked, to react on (`/acode` on an issue). */
   comment?: { id: number; repo: string };
   /** Linear: the issue's own id, for the comment back. */
   nodeId?: string;
@@ -299,7 +299,7 @@ export function ticketComment(j: Pick<TicketJob, "prUrl" | "prNumber" | "verdict
   return `Pull request${j.prNumber ? ` #${j.prNumber}` : ""} is open for this: ${j.prUrl}${facts ? `\n\n${facts}.` : ""}\n\n${by} worked it in ACode. Nothing merges until a person merges it.\n\n${TICKET_MARK}`;
 }
 /** Hidden in ACode's comment on a ticket, so it is never read as an ask. */
-export const TICKET_MARK = "<!-- friday:ticket -->";
+export const TICKET_MARK = "<!-- acode:ticket -->";
 
 export interface TicketSettings {
   /** Start a ticket's work as soon as its plan is read, rather than waiting for Start. */

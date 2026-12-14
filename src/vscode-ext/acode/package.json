@@ -1,0 +1,1117 @@
+{
+  "name": "acode",
+  "displayName": "ACode",
+  "description": "ACode's themes, its task board, Fix with ACode, and Keep / Undo on what an agent writes.",
+  "version": "0.1.0",
+  "publisher": "acode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "themes": [
+      {
+        "label": "ACode Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/acode-dark-color-theme.json"
+      },
+      {
+        "label": "ACode Light",
+        "uiTheme": "vs",
+        "path": "./themes/acode-light-color-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "acode.askAgent",
+        "title": "ACode: Ask an agent about this"
+      },
+      {
+        "command": "acode.askCodebase",
+        "title": "ACode: Ask the codebase"
+      },
+      {
+        "command": "acode.askCodebaseSelection",
+        "title": "ACode: Ask the codebase about this selection"
+      },
+      {
+        "command": "acode.writeCommitMessage",
+        "title": "✳ Write message",
+        "category": "ACode",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "acode.switchMode",
+        "title": "ACode: Switch between Agents and Code"
+      },
+      {
+        "command": "acode.toggleAgent",
+        "title": "ACode: Show or hide the agent column"
+      },
+      {
+        "command": "acode.newTask",
+        "title": "New task",
+        "category": "ACode",
+        "icon": "$(add)"
+      },
+      {
+        "command": "acode.refreshTasks",
+        "title": "Refresh",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.openTask",
+        "title": "Open task",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.openTaskInCode",
+        "title": "Open in Code",
+        "category": "ACode",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "acode.fixProblem",
+        "title": "Fix with ACode",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.findBreak",
+        "title": "Find the commit that broke this",
+        "category": "ACode",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "acode.openCommit",
+        "title": "Open a commit's changes",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.showTasks",
+        "title": "Show tasks",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.reviewChanges",
+        "title": "Review this branch's changes",
+        "category": "ACode",
+        "icon": "$(diff-multiple)"
+      },
+      {
+        "command": "acode.pr.reply",
+        "title": "Add to review",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.pr.keepDraft",
+        "title": "Keep this draft",
+        "category": "ACode",
+        "icon": "$(check)"
+      },
+      {
+        "command": "acode.pr.editNote",
+        "title": "Edit",
+        "category": "ACode",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "acode.pr.dropNote",
+        "title": "Drop",
+        "category": "ACode",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "acode.pr.firstPass",
+        "title": "Agent's first pass on this pull request",
+        "category": "ACode",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "acode.pr.submit",
+        "title": "Submit review…",
+        "category": "ACode",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "acode.pr.refresh",
+        "title": "Refresh the pull request's comments",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.pr.openFile",
+        "title": "Open a pull request file's diff",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.pr.reveal",
+        "title": "Show a pull request comment",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.pr.loose",
+        "title": "Read an agent finding",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.pr.openOnGitHub",
+        "title": "Open the pull request on GitHub",
+        "category": "ACode",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "acode.addRule",
+        "title": "Add rule",
+        "category": "ACode",
+        "icon": "$(add)"
+      },
+      {
+        "command": "acode.openRulesFile",
+        "title": "Open rules file",
+        "category": "ACode",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "acode.editRule",
+        "title": "Edit rule",
+        "category": "ACode",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "acode.removeRule",
+        "title": "Remove rule",
+        "category": "ACode",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "acode.refreshRules",
+        "title": "Refresh rules",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.toggleRule",
+        "title": "Switch this rule",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.lensAction",
+        "title": "ACode: Act on a function",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.editWithAgent",
+        "title": "Edit the selection with an agent",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.refactorAcross",
+        "title": "Refactor across the codebase…",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.toggleFollow",
+        "title": "Follow the agent: open the files it edits",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.agentStatus",
+        "title": "The agent is editing this file",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.marks.keep",
+        "title": "Keep this change",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.marks.undo",
+        "title": "Undo this change",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.marks.keepAll",
+        "title": "Keep all the agent's changes in this file",
+        "category": "ACode",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "acode.marks.undoAll",
+        "title": "Undo all the agent's changes in this file",
+        "category": "ACode",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "acode.marks.compare",
+        "title": "Compare with before the agent",
+        "category": "ACode",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "acode.marks.about",
+        "title": "About this change",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.debugAsk",
+        "title": "Ask ACode about this stop",
+        "category": "ACode",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "acode.debugWithAgent",
+        "title": "Debug this with an agent",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.showCoverage",
+        "title": "Show coverage",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.coverChanged",
+        "title": "Write tests for what changed",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.runCoverage",
+        "title": "Run coverage",
+        "category": "ACode",
+        "icon": "$(play)"
+      },
+      {
+        "command": "acode.refreshCoverage",
+        "title": "Refresh coverage",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.coverFunction",
+        "title": "Write tests for the uncovered lines of a function",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.showStack",
+        "title": "Show the stack",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.restack",
+        "title": "Restack",
+        "category": "ACode",
+        "icon": "$(repo-pull)"
+      },
+      {
+        "command": "acode.refreshStack",
+        "title": "Refresh the stack",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.openStackPr",
+        "title": "Open the pull request",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.ciChecks",
+        "title": "Show the pull request's checks",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.ciFix",
+        "title": "Fix the failing checks with ACode",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.ciOpenCheck",
+        "title": "Open a check's log",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.ciRefresh",
+        "title": "Refresh the pull request's checks",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.todo.hand",
+        "title": "Hand this TODO to an agent",
+        "category": "ACode",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "acode.todo.open",
+        "title": "Open",
+        "category": "ACode",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "acode.todo.refresh",
+        "title": "Look for TODOs again",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.terminal.write",
+        "title": "Write a command",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.terminal.explain",
+        "title": "Explain the last failed command",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.servers.start",
+        "title": "Start",
+        "category": "ACode",
+        "icon": "$(play)"
+      },
+      {
+        "command": "acode.servers.stop",
+        "title": "Stop",
+        "category": "ACode",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "acode.servers.restart",
+        "title": "Restart",
+        "category": "ACode",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "acode.servers.open",
+        "title": "Open in the browser",
+        "category": "ACode",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "acode.servers.openInIde",
+        "title": "Open in the IDE's browser",
+        "category": "ACode",
+        "icon": "$(window)"
+      },
+      {
+        "command": "acode.servers.logs",
+        "title": "Show logs",
+        "category": "ACode",
+        "icon": "$(output)"
+      },
+      {
+        "command": "acode.servers.refresh",
+        "title": "Refresh the servers",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "acode.servers.menu",
+        "title": "Servers",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.showServers",
+        "title": "Show the servers",
+        "category": "ACode"
+      },
+      {
+        "command": "acode.palette",
+        "title": "ACode: Everything ACode can do here"
+      },
+      {
+        "command": "acode.memory.add",
+        "title": "Add to memory",
+        "category": "ACode",
+        "icon": "$(add)"
+      },
+      {
+        "command": "acode.memory.edit",
+        "title": "Edit memory",
+        "category": "ACode",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "acode.memory.forget",
+        "title": "Forget",
+        "category": "ACode",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "acode.memory.refresh",
+        "title": "Refresh memory",
+        "category": "ACode",
+        "icon": "$(refresh)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "acode.askAgent",
+        "key": "ctrl+l",
+        "mac": "cmd+l",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "acode.askCodebase",
+        "key": "ctrl+k ctrl+a",
+        "mac": "cmd+alt+a",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "acode.switchMode",
+        "key": "ctrl+e",
+        "mac": "cmd+e"
+      },
+      {
+        "command": "acode.toggleAgent",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b"
+      },
+      {
+        "command": "acode.editWithAgent",
+        "key": "ctrl+k",
+        "mac": "cmd+k",
+        "when": "editorTextFocus && !editorReadonly && editorHasSelection"
+      },
+      {
+        "command": "acode.marks.keep",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && acode.markAtCursor"
+      },
+      {
+        "command": "acode.marks.undo",
+        "key": "ctrl+backspace",
+        "mac": "cmd+backspace",
+        "when": "editorTextFocus && acode.markAtCursor"
+      },
+      {
+        "command": "acode.terminal.write",
+        "key": "ctrl+i",
+        "mac": "cmd+i",
+        "when": "terminalFocus"
+      },
+      {
+        "command": "acode.palette",
+        "key": "ctrl+shift+'",
+        "mac": "cmd+shift+'"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "acode.askAgent",
+          "group": "9_acode@1",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "acode.editWithAgent",
+          "group": "9_acode@2",
+          "when": "editorTextFocus && !editorReadonly"
+        },
+        {
+          "command": "acode.debugWithAgent",
+          "group": "9_acode@3",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "acode.refactorAcross",
+          "group": "9_acode@4",
+          "when": "editorTextFocus"
+        },
+        {
+          "command": "acode.askCodebaseSelection",
+          "group": "9_acode@5",
+          "when": "editorTextFocus && editorHasSelection"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "acode.askAgent",
+          "when": "editorIsOpen"
+        },
+        {
+          "command": "acode.findBreak",
+          "when": "true"
+        },
+        {
+          "command": "acode.openCommit",
+          "when": "false"
+        },
+        {
+          "command": "acode.askCodebaseSelection",
+          "when": "false"
+        },
+        {
+          "command": "acode.openTask",
+          "when": "false"
+        },
+        {
+          "command": "acode.openTaskInCode",
+          "when": "false"
+        },
+        {
+          "command": "acode.fixProblem",
+          "when": "false"
+        },
+        {
+          "command": "acode.editRule",
+          "when": "false"
+        },
+        {
+          "command": "acode.removeRule",
+          "when": "false"
+        },
+        {
+          "command": "acode.toggleRule",
+          "when": "false"
+        },
+        {
+          "command": "acode.lensAction",
+          "when": "false"
+        },
+        {
+          "command": "acode.editWithAgent",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "acode.agentStatus",
+          "when": "false"
+        },
+        {
+          "command": "acode.debugAsk",
+          "when": "acode.debugStopped"
+        },
+        {
+          "command": "acode.marks.keep",
+          "when": "false"
+        },
+        {
+          "command": "acode.marks.undo",
+          "when": "false"
+        },
+        {
+          "command": "acode.marks.about",
+          "when": "false"
+        },
+        {
+          "command": "acode.marks.compare",
+          "when": "acode.fileHasMarks"
+        },
+        {
+          "command": "acode.marks.keepAll",
+          "when": "acode.fileHasMarks"
+        },
+        {
+          "command": "acode.marks.undoAll",
+          "when": "acode.fileHasMarks"
+        },
+        {
+          "command": "acode.coverFunction",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.reply",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.keepDraft",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.editNote",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.dropNote",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.openFile",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.reveal",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.loose",
+          "when": "false"
+        },
+        {
+          "command": "acode.pr.firstPass",
+          "when": "acode.prReview"
+        },
+        {
+          "command": "acode.pr.submit",
+          "when": "acode.prReview"
+        },
+        {
+          "command": "acode.pr.refresh",
+          "when": "acode.prReview"
+        },
+        {
+          "command": "acode.pr.openOnGitHub",
+          "when": "acode.prReview"
+        },
+        {
+          "command": "acode.showStack",
+          "when": "true"
+        },
+        {
+          "command": "acode.restack",
+          "when": "acode.hasStack"
+        },
+        {
+          "command": "acode.refreshStack",
+          "when": "false"
+        },
+        {
+          "command": "acode.openStackPr",
+          "when": "false"
+        },
+        {
+          "command": "acode.ciOpenCheck",
+          "when": "false"
+        },
+        {
+          "command": "acode.todo.hand",
+          "when": "false"
+        },
+        {
+          "command": "acode.todo.open",
+          "when": "false"
+        },
+        {
+          "command": "acode.memory.edit",
+          "when": "false"
+        },
+        {
+          "command": "acode.memory.forget",
+          "when": "false"
+        }
+      ],
+      "scm/inputBox": [
+        {
+          "command": "acode.writeCommitMessage",
+          "when": "scmProvider == git"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "acode.writeCommitMessage",
+          "when": "scmProvider == git",
+          "group": "2_acode@0"
+        },
+        {
+          "command": "acode.findBreak",
+          "when": "scmProvider == git",
+          "group": "2_acode@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "acode.newTask",
+          "when": "view == acode.tasks",
+          "group": "navigation@1"
+        },
+        {
+          "command": "acode.refreshTasks",
+          "when": "view == acode.tasks",
+          "group": "navigation@2"
+        },
+        {
+          "command": "acode.addRule",
+          "when": "view == acode.rules",
+          "group": "navigation@1"
+        },
+        {
+          "command": "acode.openRulesFile",
+          "when": "view == acode.rules",
+          "group": "navigation@2"
+        },
+        {
+          "command": "acode.runCoverage",
+          "when": "view == acode.coverage",
+          "group": "navigation@1"
+        },
+        {
+          "command": "acode.refreshCoverage",
+          "when": "view == acode.coverage",
+          "group": "navigation@2"
+        },
+        {
+          "command": "acode.pr.firstPass",
+          "group": "navigation@1",
+          "when": "view == acode.pullRequest"
+        },
+        {
+          "command": "acode.pr.submit",
+          "group": "navigation@2",
+          "when": "view == acode.pullRequest"
+        },
+        {
+          "command": "acode.pr.refresh",
+          "group": "navigation@3",
+          "when": "view == acode.pullRequest"
+        },
+        {
+          "command": "acode.restack",
+          "when": "view == acode.stack",
+          "group": "navigation@1"
+        },
+        {
+          "command": "acode.refreshStack",
+          "when": "view == acode.stack",
+          "group": "navigation@2"
+        },
+        {
+          "command": "acode.todo.refresh",
+          "when": "view == acode.todos",
+          "group": "navigation@1"
+        },
+        {
+          "command": "acode.servers.refresh",
+          "when": "view == acode.servers",
+          "group": "navigation@1"
+        },
+        {
+          "command": "acode.memory.add",
+          "when": "view == acode.memory",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "acode.openTaskInCode",
+          "when": "view == acode.tasks && viewItem == acode.task.agents",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.openTaskInCode",
+          "when": "view == acode.tasks && viewItem == acode.task.agents",
+          "group": "1_open@1"
+        },
+        {
+          "command": "acode.editRule",
+          "when": "view == acode.rules && viewItem == acode.rule",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.removeRule",
+          "when": "view == acode.rules && viewItem == acode.rule",
+          "group": "inline@2"
+        },
+        {
+          "command": "acode.restack",
+          "when": "view == acode.stack && viewItem == acode.stack",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.openStackPr",
+          "when": "view == acode.stack && viewItem == acode.stackPart.pr",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.todo.open",
+          "when": "view == acode.todos && viewItem == acode.todo",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.todo.hand",
+          "when": "view == acode.todos && viewItem == acode.todo",
+          "group": "inline@2"
+        },
+        {
+          "command": "acode.todo.hand",
+          "when": "view == acode.todos && viewItem == acode.todo",
+          "group": "1_acode@1"
+        },
+        {
+          "command": "acode.todo.open",
+          "when": "view == acode.todos && viewItem == acode.todo",
+          "group": "1_acode@2"
+        },
+        {
+          "command": "acode.servers.start",
+          "when": "view == acode.servers && viewItem == acode.server.down",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.servers.open",
+          "when": "view == acode.servers && viewItem == acode.server.up",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.servers.restart",
+          "when": "view == acode.servers && viewItem == acode.server.up",
+          "group": "inline@2"
+        },
+        {
+          "command": "acode.servers.stop",
+          "when": "view == acode.servers && viewItem == acode.server.up",
+          "group": "inline@3"
+        },
+        {
+          "command": "acode.servers.open",
+          "when": "view == acode.servers && viewItem == acode.server.external",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.servers.stop",
+          "when": "view == acode.servers && viewItem == acode.server.external",
+          "group": "inline@2"
+        },
+        {
+          "command": "acode.servers.logs",
+          "when": "view == acode.servers && viewItem == acode.server.down",
+          "group": "navigation@5"
+        },
+        {
+          "command": "acode.servers.logs",
+          "when": "view == acode.servers && viewItem == acode.server.up",
+          "group": "navigation@5"
+        },
+        {
+          "command": "acode.servers.openInIde",
+          "when": "view == acode.servers && viewItem == acode.server.up",
+          "group": "navigation@6"
+        },
+        {
+          "command": "acode.servers.openInIde",
+          "when": "view == acode.servers && viewItem == acode.server.external",
+          "group": "navigation@6"
+        },
+        {
+          "command": "acode.memory.edit",
+          "when": "view == acode.memory && viewItem == acode.memory.entry",
+          "group": "inline@1"
+        },
+        {
+          "command": "acode.memory.forget",
+          "when": "view == acode.memory && viewItem == acode.memory.entry",
+          "group": "inline@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "acode.debugAsk",
+          "when": "acode.debugStopped",
+          "group": "navigation@89"
+        },
+        {
+          "command": "acode.marks.compare",
+          "when": "acode.fileHasMarks",
+          "group": "navigation@90"
+        },
+        {
+          "command": "acode.marks.undoAll",
+          "when": "acode.fileHasMarks",
+          "group": "navigation@91"
+        },
+        {
+          "command": "acode.marks.keepAll",
+          "when": "acode.fileHasMarks",
+          "group": "navigation@92"
+        }
+      ],
+      "comments/commentThread/context": [
+        {
+          "command": "acode.pr.reply",
+          "group": "inline",
+          "when": "commentController == acode.prReview"
+        }
+      ],
+      "comments/comment/title": [
+        {
+          "command": "acode.pr.keepDraft",
+          "group": "inline@1",
+          "when": "commentController == acode.prReview && comment == acode.draft"
+        },
+        {
+          "command": "acode.pr.editNote",
+          "group": "inline@2",
+          "when": "commentController == acode.prReview && (comment == acode.draft || comment == acode.pending)"
+        },
+        {
+          "command": "acode.pr.dropNote",
+          "group": "inline@3",
+          "when": "commentController == acode.prReview && (comment == acode.draft || comment == acode.pending)"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "acode",
+          "title": "ACode",
+          "icon": "media/acode.svg"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "acodeChat",
+          "title": "Agent",
+          "icon": "media/acode.svg"
+        }
+      ]
+    },
+    "views": {
+      "acode": [
+        {
+          "id": "acode.pullRequest",
+          "name": "Pull request",
+          "icon": "media/acode.svg",
+          "when": "acode.prReview"
+        },
+        {
+          "id": "acode.tasks",
+          "name": "Tasks",
+          "icon": "media/acode.svg"
+        },
+        {
+          "id": "acode.stack",
+          "name": "Stack",
+          "icon": "media/acode.svg",
+          "when": "acode.hasStack"
+        },
+        {
+          "id": "acode.rules",
+          "name": "Rules",
+          "icon": "media/acode.svg",
+          "when": "!acode.prReview"
+        },
+        {
+          "id": "acode.coverage",
+          "name": "Coverage",
+          "icon": "media/acode.svg",
+          "when": "!acode.prReview && acode.hasCoverage"
+        },
+        {
+          "id": "acode.todos",
+          "name": "TODOs",
+          "icon": "media/acode.svg",
+          "initialSize": 3,
+          "when": "!acode.prReview && acode.hasTodos"
+        },
+        {
+          "id": "acode.servers",
+          "name": "Servers",
+          "icon": "media/acode.svg",
+          "when": "acode.hasServers"
+        },
+        {
+          "id": "acode.memory",
+          "name": "Memory",
+          "icon": "media/acode.svg",
+          "when": "!acode.prReview"
+        }
+      ],
+      "acodeChat": [
+        {
+          "id": "acode.chatSpace",
+          "name": "Agent"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "acode.tasks",
+        "contents": "No tasks yet.\n[New task](command:acode.newTask)\nStart one from the chat beside the editor, a Fix with ACode on an error, or a failing command."
+      },
+      {
+        "view": "acode.rules",
+        "contents": "No rules yet.\nTell an agent once (\"we use pnpm\") and save it, or add one here. Every coding tool follows them in this repo.\n[Add rule](command:acode.addRule)\nThey are kept in .acode/rules.md, which the team gets with the repo.",
+        "when": "workspaceFolderCount > 0"
+      },
+      {
+        "view": "acode.rules",
+        "contents": "Open a folder first: rules are kept in the project's .acode/rules.md.",
+        "when": "workspaceFolderCount == 0"
+      },
+      {
+        "view": "acode.coverage",
+        "contents": "No coverage report yet.\n[Run coverage](command:acode.runCoverage)\nACode reads coverage/lcov.info, coverage/coverage-final.json or coverage.xml in this folder, then writes tests for what no test runs, starting with what changed.",
+        "when": "!acode.hasCoverage"
+      },
+      {
+        "view": "acode.stack",
+        "contents": "No stack here.\nWhen a chat's changes are big, its changes card offers Split into a stack: small pull requests, each based on the last. ACode keeps them rebased here.",
+        "when": "!acode.hasStack"
+      },
+      {
+        "view": "acode.todos",
+        "contents": "No TODO, FIXME or HACK comments in this folder.\nWhen you leave one in the code, it is listed here, and one click hands it to an agent to do and to remove.\n[Look again](command:acode.todo.refresh)",
+        "when": "acode.todosScanned && !acode.hasTodos"
+      },
+      {
+        "view": "acode.todos",
+        "contents": "Looking for TODO comments…",
+        "when": "!acode.todosScanned"
+      },
+      {
+        "view": "acode.memory",
+        "contents": "Nothing remembered yet.\nAs agents work here, in Code or Agents, what they learn (how to run it, decisions, quirks) is kept and given to every tool. Add what you know too.\n[Add to memory](command:acode.memory.add)",
+        "when": "workspaceFolderCount > 0"
+      },
+      {
+        "view": "acode.memory",
+        "contents": "Open a folder first: memory is kept for the project.",
+        "when": "workspaceFolderCount == 0"
+      }
+    ],
+    "configuration": {
+      "title": "ACode",
+      "properties": {
+        "acode.functionActions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Explain, Test, Fix and Refactor above each function, method and class."
+        },
+        "acode.quietWhileTyping": {
+          "type": "boolean",
+          "default": true,
+          "description": "While you type in the editor, hold ACode's chimes and toasts. They arrive as one quiet summary when you pause."
+        },
+        "acode.followAgent": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open each file an agent edits, beside the editor, without taking focus."
+        },
+        "acode.coverage": {
+          "type": "boolean",
+          "default": false,
+          "description": "Mark the lines no test runs in the editor, and add Test above each function that has some, from the coverage report in the folder."
+        },
+        "acode.todoActions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Add \"Do this\" above each TODO, FIXME and HACK comment in the editor, to hand it to an agent."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "acode.uncoveredLine",
+        "description": "The mark for a line no test runs (ACode coverage).",
+        "defaults": {
+          "dark": "#d9a441",
+          "light": "#b7791f",
+          "highContrast": "#ffcc00",
+          "highContrastLight": "#7a5200"
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "acode.terminal.write"
+      ]
+    }
+  }
+}

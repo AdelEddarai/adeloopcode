@@ -10,7 +10,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import type { LandBranch, LandJob } from "../src/land-plan.js";
 
-const scratch = await mkdtemp(path.join(tmpdir(), "friday-land-test-"));
+const scratch = await mkdtemp(path.join(tmpdir(), "acode-land-test-"));
 process.env.ACODE_WORKTREES = path.join(scratch, "worktrees");
 const { landOp } = await import("../src/runner/land.js");
 after(() => rm(scratch, { recursive: true, force: true, maxRetries: 5 }));
@@ -83,7 +83,7 @@ test("branches ready to land are listed with their commits and files; Land merge
   assert.equal(g(dir, "status", "--porcelain"), "");
   // The landing's worktree and branch are gone again.
   assert.ok(!existsSync(j.dir));
-  assert.equal(g(dir, "branch", "--list", "friday/land-*"), "");
+  assert.equal(g(dir, "branch", "--list", "acode/land-*"), "");
   // And there is nothing left to land.
   assert.deepEqual(((await landOp("land.list", { root: dir })) as { branches: LandBranch[] }).branches, []);
 });
@@ -106,13 +106,13 @@ test("a conflict ACode can't settle waits on the person: Take theirs carries the
   assert.equal(j.ok, true, j.said);
   assert.equal(await readFile(path.join(j.dir, "app.txt"), "utf8"), "one\nTWO from b\nthree\n");
   assert.equal(j.steps.find((s) => s.key === "land")!.state, "skip");
-  assert.match(j.said!, /^Merged 2 branches on friday\/land-.*, main left as it was: 4 commits\.$/);
+  assert.match(j.said!, /^Merged 2 branches on acode\/land-.*, main left as it was: 4 commits\.$/);
   // Merge only: main didn't move, the landing is there to look at, until discarded.
   assert.equal(g(dir, "rev-parse", "main"), before);
   assert.ok(existsSync(j.dir));
   await landOp("land.discard", { id: j.id });
   assert.ok(!existsSync(j.dir));
-  assert.equal(g(dir, "branch", "--list", "friday/land-*"), "");
+  assert.equal(g(dir, "branch", "--list", "acode/land-*"), "");
 });
 
 test("over the size budget by a little: Raise the budget edits the constant with a dated note, commits it, and the tests pass", async () => {
@@ -146,7 +146,7 @@ test("the project's e2e specs and install command are kept in its git folder, ne
   const list = (await landOp("land.list", { root: dir })) as { settings: { e2e: string[]; install?: string } };
   assert.deepEqual(list.settings, { e2e: ["e2e/local-land.spec.ts"], install: "npm run mine" });
   assert.equal(g(dir, "status", "--porcelain"), "");
-  assert.ok(existsSync(path.join(dir, ".git", "friday-land.json")));
+  assert.ok(existsSync(path.join(dir, ".git", "acode-land.json")));
   await assert.rejects(landOp("land.list", { root: scratch }), /isn't a git repository/);
 });
 

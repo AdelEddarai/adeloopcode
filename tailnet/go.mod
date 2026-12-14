@@ -1,4 +1,4 @@
-module friday.work/tailnet
+module acode.work/tailnet
 
 go 1.27.4
 

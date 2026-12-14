@@ -76,7 +76,7 @@ export function overlapLine(o: readonly { a: string; b: string; files: string[] 
   return `${short(first.a)} and ${short(first.b)} both change ${files}${rest}.`;
 }
 
-/** A branch as it reads in a sentence: "friday/proof-everywhere-1a2b3c4d" → "proof-everywhere". */
+/** A branch as it reads in a sentence: "acode/proof-everywhere-1a2b3c4d" → "proof-everywhere". */
 export function shortBranch(b: string): string {
   const last = b.split("/").pop() ?? b;
   return last.replace(/-[0-9a-f]{8}$/, "") || last;

@@ -26,7 +26,7 @@ test("a model's estimate moves from its benchmark figure as runs here come in, a
 test("what a run ran on: a lane's model, a tool's default, Auto's pick or the session's model", () => {
   assert.deepEqual(ranOn({ type: "model.routed", model: "opus", tier: "heavy", why: "", shadow: true, tool: "claude", current: "" }), { tool: "claude", model: "opus" });
   assert.deepEqual(ranOn({ type: "model.routed", model: "opus", tier: "heavy", why: "", shadow: true, tool: "claude", current: "sonnet" }), { tool: "claude", model: "sonnet" });
-  assert.deepEqual(ranOn({ type: "model.routed", model: "", tier: "light", why: "" }), { tool: "friday", model: "base" });
+  assert.deepEqual(ranOn({ type: "model.routed", model: "", tier: "light", why: "" }), { tool: "acode", model: "base" });
   assert.equal(ranOn({ type: "model.routed", model: "", tier: "light", why: "", shadow: true, current: "openai/gpt-5.5" }), null, "no figures, nothing to learn");
 });
 

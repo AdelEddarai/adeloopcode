@@ -179,7 +179,7 @@ export const currentMachine = (): string => sessionOn ?? pickedMachine();
 export const hostHeaders = (): Record<string, string> => {
   const token = linkToken();
   const on = currentMachine();
-  return { "x-friday-local": "1", "x-friday-prefer": machinePref(), ...(token ? { "x-friday-link": token } : {}), ...(on ? { "x-friday-machine": on } : {}) };
+  return { "x-acode-local": "1", "x-acode-prefer": machinePref(), ...(token ? { "x-acode-link": token } : {}), ...(on ? { "x-acode-machine": on } : {}) };
 };
 
 /**
@@ -201,7 +201,7 @@ export const hostApi = <T,>(identity: Identity, path: string, init: RequestInit 
 
 export const linkApi = <T,>(identity: Identity, path: string, init: RequestInit = {}) => {
   const token = linkToken();
-  return api<T>(identity, path, { ...init, headers: { ...(token ? { "x-friday-link": token } : {}), ...init.headers } });
+  return api<T>(identity, path, { ...init, headers: { ...(token ? { "x-acode-link": token } : {}), ...init.headers } });
 };
 
 /**
@@ -359,7 +359,7 @@ export async function probe(identity: Identity): Promise<Probe> {
   // asked alongside and waited for separately.
   const here =
     answer && answer.where === "linked"
-      ? api<{ linked?: false }>(identity, "/api/runner/tools", { headers: { "x-friday-local": "1" }, signal: deadline(TOOLS_MS) }).then(
+      ? api<{ linked?: false }>(identity, "/api/runner/tools", { headers: { "x-acode-local": "1" }, signal: deadline(TOOLS_MS) }).then(
           (a) => a?.linked !== false,
           () => false,
         )
@@ -514,7 +514,7 @@ export function toolLabel(t: LocalTool): string {
 }
 
 /** The installer for the visitor's computer (the site picks Windows or Mac), not a GitHub page. */
-export const RELEASES = "https://www.tryfridaywork.com/download";
+export const RELEASES = "https://www.acode.work/download";
 
 /** Open "Connect this computer" (AlwaysOn.tsx's ConnectThisComputer, mounted by the app): ACode from a browser, no app. */
 export const connectThisComputer = () => window.dispatchEvent(new Event("acode:connect-computer"));

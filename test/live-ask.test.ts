@@ -46,9 +46,9 @@ test("a commit to a new branch moves the folder onto it, so the next commit does
   const log = [
     ...start(),
     ev({ type: "engine.attached", engine: { tool: "claude", hostId: "h", hostName: "Ada", cwd: "/w", mode: "edits", branch: "main" } }),
-    ev({ type: "folder.committed", sha: "a".repeat(40), branch: "friday/fix-cart", message: "Fix cart", files: 1 }),
+    ev({ type: "folder.committed", sha: "a".repeat(40), branch: "acode/fix-cart", message: "Fix cart", files: 1 }),
   ];
-  assert.equal(project("s", log).engines.main?.branch, "friday/fix-cart");
+  assert.equal(project("s", log).engines.main?.branch, "acode/fix-cart");
 });
 
 test("Claude Code's own limit wording gets the explanation of what to do next", async () => {

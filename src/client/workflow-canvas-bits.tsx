@@ -118,7 +118,7 @@ export function RunFoot({ r, timed = true }: { r: RunSay | null; /** A step's: i
 
 /** Something the palette adds, dragged onto the canvas (as this MIME type) or clicked. */
 export type PalItem = { kind: "trigger"; trigger: TriggerKind } | { kind: "step"; step: StepKind; mate?: string } | { kind: "outcome"; key: keyof WorkflowOutcomes };
-export const PAL_MIME = "application/x-friday-workflow";
+export const PAL_MIME = "application/x-acode-workflow";
 export const palOf = (e: DragEvent): PalItem | null => {
   try {
     const raw = e.dataTransfer.getData(PAL_MIME);

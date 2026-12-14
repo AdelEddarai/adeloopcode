@@ -2,38 +2,38 @@
 
 ## What this project is
 
-**ACode** — short for **AdeloOpcode** — is my own product, built by forking **Friday Code**
-(`https://github.com/splashxmoon/friday-code`).
-The Friday codebase now lives directly in this `adeloopcode/` root, alongside my existing
-`.git`, `.env*` and Cloudflare files, which are preserved untouched. Friday's original clone
+**ACode** — short for **AdeloOpcode** — is my own product, built by forking **ACode**
+(`https://github.com/AdelEddarai/adeloopcode`).
+The ACode codebase now lives directly in this `adeloopcode/` root, alongside my existing
+`.git`, `.env*` and Cloudflare files, which are preserved untouched. ACode's original clone
 `.git` was discarded: this folder is now one project with one repo history.
 
-Friday is a local-first app that runs many coding agents (Claude Code, Codex, Cursor, OpenCode
+ACode is a local-first app that runs many coding agents (Claude Code, Codex, Cursor, OpenCode
 and 20+ more) side by side in one UI, each in its own git worktree, splitting tasks, reviewing
 each other, and chatting with each other. I like this project and want to build features on it —
 and turn it into a cloud product, not just a desktop app.
 
 ## What I want to reach
 
-1. **Keep local-first as the default.** Desktop mode stays exactly as Friday designed it:
-   no account, data in `~/.friday` on the user's machine, CLI logins/subscriptions never leave
+1. **Keep local-first as the default.** Desktop mode stays exactly as ACode designed it:
+   no account, data in `~/.acode` on the user's machine, CLI logins/subscriptions never leave
    the machine. A user who wants maximum security/privacy never touches the cloud.
 2. **Add a web version that deploys for free / cheap, without Docker, Kubernetes, or big
    infrastructure that I have to operate.** Small pieces on free tiers only:
    - Frontend (React SPA): Cloudflare Pages or Vercel (static hosting only).
    - Auth: **Better Auth** (session cookie — the client already assumes same-origin cookies).
    - Database: **Supabase** Postgres (auth tables + session archive) and Supabase Storage (attachments).
-   - Live session state: **Redis** (Upstash free tier) — Friday's store is Redis/Lua/pubsub based.
+   - Live session state: **Redis** (Upstash free tier) — ACode's store is Redis/Lua/pubsub based.
    - Tolerance for long-lived agent runs: never on serverless functions (Vercel/Workers time out).
 3. **Split the brain from the hands.**
    - *Brain* (server-side, always on): sessions, task board, crew, chat, the UI API — `createApp()` in `src/app.ts`.
    - *Hands* (run the CLIs): any linked machine — the user's laptop, or a cloud sandbox.
-   Friday already supports this split: a linked machine dials into the brain over `/link`
+   ACode already supports this split: a linked machine dials into the brain over `/link`
    (`src/runner/host.ts`) and answers the same `callHost` API the local server uses in-process
    (`src/runner/local-api.ts`).
 4. **One-click shift from local to cloud.** If a user closes their laptop (or it sleeps/runs out
    of battery), their work can move to the cloud and keep going; they can continue from a phone
-   browser or any other machine. Friday already ships the pieces:
+   browser or any other machine. ACode already ships the pieces:
    - `packWork`/`unpackWork` (`src/runner/move.ts`): snapshot the working folder (untracked files
      included, ignored files excluded) into a git bundle, recreate it as a worktree on the target.
    - `carry-conversation` (`src/runner/carry-conversation.ts`): carry the CLI's own conversation
@@ -43,11 +43,11 @@ and turn it into a cloud product, not just a desktop app.
    Shift happens at a turn boundary (a running process cannot be migrated live) — this takes
    seconds and is explicit user action, never silent.
 5. **Cloud hands for users with no laptop.** Per-user ephemeral sandbox VMs (Daytona/E2B-style,
-   like OpenHands) created per session/project, stopped when idle. Inside the VM, Friday runs as
+   like OpenHands) created per session/project, stopped when idle. Inside the VM, ACode runs as
    a plain headless Node process and joins the brain as just another linked computer — the
    provider manages the VM, so I operate no Docker/Kubernetes myself. Sandboxes get the user's
    own API keys (BYOK) injected as environment variables; **logins are never copied between
-   machines** (Friday's own rule, `src/local/hosts.ts`). No pooling of anyone's subscription.
+   machines** (ACode's own rule, `src/local/hosts.ts`). No pooling of anyone's subscription.
 
 So the product has three modes, chosen per user/session:
 
@@ -57,14 +57,14 @@ So the product has three modes, chosen per user/session:
 | Linked | Cloud | User's laptop | Session survives; hands pause/resume or hand off |
 | Cloud sandbox | Cloud | Per-user sandbox VM | Yes — also controllable from mobile web |
 
-## What Friday gives us vs. what we must build
+## What ACode gives us vs. what we must build
 
 **Already in this codebase (free to reuse, MIT):** the full server (`src/app.ts`), the React UI,
 the Electron shell + bridge, all agent adapters, git worktrees, the Docker-per-turn sandbox
 (`src/runner/sandbox.ts`), the self-hostable relay (`npm run relay`), move/carry machinery,
 linked-computer support, and 552 test files.
 
-**Deliberately withheld by Friday (the cloud layer — we build this ourselves):**
+**Deliberately withheld by ACode (the cloud layer — we build this ourselves):**
 - Hosted accounts/multi-tenancy (only the `Account` shape in `src/identity-types.ts` exists;
   local mode is one user `{id:"local"}`). → Better Auth + per-tenant Redis prefix (`src/app.ts:456`).
 - Postgres session archive (`SessionArchive` interface in `src/session/store.ts:15-25`; the
@@ -74,7 +74,7 @@ linked-computer support, and 552 test files.
 - Hosted client entry + paid hooks (`src/client/main.tsx`, `src/paid/register.ts` absent;
   hooks interface in `src/client/edition.ts:30-37`). → write our own entry or keep `local-main`
   behind an auth-gating proxy for the MVP.
-- Friday's own models/billing — we deliberately do **not** need these: BYOK only.
+- ACode's own models/billing — we deliberately do **not** need these: BYOK only.
 
 ## Mobile web UX (phone browser — no app install)
 
@@ -199,7 +199,7 @@ What "sync" means in the MVP (brain-led, execution stays on the user's machine):
 billing; ACode hosted models + free allowance via a model gateway (Freebuff-style);
 Daytona/E2B sandbox hands + one-click shift for laptop-off execution; import of pre-link
 local sessions; team sharing/workspaces; native phone app; package rename
-(`friday-work` → `adeloopcode`, appId/updater/`ACODE_*` env prefix) — display name is
+(`acode-work` → `adeloopcode`, appId/updater/`ACODE_*` env prefix) — display name is
 already ACode in `README.md`/`plan.md`.
 
 ## Cost target
@@ -216,5 +216,5 @@ already ACode in `README.md`/`plan.md`.
 - Nothing moves machines without an explicit user action; CLI logins/subscriptions never copied.
 - No Docker/Kubernetes operated by us; no all-day-on serverless functions for agent work.
 - Keep upstream-mergeable: prefer small, separate modules (registry, archive, hosted entry)
-  over editing Friday's monolith `src/app.ts` deeply.
-- Keep the MIT `LICENSE` and attribution; rename branding (no "Friday" trademark to claim).
+  over editing ACode's monolith `src/app.ts` deeply.
+- Keep the MIT `LICENSE` and attribution; rename branding (no "ACode" trademark to claim).

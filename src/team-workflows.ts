@@ -69,7 +69,7 @@ export interface WorkflowDeps {
 
 /** How long a run waits for its room's board to be free before it is skipped. */
 export const WAIT_FOR_BOARD_MS = 12 * 60 * 60_000;
-const FRIDAY: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const ACODE: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** When a schedule next fires after `now`, or null within eight days: every minute that could be it, checked (dueSlot). */
@@ -378,7 +378,7 @@ export class TeamWorkflows {
         const fromName = laneName(state, lead);
         // As ACode, from the lead: the lead hears how it went when it is through, and its report is the run's last word.
         const by = this.byOf(w);
-        const posted = await this.d.store.append(place.sid, FRIDAY, { type: "board.posted", fromLane: lead, fromName, tasks, ...(by ? { by } : {}) }, { lane: lead });
+        const posted = await this.d.store.append(place.sid, ACODE, { type: "board.posted", fromLane: lead, fromName, tasks, ...(by ? { by } : {}) }, { lane: lead });
         if (!posted.ok) throw new Error(`Couldn't post its board in ${place.name}.`);
         // Where the work lands: a stage that ends the run, or the last one it reaches by going on (never a fix stage after it).
         const to = stageTarget(order, stage);
@@ -626,7 +626,7 @@ export class TeamWorkflows {
       usage: [],
       workflow: { id: w.id, name: w.name, run: run.id, status: run.status === "done" || run.status === "stopped" ? "done" : "failed", ...(run.result ? { result: clip(run.result, 3000) } : {}) },
     };
-    await this.d.store.append(sid, FRIDAY, { type: "team.brief", ...b }, { lane: MAIN_LANE });
+    await this.d.store.append(sid, ACODE, { type: "team.brief", ...b }, { lane: MAIN_LANE });
   }
 
   /**

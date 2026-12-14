@@ -1,9 +1,9 @@
-// A stand-in for code-server, for e2e/local-vscode.spec.ts and test/vscode-runner.test.ts (FRIDAY_CODE_SERVER_BIN). It behaves like
+// A stand-in for code-server, for e2e/local-vscode.spec.ts and test/vscode-runner.test.ts (ACODE_CODE_SERVER_BIN). It behaves like
 // code-server started with `--auth password`: /healthz is open, /login signs in with the PASSWORD it was started with (a form post
 // sets a session cookie and redirects to ?to=), and every other page is refused without that cookie. Behind it, a page titled
 // "VS Code stand-in" that echoes the folder query and follows prefers-color-scheme. Two test affordances, open on purpose:
-// /token (the FRIDAY_VSCODE_TOKEN Friday gave it, so a spec can post an ask as the extension would) and /started-with (its
-// --auth value and whether PASSWORD was set, so a test can see Friday did not start it open).
+// /token (the ACODE_VSCODE_TOKEN ACode gave it, so a spec can post an ask as the extension would) and /started-with (its
+// --auth value and whether PASSWORD was set, so a test can see ACode did not start it open).
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 
@@ -29,7 +29,7 @@ createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   const html = (body, status = 200) => void res.writeHead(status, { "content-type": "text/html; charset=utf-8" }).end(body);
   if (url.pathname === "/healthz") return void res.setHeader("content-type", "application/json").end('{"status":"alive"}');
-  if (url.pathname === "/token") return void res.setHeader("content-type", "text/plain").end(process.env.FRIDAY_VSCODE_TOKEN ?? "");
+  if (url.pathname === "/token") return void res.setHeader("content-type", "text/plain").end(process.env.ACODE_VSCODE_TOKEN ?? "");
   if (url.pathname === "/started-with") return void res.setHeader("content-type", "application/json").end(JSON.stringify({ auth, password: !!password, args: process.argv.slice(2) }));
   if (url.pathname === "/login") {
     const to = url.searchParams.get("to") || "/";

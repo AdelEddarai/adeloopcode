@@ -38,7 +38,7 @@ test("a side thread: the reply and the teammate's answer to it sit under the mes
 test("the room keeps results and the person's words; the agents' talk folds to a line, ACode's notes leave it (OpenBot's channels)", async () => {
   const { foldTeamTalk, teamEventKind } = await import("../src/client/Teammates.js");
   const nova = { id: "agent", name: "Nova", kind: "agent" };
-  const fri = { id: "friday", name: "ACode", kind: "agent" };
+  const fri = { id: "acode", name: "ACode", kind: "agent" };
   const say = ev("n", me, { type: "instruction", text: "Plan launch week", interrupt: false });
   const task = ev("k", nova, { type: "instruction", text: "Do the landing page", interrupt: false, mesh: { id: "m1", kind: "task", fromLane: "n", fromName: "Nova", toName: "Kit", hop: 1, by: null } });
   const post = ev("n", nova, { type: "mesh.posted", id: "p1", fromLane: "n", fromName: "Nova", text: "Split the work" });

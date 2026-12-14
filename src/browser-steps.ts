@@ -38,7 +38,7 @@ export function siteOf(url: string): string {
   }
 }
 
-/** A page's title, from what an open, a click or back answered (“Releases · splashxmoon/friday-code”). */
+/** A page's title, from what an open, a click or back answered (“Releases · AdelEddarai/adeloopcode”). */
 const titleIn = (out: string): string => /“([^”]*)”/.exec(out)?.[1]?.trim() ?? "";
 /** The address an answer says the page is on now. */
 const nowOn = (out: string): string => /(?:Opened|Now on|Back on) (https?:\/\/\S+?)(?::? “|\.?\s|$)/.exec(out)?.[1] ?? "";

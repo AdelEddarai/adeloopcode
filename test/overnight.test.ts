@@ -11,9 +11,9 @@ test("a scope is cleaned per kind, and a shared branch or an any-channel is no s
   assert.equal(cleanScope("form", "not a site"), "");
   assert.equal(cleanScope("post", "#Updates"), "updates");
   assert.equal(cleanScope("post", "*"), "");
-  assert.equal(cleanScope("reply", "https://github.com/splashxmoon/friday-code"), "splashxmoon/friday-code");
+  assert.equal(cleanScope("reply", "https://github.com/AdelEddarai/adeloopcode"), "AdelEddarai/adeloopcode");
   assert.equal(cleanScope("reply", "any repo"), "*");
-  assert.equal(cleanScope("push", "friday/*"), "friday/*");
+  assert.equal(cleanScope("push", "acode/*"), "acode/*");
   assert.equal(cleanScope("push", "main"), "");
   assert.equal(cleanScope("push", "release/1.2"), "");
   assert.equal(cleanOvernight([{ kind: "money", scope: "*" }, { kind: "form", scope: "a.io" }, { kind: "form", scope: "a.io" }])!.length, 1);
@@ -42,9 +42,9 @@ test("never money, keys, deleting, the computer, a sign-in or a release, whateve
   for (const guard of ["money", "keys", "delete", "computer", "takeover", "safety", "rule"]) assert.equal(overnightMatch(all, { guard, item: "Click “Buy” on shop.io in Chrome" }), null, guard);
   assert.equal(overnightMatch(all, { guard: "ship", item: "gh release create v1.0" }), null);
   assert.equal(overnightMatch(all, { guard: "ship", item: "git push origin main" }), null);
-  assert.equal(overnightMatch(all, { guard: "ship", item: "git push -f origin friday/x" }), null);
-  assert.equal(overnightMatch(all, { guard: "ship", item: "git push --force-with-lease origin friday/x" }), null);
-  assert.equal(overnightMatch(all, { guard: "ship", item: "git push origin +friday/x" }), null);
+  assert.equal(overnightMatch(all, { guard: "ship", item: "git push -f origin acode/x" }), null);
+  assert.equal(overnightMatch(all, { guard: "ship", item: "git push --force-with-lease origin acode/x" }), null);
+  assert.equal(overnightMatch(all, { guard: "ship", item: "git push origin +acode/x" }), null);
   assert.equal(overnightMatch(all, { guard: "ship", item: "git push --tags fork" }), null);
   assert.equal(overnightMatch(all, { guard: "ship", item: "git push fork v1.2.0" }), null);
   assert.equal(overnightMatch(all, { guard: "ship", item: "git push fork HEAD:main" }), null);
@@ -56,23 +56,23 @@ test("never money, keys, deleting, the computer, a sign-in or a release, whateve
 });
 
 test("a push to its own branch, by pattern", () => {
-  const own = rules([{ kind: "push", scope: "friday/*" }]);
-  assert.equal(overnightMatch(own, { guard: "ship", item: "git push fork friday/fix-1" })?.read.did, "pushed friday/fix-1");
-  assert.ok(overnightMatch(own, { guard: "ship", item: "cd /x && git push -u fork HEAD:friday/fix-1" }));
+  const own = rules([{ kind: "push", scope: "acode/*" }]);
+  assert.equal(overnightMatch(own, { guard: "ship", item: "git push fork acode/fix-1" })?.read.did, "pushed acode/fix-1");
+  assert.ok(overnightMatch(own, { guard: "ship", item: "cd /x && git push -u fork HEAD:acode/fix-1" }));
   assert.equal(overnightMatch(own, { guard: "ship", item: "git push fork feature/x" }), null);
   assert.ok(overnightMatch(rules([{ kind: "push", scope: "*" }]), { guard: "ship", item: "git push fork feature/x" }));
 });
 
 test("replies on GitHub, by repository, from gh or a connector", () => {
-  const one = rules([{ kind: "reply", scope: "splashxmoon/friday-code" }]);
-  assert.equal(overnightMatch(one, { guard: "outside", item: "gh issue comment 12 --repo splashxmoon/friday-code --body 'Fixed in 0.4.14'" })?.read.did, "replied on issue #12 in splashxmoon/friday-code");
-  assert.ok(overnightMatch(one, { guard: "outside", item: "gh pr comment https://github.com/splashxmoon/friday-code/pull/7 -b ok" }));
+  const one = rules([{ kind: "reply", scope: "AdelEddarai/adeloopcode" }]);
+  assert.equal(overnightMatch(one, { guard: "outside", item: "gh issue comment 12 --repo AdelEddarai/adeloopcode --body 'Fixed in 0.4.14'" })?.read.did, "replied on issue #12 in AdelEddarai/adeloopcode");
+  assert.ok(overnightMatch(one, { guard: "outside", item: "gh pr comment https://github.com/AdelEddarai/adeloopcode/pull/7 -b ok" }));
   assert.equal(overnightMatch(one, { guard: "outside", item: "gh issue comment 12 --repo other/repo -b hi" }), null);
   assert.equal(overnightMatch(one, { guard: "outside", item: "gh issue comment 12 -b hi" }), null, "no repo said: only an any-repo rule covers it");
   assert.ok(overnightMatch(rules([{ kind: "reply", scope: "*" }]), { guard: "outside", item: "gh issue comment 12 -b hi" }));
-  assert.equal(overnightMatch(one, { guard: "outside", item: "gh issue create --repo splashxmoon/friday-code -t x" }), null, "a new issue is not a reply");
-  const via = { guard: "outside", item: "mcp__github__add_issue_comment", target: askTarget("mcp__github__add_issue_comment", { owner: "splashxmoon", repo: "friday-code", issue_number: 3, body: "x" }) };
-  assert.equal(via.target, "github:splashxmoon/friday-code");
+  assert.equal(overnightMatch(one, { guard: "outside", item: "gh issue create --repo AdelEddarai/adeloopcode -t x" }), null, "a new issue is not a reply");
+  const via = { guard: "outside", item: "mcp__github__add_issue_comment", target: askTarget("mcp__github__add_issue_comment", { owner: "splashxmoon", repo: "acode-code", issue_number: 3, body: "x" }) };
+  assert.equal(via.target, "github:AdelEddarai/adeloopcode");
   assert.ok(overnightMatch(one, via));
 });
 
@@ -88,7 +88,7 @@ test("a post in an allowed channel, not another", () => {
 
 test("the offer after a yes by day names the place, once per kind", () => {
   assert.deepEqual(offerFor({ guard: "outside", item: "Click “Submit” on www.futuretools.io in Chrome" }), { kind: "form", scope: "futuretools.io" });
-  assert.deepEqual(offerFor({ guard: "ship", item: "git push fork friday/x" }), { kind: "push", scope: "*" });
+  assert.deepEqual(offerFor({ guard: "ship", item: "git push fork acode/x" }), { kind: "push", scope: "*" });
   assert.equal(offerFor({ guard: "money", item: "Click “Pay” on x.io in Chrome" }), null);
   assert.equal(offerFor({ guard: "outside", item: "gh issue comment 3 -b hi" }), null, "no repo to name");
   assert.equal(readAsk({ guard: "outside", item: "" }), null);

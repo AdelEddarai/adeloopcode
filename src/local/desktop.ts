@@ -1,5 +1,5 @@
 /**
- * ACode's desktop app, the open-source edition: the same ACode as `npx github:splashxmoon/friday-code` (start.ts), in a window of
+ * ACode's desktop app, the open-source edition: the same ACode as `npx github:AdelEddarai/adeloopcode` (start.ts), in a window of
  * its own instead of a browser tab. Built by scripts/build-local-desktop.mts and packaged by electron-builder; released from
  * GitHub Actions (.github/workflows/release.yml).
  */
@@ -68,7 +68,7 @@ const loginPath: Promise<void> =
         child.stdin?.end();
       });
 
-let friday: Started | null = null;
+let acode: Started | null = null;
 let win: BrowserWindow | null = null;
 /**
  * The crew, always on (desktop-always-on.ts, spec 24): the quit question, open at login, keep-awake while plugged in, the sleep
@@ -91,10 +91,10 @@ function recoverPage(reason: string, exitCode: number): void {
   if (quitting || !w || w.isDestroyed()) return;
   logLine(reason === "clean-exit" ? "info" : "error", `The window's page ${goneWords(reason)} (${reason}, exit code ${exitCode})`);
   const next = crashes.gone(reason);
-  if (next === "none" || !friday) return;
+  if (next === "none" || !acode) return;
   if (next === "reload") {
     logLine("info", `Reloading the window (${crashes.recent} of ${crashes.max} in a minute)`);
-    void w.loadURL(friday.url).catch(() => {});
+    void w.loadURL(acode.url).catch(() => {});
     return;
   }
   // The error page dying too, again and again: left as it is rather than loaded for ever.
@@ -116,7 +116,7 @@ const onErrorPage = (wc: Electron.WebContents) => wc.getURL().startsWith("data:t
 // says (Arun, 2026-10-28: "we need to ensure teams can work basically while you are away"). Asked every half minute.
 let blocker: number | null = null;
 async function syncAwake() {
-  const want = !!friday && !!(await friday.awake?.().catch(() => false));
+  const want = !!acode && !!(await acode.awake?.().catch(() => false));
   if (want && blocker === null) blocker = powerSaveBlocker.start("prevent-app-suspension");
   else if (!want && blocker !== null) {
     powerSaveBlocker.stop(blocker);
@@ -331,7 +331,7 @@ function open(url: string) {
   win.on("page-title-updated", (e) => e.preventDefault());
   // ACode's own pages stay in the window; anything else (GitHub, a docs link, ACode Team) opens in the browser.
   // Whichever ACode the window is on now: the one it opened on may have been replaced (begin, below).
-  const own = (u: string) => !!friday && isOwnUrl(u, friday.url);
+  const own = (u: string) => !!acode && isOwnUrl(u, acode.url);
   win.webContents.setWindowOpenHandler(sessionWindowOr(own));
   // A session in a window of its own (client/session-window.ts): dressed as this one is.
   win.webContents.on("did-create-window", (child) => dressSessionWindow(child, own));
@@ -396,7 +396,7 @@ function lockPreview(): void {
  */
 function allowMicrophone(): void {
   const s = session.defaultSession;
-  const ours = (u: string) => !!friday && isOwnUrl(u, friday.url);
+  const ours = (u: string) => !!acode && isOwnUrl(u, acode.url);
   s.setPermissionRequestHandler((_w, permission, cb, details) => {
     // Anything else, for ACode's own page only: a page the window was sent to elsewhere gets nothing it asks for.
     if (permission !== "media") return cb(ours(details.requestingUrl));
@@ -413,7 +413,7 @@ function allowMicrophone(): void {
 
 /** A request from ACode's own page in one of its windows, never a previewed site or a page it was sent to. */
 const fromApp = (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent): boolean =>
-  !!friday && !!BrowserWindow.fromWebContents(e.sender) && isOwnUrl(e.senderFrame?.url ?? e.sender.getURL(), friday.url);
+  !!acode && !!BrowserWindow.fromWebContents(e.sender) && isOwnUrl(e.senderFrame?.url ?? e.sender.getURL(), acode.url);
 
 /** Waits for a process to be gone, `ms` at most. */
 async function exited(pid: number | undefined, ms: number): Promise<void> {
@@ -439,7 +439,7 @@ async function letIn(f: Started): Promise<void> {
   if (!f.key) return;
   await session.defaultSession.cookies
     .set({ url: f.url, name: keyCookie(new URL(f.url).port), value: f.key, httpOnly: true, sameSite: "strict", expirationDate: Math.round(Date.now() / 1000) + 365 * 86_400 })
-    .catch((e: Error) => console.error("[friday] couldn't let its own window in:", e.message));
+    .catch((e: Error) => console.error("[acode] couldn't let its own window in:", e.message));
 }
 
 async function begin(): Promise<boolean> {
@@ -449,14 +449,14 @@ async function begin(): Promise<boolean> {
     // The preview check's pictures and proof clips, taken by this app's own offscreen windows: ACode's runner runs in this process, so
     // it is handed them rather than asking over a channel (runner/screenshot.ts; Arun, 2026-11-21: "not working....").
     useInProcessCapture({ capture: (shot) => capturePreview(shot), clip: (ask) => recordClip(ask), walk: (ask) => recordWalk(ask) });
-    friday = await startLocal({ atComputer: () => powerMonitor.getSystemIdleTime() < 120 });
-    await letIn(friday);
+    acode = await startLocal({ atComputer: () => powerMonitor.getSystemIdleTime() < 120 });
+    await letIn(acode);
   } catch (e) {
-    console.error("[friday] couldn't start:", e instanceof Error ? (e.stack ?? e.message) : e);
+    console.error("[acode] couldn't start:", e instanceof Error ? (e.stack ?? e.message) : e);
     await processLog()?.flush();
     // The window showing ACode starting goes, so what is said is said over nothing that looks stuck.
     if (win && !win.isDestroyed()) win.hide();
-    // Another ACode already holds this data folder (start.ts friday.lock): said as that, not as a failure, since both writing one
+    // Another ACode already holds this data folder (start.ts acode.lock): said as that, not as a failure, since both writing one
     // folder is what lost work before (spec 13).
     if ((e as { code?: string } | null)?.code === "ACODE_ALREADY_OPEN") {
       const other = e as { home: string; pid: number };
@@ -470,17 +470,17 @@ async function begin(): Promise<boolean> {
     app.exit(1);
     return false;
   }
-  if (!friday.already) return true;
-  const pid = friday.pid;
+  if (!acode.already) return true;
+  const pid = acode.pid;
   // Started once its process is gone (ten seconds at most): it stops answering before it has written what it keeps, and
   // starting on the folder before then would read it without the last of it.
-  watchBorrowed(friday.url, () =>
+  watchBorrowed(acode.url, () =>
     void exited(pid, 10_000)
       .then(begin)
       .then((ok) => {
-        if (!ok || !friday) return;
-        if (win && !win.isDestroyed()) void win.loadURL(friday.url);
-        else open(friday.url);
+        if (!ok || !acode) return;
+        if (win && !win.isDestroyed()) void win.loadURL(acode.url);
+        else open(acode.url);
       }),
   );
   return true;
@@ -523,22 +523,22 @@ else {
   // Whether the window is in full screen, asked once by the page as it starts (preload.ts onFullScreen); open() says when it changes.
   ipcMain.handle("acode:is-full-screen", (e) => e.sender === win?.webContents && !!win?.isFullScreen());
   // A session's own window's "Main window" (client/session-window.ts): the main window brought forward.
-  ipcMain.on("acode:focus-main", () => void (friday && open(friday.url)));
+  ipcMain.on("acode:focus-main", () => void (acode && open(acode.url)));
   // The error page's buttons (crash-recovery.ts), for that page in ACode's window only. Copy diagnostics asks ACode's server, which
   // runs in this process and is still up when only the page died; if it doesn't answer, the same report is made here without it.
   ipcMain.handle("acode:recover", async (e, what: unknown): Promise<{ ok: boolean; error?: string }> => {
     const w = win;
     if (!w || w.isDestroyed() || e.sender !== w.webContents || !onErrorPage(w.webContents)) return { ok: false, error: "Not from ACode's window." };
     if (what === "reload") {
-      if (!friday) return { ok: false, error: "ACode isn't running. Quit and open it again." };
+      if (!acode) return { ok: false, error: "ACode isn't running. Quit and open it again." };
       crashes.reset();
       logLine("info", "Reloading the window from the error page");
-      void w.loadURL(friday.url).catch(() => {});
+      void w.loadURL(acode.url).catch(() => {});
       return { ok: true };
     }
     if (what === "copy") {
-      const asked = friday
-        ? await fetch(`${friday.url}/api/local/diagnostics`, { signal: AbortSignal.timeout(10_000), headers: { [KEY_HEADER]: friday.key } })
+      const asked = acode
+        ? await fetch(`${acode.url}/api/local/diagnostics`, { signal: AbortSignal.timeout(10_000), headers: { [KEY_HEADER]: acode.key } })
             .then((r) => r.json() as Promise<{ text?: string }>)
             .catch(() => null)
         : null;
@@ -561,7 +561,7 @@ else {
   // to load unpacked"). Only that folder: one named as ACode puts it, holding the extension's manifest.
   ipcMain.on("acode:drag-folder", (e, folder: unknown) => {
     if (!fromApp(e) || typeof folder !== "string" || !path.isAbsolute(folder)) return;
-    if (!["Friday for Chrome", "chrome-extension"].includes(path.basename(folder)) || !existsSync(path.join(folder, "manifest.json"))) return;
+    if (!["ACode for Chrome", "chrome-extension"].includes(path.basename(folder)) || !existsSync(path.join(folder, "manifest.json"))) return;
     const icon = nativeImage.createFromPath(path.join(folder, "icons", "48.png"));
     e.sender.startDrag({ file: folder, icon: icon.isEmpty() ? nativeImage.createFromPath(path.join(folder, "icons", "128.png")) : icon });
   });
@@ -593,11 +593,11 @@ else {
   // "Open in" your editor, file manager or terminal, and the dock's count of what waits on you (desktop-native.ts).
   registerNative(fromApp);
   registerScreen(); // computer use's screen, bar and permissions, for the runner in this process (desktop-screen.ts)
-  registerBrowser(() => win, fromApp, () => friday?.url ?? null); // the agents' browser tool, on the session's Browser panel (desktop-browser.ts)
+  registerBrowser(() => win, fromApp, () => acode?.url ?? null); // the agents' browser tool, on the session's Browser panel (desktop-browser.ts)
   // A thread in the main window, asked for from outside it (the quick start, Slack's Open in ACode): the window comes forward on it.
   const openThread = (sid: string, invite?: string, lane?: string) => {
-    if (!friday) return false;
-    open(friday.url);
+    if (!acode) return false;
+    open(acode.url);
     if (!win || win.isDestroyed()) return false;
     const main = win;
     const go = () => void main.webContents.executeJavaScript(`dispatchEvent(new CustomEvent("acode:open-session", { detail: ${JSON.stringify({ sid: sid.slice(0, 80), ...(invite ? { invite: invite.slice(0, 2000) } : {}), ...(lane ? { agent: lane.slice(0, 40) } : {}) })} }))`).catch(() => {});
@@ -620,13 +620,13 @@ else {
     pause: (how) => beside?.pause(how === "resume" ? 0 : pauseUntil(how, new Date())),
     press: () => quick?.toggle(),
     showMain: () => {
-      if (!friday) return null;
-      open(friday.url);
+      if (!acode) return null;
+      open(acode.url);
       return win;
     },
   });
   beside = registerBeside({
-    origin: () => friday?.url ?? null,
+    origin: () => acode?.url ?? null,
     preload: path.join(here, "preload.cjs"),
     trusted: fromApp,
     main: () => (win && !win.isDestroyed() ? win : null),
@@ -636,7 +636,7 @@ else {
     toggleBox: () => quick?.toggle(),
   });
   trayRef = tray;
-  quick = registerQuickStart({ origin: () => friday?.url ?? null, preload: path.join(here, "preload.cjs"), openSession: openThread, trusted: fromApp, pill: beside });
+  quick = registerQuickStart({ origin: () => acode?.url ?? null, preload: path.join(here, "preload.cjs"), openSession: openThread, trusted: fromApp, pill: beside });
   // Point at it's pictures (desktop-point.ts).
   registerPointCapture(fromApp);
   // The browser side panel's page look, slow network, cache, site data and network list (desktop-devtools.ts).
@@ -669,9 +669,9 @@ else {
     setGlass(win, on === true, lastTheme());
   });
   // The Mac menu bar: ACode's own, or VS Code's while Code is showing (preload.ts setCodeMenu; src/vscode-menu.ts). A VS Code item
-  // goes to the page (friday:vsc-menu), which has VS Code run it; its shortcut is shown, not taken, so keys work as they did.
+  // goes to the page (acode:vsc-menu), which has VS Code run it; its shortcut is shown, not taken, so keys work as they did.
   const feedback = { label: "Send Feedback…", click: () => void shell.openExternal(feedbackUrl({ version: app.getVersion(), os: osName(process.platform), app: true })) };
-  const send = (item: { command?: string; friday?: string; path?: string }) => win && !win.isDestroyed() && win.webContents.send("acode:vsc-menu", item);
+  const send = (item: { command?: string; acode?: string; path?: string }) => win && !win.isDestroyed() && win.webContents.send("acode:vsc-menu", item);
   // Open Recent's folders: the ones ACode knows, sent by the page with the switch to Code.
   let recentFolders: string[] = [];
   const toPage = (i: VsMenuItem): Electron.MenuItemConstructorOptions[] => {
@@ -679,10 +679,10 @@ else {
     if ("role" in i) return [{ role: i.role }];
     if ("recent" in i)
       return recentFolders.length
-        ? recentFolders.slice(0, 10).map((p) => ({ label: p.replace(/^\/(Users|home)\/[^/]+/, "~"), click: () => send({ friday: "open-recent", path: p }) }))
+        ? recentFolders.slice(0, 10).map((p) => ({ label: p.replace(/^\/(Users|home)\/[^/]+/, "~"), click: () => send({ acode: "open-recent", path: p }) }))
         : [{ label: "No recent folders", enabled: false }];
     if ("submenu" in i) return [{ label: i.label, submenu: i.submenu.flatMap(toPage) }];
-    const item = "command" in i ? { command: i.command } : { friday: i.friday };
+    const item = "command" in i ? { command: i.command } : { acode: i.acode };
     return [{ label: i.label, ...(i.key ? { accelerator: i.key, registerAccelerator: false } : {}), click: () => send(item) }];
   };
   let codeMenu: string | null = null;
@@ -707,7 +707,7 @@ else {
     setMenus(on === true, Array.isArray(recent) ? recent.filter((p): p is string => typeof p === "string" && p.length < 2000).slice(0, 10) : []);
   });
   app.on("second-instance", () => {
-    if (friday) return open(friday.url);
+    if (acode) return open(acode.url);
     // Still starting: the window that shows it comes forward.
     if (win && !win.isDestroyed()) (win.show(), win.focus());
   });
@@ -719,7 +719,7 @@ else {
     allowMicrophone();
     keepCachesSmall();
     alwaysOn = registerAlwaysOn({
-      crew: () => friday?.crew ?? null,
+      crew: () => acode?.crew ?? null,
       trusted: fromApp,
       closeWindows: () => {
         for (const w of sessionWins) if (!w.isDestroyed()) w.destroy();
@@ -727,8 +727,8 @@ else {
       },
       windowsOpen: () => (!!win && !win.isDestroyed() && win.isVisible()) || [...sessionWins].some((w) => !w.isDestroyed() && w.isVisible()),
       showMain: async () => {
-        if (!friday) return null;
-        open(friday.url);
+        if (!acode) return null;
+        open(acode.url);
         const w = win && !win.isDestroyed() ? win : null;
         // A window just opened shows once drawn: the sheet waits for it, five seconds at most.
         if (w && !w.isVisible()) await new Promise<void>((r) => (w.once("ready-to-show", () => r()), setTimeout(r, 5000)));
@@ -749,9 +749,9 @@ else {
     // and fix these problems"). The server listens before it brings back what was going (start.ts restored), so that is soon.
     if (!hidden) open(bootPageUrl(bootPage({ theme: lastTheme(), glass: lastGlass() && GLASS_NATIVE })));
     await loginPath;
-    if (!(await begin()) || !friday) return;
-    if (win && !win.isDestroyed()) void win.loadURL(friday.url).catch(() => {});
-    else if (!hidden) open(friday.url);
+    if (!(await begin()) || !acode) return;
+    if (win && !win.isDestroyed()) void win.loadURL(acode.url).catch(() => {});
+    else if (!hidden) open(acode.url);
     void alwaysOn.look();
     // The computer waking or unlocking: sleep doesn't hide the page, so its sockets looked open to nothing until their next ping, up
     // to half a minute of "live" over a dead link. Told at once (preload.ts onResume), each open session checks its link now
@@ -775,7 +775,7 @@ else {
       }
     };
     // Hosts (desktop-hosts.ts): their windows, and the switcher's list and presses; tried again at once when the computer wakes.
-    const hostsDesk = registerHosts({ appUrl: () => friday?.url ?? null, key: () => friday?.key ?? "", showMain: () => (friday ? (open(friday.url), win) : null), dir: here });
+    const hostsDesk = registerHosts({ appUrl: () => acode?.url ?? null, key: () => acode?.key ?? "", showMain: () => (acode ? (open(acode.url), win) : null), dir: here });
     powerMonitor.on("resume", () => hostsDesk.kick());
     powerMonitor.on("resume", () => resumed("woke from sleep"));
     powerMonitor.on("unlock-screen", () => resumed("was unlocked"));
@@ -783,7 +783,7 @@ else {
     // Beside you's window from the start, hidden: its page reads Settings › Beside you and how threads stand, and ACode at the
     // notch shows at once (it was only made when its first card came, so a place picked in Settings had no window to tell).
     beside?.start();
-    app.on("activate", () => friday && open(friday.url));
+    app.on("activate", () => acode && open(acode.url));
     // Updates as the product app has them (desktop-update.ts): checked in the background, downloaded, and offered once ready.
     registerUpdates(fromApp);
   });
@@ -794,7 +794,7 @@ else {
   // it keeps, five seconds at most, then exits outright: a second app.quit() from here can be ignored as a quit already
   // under way, and that left the app running with nothing in it.
   app.on("before-quit", (e) => {
-    if (quitting || !friday) return;
+    if (quitting || !acode) return;
     // With the crew in hand, ⌘Q asks once whether to keep it running in the background (desktop-always-on.ts, spec 24).
     if (alwaysOn?.holdQuit(e)) return;
     quitting = true;
@@ -802,7 +802,7 @@ else {
     stopTerminals();
     for (const w of BrowserWindow.getAllWindows()) w.destroy();
     // A coding tool still running when the five seconds are up is killed: it would outlive the app (spawn-cli.ts).
-    void Promise.race([friday.close(), new Promise((r) => setTimeout(r, 5000))]).finally(async () => {
+    void Promise.race([acode.close(), new Promise((r) => setTimeout(r, 5000))]).finally(async () => {
       killTools();
       // The log's last lines on disk, half a second at most.
       await Promise.race([processLog()?.flush(), new Promise((r) => setTimeout(r, 500))]);

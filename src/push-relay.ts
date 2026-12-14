@@ -40,7 +40,7 @@ export function pushConfigFromEnv(env: NodeJS.ProcessEnv): PushConfig | null {
   const key = pemOf(env.APNS_KEY);
   const keyId = env.APNS_KEY_ID?.trim();
   const teamId = env.APNS_TEAM_ID?.trim();
-  const topic = env.APNS_TOPIC?.trim() || "com.tryfridaywork.friday";
+  const topic = env.APNS_TOPIC?.trim() || "com.adeleddarai.acode.local";
   return key && keyId && teamId ? { key, keyId, teamId, topic } : null;
 }
 

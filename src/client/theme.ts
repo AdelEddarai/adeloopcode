@@ -243,13 +243,13 @@ export function forgetTheme(id: string): CustomTheme[] {
 /** A theme as a file to share: ACode reads it back whole, and its palette is all a maker needs. */
 export function themeFile(t: CustomTheme): string {
   const { id: _id, ...rest } = t;
-  return JSON.stringify({ friday: "theme", version: 1, ...rest }, null, 2);
+  return JSON.stringify({ acode: "theme", version: 1, ...rest }, null, 2);
 }
 
 /** A file somebody chose: one of ACode's theme files, or a VS Code colour theme. Null when it is neither. */
 export function readThemeFile(json: unknown): CustomTheme | null {
-  const f = json as Partial<CustomTheme> & { friday?: unknown } | null;
-  if (f && f.friday === "theme") {
+  const f = json as Partial<CustomTheme> & { acode?: unknown } | null;
+  if (f && f.acode === "theme") {
     const p = f.palette;
     if (p && typeof p === "object" && hex(p.bg) && hex(p.ink) && hex(p.accent)) {
       const opt = (v: unknown) => hex(v) ?? undefined;
@@ -350,7 +350,7 @@ export function applyFonts(f: Fonts, keep = true): void {
   else root.style.removeProperty("--mono");
   for (const name of [f.ui, f.code]) {
     if (!name || !fetchable(name)) continue;
-    const id = `friday-font-${name.replace(/\s+/g, "-").toLowerCase()}`;
+    const id = `acode-font-${name.replace(/\s+/g, "-").toLowerCase()}`;
     if (document.getElementById(id)) continue;
     const link = document.createElement("link");
     link.id = id;

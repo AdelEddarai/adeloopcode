@@ -15,7 +15,7 @@ interface ChromeState {
   browsers: { id: string; name: string; at: number; seen: number; connected: boolean }[];
   code: { code: string; until: number } | null;
   folder: string | null;
-  /** The folder as a person reads it: ~/Friday/Friday for Chrome (macOS, Linux), the whole path on Windows. */
+  /** The folder as a person reads it: ~/ACode/ACode for Chrome (macOS, Linux), the whole path on Windows. */
   short: string | null;
   found: boolean;
   port: number;

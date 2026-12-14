@@ -12,7 +12,7 @@ import { addWorktree, dropWorktree, startRepo } from "../src/runner/git.js";
 const git = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, encoding: "utf8" });
 
 test("a folder never put in git is made a repository on this computer, and an agent gets its own copy of it", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-start-repo-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-start-repo-"));
   process.env.ACODE_WORKTREES = path.join(dir, "..", `${path.basename(dir)}-wt`);
   // Windows keeps a folder busy a moment after git leaves it: tried again rather than failed.
   const gone = (d: string) => rm(d, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
@@ -38,7 +38,7 @@ test("a folder never put in git is made a repository on this computer, and an ag
 
   const copy = await addWorktree(project, "Codex");
   assert.ok(existsSync(path.join(copy.path, "src", "app.ts")));
-  assert.match(copy.branch, /^friday\/codex-/);
+  assert.match(copy.branch, /^acode\/codex-/);
   await dropWorktree(copy.path).catch(() => {});
 });
 

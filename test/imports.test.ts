@@ -17,7 +17,7 @@ let projB = "";
 const jsonl = (...recs: unknown[]) => recs.map((r) => JSON.stringify(r)).join("\n") + "\n";
 
 before(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "friday-imports-"));
+  home = await mkdtemp(path.join(tmpdir(), "acode-imports-"));
   projA = path.join(home, "code", "api");
   projB = path.join(home, "code", "site");
   await mkdir(projA, { recursive: true });
@@ -72,7 +72,7 @@ after(() => rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay:
  * A home of its own, so these fixtures don't change what the lists above say.
  */
 async function withTitles(): Promise<{ home: string; sessions: Awaited<ReturnType<typeof listCliSessions>>["sessions"] }> {
-  const h = await mkdtemp(path.join(tmpdir(), "friday-titles-"));
+  const h = await mkdtemp(path.join(tmpdir(), "acode-titles-"));
   const cwd = path.join(h, "code", "site");
   await mkdir(cwd, { recursive: true });
   const dir = path.join(h, ".claude", "projects", "-code-site");
@@ -167,7 +167,7 @@ test("a session that began in a scratch folder is listed where it actually ran",
   // its first record and the real folder from then on. Taking the first one
   // pointed the session at a folder that no longer exists, and sessions whose
   // folder is gone are dropped — so the newest sessions simply vanished.
-  const own = await mkdtemp(path.join(tmpdir(), "friday-scratch-"));
+  const own = await mkdtemp(path.join(tmpdir(), "acode-scratch-"));
   const real = path.join(own, "code", "site");
   await mkdir(real, { recursive: true });
   const dir = path.join(own, ".claude", "projects", "-code-site");
@@ -189,7 +189,7 @@ test("one tool can be asked for on its own, and an empty store explains itself",
   assert.deepEqual(sessions.map((s) => s.tool), ["claude"]);
   assert.equal(notes.codex, undefined);
 
-  const empty = await mkdtemp(path.join(tmpdir(), "friday-empty-"));
+  const empty = await mkdtemp(path.join(tmpdir(), "acode-empty-"));
   try {
     const r = await listCliSessions({ home: empty });
     assert.deepEqual(r.sessions, []);

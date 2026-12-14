@@ -13,8 +13,8 @@ import { ENGINE_TOOLS, MAIN_LANE, type EngineTool, type SessionEvent } from "./t
  * work would have cost about what it cost the first time.
  */
 
-export type UsageTool = "friday" | EngineTool;
-export const USAGE_TOOLS: UsageTool[] = ["friday", ...ENGINE_TOOLS];
+export type UsageTool = "acode" | EngineTool;
+export const USAGE_TOOLS: UsageTool[] = ["acode", ...ENGINE_TOOLS];
 
 export interface Tokens {
   /** Read fresh, including what was written to a cache. */

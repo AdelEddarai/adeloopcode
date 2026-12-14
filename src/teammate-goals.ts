@@ -53,7 +53,7 @@ export interface Goal {
   direction?: "up" | "down";
   /** What the number counts, said after it: "downloads a week". */
   unit?: string;
-  /** How to read the number, in the person's words: "GitHub release downloads of splashxmoon/friday-code, last 7 days". */
+  /** How to read the number, in the person's words: "GitHub release downloads of AdelEddarai/adeloopcode, last 7 days". */
   metric?: string;
   /** YYYY-MM-DD, the day it is due by. */
   due?: string;

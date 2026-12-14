@@ -36,7 +36,7 @@ export async function fetchIssue(url: string, token: string | null, fetchImpl: t
   const ref = parseIssueUrl(url);
   if (!ref) throw new Error("That isn't a GitHub issue link.");
   const r = await fetchImpl(`https://api.github.com/repos/${ref.repo}/issues/${ref.number}`, {
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "friday", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "acode", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     signal: AbortSignal.timeout(8000),
   });
   if (r.status === 404) throw new Error(token ? "GitHub can't find that issue." : "GitHub can't find that issue. If the repo is private, connect GitHub under Connections first.");
@@ -88,7 +88,7 @@ export async function fetchPr(url: string, token: string | null, fetchImpl: type
   const ref = parsePrLink(url);
   if (!ref) throw new Error("That isn't a GitHub pull request link.");
   const r = await fetchImpl(`https://api.github.com/repos/${ref.repo}/pulls/${ref.number}`, {
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "friday", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "acode", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     signal: AbortSignal.timeout(8000),
   });
   if (r.status === 404) throw new Error(token ? "GitHub can't find that pull request." : "GitHub can't find that pull request. If the repo is private, connect GitHub under Connections first.");
@@ -112,8 +112,8 @@ export function withPr(text: string, pr: Pr): string {
   return [text.trim(), "---", head, said, UNTRUSTED_NOTE].filter(Boolean).join("\n\n");
 }
 
-/** `friday/12-fix-login-redirect`: the number first, so the branch is findable from the issue. */
+/** `acode/12-fix-login-redirect`: the number first, so the branch is findable from the issue. */
 export function issueBranch(issue: Pick<IssueRef, "number" | "title">): string {
   const slug = issue.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
-  return `friday/${issue.number}${slug ? `-${slug}` : ""}`;
+  return `acode/${issue.number}${slug ? `-${slug}` : ""}`;
 }

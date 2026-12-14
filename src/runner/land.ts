@@ -35,12 +35,12 @@ import { runStep, type StepRun } from "./step-run.js";
  * merges and, when the person asks, a raised size budget.
  *
  * What a project's landings run (its e2e specs, its install command) is kept in the repository's own git folder
- * (friday-land.json), beside friday-stacks.json, so it follows the repository and never shows in anybody's changes.
+ * (acode-land.json), beside acode-stacks.json, so it follows the repository and never shows in anybody's changes.
  */
 
 const QUICK = 30_000;
 const SLOW = 5 * 60_000;
-const STATE = "friday-land.json";
+const STATE = "acode-land.json";
 
 function gitEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_MESSAGES: "C", GIT_EDITOR: "true", GIT_MERGE_AUTOEDIT: "no" };
@@ -80,7 +80,7 @@ const exists = (p: string) => access(p).then(() => true, () => false);
 
 /** ACode's session copies live in these folders: a branch checked out in one is a session's. */
 function sessionRoots(): string[] {
-  return [worktreeRoot(), path.join(acodeHome(), "worktrees"), path.join(homedir(), ".friday-worktrees")].map((p) => path.resolve(p));
+  return [worktreeRoot(), path.join(acodeHome(), "worktrees"), path.join(homedir(), ".acode-worktrees")].map((p) => path.resolve(p));
 }
 const under = (dir: string, roots: string[]) => roots.some((r) => path.resolve(dir).toLowerCase().startsWith(r.toLowerCase() + path.sep));
 
@@ -152,7 +152,7 @@ async function listBranches(top: string, target: string): Promise<LandBranch[]> 
     .split("\n")
     .filter(Boolean)
     .map((l) => l.split("\t"))
-    .filter(([name]) => name && name !== target && !name.startsWith("friday/land-"));
+    .filter(([name]) => name && name !== target && !name.startsWith("acode/land-"));
   const found = await mapLimit(rows, 6, async ([name = "", at = "0", subject = ""]): Promise<LandBranch | null> => {
     const ahead = Number(await line(top, ["rev-list", "--count", `${target}..${name}`]).catch(() => "0"));
     if (!ahead) return null;
@@ -213,7 +213,7 @@ function finish(j: Job, ok: boolean, said: string): void {
 /** Who the merges are by, when the repository says nobody: ACode, so a merge never fails on a missing name. */
 async function who(dir: string): Promise<string[]> {
   const email = (await git(dir, ["config", "user.email"], { ok: [1] }).catch(() => "")).trim();
-  return email ? [] : ["-c", "user.name=ACode", "-c", "user.email=friday@localhost"];
+  return email ? [] : ["-c", "user.name=ACode", "-c", "user.email=acode@localhost"];
 }
 
 /** A step's command, run in the landing's folder and followed live. */
@@ -446,7 +446,7 @@ async function start(p: Record<string, unknown>): Promise<LandJob> {
   const id = randomBytes(4).toString("hex");
   const d = new Date();
   const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
-  const branch = `friday/land-${stamp}-${id}`;
+  const branch = `acode/land-${stamp}-${id}`;
   const dir = path.join(worktreeRoot(), `land-${path.basename(top).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) || "repo"}-${id}`);
   await git(top, ["worktree", "add", "-q", "-b", branch, dir, base], { timeout: SLOW });
   // Its dependencies are the project's own, linked as a session's copy links them (git.ts addWorktree), so its checks can run.
@@ -590,7 +590,7 @@ export async function landOp(method: string, p: Record<string, unknown>): Promis
       const made = await builtFrom(trees);
       const build = made?.branch || trees[0]?.branch || (current === "HEAD" ? "" : current);
       const off = await offers(made?.path ?? top);
-      const all = (await git(top, ["for-each-ref", "--sort=-committerdate", "--format=%(refname:short)", "refs/heads"])).split("\n").filter((b) => b && !b.startsWith("friday/land-"));
+      const all = (await git(top, ["for-each-ref", "--sort=-committerdate", "--format=%(refname:short)", "refs/heads"])).split("\n").filter((b) => b && !b.startsWith("acode/land-"));
       const asked = str(p.target, 200);
       const target = [asked, settings.target, build, current].find((b) => b && all.includes(b)) ?? all[0] ?? "";
       const branches = target ? await listBranches(top, target) : [];

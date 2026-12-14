@@ -504,7 +504,7 @@ export async function skillsHttp(scope: SkillsScope, method: string, path: strin
 
 // ── The open-source edition's crew: the person's own, on this computer ─────────────────────────────────────────────────────
 
-const FRIDAY = { id: "friday", name: "ACode", kind: "system" as const };
+const ACODE = { id: "acode", name: "ACode", kind: "system" as const };
 
 /**
  * Skills in the open-source edition: kept beside the person's teammates (the local store's prefix), proposals posted in the Crew
@@ -532,7 +532,7 @@ export function localSkills(d: { redis: Redis; prefix: string; teammates: Teamma
       person: d.person,
       mateName: (id) => list.find((x) => x.id === id)?.name,
       card: async (s, madeBy) => {
-        if (team) await d.store.append(team, FRIDAY, { type: "skill.proposed", id: s.id, name: s.name, when: s.when, madeBy, ...(s.revises ? { revises: s.revises } : {}) }, { lane: MAIN_LANE });
+        if (team) await d.store.append(team, ACODE, { type: "skill.proposed", id: s.id, name: s.name, when: s.when, madeBy, ...(s.revises ? { revises: s.revises } : {}) }, { lane: MAIN_LANE });
       },
     };
   }, d.library);

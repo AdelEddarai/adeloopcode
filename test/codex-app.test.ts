@@ -32,11 +32,11 @@ function opened(spec: Partial<TurnSpec> = {}, cwd?: string) {
 
 test("a new conversation: initialize, initialized, a thread in the folder, then the turn with the standing note in front", () => {
   const s = server({ model: "gpt-6.1-sol", effort: "xhigh" });
-  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "friday", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } }, "no jsonrpc field, as its docs have it; its experimental API asked for (codex-context.test.ts)");
+  assert.deepEqual(s.sent[0], { id: 0, method: "initialize", params: { clientInfo: { name: "acode", title: "ACode", version: "1" }, capabilities: { experimentalApi: true } } }, "no jsonrpc field, as its docs have it; its experimental API asked for (codex-context.test.ts)");
   assert.deepEqual(s.say({ id: 0, result: { userAgent: "codex" } }), []);
   assert.deepEqual(s.sent[1], { method: "initialized", params: {} });
   assert.equal(s.last().method, "thread/start");
-  assert.deepEqual(s.last().params, { cwd: "/work/repo", serviceName: "friday" });
+  assert.deepEqual(s.last().params, { cwd: "/work/repo", serviceName: "acode" });
   assert.deepEqual(s.say({ id: s.last().id, result: { thread: { id: "thr_1" } } }), [{ kind: "session", id: "thr_1" }]);
   const turn = s.last();
   assert.equal(turn.method, "turn/start");
@@ -125,7 +125,7 @@ test("Auto answers yes itself and runs with the folder writable; Plan reads only
 });
 
 test("Edits: a file change is let through only inside the folder; one reaching beyond it is asked about, or refused with nobody to ask; Auto lets all through", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-grant-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-grant-"));
   const repo = path.join(dir, "repo");
   const outside = path.join(dir, "elsewhere");
   try {
@@ -235,7 +235,7 @@ createInterface({ input: process.stdin }).on("line", (l) => {
 `;
 
 test("WarmAcp speaking Codex: one process for every turn, its thread open before the first, initialized once", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-codex-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-codex-"));
   const warm = new WarmAcp(10_000);
   t.after(async () => {
     warm.close();
@@ -267,7 +267,7 @@ test("WarmAcp speaking Codex: one process for every turn, its thread open before
 });
 
 test("a Codex too old for an app-server is known at once, and its turns run the old way", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-codex-old-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-codex-old-"));
   const warm = new WarmAcp(10_000);
   t.after(async () => {
     warm.close();

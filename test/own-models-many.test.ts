@@ -5,8 +5,8 @@ import path from "node:path";
 import test from "node:test";
 
 test("own models: several of one server added at once (issue #17): its key and address each, named after itself, none twice, never past the most", async (t) => {
-  // runner/own-models.ts keeps them in ~/.friday/models.json: this test's, never the real one (USERPROFILE for Windows).
-  const home = await mkdtemp(path.join(tmpdir(), "friday-own-many-"));
+  // runner/own-models.ts keeps them in ~/.acode/models.json: this test's, never the real one (USERPROFILE for Windows).
+  const home = await mkdtemp(path.join(tmpdir(), "acode-own-many-"));
   const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
   t.after(async () => {
@@ -49,7 +49,7 @@ test("own models: several of one server added at once (issue #17): its key and a
 });
 
 test("own models: more from a server already in use go on its saved key, only to that address (issue #17's follow-up)", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-own-more-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-own-more-"));
   const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
   t.after(async () => {
@@ -65,7 +65,7 @@ test("own models: more from a server already in use go on its saved key, only to
 
   const more = await addOwnModels({ provider: "custom", baseUrl: base, id: first.id, models: ["a/two", "a/three"] });
   assert.deepEqual(more.added.map((m) => [m.model, m.hasKey]), [["a/two", true], ["a/three", true]], "no key typed: the saved one goes with them");
-  const file = JSON.parse(await readFile(path.join(home, ".friday", "models.json"), "utf8")) as { models: { model: string; apiKey?: string }[] };
+  const file = JSON.parse(await readFile(path.join(home, ".acode", "models.json"), "utf8")) as { models: { model: string; apiKey?: string }[] };
   assert.deepEqual(file.models.map((m) => m.apiKey), [key, key, key], "the very key, kept on this computer");
   assert.ok((await listOwnModels()).models.every((m) => !("apiKey" in m)), "and never listed out");
 

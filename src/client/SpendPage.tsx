@@ -32,7 +32,7 @@ const WHY_KINDS: [string, string][] = [
   ["routine", "Routines"],
   ["goal", "Goals"],
   ["wake", "Wake-ups"],
-  ["friday", "ACode"],
+  ["acode", "ACode"],
   ["session", "Sessions"],
   ["app", "Apps"],
 ];

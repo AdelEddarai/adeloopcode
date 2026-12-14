@@ -18,9 +18,9 @@ const config = pushConfigFromEnv(process.env);
 const port = Number(process.env.PORT) || 8790;
 const trustProxy = process.env.TRUST_PROXY === "1";
 // Which secret holds which id, kept across restarts (RELAY_CLAIMS names the file): forgotten, anyone who knew an id could claim it.
-const reach = new ReachRelay({ claims: fileClaims(process.env.RELAY_CLAIMS?.trim() || path.join(os.homedir(), ".friday-relay", "claims.json")), log: (l) => console.log(`[relay] ${l}`) });
+const reach = new ReachRelay({ claims: fileClaims(process.env.RELAY_CLAIMS?.trim() || path.join(os.homedir(), ".acode-relay", "claims.json")), log: (l) => console.log(`[relay] ${l}`) });
 // Share links (share-drop.ts): encrypted crews and handoffs kept a few days, in RELAY_DROPS (~/.acode-relay/drops by default).
-const drops = new ShareDrops({ dir: process.env.RELAY_DROPS?.trim() || path.join(os.homedir(), ".friday-relay", "drops") });
+const drops = new ShareDrops({ dir: process.env.RELAY_DROPS?.trim() || path.join(os.homedir(), ".acode-relay", "drops") });
 const server = relayServer(new PushRelay(config), { trustProxy, reach, drops });
 server.listen(port, () => {
   console.log(`ACode relay on port ${port}: reaching computers at /api/relay; notifications ${config ? `for ${config.topic}` : "off (no Apple key: APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID)"}`);

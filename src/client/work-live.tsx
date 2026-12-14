@@ -71,7 +71,7 @@ function shellOf(nonce: string, colour: string): string {
   const own = location.origin;
   const rules = `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' ${CDNS.join(" ")} https://fonts.googleapis.com; font-src https://fonts.gstatic.com ${CDNS.join(" ")} data:; img-src ${own} data: blob:; media-src ${own} data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
   const js = `(function(){var C=${JSON.stringify(colour)},CDN=${JSON.stringify(CDNS)},N=${JSON.stringify(nonce)},head0=null,got={};
-var mk=document.createElement('style');mk.textContent='[data-friday-mark]{outline:2px solid '+C+'!important;outline-offset:3px;border-radius:3px;background-color:color-mix(in srgb,'+C+' 13%,transparent)!important}html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}';document.head.appendChild(mk);
+var mk=document.createElement('style');mk.textContent='[data-acode-mark]{outline:2px solid '+C+'!important;outline-offset:3px;border-radius:3px;background-color:color-mix(in srgb,'+C+' 13%,transparent)!important}html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}';document.head.appendChild(mk);
 function lib(s){try{var u=new URL(s,'https://x.invalid');return CDN.indexOf(u.origin)>=0?u.href:null}catch(e){return null}}
 function norm(s){return s.replace(/\\s+/g,' ')}
 function find(w){w=norm(w).trim();if(!w)return null;for(var take=[w.length,Math.min(w.length,16)],k=0;k<2;k++){var n=w.slice(-take[k]);var t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),hit=null;for(var x=t.nextNode();x;x=t.nextNode())if(norm(x.data).indexOf(n)>=0)hit=x;if(hit)return hit.parentElement}return null}
@@ -82,14 +82,14 @@ var room=60;function put(html,mark){var d=new DOMParser().parseFromString(html,'
 var h=d.head.innerHTML;if(h!==head0){head0=h;[].forEach.call(document.head.querySelectorAll('[data-live]'),function(n){n.remove()});[].slice.call(d.head.children).forEach(function(n){var m=document.adoptNode(n);m.setAttribute('data-live','');document.head.insertBefore(m,mk)})}
 var de=d.documentElement;['class','lang','dir','data-theme','style'].forEach(function(a){var v=de.getAttribute(a);if(v===null)document.documentElement.removeAttribute(a);else document.documentElement.setAttribute(a,v)});
 document.documentElement.replaceChild(document.adoptNode(d.body),document.body);
-var t=mark?find(mark):null;if(t)t.setAttribute('data-friday-mark','');var at=t||newest();
-if(!at){parent.postMessage({friday:'live-at',none:1},'*');return}
+var t=mark?find(mark):null;if(t)t.setAttribute('data-acode-mark','');var at=t||newest();
+if(!at){parent.postMessage({acode:'live-at',none:1},'*');return}
 var r=at.getBoundingClientRect(),y=null;
 if(t){if(r.top<0||r.bottom>innerHeight)y=scrollY+r.top+r.height/2-innerHeight/2}else if(r.bottom>innerHeight-room||r.top<0)y=scrollY+r.bottom-innerHeight+room+12;
 if(y!==null){scrollTo(0,Math.max(0,y));r=at.getBoundingClientRect()}
-parent.postMessage({friday:'live-at',x:r.left,y:r.top,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight},'*')}
-addEventListener('message',function(e){if(e.source!==parent||!e.data||e.data.friday!=='live')return;room=Math.max(24,Math.min(400,Number(e.data.room)||60));try{put(String(e.data.html||''),String(e.data.mark||''))}catch(x){}});
-parent.postMessage({friday:'live-ready'},'*')})();`;
+parent.postMessage({acode:'live-at',x:r.left,y:r.top,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight},'*')}
+addEventListener('message',function(e){if(e.source!==parent||!e.data||e.data.acode!=='live')return;room=Math.max(24,Math.min(400,Number(e.data.room)||60));try{put(String(e.data.html||''),String(e.data.mark||''))}catch(x){}});
+parent.postMessage({acode:'live-ready'},'*')})();`;
   return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${rules}"><script nonce="${nonce}">${js}</script>`;
 }
 
@@ -135,9 +135,9 @@ export function LiveApp({ html, lane, size, mark = "", words, toggle = true }: {
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow) return;
-      const d = e.data as { friday?: string; none?: number; x?: number; y?: number; w?: number; h?: number };
-      if (d?.friday === "live-ready") setReady(true);
-      else if (d?.friday === "live-at") setAt(d.none ? null : { x: Number(d.x) || 0, y: Number(d.y) || 0, w: Number(d.w) || 0, h: Number(d.h) || 0 });
+      const d = e.data as { acode?: string; none?: number; x?: number; y?: number; w?: number; h?: number };
+      if (d?.acode === "live-ready") setReady(true);
+      else if (d?.acode === "live-at") setAt(d.none ? null : { x: Number(d.x) || 0, y: Number(d.y) || 0, w: Number(d.w) || 0, h: Number(d.h) || 0 });
     };
     addEventListener("message", on);
     return () => removeEventListener("message", on);
@@ -150,7 +150,7 @@ export function LiveApp({ html, lane, size, mark = "", words, toggle = true }: {
     if (!ready || code) return;
     const send = () => {
       last.current = performance.now();
-      frame.current?.contentWindow?.postMessage({ friday: "live", ...want.current, room: Math.round(64 / (scaleRef.current || 1)) }, "*");
+      frame.current?.contentWindow?.postMessage({ acode: "live", ...want.current, room: Math.round(64 / (scaleRef.current || 1)) }, "*");
     };
     const wait = 250 - (performance.now() - last.current);
     if (wait <= 0) return void send();

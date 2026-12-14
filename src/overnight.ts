@@ -16,7 +16,7 @@ export type OvernightKind = "form" | "post" | "reply" | "push";
 export interface OvernightRule {
   id: string;
   kind: OvernightKind;
-  /** Where it holds: a site (futuretools.io), a channel (updates), a repository (owner/name), a branch pattern (friday/*); "*" for any where the kind allows it. */
+  /** Where it holds: a site (futuretools.io), a channel (updates), a repository (owner/name), a branch pattern (acode/*); "*" for any where the kind allows it. */
   scope: string;
   at: number;
 }
@@ -103,7 +103,7 @@ export interface AskRead {
   kind: OvernightKind;
   /** The place, as a scope reads it: a host, a channel, owner/name ("" when the command didn't say), a branch. */
   place: string;
-  /** "clicked “Submit” on futuretools.io", "posted in #updates", "replied on issue #12 in o/r", "pushed friday/fix". */
+  /** "clicked “Submit” on futuretools.io", "posted in #updates", "replied on issue #12 in o/r", "pushed acode/fix". */
   did: string;
 }
 

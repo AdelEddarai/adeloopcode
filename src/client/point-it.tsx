@@ -20,7 +20,7 @@ import "./point-it.css";
  *
  * Pointing: a blue pill says so; whatever the pointer is over is outlined, with a tag naming the React component that drew it and
  * the file and line it is defined at (point-source.ts says how, in the built app). A click picks it; Esc stops. The card: a picture
- * of it (desktop-point.ts friday:point-capture), its component, file:line and a few styles, a note, who gets it (the session open
+ * of it (desktop-point.ts acode:point-capture), its component, file:line and a few styles, a note, who gets it (the session open
  * now, another, or a new chat in the project that holds the file), Point at more, and Send: the note and every fact in a message
  * with the pictures attached, as pasted screenshots are.
  *
@@ -30,7 +30,7 @@ import "./point-it.css";
 interface Picked {
   key: number;
   /** Where: ACode's own window, or a previewed page's address. */
-  where: "friday" | string;
+  where: "acode" | string;
   rect: { x: number; y: number; width: number; height: number };
   tag: string;
   selector: string;
@@ -57,7 +57,7 @@ const close = () => {
 const mount = (initial?: Picked) => {
   if (root) return;
   host = document.createElement("div");
-  host.id = "friday-point";
+  host.id = "acode-point";
   document.body.append(host);
   root = createRoot(host);
   root.render(<Point initial={initial} onDone={close} />);
@@ -75,13 +75,13 @@ export function showPointCard(p: PagePick & { x?: number; y?: number }, shot?: s
 }
 
 type Capture = (rect: { x: number; y: number; width: number; height: number }, wcId?: number) => Promise<string | null>;
-/** The desktop app's capture; `fridayPointCapture` stands in for it where a test drives the page in a browser. */
+/** The desktop app's capture; `acodePointCapture` stands in for it where a test drives the page in a browser. */
 const captureApi = (): Capture | undefined => {
-  const w = window as unknown as { acodeDesktop?: { pointCapture?: Capture }; fridayPointCapture?: Capture };
-  return w.acodeDesktop?.pointCapture ?? w.fridayPointCapture;
+  const w = window as unknown as { acodeDesktop?: { pointCapture?: Capture }; acodePointCapture?: Capture };
+  return w.acodeDesktop?.pointCapture ?? w.acodePointCapture;
 };
 
-const own = (el: EventTarget | null) => el instanceof Element && !!el.closest("#friday-point");
+const own = (el: EventTarget | null) => el instanceof Element && !!el.closest("#acode-point");
 const css = (s: string) => (typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(s) : s.replace(/[^\w-]/g, "\\$&"));
 /** A short selector a person and an agent can both search for: an id, else up to four steps of tag and its own classes. */
 export function selectorOf(el: Element): string {
@@ -134,7 +134,7 @@ function lookLine(p: Picked): string {
 /** The message an agent gets: the note, then each thing pointed at with everything known about it. */
 export function pointMessage(note: string, picks: readonly Picked[]): string {
   const lines: string[] = [note.trim() || "Look at this.", ""];
-  const where = picks[0]?.where === "friday" ? "in ACode's own app" : `in the page at ${picks[0]?.where}`;
+  const where = picks[0]?.where === "acode" ? "in ACode's own app" : `in the page at ${picks[0]?.where}`;
   lines.push(picks.length === 1 ? `Pointed at ${where}:` : `Pointed at ${picks.length} things ${where}:`);
   picks.forEach((p, i) => {
     const head = picks.length > 1 ? `${i + 1}. ` : "- ";
@@ -219,7 +219,7 @@ function Point({ initial, onDone }: { initial?: Picked; onDone: () => void }) {
       shot = (await capture(rect).catch(() => null)) ?? undefined;
       setHidden(false);
     }
-    const p: Picked = { key: Date.now(), where: "friday", rect: { x: r.left, y: r.top, width: r.width, height: r.height }, tag: el.tagName.toLowerCase(), selector: selectorOf(el), text: textOf(el), styles: stylesOf(el), ...(s.component ? { component: s.component } : {}), ...(s.source ? { source: s.source } : {}), chain: s.chain, ...(shot ? { shot } : {}) };
+    const p: Picked = { key: Date.now(), where: "acode", rect: { x: r.left, y: r.top, width: r.width, height: r.height }, tag: el.tagName.toLowerCase(), selector: selectorOf(el), text: textOf(el), styles: stylesOf(el), ...(s.component ? { component: s.component } : {}), ...(s.source ? { source: s.source } : {}), chain: s.chain, ...(shot ? { shot } : {}) };
     setPicks((all) => [...all, p]);
     cur.current = null;
     setHover(null);
@@ -248,7 +248,7 @@ function Point({ initial, onDone }: { initial?: Picked; onDone: () => void }) {
       {mode === "card" && last && (
         <PointCard
           picks={picks}
-          anchor={last.where === "friday" ? last.rect : null}
+          anchor={last.where === "acode" ? last.rect : null}
           onRemove={(key) => setPicks((all) => all.filter((p) => p.key !== key))}
           onMore={() => setMode("pointing")}
           onClose={onDone}
@@ -394,7 +394,7 @@ function PointCard({ picks, anchor, onRemove, onMore, onClose, onSent }: { picks
               {p.selector.split(" > ").at(-1)}
               {p.component ? ` in ${p.component}` : ""}
             </div>
-            {p.source ? <div className="pt-src">{p.source}</div> : <div className="pt-src muted">{p.where === "friday" ? "No source map in this build" : "No source in this page"}</div>}
+            {p.source ? <div className="pt-src">{p.source}</div> : <div className="pt-src muted">{p.where === "acode" ? "No source map in this build" : "No source in this page"}</div>}
             {i === 0 && lookLine(p) && <div className="pt-look">{lookLine(p)}</div>}
           </div>
           {picks.length > 1 && (

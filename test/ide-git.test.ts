@@ -17,7 +17,7 @@ process.env.HOME = home;
 process.env.USERPROFILE = home;
 // ACODE_HOME wins over HOME for where the trash is (ide.ts), and it is set wherever this runs from inside ACode: left as it
 // is, a discard here would land in that person's real trash, and the test's check of where it went would fail.
-process.env.ACODE_HOME = join(home, ".friday");
+process.env.ACODE_HOME = join(home, ".acode");
 process.env.GIT_CONFIG_GLOBAL = join(base, "gitconfig");
 process.env.GIT_CONFIG_NOSYSTEM = "1";
 
@@ -241,7 +241,7 @@ test("discard restores tracked files and trashes untracked ones", async () => {
   const r = await H["git.discard"]({ root: dir, paths: ["a.txt", "junk"] });
   assert.equal(readFileSync(join(dir, "a.txt"), "utf8"), "one\ntwo\n");
   assert.equal(existsSync(join(dir, "junk/new.txt")), false);
-  assert.ok(r.trashed && r.trashed.startsWith(join(home, ".friday", "trash", "ide")));
+  assert.ok(r.trashed && r.trashed.startsWith(join(home, ".acode", "trash", "ide")));
   assert.equal(readFileSync(join(r.trashed!, "junk/new.txt"), "utf8"), "keep me in the trash");
   assert.equal(readFileSync(join(r.trashed!, "a.txt"), "utf8"), "changed\n", "the discarded edit of a tracked file is kept too");
   assert.deepEqual((await H["git.status"]({ root: dir })).files, []);

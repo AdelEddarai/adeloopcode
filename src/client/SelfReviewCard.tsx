@@ -42,7 +42,7 @@ export function SelfReviewCard({ findings, files = 0 }: { findings: Finding[]; f
   const send = (text: string, said: string) => {
     setAsked("…");
     const done = (r: { ok: boolean; error?: string }) => setAsked(r.ok ? said : r.error || "That didn't send");
-    // To this card's own session and lane only: every other chat on the page lets it go by (Activity's friday:ask-lane).
+    // To this card's own session and lane only: every other chat on the page lets it go by (Activity's acode:ask-lane).
     const w = where();
     const ask: AskLane = { lane: w.lane, text, reply: done, ...(w.sid ? { sid: w.sid } : {}) };
     window.dispatchEvent(new CustomEvent("acode:ask-lane", { detail: ask }));

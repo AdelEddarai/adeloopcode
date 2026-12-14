@@ -126,7 +126,7 @@ const STARTERS = [
 ];
 
 /** "Good morning, Arun · Wednesday, 8 October": the page knows who you are and what day it is. */
-/** A long generated branch cut in its middle, as the box's notice says it: "friday/…-0519". */
+/** A long generated branch cut in its middle, as the box's notice says it: "acode/…-0519". */
 const shortBranch = (b: string) => (b.length <= 18 ? b : b.includes("/") ? `${b.slice(0, b.indexOf("/"))}/…${b.slice(-5)}` : `${b.slice(0, 8)}…${b.slice(-5)}`);
 
 function Greeting({ name }: { name: string }) {
@@ -161,7 +161,7 @@ function useStarters(): typeof STARTERS {
  * The branch a new piece of work lands on.
  *
  * Dated, not derived from what you typed. It used to be a slug of the whole
- * prompt, so "help me fix bugs" became `friday/help-me-fix-bugs` and the
+ * prompt, so "help me fix bugs" became `acode/help-me-fix-bugs` and the
  * field rewrote itself on every keystroke — which is distracting to type
  * next to, and leaves real branches named after a sentence. A date and a
  * time is short, sorts, never collides with this morning's, and is the same
@@ -172,7 +172,7 @@ function useStarters(): typeof STARTERS {
  */
 export function branchFor(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
-  return `friday/${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`;
+  return `acode/${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`;
 }
 
 export function Code({
@@ -266,7 +266,7 @@ export function Code({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Which model ACode Code runs, when it is ACode Code doing the work.
   // Smart routing left on is kept on, whatever model the workspace starts sessions on (a default of "" used to win over it).
-  const [fridayModelId, setACodeModelId] = useState(smartRoutingOn() && planLimits(plan).fridayAgent !== "none" ? "auto" : (defaults?.model ?? ""));
+  const [acodeModelId, setACodeModelId] = useState(smartRoutingOn() && planLimits(plan).acodeAgent !== "none" ? "auto" : (defaults?.model ?? ""));
   // The workspace's default can arrive after the page is drawn, or change while it is open: taken as it comes, unless somebody
   // has picked a model here for themselves. The page used to be rebuilt for it instead, which lost the folder already picked.
   const choseModel = useRef(false);
@@ -309,7 +309,7 @@ export function Code({
   // second-guessing them.
   const chose = useRef(false);
   // Solo has no ACode agent of its own, so it opens on your coding tools: the first this computer has ready, else Claude Code.
-  const solo = planLimits(plan).fridayAgent === "none";
+  const solo = planLimits(plan).acodeAgent === "none";
   const [picked, setPicked] = useState<Picked | null>(null);
   // What the agent may do in that folder: Full access unless picked otherwise, then whatever was picked last on this computer.
   // Full access is the full mode: Auto and "bypass" picked before both come back as it (StartControls.tsx keptMode).
@@ -713,7 +713,7 @@ export function Code({
         // Uncommitted work in it no longer makes a copy by itself (Arun, 2026-10-24: copies only when asked): the agent works in
         // the folder as it is, as it would in a terminal. It still isn't switched to another branch from under that work: with
         // another branch picked, it works in a copy on that branch instead and the work stays where it is (Arun, 2026-10-26:
-        // "fix this problem", a new branch from friday/claude-b37001cc refused over changes on fix/round2-stability).
+        // "fix this problem", a new branch from acode/claude-b37001cc refused over changes on fix/round2-stability).
         const dirty = !!now?.folder.dirty;
         const canAside = !!now?.folder.canAside;
         // A pull request's branch, or the one a conversation ended on, is somebody else's work to stand on.
@@ -771,7 +771,7 @@ export function Code({
           // On Solo a saved agent runs on your coding tool (its instructions go to the tool); elsewhere a CLI runs as itself.
           agentId: engine && !solo ? undefined : agentId || undefined,
           ...(allow.length ? { allow } : {}),
-          ...(engine ? {} : { model: fridayModelId }),
+          ...(engine ? {} : { model: acodeModelId }),
           engine: engine || undefined,
           // Set on the lane as the session opens, so the first turn already runs at it.
           ...(engine && effort && effortLevels.includes(effort) ? { effort } : {}),
@@ -810,7 +810,7 @@ export function Code({
               ...((ac) => (engine && tool?.accounts?.some((a) => a.id === ac) ? { account: ac } : {}))(account || (engine ? preferredAccount(engine, tool?.accounts) : "default")),
               // A pull request's own branch, when that is what the session is about; never a copy of the folder unasked.
               // Or, with uncommitted work in the folder, a copy of it on that branch (local-api start's `aside`).
-              ...(folder ? (aside ? { worktree: "lane", copyName: engine || "friday", aside } : { branch: target }) : {}),
+              ...(folder ? (aside ? { worktree: "lane", copyName: engine || "acode", aside } : { branch: target }) : {}),
               ...(branchFrom && !aside ? { branchFrom } : {}),
               // Continuing a past conversation belongs to the CLI that had it.
               // Switching to ACode Code keeps the folder — that is a place,
@@ -1276,9 +1276,9 @@ export function Code({
               model={model}
               // Choosing a model in the picker decides routing too, and is remembered: Auto turns it on, any other model off.
               onModel={(id) => (engine && canRoute(engine) && saveSmartRouting(id === "auto"), id !== "auto" && (pickedModel.current = id), setModel(id))}
-              fridayModelId={fridayModelId}
+              acodeModelId={acodeModelId}
               onACodeModel={(id) => (saveSmartRouting(id === "auto"), (choseModel.current = true), setACodeModelId(id))}
-              fridayName={agents.find((a) => a.id === agentId)?.name ?? "ACode Code"}
+              acodeName={agents.find((a) => a.id === agentId)?.name ?? "ACode Code"}
               plan={plan}
               identity={identity}
               toolState={toolState}

@@ -204,7 +204,7 @@ export function rehypeAnswer() {
  * instead: its address is kept in a fragment both of them let through, and rehypeFileChips (after them) makes it the chip. A
  * link that must stay refused (javascript:, data:, vbscript:) is its words alone, with no "[blocked]".
  */
-export const FILE_LINK = "#friday-file:";
+export const FILE_LINK = "#acode-file:";
 const REFUSED = /^\s*(javascript|data|vbscript):/i;
 const SCHEME = /^[a-z][\w+.-]*:/i;
 

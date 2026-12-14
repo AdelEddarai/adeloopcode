@@ -46,7 +46,7 @@ import type { Ask } from "../ask-parse.js";
 // Kept here too, where it was first.
 export { refusedFlag } from "./adapters.js";
 import { AUTO_MODE, autoModeRefused } from "./adapters.js";
-import { acpEntry, ensureCursorEntry, ensureHookShim, openACodeMcp, type ACodeMcp, type MeshAnswer } from "./friday-mcp.js";
+import { acpEntry, ensureCursorEntry, ensureHookShim, openACodeMcp, type ACodeMcp, type MeshAnswer } from "./acode-mcp.js";
 import { claudeHookSettings, hookArgs, hookNode, liveFrom, type HookTarget } from "./tool-hooks.js";
 import { laneHash, prepareSandbox, sandboxLaunch } from "./sandbox.js";
 import { dockerBin, dockerState, ensureDocker, howSignIn, nodeModulesVolume, readyImage, notShared, noteLane, runFirstOnce } from "./sandbox-manage.js";
@@ -200,7 +200,7 @@ type ServerMsg =
   /** Someone else in the session asking to read the folder this runner opened. */
   | ({ kind: "repo"; id: string } & Omit<RepoRequest, "mode">)
   | { kind: "released" }
-  /** The server's answer to one of its tool's `friday` MCP calls (friday-mcp.ts). */
+  /** The server's answer to one of its tool's `acode` MCP calls (acode-mcp.ts). */
   | ({ kind: "mesh.result"; id: string } & MeshAnswer);
 
 /** Questions about the folder that change nothing in it, so they needn't wait for the snapshot. */
@@ -282,10 +282,13 @@ function remembered(): Promise<Record<string, string>> {
 }
 
 /**
- * Close codes the server turns a runner away with. Retrying won't change its answer. 4010 is a folder another agent is
- * already editing: it stays theirs until they stop, and asking every thirty seconds doesn't make it sooner.
+ * Close codes the server turns a runner away with. Retrying won't change its answer.
+ * 4010 (a folder another agent is already editing) is deliberately NOT final: the
+ * other agent stops eventually, and this lane's queued messages should then run —
+ * giving up for good left a second thread in the same folder dead until the person
+ * pressed Reconnect. stayAttached retries it on a slower cadence (see there).
  */
-export const FINAL = new Set([4000, 4001, 4003, 4004, 4009, 4010]);
+export const FINAL = new Set([4000, 4001, 4003, 4004, 4009]);
 /** What a tool says that isn't it working on the turn: which conversation it is in, what it offers (see Runner.turn, `spoke`). */
 const BOOKKEEPING = new Set<string>(["session", "models", "efforts", "commands"]);
 /** A notification from a tool spoken to over JSON-RPC (Codex's app-server, ACP), as against a reply to a request of ours. */
@@ -450,11 +453,11 @@ const FINISH_GRACE_MS = 10_000;
 
 /**
  * How many agent turns are running on this machine, across every lane, said on a line of its own whenever it goes between
- * none and some (`[friday] busy 1` / `[friday] busy 0`). The desktop app reads the runner's output and keeps the computer
+ * none and some (`[acode] busy 1` / `[acode] busy 0`). The desktop app reads the runner's output and keeps the computer
  * from sleeping while it is 1 (desktop/main.ts), so a run left going isn't cut off by the computer idling to sleep.
  */
 let turnsRunning = 0;
-export const BUSY_LINE = "[friday] busy ";
+export const BUSY_LINE = "[acode] busy ";
 
 /** A tool that quits this soon after it is handed a turn, having said nothing, never got going. */
 export const QUIT_AT_START_MS = 2000;
@@ -516,9 +519,11 @@ export async function stayAttached(first: Runner, onRunner: (r: Runner) => void 
   let end = await runner.closed;
   let why = `Disconnected at ${clock()} (${end.reason}). Reconnecting…`;
   for (let attempt = 0; !runner.stopped && !FINAL.has(end.code); attempt++) {
+    // Waiting on a busy folder: say so plainly, and ask on a slower cadence than a dropped connection.
+    if (end.code === 4010) why = `${end.reason} Waiting for that agent to finish, then this lane starts on its own.`;
     log(why);
     await new Promise<void>((resolve) => {
-      const t = setTimeout(resolve, backoff(attempt));
+      const t = setTimeout(resolve, end.code === 4010 ? 30_000 : backoff(attempt));
       void runner.halted.then(() => (clearTimeout(t), resolve()));
     });
     if (runner.stopped) {
@@ -561,7 +566,7 @@ export async function stayAttached(first: Runner, onRunner: (r: Runner) => void 
       // is back, used to end the loop for good, and the lane stayed offline until somebody pressed Reconnect.
       end = { code: err.code ?? -1, reason: err.message };
       why = `${err.message}. Retrying…`;
-      // An attempt that never got attached holds nothing anyone uses: its friday MCP and listeners go with it.
+      // An attempt that never got attached holds nothing anyone uses: its acode MCP and listeners go with it.
       if (!next.holdsKept()) next.release();
     }
   }
@@ -667,13 +672,13 @@ export class Runner {
    */
   private person = false;
   /** ACode's MCP server as this turn's tool gets it: none in Freehand. */
-  private get fridayMcp(): { spec: ACodeMcp; url: string; urlFile: string; close(): void } | null {
-    return this.freehand ? null : this.friday;
+  private get acodeMcp(): { spec: ACodeMcp; url: string; urlFile: string; close(): void } | null {
+    return this.freehand ? null : this.acode;
   }
   /** Of the servers given it, how each is held to its level, as read for its last turn: what appRefusal checks a call against. */
   private held: Record<string, Held> | null = null;
-  /** ACode's own MCP server for this lane's tool, through which it talks to the other agents in the session (friday-mcp.ts). */
-  private friday: { spec: ACodeMcp; url: string; urlFile: string; close(): void } | null = null;
+  /** ACode's own MCP server for this lane's tool, through which it talks to the other agents in the session (acode-mcp.ts). */
+  private acode: { spec: ACodeMcp; url: string; urlFile: string; close(): void } | null = null;
   /** Its calls the server hasn't answered yet, by id. */
   private meshWaits = new Map<string, (r: MeshAnswer) => void>();
   /** Turns already started again once after their tool hung (hung.ts): a second hang ends the turn. */
@@ -852,7 +857,7 @@ export class Runner {
     const repo = o.repo !== undefined ? Promise.resolve(o.repo) : startChecks.repoInfo(o.cwd);
     [, this.repo] = await Promise.all([tool ? checks(tool) : null, repo]);
     // Not in a sandbox: its MCP server and hooks post to this runner on 127.0.0.1, which a container can't reach (sandbox.ts).
-    if (tool && !this.friday && !o.sandbox) await this.openACode();
+    if (tool && !this.acode && !o.sandbox) await this.openACode();
     // The session's branch, from another machine. Fetching only moves origin's refs, so it is safe before the server has
     // said this folder is ours; switching waits for that (onAttached). Fetched when the checkout is on it already, too,
     // which can be well behind what was pushed. A checkout with uncommitted changes is somebody's, and stays as it is: the
@@ -1098,7 +1103,7 @@ export class Runner {
   }
 
   /**
-   * ACode's MCP server for this lane's tool (friday-mcp.ts): opened once for the runner, its calls passed to the server as this
+   * ACode's MCP server for this lane's tool (acode-mcp.ts): opened once for the runner, its calls passed to the server as this
    * lane. Without it the tool works as before, only without the other agents.
    */
   private async openACode(): Promise<void> {
@@ -1134,8 +1139,8 @@ export class Runner {
         this.usingDone();
         this.interrupt();
       });
-      this.friday = await openACodeMcp({ tools, call, hook: (e) => this.onHook(e) }, await nodeForScripts());
-      if (this.opts.tool === "cursor") await ensureCursorEntry(this.friday.spec).catch(() => {});
+      this.acode = await openACodeMcp({ tools, call, hook: (e) => this.onHook(e) }, await nodeForScripts());
+      if (this.opts.tool === "cursor") await ensureCursorEntry(this.acode.spec).catch(() => {});
     } catch (e) {
       this.log(`The tools for talking to the other agents couldn't be set up: ${(e as Error).message}`);
     }
@@ -1258,11 +1263,11 @@ export class Runner {
     }
   }
 
-  /** One `friday` MCP call, put to the server on this runner's connection. Never rejects: what went wrong is the tool's answer. */
+  /** One `acode` MCP call, put to the server on this runner's connection. Never rejects: what went wrong is the tool's answer. */
   private meshAsk(tool: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<MeshAnswer> {
     return new Promise((resolve) => {
       // A turn kept through a drop and taken on by the runner back (adopt) asks through it (handOn), whose answers come back here:
-      // refused because this runner's own socket was closed, the turn lost its friday tools until it ended (stability audit).
+      // refused because this runner's own socket was closed, the turn lost its acode tools until it ended (stability audit).
       if (!this.handOn && this.ws?.readyState !== WebSocket.OPEN) return resolve({ output: "ACode isn't connected right now. Try again in a moment.", isError: true, tools: [] });
       const id = randomUUID();
       const done = (r: MeshAnswer) => {
@@ -1565,8 +1570,8 @@ export class Runner {
       // A crew mate's full mode is held to the go-ahead list (guardrails.ts, Arun 2026-11-03); a person's is Full access (2026-11-30).
       ...((this.guarded || this.opts.rules) && mode === "full" ? { guarded: true } : {}),
       ...(this.opts.rules?.keepOut.length ? { keepOut: this.opts.rules.keepOut } : {}),
-      ...(this.acpMcp.length || (this.fridayMcp && acpTool) || (this.conns && acpTool) ? { acpMcp: [...this.acpMcp, ...(this.fridayMcp && acpTool ? [acpEntry(this.fridayMcp.spec)] : []), ...(this.conns && acpTool ? this.conns.acp : [])] } : {}),
-      ...(this.fridayMcp ? { friday: this.fridayMcp.spec } : {}),
+      ...(this.acpMcp.length || (this.acodeMcp && acpTool) || (this.conns && acpTool) ? { acpMcp: [...this.acpMcp, ...(this.acodeMcp && acpTool ? [acpEntry(this.acodeMcp.spec)] : []), ...(this.conns && acpTool ? this.conns.acp : [])] } : {}),
+      ...(this.acodeMcp ? { acode: this.acodeMcp.spec } : {}),
       ...(this.conns ? { connections: this.conns.spec } : {}),
       ...(this.crew ? { crew: true } : {}),
       ...(this.skipFlags.size ? { skip: [...this.skipFlags] } : {}),
@@ -1592,7 +1597,7 @@ export class Runner {
   private rules = "";
   /** The same rules as the people wrote them, for Freehand's note (freeNote). */
   private ruleList: string[] = [];
-  /** The folder's .friday/rules.md for this tool (Arun, 2026-11-19: "a rule every tool follows"). */
+  /** The folder's .acode/rules.md for this tool (Arun, 2026-11-19: "a rule every tool follows"). */
   private loadRules(): Promise<void> {
     // The repo's way of working beside its rules (spec 26 item 3; Arun, 2026-12-09: "built and designed for… people in teams"): its
     // own test, lint and type commands, commit style, PR template and CODEOWNERS, read from the repo (runner/repo-ways.ts).
@@ -1641,7 +1646,7 @@ export class Runner {
 
   private async systemFileFor(system: string): Promise<string | undefined> {
     if (this.opts.tool !== "claude" || !tooLongForArgv(system)) return undefined;
-    const file = path.join(this.handFiles ?? tmpdir(), `friday-system-${this.fileTag}-${createHash("sha1").update(system).digest("hex").slice(0, 12)}.txt`);
+    const file = path.join(this.handFiles ?? tmpdir(), `acode-system-${this.fileTag}-${createHash("sha1").update(system).digest("hex").slice(0, 12)}.txt`);
     await writeFile(file, system, { mode: 0o600 });
     this.systemFiles.add(file);
     return file;
@@ -1653,8 +1658,8 @@ export class Runner {
 
   private spawnOptions(extra?: Record<string, string>) {
     // The folder's own variables (Environment, environment.ts) under the tool's own launch settings and what this turn adds.
-    // ACODE_MESH_URL too, for an MCP server the tool starts from its own config with what it inherits (Cursor's; see friday-mcp.ts).
-    const mesh = this.fridayMcp ? { ACODE_MESH_URL: this.fridayMcp.url } : {};
+    // ACODE_MESH_URL too, for an MCP server the tool starts from its own config with what it inherits (Cursor's; see acode-mcp.ts).
+    const mesh = this.acodeMcp ? { ACODE_MESH_URL: this.acodeMcp.url } : {};
     // The account it runs as goes over everything else: a CLAUDE_CONFIG_DIR in the folder's variables would sign it in as another.
     const env = { ...childEnv(), ...folderVars(this.opts.cwd), ...this.launch.env, ...mesh, ...extra, ...accountEnv(this.opts.tool, this.account?.id) };
     return { cwd: this.opts.cwd, env };
@@ -1806,14 +1811,14 @@ export class Runner {
   private offStop: (() => void) | null = null;
 
   /**
-   * What a runner holds outside itself, given back: its friday MCP (a handler and a URL file under ~/.acode/mesh), the screen bar's
+   * What a runner holds outside itself, given back: its acode MCP (a handler and a URL file under ~/.acode/mesh), the screen bar's
    * listener and its system-prompt files. Each attempt to reconnect makes a runner, and one that never got attached (or was left
    * behind by the next) kept all of these, and so the whole runner, for as long as the app ran: an hour offline at a reconnect
    * every 10 s was some 300 of them (stability audit, 2026-11-30). Not while it holds a turn kept through a drop.
    */
   release(): void {
-    this.friday?.close();
-    this.friday = null;
+    this.acode?.close();
+    this.acode = null;
     this.offStop?.();
     this.offStop = null;
     for (const f of this.systemFiles) void unlink(f).catch(() => {});
@@ -1885,7 +1890,7 @@ export class Runner {
   /**
    * Take on the turn the runner before this one kept going through a dropped connection, as the server's turn `id` handed back
    * to carry it on: what it said meanwhile goes out now, in order, then everything it says as it happens, and its end ends this
-   * turn. A stop, an answer to what it asked, a friday tool's answer or a message mid-turn reach it through this runner.
+   * turn. A stop, an answer to what it asked, a acode tool's answer or a message mid-turn reach it through this runner.
    */
   private adopt(prev: Runner, kept: { id: string; outbox: unknown[] }, id: string): void {
     this.log(`${this.label} carries on the turn it was on when the connection dropped`);
@@ -2983,7 +2988,7 @@ ${prompt}`;
   /** Attachments land in a temp folder, not the repo, so they never show up as changes. */
   private async download(atts: Attachment[]): Promise<string[]> {
     if (!atts.length) return [];
-    const dir = this.handFiles ?? path.join(tmpdir(), `friday-${this.opts.session}`);
+    const dir = this.handFiles ?? path.join(tmpdir(), `acode-${this.opts.session}`);
     await mkdir(dir, { recursive: true });
     const out: string[] = [];
     for (const a of atts) {
@@ -3020,16 +3025,16 @@ ${prompt}`;
   /** Its tool is in the person's terminal (terminal-line.ts): what its hooks say is told to the page (tool-hooks.ts). */
   private termOpen = false;
 
-  /** Where this lane's tool's hooks post, or null when they can't run (no friday MCP, or no real Node: tool-hooks.ts hookNode). */
+  /** Where this lane's tool's hooks post, or null when they can't run (no acode MCP, or no real Node: tool-hooks.ts hookNode). */
   private async hookTarget(): Promise<HookTarget | null> {
-    if (!this.friday) return null;
+    if (!this.acode) return null;
     const node = hookNode(await nodeForScripts(), process.execPath, !!process.versions.electron);
     if (!node) return null;
     const script = await ensureHookShim().catch(() => null);
     if (!script) return null;
-    const t: HookTarget = { node, script, urlFile: this.friday.urlFile };
+    const t: HookTarget = { node, script, urlFile: this.acode.urlFile };
     // Its settings in a file beside its address, readable only by this person, gone with the runner (systemFiles).
-    const settingsFile = this.friday.urlFile.replace(/\.url$/, ".hooks.json");
+    const settingsFile = this.acode.urlFile.replace(/\.url$/, ".hooks.json");
     await writeFile(settingsFile, claudeHookSettings(t), { mode: 0o600 }).catch(() => null);
     this.systemFiles.add(settingsFile);
     return { ...t, settingsFile };

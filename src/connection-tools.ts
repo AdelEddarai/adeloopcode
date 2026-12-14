@@ -27,7 +27,7 @@ interface Live {
 }
 
 const PROTOCOL = "2025-06-18";
-const CLIENT = { name: "friday", version: "1" };
+const CLIENT = { name: "acode", version: "1" };
 const IDLE_MS = 5 * 60_000;
 const TOOLS_TTL_MS = 5 * 60_000;
 const live = new Map<string, Live>();
@@ -184,7 +184,7 @@ function rendered(r: any): string {
 
 /** Every connected server's tools, for one step of ACode's agent: mcp__<server>__<tool>, as the hosted edition names them. */
 export async function connectionTools(): Promise<AgentTool[]> {
-  const servers = await mountedServers("friday").catch(() => [] as Mounted[]);
+  const servers = await mountedServers("acode").catch(() => [] as Mounted[]);
   const out: AgentTool[] = [];
   await Promise.all(
     servers.map(async (m) => {
@@ -228,7 +228,7 @@ export async function connectionTools(): Promise<AgentTool[]> {
 
 /** A connected server by its name, as ACode's agent sees it (mountedServers), or null when it isn't on. */
 async function serverNamed(name: string): Promise<Mounted | null> {
-  return (await mountedServers("friday").catch(() => [] as Mounted[])).find((m) => m.name === name) ?? null;
+  return (await mountedServers("acode").catch(() => [] as Mounted[])).find((m) => m.name === name) ?? null;
 }
 
 /** A connected server's tools, names, descriptions and what they take: a crew mate's app wake picks its search tool from these (mate-wakes.ts). */

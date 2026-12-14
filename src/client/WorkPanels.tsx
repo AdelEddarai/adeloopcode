@@ -156,7 +156,7 @@ export function ReaderGuard({ onBack, children, reset }: { onBack: () => void; c
   );
 }
 
-/** The folder all of these are in, when they share one: `outputs/friday-studio` for its files and its subfolders'. */
+/** The folder all of these are in, when they share one: `outputs/acode-studio` for its files and its subfolders'. */
 export function commonDir(paths: string[]): string {
   if (!paths.length) return "";
   const dirs = paths.map((p) => p.split("/").slice(0, -1));

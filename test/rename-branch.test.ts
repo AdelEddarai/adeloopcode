@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { renameBranchOf } from "../src/runner/git.js";
 
 const repo = () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "friday-rename-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "acode-rename-"));
   const g = (...a: string[]) => execFileSync("git", a, { cwd: dir, stdio: "pipe" }).toString().trim();
   g("init", "-q", "-b", "fix/cart");
   g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "start");

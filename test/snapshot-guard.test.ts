@@ -48,7 +48,7 @@ async function listings(cwd: string): Promise<number> {
 }
 
 before(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), "friday-snapguard-")));
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), "acode-snapguard-")));
   // Every git ACode runs goes through this stand-in first, which notes where and how it was run.
   const bin = path.join(dir, "bin");
   await mkdir(bin);

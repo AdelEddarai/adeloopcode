@@ -21,15 +21,15 @@ import path from "node:path";
 import { TOOL_INFO, type EngineTool } from "../types.js";
 import { dockerBin } from "./sandbox-manage.js";
 
-export const SANDBOX_IMAGE = "friday-sandbox:1";
+export const SANDBOX_IMAGE = "acode-sandbox:1";
 /** The tools that run in one: those the image has. */
 export const SANDBOX_TOOLS: ReadonlySet<EngineTool> = new Set<EngineTool>(["claude", "codex"]);
 
 export const SANDBOX_DOCKERFILE = `FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates ripgrep openssh-client && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @anthropic-ai/claude-code @openai/codex && npm cache clean --force
-ENV HOME=/home/friday
-RUN mkdir -p /home/friday && chmod 0777 /home/friday
+ENV HOME=/home/acode
+RUN mkdir -p /home/acode && chmod 0777 /home/acode
 `;
 
 const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
@@ -104,15 +104,15 @@ export function sandboxLaunch(o: {
       "--rm",
       "-i",
       "--init",
-      ...(o.label ? ["--label", `friday.sandbox=${o.label}`] : []),
-      ...(o.lane ? ["--label", `friday.lane=${o.lane}`] : []),
+      ...(o.label ? ["--label", `acode.sandbox=${o.label}`] : []),
+      ...(o.lane ? ["--label", `acode.lane=${o.lane}`] : []),
       ...mounts,
       "-v",
       o.files ? `${o.files}:${o.files}:ro` : `${tmpdir()}:${tmpdir()}:ro`,
       "-v",
-      `${o.home}:/home/friday`,
+      `${o.home}:/home/acode`,
       "-e",
-      "HOME=/home/friday",
+      "HOME=/home/acode",
       // On Linux the folders keep their owner: the tool runs as this person, not as root. Docker Desktop maps it already.
       ...(platform === "linux" && o.uid !== undefined ? ["--user", `${o.uid}:${o.gid ?? o.uid}`] : []),
       ...(o.network ? [] : ["--network", "none"]),

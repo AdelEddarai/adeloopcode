@@ -275,7 +275,7 @@ function Origin({ sid }: { sid: string }) {
   useEffect(() => {
     if (!isLocal()) return;
     let live = true;
-    fetch(`/api/channels/link/${encodeURIComponent(sid)}`, { headers: { "x-friday-local": "1" } })
+    fetch(`/api/channels/link/${encodeURIComponent(sid)}`, { headers: { "x-acode-local": "1" } })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { link?: typeof link } | null) => live && setLink(j?.link ?? null))
       .catch(() => {});
@@ -348,7 +348,7 @@ function IntakeRow({ state }: { state: SessionState }) {
   if (!path || !engine?.tool) return null;
   const on = intakes[path];
   const name = (path.split(/[\\/]/).filter(Boolean).pop() ?? path).replace(/-[0-9a-f]{8}$/, "");
-  const label = on?.label ?? "friday";
+  const label = on?.label ?? "acode";
   return (
     <button
       type="button"
@@ -811,7 +811,7 @@ function ThreadProof({ proof, name, look, picture, onChanges, onWork }: { proof:
                   <Icon name={c.skipped ? "minus" : c.ok ? "check" : "x"} size={11} />
                 </span>
                 <code title={c.command}>{c.command}</code>
-                <span className="tpf-meta">{c.skipped ? "couldn't run" : c.by === "friday" ? "by ACode" : `by ${name}`}</span>
+                <span className="tpf-meta">{c.skipped ? "couldn't run" : c.by === "acode" ? "by ACode" : `by ${name}`}</span>
                 {c.output && !c.ok && <pre className="tpf-out">{c.output}</pre>}
               </li>
             ))}

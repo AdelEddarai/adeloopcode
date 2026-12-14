@@ -7,7 +7,7 @@ import type { SessionEvent } from "./types.js";
  * handed it over or asked, a routine came round, a wake it set went off, ACode checked or nudged it, another session or an app
  * wrote. Read from what caused its run.started; the same words on the run in its chat and in its Spend.
  */
-export type WhyKind = "asked" | "mate" | "routine" | "goal" | "wake" | "friday" | "session" | "app";
+export type WhyKind = "asked" | "mate" | "routine" | "goal" | "wake" | "acode" | "session" | "app";
 export interface Why {
   kind: WhyKind;
   /** "Ada asked", "From Sage", "Routine · Stand-up", "Woke: PR #12 merged", "Woke on · email from dana@acme.com". */
@@ -20,7 +20,7 @@ const first = (name: string) => name.split(/\s+/)[0] || name;
 
 /** Why the run that `started` (its run.started) began, from the log; `me` is the person reading, said as "You". */
 export function whyRun(events: readonly SessionEvent[], started: SessionEvent, me?: string): Why {
-  if (started.body.type !== "run.started") return { kind: "friday", label: "ACode started it" };
+  if (started.body.type !== "run.started") return { kind: "acode", label: "ACode started it" };
   const causedBy = started.body.causedBy;
   // The log is in seq order: the cause is found by halving rather than walked to.
   let lo = 0;
@@ -31,7 +31,7 @@ export function whyRun(events: readonly SessionEvent[], started: SessionEvent, m
     else hi = mid;
   }
   const cause = events[lo]?.seq === causedBy ? events[lo]! : undefined;
-  if (!cause || cause.body.type !== "instruction") return { kind: "friday", label: "ACode started it" };
+  if (!cause || cause.body.type !== "instruction") return { kind: "acode", label: "ACode started it" };
   const b = cause.body;
   if (b.peer) return { kind: "session", label: "From another session" };
   if (b.via === "api") return { kind: "app", label: "From an app" };
@@ -56,12 +56,12 @@ export function whyRun(events: readonly SessionEvent[], started: SessionEvent, m
     if (e.body.type === "wake.fired" && (e.lane ?? "main") === (cause.lane ?? "main")) return { kind: "wake", label: `Woke: ${e.body.why.slice(0, 60)}` };
   }
   if (/^\[Workflow/i.test(text)) return { kind: "routine", label: "Workflow step" };
-  if (b.check) return { kind: "friday", label: "A check failed" };
-  if (b.keepGoing) return { kind: "friday", label: "Carrying on" };
-  if (/^\[ACode\] You said /.test(text)) return { kind: "friday", label: "ACode checked a claim" };
-  if (/^\[ACode\] Nothing has happened/.test(text)) return { kind: "friday", label: "ACode nudged it" };
-  if (/^\[ACode\] .*(ran out of usage|usage)/.test(text)) return { kind: "friday", label: "On its fallback" };
-  return { kind: "friday", label: "ACode asked" };
+  if (b.check) return { kind: "acode", label: "A check failed" };
+  if (b.keepGoing) return { kind: "acode", label: "Carrying on" };
+  if (/^\[ACode\] You said /.test(text)) return { kind: "acode", label: "ACode checked a claim" };
+  if (/^\[ACode\] Nothing has happened/.test(text)) return { kind: "acode", label: "ACode nudged it" };
+  if (/^\[ACode\] .*(ran out of usage|usage)/.test(text)) return { kind: "acode", label: "On its fallback" };
+  return { kind: "acode", label: "ACode asked" };
 }
 
 /** The run.started of the run on `lane` that a block from `seq` on belongs to: the last one at or before it. */

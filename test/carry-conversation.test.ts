@@ -11,8 +11,8 @@ import { claudeProject, laneConversation, packConversation, placeConversation } 
 const ID = "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f";
 
 test("Claude Code's conversation found by the lane's remembered id, and placed under the new folder's project", async () => {
-  const a = mkdtempSync(path.join(tmpdir(), "friday-carry-a-"));
-  const b = mkdtempSync(path.join(tmpdir(), "friday-carry-b-"));
+  const a = mkdtempSync(path.join(tmpdir(), "acode-carry-a-"));
+  const b = mkdtempSync(path.join(tmpdir(), "acode-carry-b-"));
   try {
     const oldCwd = "/Users/maya/code/shop";
     const state = path.join(a, "runner-sessions.json");
@@ -49,8 +49,8 @@ test("Claude Code's conversation found by the lane's remembered id, and placed u
 });
 
 test("Codex's rollout keeps its day's folders; a lane with none, or another tool, is left behind with why", async () => {
-  const a = mkdtempSync(path.join(tmpdir(), "friday-carry-c-"));
-  const b = mkdtempSync(path.join(tmpdir(), "friday-carry-d-"));
+  const a = mkdtempSync(path.join(tmpdir(), "acode-carry-c-"));
+  const b = mkdtempSync(path.join(tmpdir(), "acode-carry-d-"));
   try {
     const state = path.join(a, "runner-sessions.json");
     writeFileSync(state, JSON.stringify({ "http://h|S1|main|codex|/w/shop": ID }));

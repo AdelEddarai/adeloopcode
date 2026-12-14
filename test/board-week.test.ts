@@ -39,7 +39,7 @@ test("a command to allow counts to your yes or no to that command; a stop, or AC
     [
       approval("a1", 30 * MIN), yes("a1", 27 * MIN),
       // Answered by ACode (Away, commands allowed in advance): not you.
-      approval("a2", 20 * MIN), yes("a2", 19 * MIN, { id: "friday", name: "ACode", kind: "system" }),
+      approval("a2", 20 * MIN), yes("a2", 19 * MIN, { id: "acode", name: "ACode", kind: "system" }),
       // Asked, then the run was cancelled: what you write next answers nothing.
       ask(15 * MIN), ev({ type: "run.cancel" }, 14 * MIN, me), say("Start over", 13 * MIN),
       // ACode's carry-on is not your answer; yours after it is.

@@ -42,7 +42,7 @@ import { proxyIdentity } from "./proxy-auth.js";
 import { fileTokenVerifier } from "./token-verifier.js";
 import { adoptLegacyEnv } from "../home-dir.js";
 
-// Env written by an older install (FRIDAY_* &c.) still counts, under its new names.
+// Env written by an older install (ACODE_* &c.) still counts, under its new names.
 adoptLegacyEnv();
 
 function need(name: string): string {

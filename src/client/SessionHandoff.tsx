@@ -33,7 +33,7 @@ export const openHandOff = (sid: string, title: string) =>
   );
 export const openPickUp = () =>
   dispatchEvent(new CustomEvent<Ask>(OPEN, { detail: { kind: "in" } }));
-const HANDOFF_FILE = "friday-handoff.json";
+const HANDOFF_FILE = "acode-handoff.json";
 
 export function HandoffHost({ identity }: { identity: Identity }) {
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -275,7 +275,7 @@ function PickUp({
     setErr("");
     try {
       const v = JSON.parse(raw) as HandoffBundle;
-      if (v?.friday !== "handoff") throw new Error();
+      if (v?.acode !== "handoff") throw new Error();
       setText(raw);
       setB(v);
       const theirs =
@@ -359,7 +359,7 @@ function PickUp({
                   <Input
                     id="handoff-link"
                     value={link}
-                    placeholder="https://share.tryfridaywork.com/s/…"
+                    placeholder="https://share.acode.work/s/…"
                     onChange={(e) => setLink(e.target.value)}
                   />
                   <Button

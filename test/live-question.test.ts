@@ -40,7 +40,7 @@ test("Codex's requestUserInput reads the same, and answers go back by each quest
   const { asks, ids } = codexQuestions({ questions: [{ id: "q1", header: "Scope", question: "Only the API?", options: [{ label: "API only", description: "" }, { label: "API and UI", description: "Both" }] }, { id: "q2", header: "Name", question: "" }, { header: "no id", question: "dropped" }] });
   assert.deepEqual(ids, ["q1", "q2"]);
   assert.deepEqual(asks.map((a) => a.question), ["Only the API?", "Name"]);
-  assert.deepEqual(codexAnswers(ids, asks, "1: b, API and UI\n2: friday-api"), { q1: { answers: ["API and UI"] }, q2: { answers: ["friday-api"] } });
+  assert.deepEqual(codexAnswers(ids, asks, "1: b, API and UI\n2: acode-api"), { q1: { answers: ["API and UI"] }, q2: { answers: ["acode-api"] } });
 });
 
 test("Claude Code keeps its question tool in Full access while somebody is there to answer it; Away, it is not offered", () => {

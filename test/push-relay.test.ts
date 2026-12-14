@@ -5,7 +5,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { PushRelay, relayServer, PER_PHONE, type PushConfig } from "../src/push-relay.js";
 
 const { privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
-const config: PushConfig = { key: privateKey.export({ type: "pkcs8", format: "pem" }).toString(), keyId: "KEY123", teamId: "TEAM456", topic: "com.example.friday" };
+const config: PushConfig = { key: privateKey.export({ type: "pkcs8", format: "pem" }).toString(), keyId: "KEY123", teamId: "TEAM456", topic: "com.example.acode" };
 const phone = { token: "d".repeat(64), env: "production" as const };
 const sealed = "x".repeat(80);
 
@@ -49,7 +49,7 @@ test("a .p8 key pasted on one line, with its breaks as spaces, as \\n or run tog
   const lines = pem.split("\n");
   for (const pasted of [pem, lines.join(" "), lines.join("\\n"), `${lines[0]}${lines.slice(1, -1).join("")}${lines.at(-1)}`, `  ${pem}\n`]) {
     const key = pemOf(pasted)!;
-    assert.match(providerToken({ key, keyId: "ABC123DEFG", teamId: "24DXLQLMPR", topic: "com.tryfridaywork.friday" }), /^[\w-]+\.[\w-]+\.[\w-]+$/);
+    assert.match(providerToken({ key, keyId: "ABC123DEFG", teamId: "24DXLQLMPR", topic: "com.adeleddarai.acode.local" }), /^[\w-]+\.[\w-]+\.[\w-]+$/);
   }
   assert.equal(pemOf(undefined), undefined);
   assert.equal(pemOf("  "), undefined);

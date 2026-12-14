@@ -440,7 +440,7 @@ export function modeRefusal(tool: EngineTool | undefined, mode: EngineMode): str
 }
 
 /**
- * Coding tools ACode's own MCP server (runner/friday-mcp.ts) can't reach, so they have none of the tools for talking to the
+ * Coding tools ACode's own MCP server (runner/acode-mcp.ts) can't reach, so they have none of the tools for talking to the
  * other agents (ask_agent, post_tasks, claim_files…): Aider has no MCP client at all (checked on its main branch, November
  * 2026), and Pi leaves MCP out by design. What reaches them from the other agents is said without naming those tools, and their
  * last message is still their answer (mesh-note.ts).
@@ -497,7 +497,7 @@ export interface RepoCall {
   prParts?: string;
   /**
    * For `publish` with `pr`: the session's latest proof clip, as JSON { page, marks?, gifs: { after, before? } } with the GIFs in base64.
-   * Once the pull request is open, its GIFs go onto friday-proof and its description gets the proof block (runner/pr-proof.ts).
+   * Once the pull request is open, its GIFs go onto acode-proof and its description gets the proof block (runner/pr-proof.ts).
    */
   proof?: string;
   path?: string;
@@ -1130,7 +1130,7 @@ export type EventBody =
    */
   | { type: "lead.set"; lane: string | null; /** ACode picked it as the agents changed (a room made, a lead removed), not a person. */ auto?: true }
   /**
-   * A coding tool asked to show a page it started in the session's Preview panel (the friday MCP tool show_preview), or the
+   * A coding tool asked to show a page it started in the session's Preview panel (the acode MCP tool show_preview), or the
    * folder's iOS app: every open page of the session opens it, as ACode Code's own show_preview does.
    */
   | { type: "preview.asked"; url?: string; ios?: boolean; /** A tab of its own, rather than the one already on that server or a free one. */ newTab?: boolean; /** For the iOS app: the folder its Xcode project is in, when it isn't the agent's own (show_preview `folder`). */ folder?: string }
@@ -1141,7 +1141,7 @@ export type EventBody =
    */
   | { type: "board.posted"; fromLane: string; fromName: string; tasks: BoardTaskDef[]; /** Put to the person first (Arun, 2026-11-16, "Do 5"): nothing is handed out until they start it (board.started). */ proposed?: true; /** What proves a task works, run in its agent's folder when it is done (each task's own `check` first). */ check?: string; /** Whose work it is, when ACode posts it for a person (a hosted crew workflow's owner): its hand-outs carry them (own-plan.ts). */ by?: { id: string; name: string }; /** The room's project as the board was posted (room-project.ts): its tasks go only to a crew mate with a copy of it, and keep this one if the room's changes. */ project?: { repo: string; branch?: string } }
   /**
-   * Why a ready task isn't handed out yet, said once each time it changes (splashxmoon/friday-code#24): the crew mate it was given to has
+   * Why a ready task isn't handed out yet, said once each time it changes (AdelEddarai/adeloopcode#24): the crew mate it was given to has
    * no copy of the board's project, or no crew mate has. Empty: nothing holds it any more.
    */
   | { type: "board.waiting"; id: string; why: string }
@@ -1218,7 +1218,7 @@ export type EventBody =
    * each command's last attempt, its counts, its failing tests and the end of its output. `by`: the agent's own runs, or ACode's run of
    * a check the reply only claimed. `run`: the run.ended it is about.
    */
-  | { type: "proof.tests"; run: number; by: "agent" | "friday"; runs: import("./test-proof.js").TestRun[] }
+  | { type: "proof.tests"; run: number; by: "agent" | "acode"; runs: import("./test-proof.js").TestRun[] }
   /**
    * Done means proven (verdict.ts; Arun, 2026-12-02): a finished run's verdict, worked out by ACode after it. Appended as it starts,
    * as each stage lands and as it ends, each the whole record so far; the latest for a run (`run`, its run.ended) is the verdict.

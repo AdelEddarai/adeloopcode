@@ -9,7 +9,7 @@ const rex = { id: "rex", name: "Rex", lane: "growth", apps: { slack: {}, linear:
 const mates = [rex, ivy];
 
 test("the crew mate whose apps the words name takes the task", () => {
-  assert.equal(mateFor(mates, "check google calendar for friday", null)?.mate.id, "ivy");
+  assert.equal(mateFor(mates, "check google calendar for acode", null)?.mate.id, "ivy");
   assert.equal(mateFor(mates, "post this in slack", null)?.mate.id, "rex");
   assert.equal(mateFor(mates, "post this in slack", null)?.why, "has Slack");
 });

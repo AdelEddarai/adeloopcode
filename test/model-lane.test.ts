@@ -109,8 +109,8 @@ async function fakeModel() {
 }
 
 test("on this computer: added on your own model, it joins in the session's folder, answers on its lane, is reached by another agent, and swaps model in place", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-model-lane-"));
-  // runner/own-models.ts keeps the models in ~/.friday/models.json: this test's, never the real one (USERPROFILE for Windows).
+  const home = await mkdtemp(path.join(tmpdir(), "acode-model-lane-"));
+  // runner/own-models.ts keeps the models in ~/.acode/models.json: this test's, never the real one (USERPROFILE for Windows).
   const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: home, USERPROFILE: home });
   const fake = await fakeModel();
@@ -124,7 +124,7 @@ test("on this computer: added on your own model, it joins in the session's folde
     await rm(home, { recursive: true, force: true, maxRetries: 10 }).catch(() => {});
   });
   const call = async <T = Record<string, unknown>,>(p: string, method = "GET", json?: unknown): Promise<{ status: number; body: T & { error?: string } }> => {
-    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-friday-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
+    const r = await fetch(`${app.url}${p}`, { method, headers: { "Content-Type": "application/json", "x-acode-local": "1" }, ...(json === undefined ? {} : { body: JSON.stringify(json) }) });
     return { status: r.status, body: (await r.json().catch(() => ({}))) as T & { error?: string } };
   };
   const until = async <X,>(what: string, f: () => Promise<X | null | undefined | false>, ms = 20_000): Promise<X> => {

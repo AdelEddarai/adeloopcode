@@ -96,7 +96,7 @@ test("cleanLater: a task as the page sent it, or why not", () => {
   const bad = (x: Record<string, unknown>) => cleanLater({ folder: "/w", ask: "x", tool: "claude", at: now + 1000, ...x }, now);
   assert.equal(bad({ folder: "" }).ok, false);
   assert.equal(bad({ ask: "  " }).ok, false);
-  assert.equal(bad({ tool: "friday" }).ok, false);
+  assert.equal(bad({ tool: "acode" }).ok, false);
   assert.equal(bad({ at: now - 5 * 60_000 }).ok, false);
   assert.equal(bad({ at: now + 40 * 24 * 3600_000 }).ok, false);
   assert.equal(bad({ at: "soon" }).ok, false);

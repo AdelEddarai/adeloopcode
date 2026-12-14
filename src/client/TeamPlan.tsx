@@ -481,10 +481,10 @@ function Acts({ t, state, send }: { t: Task; state: SessionState; send: Send }) 
 export function taskAsk(detail: string): { ask: string; workflow: string } {
   const head = /^\s*\[Workflow "([^"]+)", step (\d+) of (\d+)(: a check)?\]\s*/.exec(detail);
   const body = head ? detail.slice(head[0].length) : detail;
-  const FRIDAYS = /^(What started this run|Handed on to this step|Running alongside this step|End with a short report|End your report with one line|Do this step yourself|Look at what the steps before handed on|\[ACode\])/;
+  const ACODES = /^(What started this run|Handed on to this step|Running alongside this step|End with a short report|End your report with one line|Do this step yourself|Look at what the steps before handed on|\[ACode\])/;
   const ask = body
     .split(/\n\s*\n/)
-    .filter((p) => !FRIDAYS.test(p.trim()))
+    .filter((p) => !ACODES.test(p.trim()))
     .join("\n\n")
     .replace(/^Check whether this holds:\s*/, "")
     .trim();

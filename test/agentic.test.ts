@@ -10,7 +10,7 @@ import { MAIN_LANE, type ActorRef, type EventBody, type HubTask, type SessionEve
 
 const human: ActorRef = { id: "u-ada", name: "Ada", kind: "human" };
 const tool: ActorRef = { id: "engine", name: "Claude Code", kind: "agent" };
-const friday: ActorRef = { id: "friday", name: "ACode", kind: "system" };
+const acode: ActorRef = { id: "acode", name: "ACode", kind: "system" };
 const log = (rows: [ActorRef, EventBody, string?][]): SessionEvent[] => rows.map(([actor, body, lane], i) => ({ seq: i + 1, ts: Date.now(), actor, body, ...(lane && lane !== MAIN_LANE ? { lane } : {}) }) as SessionEvent);
 const said = (text: string): EventBody => ({ type: "agent.message", text, toolCalls: [] });
 const todo = (...status: string[]): EventBody => ({ type: "agent.message", text: "", toolCalls: [{ id: `t${Math.random()}`, name: "todo", arguments: JSON.stringify({ todos: status.map((s, i) => ({ content: `step ${i}`, status: s })) }) }] });
@@ -71,12 +71,12 @@ test("item 3: a heavy task splits by itself only under Full access, is offered o
 
 test("item 3: the message a plan was made from is held while it waits, taken once it runs, and given back if cancelled", () => {
   const task: HubTask = { id: "t1", title: "A", instruction: "Do the first part well", files: ["a.ts"], dependsOn: [], tier: "standard" };
-  const planned: [ActorRef, EventBody] = [friday, { type: "hub.planned", id: "h1", goal: "Refactor", tasks: [task, { ...task, id: "t2", files: ["b.ts"] }], width: 2, tools: ["claude"], by: "Ada", from: 2 }];
+  const planned: [ActorRef, EventBody] = [acode, { type: "hub.planned", id: "h1", goal: "Refactor", tasks: [task, { ...task, id: "t2", files: ["b.ts"] }], width: 2, tools: ["claude"], by: "Ada", from: 2 }];
   const e1 = log([...start.slice(0, 2), planned]);
   assert.equal(splitHold(project("s", e1), e1, 2), "hold");
-  const e2 = log([...start.slice(0, 2), planned, [friday, { type: "hub.approved", id: "h1", tasks: [task] }]]);
+  const e2 = log([...start.slice(0, 2), planned, [acode, { type: "hub.approved", id: "h1", tasks: [task] }]]);
   assert.equal(splitHold(project("s", e2), e2, 2), "taken");
-  const e3 = log([...start.slice(0, 2), planned, [friday, { type: "hub.ended", id: "h1", outcome: "cancelled", tasks: 2, done: 0 }]]);
+  const e3 = log([...start.slice(0, 2), planned, [acode, { type: "hub.ended", id: "h1", outcome: "cancelled", tasks: 2, done: 0 }]]);
   assert.equal(splitHold(project("s", e3), e3, 2), null);
   assert.equal(splitHold(project("s", e1), e1, 99), null, "another message isn't held");
   assert.equal(project("s", e1).hub?.from, 2);
@@ -126,7 +126,7 @@ test("item 5: a question is answered for the person only when it can be, never o
   assert.match(AWAY_ANSWER, /nobody will answer that/, "settles the question card (projection.ts)");
   assert.match(AWAY_ANSWER, /Use your recommended option/);
   // The away answer counts as the question's answer, so the card goes once it is read.
-  const e = log([...start, [tool, { type: "agent.question", question: "Redis or a map?", options: ["Redis", "Map"], to: "u-ada", toName: "Ada" } as EventBody], [friday, { type: "instruction", text: AWAY_ANSWER, interrupt: false, keepGoing: true }]]);
+  const e = log([...start, [tool, { type: "agent.question", question: "Redis or a map?", options: ["Redis", "Map"], to: "u-ada", toName: "Ada" } as EventBody], [acode, { type: "instruction", text: AWAY_ANSWER, interrupt: false, keepGoing: true }]]);
   assert.equal(project("s", e).openQuestions[MAIN_LANE]?.answer, 6);
 });
 
@@ -141,15 +141,15 @@ test("item 5: a run ending on a question may still be told to go on with an away
 
 test("item 6: two failed checks since the person last spoke move the task on; a person's word starts the count again", () => {
   const verdict = (run: number, phase: string): EventBody => ({ type: "proof.verdict", run, root: run, try: 1, phase, claims: 0, stages: [], checks: [], files: [], lines: { add: 0, del: 0 }, notChecked: [], where: "x", started: 0 }) as unknown as EventBody;
-  const e = log([...start, [friday, verdict(4, "checking")], [friday, verdict(4, "failed")], [friday, verdict(9, "failed")]]);
+  const e = log([...start, [acode, verdict(4, "checking")], [acode, verdict(4, "failed")], [acode, verdict(9, "failed")]]);
   assert.equal(failedVerdicts(e, MAIN_LANE), 2);
-  const after = log([...start, [friday, verdict(4, "failed")], [human, { type: "instruction", text: "try again", interrupt: false }], [friday, verdict(9, "failed")]]);
+  const after = log([...start, [acode, verdict(4, "failed")], [human, { type: "instruction", text: "try again", interrupt: false }], [acode, verdict(9, "failed")]]);
   assert.equal(failedVerdicts(after, MAIN_LANE), 1);
   assert.equal(switchNote("Claude Code", "Codex", "verdicts"), "Claude Code missed the check twice, so ACode handed the task to Codex to carry on.");
 });
 
 test("item 7: a nudge counts against the cap only when nothing moved since the last one", () => {
-  const nudge = (): [ActorRef, EventBody] => [friday, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }];
+  const nudge = (): [ActorRef, EventBody] => [acode, { type: "instruction", text: "Keep going", interrupt: false, keepGoing: true }];
   // Eight nudges, each followed by new words and a step closed: still told to go on.
   const moving: [ActorRef, EventBody][] = [];
   for (let i = 0; i < 8; i++) moving.push([tool, todo(...Array.from({ length: 10 }, (_, k) => (k <= i ? "completed" : "pending")))], [tool, said(`Step ${i} done.`)], nudge());

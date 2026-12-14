@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
 
 /**
- * ACode's first launch (Arun, 2026-11-26: "when the app loads there is a friday logo and blank screen... i want to recreate that on
- * first download... text appears like it is typing... a friday logo animation with crew mascots and stuff be very creative and
+ * ACode's first launch (Arun, 2026-11-26: "when the app loads there is a acode logo and blank screen... i want to recreate that on
+ * first download... text appears like it is typing... a acode logo animation with crew mascots and stuff be very creative and
  * fun", then of the recorded take: no cursor first, the logo assembling on load, no ring). Mock and recordings in ACode Work HQ
  * product/designs/2026-11-26-intro.
  *

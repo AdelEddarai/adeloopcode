@@ -33,7 +33,7 @@ export default function FenceCard({ fence, code, plain }: { fence: string; code:
     const done = parseDone(code);
     return done ? <RefactorDoneLine done={done} /> : plain;
   }
-  if (fence === "friday-graph")
+  if (fence === "acode-graph")
     return (
       <Suspense fallback={plain}>
         <GraphCard code={code} />

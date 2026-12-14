@@ -9,7 +9,7 @@ import { compareDetail, defaultRacers, keptNote, keptShort, leadReason, raceHead
 import { reviewArg } from "../src/runner/vscode.js";
 
 const require = createRequire(import.meta.url);
-const race = require("../src/vscode-ext/friday/race.js");
+const race = require("../src/vscode-ext/acode/race.js");
 
 test("racers: the tool in the box first, then what is signed in, three at most", () => {
   assert.deepEqual(defaultRacers(["claude", "codex", "cursor", "gemini"], "codex"), ["codex", "claude", "cursor"]);
@@ -69,12 +69,12 @@ test("after Keep, a short note when the log already counts the files", () => {
 });
 
 test("Compare names the racer's checkout, the folder's branch, and the diff's tab", () => {
-  assert.deepEqual(compareDetail("/tmp/friday-race-ab12cd34", "main", "Codex"), { dir: "/tmp/friday-race-ab12cd34", base: "main", label: "Race · Codex" });
+  assert.deepEqual(compareDetail("/tmp/acode-race-ab12cd34", "main", "Codex"), { dir: "/tmp/acode-race-ab12cd34", base: "main", label: "Race · Codex" });
   assert.deepEqual(compareDetail("/x", undefined, "Codex"), { dir: "/x", label: "Race · Codex" });
 });
 
 test("the runner keeps only one of ACode's own checkouts, a plain branch name and a short label of a review request", () => {
-  const mine = path.join(os.tmpdir(), "friday-race-ab12cd34");
+  const mine = path.join(os.tmpdir(), "acode-race-ab12cd34");
   assert.deepEqual(reviewArg({ dir: mine, base: "feature/x", label: "Race · A\nb", extra: 1 }), { dir: mine, base: "feature/x", label: "Race · A b" });
   assert.deepEqual(reviewArg({ dir: mine, base: "--upload-pack=x" }), { dir: mine });
   assert.deepEqual(reviewArg({ dir: mine, base: "a b" }), { dir: mine });
@@ -84,28 +84,28 @@ test("the runner keeps only one of ACode's own checkouts, a plain branch name an
   // Any other folder is not ours to open as a repository.
   assert.equal(reviewArg({ dir: path.join(os.homedir(), "Documents") }), undefined);
   assert.equal(reviewArg({ dir: "/tmp/r" }), undefined);
-  assert.equal(reviewArg({ dir: "relative/friday-race-ab12cd34" }), undefined);
-  assert.equal(reviewArg({ dir: path.join(os.tmpdir(), "friday-race-ab12cd34", "..", "elsewhere") }), undefined, "no way out of it");
+  assert.equal(reviewArg({ dir: "relative/acode-race-ab12cd34" }), undefined);
+  assert.equal(reviewArg({ dir: path.join(os.tmpdir(), "acode-race-ab12cd34", "..", "elsewhere") }), undefined, "no way out of it");
 });
 
 test("the extension: a relative or missing folder is no racer; the racer's fork point is tried first", () => {
   assert.equal(race.reviewArgOf({ dir: "relative/path" }), null);
   assert.equal(race.reviewArgOf(undefined), null);
   assert.equal(race.reviewArgOf({ dir: "file:///x" }), null);
-  const abs = path.resolve("/tmp/friday-race-ab12cd34");
+  const abs = path.resolve("/tmp/acode-race-ab12cd34");
   assert.deepEqual(race.reviewArgOf({ dir: abs, base: "main", label: "Race · A" }), { dir: abs, base: "main", label: "Race · A" });
   assert.deepEqual(race.baseCandidates({ dir: abs, base: "feature" }).slice(0, 2), ["feature", "origin/HEAD"]);
   // The session's own pull request: its branch, and only its base will do.
   assert.deepEqual(race.reviewArgOf({ dir: abs, base: "origin/main", head: "fix/x", strict: true }), { dir: abs, base: "origin/main", label: "", head: "fix/x", strict: true });
   assert.deepEqual(race.baseCandidates({ dir: abs, base: "origin/main", strict: true }), ["origin/main"]);
   assert.deepEqual(race.baseCandidates(undefined), ["origin/HEAD", "origin/main", "origin/master", "main", "master"]);
-  assert.equal(race.reviewTitle({ dir: abs, label: "Race · Codex" }, "friday/race-1", 2), "Race · Codex");
+  assert.equal(race.reviewTitle({ dir: abs, label: "Race · Codex" }, "acode/race-1", 2), "Race · Codex");
   assert.equal(race.reviewTitle(undefined, "main", 1), "main · 1 file");
   assert.equal(race.reviewTitle(undefined, "", 3), "This branch · 3 files");
 });
 
 test("the extension opens a racer's repository when git has not met it, else uses the one it knows", async () => {
-  const abs = path.resolve("/tmp/friday-race-ab12cd34");
+  const abs = path.resolve("/tmp/acode-race-ab12cd34");
   const opened: string[] = [];
   const vscode = { Uri: { file: (f: string) => ({ fsPath: f }) } };
   const own = { rootUri: { fsPath: path.resolve("/work/app") } };

@@ -19,8 +19,8 @@ test("the phone may ask only what the phone app needs", () => {
 });
 
 test("what is passed on carries nothing of who asked or from where", () => {
-  const h = passedHeaders({ authorization: "Bearer t", cookie: "a=b", origin: "https://x", referer: "https://x/", "x-forwarded-for": "1.2.3.4", "x-friday-link": "z", "content-type": "application/json", host: "192.168.1.5:4390" }, 4321);
-  assert.deepEqual(h, { "content-type": "application/json", host: "127.0.0.1:4321", "x-friday-local": "1", "x-friday-via": "phone" });
+  const h = passedHeaders({ authorization: "Bearer t", cookie: "a=b", origin: "https://x", referer: "https://x/", "x-forwarded-for": "1.2.3.4", "x-acode-link": "z", "content-type": "application/json", host: "192.168.1.5:4390" }, 4321);
+  assert.deepEqual(h, { "content-type": "application/json", host: "127.0.0.1:4321", "x-acode-local": "1", "x-acode-via": "phone" });
 });
 
 test("the addresses offered are this computer's network's and Tailscale's, never its own loopback or a public one", () => {
@@ -234,7 +234,7 @@ VAYIIFx9tY0IMRo+k7qBPWJsA98euwQ=
 -----END CERTIFICATE-----`;
 
 test("a certificate whose curve is spelled out, which no iPhone accepts, is found to be made again", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-cert-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-cert-"));
   try {
     await writeFile(path.join(dir, "old.pem"), SPELLED_OUT);
     await writeFile(path.join(dir, "new.pem"), NAMED);

@@ -215,7 +215,7 @@ import { Mascot, runMood } from "./Mascot.js";
 import { AgentSwitch, EngineMark, switchesAgent } from "./AgentSwitch.js";
 import type { AccountChoice, EffortChoice } from "./AgentModelPicker.js";
 import { useOwnModels } from "./ownModelStore.js";
-import { friday, handBackWhenDone, handingBack, hasShells, InTerminalNote, LaneTui, openLaneTerminal, preferACode, TERMINAL_TOOLS, useTuiView, warmLaneTerminal } from "./Terminal.js";
+import { acode, handBackWhenDone, handingBack, hasShells, InTerminalNote, LaneTui, openLaneTerminal, preferACode, TERMINAL_TOOLS, useTuiView, warmLaneTerminal } from "./Terminal.js";
 import { runnableQueue } from "../held.js";
 import { ACodeTui } from "./Tui.js";
 import { isLocal, startTeam } from "./edition.js";
@@ -1948,7 +1948,7 @@ function ActivityFeed({
     // Once the server has registered it, and again when it should be up.
     for (const ms of [1500, 6000, 20000]) setTimeout(() => dispatchEvent(new Event("acode:preview-started")), ms);
   }, [events]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A coding tool's own show_preview (the friday MCP tool, agent-mesh.ts): the page it asked for, opened in its tab, once,
+  // A coding tool's own show_preview (the acode MCP tool, agent-mesh.ts): the page it asked for, opened in its tab, once,
   // when it was just asked. The iOS app likewise.
   const asked = useRef(0);
   useEffect(() => {
@@ -2145,17 +2145,17 @@ function ActivityFeed({
   const tuiTool = tuiLane ? state.engines[tuiLane]?.tool : undefined;
   const nativeCan = !!tuiLane && !!tuiTool && state.engines[tuiLane]?.hostId === me.id && TERMINAL_TOOLS.has(tuiTool) && hasShells();
   const [tuiView, setTuiView] = useTuiView();
-  // Sent back to ACode's view (← friday) while its tool finishes in its screen: ACode's view at once, the screen handed back after.
+  // Sent back to ACode's view (← acode) while its tool finishes in its screen: ACode's view at once, the screen handed back after.
   // Back to chat while its tool works there: chat at once, the screen handed back once the tool is done.
-  const nativeOn = nativeCan && !!state.terminals?.[tuiLane!] && !friday(sid, tuiLane!) && (tuiView || !handingBack(sid, tuiLane!));
+  const nativeOn = nativeCan && !!state.terminals?.[tuiLane!] && !acode(sid, tuiLane!) && (tuiView || !handingBack(sid, tuiLane!));
   const [, redraw] = useState(0);
   const toACode = (l: string) => (preferACode(sid, l, true), handBackWhenDone(sid, invite, l), redraw((n) => n + 1));
   // All agents too: every agent's own screen side by side (Arun, 2026-10-30: "also do it for the all agents tab too").
   const ftuiAll = tuiView && laneFilter === ALL && tuiHere && everyone.length > 0;
-  // A coding tool's own screen is the terminal view, always; ACode's TUI only for an agent sent to it (← friday), a tool with no
-  // screen to resume in, and All agents (Arun, 2026-10-30: "always load on native coding tool terminal the friday TUI will be
+  // A coding tool's own screen is the terminal view, always; ACode's TUI only for an agent sent to it (← acode), a tool with no
+  // screen to resume in, and All agents (Arun, 2026-10-30: "always load on native coding tool terminal the acode TUI will be
   // only visible if selected"). While its screen opens, or if it can't, the view says so rather than showing ACode's.
-  const wantsNative = !!tuiLane && tuiView && nativeCan && !friday(sid, tuiLane);
+  const wantsNative = !!tuiLane && tuiView && nativeCan && !acode(sid, tuiLane);
   // Why its screen didn't open, as of which attach of its runner: once it attaches again (a restart, a reconnect), it is tried
   // again by itself rather than waiting on Try again.
   const [nativeErrs, setNativeErr] = useState<Record<string, { msg: string; seq: number }>>({});
@@ -2187,27 +2187,11 @@ function ActivityFeed({
   }, [takeBackKey, sid]); // eslint-disable-line react-hooks/exhaustive-deps
   // The terminal view is the tool's own wherever it can be (Arun, 2026-10-30: "make sure the terminal view is using native
   // view"): Claude Code or Codex on this computer opens on its conversation, its turns held, as the view comes to it. ACode's
-  // TUI is for the rest, for one that couldn't open (said once), and for an agent its person sent back to it ("← friday").
-  // Every other agent here that opens in its own screen, started ahead in the background, so its tab is instant (warmLaneTerminal):
-  // only the main chat does it, one at a time, and never one sent back to ACode's view.
-  // An agent at work is left to it, and started ahead once it is done.
-  const warmable = !secondary && tuiView && tuiHere && hasShells() ? everyone.filter((l) => l !== tuiLane && state.engines[l]?.hostId === me.id && state.engines[l]?.online && TERMINAL_TOOLS.has(state.engines[l]?.tool ?? "") && !state.terminals?.[l] && !friday(sid, l) && !atWork(l)) : [];
-  const warmKey = warmable.join(",");
-  const [rewarm, setRewarm] = useState(0);
-  useEffect(() => {
-    if (!warmKey) return;
-    let gone = false;
-    void (async () => {
-      for (const lane of warmKey.split(",")) {
-        if (gone) return;
-        const r = await warmLaneTerminal(sid, invite, lane, state.engines[lane]?.computer ?? state.engines[lane]?.machine);
-        // Still finishing (its runner letting the turn go): asked again in a moment.
-        if (r?.busy) setTimeout(() => !gone && setRewarm((n) => n + 1), 2_000);
-        else if (r) (preferACode(sid, lane, "briefly"), redraw((n) => n + 1));
-      }
-    })();
-    return () => void (gone = true);
-  }, [warmKey, sid, rewarm]); // eslint-disable-line react-hooks/exhaustive-deps
+  // TUI is for the rest, for one that couldn't open (said once), and for an agent its person sent back to it ("← acode").
+  // Deliberately NOT started ahead here: warming every other lane's native terminal in the background meant a live
+  // pty and CLI process per lane nobody had opened (each a few hundred MB, all session long). A lane's own screen
+  // starts when its tab is opened (the autoNative path below for the focused lane, the tab's own open for the rest);
+  // the first open takes a moment longer than an instant one, and the RAM saving is worth far more.
   const autoNative = nativeWaiting && laneOnline && !nativeErr[tuiLane!];
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -2562,7 +2546,7 @@ function ActivityFeed({
         <div className="tui-grid" style={((cols) => ({ "--tui-cols": cols, "--tui-last": everyone.length % cols ? cols - (everyone.length % cols) + 1 : 1 }))(everyone.length > 4 ? 3 : everyone.length > 1 ? 2 : 1) as React.CSSProperties}>
           {everyone.map((l) => {
             const tool = state.engines[l]?.tool;
-            const native = !!tool && TERMINAL_TOOLS.has(tool) && state.engines[l]?.hostId === me.id && hasShells() && !friday(sid, l);
+            const native = !!tool && TERMINAL_TOOLS.has(tool) && state.engines[l]?.hostId === me.id && hasShells() && !acode(sid, l);
             if (native && state.terminals?.[l]) return <LaneTui key={`${sid}|${l}`} sid={sid} invite={invite} lane={l} tool={tool} live={live?.[l]} title={laneLabel(state, l)} {...((state.engines[l]?.computer ?? state.engines[l]?.machine) ? { machine: (state.engines[l]!.computer ?? state.engines[l]!.machine)! } : {})} onBack={() => toACode(l)} />;
             if (native && !atWork(l) && state.engines[l]?.online)
               return (
@@ -2844,7 +2828,7 @@ function ActivityFeed({
               ) : null;
             // The agent the box is aimed at, with its own model: pick Codex and the ring is Codex's.
             const eng = state.engines[target];
-            let gauge: ReactNode = <ContextGauge key={`${target}:${eng?.tool ?? ""}`} sid={state.id} invite={ctx.invite} solo={!!solo} events={events} lane={target} friday={!eng?.tool} model={eng?.tool ? (eng.model ?? "") : (state.options.model ?? "")} identity={identity} {...(eng?.tool ? { tool: eng.tool } : {})} {...(eng?.account ? { account: eng.account.id } : {})} />;
+            let gauge: ReactNode = <ContextGauge key={`${target}:${eng?.tool ?? ""}`} sid={state.id} invite={ctx.invite} solo={!!solo} events={events} lane={target} acode={!eng?.tool} model={eng?.tool ? (eng.model ?? "") : (state.options.model ?? "")} identity={identity} {...(eng?.tool ? { tool: eng.tool } : {})} {...(eng?.account ? { account: eng.account.id } : {})} />;
             // A team's chats have no coding gauge or jump menu under the box: they are a conversation (teammates.ts).
             if (state.options.team) return null;
             // Nor Work's: a context ring is coding chrome, and hidden it still carried its "Context: not reported yet" (Arun,
@@ -5388,7 +5372,7 @@ const RunBlock = memo(function RunBlock({ item, ctx, active, latest, typing, dra
       {made.length > 0 && <MadeFiles files={made} lane={lane} {...(ctx.onOpen ? { onMore: () => ctx.onOpen!("tree") } : {})} />}
       {/* What it made or changed in the room's Work (Work.tsx): a card each, opening there. */}
       {/* A server's own screen for what its tool did (MCP Apps), on this computer, where its connections are. */}
-      {isLocal() && ((all) => all.some((c) => /^mcp__(?!friday__)/.test(c.name) && ctx.results.has(c.id)) && (
+      {isLocal() && ((all) => all.some((c) => /^mcp__(?!acode__)/.test(c.name) && ctx.results.has(c.id)) && (
         <Suspense fallback={null}>
           <McpAppCards identity={ctx.identity} calls={all} output={(id) => ctx.results.get(id)?.body.output} lane={lane} send={(c) => ctx.send(c as never)} />
         </Suspense>
@@ -6200,7 +6184,7 @@ function CompactLine({ ctx, ev, lane }: { ctx: Ctx; ev: SessionEvent; lane: stri
   const who = b.model ? ownModelName(b.model) : "";
   const undo = async () => {
     setBusy(true);
-    await fetch(`/api/sessions/${encodeURIComponent(ctx.sid)}/compact?invite=${encodeURIComponent(ctx.invite)}`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ lane, undo: ev.seq }) }).catch(() => null);
+    await fetch(`/api/sessions/${encodeURIComponent(ctx.sid)}/compact?invite=${encodeURIComponent(ctx.invite)}`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ lane, undo: ev.seq }) }).catch(() => null);
     setBusy(false);
   };
   return (
@@ -6260,7 +6244,7 @@ function ownModelName(id: string): string {
 /** Own models' names by entry, filled once from Settings › Your models' list (runner own models). */
 const ownNames = new Map<string, string>();
 if (typeof fetch === "function" && typeof window !== "undefined" && isLocal())
-  void fetch("/api/runner/models.own.list", { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: "{}" })
+  void fetch("/api/runner/models.own.list", { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: "{}" })
     .then((r) => (r.ok ? (r.json() as Promise<{ models?: { id: string; name: string }[] }>) : null))
     .then((j) => j?.models?.forEach((m) => ownNames.set(m.id, m.name)), () => {});
 
@@ -7870,7 +7854,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       // What ACode or the reviewer told the agent is one line, with the full text a press away: it is not a person speaking.
       // A crew mate's wake: its reply says what woke it ("Woke on · …", run-why.ts), so the ask itself isn't a line of its own.
       if (b.type === "instruction" && state.options.team && wakeOf(b.text)) return null;
-      if (b.type === "instruction" && ev.actor.kind === "system" && (ev.actor.id === "friday" || ev.actor.id === "reviewer")) return <SystemAsk ev={ev as Ev<"instruction">} />;
+      if (b.type === "instruction" && ev.actor.kind === "system" && (ev.actor.id === "acode" || ev.actor.id === "reviewer")) return <SystemAsk ev={ev as Ev<"instruction">} />;
       // A message from another session's agent: where it came from, not a person here speaking.
       if (b.type === "instruction" && b.peer) return <PeerCard ev={ev as Ev<"instruction">} ctx={ctx} />;
       // One agent here writing to another (agent-mesh.ts): a thread, with the answer under a question.
@@ -7955,7 +7939,7 @@ const EventItem = memo(function EventItem({ ev, ctx }: { ev: SessionEvent; ctx: 
       // Fix it on the card of a failing check (ACode's run of the tests after the lane's latest run), for someone who may steer it,
       // until a later run moves on: where the reply's badge offered it above the answer before (the redesign of 2026-11-27).
       const lane = ev.lane ?? MAIN_LANE;
-      const via = b.by === "friday" && !b.runs.every((r) => r.ok) && !ctx.replaying ? reviewVia(state, me, lane) : null;
+      const via = b.by === "acode" && !b.runs.every((r) => r.ok) && !ctx.replaying ? reviewVia(state, me, lane) : null;
       const onLane = (e: SessionEvent) => (e.lane ?? MAIN_LANE) === lane;
       const current = !!via && ctx.events.findLast((e) => onLane(e) && e.body.type === "run.ended")?.seq === b.run && !ctx.events.some((e) => e.seq > ev.seq && onLane(e) && e.body.type === "run.started");
       const st = current ? checkStateOf(ctx.events, lane, b.run) : null;
@@ -9828,9 +9812,9 @@ function AccountDefaultNote({ ctx, lane }: { ctx: Ctx; lane: string }) {
     const key = `mpa.account.default.${tool}`;
     const mark = () => setChanged(true);
     const other = (e: StorageEvent) => e.key === key && setChanged(true);
-    addEventListener("friday-account-default", mark);
+    addEventListener("acode-account-default", mark);
     addEventListener("storage", other);
-    return () => (removeEventListener("friday-account-default", mark), removeEventListener("storage", other));
+    return () => (removeEventListener("acode-account-default", mark), removeEventListener("storage", other));
   }, [tool]);
   if (!got || !changed || preferred === got.current || kept === preferred) return null;
   const to = got.accounts.find((a) => a.id === preferred);
@@ -9936,9 +9920,9 @@ function useAfterRun<T>(running: boolean, lane: string, apply: (v: T) => void): 
 function useLaneChipModel(ctx: Ctx, lane: string, events: SessionEvent[]): MenuModel | null {
   const { state, me, identity, notify, send } = ctx;
   const engine = state.engines[lane];
-  const friday = isLocal() && !engine?.tool && !state.options.team;
+  const acode = isLocal() && !engine?.tool && !state.options.team;
   const info = useEngineModelInfo((engine?.tool || "claude") as EngineTool, identity);
-  const own = useOwnModels(friday ? identity : undefined);
+  const own = useOwnModels(acode ? identity : undefined);
   const running = runOf(state, lane).status === "running";
   const mine = !!engine && engine.hostId === me.id && engine.online;
   const pin = state.nextModels?.[lane];
@@ -9958,7 +9942,7 @@ function useLaneChipModel(ctx: Ctx, lane: string, events: SessionEvent[]): MenuM
     if (pin === (engine.model ?? "")) return void send({ type: "lane.model", lane, model: null });
     void restart(pin);
   }, [running, pin, mine, engine?.sinceSeq]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (friday) {
+  if (acode) {
     // Your models by name; where each runs, its group, is worked out by the menu (AgentMenu.tsx withOwn).
     const rows = own.map((o) => ({ id: o.choice, label: o.name.split("/").pop() || o.name }));
     const now = laneModel ?? state.options.model ?? "";
@@ -10503,7 +10487,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
    * never needed a checkout. So ACode is always one pick away, and picking it
    * opens the lane it needs. Nothing appears until somebody wants it.
    */
-  const fridayIsHere = targets.some((id) => !state.engines[id]?.tool);
+  const acodeIsHere = targets.some((id) => !state.engines[id]?.tool);
   const addACode = () => {
     send({ type: "lane.add", name: "ACode", control: { kind: "open" }, trigger: { kind: "manual" } });
     // The lane id is minted on the server; the effect below targets it as soon
@@ -10556,7 +10540,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
     }),
     // Adding a lane is an owner's call, so only an owner is offered one.
     // On Solo, ACode's own agent is Team's: the entry says so and offers a team for this session instead.
-    ...(fridayIsHere || me.role !== "owner"
+    ...(acodeIsHere || me.role !== "owner"
       ? []
       : ctx.solo
         ? soloACode
@@ -10617,14 +10601,14 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
   const liveHint = allStopping ? "Stopping…" : mode === "drive" && running && state.openQuestions[lane]?.to !== me.id && interrupt ? "Cuts the current step short" : "";
   // ACode Code on Solo is only Team's when it isn't running on somebody's own model.
   // An agent added on one of the person's own models runs on its lane's (model-lane.ts), whatever the session's is.
-  const fridayHere = !state.engines[lane]?.tool && !isOwnModel(laneOwnModel(state, lane) ?? state.options.model);
+  const acodeHere = !state.engines[lane]?.tool && !isOwnModel(laneOwnModel(state, lane) ?? state.options.model);
   // A team's chats have no agent menu below the box: a teammate's tool is set in its details (2026-10-27 audit).
   let noPicker = false;
   noPicker = !!state.options.team;
   // ACode Code with nothing to run on (no coding tool on the lane, no model of the person's own, and on Solo none of ACode's):
   // a message there would wait for ever, "Queued" with the bar on "Ready" (2026-10-27 audit, a fork landing on it). Send is
   // held, and says to pick a tool.
-  const cantRun = !toPeople && ctx.solo && fridayHere && !noPicker && (mode === "drive" || mode === "claim");
+  const cantRun = !toPeople && ctx.solo && acodeHere && !noPicker && (mode === "drive" || mode === "claim");
   // How the box speaks of the agent it steers.
   let they = { picks: "It picks", its: "its", it: "it" };
   // A team's agents are "they" (Arun, 2026-10-28: "really iron out bugs and feature problems and gaps").
@@ -10635,7 +10619,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
     ? atLanes.some((l) => runOf(state, l.id).status === "running")
       ? "Message every agent here. Each picks it up at its next step…"
       : "Message every agent here…"
-    : ctx.solo && fridayHere && !noPicker && (mode === "drive" || mode === "claim")
+    : ctx.solo && acodeHere && !noPicker && (mode === "drive" || mode === "claim")
       ? "Pick a coding tool below"
       : mode === "claim" && others > 0 && !state.options.team && !running
       ? // Beside "Take control", the same words (audit B-23): writing to a free agent takes it.
@@ -10721,7 +10705,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
     // /compact to ACode's agent on an own model: its older turns compacted now (agent/compact.ts), not sent as a message. A coding
     // tool's lane takes /compact itself.
     if (text === "/compact" && !laneTool) {
-      const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/compact?invite=${encodeURIComponent(invite)}`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ lane }) })
+      const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/compact?invite=${encodeURIComponent(invite)}`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ lane }) })
         .then((x) => x.json() as Promise<{ ok?: boolean; why?: string; error?: string }>)
         .catch((e: Error): { ok?: boolean; why?: string; error?: string } => ({ error: e.message }));
       if (!r.ok) notify(r.why ?? r.error ?? "It couldn't compact just now.");
@@ -11166,7 +11150,7 @@ function Composer({ ctx, lane = MAIN_LANE, locked = false, onLane, onPin, plan, 
                     )}
                     {addAt && <ContextMenu at={addAt} items={addItems} onClose={() => setAddAt(null)} width={targetWidth} />}
                   </>
-                ) : !locked && !naming && (targets.length > 1 || others > 0 || (!fridayIsHere && me.role === "owner" && !ctx.solo) || (!!ctx.onConnect && me.role !== "viewer")) ? (
+                ) : !locked && !naming && (targets.length > 1 || others > 0 || (!acodeIsHere && me.role === "owner" && !ctx.solo) || (!!ctx.onConnect && me.role !== "viewer")) ? (
                   <MenuButton className="send-to" label="Who it goes to" items={targetItems} width={targetWidth} maxHeight={300} above>
                     <SendToFace state={state} lane={lane} toPeople={toPeople} name={toPeople ? "The people here" : targetName(lane)} more={targets.length - 1} meId={me.id} />
                     <Icon name="chevronDown" size={13} className="menu-pill-caret" />

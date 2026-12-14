@@ -94,7 +94,7 @@ export async function rerequestReview(token: string, prUrl: string, logins: stri
   if (!m || !logins.length) return false;
   const r = await fetchImpl(`https://api.github.com/repos/${m[1]}/${m[2]}/pulls/${m[3]}/requested_reviewers`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "friday-board", "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "acode-board", "Content-Type": "application/json" },
     body: JSON.stringify({ reviewers: logins.slice(0, 15) }),
     signal: AbortSignal.timeout(5000),
   }).catch(() => null);
@@ -108,7 +108,7 @@ export async function fromGithubApi(token: string, prUrl: string, fetchImpl: typ
   const [, owner, repo, num] = m;
   const get = async <T>(path: string): Promise<T> => {
     const r = await fetchImpl(`https://api.github.com/repos/${owner}/${repo}/${path}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "friday-board" },
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "acode-board" },
       signal: AbortSignal.timeout(5000),
     });
     if (!r.ok) throw new Error(`GitHub answered ${r.status}`);

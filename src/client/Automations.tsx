@@ -59,7 +59,7 @@ type Draft = {
   name: string;
   on: boolean;
   when: { kind: "schedule"; schedule: AgentSchedule } | { kind: "webhook"; url?: string } | { kind: "session"; sessionId: string; sessionTitle: string; on: "finished" | "failed" } | { kind: "manual" } | GithubWhen;
-  who: { tool: EngineTool | "friday"; team: EngineTool[]; mode: EngineMode; model: string; agentId: string };
+  who: { tool: EngineTool | "acode"; team: EngineTool[]; mode: EngineMode; model: string; agentId: string };
   folder: string;
   copy: boolean;
   does: string;
@@ -258,7 +258,7 @@ export function AutomationsPage({
   const asSched = (s: { every: string; at: string; days: number[]; tz?: string; hours?: number }): WeekSched => ({ every: s.every as WeekSched["every"], at: s.at || "09:00", days: s.days ?? [], ...(s.hours ? { hours: s.hours } : {}), ...(s.tz ? { tz: s.tz } : {}) });
   const weekItems: WeekItem[] = [
     ...(list ?? []).flatMap((a): WeekItem[] =>
-      a.on && a.when.kind === "schedule" ? [{ key: `a:${a.id}`, name: a.name, kind: "Automation", who: a.who.tool === "friday" ? { kind: "mate", seed: "ACode", name: "ACode" } : { kind: "tool", tool: a.who.tool }, sched: asSched(a.when.schedule), open: () => setEditing({ id: a.id, draft: toDraft(a) }) }] : [],
+      a.on && a.when.kind === "schedule" ? [{ key: `a:${a.id}`, name: a.name, kind: "Automation", who: a.who.tool === "acode" ? { kind: "mate", seed: "ACode", name: "ACode" } : { kind: "tool", tool: a.who.tool }, sched: asSched(a.when.schedule), open: () => setEditing({ id: a.id, draft: toDraft(a) }) }] : [],
     ),
     ...(onWorkflow ? (wf.list ?? []) : []).flatMap((w): WeekItem[] => {
       if (!w.on || w.trigger.kind !== "schedule") return [];
@@ -524,8 +524,8 @@ function Intro({ onStart }: { onStart: () => void }) {
   );
 }
 
-function WhoMark({ tool, size = 15 }: { tool: EngineTool | "friday"; size?: number }) {
-  return tool === "friday" ? <ACodeMark size={size} /> : <EngineMark tool={tool} size={size} />;
+function WhoMark({ tool, size = 15 }: { tool: EngineTool | "acode"; size?: number }) {
+  return tool === "acode" ? <ACodeMark size={size} /> : <EngineMark tool={tool} size={size} />;
 }
 
 /** What starts a run, as an icon: the trigger choice's and the When step's node (the polish mock's calendar, mark, hook and bot). */
@@ -560,7 +560,7 @@ function Row({
   people?: { id: string; name: string }[];
 }) {
   const last = a.runs[0];
-  const tools = [...new Set((a.steps ?? []).filter((s) => s.kind !== "approve" && s.mate).map((s) => s.mate as EngineTool | "friday"))];
+  const tools = [...new Set((a.steps ?? []).filter((s) => s.kind !== "approve" && s.mate).map((s) => s.mate as EngineTool | "acode"))];
   return (
     // An automation that is off reads dimmed, its controls not: a paused one's Hand to and Delete are what an admin is there for.
     // min-w-0: in the list's grid a long line used to widen the row past a phone's screen and push those controls off it.
@@ -587,7 +587,7 @@ function Row({
         <span className="mt-0.5 block truncate text-[13px] text-[var(--text-muted)]">
           {/* What starts it is the chip above; this line is who does it, and where. */}
           {a.says.who}
-          {a.who.tool !== "friday" ? ` · ${a.folder ? a.folder.split(/[\\/]/).filter(Boolean).at(-1) : "a folder of its own"}` : ""}
+          {a.who.tool !== "acode" ? ` · ${a.folder ? a.folder.split(/[\\/]/).filter(Boolean).at(-1) : "a folder of its own"}` : ""}
           {a.mine ? "" : ` · ${a.ownerName}'s`}
         </span>
         {/* Why it is off, when its owner is no longer in the workspace (offboard.ts). */}
@@ -733,7 +733,7 @@ type Code = { when: Draft["when"]; preflight: DraftPreflight; copy: boolean; off
 const codeOf = (d: FlowDraft): Code => d.code as Code;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const MODE_SHORT: Record<EngineMode, string> = { full: "Full access", edits: "Asks first", plan: "Plan only" };
-const toolWord = (t: string) => (t === "friday" ? "ACode" : (ENGINE_NAMES[t as EngineTool] ?? t));
+const toolWord = (t: string) => (t === "acode" ? "ACode" : (ENGINE_NAMES[t as EngineTool] ?? t));
 const baseName = (f: string) => f.split(/[\\/]/).filter(Boolean).at(-1) ?? f;
 
 /** An automation as the builder draws it: its steps (an old one's who, folder and instructions as its one step), its trigger and the rest kept beside. */
@@ -758,12 +758,12 @@ function inputOf(fd: FlowDraft): Record<string, unknown> {
   const c = codeOf(fd);
   const steps = packSteps(fd.steps) as AutoStep[];
   const first = steps.find((s) => s.kind !== "approve");
-  const tool = (first?.mate || "claude") as EngineTool | "friday";
+  const tool = (first?.mate || "claude") as EngineTool | "acode";
   return {
     name: fd.name.trim() || "Untitled automation",
     on: fd.on,
     when: c.when,
-    who: { tool, team: steps.length === 1 ? c.team.filter((t) => t !== tool) : [], mode: first?.mode ?? "full", model: first?.model ?? "", agentId: tool === "friday" ? c.agentId : "" },
+    who: { tool, team: steps.length === 1 ? c.team.filter((t) => t !== tool) : [], mode: first?.mode ?? "full", model: first?.model ?? "", agentId: tool === "acode" ? c.agentId : "" },
     folder: first?.folder ?? "",
     copy: c.copy,
     does: first?.does ?? "",
@@ -916,7 +916,7 @@ function CodeBuilder({
     const stepsOfView = () => (view ? flowDraftOf(toDraft(view)).steps : []);
     const doers: Doer[] = [
       ...offered.map((t) => ({ id: t, name: ENGINE_NAMES[t], mark: <EngineMark tool={t} size={16} />, ...(installed.length && !installed.includes(t) ? { sub: "Not on this computer" } : {}) })),
-      ...(!isLocal() ? [{ id: "friday", name: "ACode", mark: <ACodeMark size={16} />, sub: "In the cloud, alone" }] : []),
+      ...(!isLocal() ? [{ id: "acode", name: "ACode", mark: <ACodeMark size={16} />, sub: "In the cloud, alone" }] : []),
     ];
     return {
       noun: "automation",
@@ -937,7 +937,7 @@ function CodeBuilder({
       doer: (s) => {
         if (!s.mate) return null;
         const a = s as AutoStep;
-        return { name: toolWord(s.mate), mark: (size) => <WhoMark tool={s.mate as EngineTool | "friday"} size={size} />, line: s.mate === "friday" ? "In the cloud" : `${MODE_SHORT[a.mode ?? "full"]} · ${a.folder ? baseName(a.folder) : "its own folder"}` };
+        return { name: toolWord(s.mate), mark: (size) => <WhoMark tool={s.mate as EngineTool | "acode"} size={size} />, line: s.mate === "acode" ? "In the cloud" : `${MODE_SHORT[a.mode ?? "full"]} · ${a.folder ? baseName(a.folder) : "its own folder"}` };
       },
       trigger: (d) => {
         const c = codeOf(d);
@@ -981,7 +981,7 @@ function CodeBuilder({
         const out = autoChecks({ name: d.name, when, steps: d.steps as AutoStep[] }, { installed, local: isLocal() });
         if (c.when.kind === "session" && !c.when.sessionId) out.unshift({ level: "fix", text: "Pick the session whose agent starts it", on: "trigger" });
         if (c.preflight && !(c.preflight.kind === "words" ? c.preflight.text : c.preflight.script).trim()) out.unshift({ level: "fix", text: c.preflight.kind === "words" ? "Say when the preflight lets a run start, or turn it off" : "Write the preflight script, or turn it off", on: "trigger" });
-        if (d.steps.some((s) => s.mate === "friday" && s.kind !== "approve") && !d.steps.some((s) => (s as AutoStep).does.trim()) && !c.agentId) out.push({ level: "fix", text: "Say what ACode does", on: d.steps[0]!.id });
+        if (d.steps.some((s) => s.mate === "acode" && s.kind !== "approve") && !d.steps.some((s) => (s as AutoStep).does.trim()) && !c.agentId) out.push({ level: "fix", text: "Say what ACode does", on: d.steps[0]!.id });
         return out.sort((a, b) => (a.level === b.level ? 0 : a.level === "fix" ? -1 : 1));
       },
       templates: [
@@ -1053,12 +1053,12 @@ function whenOf(k: Draft["when"]["kind"], recents: RecentSession[], runs: Automa
 /** Who does a step (or checks it), with what access and model, and where: the trigger's settings' neighbours in the step's. */
 function ToolFields({ identity, s, check, d, set, setStep, tools, installed, agents, onSavedAgents }: { identity: Identity; s: AutoStep; check: boolean; d: FlowDraft; set: (c: Partial<FlowDraft>) => void; setStep: (id: string, c: Partial<AutoStep>) => void; tools: EngineTool[]; installed: EngineTool[]; agents: AgentView[]; onSavedAgents: () => void }) {
   const c = codeOf(d);
-  const friday = s.mate === "friday";
+  const acode = s.mate === "acode";
   const alone = d.steps.length === 1;
   return (
     <>
-      <Field label={check ? "Who checks" : "Who does it"} hint={check ? "Often another tool, in Plan so it changes nothing. It only says PASS or FAIL." : friday ? "ACode's own agent runs an automation on its own, as its one step." : undefined}>
-        <Select value={s.mate || undefined} onValueChange={(v) => setStep(s.id, { mate: v, ...(v === "friday" ? { mode: undefined, model: undefined, folder: undefined } : {}) })}>
+      <Field label={check ? "Who checks" : "Who does it"} hint={check ? "Often another tool, in Plan so it changes nothing. It only says PASS or FAIL." : acode ? "ACode's own agent runs an automation on its own, as its one step." : undefined}>
+        <Select value={s.mate || undefined} onValueChange={(v) => setStep(s.id, { mate: v, ...(v === "acode" ? { mode: undefined, model: undefined, folder: undefined } : {}) })}>
           <SelectTrigger size="sm" aria-label="Coding tool" className="h-9 w-full text-[13px]">
             <SelectValue placeholder="Pick a coding tool" />
           </SelectTrigger>
@@ -1071,14 +1071,14 @@ function ToolFields({ identity, s, check, d, set, setStep, tools, installed, age
               </SelectItem>
             ))}
             {!isLocal() && !check && (
-              <SelectItem value="friday" disabled={!alone && !friday}>
+              <SelectItem value="acode" disabled={!alone && !acode}>
                 <ACodeMark size={14} /> ACode, in the cloud{!alone ? <span className="wf-pick-role">· only as the one step</span> : null}
               </SelectItem>
             )}
           </SelectContent>
         </Select>
       </Field>
-      {friday ? (
+      {acode ? (
         <Field label="Saved agent" hint={<button type="button" className="underline-offset-2 hover:underline" onClick={onSavedAgents}>Manage saved agents</button>}>
           <Select value={c.agentId || "none"} onValueChange={(v) => set({ code: { ...c, agentId: v === "none" ? "" : v } })}>
             <SelectTrigger size="sm" aria-label="Saved agent" className="h-9 w-full text-[13px]">
@@ -1160,7 +1160,7 @@ function CodeTriggerForm({ identity, id, d, set, recents, runs, look, onLook, ho
     }
   };
   const first = (packSteps(d.steps) as AutoStep[]).find((s) => s.kind !== "approve");
-  const who = { tool: (first?.mate || "claude") as EngineTool | "friday", team: [] as EngineTool[], mode: first?.mode ?? "full", model: first?.model ?? "", agentId: c.agentId };
+  const who = { tool: (first?.mate || "claude") as EngineTool | "acode", team: [] as EngineTool[], mode: first?.mode ?? "full", model: first?.model ?? "", agentId: c.agentId };
   return (
     <>
       <Field label="What starts it">

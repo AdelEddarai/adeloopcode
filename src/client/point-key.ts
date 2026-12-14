@@ -1,6 +1,6 @@
 /**
  * Point at it's key (Arun, 2026-12-02, the workflow-boost mock: "Hold ⌥⇧ and click anything"): ⌥ and ⇧ held together, nothing
- * else, for a moment, starts pointing (point-it.tsx, loaded only then); so does ⌘K's "Point at it" (friday:point-at-it). Alt+Shift
+ * else, for a moment, starts pointing (point-it.tsx, loaded only then); so does ⌘K's "Point at it" (acode:point-at-it). Alt+Shift
  * on Windows and Linux. A key pressed while they are down (⌥⇧K, a shortcut or a character) is not a point: it goes as it would.
  */
 const HOLD_MS = 350;

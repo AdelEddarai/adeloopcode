@@ -22,9 +22,9 @@ import path from "node:path";
  */
 
 export const KEY_FILE = "local-key";
-export const KEY_HEADER = "x-friday-key";
+export const KEY_HEADER = "x-acode-key";
 /** Cookies are kept by host and not by port, and two ACodes (another folder's, a host's through its tunnel) share 127.0.0.1: one each. */
-export const keyCookie = (port: number | string) => `friday_key_${port}`;
+export const keyCookie = (port: number | string) => `acode_key_${port}`;
 
 /** This install's key, made the first time and kept to its owner alone. */
 export function localKey(home: string): string {
@@ -70,7 +70,7 @@ export function hasKey(req: Pick<http.IncomingMessage, "headers">, key: string, 
 export const keyCookieHeader = (key: string, port: number | string) => `${keyCookie(port)}=${key}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict`;
 
 const TICKET_MAX_MS = 15 * 60_000;
-const mac = (key: string, body: string) => createHmac("sha256", key).update(`friday-enter:${body}`).digest("base64url");
+const mac = (key: string, body: string) => createHmac("sha256", key).update(`acode-enter:${body}`).digest("base64url");
 
 /**
  * A pass into ACode for a browser: good once, for a few minutes, made by whoever can read the key (the command, the app).

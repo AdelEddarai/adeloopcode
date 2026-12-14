@@ -37,8 +37,8 @@ function windowFor(tool: EngineTool | undefined, model: string): number {
 }
 
 /** One of ACode's own models by name: the hosted ACode's catalogue; the local edition has none. */
-let fridayModelName = (_model: string): string | undefined => undefined;
-const nameOf = (model: string) => fridayModelName(model) ?? (model ? model.split("/").pop()! : "ACode");
+let acodeModelName = (_model: string): string | undefined => undefined;
+const nameOf = (model: string) => acodeModelName(model) ?? (model ? model.split("/").pop()! : "ACode");
 
 const compact = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(n % 1_000_000 ? 1 : 0)}M` : n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n);
@@ -48,11 +48,11 @@ const POP_H = 218;
 /** As wide as a menu may be: the popover's right edge sits on the ring, and the rest of it reaches left. */
 const POP_W = 380;
 
-type Tab = "friday" | EngineTool;
+type Tab = "acode" | EngineTool;
 
 /** The tools whose limits ACode reads on the machine: these always have a glance. Another tool has one only on its own lane. */
 const LIMITED: EngineTool[] = ["claude", "codex", "cursor", "copilot"];
-const tabsFor = (tool?: EngineTool): [Tab, string][] => [["friday", "ACode"], ...[...LIMITED, ...(tool && !LIMITED.includes(tool) ? [tool] : [])].map((t): [Tab, string] => [t, ENGINE_NAMES[t]])];
+const tabsFor = (tool?: EngineTool): [Tab, string][] => [["acode", "ACode"], ...[...LIMITED, ...(tool && !LIMITED.includes(tool) ? [tool] : [])].map((t): [Tab, string] => [t, ENGINE_NAMES[t]])];
 
 const until = (sec: number) => {
   const m = Math.max(0, Math.round((sec * 1000 - Date.now()) / 60_000));
@@ -340,14 +340,14 @@ function PopBody({ identity, first, ws, ctx, solo, lane, live }: { identity: Ide
   return (
     <div className={`lim ${solo ? "solo" : ""}`}>
       <div className="lim-tabs" role="tablist">
-        {tabsFor(first === "friday" ? undefined : first).filter(([id]) => !(solo && id === "friday")).map(([id, label]) => (
+        {tabsFor(first === "acode" ? undefined : first).filter(([id]) => !(solo && id === "acode")).map(([id, label]) => (
           // The tab is the tool's name now (there is no heading under it), so its plan is said here.
-          <button key={id} type="button" role="tab" aria-label={label} title={id !== "friday" && glance[id].plan ? `${label} · ${glance[id].plan}` : label} aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
-            <EngineMark tool={id === "friday" ? "" : id} size={16} />
+          <button key={id} type="button" role="tab" aria-label={label} title={id !== "acode" && glance[id].plan ? `${label} · ${glance[id].plan}` : label} aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
+            <EngineMark tool={id === "acode" ? "" : id} size={16} />
           </button>
         ))}
       </div>
-      {tab === "friday" ? (
+      {tab === "acode" ? (
         <>
         </>
       ) : (
@@ -429,9 +429,9 @@ export function useRailLimits(identity: Identity, off = false): { tool: EngineTo
   const [, again] = useState(0);
   useEffect(() => {
     const on = () => again((n) => n + 1);
-    addEventListener("friday-account-default", on);
+    addEventListener("acode-account-default", on);
     addEventListener("storage", on);
-    return () => (removeEventListener("friday-account-default", on), removeEventListener("storage", on));
+    return () => (removeEventListener("acode-account-default", on), removeEventListener("storage", on));
   }, []);
   return ENGINE_TOOLS.filter((t) => LIMITED.includes(t) || read[t]).flatMap((tool) => {
     const many = limits && limits !== "none" && (tool === "claude" || tool === "codex") ? (limits.accounts?.[tool] ?? []) : [];
@@ -517,7 +517,7 @@ export function RailRing({ tool, outer, inner }: { tool: EngineTool; outer: numb
   );
 }
 
-export function ContextGauge({ events, model = "", identity, tool, lane, solo = false, account, sid, invite }: { events: SessionEvent[]; friday: boolean; model?: string; identity: Identity; tool?: EngineTool; /** The session and its invite, for Compact now on an own model. */ sid?: string; invite?: string; /** The agent the message box is aimed at: the ring is its context, not the whole session's. */ lane?: string; /** Solo: the coding tools' glance, and no ACode tab. */ solo?: boolean; /** Which of the tool's accounts on the computer the lane runs on, when it has more than one. */ account?: string }) {
+export function ContextGauge({ events, model = "", identity, tool, lane, solo = false, account, sid, invite }: { events: SessionEvent[]; acode: boolean; model?: string; identity: Identity; tool?: EngineTool; /** The session and its invite, for Compact now on an own model. */ sid?: string; invite?: string; /** The agent the message box is aimed at: the ring is its context, not the whole session's. */ lane?: string; /** Solo: the coding tools' glance, and no ACode tab. */ solo?: boolean; /** Which of the tool's accounts on the computer the lane runs on, when it has more than one. */ account?: string }) {
   const WINDOW = windowFor(tool, model);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   // undefined while it is being read, null when it couldn't be.
@@ -590,7 +590,7 @@ export function ContextGauge({ events, model = "", identity, tool, lane, solo = 
           items={() => [
             ownCtx
               ? { node: <OwnContextPop sid={sid} invite={invite} lane={lane} who={who} ctx={ownCtx} onDone={() => setAt(null)} />, height: 300 }
-              : { node: <PopBody identity={identity} first={tool ?? (solo ? "claude" : "friday")} ws={ws} ctx={{ model, tokens: ctxUsed, window: ctxWindow }} solo={solo} {...(tool && lane ? { lane, live } : {})} />, height: tool === "claude" ? POP_H + 300 : tool ? POP_H + 70 : POP_H },
+              : { node: <PopBody identity={identity} first={tool ?? (solo ? "claude" : "acode")} ws={ws} ctx={{ model, tokens: ctxUsed, window: ctxWindow }} solo={solo} {...(tool && lane ? { lane, live } : {})} />, height: tool === "claude" ? POP_H + 300 : tool ? POP_H + 70 : POP_H },
           ]}
         />
       )}
@@ -611,7 +611,7 @@ function OwnContextPop({ sid, invite, lane, who, ctx, onDone }: { sid?: string; 
     if (!sid) return;
     setBusy(true);
     setSaid("");
-    const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/compact?invite=${encodeURIComponent(invite ?? "")}`, { method: "POST", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ lane: lane ?? "main" }) })
+    const r = await fetch(`/api/sessions/${encodeURIComponent(sid)}/compact?invite=${encodeURIComponent(invite ?? "")}`, { method: "POST", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ lane: lane ?? "main" }) })
       .then((x) => x.json() as Promise<{ ok?: boolean; why?: string; error?: string }>)
       .catch((e: Error): { ok?: boolean; why?: string; error?: string } => ({ error: e.message }));
     setBusy(false);

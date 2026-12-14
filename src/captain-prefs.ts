@@ -70,7 +70,7 @@ export interface CaptainPrefs {
   /** Tries per step, 1 to 3: a run that errors is tried again, a failed check sent back, up to this many in all. */
   tries?: number;
   afterTries?: AfterTries;
-  /** What its branches start with ("friday/"). */
+  /** What its branches start with ("acode/"). */
   branchPrefix?: string;
   draftPr?: boolean;
   /** The branch its pull requests go into; absent, the repo's default. */
@@ -89,7 +89,7 @@ export const PLAN_MAX_MOST = 12;
 export const AT_ONCE_DEFAULT = 4;
 export const AT_ONCE_MOST = 8;
 export const TRIES_DEFAULT = 2;
-export const BRANCH_PREFIX_DEFAULT = "friday/";
+export const BRANCH_PREFIX_DEFAULT = "acode/";
 export const RULES_MAX = 4000;
 export const KEEP_OUT_MAX = 30;
 export const ROLES_MAX = 24;
@@ -207,7 +207,7 @@ const globRe = (g: string) =>
 export function keptOut(path: string, globs: readonly string[]): boolean {
   const rel = path.replace(/\\/g, "/").replace(/^\.\//, "");
   const tails = [rel];
-  // An absolute path or a copy's path: every tail of it, so "infra/**" matches /x/proj/infra/a and /x/.friday/worktrees/proj-1/infra/a.
+  // An absolute path or a copy's path: every tail of it, so "infra/**" matches /x/proj/infra/a and /x/.acode/worktrees/proj-1/infra/a.
   const parts = rel.split("/").filter(Boolean);
   for (let i = 1; i < parts.length; i++) tails.push(parts.slice(i).join("/"));
   return globs.some((g0) => {

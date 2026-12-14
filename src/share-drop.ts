@@ -13,7 +13,7 @@ import path from "node:path";
  * What it keeps per drop: the ciphertext, what kind it says it is (crew or handoff, so its page can say), its size, when it goes,
  * and whether it goes once opened. No account, no names. Gone after 7 days at most, sooner when asked.
  *
- *   POST /api/drop        body: the ciphertext. Headers: x-friday-kind (crew|handoff), x-friday-days (1 to 7), x-friday-once (1).
+ *   POST /api/drop        body: the ciphertext. Headers: x-acode-kind (crew|handoff), x-acode-days (1 to 7), x-acode-once (1).
  *                         → { id, expires }
  *   GET  /api/drop/<id>   → the ciphertext (and gone, if once)
  *   GET  /s/<id>          → a page for a person who clicked it: what it is, and how to open it in ACode
@@ -222,9 +222,9 @@ export class ShareDrops {
           });
         const h = (k: string) => String(req.headers[k] ?? "");
         void this.put(Buffer.concat(chunks), {
-          kind: h("x-friday-kind"),
-          days: Number(h("x-friday-days")) || undefined,
-          once: h("x-friday-once") === "1",
+          kind: h("x-acode-kind"),
+          days: Number(h("x-acode-days")) || undefined,
+          once: h("x-acode-once") === "1",
           from,
         }).then(
           (a) => json(a.status, a.body),
@@ -249,7 +249,7 @@ export class ShareDrops {
           res.writeHead(200, {
             "content-type": "application/octet-stream",
             "cache-control": "no-store",
-            "x-friday-kind": a.kind ?? "",
+            "x-acode-kind": a.kind ?? "",
           });
           res.end(a.body);
         },
@@ -293,7 +293,7 @@ export function linkPage(m: Meta | null): string {
 <p>Open it in ACode on your computer: ${w.how}</p>
 <div class="row"><input id="u" readonly aria-label="The link"><button id="c" type="button">Copy link</button></div>
 <p class="fine">It's encrypted. The key is in the part of this link after the #, which never reaches our server. ${m!.once ? "It can be opened once." : `It expires in ${days} day${days === 1 ? "" : "s"}.`}</p>
-<p class="fine">No ACode yet? <a href="https://tryfridaywork.com" rel="noopener">Get ACode</a>.</p>`
+<p class="fine">No ACode yet? <a href="https://acode.work" rel="noopener">Get ACode</a>.</p>`
     : `<h1>This link has expired</h1><p>Or it was already opened. Ask for a new one.</p>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ACode</title>
 <style>

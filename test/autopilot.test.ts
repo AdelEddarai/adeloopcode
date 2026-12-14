@@ -40,7 +40,7 @@ test("it leaves alone a pull request it's already on, and one it stopped on unti
 });
 
 test("its record: settings kept, a log per pull request with where it stands, found by its session, finished ones forgotten after two weeks", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-autopilot-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-autopilot-"));
   const kv = await localKV(home);
   t.after(async () => (await kv.close(), await rm(home, { recursive: true, force: true })));
   const s = new AutopilotStore(kv.redis, "acode:");

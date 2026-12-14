@@ -21,7 +21,7 @@ export interface GithubStatus {
   connected: boolean;
   login?: string;
   avatar?: string;
-  source?: "env" | "gh" | "git" | "friday";
+  source?: "env" | "gh" | "git" | "acode";
   managed?: boolean;
   ghInstalled: boolean;
   pending?: { userCode: string; uri: string; expiresAt: number };
@@ -37,14 +37,14 @@ const SOURCE: Record<NonNullable<GithubStatus["source"]>, string> = {
   env: "from GITHUB_TOKEN",
   gh: "through the GitHub CLI",
   git: "through git's saved login",
-  friday: "connected in ACode",
+  acode: "connected in ACode",
 };
 /** The same, leading Settings › Computer's GitHub row. */
 const SIGNED_IN: Record<NonNullable<GithubStatus["source"]>, string> = {
   env: "Signed in from GITHUB_TOKEN",
   gh: "Signed in with the GitHub CLI",
   git: "Signed in with git's saved login",
-  friday: "Signed in from ACode",
+  acode: "Signed in from ACode",
 };
 
 /**

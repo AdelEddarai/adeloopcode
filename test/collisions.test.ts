@@ -152,7 +152,7 @@ test("two agents in two different repositories changing the same path don't coll
   const engine = (cwd: string, extra: object = {}) => ({ tool: "claude", hostId: "h", hostName: "Ada", cwd, mode: "edits", online: true, ...extra }) as unknown as SessionState["engines"][string];
   s.engines = { "l-build": engine("C:/code/shop"), "l-review": engine("C:/code/blog") };
   assert.equal(collisionsFor(s, "l-build").length, 0, "different folders, different files");
-  s.engines["l-review"] = engine("C:/Users/ada/.friday/copies/shop-1", { copyOf: "C:\\code\\shop\\" });
+  s.engines["l-review"] = engine("C:/Users/ada/.acode/copies/shop-1", { copyOf: "C:\\code\\shop\\" });
   assert.equal(collisionsFor(s, "l-build").length, 1, "a separate copy of the same folder meets it again when brought over");
   delete s.engines["l-review"];
   assert.equal(collisionsFor(s, "l-build").length, 1, "a lane with no folder of its own works in the main one's, or isn't known: counted in");

@@ -2,8 +2,8 @@ import type { Redis } from "ioredis";
 import { ENGINE_NAMES, ENGINE_TOOLS, type EngineTool } from "./types.js";
 
 /**
- * `/friday` in pull request comments (Arun, 2026-12-06, the Devin-inspired mock's item 6): a comment on a pull request that starts
- * `/friday <ask>` (`/friday fix this`, `/friday review`, `/friday explain …`, anything else a task in plain words) is picked up by
+ * `/acode` in pull request comments (Arun, 2026-12-06, the Devin-inspired mock's item 6): a comment on a pull request that starts
+ * `/acode <ask>` (`/acode fix this`, `/acode review`, `/acode explain …`, anything else a task in plain words) is picked up by
  * this computer's own `gh` looking every two minutes, so no webhook has to reach it. ACode reacts 👀 on the comment, starts a
  * session on the pull request's branch in a copy of its own (a review read-only, by a different tool than the one that wrote it; a
  * fix pushing a commit to the branch, never merging), then replies once, with what changed, the check's verdict and the way back,
@@ -19,15 +19,15 @@ import { ENGINE_NAMES, ENGINE_TOOLS, type EngineTool } from "./types.js";
 export type PrVerb = "fix" | "review" | "explain" | "task";
 export interface PrCommand {
   verb: PrVerb;
-  /** The ask as written after `/friday` (the verb included, so "fix the failing check" stays whole). */
+  /** The ask as written after `/acode` (the verb included, so "fix the failing check" stays whole). */
   text: string;
 }
 
 /** Hidden in every reply, so ACode never reads its own reply as an ask. */
-export const REPLY_MARK = "<!-- friday:pr-command -->";
+export const REPLY_MARK = "<!-- acode:pr-command -->";
 
 /**
- * A comment's `/friday` ask, or null. The first line that starts with `/friday` (a quote of someone else's ask, `> /friday …`, and
+ * A comment's `/acode` ask, or null. The first line that starts with `/acode` (a quote of someone else's ask, `> /acode …`, and
  * anything inside a code block don't count), with the lines after it as part of the ask.
  */
 export function parsePrCommand(body: string): PrCommand | null {
@@ -41,7 +41,7 @@ export function parsePrCommand(body: string): PrCommand | null {
       continue;
     }
     if (fenced) continue;
-    const m = /^\s*\/friday(?:\s+(.*))?$/i.exec(line);
+    const m = /^\s*\/acode(?:\s+(.*))?$/i.exec(line);
     if (!m) continue;
     const text = [m[1] ?? "", ...lines.slice(i + 1)].join("\n").trim().slice(0, 4000);
     if (!text) return { verb: "review", text: "review" };
@@ -108,7 +108,7 @@ export interface PrComment {
   at: number;
   path?: string;
   line?: number;
-  /** A comment on an issue, not a pull request: Ticket → PR takes its `/friday` (ship-loop.ts). */
+  /** A comment on an issue, not a pull request: Ticket → PR takes its `/acode` (ship-loop.ts). */
   onIssue?: boolean;
 }
 
@@ -174,7 +174,7 @@ export function prBrief(job: PrJob, pr: { title: string; url: string; branch: st
   const where = c.path ? ` on ${c.path}${c.line ? `:${c.line}` : ""}` : "";
   const parts = [
     `[ACode] @${job.author} asked on pull request #${job.pr} in ${job.repo}, “${pr.title}”${where}:`,
-    `> /friday ${job.text.replace(/\n/g, "\n> ")}`,
+    `> /acode ${job.text.replace(/\n/g, "\n> ")}`,
     `${pr.url}`,
     `You are in a copy of the repository on the pull request's branch, ${pr.branch}${pr.base ? ` (it goes into ${pr.base})` : ""}.`,
   ];
@@ -198,11 +198,11 @@ export function prReply(job: PrJob, r: { outcome: "done" | "failed"; summary: st
           : "";
   const verdict = r.verdict && !readOnly(job.verb) ? `Check: ${r.verdict}.` : "";
   const body = r.summary.trim().slice(0, 3500);
-  const quoted = `> /friday ${job.text.split("\n")[0]!.slice(0, 200)}${job.comments.length > 1 ? ` (and ${job.comments.length - 1} more)` : ""}`;
+  const quoted = `> /acode ${job.text.split("\n")[0]!.slice(0, 200)}${job.comments.length > 1 ? ` (and ${job.comments.length - 1} more)` : ""}`;
   return [quoted, [head, verdict].filter(Boolean).join(" "), body, r.link ? `[Open in ACode](${r.link}) · ${tool} on @${job.author}'s ask, through their own GitHub login.` : `${tool}, through @${job.author === "" ? "the owner" : job.author}'s own GitHub login.`, REPLY_MARK].filter(Boolean).join("\n\n");
 }
 
-/** Where `/friday` asks are kept: settings, what each repository's look has seen, and the jobs. */
+/** Where `/acode` asks are kept: settings, what each repository's look has seen, and the jobs. */
 export class PrCommandStore {
   constructor(
     private redis: Redis,

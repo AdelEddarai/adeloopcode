@@ -14,7 +14,7 @@ const LOG = "acode:{s1}:events";
 const CONTROL = "acode:{s1}:control";
 
 async function home(t: { after(fn: () => Promise<void>): void }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-kv-update-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-kv-update-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }

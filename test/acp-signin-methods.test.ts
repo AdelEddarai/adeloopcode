@@ -14,7 +14,7 @@ import { openConversation } from "../src/runner/model-lists.js";
 // `print` in pieces is written 200 ms apart, one line; `slowMs` holds back its answer to `initialize`, a slow start.
 type How = { methods?: unknown[]; caps?: unknown; authError?: { code: number; message: string }; elicit?: string; print?: string | string[]; sessionError?: string; slowMs?: number };
 async function standIn(how: How): Promise<{ bin: string; dir: string; sent: () => string; go: () => Promise<void> }> {
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-acp-signin-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-acp-signin-"));
   const bin = path.join(dir, "agent.mjs");
   const go = path.join(dir, "go");
   await writeFile(

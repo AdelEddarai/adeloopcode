@@ -13,14 +13,14 @@ import { authEnv } from "./github.js";
  * through the person's own git and gh, as the rest of ACode's pull request actions are.
  *
  * GitHub plays a video only when it was uploaded on its own site, so the clip goes as a GIF, and it has to live somewhere GitHub serves
- * it from. That is a branch of the repository's own, friday-proof, holding nothing but GIFs, made without touching the folder: the
- * files are written into git's store, put in a tree and a commit on top of whatever friday-proof already holds (never a fresh history
+ * it from. That is a branch of the repository's own, acode-proof, holding nothing but GIFs, made without touching the folder: the
+ * files are written into git's store, put in a tree and a commit on top of whatever acode-proof already holds (never a fresh history
  * over someone else's), and pushed by its id. The working tree, the index and the branch the person is on stay as they were. Then the
  * description gets the block (proof-block.ts) in place of the one before, or added at the end.
  */
 
 type Env = Record<string, string | undefined>;
-const BRANCH = "friday-proof";
+const BRANCH = "acode-proof";
 const TRACKING = `refs/remotes/origin/${BRANCH}`;
 
 function run(cwd: string, bin: string, args: string[], o: { env?: Env; input?: Buffer | string; timeout?: number } = {}): Promise<string> {
@@ -61,24 +61,24 @@ async function entries(root: string, treeish: string | null): Promise<{ mode: st
 }
 const mktree = (root: string, list: { mode: string; type: string; id: string; name: string }[]) => git(root, ["mktree", "-z"], { input: list.map((e) => `${e.mode} ${e.type} ${e.id}\t${e.name}\0`).join("") });
 
-const README = "# friday-proof\n\nGIFs of proof clips ACode recorded for this repository's pull requests: the page walked through what changed, shown in each pull request's description. Nothing here is code; the branch can be deleted at any time (the GIFs in older descriptions stop showing).\n";
+const README = "# acode-proof\n\nGIFs of proof clips ACode recorded for this repository's pull requests: the page walked through what changed, shown in each pull request's description. Nothing here is code; the branch can be deleted at any time (the GIFs in older descriptions stop showing).\n";
 
 /**
- * The files added to friday-proof as one commit on top of what origin's friday-proof holds (or as its first commit), pushed by id,
+ * The files added to acode-proof as one commit on top of what origin's acode-proof holds (or as its first commit), pushed by id,
  * without a force: refused because somebody pushed in between, it is fetched and made again on top, once. `beforePush` is for the
  * tests, to push from somewhere else at that moment.
  */
 export async function pushProof(root: string, files: { path: string; data: Buffer }[], message: string, o: { env?: Env; beforePush?: () => Promise<void> } = {}): Promise<{ commit: string }> {
   const env = o.env ?? {};
   const fetch = () => git(root, ["fetch", "--quiet", "--no-tags", "origin", `+refs/heads/${BRANCH}:${TRACKING}`], { env, timeout: 120_000 }).catch((e: Error) => {
-    // No friday-proof on the remote yet: the first commit makes it. Anything else (no network, no login) is the real answer.
+    // No acode-proof on the remote yet: the first commit makes it. Anything else (no network, no login) is the real answer.
     if (!/couldn't find remote ref|could not find remote ref|no such ref/i.test(e.message)) throw e;
     return git(root, ["update-ref", "-d", TRACKING]).catch(() => "");
   });
   const ids = await Promise.all(files.map(async (f) => ({ ...f, id: await git(root, ["hash-object", "-w", "--stdin"], { input: f.data }) })));
   // Commits written by ACode say so when this computer's git has no name of its own; with one, they are the person's.
   const named = !!(await git(root, ["config", "user.name"]).catch(() => ""));
-  const who: Env = named ? {} : { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "friday@users.noreply.github.com", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "friday@users.noreply.github.com" };
+  const who: Env = named ? {} : { GIT_AUTHOR_NAME: "ACode", GIT_AUTHOR_EMAIL: "acode@users.noreply.github.com", GIT_COMMITTER_NAME: "ACode", GIT_COMMITTER_EMAIL: "acode@users.noreply.github.com" };
   const build = async (): Promise<string> => {
     const parent = (await git(root, ["rev-parse", "--verify", "--quiet", `${TRACKING}^{commit}`]).catch(() => "")) || null;
     const top = await entries(root, parent);
@@ -139,7 +139,7 @@ const gifBytes = (b64: unknown): Buffer | null => {
   return b.subarray(0, 6).toString() === "GIF89a" || b.subarray(0, 6).toString() === "GIF87a" ? b : null;
 };
 
-/** The GIFs onto friday-proof, then the pull request's description given the proof block. Never throws. */
+/** The GIFs onto acode-proof, then the pull request's description given the proof block. Never throws. */
 export async function prProof(a: PrProofAsk): Promise<PrProofResult> {
   const pr = parsePrUrl(String(a?.pr?.url ?? ""));
   if (!pr) return { error: "That isn't a GitHub pull request link." };
@@ -162,7 +162,7 @@ export async function prProof(a: PrProofAsk): Promise<PrProofResult> {
     // runs past what a command line holds on Windows.
     const ghEnv = { ...env, GH_PROMPT_DISABLED: "1" };
     const body = await run(root, "gh", ["pr", "view", a.pr.url, "--json", "body", "--jq", ".body"], { env: ghEnv }).then((s) => s.replace(/\n$/, ""));
-    const file = path.join(tmpdir(), `friday-proof-${randomUUID()}.md`);
+    const file = path.join(tmpdir(), `acode-proof-${randomUUID()}.md`);
     await writeFile(file, withProofBlock(body, proofBlock({ page, after: urls.after, ...(urls.before ? { before: urls.before } : {}), ...(a.marks?.length ? { marks: a.marks } : {}), ...(a.summary ? { summary: a.summary } : {}), ...(a.files?.length ? { files: a.files } : {}) })));
     try {
       await run(root, "gh", ["pr", "edit", a.pr.url, "--body-file", file], { env: ghEnv });

@@ -58,7 +58,7 @@ export interface JoinState {
   error?: string;
 }
 
-const codeHash = (code: string) => createHash("sha256").update(`friday-join:${code.trim().toUpperCase()}`).digest("hex").slice(0, 32);
+const codeHash = (code: string) => createHash("sha256").update(`acode-join:${code.trim().toUpperCase()}`).digest("hex").slice(0, 32);
 
 /** What an address that didn't link said, sorted (JoinProblem). */
 export function whyNot(e: unknown): JoinProblem["kind"] {
@@ -82,7 +82,7 @@ export function parseComputerLink(link: string): { hub: Omit<Hub, "token" | "pem
   } catch {
     return null;
   }
-  if (u.protocol !== "acode:" && u.protocol !== "friday:" || (u.hostname || u.pathname.replace(/^\/+/, "").split("?")[0]) !== "computer") return null;
+  if (u.protocol !== "acode:" && u.protocol !== "acode:" || (u.hostname || u.pathname.replace(/^\/+/, "").split("?")[0]) !== "computer") return null;
   const q = u.searchParams;
   const scheme = q.get("s") === "http" ? "http" : "https";
   const addresses = (q.get("h") ?? "")

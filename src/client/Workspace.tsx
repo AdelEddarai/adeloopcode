@@ -56,7 +56,7 @@ declare global {
       pickPath?(what: "file" | "folder" | "any"): Promise<{ path: string; dir: boolean } | null>;
       /** VS Code's menus in the Mac menu bar while Code shows, and what is picked from them (an app from 0.3.6 on). */
       setCodeMenu?(on: boolean, recent?: string[]): void;
-      onVscMenu?(fn: (item: { command?: string; friday?: "open-folder" | "close-folder" | "agent" | "new-window" | "new-agent-window" | "open-recent"; path?: string }) => void): () => void;
+      onVscMenu?(fn: (item: { command?: string; acode?: "open-folder" | "close-folder" | "agent" | "new-window" | "new-agent-window" | "open-recent"; path?: string }) => void): () => void;
       pathForFile(file: File): string;
       /** Link this computer to the ACode the window is showing; the app runs the runner. */
       link?(req: { server: string; token: string }): Promise<{ ok: boolean; error?: string }>;

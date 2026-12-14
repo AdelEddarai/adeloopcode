@@ -40,7 +40,7 @@ test("a one-off question isn't kept as a conversation: --ephemeral for Codex, --
 function appServer(t: TurnSpec, version: string) {
   const sent: any[] = [];
   const parse = ADAPTERS.codex.parser(t, { cwd: "/tmp/x", write: (l) => void sent.push(JSON.parse(l)), end: () => {} });
-  parse(JSON.stringify({ id: 0, result: { userAgent: `friday/${version} (Mac OS 27.0.0; arm64) unknown (friday; 1)` } }));
+  parse(JSON.stringify({ id: 0, result: { userAgent: `acode/${version} (Mac OS 27.0.0; arm64) unknown (acode; 1)` } }));
   const start = sent.find((m) => m.method === "thread/start");
   if (start) parse(JSON.stringify({ id: start.id, result: { thread: { id: "t1" } } }));
   const turn = sent.find((m) => m.method === "turn/start");

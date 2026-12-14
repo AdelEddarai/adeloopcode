@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const work = mkdtempSync(path.join(tmpdir(), "friday-engb-"));
+const work = mkdtempSync(path.join(tmpdir(), "acode-engb-"));
 const fake = path.join(work, "gh-state");
 const bin = path.join(work, "bin");
 mkdirSync(fake);
@@ -22,7 +22,7 @@ Object.assign(process.env, {
   PATH: `${bin}${path.delimiter}${process.env.PATH}`,
   FAKE_GH_DIR: fake,
   HOME: path.join(work, "home"),
-  ACODE_HOME: path.join(work, "friday"),
+  ACODE_HOME: path.join(work, "acode"),
   GITHUB_TOKEN: "test-token-not-real",
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "Ada",
@@ -83,14 +83,14 @@ test("item 7: a push read first: a key, a debug line, a stray file and another o
 
 test("item 12: a push ACode makes on its own waits when it touches a protected path; the person's push goes, and both are logged", async () => {
   const dir = makeRepo("protect");
-  git(dir, "switch", "-q", "-c", "friday/ci");
+  git(dir, "switch", "-q", "-c", "acode/ci");
   put(dir, ".github/workflows/ci.yml", "on: push\n");
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "ci: add a workflow");
   const auto = JSON.parse(await readRepo(dir, { op: "publish", message: "ci: add a workflow", pr: false, approved: true, auto: true, mode: "full" } as never)) as { error?: string; held?: string[]; pushed?: boolean };
   assert.match(auto.error ?? "", /protected path, so it waits for you/);
   assert.deepEqual(auto.held, [".github/workflows/ci.yml"]);
-  assert.equal(git(dir, "ls-remote", "origin", "friday/ci"), "", "nothing reached the remote");
+  assert.equal(git(dir, "ls-remote", "origin", "acode/ci"), "", "nothing reached the remote");
   const mine = JSON.parse(await readRepo(dir, { op: "publish", message: "ci: add a workflow", pr: false, approved: true, mode: "full" } as never)) as { pushed?: boolean };
   assert.equal(mine.pushed, true);
   const log = await readLog();
@@ -182,7 +182,7 @@ test("item 10: an alert traced to the commit that wrote its line, the owner from
   assert.deepEqual(r.suspects[0]!.owners, ["@bea"]);
   const head = git(dir, "rev-parse", "HEAD");
   const rev = await eng.draftRevert({ cwd: dir, sha: bad, alert: "TypeError in toCsv", why: r.suspects[0]!.why, subject: r.suspects[0]!.subject, author: "Bea" });
-  assert.equal(rev.branch, `friday/revert-${bad.slice(0, 7)}`);
+  assert.equal(rev.branch, `acode/revert-${bad.slice(0, 7)}`);
   assert.equal(git(dir, "rev-parse", "HEAD"), head, "the person's folder is untouched");
   assert.equal(git(rev.dir, "log", "-1", "--format=%s"), 'Revert "Skip empty rows in export"');
   assert.ok(!existsSync(path.join(fake, "created.json")) || !readFileSync(path.join(fake, "created.json"), "utf8").includes("Revert"), "no pull request before the press");

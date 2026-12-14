@@ -6,8 +6,8 @@ import path from "node:path";
 import test from "node:test";
 import { addWorktree, dropWorktree } from "../src/runner/git.js";
 
-// Copies made here go in the temp folder, not the person's own ~/.friday/worktrees.
-process.env.ACODE_WORKTREES ??= path.join(tmpdir(), "friday-test-worktrees");
+// Copies made here go in the temp folder, not the person's own ~/.acode/worktrees.
+process.env.ACODE_WORKTREES ??= path.join(tmpdir(), "acode-test-worktrees");
 
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
@@ -31,7 +31,7 @@ test("a racer gets its own checkout and branch, and dropping it leaves the real 
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 
   const w = await addWorktree(dir);
-  assert.match(w.branch, /^friday\/race-[0-9a-f]{8}$/);
+  assert.match(w.branch, /^acode\/race-[0-9a-f]{8}$/);
   assert.ok(existsSync(path.join(w.path, "a.txt")), "the files are there");
   assert.equal(readFileSync(path.join(w.path, "node_modules", "dep.js"), "utf8"), "module.exports = 1;\n", "dependencies are reachable");
 
@@ -103,7 +103,7 @@ test("dropping refuses anything that is not a race checkout", async () => {
   try {
     assert.equal(await dropWorktree(dir), false);
     assert.equal(await dropWorktree(tmpdir()), false);
-    assert.equal(await dropWorktree(path.join(tmpdir(), "friday-race-nothex00")), false);
+    assert.equal(await dropWorktree(path.join(tmpdir(), "acode-race-nothex00")), false);
     assert.ok(existsSync(path.join(dir, "a.txt")));
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });

@@ -10,7 +10,7 @@ import { MenuButton, Picker, relTime } from "./ui.js";
  * row in the one list (HostRow), and the adding over SSH that "Run on its own" opens (HostAdd), each step said as it goes.
  */
 const api = async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
-  const r = await fetch(path, { ...init, headers: { "content-type": "application/json", "x-friday-local": "1", ...(init.headers ?? {}) } });
+  const r = await fetch(path, { ...init, headers: { "content-type": "application/json", "x-acode-local": "1", ...(init.headers ?? {}) } });
   const j = (await r.json().catch(() => ({}))) as T & { error?: string };
   if (!r.ok) throw new Error(j.error ?? `ACode said ${r.status}.`);
   return j;

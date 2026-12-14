@@ -1278,7 +1278,7 @@ function CrewList({ p }: { p: SidebarProps }) {
                   <span className="crew-face">
                     <Face seed={m.look ?? m.name} size={view.density === "compact" ? 22 : 26} status={m.status} lead={teamLead || t.lead === m.lane} />
                     <span className="crew-face-tool" aria-hidden="true">
-                      {m.tool === "friday" ? <ACodeMark size={9} /> : <EngineMark tool={m.tool} size={9} />}
+                      {m.tool === "acode" ? <ACodeMark size={9} /> : <EngineMark tool={m.tool} size={9} />}
                     </span>
                   </span>
                   <span className="crew-one">

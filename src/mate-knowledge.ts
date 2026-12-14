@@ -214,7 +214,7 @@ export async function readLink(folder: string, urlIn: string, fetcher: typeof fe
     throw new Error(`"${urlIn.slice(0, 80)}" isn't a link. Paste a whole one, starting with https://.`);
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only http and https links can be read.");
-  const res = await fetcher(url, { signal: AbortSignal.timeout(20_000), headers: { "user-agent": "ACodeBot/1.0 (+https://friday.app)", accept: "text/html,text/plain,text/markdown;q=0.9,*/*;q=0.3" }, redirect: "follow" }).catch((e: Error) => {
+  const res = await fetcher(url, { signal: AbortSignal.timeout(20_000), headers: { "user-agent": "ACodeBot/1.0 (+https://github.com/AdelEddarai/adeloopcode)", accept: "text/html,text/plain,text/markdown;q=0.9,*/*;q=0.3" }, redirect: "follow" }).catch((e: Error) => {
     throw new Error(`Couldn't reach ${url.hostname}: ${e.message}`);
   });
   if (!res.ok) throw new Error(`${url.hostname} answered ${res.status}${res.statusText ? ` ${res.statusText}` : ""}.`);

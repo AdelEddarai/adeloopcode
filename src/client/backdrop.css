@@ -1,7 +1,7 @@
 /* Backdrops (backdrop.tsx). The layer sits fixed behind the whole app; while it shows, html.backdrop
    turns every surface to frosted glass (prefs.ts applyGlass) so the backdrop reads through the sidebar and the page. */
 
-#friday-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#acode-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .bd-layer { position: absolute; inset: 0; overflow: hidden; contain: strict; }
 .bd-slot { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease-out, ease-out); }
 .bd-slot[data-ready] { opacity: 1; }

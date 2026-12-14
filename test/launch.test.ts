@@ -21,7 +21,7 @@ const WINDOWS = process.platform === "win32";
 let dir = "";
 
 before(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "friday-launch-"));
+  dir = await mkdtemp(path.join(tmpdir(), "acode-launch-"));
 });
 after(() => rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 
@@ -75,7 +75,7 @@ test("a .cmd that wraps something unreadable says so instead of guessing", async
 });
 
 test("findBin picks up an executable with the platform's extension", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-bin-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-bin-"));
   const bin = path.join(home, WINDOWS ? "claude.exe" : "claude");
   await writeFile(bin, "");
   await chmod(bin, 0o755);

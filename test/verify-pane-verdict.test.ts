@@ -9,7 +9,7 @@ import type { VerdictBody, VerifyCheck } from "../src/verdict.js";
 // The Check panel's head and the chat's check card say one word for one run (2026-12-05: the card said "Needs you" while the panel
 // said "Failed"). Each phase, and the shapes inside it that change the card's word, drawn as the card draws it and read back.
 
-const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "friday", ok: true, ran: true, tail: "", ...o });
+const check = (o: Partial<VerifyCheck>): VerifyCheck => ({ kind: "tests", command: "npm test", by: "acode", ok: true, ran: true, tail: "", ...o });
 const verdict = (o: Partial<VerdictBody>): VerdictBody => ({ type: "proof.verdict", run: 10, root: 10, try: 1, phase: "verified", claims: 0, stages: [], checks: [], files: [{ path: "src/cart.ts", add: 6, del: 2 }], notChecked: [], where: "This computer", started: 0, ...o });
 const failing = check({ ok: false, passed: 24, failed: 2, failing: ["rounds to cents", "keeps its seed"] });
 const review = { tool: "amp", name: "Amp", verdict: "issues", summary: "", issues: [{ severity: "high", text: "Off by one" }], extra: [], looked: [], notJudged: [] } as unknown as VerdictBody["review"];

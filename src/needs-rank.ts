@@ -61,7 +61,7 @@ export interface Suggestion {
   /** One line: why this answer. */
   reason: string;
   /** The asker's own pick, ACode's model reading it, or ACode's rule for its kind. */
-  by: "asker" | "friday" | "rule";
+  by: "asker" | "acode" | "rule";
 }
 
 export interface Need {

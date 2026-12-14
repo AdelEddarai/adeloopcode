@@ -48,7 +48,7 @@ const knew = (userId: string) => {
 
 /** Put away for these notes beside the data too (local/whats-new-keep.ts): a new port or cleared page storage keeps it put away. */
 const keepShown = () =>
-  void fetch("/api/whats-new/shown", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-friday-local": "1" }, body: JSON.stringify({ version: WHATS_NEW.version }) }).catch(() => {});
+  void fetch("/api/whats-new/shown", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-acode-local": "1" }, body: JSON.stringify({ version: WHATS_NEW.version }) }).catch(() => {});
 
 // Across the top, the tallest in the middle: the lead there, the rest either side of it, lower as they go out.
 export const SPOTS = [

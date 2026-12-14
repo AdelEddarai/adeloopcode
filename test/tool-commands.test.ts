@@ -19,7 +19,7 @@ async function place(root: string, files: Record<string, string>) {
 }
 
 test("Codex: its prompts are /prompts:<name>, its skills are $<name>, and a prompt takes its arguments", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-cmds-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-cmds-"));
   t.after(() => rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const prev = process.env.CODEX_HOME;
   delete process.env.CODEX_HOME;
@@ -38,7 +38,7 @@ test("Codex: its prompts are /prompts:<name>, its skills are $<name>, and a prom
 });
 
 test("Cursor: the project's commands over the person's, its skills, and a command with no placeholder gets the rest after it", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-cmds-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-cmds-"));
   t.after(() => rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const repo = path.join(home, "repo");
   await place(home, {
@@ -55,7 +55,7 @@ test("Cursor: the project's commands over the person's, its skills, and a comman
 });
 
 test("a ACode skill put into the coding tools lands where each reads its skills, and never over one of their own", async (t) => {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-skill-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-skill-"));
   t.after(() => rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const saved = process.env.CODEX_HOME;
   delete process.env.CODEX_HOME;

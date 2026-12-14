@@ -10,7 +10,7 @@ test("ACode's own address is told from a page an agent started, by any name for 
   // The previews' own address beside it answers previews only; another port is another page.
   for (const u of ["http://localhost:4321/", "http://localhost:5173/", "http://127.0.0.1:5173/", "https://example.com/"]) assert.equal(ownLocalApp(u, app), false, u);
   // A ACode on the web is no page of this computer: nothing here is its own.
-  assert.equal(ownLocalApp("http://localhost:443/", "https://www.app.tryfridaywork.com"), false);
+  assert.equal(ownLocalApp("http://localhost:443/", "https://www.app.acode.work"), false);
   assert.equal(ownLocalApp("http://127.0.0.1:4321/", null), false);
 });
 

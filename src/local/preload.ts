@@ -24,8 +24,8 @@ const bridge = {
   setTheme: (theme: "dark" | "light", choice?: "system" | "dark" | "light"): void => ipcRenderer.send("acode:theme", theme, choice),
   /** VS Code's menus in the Mac menu bar while Code shows (desktop.ts setMenus), and what is picked from them. */
   setCodeMenu: (on: boolean, recent?: string[]): void => ipcRenderer.send("acode:code-menu", on, recent ?? []),
-  onVscMenu: (fn: (item: { command?: string; friday?: string; path?: string }) => void): (() => void) => {
-    const h = (_e: unknown, item: { command?: string; friday?: string; path?: string }) => fn(item);
+  onVscMenu: (fn: (item: { command?: string; acode?: string; path?: string }) => void): (() => void) => {
+    const h = (_e: unknown, item: { command?: string; acode?: string; path?: string }) => fn(item);
     ipcRenderer.on("acode:vsc-menu", h);
     return () => void ipcRenderer.off("acode:vsc-menu", h);
   },
@@ -40,7 +40,7 @@ const bridge = {
     ipcRenderer.on("acode:resume", h);
     return () => void ipcRenderer.off("acode:resume", h);
   },
-  /** The error page's buttons, when the window's page died and couldn't be brought back (desktop.ts friday:recover). */
+  /** The error page's buttons, when the window's page died and couldn't be brought back (desktop.ts acode:recover). */
   recover: (what: "reload" | "copy" | "log"): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke("acode:recover", what),
   /** Frosted glass: the window's own system blur behind the page (desktop.ts setGlass), where the system has one. */
   setGlass: (on: boolean): void => ipcRenderer.send("acode:glass", on),
@@ -215,4 +215,4 @@ const bridge = {
 
 contextBridge.exposeInMainWorld("acodeDesktop", bridge);
 // The bridge's old name, for a page built before the rename running in this window.
-contextBridge.exposeInMainWorld("fridayDesktop", bridge);
+contextBridge.exposeInMainWorld("acodeDesktop", bridge);

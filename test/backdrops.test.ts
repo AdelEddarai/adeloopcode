@@ -9,11 +9,11 @@ import { BackdropStore, GUIDE_MARK, backdropsHttp, readBackdrop, slug, type Back
 
 /**
  * Backdrops (backdrops.ts; Arun, 2026-11-20: "app backdrop customization... users can ask their agent or whatever to create a
- * custom UI backdrop for the app"): each a folder of ~/.friday/backdrops, read for what it shows, served walled off from ACode,
+ * custom UI backdrop for the app"): each a folder of ~/.acode/backdrops, read for what it shows, served walled off from ACode,
  * added to from Settings, put in the trash, and told to the page as it changes.
  */
 async function rig() {
-  const home = await mkdtemp(path.join(tmpdir(), "friday-backdrops-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-backdrops-"));
   const store = new BackdropStore({ root: path.join(home, "backdrops"), trash: path.join(home, "trash", "backdrops"), skills: path.join(home, "skills") });
   await store.start();
   const server = http.createServer((req, res) => {
@@ -150,8 +150,8 @@ test("the folder says how to make one, to any agent: AGENTS.md there and a skill
     assert.ok(guide.startsWith(GUIDE_MARK));
     assert.ok(guide.includes(r.dir), "it names the folder");
     for (const rule of ["index.html", "backdrop.json", "still=1", "prefers-reduced-motion", "no network"]) assert.ok(guide.includes(rule), rule);
-    const skill = await readFile(path.join(r.home, "skills", "friday-backdrop", "SKILL.md"), "utf8");
-    assert.match(skill, /^---\nname: friday-backdrop\ndescription: .+backdrop/);
+    const skill = await readFile(path.join(r.home, "skills", "acode-backdrop", "SKILL.md"), "utf8");
+    assert.match(skill, /^---\nname: acode-backdrop\ndescription: .+backdrop/);
     assert.ok(skill.includes(r.dir));
     // Made your own (the first line taken out): left as it is.
     await writeFile(path.join(r.dir, "AGENTS.md"), "# mine\n");
@@ -180,7 +180,7 @@ test("closed before its start has finished, a backdrop store makes no watcher (a
   const { tmpdir } = await import("node:os");
   const { default: path } = await import("node:path");
   const { BackdropStore } = await import("../src/backdrops.js");
-  const dir = await mkdtemp(path.join(tmpdir(), "friday-bd-close-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "acode-bd-close-"));
   const store = new BackdropStore({ root: path.join(dir, "backdrops"), trash: path.join(dir, "trash") });
   const started = store.start();
   store.close();

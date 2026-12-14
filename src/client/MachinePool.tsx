@@ -23,7 +23,7 @@ type Peer = {
   online: boolean;
   mine: boolean;
   lastSeen: number | null;
-  friday: "linked" | "open" | "listening" | "none" | "unknown";
+  acode: "linked" | "open" | "listening" | "none" | "unknown";
   nearbyId?: string;
   action: "link" | "ssh" | "command" | null;
   why?: string;
@@ -34,7 +34,7 @@ type Tailnet = { installed: boolean; running: boolean; state?: string; tailnet?:
 
 /**
  * Tailscale built into ACode, as one row: on by itself where none is installed, signed in once with the person's own Tailscale
- * login in their browser, and off with its switch. ACode never sees the sign-in; Tailscale shows this computer as friday-<name>.
+ * login in their browser, and off with its switch. ACode never sees the sign-in; Tailscale shows this computer as acode-<name>.
  */
 function BuiltinRow({ t, onChange }: { t: Tailnet; onChange: () => void }) {
   const b = t.builtin!;
@@ -161,7 +161,7 @@ export function TailnetSection({ onAdded }: { onAdded?: () => void }) {
     }
   };
   const status = (p: Peer) =>
-    p.friday === "linked" ? <Status tone="info">Linked</Status> : !p.mine ? <Status tone="neutral">Not yours</Status> : !p.online ? <Status tone="neutral">Offline</Status> : p.friday === "open" ? <Status tone="info">ACode open</Status> : p.friday === "listening" ? <Status tone="info">ACode running</Status> : null;
+    p.acode === "linked" ? <Status tone="info">Linked</Status> : !p.mine ? <Status tone="neutral">Not yours</Status> : !p.online ? <Status tone="neutral">Offline</Status> : p.acode === "open" ? <Status tone="info">ACode open</Status> : p.acode === "listening" ? <Status tone="info">ACode running</Status> : null;
   const button = (p: Peer) =>
     p.action && (
       <Button type="button" variant="outline" size="sm" disabled={!!busy} onClick={() => void act(p)}>

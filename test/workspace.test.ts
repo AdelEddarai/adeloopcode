@@ -20,7 +20,7 @@ async function repoAt(dir: string) {
 }
 
 before(async () => {
-  home = await mkdtemp(path.join(tmpdir(), "friday-home-"));
+  home = await mkdtemp(path.join(tmpdir(), "acode-home-"));
   await repoAt(path.join(home, "code", "api"));
   await mkdir(path.join(home, "code", "notes"), { recursive: true });
   await repoAt(path.join(home, "Desktop", "clients", "site"));

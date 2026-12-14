@@ -277,7 +277,7 @@ function rig(opts: { runs?: (cmd: string) => { ok: boolean; out: string } | null
       calls.tell.push([sid, lane, text]);
       // As ACode's instruction, in that session's log (what a reply is read after).
       const x = sessions.get(sid);
-      if (x) x.events.push({ seq: (x.events.at(-1)?.seq ?? 0) + 1, ts: clock, actor: { id: "friday", name: "ACode", kind: "system" }, body: { type: "instruction", text, interrupt: false }, lane } as SessionEvent);
+      if (x) x.events.push({ seq: (x.events.at(-1)?.seq ?? 0) + 1, ts: clock, actor: { id: "acode", name: "ACode", kind: "system" }, body: { type: "instruction", text, interrupt: false }, lane } as SessionEvent);
       return true;
     },
     startTool: async (sid, _me, p) => {
@@ -386,7 +386,7 @@ test("another project's sessions, a session with no folder, and ACode's own inst
   assert.equal(await r.say("S2", ev({ type: "agent.question", callId: "c", question: "?", to: "u", toName: "A" })), null);
   assert.equal(await r.say("S3", ev({ type: "agent.question", callId: "c", question: "?", to: "u", toName: "A" })), null);
   r.session("S1", "Shop", [{ id: "main", name: "A", cwd: "/Users/a/shop" }]);
-  assert.equal(await r.say("S1", ev({ type: "instruction", text: "[Captain check] …", interrupt: false } as SessionEvent["body"], "main", { id: "friday", name: "ACode", kind: "system" })), null);
+  assert.equal(await r.say("S1", ev({ type: "instruction", text: "[Captain check] …", interrupt: false } as SessionEvent["body"], "main", { id: "acode", name: "ACode", kind: "system" })), null);
   assert.equal(r.calls.tell.length, 0);
 });
 
@@ -785,7 +785,7 @@ test("a new coding tool starts it fresh on its next wake; a new model restarts i
 
 const runEnd = (lane: string, seq: number) => ev({ type: "run.ended", outcome: "done" }, lane, undefined, seq);
 const tests = (lane: string, seq: number, run: number, ok: boolean) =>
-  ev({ type: "proof.tests", run, by: "friday", runs: [{ command: "npm test", ok, ...(ok ? { passed: 3 } : { failed: 1, failing: ["cart total rounds to cents"] }), tail: ok ? "ℹ pass 3" : "✖ cart total rounds to cents\nAssertionError: 10.004 !== 10" }] } as never, lane, { id: "friday", name: "ACode", kind: "system" }, seq);
+  ev({ type: "proof.tests", run, by: "acode", runs: [{ command: "npm test", ok, ...(ok ? { passed: 3 } : { failed: 1, failing: ["cart total rounds to cents"] }), tail: ok ? "ℹ pass 3" : "✖ cart total rounds to cents\nAssertionError: 10.004 !== 10" }] } as never, lane, { id: "acode", name: "ACode", kind: "system" }, seq);
 const withDiff = (r: ReturnType<typeof rig>, sid: string, lane: string) => (r.sessions.get(sid)!.extra = { diffs: { [lane]: { seq: 1, base: "", files: [{ path: "src/refund.ts", status: "added", additions: 40, deletions: 2, patch: "" }] } } });
 
 test("on Run, a thread's finished turn with changes is checked, once; not on Help, not switched off, not with nothing changed, not when it asked something", async () => {
@@ -870,7 +870,7 @@ test("a passing check, or none to run, makes a ready card: title, facts, summary
   r.session("S2", "Docs", [{ id: "l3", name: "Codex", cwd: "/Users/a/shop" }]);
   withDiff(r, "S2", "l3");
   await r.say("S2", runEnd("l3", 5));
-  await r.say("S2", ev({ type: "proof.status", stage: "failed", tests: true, asked: true, why: "no test command" } as never, "l3", { id: "friday", name: "ACode", kind: "system" }, 6));
+  await r.say("S2", ev({ type: "proof.status", stage: "failed", tests: true, asked: true, why: "no test command" } as never, "l3", { id: "acode", name: "ACode", kind: "system" }, 6));
   cur = (await r.s.get(m.id))!;
   assert.deepEqual(cur.ready!.map((x) => x.sid), ["S2", "S1"]);
   assert.ok(cur.log.some((a) => a.text === '"Docs" is ready: there was no check to run'));
@@ -878,7 +878,7 @@ test("a passing check, or none to run, makes a ready card: title, facts, summary
   assert.deepEqual((await r.s.get(m.id))!.ready!.map((x) => x.sid), ["S2"]);
   assert.equal(await r.run.doneReady(cur, "S1"), false, "already gone");
   // Shipped from the thread: committed, its card goes by itself.
-  await r.say("S2", ev({ type: "folder.committed", sha: "abc", branch: "friday/docs" } as never, "l3", { id: "u", name: "Ada", kind: "person" } as never, 7));
+  await r.say("S2", ev({ type: "folder.committed", sha: "abc", branch: "acode/docs" } as never, "l3", { id: "u", name: "Ada", kind: "person" } as never, 7));
   assert.deepEqual((await r.s.get(m.id))!.ready, []);
 });
 
@@ -980,9 +980,9 @@ test("on Run a big queued task is split into parts; a small one is one thread; n
 /** A split task's session: its main lane in a copy of the project, and two parts in copies of that. */
 const splitSession = (r: ReturnType<typeof rig>, m: Manager) => {
   r.session("H1", "Refactor auth", [
-    { id: "main", name: "Claude Code", cwd: "/Users/a/.friday/worktrees/shop-1", copyOf: "/Users/a/shop" },
-    { id: "p1", name: "Write the notes page", cwd: "/Users/a/.friday/worktrees/shop-2", copyOf: "/Users/a/.friday/worktrees/shop-1" },
-    { id: "p2", name: "Write the changelog", cwd: "/Users/a/.friday/worktrees/shop-3", copyOf: "/Users/a/.friday/worktrees/shop-1" },
+    { id: "main", name: "Claude Code", cwd: "/Users/a/.acode/worktrees/shop-1", copyOf: "/Users/a/shop" },
+    { id: "p1", name: "Write the notes page", cwd: "/Users/a/.acode/worktrees/shop-2", copyOf: "/Users/a/.acode/worktrees/shop-1" },
+    { id: "p2", name: "Write the changelog", cwd: "/Users/a/.acode/worktrees/shop-3", copyOf: "/Users/a/.acode/worktrees/shop-1" },
   ]);
   r.sessions.get("H1")!.extra = {
     options: { byCaptain: m.id },
@@ -1009,7 +1009,7 @@ test("a split done: its main agent looks over the whole, nothing committed; that
   const m = made({ level: "run" });
   await r.s.put(m);
   splitSession(r, m);
-  const ended = (seq: number, body: Record<string, unknown>) => ev({ type: "hub.ended", id: "h", ...body } as never, "main", { id: "friday", name: "ACode", kind: "system" }, seq);
+  const ended = (seq: number, body: Record<string, unknown>) => ev({ type: "hub.ended", id: "h", ...body } as never, "main", { id: "acode", name: "ACode", kind: "system" }, seq);
   await r.say("H1", ended(10, { outcome: "done", tasks: 2, done: 2 }));
   assert.ok((await r.s.get(m.id))!.log.some((a) => a.text === '"Refactor auth": 2 of 2 parts done and brought together'));
   const [sid, lane, text] = r.calls.tell.at(-1)!;
@@ -1148,10 +1148,10 @@ test("a split's parts brought together cleanly are cleared, lane and copy; one w
     ...r.sessions.get("H1")!.extra,
     hub: { id: "h", status: "done", runs: { t1: { lane: "p1", status: "done" }, t2: { lane: "p2", status: "done" }, t3: { lane: "p3", status: "failed" } } },
   };
-  const merged = (seq: number, task: string, conflicts: string[]) => ev({ type: "hub.merged", id: "h", task, files: 1, conflicts } as never, "main", { id: "friday", name: "ACode", kind: "system" }, seq);
+  const merged = (seq: number, task: string, conflicts: string[]) => ev({ type: "hub.merged", id: "h", task, files: 1, conflicts } as never, "main", { id: "acode", name: "ACode", kind: "system" }, seq);
   r.sessions.get("H1")!.events.push(merged(8, "t1", []), merged(9, "t2", ["CHANGELOG.md"]));
-  await r.say("H1", ev({ type: "hub.ended", id: "h", outcome: "done", tasks: 3, done: 2 } as never, "main", { id: "friday", name: "ACode", kind: "system" }, 10));
-  assert.deepEqual(r.calls.retire, [["H1", "p1", "/Users/a/.friday/worktrees/shop-2"]]);
+  await r.say("H1", ev({ type: "hub.ended", id: "h", outcome: "done", tasks: 3, done: 2 } as never, "main", { id: "acode", name: "ACode", kind: "system" }, 10));
+  assert.deepEqual(r.calls.retire, [["H1", "p1", "/Users/a/.acode/worktrees/shop-2"]]);
   assert.ok((await r.s.get(m.id))!.log.some((a) => a.text === `Cleared its part's copy: their work is in "Refactor auth"`));
   // Not on Help: kept.
   const help = rig();
@@ -1159,7 +1159,7 @@ test("a split's parts brought together cleanly are cleared, lane and copy; one w
   await help.s.put(h);
   splitSession(help, h);
   help.sessions.get("H1")!.events.push(merged(8, "t1", []));
-  await help.say("H1", ev({ type: "hub.ended", id: "h", outcome: "done", tasks: 2, done: 2 } as never, "main", { id: "friday", name: "ACode", kind: "system" }, 10));
+  await help.say("H1", ev({ type: "hub.ended", id: "h", outcome: "done", tasks: 2, done: 2 } as never, "main", { id: "acode", name: "ACode", kind: "system" }, 10));
   assert.equal(help.calls.retire.length, 0);
 });
 
@@ -2496,7 +2496,7 @@ test("the Captain's own lane at work, for its page: its turn's state, when it be
   const evs = [
     ev({ type: "run.ended", outcome: "done" }, "main", undefined, 1, 100),
     ev({ type: "run.started", causedBy: 0 } as SessionEvent["body"], "main", undefined, 2, 1_000),
-    msg(3, 1_100, [call("c1", "read", { path: "src/ws.ts" }), call("c2", "mcp__friday__read_session", { sid: "x" })]),
+    msg(3, 1_100, [call("c1", "read", { path: "src/ws.ts" }), call("c2", "mcp__acode__read_session", { sid: "x" })]),
     res(4, "c1"),
     res(5, "c2"),
     ev({ type: "agent.usage", input: 1_000, cached: 0, output: 200 } as never, "main", undefined, 6),
@@ -2510,7 +2510,7 @@ test("the Captain's own lane at work, for its page: its turn's state, when it be
     activity: "Running npm test",
     steps: [
       { at: 1_100, kind: "read", text: "Reading ws.ts", done: true },
-      { at: 1_100, kind: "read", text: "Using friday", done: true },
+      { at: 1_100, kind: "read", text: "Using acode", done: true },
       { at: 1_300, kind: "run", text: "Running npm test", done: false },
     ],
     tokens: 1_200,
@@ -2914,7 +2914,7 @@ test("a change that touches sign-in, secrets or payments gets a Security Enginee
 test("Phase 5: a goal's record has every round's steps with who, tool, why, checked, the verdict's proof, what went out and the log", () => {
   const p1: Plan = { ...makePlan("p1", "g1", parsePlan("Plan: R\n1. [Backend Engineer] Refund route").tasks, 1000), status: "done", verdict: { met: false, why: "no tests", criteria: [{ text: "tested", ok: false, proof: "no spec" }] } };
   const t1 = { ...p1.tasks[0]!, status: "done" as const, agent: "a1", result: "Added POST /refunds", checked: "npm test: 12 pass", applied: true as const, started: 1000, ended: 181_000 };
-  const p2: Plan = { ...makePlan("p2", "g1", parsePlan("Plan: R\n1. [Test Engineer] Tests").tasks, 200_000), round: 2, status: "done", assumed: ["Kept cents as integers"], shipped: { how: "branch", branch: "friday/refunds-p2", sha: "abcdef1234567", at: 400_000 } };
+  const p2: Plan = { ...makePlan("p2", "g1", parsePlan("Plan: R\n1. [Test Engineer] Tests").tasks, 200_000), round: 2, status: "done", assumed: ["Kept cents as integers"], shipped: { how: "branch", branch: "acode/refunds-p2", sha: "abcdef1234567", at: 400_000 } };
   const m = { project: { name: "shop" }, agents: [{ id: "a1", name: "Ada", role: "Backend Engineer", tool: "codex", model: "gpt-5.5", why: "least busy of the close set" }], goals: [{ id: "g1", title: "Refunds", ask: "Add refunds", at: 900, status: "done", threads: [], criteria: ["tested"] }], plans: [p2, { ...p1, tasks: [t1] }], log: [{ at: 300_000, kind: "assumed", text: "Kept cents as integers" }, { at: 10, kind: "said", text: "old" }] } as never;
   const r = recordText(m, "g1", 500_000)!;
   assert.match(r, /^# Refunds\n/);
@@ -2922,7 +2922,7 @@ test("Phase 5: a goal's record has every round's steps with who, tool, why, chec
   assert.match(r, /- Who: Ada, Backend Engineer on Codex \(gpt-5.5\), because least busy of the close set/);
   assert.match(r, /- Status: done \(3 min\), in your folder\n- Result: Added POST \/refunds\n- Checked: npm test: 12 pass/);
   assert.match(r, /Verdict: not yet, no tests\n\n- \[ \] tested: no spec/);
-  assert.match(r, /Went out: branch, branch friday\/refunds-p2 at abcdef123/);
+  assert.match(r, /Went out: branch, branch acode\/refunds-p2 at abcdef123/);
   assert.match(r, /assumed: Kept cents as integers/);
   assert.doesNotMatch(r, /said: old/, "the log is the goal's time only");
   assert.equal(recordText(m, "nope"), null);
@@ -3055,7 +3055,7 @@ test("Phase 3, ACode's own proof: criteria name checks; only safe ones; a failin
   assert.deepEqual(criteriaOf("Reply: ok\nCriteria:\n- refunds listed (check: `npm test -- refunds`)\n- docs updated\nPlan: R"), ["refunds listed", "docs updated"]);
   assert.equal(checkFor({ checks: { "refunds listed": "npm test" } }, "Refunds listed on the page"), "npm test");
   assert.deepEqual(verdictOf("Verdict: met\n[x] refunds listed: route works (check: `npm test -- refunds`)")!.criteria, [{ text: "refunds listed", ok: true, proof: "route works", check: "npm test -- refunds" }]);
-  const v = provenVerdict({ met: true, criteria: [{ text: "a", ok: true, proof: "route returns rows", friday: { cmd: "npm test", ok: false } }, { text: "b", ok: true, friday: { cmd: "npx tsc", ok: true } }] });
+  const v = provenVerdict({ met: true, criteria: [{ text: "a", ok: true, proof: "route returns rows", acode: { cmd: "npm test", ok: false } }, { text: "b", ok: true, acode: { cmd: "npx tsc", ok: true } }] });
   assert.equal(v.met, false);
   assert.deepEqual(v.criteria!.map((c) => [c.ok, c.proof]), [[false, "ACode ran `npm test` and it failed (the Captain said: route returns rows)"], [true, "ACode ran `npx tsc` and it passes"]]);
 });
@@ -3126,7 +3126,7 @@ test("Phase 3 at work: ACode runs each criterion's check itself; a failing one m
   assert.deepEqual(r.calls.run.map(([, lane, cmd]) => [lane, cmd]), [["main", "npm test -- refunds"], ["main", "npx tsc --noEmit"]]);
   const v = cur.plans![0]!.verdict!;
   assert.equal(v.met, false);
-  assert.deepEqual(v.criteria!.map((c) => [c.ok, c.friday?.ok]), [[false, false], [true, true]]);
+  assert.deepEqual(v.criteria!.map((c) => [c.ok, c.acode?.ok]), [[false, false], [true, true]]);
   assert.match(v.criteria![0]!.proof!, /^ACode ran `npm test -- refunds` and it failed/);
   assert.ok(cur.log.some((a) => /^ACode ran 2 checks itself: 1 pass, 1 fail/.test(a.text)));
   assert.match(r.calls.tell.at(-1)![2], /You called "Refunds" met[\s\S]*refunds listed \(ACode ran/, "asked once to prove or plan the rest");

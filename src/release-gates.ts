@@ -1,6 +1,6 @@
 /**
  * Release as gates (Arun, 2026-12-02, workflow boost frame 3: "Your release checklist as gates. Each is checked or done for you;
- * nothing is tagged or published until you say"). A project's checklist, read from `.friday/release.json` in its repository (or,
+ * nothing is tagged or published until you say"). A project's checklist, read from `.acode/release.json` in its repository (or,
  * without one, ACode's default, or Arun's own process for ACode's repository), and what is pure about running it: each gate's
  * kind, the words it fills in ({version}, {home}), which gate comes next, and when Tag and publish may unlock. The runner checks the
  * gates (runner/release.ts); the page is client/ReleasePage.tsx.

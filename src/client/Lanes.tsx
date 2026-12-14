@@ -139,11 +139,11 @@ export function Lanes({
       rows.push({ heading: "Add" });
       // The two things people actually add, without a form in between: ACode's
       // own agent beside a coding CLI, or someone's CLI beside ACode.
-      const friday: MenuItem = solo
+      const acode: MenuItem = solo
         ? { label: "ACode Code · Team", icon: "agent", dim: true, onSelect: () => startTeam() }
         : { label: "ACode Code", icon: "agent", onSelect: () => send({ type: "lane.add", name: "ACode", control: { kind: "open" }, trigger: { kind: "manual" } }) };
       // On Solo your coding tools come first, and ACode Code sits under them, greyed: it is Team's.
-      if (!solo) rows.push(friday);
+      if (!solo) rows.push(acode);
       // Full, it says so here rather than in a setup that opens only to be refused.
       const full = lanes.length >= MAX_LANES;
       for (const t of ENGINE_TOOLS) rows.push({ label: ENGINE_NAMES[t], mark: <EngineMark tool={t} size={14} />, ...(full ? { hint: `${MAX_LANES} is the most`, disabled: true } : {}), onSelect: () => onConnect(t) });
@@ -153,7 +153,7 @@ export function Lanes({
         // Two agents on one task, each in a copy of its own; needs a connected git folder.
         onRace && raceBase(state, me) ? { label: "Race agents", icon: "zap" as const, onSelect: onRace } : null,
         agents.length ? { label: "Run a saved agent…", icon: "agent" as const, onSelect: () => setOnTool(true) } : null,
-        solo ? friday : null,
+        solo ? acode : null,
         // A custom agent is a ACode lane; on Solo there is only managing the ones already here.
         lanes.length || !solo ? { label: lanes.length ? "Manage agents" : "Custom agent", icon: "settings" as const, onSelect: () => setManaging(true) } : null,
       ].filter(Boolean);
@@ -296,7 +296,7 @@ function ManageLanes({
               const running = run.status === "running";
               const sub = auto ? "Nobody drives it" : driver ? `${driver.name} driving` : lane ? CONTROL_LABEL[lane.control.kind] : "Anyone who can steer";
               // A lane in a copy of its own: another folder than the main lane's, on a branch ACode cut for it.
-              const own = engine?.branch?.startsWith("friday/") && engine.cwd !== state.engines[MAIN_LANE]?.cwd ? engine : null;
+              const own = engine?.branch?.startsWith("acode/") && engine.cwd !== state.engines[MAIN_LANE]?.cwd ? engine : null;
               const what = engine ? `${engineName(engine.tool)}${engine.account ? ` (${engine.account.label})` : ""}${engine.machine ? ` on ${engine.machine}` : ""}` : (lane?.agent?.name ?? look.label);
               return (
                 <article key={c.id} className="lane-card lane-card-v2" style={{ "--tint": look.tint } as React.CSSProperties}>

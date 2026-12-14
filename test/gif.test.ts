@@ -36,7 +36,7 @@ const ffprobe = (() => {
   }
 })();
 const probe = (gif: Uint8Array) => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "friday-gif-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "acode-gif-"));
   try {
     const f = path.join(dir, "t.gif");
     writeFileSync(f, gif);

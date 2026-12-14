@@ -18,8 +18,8 @@ async function skill(dir: string, folder: string, header: string) {
 test("every coding tool is told the skills on this computer it doesn't load itself: Claude Code's, its plugins', the repo's, the shared ones", async () => {
   // Arun, 2026-10-21: "ensure the coding tools are able to use their skills and stuff that is already downloaded too". The skills
   // downloaded for Claude Code were there for Claude Code alone; Codex beside it in the same session never knew of them.
-  const home = await mkdtemp(path.join(tmpdir(), "friday-skills-home-"));
-  const cwd = await mkdtemp(path.join(tmpdir(), "friday-skills-repo-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-skills-home-"));
+  const cwd = await mkdtemp(path.join(tmpdir(), "acode-skills-repo-"));
   try {
     await skill(path.join(home, ".claude", "skills"), "design-taste", "name: design-taste\ndescription: Art direction for websites.");
     // A description over several lines, as many SKILL.md files write it.
@@ -54,7 +54,7 @@ test("every coding tool is told the skills on this computer it doesn't load itse
     assert.doesNotMatch(opencode, /token-optimizer|reverse-engineer|shared-one/);
 
     // Nothing to add: no note at all.
-    const bare = await mkdtemp(path.join(tmpdir(), "friday-skills-bare-"));
+    const bare = await mkdtemp(path.join(tmpdir(), "acode-skills-bare-"));
     assert.equal(await skillsNote("codex", bare, bare), "");
     await rm(bare, { recursive: true, force: true });
   } finally {
@@ -66,8 +66,8 @@ test("every coding tool is told the skills on this computer it doesn't load itse
 test("another coding tool's own built-in skills are left out of the note, the person's own skills in any tool's folder kept", async () => {
   // 2026-11-29: Cursor's, Codex's system skills, Antigravity's built-ins and VS Code's synced agent-host skills were 67 of the 69 in the
   // note every turn carried, each for a feature only its own tool has ("You MUST use a canvas" told to Claude Code).
-  const home = await mkdtemp(path.join(tmpdir(), "friday-skills-home-"));
-  const cwd = await mkdtemp(path.join(tmpdir(), "friday-skills-repo-"));
+  const home = await mkdtemp(path.join(tmpdir(), "acode-skills-home-"));
+  const cwd = await mkdtemp(path.join(tmpdir(), "acode-skills-repo-"));
   try {
     await skill(path.join(home, ".agents", "skills"), "mine", "name: mine\ndescription: The person's own.");
     await skill(path.join(home, ".codex", "skills"), "installed", "name: installed\ndescription: Installed for Codex.");

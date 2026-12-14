@@ -8,7 +8,7 @@
  * - over SSH, with this computer's own ssh (its ~/.ssh/config, keys and agent): ACode installs the open-source ACode there in a
  *   folder of its own, pairs it with this one, and leaves it running as a service (systemd, launchd) that comes back after a
  *   restart, and stops for good when it is removed here;
- * - with one command to paste in a terminal there, any system with Node.js 22: `npx -y github:splashxmoon/friday-code --join '…'`.
+ * - with one command to paste in a terminal there, any system with Node.js 22: `npx -y github:AdelEddarai/adeloopcode --join '…'`.
  *
  * Either way the machine runs headless and holds a link here, pinned to this computer's certificate, over Wi-Fi or Tailscale, as
  * a computer paired by the app does: its coding tools show up in "runs on" for Code sessions and teammates. Nothing goes
@@ -16,7 +16,7 @@
  */
 
 /** A pairing link as Settings › Your computers makes it: checked before it goes into a command or a script, so it can't end a quote. */
-export const JOIN_LINK = /^(?:acode|friday):\/\/computer\?[\w=&%.:,~+-]{10,1500}$/;
+export const JOIN_LINK = /^(?:acode|acode):\/\/computer\?[\w=&%.:,~+-]{10,1500}$/;
 
 /** The package the extra machine runs: the open-source ACode, from its repository. */
 export const PACKAGE = "github:AdelEddarai/adeloopcode";
@@ -63,7 +63,7 @@ export function joinScript(link: string, name: string, part: "all" | "install" |
   const head = `set -e
 ${part === "install" ? "" : `LINK='${link}'\n`}say() { printf '%s\\n' "$*"; }
 ${FIND_NODE}DIR="$HOME/.acode-linked"
-[ -d "$DIR" ] || [ ! -d "$HOME/.friday-linked" ] || mv "$HOME/.friday-linked" "$DIR"
+[ -d "$DIR" ] || [ ! -d "$HOME/.acode-linked" ] || mv "$HOME/.acode-linked" "$DIR"
 `;
   // git itself, not only a git on the PATH: macOS's /usr/bin/git is a placeholder that asks for the developer tools.
   const install = `git --version >/dev/null 2>&1 || { say "ACODE_ERROR no-git"; exit 24; }
@@ -74,8 +74,8 @@ PATH="$(dirname "$NODE"):$PATH" "$NPM" install --prefix "$DIR" --no-audit --no-f
 [ -e "$DIR/node_modules/.bin/acode" ] || { say "ACODE_ERROR install"; exit 25; }
 say "ACODE_INSTALLED"
 `;
-  const service = `systemctl --user disable --now friday-linked.service >/dev/null 2>&1 || true
-if [ "$(uname -s)" = "Darwin" ]; then launchctl bootout "gui/$(id -u)/com.tryfriday.linked" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.tryfriday.linked.plist" >/dev/null 2>&1 || true; fi
+  const service = `systemctl --user disable --now acode-linked.service >/dev/null 2>&1 || true
+if [ "$(uname -s)" = "Darwin" ]; then launchctl bootout "gui/$(id -u)/com.tryacode.linked" >/dev/null 2>&1 || launchctl unload "$HOME/Library/LaunchAgents/com.tryacode.linked.plist" >/dev/null 2>&1 || true; fi
 BIN="$DIR/node_modules/.bin/acode"
 [ -e "$BIN" ] || { say "ACODE_ERROR install"; exit 25; }
 LOG="$DIR/acode.log"
