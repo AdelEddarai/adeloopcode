@@ -5,7 +5,7 @@ import type { TabKind, TabSpec } from "./tab-layout.js";
  * there, and the tab kind that shows it. Git is a view of Changes; Preview is the Browser; Verify is the Check. Here, not in
  * tab-layout.ts, so the session screen's band menu has them without the tab groups' chunk.
  */
-export const VIEW_KIND: Readonly<Record<string, TabKind>> = { overview: "tasks", files: "changes", git: "changes", tree: "tree", pr: "pr", terminal: "terminal", preview: "browser", whiteboard: "whiteboard", verify: "check", canvas: "canvas" };
+export const VIEW_KIND: Readonly<Record<string, TabKind>> = { overview: "tasks", files: "changes", git: "changes", tree: "tree", pr: "pr", terminal: "terminal", preview: "browser", whiteboard: "whiteboard", notebook: "notebook", verify: "check", canvas: "canvas" };
 
 /**
  * Opening something as a tab in a session's tab groups (TabGroups.tsx; Arun, 2026-12-05, Orca's tabs): a file named in the chat,

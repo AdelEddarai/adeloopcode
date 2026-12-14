@@ -1168,7 +1168,13 @@ export function SessionView({
                   } catch {
                     // A preference.
                   }
-                  openTab({ sid, spec: { kind: kind as never }, where: "beside", queue: true });
+                  openTab({
+                    sid,
+                    // A notebook by path, as files are: the menu's Jupyter opens (or starts) notebook.ipynb in this folder.
+                    spec: kind === "notebook" ? ({ kind: "notebook", key: "notebook.ipynb" } as never) : ({ kind: kind as never } as never),
+                    where: "beside",
+                    queue: true,
+                  });
                 },
               }
             : {}),
@@ -2029,7 +2035,7 @@ function TopBar({
               </button>
             }
           >
-            <ViewsMenu sid={sid} files={view.files} working={view.working} onView={view.views} />
+            <ViewsMenu sid={sid} files={view.files} working={view.working} onView={view.views} identity={identity} />
           </Suspense>
         )}
         {!state.options.team && !view.views && (() => {

@@ -1,0 +1,104 @@
+// The notebook model (notebook.ts): nbformat round trips, kernel naming, and the cell diffs the panel shows for
+// what an agent edited. The kernel itself is exercised against a real Jupyter server by hand / smoke script.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { cellKey, diffCells, isNotebookPath, kernelNameOf, lineDiff, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+
+const sample = JSON.stringify({
+  cells: [
+    { cell_type: "markdown", id: "m1", metadata: {}, source: ["# Title\n", "text"] },
+    { cell_type: "code", id: "c1", execution_count: 3, metadata: { tags: ["keep"] }, outputs: [{ output_type: "stream", name: "stdout", text: ["hi\n"] }], source: ["x = 1\n", "print(x)"], custom: 7 },
+    { cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: "y = 2" },
+  ],
+  metadata: { kernelspec: { display_name: "Python 3", name: "python3" }, customDoc: true },
+  nbformat: 4,
+  nbformat_minor: 5,
+  orig_nbformat: 4,
+});
+
+test("parse: sources join, ids and unknown fields kept", () => {
+  const doc = parseNotebook(sample);
+  assert.equal(doc.cells.length, 3);
+  assert.equal(doc.cells[0]!.source, "# Title\ntext");
+  assert.equal(doc.cells[1]!.id, "c1");
+  assert.equal(doc.cells[1]!.source, "x = 1\nprint(x)");
+  assert.equal(doc.cells[1]!.execution_count, 3);
+  assert.equal(doc.cells[1]!.extra.custom, 7);
+  assert.equal(doc.extra.orig_nbformat, 4);
+  assert.equal((doc.metadata as { customDoc?: boolean }).customDoc, true);
+  assert.equal(kernelNameOf(doc), "python3");
+  assert.equal(kernelNameOf(newNotebook("python3")), "python3");
+  assert.equal(kernelNameOf({ ...doc, metadata: {} }), "python3", "no kernelspec still names python3");
+});
+
+test("round trip: serialize then parse keeps sources, outputs and extras", () => {
+  const doc = parseNotebook(sample);
+  const back = parseNotebook(serializeNotebook(doc));
+  assert.deepEqual(back.cells.map((c) => c.source), doc.cells.map((c) => c.source));
+  assert.equal(back.cells[1]!.extra.custom, 7);
+  assert.equal(back.cells[1]!.outputs![0]!.text![0], "hi\n");
+  assert.equal(back.extra.orig_nbformat, 4);
+  assert.deepEqual(back.cells[1]!.metadata, { tags: ["keep"] });
+});
+
+test("non-notebooks are refused plainly", () => {
+  assert.throws(() => parseNotebook("{}"), /not a notebook/);
+  assert.throws(() => parseNotebook("nope"), /JSON/);
+  assert.ok(isNotebookPath("analysis.ipynb"));
+  assert.ok(isNotebookPath("dir/A.IPYNB"));
+  assert.ok(!isNotebookPath("a.py"));
+});
+
+test("line diff: head, tail and one changed line", () => {
+  assert.deepEqual(lineDiff("a\nb\nc", "a\nx\nc"), [
+    { kind: "same", text: "a" },
+    { kind: "del", text: "b" },
+    { kind: "add", text: "x" },
+    { kind: "same", text: "c" },
+  ]);
+  assert.deepEqual(lineDiff("same", "same"), [{ kind: "same", text: "same" }]);
+  assert.deepEqual(lineDiff("", "new"), [
+    { kind: "del", text: "" },
+    { kind: "add", text: "new" },
+  ]);
+});
+
+test("cell diff: by id first, then place; new cells are added", () => {
+  const before = parseNotebook(sample).cells;
+  const after = parseNotebook(sample).cells;
+  after[1] = { ...after[1]!, source: "x = 2\nprint(x)" };
+  after.push({ cell_type: "code", id: "new1", source: "z = 3", metadata: {}, execution_count: null, outputs: [], extra: {} });
+  const diffs = diffCells(before, after);
+  assert.equal(diffs[0]!.status, "same");
+  assert.equal(diffs[1]!.status, "changed");
+  assert.equal(diffs[3]!.status, "added");
+  // Outputs alone are not an edit.
+  const rerun = parseNotebook(sample).cells;
+  rerun[1] = { ...rerun[1]!, outputs: [{ output_type: "stream", name: "stdout", text: "again" }] };
+  assert.equal(diffCells(before, rerun)[1]!.status, "same");
+  // A cell with a new id at an old place is added, not a rewrite of the cell it replaced.
+  const swapped = parseNotebook(sample).cells;
+  swapped[0] = { cell_type: "markdown", id: "fresh", source: "# Other", metadata: {}, extra: {} };
+  assert.equal(diffCells(before, swapped)[0]!.status, "added");
+  assert.equal(cellKey(before[2]!, 2), "idx:2");
+  assert.equal(cellKey(before[0]!, 0), "m1");
+});
+
+test("ansi is stripped for flat output colours", () => {
+  assert.equal(stripAnsi("\x1b[31mred\x1b[0m plain"), "red plain");
+});
+
+test("mcp launch choice: uvx, then docker, then pip; commands carry the server's env", async () => {
+  const { chooseLauncher, jupyterMcpCommand } = await import("../src/notebook.js");
+  assert.equal(chooseLauncher({ uvx: true, docker: true, pip: true }), "uvx");
+  assert.equal(chooseLauncher({ uvx: false, docker: true, pip: true }), "docker");
+  assert.equal(chooseLauncher({ uvx: false, docker: false, pip: true }), "pip");
+  assert.equal(chooseLauncher({ uvx: false, docker: false, pip: false }), null);
+  const uvx = jupyterMcpCommand("http://127.0.0.1:8888", "tok", "uvx");
+  assert.equal(uvx.command, "uvx");
+  assert.deepEqual(uvx.args, ["jupyter-mcp-server@latest"]);
+  assert.equal(uvx.env.JUPYTER_TOKEN, "tok");
+  assert.equal(uvx.env.ALLOW_IMG_OUTPUT, "true");
+  assert.equal(jupyterMcpCommand("http://h:1", "", "pip").command, "jupyter-mcp-server");
+  assert.equal(jupyterMcpCommand("http://h:1", "", "pip").env.JUPYTER_TOKEN, undefined, "no token, no env entry");
+});

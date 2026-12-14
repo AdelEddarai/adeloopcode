@@ -290,7 +290,7 @@ test("a chat is kept with its link; one without a link, or of this thread, is dr
 
 // ── the side panel's views as tabs, pinned seams and the panel's layout carried over (Arun, 2026-12-05: "layout stuff ... like orca") ──
 
-import { adoptPanel, CHAT_MIN, even, GROUP_MIN, KIND_NAME, need, panelWas, resizeTo, VIEW_KIND, VIEW_MENU } from "../src/client/tab-layout.js";
+import { adoptPanel, CHAT_MIN, even, GROUP_MIN, KIND_ICON, KIND_NAME, need, panelWas, resizeTo, TAB_KINDS, VIEW_KIND, VIEW_MENU } from "../src/client/tab-layout.js";
 
 const store = (o: Record<string, string>) => (k: string) => o[k] ?? null;
 
@@ -299,6 +299,11 @@ test("every side panel view is a tab kind of its own, one of each, named as the 
   assert.equal(VIEW_KIND.git, "changes", "Git is a view of Changes");
   assert.equal(VIEW_KIND.preview, "browser");
   assert.equal(VIEW_KIND.whiteboard, "whiteboard");
+  assert.equal(VIEW_KIND.notebook, "notebook");
+  // Notebook tabs are files by path (one per .ipynb, like file tabs), with the Jupyter mark; the menu item for them is
+  // gated on the Jupyter connection in TabGroups, so VIEW_MENU itself stays connection-free.
+  assert.ok(TAB_KINDS.includes("notebook"));
+  assert.equal(KIND_ICON.notebook, "notebook");
   // Thread first (Arun, 2026-12-05: "we need to make this very easy to navigate and find!!!!").
   assert.deepEqual([...VIEW_MENU], ["card", "tasks", "changes", "pr", "terminal", "browser", "whiteboard", "tree", "check"]);
   assert.deepEqual(VIEW_MENU.map((k) => KIND_NAME[k as keyof typeof KIND_NAME]), ["Thread", "Tasks", "Changes", "Pull request", "Terminal", "Browser", "Board", "Files", "Check"]);

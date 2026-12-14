@@ -1,0 +1,152 @@
+/* The notebook panel (NotebookPanel.tsx): cells in the app's flat voice — hairline separators, mono gutters with
+   In/Out counts, outputs under the cell that made them. Agent-edited cells carry their source diff inline.
+   All classes are nb- prefixed so nothing else in the app's stylesheets can collide with the panel. */
+
+.nb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg, #fafaf9);
+  color: var(--ink, #1a1a1a);
+  --nb-line: var(--border, rgba(0, 0, 0, 0.1));
+  --nb-muted: var(--text-muted, rgba(0, 0, 0, 0.55));
+  --nb-hover: color-mix(in srgb, var(--ink, #171717) 6%, transparent);
+  --nb-add: color-mix(in srgb, #12805c 12%, transparent);
+  --nb-add-ink: #12805c;
+  --nb-del: color-mix(in srgb, #d92d20 10%, transparent);
+  --nb-del-ink: #b42318;
+}
+.nb-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--nb-line);
+  background: var(--surface, #ffffff);
+}
+.nb-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 550; white-space: nowrap; }
+.nb-title svg { flex: none; color: var(--nb-muted); }
+.nb-dir { color: var(--nb-muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.nb-sp { flex: 1; }
+.nb-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 3px 9px; border: 1px solid var(--nb-line); border-radius: 999px;
+  font-size: 11.5px; color: var(--nb-muted); background: var(--bg, #fafaf9); white-space: nowrap;
+}
+.nb-chip-agent { color: var(--ink, #1a1a1a); }
+.nb-chip-btn {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 550; color: var(--ink, #1a1a1a);
+  background: color-mix(in srgb, var(--ink, #171717) 9%, transparent);
+}
+.nb-chip-btn:hover { background: color-mix(in srgb, var(--ink, #171717) 14%, transparent); }
+.nb-kernel { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 12px; color: var(--nb-muted); white-space: nowrap; }
+.nb-kernel i { width: 8px; height: 8px; border-radius: 50%; background: var(--nb-muted); flex: none; }
+.nb-kernel.is-idle i { background: #12805c; }
+.nb-kernel.is-busy i, .nb-kernel.is-starting i { background: #f79009; }
+.nb-kernel.is-dead i { background: #d92d20; }
+.nb-spec {
+  flex: none; height: 28px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid var(--nb-line); background: var(--surface, #ffffff); color: var(--ink, #1a1a1a); font-size: 12px;
+}
+.nb-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; height: 28px; padding: 0 11px;
+  border: 1px solid var(--nb-line); border-radius: 7px; background: var(--surface, #ffffff);
+  color: var(--ink, #1a1a1a); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+}
+.nb-btn:hover:not(:disabled) { background: var(--nb-hover); }
+.nb-btn:disabled { opacity: 0.45; cursor: default; }
+.nb-btn:focus-visible, .nb-run:focus-visible, .nb-mini:focus-visible, .nb-spec:focus-visible, .nb-chip-btn:focus-visible {
+  outline: 2px solid var(--ink, #171717); outline-offset: 1px;
+}
+
+.nb-errline {
+  flex: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px;
+  border-bottom: 1px solid var(--nb-line); background: var(--nb-del);
+  color: var(--nb-del-ink); font-size: 12.5px;
+}
+.nb-err { align-items: center; justify-content: center; gap: 12px; }
+.nb-err p { margin: 0; color: var(--nb-del-ink); font-size: 13px; }
+.nb-wait { background: var(--bg, #fafaf9); }
+
+.nb-cells { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 20px; }
+.nb-cell {
+  display: flex; gap: 10px; max-width: 880px; margin: 0 auto 14px;
+  padding: 8px 10px 6px; border-radius: 10px;
+}
+.nb-cell:hover { background: color-mix(in srgb, var(--ink, #171717) 3%, transparent); }
+.nb-cell.nb-changed { background: color-mix(in srgb, #f79009 7%, transparent); }
+.nb-cell.is-running { background: color-mix(in srgb, #175cd3 6%, transparent); }
+.nb-gutter { flex: none; width: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 7px; }
+.nb-in { font: 11px/1.4 var(--mono, ui-monospace, monospace); color: var(--nb-muted); white-space: nowrap; }
+.nb-mdmark { font: 500 11px/1.4 var(--mono, ui-monospace, monospace); color: var(--nb-muted); }
+.nb-run {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px;
+  border: 1px solid var(--nb-line); background: var(--surface, #ffffff);
+  color: var(--ink, #1a1a1a); font-size: 10px; line-height: 1;
+}
+.nb-run:hover:not(:disabled) { background: var(--nb-hover); }
+.nb-run:disabled { opacity: 0.4; cursor: default; }
+.nb-main { flex: 1 1 auto; min-width: 0; }
+.nb-cell .cm-editor { max-height: 340px; border-radius: 8px; }
+.nb-cell .cm-scroller { overflow: auto; }
+.nb-src, .nb-textarea {
+  margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface, #ffffff);
+  border: 1px solid var(--nb-line); font: 12.5px/1.55 var(--mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.nb-textarea { width: 100%; box-sizing: border-box; resize: vertical; color: inherit; }
+.nb-md { padding: 2px 4px; border-radius: 8px; cursor: text; }
+.nb-md:hover { background: var(--nb-hover); }
+
+/* The agent's edit, inline under the cell it changed: only the differing lines. */
+.nb-diff { margin-top: 8px; border: 1px solid var(--nb-line); border-radius: 8px; overflow: hidden; font: 12px/1.55 var(--mono, ui-monospace, monospace); }
+.nb-diffrow { display: flex; gap: 8px; padding: 1px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb-diffrow span { flex: none; width: 10px; text-align: center; user-select: none; }
+.nb-diffrow.is-add { background: var(--nb-add); color: var(--nb-add-ink); }
+.nb-diffrow.is-del { background: var(--nb-del); color: var(--nb-del-ink); }
+.nb-added { margin-top: 6px; font-size: 11.5px; font-weight: 550; color: #b54708; }
+
+.nb-outs { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.nb-out { display: flex; gap: 8px; align-items: flex-start; }
+.nb-outlabel { flex: none; width: 56px; padding-top: 5px; text-align: right; font: 11px/1.4 var(--mono, ui-monospace, monospace); color: var(--nb-muted); }
+.nb-stream, .nb-error {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding: 7px 10px; border-radius: 8px;
+  font: 12px/1.6 var(--mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.nb-stream { background: color-mix(in srgb, var(--ink, #171717) 4%, transparent); color: var(--ink-2, var(--ink, #1a1a1a)); }
+.nb-stream.is-err { color: var(--nb-del-ink); }
+.nb-error { background: var(--nb-del); color: var(--nb-del-ink); }
+.nb-img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--nb-line); background: #ffffff; }
+.nb-out-html { overflow-x: auto; padding: 2px 4px; }
+.nb-out-html table { border-collapse: collapse; font-size: 12.5px; }
+.nb-out-html th, .nb-out-html td { padding: 4px 10px; border: 1px solid var(--nb-line); text-align: right; }
+.nb-out-html th { background: var(--nb-hover); font-weight: 550; text-align: left; }
+.nb-out-html img, .nb-out-html svg { max-width: 100%; height: auto; }
+
+.nb-cell-acts { display: flex; align-items: center; gap: 8px; margin-top: 5px; min-height: 20px; }
+.nb-dirty { font-size: 11px; color: #b54708; font-weight: 550; }
+.nb-mini {
+  all: unset; box-sizing: border-box; cursor: pointer; margin-left: auto;
+  padding: 2px 8px; border-radius: 6px; font-size: 11.5px; color: var(--nb-muted);
+  opacity: 0; transition: opacity 0.12s ease;
+}
+.nb-cell:hover .nb-mini, .nb-mini:focus-visible { opacity: 1; }
+.nb-mini:hover { background: var(--nb-hover); color: var(--ink, #1a1a1a); }
+.nb-mini:disabled { opacity: 0.35; cursor: default; }
+.nb-mini + .nb-mini { margin-left: 0; }
+
+.nb-add {
+  flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 16px 14px; border-top: 1px solid var(--nb-line); background: var(--surface, #ffffff);
+}
+.nb-note { font-size: 12px; color: var(--nb-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-mini { transition: none; }
+}

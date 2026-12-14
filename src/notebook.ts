@@ -1,0 +1,201 @@
+/**
+ * The notebook model (NotebookPanel.tsx): an .ipynb parsed into cells a person and an agent both work on, and the
+ * cell-by-cell source diff that shows what the agent changed since the notebook was last seen whole.
+ *
+ * Pure and dependency-free, like the whiteboard's geometry: nbformat in, nbformat out, unknown fields on a cell or the
+ * document carried through untouched so a round trip never loses what another tool wrote there (metadata, attachments,
+ * cell tags). Sources normalise to one string here; they go back as line arrays, the nbformat convention.
+ */
+
+export interface NbOutput {
+  output_type?: string;
+  name?: string;
+  text?: string | string[];
+  ename?: string;
+  evalue?: string;
+  traceback?: string[];
+  data?: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
+  execution_count?: number | null;
+  [key: string]: unknown;
+}
+
+export interface NbCell {
+  /** nbformat 4.5 cell id, when the file has one. The diff matches on it first. */
+  id?: string;
+  cell_type: "code" | "markdown" | "raw";
+  source: string;
+  metadata: Record<string, unknown>;
+  execution_count?: number | null;
+  outputs?: NbOutput[];
+  /** Everything else the cell carried, kept verbatim for the way back out. */
+  extra: Record<string, unknown>;
+}
+
+export interface NbDoc {
+  cells: NbCell[];
+  metadata: Record<string, unknown>;
+  nbformat: number;
+  nbformat_minor: number;
+  /** Document-level fields beyond the four above, kept verbatim. */
+  extra: Record<string, unknown>;
+}
+
+export const isNotebookPath = (path: string): boolean => /\.ipynb$/i.test(path);
+
+const asLines = (v: unknown): string => (Array.isArray(v) ? v.map((x) => String(x)).join("") : typeof v === "string" ? v : "");
+
+const toLines = (s: string): string[] => (s ? (s.match(/[^\n]*\n|[^\n]+$/g) ?? []) : []);
+
+/** A document's kernel, as its metadata names it; python3 when it names none. */
+export function kernelNameOf(doc: NbDoc): string {
+  const k = (doc.metadata as { kernelspec?: { name?: unknown } }).kernelspec?.name;
+  return typeof k === "string" && k ? k : "python3";
+}
+
+/** Parse notebook JSON text. Throws with the JSON error when it is not a notebook at all. */
+export function parseNotebook(text: string): NbDoc {
+  const raw = JSON.parse(text) as Record<string, unknown>;
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.cells)) throw new Error("This file is not a notebook (no cells in it).");
+  const { cells, metadata, nbformat, nbformat_minor, ...extra } = raw;
+  return {
+    cells: (cells as Record<string, unknown>[]).map((c) => {
+      const { id, cell_type, source, metadata: cm, execution_count, outputs, ...rest } = c;
+      return {
+        ...(typeof id === "string" ? { id } : {}),
+        cell_type: (cell_type === "markdown" || cell_type === "raw" ? cell_type : "code") as NbCell["cell_type"],
+        source: asLines(source),
+        metadata: (cm && typeof cm === "object" ? cm : {}) as Record<string, unknown>,
+        ...(cell_type === "code" ? { execution_count: typeof execution_count === "number" ? execution_count : null, outputs: (Array.isArray(outputs) ? outputs : []) as NbOutput[] } : {}),
+        extra: rest,
+      };
+    }),
+    metadata: (metadata && typeof metadata === "object" ? metadata : {}) as Record<string, unknown>,
+    nbformat: typeof nbformat === "number" ? nbformat : 4,
+    nbformat_minor: typeof nbformat_minor === "number" ? nbformat_minor : 5,
+    extra,
+  };
+}
+
+/** The notebook text for `doc`: every field the model does not hold written back as it was read. */
+export function serializeNotebook(doc: NbDoc): string {
+  const out: Record<string, unknown> = {
+    ...doc.extra,
+    cells: doc.cells.map((c) => ({
+      ...c.extra,
+      ...(c.id ? { id: c.id } : {}),
+      cell_type: c.cell_type,
+      source: toLines(c.source),
+      metadata: c.metadata,
+      ...(c.cell_type === "code" ? { execution_count: c.execution_count ?? null, outputs: c.outputs ?? [] } : {}),
+    })),
+    metadata: doc.metadata,
+    nbformat: doc.nbformat,
+    nbformat_minor: doc.nbformat_minor,
+  };
+  return `${JSON.stringify(out, null, 1)}\n`;
+}
+
+/** A fresh notebook: one empty code cell, named for the kernel it will run on. */
+export function newNotebook(kernel = "python3"): NbDoc {
+  return {
+    cells: [{ cell_type: "code", source: "", metadata: {}, execution_count: null, outputs: [], extra: {} }],
+    metadata: { kernelspec: { display_name: "Python 3", language: "python", name: kernel }, language_info: { name: "python" } },
+    nbformat: 4,
+    nbformat_minor: 5,
+    extra: {},
+  };
+}
+
+/** The cell's stable key for diffing and React lists: its id when it has one, else its place. */
+export const cellKey = (cell: NbCell, index: number): string => cell.id ?? `idx:${index}`;
+
+export type DiffRow = { kind: "same" | "add" | "del"; text: string };
+
+/** Line diff of two sources: common head and tail taken as same, the middle by longest common subsequence. */
+export function lineDiff(before: string, after: string): DiffRow[] {
+  if (before === after) return after.split("\n").map((text) => ({ kind: "same" as const, text }));
+  const a = before.split("\n");
+  const b = after.split("\n");
+  let lo = 0;
+  while (lo < a.length && lo < b.length && a[lo] === b[lo]) lo++;
+  let aHi = a.length, bHi = b.length;
+  while (aHi > lo && bHi > lo && a[aHi - 1] === b[bHi - 1]) {
+    aHi--;
+    bHi--;
+  }
+  const rows: DiffRow[] = a.slice(0, lo).map((text) => ({ kind: "same", text }));
+  const ma = a.slice(lo, aHi);
+  const mb = b.slice(lo, bHi);
+  if (ma.length * mb.length > 60_000) {
+    for (const text of ma) rows.push({ kind: "del", text });
+    for (const text of mb) rows.push({ kind: "add", text });
+  } else {
+    // LCS over the differing middle.
+    const dp: number[][] = Array.from({ length: ma.length + 1 }, () => new Array<number>(mb.length + 1).fill(0));
+    for (let i = ma.length - 1; i >= 0; i--)
+      for (let j = mb.length - 1; j >= 0; j--) dp[i]![j] = ma[i] === mb[j] ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+    let i = 0, j = 0;
+    while (i < ma.length && j < mb.length) {
+      if (ma[i] === mb[j]) {
+        rows.push({ kind: "same", text: ma[i]! });
+        i++;
+        j++;
+      } else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) {
+        rows.push({ kind: "del", text: ma[i]! });
+        i++;
+      } else {
+        rows.push({ kind: "add", text: mb[j]! });
+        j++;
+      }
+    }
+    for (; i < ma.length; i++) rows.push({ kind: "del", text: ma[i]! });
+    for (; j < mb.length; j++) rows.push({ kind: "add", text: mb[j]! });
+  }
+  for (let k = aHi; k < a.length; k++) rows.push({ kind: "same", text: a[k]! });
+  return rows;
+}
+
+export type CellDiff =
+  | { status: "same" }
+  | { status: "changed"; rows: DiffRow[] }
+  | { status: "added" };
+
+/**
+ * What changed between two readings of a notebook, cell by cell, aligned to `after`'s cells: matched by cell id
+ * first (a moved cell is still itself), then by place. Only source counts — outputs changing is running, not editing.
+ */
+export function diffCells(before: NbCell[], after: NbCell[]): CellDiff[] {
+  const byId = new Map<string, NbCell>();
+  for (const c of before) if (c.id) byId.set(c.id, c);
+  return after.map((cell, i) => {
+    const prev = (cell.id ? byId.get(cell.id) : undefined) ?? before[i];
+    if (!prev || (prev.id && cell.id && prev.id !== cell.id && before[i]?.id !== cell.id && !byId.has(cell.id))) {
+      // No match by id and the cell at this place is a different cell that arrived: added here.
+      if (!prev || (cell.id && !byId.has(cell.id) && prev.id !== cell.id)) return { status: "added" } as CellDiff;
+    }
+    if (!prev) return { status: "added" };
+    if (prev.source === cell.source && prev.cell_type === cell.cell_type) return { status: "same" };
+    return { status: "changed", rows: lineDiff(prev.source, cell.source) };
+  });
+}
+
+/** ANSI colour escapes in kernel output: stripped for the panel's own flat colours. */
+export const stripAnsi = (s: string): string => s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
+
+/** How the Jupyter MCP server (Datalayer, BSD-3) is launched for agents: uvx first, then Docker, then a pip install. */
+export type McpLauncher = "uvx" | "docker" | "pip";
+
+/** The launcher to offer, from what this machine has. Pure, so the choice is tested without a machine. */
+export function chooseLauncher(has: { uvx: boolean; docker: boolean; pip: boolean }): McpLauncher | null {
+  return has.uvx ? "uvx" : has.docker ? "docker" : has.pip ? "pip" : null;
+}
+
+/** The stdio command + env that hands a Jupyter server to agents over MCP, per launcher. */
+export function jupyterMcpCommand(url: string, token: string, launcher: McpLauncher): { command: string; args: string[]; env: Record<string, string> } {
+  const env = { JUPYTER_URL: url, ...(token ? { JUPYTER_TOKEN: token } : {}), ALLOW_IMG_OUTPUT: "true" };
+  if (launcher === "uvx") return { command: "uvx", args: ["jupyter-mcp-server@latest"], env };
+  if (launcher === "docker")
+    return { command: "docker", args: ["run", "-i", "--rm", "-e", "JUPYTER_URL", "-e", "JUPYTER_TOKEN", "-e", "ALLOW_IMG_OUTPUT", "datalayer/jupyter-mcp-server:latest"], env };
+  return { command: "jupyter-mcp-server", args: [], env };
+}

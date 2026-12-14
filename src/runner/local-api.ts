@@ -24,6 +24,7 @@ import { holdAwake, knownModels, knownModelsAt, rememberModels, Runner, stayAtta
 import { autoUpdates, checkUpdates, setAutoUpdates, updateTool } from "./tool-updates.js";
 import { builtInKeys } from "./builtin-apps.js";
 import { addConnection, claudeCodeServers, fillDraft, nameFrom, parseConnection, readStore, removeConnection, retestConnection, setClaudeCodeShared, startSignin, updateConnection, viewOf, type Draft } from "./connections.js";
+import { jupyterConnect, jupyterDetect, jupyterInfo, jupyterStart, jupyterStop } from "./jupyter.js";
 import { askCli } from "./ask.js";
 import { preflightStatePath, runPreflightScript, tryPreflightScript } from "./preflight-script.js";
 import { prAct as prCommentAct, prComments, type PrAct as PrCommentAct } from "./pr-comments.js";
@@ -251,6 +252,12 @@ export const HOST_METHODS = [
   "connections.update",
   "connections.remove",
   "connections.claude",
+  // Jupyter on this computer (runner/jupyter.ts): detect, managed or own server, for the notebook panel and its Plugins connector.
+  "jupyter.info",
+  "jupyter.detect",
+  "jupyter.start",
+  "jupyter.connect",
+  "jupyter.stop",
   "connections.signin",
   // A server's own screen for one of its tools (MCP Apps, mcp-apps.ts), and its tools called from that screen once the person says yes.
   "mcpapp.screen",
@@ -1181,6 +1188,17 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "connections.claude":
       await setClaudeCodeShared(params.on === true);
       return { ok: true };
+    // Jupyter on this computer (jupyter.ts): what is installed, ACode's own server or the person's, and the saved connection.
+    case "jupyter.info":
+      return jupyterInfo();
+    case "jupyter.detect":
+      return jupyterDetect();
+    case "jupyter.start":
+      return jupyterStart();
+    case "jupyter.connect":
+      return jupyterConnect(str(params.url, 2000), str(params.token, 400));
+    case "jupyter.stop":
+      return jupyterStop();
     case "tools.updates":
       return { auto: await autoUpdates(), tools: await checkUpdates() };
     case "tools.update": {

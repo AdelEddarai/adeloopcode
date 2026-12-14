@@ -12,6 +12,7 @@ import { hostApi } from "./local.js";
 import type { Identity } from "./storage.js";
 import { CustomizeSwitch, type CustomizeTab } from "./customize-switch.js";
 import { Directory, lineOf } from "./mcp-directory.js";
+import { JupyterConnect } from "./JupyterConnect.js";
 import "./mcp-servers.css";
 
 /**
@@ -86,6 +87,7 @@ export function McpServersPage({ identity, onTab }: { identity: Identity; /** Cu
       <div className="page-inner">
         <PageHeader title="Plugins" />
         <div className="msv">
+          <JupyterConnect identity={identity} servers={list?.servers ?? []} onChanged={load} />
           <Directory
             identity={identity}
             servers={list?.servers ?? null}

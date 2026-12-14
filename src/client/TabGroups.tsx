@@ -19,6 +19,7 @@ import { Icon, type IconName } from "./icons.js";
 import { ContextMenu, InlineEdit, MenuButton, placeCard, relTime, type MenuItem } from "./ui.js";
 import type { TabKit } from "./Workbench.js";
 import { shortcut } from "./Shortcuts.js";
+import { useJupyter } from "./jupyter-state.js";
 import { dragEnds } from "./drag-end.js";
 import { getMode } from "./ide/mode.js";
 import { pickVerify, useVerify } from "./verify-open.js";
@@ -130,6 +131,8 @@ export interface TabGroupsProps {
 
 export function TabGroups(p: TabGroupsProps) {
   const { sid } = p;
+  // Jupyter's menu entries show only once it is connected in Plugins (jupyter-state.ts): beside Board, where views live.
+  const jupyter = useJupyter(p.identity);
   const cardOn = !!p.views && p.card !== undefined;
   const [layout, setLayout] = useState<L.Layout>(() => {
     const read = (k: string) => localStorage.getItem(k);
@@ -380,6 +383,7 @@ export function TabGroups(p: TabGroupsProps) {
     { label: "Browser", icon: "globe", ...(pageFront(gid) ? { hint: shortcut("⌘T") } : {}), onSelect: () => openSpec({ kind: "browser", fresh: true }, { where: viewAt(gid, "browser") }) },
     { label: "Terminal", icon: "terminal", onSelect: () => openSpec({ kind: "terminal" }, { where: viewAt(gid, "terminal") }) },
     { label: "Board", icon: "pencil", onSelect: () => openSpec({ kind: "whiteboard" }, { where: viewAt(gid, "whiteboard") }) },
+    ...(jupyter.connected ? [{ label: "Jupyter", icon: "notebook" as const, onSelect: () => openSpec({ kind: "notebook", key: "notebook.ipynb" }, { where: viewAt(gid, "notebook") }) }] : []),
     { heading: "" },
     { label: "Tasks", icon: KIND_ICON.tasks, onSelect: () => openSpec({ kind: "tasks" }, { where: viewAt(gid, "tasks") }) },
     { label: "Changes", icon: "list", onSelect: () => openSpec({ kind: "changes" }, { where: viewAt(gid, "changes") }) },
@@ -405,6 +409,7 @@ export function TabGroups(p: TabGroupsProps) {
       return r?.alias || titles[t.id]?.title || r?.title || "Thread";
     }
     if (t.kind === "file") return baseName(t.key);
+    if (t.kind === "notebook") return baseName(t.key);
     if (t.kind === "diff") return `${baseName(t.key)} (diff)`;
     if (t.kind === "browser") return titles[t.id]?.title || hostLabel(titles[t.id]?.url || t.url) || "New tab";
     return KIND_NAME[t.kind];
@@ -671,7 +676,10 @@ export function TabGroups(p: TabGroupsProps) {
     events: p.events,
     me: p.me,
     send: p.send,
-    openFile: (path: string, line?: number) => openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" }),
+    openFile: (path: string, line?: number) =>
+      /\.ipynb$/i.test(path)
+        ? openSpec({ kind: "notebook", key: path }, { where: "beside" })
+        : openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" }),
     onPanel: p.onPanel,
     openView: (k: L.TabKind) => openSpec({ kind: k }, { where: "beside" }),
     ...(p.tasksTop ? { tasksTop: p.tasksTop } : {}),
@@ -1032,17 +1040,18 @@ export function TabGroups(p: TabGroupsProps) {
  * button, a menu of the views, each with what its panel said on it (the files changed, a dot while the agents work). The one picked
  * opens, or comes forward, as a tab in the group beside the chat. Here, in the groups' chunk, so the session screen doesn't carry it.
  */
-export function ViewsMenu({ sid, files, working, onView }: { sid: string; files: number; working: boolean; onView: (k: L.TabKind) => void }) {
+export function ViewsMenu({ sid, files, working, onView, identity }: { sid: string; files: number; working: boolean; onView: (k: L.TabKind) => void; /** For Jupyter's connected state (jupyter-state.ts); absent, its item stays hidden. */ identity?: Identity | null }) {
   // The Thread tab's group, collapsed or open (Arun, 2026-12-05: "ok i think it should be opened by default but also collapsable as
   // well..."). One press closes it and one opens it again, as the side panel button always did (Arun, 2026-12-05: "make it easier
   // for closing the side panels", where closing took its menu and the last item in it). The views are a right click away here, and
   // in every group's +; Thread leads them ("we need to make this very easy to navigate and find!!!!").
   const side = useSide(sid);
   const agents = useAgents();
+  const jupyter = useJupyter(identity);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const open = side.has && side.open;
-  const items = (): MenuItem[] =>
-    VIEW_MENU.map((k) => ({
+  const items = (): MenuItem[] => {
+    const list: MenuItem[] = VIEW_MENU.map((k) => ({
       label: KIND_NAME[k as keyof typeof KIND_NAME],
       icon: KIND_ICON[k as keyof typeof KIND_ICON],
       ...(k === "card" && agents.length ? { after: <Badge count={agents.length} max={99} className="tb-views-n" aria-label={`${agents.length} ${agents.length === 1 ? "agent" : "agents"}`} /> } : {}),
@@ -1050,6 +1059,13 @@ export function ViewsMenu({ sid, files, working, onView }: { sid: string; files:
       ...(k === "tasks" && working ? { live: true } : {}),
       onSelect: () => onView(k),
     }));
+    // Jupyter beside Board, only once connected in Plugins: an unconnected item would open a notebook that cannot run.
+    if (jupyter.connected) {
+      const at = list.findIndex((i) => i.label === "Board");
+      list.splice(at >= 0 ? at + 1 : list.length, 0, { label: "Jupyter", icon: "notebook", onSelect: () => onView("notebook") });
+    }
+    return list;
+  };
   const dot = (working || (side.has && !open && files > 0)) && <i className="panel-tab-dot" />;
   // No Thread tab's group to close (a thread laid out without it): the views' menu, as before.
   if (!side.has)
