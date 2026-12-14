@@ -63,6 +63,8 @@ const PreviewPanel: typeof PreviewPanelType = (props) => (
     <PreviewLazy {...props} />
   </Suspense>
 );
+/** The whiteboard, likewise loaded only when first opened (Whiteboard.tsx): most sessions never sketch. */
+const WhiteboardLazy = lazy(() => import("./Whiteboard.js").then((m) => ({ default: m.WhiteboardPanel })));
 import { TasksPanel } from "./Tasks.js";
 import { UsagePanel } from "./UsagePanel.js";
 import { isLocal } from "./edition.js";
@@ -94,7 +96,7 @@ import { hideScreen, onScreenNow, onShowScreen, screenHidden, screensOn, useScre
  * sentence, not four panels to cross-reference.
  */
 export type Tab =
-  | "agents" | "overview" | "tree" | "files" | "git" | "pr" | "terminal" | "preview" | "usage" | "rules"
+  | "agents" | "overview" | "tree" | "files" | "git" | "pr" | "terminal" | "preview" | "whiteboard" | "usage" | "rules"
   // A crew mate's settings, in its own chat (Arun, 2026-11-13: "make the settings panel work like this").
   | "mate"
   // A room's profile, in the Crew room or a room (TeamControls.tsx RoomProfile).
@@ -110,7 +112,7 @@ export type Tab =
   ;
 
 export const TAB_LABEL: Record<Tab, string> = {
-  agents: "Agents", mate: "Profile", room: "Profile", thread: "Thread", screen: "Screen", canvas: "Canvas", verify: "Checks", overview: "Tasks", tree: "Files", files: "Changes", git: "Git", pr: "Pull request", terminal: "Terminal", preview: "Preview", usage: "Usage", rules: "Rules",
+  agents: "Agents", mate: "Profile", room: "Profile", thread: "Thread", screen: "Screen", canvas: "Canvas", verify: "Checks", overview: "Tasks", tree: "Files", files: "Changes", git: "Git", pr: "Pull request", terminal: "Terminal", preview: "Preview", whiteboard: "Board", usage: "Usage", rules: "Rules",
   ...(isLocal() ? { preview: "Browser" } : {}), // the agents browse in it too (local/desktop-browser.ts)
 };
 /** The panels in the side panel's card, in the order people reach for them. */
@@ -126,7 +128,7 @@ const MERGED: Partial<Record<Tab, Tab>> = { git: "files" };
 /** Tabs that come and go with what they show: opened from the chat, never from the + menu, never brought back after a reload. */
 const PASSING: ReadonlySet<Tab> = new Set<Tab>(["canvas", "verify"]);
 const offered = (t: string): t is Tab => t in TAB_LABEL && !GONE.has(t as Tab) && !MERGED[t as Tab] && !PASSING.has(t as Tab);
-const PANEL_ORDER: Tab[] = ["overview", "files", "pr", "terminal", "preview", "tree", ...(isLocal() ? [] : (["usage"] as Tab[]))];
+const PANEL_ORDER: Tab[] = ["overview", "files", "pr", "terminal", "preview", "whiteboard", "tree", ...(isLocal() ? [] : (["usage"] as Tab[]))];
 /** What each panel holds, under its name in the card. */
 
 const PANEL_SAYS: Record<Tab, string> = {
@@ -136,6 +138,7 @@ const PANEL_SAYS: Record<Tab, string> = {
   pr: "Its checks, reviews and merge, and ACode seeing it through",
   terminal: "A shell in the agents' folder",
   preview: "The app as it runs",
+  whiteboard: "Sketch a design and send it to the agent",
   tree: "The project's files, to open and read",
   agents: "Who is here and what each is doing",
   usage: "Tokens, limits and what each run cost",
@@ -149,7 +152,7 @@ const PANEL_SAYS: Record<Tab, string> = {
   ...(isLocal() ? { preview: "Your pages and the web, where the agents browse too" } : {}),
 };
 const TAB_ICON: Record<Tab, IconName> = {
-  agents: "agent", mate: "user", room: "users", thread: "chat", screen: "webBrowser", canvas: "image", verify: "check", overview: "list", tree: "folderOpen", files: "file", git: "gitBranch", pr: "gitPullRequest", terminal: "terminalSquare", preview: "play", usage: "chart", rules: "book",
+  agents: "agent", mate: "user", room: "users", thread: "chat", screen: "webBrowser", canvas: "image", verify: "check", overview: "list", tree: "folderOpen", files: "file", git: "gitBranch", pr: "gitPullRequest", terminal: "terminalSquare", preview: "play", whiteboard: "pencil", usage: "chart", rules: "book",
   ...(isLocal() ? { preview: "webBrowser" as IconName } : {}),
 };
 
@@ -233,7 +236,7 @@ export function SizedBody({ children, className = "" }: { children: ReactNode; c
 }
 
 /** Put away with CSS alone: Activity would take down their effects, and with them the webview's page and the xterm screen. */
-const CSS_ONLY = new Set<Tab>(["preview", "terminal"]);
+const CSS_ONLY = new Set<Tab>(["preview", "terminal", "whiteboard"]);
 
 /**
  * Every panel that has been looked at, kept for as long as the workbench is.
@@ -1250,6 +1253,12 @@ export function Workbench({
     const closeBrowser = () => (work ? (setBrowserOpen(false), onPick?.(tabs.includes("tree") ? "tree" : roomHere ? "room" : "mate")) : tabs.includes("preview") ? closeTab("preview") : onClose());
     if (which === "preview" && work) return <PreviewPanel headSlot={which === tab ? headSlot : which === second ? secondSlot : null} shown={on} identity={identity} cwd={null} sid={sid} invite={invite} send={send} onClose={closeBrowser} bare asNote={me.role === "viewer" || !canDrive} work suggest={sourcesIn(events, state).flatMap((x) => (x.url ? [{ url: x.url, title: x.title ?? "" }] : []))} />;
     if (which === "preview") return <PreviewPanel headSlot={which === tab ? headSlot : which === second ? secondSlot : null} shown={on} identity={identity} cwd={facts.uploaded ? null : (facts.repo?.path ?? null)} iosElsewhere={iosElsewhere} sid={sid} invite={invite} send={send} onClose={closeBrowser} bare onOutput={() => onTab("overview")} asNote={me.role === "viewer" || !canDrive} agents={browserAgents} proof={panelProof(browserAgents, events)} />;
+    if (which === "whiteboard")
+      return (
+        <Suspense fallback={null}>
+          <WhiteboardLazy sid={sid} invite={invite} identity={identity} send={send} shown={on} />
+        </Suspense>
+      );
     return (
       <TerminalPanel
         events={laneEvents}
