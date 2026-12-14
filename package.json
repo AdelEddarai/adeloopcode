@@ -28,6 +28,7 @@
     "cloud": "tsx src/cloud/main.ts",
     "desktop": "tsx scripts/build-local-desktop.mts && electron .",
     "desktop:dist": "tsx scripts/build-local-desktop.mts && electron-builder",
+    "stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stop-acode.ps1",
     "build:css": "tailwindcss -i src/client/styles/globals.css -o public/tailwind.css --minify",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test.mjs",
