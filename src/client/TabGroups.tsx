@@ -71,7 +71,7 @@ const roomOf = (l: L.Layout) => L.need(l, l.root, "row");
 const TAB_DRAG = "application/x-acode-tab";
 
 /** The side panel's views, the kinds of tab a band menu opens (the rest are files, diffs and threads). */
-const VIEW_KINDS: ReadonlySet<L.TabKind> = new Set<L.TabKind>(["browser", "terminal", "changes", "pr", "check", "tree", "tasks", "canvas"]);
+const VIEW_KINDS: ReadonlySet<L.TabKind> = new Set<L.TabKind>(["browser", "terminal", "whiteboard", "changes", "pr", "check", "tree", "tasks", "canvas"]);
 /** The side views that follow the thread with the keyboard (split-layout.tsx): the browser's pages and the Thread tab stay this thread's. */
 const FOLLOWS: ReadonlySet<L.TabKind> = new Set<L.TabKind>(["changes", "check", "tasks", "tree", "pr", "terminal"]);
 /** The width the side panel had, for a view opened in a group of its own beside the chat: as wide as the panel it replaces. */
@@ -379,6 +379,7 @@ export function TabGroups(p: TabGroupsProps) {
     // A new page each time, as a browser's new tab (⌘T where a page is in front).
     { label: "Browser", icon: "globe", ...(pageFront(gid) ? { hint: shortcut("⌘T") } : {}), onSelect: () => openSpec({ kind: "browser", fresh: true }, { where: viewAt(gid, "browser") }) },
     { label: "Terminal", icon: "terminal", onSelect: () => openSpec({ kind: "terminal" }, { where: viewAt(gid, "terminal") }) },
+    { label: "Board", icon: "pencil", onSelect: () => openSpec({ kind: "whiteboard" }, { where: viewAt(gid, "whiteboard") }) },
     { heading: "" },
     { label: "Tasks", icon: KIND_ICON.tasks, onSelect: () => openSpec({ kind: "tasks" }, { where: viewAt(gid, "tasks") }) },
     { label: "Changes", icon: "list", onSelect: () => openSpec({ kind: "changes" }, { where: viewAt(gid, "changes") }) },
@@ -1084,7 +1085,7 @@ export function ViewsMenu({ sid, files, working, onView }: { sid: string; files:
 
 /** The side views' tabs that go to their icon and count in a narrow group, the name on hover, rather than cut to "Chan…". */
 // Not the Thread tab: its name always shows, so it is easy to find (2026-12-05 review).
-const SHORT = new Set<L.TabKind>(["changes", "tasks", "terminal", "tree", "pr", "check"]);
+const SHORT = new Set<L.TabKind>(["changes", "tasks", "terminal", "whiteboard", "tree", "pr", "check"]);
 
 /**
  * Whether a bar's side views go short: when its tabs at their whole names don't fit beside its buttons. Each tab's whole width is

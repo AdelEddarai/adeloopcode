@@ -295,12 +295,13 @@ import { adoptPanel, CHAT_MIN, even, GROUP_MIN, KIND_NAME, need, panelWas, resiz
 const store = (o: Record<string, string>) => (k: string) => o[k] ?? null;
 
 test("every side panel view is a tab kind of its own, one of each, named as the panel named it", () => {
-  for (const panel of ["overview", "files", "git", "tree", "pr", "terminal", "preview", "verify", "canvas"]) assert.ok(VIEW_KIND[panel], panel);
+  for (const panel of ["overview", "files", "git", "tree", "pr", "terminal", "preview", "whiteboard", "verify", "canvas"]) assert.ok(VIEW_KIND[panel], panel);
   assert.equal(VIEW_KIND.git, "changes", "Git is a view of Changes");
   assert.equal(VIEW_KIND.preview, "browser");
+  assert.equal(VIEW_KIND.whiteboard, "whiteboard");
   // Thread first (Arun, 2026-12-05: "we need to make this very easy to navigate and find!!!!").
-  assert.deepEqual([...VIEW_MENU], ["card", "tasks", "changes", "pr", "terminal", "browser", "tree", "check"]);
-  assert.deepEqual(VIEW_MENU.map((k) => KIND_NAME[k as keyof typeof KIND_NAME]), ["Thread", "Tasks", "Changes", "Pull request", "Terminal", "Browser", "Files", "Check"]);
+  assert.deepEqual([...VIEW_MENU], ["card", "tasks", "changes", "pr", "terminal", "browser", "whiteboard", "tree", "check"]);
+  assert.deepEqual(VIEW_MENU.map((k) => KIND_NAME[k as keyof typeof KIND_NAME]), ["Thread", "Tasks", "Changes", "Pull request", "Terminal", "Browser", "Board", "Files", "Check"]);
   let l = initial(SID);
   // The browser's pages aside: each its own tab (the band's Browser brings back the one used last).
   for (const k of VIEW_MENU) l = open(l, k === "browser" ? { kind: k } : { kind: k, key: "anything" }, { where: "beside" });

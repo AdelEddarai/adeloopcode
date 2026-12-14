@@ -16,6 +16,7 @@ import { panelAgents, panelProof } from "./browser/panel-agents.js";
 const PrPanel = lazy(() => import("./PrPanel.js").then((m) => ({ default: m.PrPanel })));
 const VerifyPane = lazy(() => import("./VerifyPane.js").then((m) => ({ default: m.VerifyPane })));
 const CanvasPane = lazy(() => import("./canvas-pane.js").then((m) => ({ default: m.CanvasPane })));
+const WhiteboardPanel = lazy(() => import("./Whiteboard.js").then((m) => ({ default: m.WhiteboardPanel })));
 
 /**
  * What a tab group's tab shows, for every kind but the chat (TabGroups.tsx; Arun, 2026-12-05: "reuse existing components, do not
@@ -191,6 +192,12 @@ export default function TabBody({ tab, ctx }: { tab: Tab; ctx: BodyCtx }) {
       return <BrowserBody tab={tab} ctx={ctx} cwd={state.upload && !engine ? null : cwd} asNote={me.role === "viewer" || !canDrive} />;
     case "terminal":
       return <TerminalPanel events={events} onClose={ctx.close} bare send={send} canRun={canDrive} {...(cwd ? { cwd } : {})} sid={sid} invite={invite} onOpenFile={ctx.openFile} />;
+    case "whiteboard":
+      return (
+        <Suspense fallback={null}>
+          <WhiteboardPanel sid={sid} invite={invite} identity={identity} send={send} shown={ctx.shown} />
+        </Suspense>
+      );
     case "changes":
       return (
         <ChangesPanel

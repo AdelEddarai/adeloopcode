@@ -15,15 +15,15 @@ import { VIEW_KIND } from "./tab-open.js";
 import type { IconName } from "./icons.js";
 export { VIEW_KIND } from "./tab-open.js";
 
-export type TabKind = "thread" | "chat" | "file" | "diff" | "browser" | "terminal" | "changes" | "pr" | "check" | "tree" | "tasks" | "canvas" | "card";
-export const TAB_KINDS: readonly TabKind[] = ["thread", "chat", "file", "diff", "browser", "terminal", "changes", "pr", "check", "tree", "tasks", "canvas", "card"];
+export type TabKind = "thread" | "chat" | "file" | "diff" | "browser" | "terminal" | "whiteboard" | "changes" | "pr" | "check" | "tree" | "tasks" | "canvas" | "card";
+export const TAB_KINDS: readonly TabKind[] = ["thread", "chat", "file", "diff", "browser", "terminal", "whiteboard", "changes", "pr", "check", "tree", "tasks", "canvas", "card"];
 
 /**
  * One of a kind per layout: the side panel's pieces keep one of each per session (the shells). Not the browser: each of its pages is
  * a tab of its own (Arun, 2026-12-05: "make it easier for handling multiple yk urls", plan approved with "build em boss"), keyed
  * b1, b2… (newPageKey), named by its page, closed, dragged and split like any other tab.
  */
-const SINGLE: ReadonlySet<TabKind> = new Set<TabKind>(["terminal", "changes", "pr", "check", "tree", "tasks", "canvas", "card"]);
+const SINGLE: ReadonlySet<TabKind> = new Set<TabKind>(["terminal", "whiteboard", "changes", "pr", "check", "tree", "tasks", "canvas", "card"]);
 
 /** The key of the one Browser tab kept before each page was a tab: read back, it becomes its pages (adoptPages). */
 export const LEGACY_PAGE = "browser";
@@ -150,10 +150,10 @@ function resolve(l: Layout, spec: TabSpec): TabSpec {
 }
 
 /** The views a thread's band menu offers, in the side panel's order (Workbench.tsx PANEL_ORDER), the check after them. */
-export const VIEW_MENU: readonly TabKind[] = ["card", "tasks", "changes", "pr", "terminal", "browser", "tree", "check"];
+export const VIEW_MENU: readonly TabKind[] = ["card", "tasks", "changes", "pr", "terminal", "browser", "whiteboard", "tree", "check"];
 /** Each kind of tab's mark and, for the one-of-a-kind ones, its name: on its tab, in + and in the band's menu alike. */
-export const KIND_ICON: Record<Exclude<TabKind, "thread">, IconName> = { chat: "compose", file: "file", diff: "file", browser: "globe", terminal: "terminal", changes: "list", pr: "gitPullRequest", check: "check", tree: "folderOpen", tasks: "kanban", canvas: "image", card: "threadCard" };
-export const KIND_NAME: Record<Exclude<TabKind, "thread" | "chat" | "file" | "diff">, string> = { browser: "Browser", terminal: "Terminal", changes: "Changes", pr: "Pull request", check: "Check", tree: "Files", tasks: "Tasks", canvas: "Canvas", card: "Thread" };
+export const KIND_ICON: Record<Exclude<TabKind, "thread">, IconName> = { chat: "compose", file: "file", diff: "file", browser: "globe", terminal: "terminal", whiteboard: "pencil", changes: "list", pr: "gitPullRequest", check: "check", tree: "folderOpen", tasks: "kanban", canvas: "image", card: "threadCard" };
+export const KIND_NAME: Record<Exclude<TabKind, "thread" | "chat" | "file" | "diff">, string> = { browser: "Browser", terminal: "Terminal", whiteboard: "Board", changes: "Changes", pr: "Pull request", check: "Check", tree: "Files", tasks: "Tasks", canvas: "Canvas", card: "Thread" };
 
 /** The smallest share a group may be dragged to, in percent of its row or column. */
 export const MIN_SHARE = 15;
