@@ -112,6 +112,28 @@ brain answers again.
 Never make the brain's Render URL public in a tweet or a client — only the
 Worker should reach it (the Worker also strips spoofed `x-acode-*` headers).
 
+## Moving the brain off Railway
+
+The brain is host-agnostic (the repo-root `Dockerfile`); Railway holds no
+state — sessions live in Redis (Upstash), machine tokens and the archive in
+Postgres (Supabase), and both secrets in env. To move hosts, deploy the same
+Docker image anywhere with the **same env values** (§3 above), health check
+`/`, then point the proxy at the new address:
+
+1. `cloud/proxy/wrangler.toml`: set `BRAIN_URL` to the new brain address.
+2. From `cloud/proxy/`: `npx wrangler deploy`.
+3. Nothing else changes — desktops connect through the proxy (`/link`) and
+   phones pair with the proxy; neither knows the brain's address, and
+   `ACODE_CLOUD_SECRET` must stay the same value in both places.
+
+Destinations that work today: **Render free** (§3; blueprint in the repo-root
+`render.yaml`, sleeps when idle), **Northflank Sandbox** (always-on, card on
+file, $20/mo included resources), a small **VM** (`deploy/acode-brain/`), or
+**your own PC** — `scripts\run-brain-local.ps1` plus
+`cloudflared tunnel --url http://localhost:8080`, no card at all; the quick
+tunnel's address changes on each restart, so step 1 repeats with the new one
+(and keep the PC awake while plugged in).
+
 ## 4. Auth proxy — Cloudflare Worker (free, no card)
 
 From `cloud/proxy/`:

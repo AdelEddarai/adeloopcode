@@ -1,0 +1,44 @@
+# ACode Cloud brain on Render (free plan) — the no-Railway path.
+# Deploy: render.com → New → Blueprint → this repo → apply. Render asks for a
+# $1 refundable card verification, then the Free plan runs as-is: the
+# repo-root Dockerfile builds the brain and listens on $PORT (health check /).
+# Free instances sleep after ~15 min idle; the first request wakes them
+# (~30–60 s) and linked desktops reconnect on their own.
+#
+# Fill every secret marked sync:false with the SAME values the brain uses
+# today (cloud/.env.local holds them locally) — in particular
+# ACODE_CLOUD_SECRET must match the auth proxy's Worker secret, or phones
+# stop signing in. After deploy, point cloud/proxy/wrangler.toml's BRAIN_URL
+# at the worker's *.onrender.com address and `npx wrangler deploy`.
+# See deploy/free-no-cards.md §3.
+services:
+  - type: web
+    name: acode-brain
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: REDIS_URL
+        sync: false
+      - key: ACODE_CLOUD_SECRET
+        sync: false
+      - key: ACODE_BRAIN_SECRET
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ACODE_TOKENS_DB
+        value: "1"
+      - key: ACODE_ARCHIVE
+        value: "1"
+      - { key: VAPID_PUBLIC_KEY, sync: false }
+      - { key: VAPID_PRIVATE_KEY, sync: false }
+      - { key: VAPID_SUBJECT, sync: false }
+      - { key: ACODE_MODEL_API_KEY, sync: false }
+      - { key: OPENROUTER_API_KEY, sync: false }
+      - { key: NUMES_API_KEY, sync: false }
+      - { key: DEEPSEEK_API_KEY, sync: false }
+      - { key: ERNIE_API_KEY, sync: false }
