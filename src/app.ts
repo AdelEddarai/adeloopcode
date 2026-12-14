@@ -2771,10 +2771,43 @@ export async function createApp(o: AppOptions) {
    * What an agent starting on this lane is told from the brain, and a line in the session saying it was, the first time.
    * Empty when the repo has taught nothing yet, or the workspace turned learning off.
    */
+  /**
+   * The live half of the brief, capped and cached per folder. It runs a shell of git and gh calls that measured
+   * 20-41s in the wild (slow networks, gh auth): awaited before a lane's first turn, that left a second thread in
+   * the same folder sitting on "Getting started" until it gave up. The brief is background colour, never worth
+   * blocking a turn on — race it at 3.5s, share the flight, and keep the result two minutes per folder (another
+   * thread in the same project then starts briefed instantly).
+   */
+  const liveCache = new Map<string, { at: number; text: string }>();
+  const livePending = new Map<string, Promise<string>>();
+  async function liveBriefCapped(sid: string, lane: string, task: string, state: SessionState): Promise<string> {
+    const cwd = state.engines[lane]?.cwd ?? "";
+    if (!cwd) return liveBrief(sid, lane, task, state).catch(() => "");
+    const hit = liveCache.get(cwd);
+    if (hit && Date.now() - hit.at < 120_000) return hit.text;
+    let p = livePending.get(cwd);
+    if (!p) {
+      p = liveBrief(sid, lane, task, state).catch(() => "");
+      livePending.set(cwd, p);
+      void p.finally(() => {
+        if (livePending.get(cwd) === p) livePending.delete(cwd);
+      });
+    }
+    const raced = await Promise.race([
+      p,
+      new Promise<string>((r) => {
+        const t = setTimeout(() => r(""), 3500);
+        t.unref?.();
+      }),
+    ]);
+    if (raced) liveCache.set(cwd, { at: Date.now(), text: raced });
+    return raced;
+  }
+
   async function briefFor(sid: string, lane: string, task: string): Promise<string> {
     const state = await store.state(sid);
     // Where the repository stands as the agent starts, and the project's check (spec 25 items 1 and 4), ahead of what was learned.
-    const live = await liveBrief(sid, lane, task, state).catch(() => "");
+    const live = await liveBriefCapped(sid, lane, task, state).catch(() => "");
     return `${live}${await brainBrief(sid, lane, task, state).catch(() => "")}`;
   }
 
@@ -2795,7 +2828,7 @@ export async function createApp(o: AppOptions) {
   async function liveBrief(sid: string, lane: string, task: string, state: SessionState): Promise<string> {
     if (!mesh.repo || !personsCoding(state) || isHubLane(state, lane)) return "";
     if (!state.engines[lane]?.cwd) return "";
-    const facts = readRepoFacts((await mesh.repo(sid, lane, { op: "shell", command: REPO_FACTS_SCRIPT, timeoutSec: 20 } as RepoCall).catch(() => "")) ?? "");
+    const facts = readRepoFacts((await mesh.repo(sid, lane, { op: "shell", command: REPO_FACTS_SCRIPT, timeoutSec: 6 } as RepoCall).catch(() => "")) ?? "");
     const checks = await repoChecksFor(sid, lane).catch(() => [] as RepoCheck[]);
     const check = checks.find((c) => !c.judge && c.command)?.command || (await projectCommand(sid, lane, "tests").catch(() => ""));
     // Tests already failing at this commit, only as ACode already knows them (a baseline run for this tree): never run here.
