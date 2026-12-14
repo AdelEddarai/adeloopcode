@@ -13,7 +13,7 @@ import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, parse, resolve } from "node:path";
 import { acodeHome } from "../home-dir.js";
 import { chooseLauncher, type McpLauncher } from "../notebook.js";
 import { own } from "./owned.js";
@@ -201,7 +201,45 @@ let unown: (() => void) | null = null;
 
 const childAlive = (): boolean => !!child && child.exitCode === null && !child.killed;
 
-async function waitAnswers(url: string, token: string, ms = 25_000): Promise<boolean> {
+/** The folder a fresh managed server serves: the whole drive on Windows (projects often live outside the user
+ * profile, as C:\MyProject does), the home folder elsewhere. jupyterStart can move it to cover another volume. */
+const defaultRoot = (): string => (process.platform === "win32" ? parse(homedir()).root : homedir());
+
+const sameRoot = (a: string, b: string): boolean => {
+  const norm = (p: string) => {
+    const r = resolve(p).replace(/[\\/]+$/, "") || resolve(p);
+    return process.platform === "win32" ? r.toLowerCase() : r;
+  };
+  return norm(a) === norm(b);
+};
+
+/** Stop the managed server this process started and wait for it to be gone (so the port is free for a new one). */
+async function reapChild(): Promise<void> {
+  const mine = child;
+  const release = unown;
+  child = null;
+  unown = null;
+  if (!mine) {
+    release?.();
+    return;
+  }
+  const exited =
+    mine.exitCode !== null
+      ? Promise.resolve()
+      : new Promise<void>((r) => {
+          mine.once("exit", () => r());
+          setTimeout(r, 4_000);
+        });
+  try {
+    if (mine.exitCode === null) mine.kill();
+  } catch {
+    /* already gone */
+  }
+  await exited;
+  release?.();
+}
+
+async function waitAnswers(url: string, token: string, ms = 45_000): Promise<boolean> {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     if (await jupyterAnswers(url, token, 1_200)) return true;
@@ -211,15 +249,40 @@ async function waitAnswers(url: string, token: string, ms = 25_000): Promise<boo
   return false;
 }
 
+/** One start at a time: two notebook tabs opening outside the root at once must not race to kill and spawn servers. */
+let startGate: Promise<unknown> = Promise.resolve();
+
 /**
- * Start ACode's own Jupyter server: bound to this computer, its own token, this person's home as root (so project
- * notebooks under it open by path), CORS open to ACode's own local origin. Registered with owned.ts: quitting ACode
- * stops it. Throws in plain words when Jupyter is not installed or the port is already taken.
+ * Start ACode's own Jupyter server: bound to this computer, its own token, a root folder wide enough for this
+ * person's projects (the drive on Windows, home elsewhere, or `rootDirWanted` when the notebook panel opens a file
+ * outside the current root — a managed server is restarted once to cover that volume), CORS open to ACode's local
+ * origin. Registered with owned.ts: quitting ACode stops it. Throws in plain words when Jupyter is not installed or
+ * the port is already taken.
  */
-export async function jupyterStart(): Promise<JupyterInfo> {
+export function jupyterStart(rootDirWanted?: string): Promise<JupyterInfo> {
+  const mine = startGate.then(
+    () => jupyterStartNow(rootDirWanted),
+    () => jupyterStartNow(rootDirWanted),
+  );
+  startGate = mine.catch(() => undefined);
+  return mine;
+}
+
+async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
+  const wanted = rootDirWanted && rootDirWanted.trim() ? resolve(rootDirWanted.trim()) : null;
+  if (wanted && !existsSync(wanted)) throw new Error(`That folder doesn't exist: ${wanted}`);
   const prior = loadStore();
-  if (prior && (await jupyterAnswers(prior.url, prior.token))) return infoOf(prior);
+  if (prior && (await jupyterAnswers(prior.url, prior.token))) {
+    // A server ACode started can be moved to cover a file outside its root (another volume, or a store written
+    // before Windows roots defaulted to the drive). The person's own server is respected as it runs.
+    if (!wanted || !prior.managed || (prior.rootDir && sameRoot(prior.rootDir, wanted))) return infoOf(prior);
+    const tokenGone = prior.token;
+    await reapChild();
+    const end = Date.now() + 6_000;
+    while (Date.now() < end && (await jupyterAnswers(prior.url, tokenGone, 400))) await new Promise((r) => setTimeout(r, 250));
+  }
   if (childAlive()) throw new Error("Jupyter is starting; try again in a moment.");
+  await reapChild();
   const url = `http://127.0.0.1:${PORT}`;
   if (await jupyterAnswers(url, "", 900)) throw new Error(`Something is already answering on port ${PORT} — Jupyter may already be running there. Use “Use my Jupyter server” below with its address and token.`);
   // One click, in the background: find this machine's python, install JupyterLab into it when it is missing there,
@@ -235,7 +298,7 @@ export async function jupyterStart(): Promise<JupyterInfo> {
   const det = viaModule ? null : await jupyterDetect();
   if (!viaModule && !det?.jupyter) throw new Error(py ? "Jupyter still isn't available after installing. Install it with `pip install jupyterlab`, then try again." : "Python wasn't found on this computer. Install Python (with pip), then connect Jupyter again.");
   const token = randomBytes(24).toString("hex");
-  const rootDir = homedir();
+  const rootDir = wanted ?? defaultRoot();
   const labArgs = [
     "--no-browser",
     "--ServerApp.ip=127.0.0.1",
@@ -246,6 +309,9 @@ export async function jupyterStart(): Promise<JupyterInfo> {
     `--ServerApp.root_dir=${rootDir}`,
     "--ServerApp.allow_origin=*",
     "--ServerApp.disable_check_xsrf=True",
+    // Jupyter sends frame-ancestors 'self' by default, which stops the browser edition's iframe (ACode is another
+    // loopback origin); allow ACode's own loopback pages to frame it. The desktop's webview is not framed anyway.
+    `--ServerApp.tornado_settings=${JSON.stringify({ headers: { "Content-Security-Policy": "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" } })}`,
   ];
   child = viaModule && py ? spawn(py, pyArgs(py, ["-m", "jupyterlab", ...labArgs]), { stdio: "ignore", windowsHide: true }) : spawn("jupyter", ["lab", ...labArgs], { stdio: "ignore", windowsHide: true });
   const mine = child;
@@ -294,16 +360,7 @@ export async function jupyterConnect(urlRaw: string, tokenRaw: string): Promise<
 
 /** Forget the connection, and stop the server when ACode started it. */
 export async function jupyterStop(): Promise<{ ok: true }> {
-  if (childAlive()) {
-    try {
-      child!.kill();
-    } catch {
-      /* already gone */
-    }
-  }
-  child = null;
-  unown?.();
-  unown = null;
+  await reapChild();
   forgetStore();
   return { ok: true };
 }

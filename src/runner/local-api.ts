@@ -1201,7 +1201,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "jupyter.detect":
       return jupyterDetect();
     case "jupyter.start":
-      return jupyterStart();
+      return jupyterStart(typeof params.rootDir === "string" ? params.rootDir : undefined);
     case "jupyter.connect":
       return jupyterConnect(str(params.url, 2000), str(params.token, 400));
     case "jupyter.stop":

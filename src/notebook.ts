@@ -199,3 +199,37 @@ export function jupyterMcpCommand(url: string, token: string, launcher: McpLaunc
     return { command: "docker", args: ["run", "-i", "--rm", "-e", "JUPYTER_URL", "-e", "JUPYTER_TOKEN", "-e", "ALLOW_IMG_OUTPUT", "datalayer/jupyter-mcp-server:latest"], env };
   return { command: "jupyter-mcp-server", args: [], env };
 }
+
+const slashes = (p: string): string => p.replace(/\\/g, "/").replace(/\/+$/, "");
+const foldDrive = (p: string): string => (/^[A-Za-z]:(?:$|\/)/.test(p) ? p.toLowerCase() : p);
+
+/**
+ * Where a project file sits inside a Jupyter server's root (the path JupyterLab's /lab/tree/ URL takes), or null
+ * when the file is outside that root. Windows paths compare case-insensitively and either slash reads the same; a
+ * server rooted at "/" or "C:/" covers every path on that volume. With no cwd the path is taken as already relative.
+ */
+export function jupyterRelativePath(rootDir: string | undefined, cwd: string | null | undefined, path: string): string | null {
+  const rel = path.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (!rootDir || !cwd) return rel;
+  const abs = `${slashes(cwd)}/${rel}`;
+  const root = slashes(rootDir);
+  if (!root) return abs.replace(/^\/+/, "");
+  const a = foldDrive(abs);
+  const r = foldDrive(root);
+  if (a === r) return "";
+  if (!a.startsWith(`${r}/`)) return null;
+  return abs.slice(root.length + 1);
+}
+
+/** The volume a path is on ("C:/" on Windows, "/" elsewhere): the widest root a managed server can use to cover it. */
+export function jupyterVolumeRoot(path: string): string {
+  const m = /^([A-Za-z]:)\//.exec(path.replace(/\\/g, "/"));
+  return m ? `${m[1]}/` : "/";
+}
+
+/** The JupyterLab URL that opens one notebook in the real Jupyter UI, with the server's token when it has one. */
+export function jupyterLabUrl(baseUrl: string, token: string, relPath: string): string {
+  const base = baseUrl.replace(/\/+$/, "");
+  const rel = relPath.replace(/\\/g, "/").replace(/^\/+/, "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+  return `${base}/lab/tree/${rel}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+}

@@ -2,7 +2,7 @@
 // what an agent edited. The kernel itself is exercised against a real Jupyter server by hand / smoke script.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cellKey, diffCells, isNotebookPath, kernelNameOf, lineDiff, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+import { cellKey, diffCells, isNotebookPath, jupyterLabUrl, jupyterRelativePath, jupyterVolumeRoot, kernelNameOf, lineDiff, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
 const sample = JSON.stringify({
   cells: [
@@ -86,6 +86,24 @@ test("cell diff: by id first, then place; new cells are added", () => {
 
 test("ansi is stripped for flat output colours", () => {
   assert.equal(stripAnsi("\x1b[31mred\x1b[0m plain"), "red plain");
+});
+
+test("jupyterlab urls: project paths relative to the server root, token carried, spaces and slashes encoded", () => {
+  // Windows drive root and case-insensitive paths: C:\MyProject is under C:\ even though the stored root says c:/.
+  assert.equal(jupyterRelativePath("C:\\", "C:\\MyProject\\app", "notebooks\\a b.ipynb"), "MyProject/app/notebooks/a b.ipynb");
+  assert.equal(jupyterRelativePath("c:/Users/Me", "C:\\Users\\Me\\proj", "nb.ipynb"), "proj/nb.ipynb");
+  // Outside the root -> null, so the panel knows to widen a managed server or explain a personal one.
+  assert.equal(jupyterRelativePath("C:/Users/Me", "C:\\MyProject\\app", "nb.ipynb"), null);
+  assert.equal(jupyterRelativePath("D:/", "C:\\MyProject", "nb.ipynb"), null);
+  // POSIX home and the filesystem root.
+  assert.equal(jupyterRelativePath("/home/me", "/home/me/work", "a/b.ipynb"), "work/a/b.ipynb");
+  assert.equal(jupyterRelativePath("/home/me", "/opt/work", "nb.ipynb"), null);
+  assert.equal(jupyterRelativePath("/", "/opt/work", "nb.ipynb"), "opt/work/nb.ipynb");
+  assert.equal(jupyterRelativePath(undefined, null, "nb.ipynb"), "nb.ipynb");
+  assert.equal(jupyterVolumeRoot("C:\\MyProject\\app\\nb.ipynb"), "C:/");
+  assert.equal(jupyterVolumeRoot("/home/me/nb.ipynb"), "/");
+  assert.equal(jupyterLabUrl("http://127.0.0.1:8888/", "t k", "My Project/a b.ipynb"), "http://127.0.0.1:8888/lab/tree/My%20Project/a%20b.ipynb?token=t%20k");
+  assert.equal(jupyterLabUrl("http://127.0.0.1:8888", "", "nb.ipynb"), "http://127.0.0.1:8888/lab/tree/nb.ipynb");
 });
 
 test("mcp launch choice: uvx, then docker, then pip; commands carry the server's env", async () => {
