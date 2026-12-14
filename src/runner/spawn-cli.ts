@@ -746,12 +746,24 @@ export class WarmAcp {
     this.open(how);
   }
 
-  /** A turn on the kept tool, once it is ready, with what its parser needs to know of it. Null when it can't be kept: the turn starts its own. */
+  /**
+   * A turn on the kept tool, once it is ready, with what its parser needs to know of it. Null when it can't be kept:
+   * the turn starts its own. Readiness is raced at 8s: a tool still booting (OpenCode's first start can take far
+   * longer — plugins, migrations, a busy machine) must not hold the turn hostage behind two sequential 60s ask
+   * timeouts, then pay a second full boot on top. Whoever loses the race keeps booting in the background for the
+   * next turn; this turn's own process is already on its way.
+   */
   async take(how: AcpHow): Promise<{ child: CliProcess; kept: AcpKept } | null> {
     if (this.shut || this.turn) return null;
     if (!this.proc || this.key !== keyOfAcp(how)) this.open(how);
     const proc = this.proc;
-    const kept = await this.opening;
+    const kept = await Promise.race([
+      this.opening,
+      new Promise<null>((r) => {
+        const t = setTimeout(() => r(null), 8000);
+        t.unref?.();
+      }),
+    ]);
     if (!kept || !proc || this.proc !== proc || this.turn || this.shut) return null;
     clearTimeout(this.idle);
     const t: AcpTurn = new AcpTurn(

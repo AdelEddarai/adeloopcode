@@ -1071,7 +1071,10 @@ export class Runner {
     // An ACP tool too, with the conversation the first turn carries on open in it, or a new one.
     const acp = this.acp;
     // Nor on a copy: Codex's warm server would open the shared thread itself, which the terminal still has open.
-    if (acp && warmAtStart(o, this.forkNext) && o.tool && !ADAPTERS[o.tool].unavailable?.()) void Promise.all([warming, this.readAcpMcp(), this.loadSkills()]).then(() => acp.prepare(this.acpHow(this.spec("", "", [], undefined, undefined, effort))));
+    // Not gated on the snapshot (warming): an ACP tool's boot is the long pole of a first turn, and the snapshot
+    // is only raced at the turn's checkpoint — serializing the two put a whole snapshot build (seconds to tens of
+    // seconds on a big tree) in front of the tool even starting. They run beside each other now.
+    if (acp && warmAtStart(o, this.forkNext) && o.tool && !ADAPTERS[o.tool].unavailable?.()) void Promise.all([this.readAcpMcp(), this.loadSkills()]).then(() => acp.prepare(this.acpHow(this.spec("", "", [], undefined, undefined, effort))));
   }
 
   /** How this lane's tool is driven: its adapter, or the old way of running Codex when its app-server can't be started here. */
