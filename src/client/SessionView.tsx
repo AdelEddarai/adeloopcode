@@ -2366,12 +2366,12 @@ function ApproveRules({ state, send }: { state: SessionState; send: Send }) {
  */
 
 /** The key that opens each of the three, after ⌘ or Ctrl. */
-const PANEL_KEYS: Record<string, Tab> = { "1": "overview", "2": "files", "3": "terminal", "4": "preview", "5": "whiteboard" };
+const PANEL_KEYS: Record<string, Tab> = { "1": "overview", "2": "files", "3": "terminal", "4": "preview" };
 const MOD = typeof navigator !== "undefined" && /mac/i.test(navigator.userAgent) ? "⌘" : "Ctrl+";
 
 /** The panels, in the order they answer the questions people ask of a run. */
 /** On Solo, the panels that get a tab of their own in the header; the rest are under More. */
-const MAIN_PANELS: Tab[] = ["overview", "files", "terminal", "preview", "whiteboard"];
+const MAIN_PANELS: Tab[] = ["overview", "files", "terminal", "preview"];
 
 const VIEWS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "overview", icon: "list", label: "Tasks" },
@@ -2380,7 +2380,6 @@ const VIEWS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: "tree", icon: "folderOpen", label: "Files" },
   { tab: "terminal", icon: "terminalSquare", label: "Terminal" },
   { tab: "preview", icon: "play", label: "Preview" },
-  { tab: "whiteboard", icon: "pencil", label: "Board" },
   ...(isLocal() ? [] : [{ tab: "usage" as Tab, icon: "usage" as IconName, label: "Usage" }]),
 ];
 
