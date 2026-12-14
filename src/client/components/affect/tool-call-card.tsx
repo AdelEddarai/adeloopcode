@@ -3,9 +3,11 @@
 import {
   Children,
   isValidElement,
+  memo,
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -13,14 +15,16 @@ import {
 } from "react";
 
 /*
- * Tool Call Card (Clean) – one tool call of an AI agent, in a single self-contained file.
- * Clean style: one white card with hairline shadows, no tile and no tray. The header row holds the
- * tool's icon, its name in mono, a short summary and the status: a blue spinner with a live timer,
- * a blue check with the duration, or a red "Failed". Click it open to see the arguments and the
- * result as highlighted JSON on a faint panel, each with a small white copy button; long blocks are
- * capped with a fade and "Show all". Errors show the message and a white Retry button.
+ * Tool Call Card (Tree) – one tool call of an AI agent, in a single self-contained file.
+ * Delegation-tree style, flat: rows stacked flush with no card chrome — a hairline rail down the
+ * left joins the calls, each row shows its status node on the rail (pulsing dot while running, a
+ * plain check when done, a red cross on failure), the tool's icon, its name in mono, a one-line
+ * summary of what it did (file, query, command), the duration, and a chevron. Click a row open
+ * for the arguments/result (or the caller's rich body: a diff, a terminal) in a flat hairline
+ * panel; long blocks cap hard with "Show all". Errors show the message and a Retry button.
  * ToolCallGroup folds several cards into one quiet line: "Used 3 tools · 2.4s".
- * The styles are injected below, so no extra files are needed.
+ * Rows are memoised (value-compared) and share one 250ms clock while running, so a long session's
+ * feed re-renders only what changed. The styles are injected below, no extra files needed.
  */
 
 export type ToolCallStatus = "running" | "success" | "error";
@@ -76,7 +80,42 @@ export type ToolCallGroupProps = {
 
 /* ---------- Card ---------- */
 
-export function ToolCallCard({
+/** Value equality for memo: steps are rebuilt per feed event, so args/result compare by content (small), icons by their tool key. */
+function sameValue(x: unknown, y: unknown): boolean {
+  if (Object.is(x, y)) return true;
+  if (typeof x !== "object" || typeof y !== "object" || !x || !y) return false;
+  try {
+    const sx = JSON.stringify(x);
+    const sy = JSON.stringify(y);
+    return sx !== undefined && sx === sy && sx.length < 20000;
+  } catch {
+    return false;
+  }
+}
+const iconKeyOf = (el: unknown): unknown => (isValidElement(el) ? (el.props as { k?: unknown }).k : el);
+function sameCardProps(a: ToolCallCardProps, b: ToolCallCardProps): boolean {
+  return (
+    a.name === b.name &&
+    a.summary === b.summary &&
+    a.status === b.status &&
+    a.startedAt === b.startedAt &&
+    a.duration === b.duration &&
+    a.error === b.error &&
+    a.defaultOpen === b.defaultOpen &&
+    a.open === b.open &&
+    a.openOnError === b.openOnError &&
+    a.maxCodeHeight === b.maxCodeHeight &&
+    a.className === b.className &&
+    iconKeyOf(a.icon) === iconKeyOf(b.icon) &&
+    a.body === b.body &&
+    a.onRetry === b.onRetry &&
+    a.onOpenChange === b.onOpenChange &&
+    sameValue(a.args, b.args) &&
+    sameValue(a.result, b.result)
+  );
+}
+
+function ToolCallCardInner({
   name,
   summary,
   icon,
@@ -149,6 +188,19 @@ export function ToolCallCard({
           setOpen(!open);
         }}
       >
+        <span className="ui-tclc__node" data-status={status} aria-hidden="true">
+          {status === "running" && <span className="ui-tclc__dot" />}
+          {status === "success" && (
+            <svg className="ui-tclc__ok" viewBox="0 0 16 16">
+              <path d="M3.4 8.7 6.3 11.3 12.6 4.7" pathLength={1} />
+            </svg>
+          )}
+          {status === "error" && (
+            <svg className="ui-tclc__err" viewBox="0 0 16 16">
+              <path d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8" />
+            </svg>
+          )}
+        </span>
         <span className="ui-tclc__icon" aria-hidden="true">
           {icon ?? <WrenchIcon />}
         </span>
@@ -162,18 +214,8 @@ export function ToolCallCard({
             </span>
           )}
         </span>
-        <span className="ui-tclc__status" key={status}>
-          {status === "running" && <Spinner />}
-          {status === "success" && (
-            <svg className="ui-tclc__ok" viewBox="0 0 16 16" aria-hidden="true">
-              <circle cx="8" cy="8" r="7" />
-              <path d="M5.1 8.2 7.1 10.1 10.9 6" pathLength={1} />
-            </svg>
-          )}
-          {status === "error" && <ErrorIcon />}
-          <span className="ui-tclc__time">
-            {status === "error" ? "Failed" : ms != null ? formatMs(ms, status === "running") : null}
-          </span>
+        <span className="ui-tclc__time" key={status}>
+          {status === "error" ? "Failed" : ms != null ? formatMs(ms, status === "running") : null}
         </span>
         <Chevron />
       </button>
@@ -217,6 +259,9 @@ export function ToolCallCard({
     </div>
   );
 }
+
+/** Memoised on value (see sameCardProps): a feed re-render on each new event then redraws only the rows that changed. */
+export const ToolCallCard = memo(ToolCallCardInner, sameCardProps);
 
 /* ---------- Group ---------- */
 
@@ -309,7 +354,7 @@ export function ToolCallGroup({
 const OPEN_MAX = 640;
 
 function CodeSection({ label, value, cap }: { label: string; value: unknown; cap: number }) {
-  const { text, json } = toText(value);
+  const { text, json } = useMemo(() => toText(value), [value]);
   const pre = useRef<HTMLPreElement>(null);
   const [full, setFull] = useState(false);
   const [height, setHeight] = useState(0);
@@ -344,7 +389,7 @@ function CodeSection({ label, value, cap }: { label: string; value: unknown; cap
         // Open, a very long block stops at a few screens and scrolls inside – no 200,000px card
         style={capped ? { maxHeight: full ? Math.min(height, OPEN_MAX) : cap } : undefined}
       >
-        <code>{json ? highlight(text) : text}</code>
+        <code>{json && text.length <= 4000 ? highlight(text) : text}</code>
       </pre>
       {capped && (
         <button type="button" className="ui-tclc__more" aria-expanded={full} onClick={() => setFull(!full)}>
@@ -383,15 +428,6 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-function Spinner() {
-  return (
-    <svg className="ui-tclc__spinner" viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="6" />
-      <path d="M8 2a6 6 0 0 1 6 6" />
-    </svg>
-  );
-}
-
 function ErrorIcon() {
   return (
     <svg className="ui-tclc__err" viewBox="0 0 16 16" aria-hidden="true">
@@ -419,6 +455,25 @@ function WrenchIcon() {
 
 /* ---------- Helpers ---------- */
 
+/**
+ * Every running card shares ONE 250ms ticker (it used to be a 100ms interval per running card: a busy session
+ * with dozens of live calls re-rendered them all ten times a second each). The timer exists only while a
+ * subscriber does.
+ */
+const tickers = new Set<() => void>();
+let tickerTimer: number | null = null;
+function everyTick(fn: () => void): () => void {
+  tickers.add(fn);
+  if (tickerTimer === null) tickerTimer = window.setInterval(() => tickers.forEach((f) => f()), 250);
+  return () => {
+    tickers.delete(fn);
+    if (!tickers.size && tickerTimer !== null) {
+      window.clearInterval(tickerTimer);
+      tickerTimer = null;
+    }
+  };
+}
+
 /** Live ms while running, the final value after. accumulate = add up several running stretches. */
 function useStopwatch(running: boolean, startedAt: number | undefined, accumulate: boolean) {
   const start = useRef<number | null>(null);
@@ -437,8 +492,7 @@ function useStopwatch(running: boolean, startedAt: number | undefined, accumulat
     start.current = startedAt ?? Date.now();
     const tick = () => setMs(base.current + Date.now() - (start.current ?? Date.now()));
     tick();
-    const t = window.setInterval(tick, 100);
-    return () => window.clearInterval(t);
+    return everyTick(tick);
   }, [running, startedAt, accumulate]);
   return ms;
 }
@@ -523,7 +577,6 @@ async function copyText(text: string) {
 }
 
 const css = /* css */ `
-/* Colors and motion as variables – override them on .ui-tclc / .ui-tclc-group */
 .ui-tclc,
 .ui-tclc-group {
   --ui-tclc-card: var(--aui-surface, #ffffff);
@@ -531,45 +584,47 @@ const css = /* css */ `
   --ui-tclc-ink: var(--aui-ink, rgba(0, 0, 0, 0.88));
   --ui-tclc-text: var(--aui-muted, rgba(0, 0, 0, 0.61));
   --ui-tclc-muted: var(--aui-muted, rgba(0, 0, 0, 0.45));
-  --ui-tclc-faint: var(--aui-placeholder, rgba(0, 0, 0, 0.27));
-  --ui-tclc-icon: var(--aui-muted, rgba(0, 0, 0, 0.447));
-  --ui-tclc-line: var(--aui-border, rgba(0, 0, 0, 0.06));
-  --ui-tclc-wash: var(--aui-subtle, rgba(0, 0, 0, 0.03));
-  --ui-tclc-wash-big: var(--aui-subtle, rgba(0, 0, 0, 0.015));
-  /* The code panel: a 2% black frame, kept opaque so the fade of capped blocks can end on it */
+  --ui-tclc-faint: var(--aui-placeholder, rgba(0, 0, 0, 0.32));
+  --ui-tclc-icon: var(--aui-muted, rgba(0, 0, 0, 0.45));
+  --ui-tclc-line: var(--aui-border, rgba(0, 0, 0, 0.09));
+  --ui-tclc-wash: var(--aui-subtle, rgba(0, 0, 0, 0.04));
   --ui-tclc-code: var(--aui-code, #fafafa);
-  --ui-tclc-accent: rgba(0, 96, 226, 0.765);
-  --ui-tclc-red: var(--aui-red, #f04438);
-  --ui-tclc-red-bg: color-mix(in srgb, var(--aui-red, #f04438) 4%, transparent);
-  --ui-tclc-red-line: color-mix(in srgb, var(--aui-red, #f04438) 14%, transparent);
+  --ui-tclc-accent: rgba(0, 96, 226, 0.8);
+  --ui-tclc-ok: var(--aui-success, #1a7f37);
+  --ui-tclc-red: var(--aui-red, #d92d20);
+  --ui-tclc-red-bg: color-mix(in srgb, var(--aui-red, #d92d20) 6%, transparent);
   --ui-tclc-key: rgba(0, 0, 0, 0.88);
-  --ui-tclc-str: color-mix(in srgb, var(--aui-cyan, #14b3f0) 90%, transparent);
+  --ui-tclc-str: color-mix(in srgb, var(--aui-cyan, #0e7295) 90%, transparent);
   --ui-tclc-num: var(--aui-warning, #b25e00);
-  --ui-tclc-lit: var(--aui-purple, #a651f0);
-  --ui-tclc-shine: rgba(255, 255, 255, 0.82);
-  /* Strokes are shadows: a 0.5px hairline plus a soft lift */
-  --ui-tclc-shadow: 0 0 0 var(--hair) rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-tclc-lit: var(--aui-purple, #6941c6);
   --ui-tclc-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
   --ui-tclc-ease: var(--aui-ease, cubic-bezier(0.22, 1, 0.36, 1));
   --ui-tclc-mono: var(--aui-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
   box-sizing: border-box;
-  container-type: inline-size;
   min-width: 0;
   color: var(--ui-tclc-ink);
   font-family: var(--aui-font, "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 400;
+  font-size: 12.5px;
+  line-height: 18px;
   -webkit-font-smoothing: antialiased;
 }
 .ui-tclc *,
 .ui-tclc-group * { box-sizing: border-box; }
 
-.ui-tclc {
-  position: relative;
-  border-radius: var(--aui-radius-lg, 10px);
-  background: var(--aui-surface, var(--ui-tclc-card));
-  box-shadow: var(--aui-shadow-card, var(--ui-tclc-shadow));
+/* The delegation tree: one hairline rail down the left, a status node on it per row, rows flush.
+   No card, no shadow, no tile: the line and the nodes say what is running, done, or failed. */
+.ui-tclc,
+.ui-tclc-group { position: relative; }
+.ui-tclc::before,
+.ui-tclc-group::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ui-tclc-line);
+  pointer-events: none;
 }
 .ui-tclc-sr {
   position: absolute;
@@ -580,23 +635,18 @@ const css = /* css */ `
   white-space: nowrap;
 }
 
-/* Header row: icon, name + summary, status, chevron – everything truncates before it overflows */
-.ui-tclc__head {
+.ui-tclc__head,
+.ui-tclc-group__head {
   all: unset;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: var(--aui-radius-lg, 10px);
+  min-height: 30px;
+  padding: 4px 8px 4px 0;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background-color 160ms ease, border-radius 0ms linear 380ms;
-}
-.ui-tclc[data-open] .ui-tclc__head {
-  border-radius: var(--aui-radius-lg, 10px) var(--aui-radius-lg, 10px) 0 0;
-  transition: background-color 160ms ease;
 }
 .ui-tclc__head:focus-visible,
 .ui-tclc-group__head:focus-visible,
@@ -604,44 +654,73 @@ const css = /* css */ `
 .ui-tclc__more:focus-visible,
 .ui-tclc__retry:focus-visible {
   outline: 2px solid var(--ui-tclc-focus);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 @media (hover: hover) {
-  .ui-tclc__head:hover { background: var(--ui-tclc-wash-big); }
-  .ui-tclc__head:hover .ui-tclc__chevron { stroke: var(--ui-tclc-ink); }
-  .ui-tclc-group__head:hover { background: var(--ui-tclc-wash); color: var(--ui-tclc-ink); }
-  .ui-tclc__copy:hover { background: var(--ui-tclc-wash-big); color: var(--ui-tclc-ink); }
+  .ui-tclc__head:hover,
+  .ui-tclc-group__head:hover { background: var(--ui-tclc-wash); }
+  .ui-tclc__head:hover .ui-tclc__chevron,
+  .ui-tclc-group__head:hover .ui-tclc__chevron { stroke: var(--ui-tclc-ink); }
+  .ui-tclc__copy:hover { background: var(--ui-tclc-wash); color: var(--ui-tclc-ink); }
   .ui-tclc__more:hover { color: var(--ui-tclc-ink); }
-  .ui-tclc__retry:hover { background: var(--ui-tclc-wash-big); }
+  .ui-tclc__retry:hover { background: var(--ui-tclc-wash); }
 }
 
-/* The tool's icon: a plain 16px glyph, no tile */
+/* Status node on the rail: pulsing dot while running, a plain check when done, a cross on failure. */
+.ui-tclc__node {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 21px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.ui-tclc__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ui-tclc-accent);
+  animation: ui-tclc-pulse 1.2s ease-in-out infinite;
+}
+@keyframes ui-tclc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.ui-tclc__node svg { width: 12px; height: 12px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ui-tclc__ok path {
+  stroke: var(--ui-tclc-ok);
+  stroke-width: 1.8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ui-tclc-draw 300ms var(--ui-tclc-ease) forwards;
+}
+.ui-tclc__err path { stroke: var(--ui-tclc-red); stroke-width: 1.8; }
+@keyframes ui-tclc-draw { to { stroke-dashoffset: 0; } }
+
 .ui-tclc__icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
+  margin-left: 1px;
   color: var(--ui-tclc-icon);
 }
-.ui-tclc__icon > svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ui-tclc__icon > svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .ui-tclc__main {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 7px;
   flex: 1;
   min-width: 0;
 }
 .ui-tclc__name {
   flex: 0 1 auto;
-  max-width: 55%;
+  max-width: 45%;
   overflow: hidden;
   color: var(--ui-tclc-strong);
   font-family: var(--ui-tclc-mono);
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -654,50 +733,36 @@ const css = /* css */ `
   white-space: nowrap;
 }
 
-.ui-tclc__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.ui-tclc__time {
   flex: none;
-  color: var(--ui-tclc-muted);
-  font-size: 12px;
-  line-height: 16px;
+  color: var(--ui-tclc-faint);
+  font-family: var(--ui-tclc-mono);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: ui-tclc-in 360ms var(--ui-tclc-ease) both;
 }
-.ui-tclc[data-status="error"] .ui-tclc__status { color: var(--ui-tclc-red); font-weight: 500; }
-.ui-tclc__status > svg { width: 14px; height: 14px; flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ui-tclc__spinner circle { stroke: var(--ui-tclc-line); stroke-width: 1.6; }
-.ui-tclc__spinner path { stroke: var(--ui-tclc-accent); stroke-width: 1.6; }
-.ui-tclc__spinner { animation: ui-tclc-spin 800ms linear infinite; }
-/* Done: a solid blue dot whose white check draws itself */
-.ui-tclc__ok { animation: ui-tclc-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.ui-tclc__ok circle { fill: var(--ui-tclc-accent); }
-.ui-tclc__ok path { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ui-tclc-draw 360ms var(--ui-tclc-ease) 160ms forwards; }
-.ui-tclc__err circle { fill: var(--ui-tclc-red); }
-.ui-tclc__err path { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.ui-tclc[data-status="error"] .ui-tclc__time { color: var(--ui-tclc-red); font-weight: 500; }
 
 .ui-tclc__chevron {
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   fill: none;
-  stroke: var(--ui-tclc-icon);
-  stroke-width: 1.2;
+  stroke: var(--ui-tclc-faint);
+  stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 360ms var(--ui-tclc-ease), stroke 160ms ease;
+  transition: transform 180ms var(--ui-tclc-ease), stroke 160ms ease;
 }
 .ui-tclc[data-open] > .ui-tclc__head .ui-tclc__chevron,
 .ui-tclc-group[data-open] > .ui-tclc-group__head .ui-tclc__chevron { transform: rotate(180deg); }
 
-/* Body: grows from 0fr to 1fr, so the height animates without measuring */
+/* Body: grows from 0fr to 1fr. The panel inside is flat and indented past the rail. */
 .ui-tclc__body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 380ms var(--ui-tclc-ease), opacity 240ms ease;
+  transition: grid-template-rows 220ms var(--ui-tclc-ease), opacity 160ms ease;
 }
 .ui-tclc[data-open] > .ui-tclc__body,
 .ui-tclc-group[data-open] > .ui-tclc__body {
@@ -707,20 +772,23 @@ const css = /* css */ `
 .ui-tclc__clip { min-height: 0; overflow: hidden; }
 .ui-tclc__sections {
   display: grid;
-  gap: 14px;
-  padding: 12px 14px 14px;
-  border-top: 0.5px solid var(--ui-tclc-line);
+  gap: 10px;
+  margin: 2px 4px 8px 22px;
+  padding: 9px 11px;
+  border: 1px solid var(--ui-tclc-line);
+  border-radius: 6px;
+  background: var(--ui-tclc-code);
 }
+.ui-tclc-group__list { display: grid; margin-left: 14px; }
 
-.ui-tclc__section { display: grid; gap: 6px; min-width: 0; }
+.ui-tclc__section { display: grid; gap: 5px; min-width: 0; }
 .ui-tclc__section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 28px;
+  min-height: 24px;
 }
-/* Tiny uppercase labels: "ARGUMENTS", "RESULT" */
 .ui-tclc__label {
   color: var(--ui-tclc-muted);
   font-size: 10px;
@@ -730,267 +798,129 @@ const css = /* css */ `
   text-transform: uppercase;
 }
 .ui-tclc__pending { margin: 0; color: var(--ui-tclc-muted); font-size: 12px; line-height: 16px; }
+.ui-tclc__rich { min-width: 0; }
 
-/* Copy: a small white icon button with the card's hairline */
+/* Flat hairline icon buttons: no shadow, no fill. */
 .ui-tclc__copy {
   all: unset;
   position: relative;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: calc(var(--aui-radius-sm, 5px) + 1px);
-  background: var(--aui-surface, var(--ui-tclc-card));
-  box-shadow: var(--ui-tclc-shadow);
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--ui-tclc-line);
   color: var(--ui-tclc-icon);
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
 }
 .ui-tclc__copy svg {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: opacity 200ms ease, transform 320ms var(--ui-tclc-ease), filter 200ms ease;
+  transition: opacity 140ms ease;
 }
 .ui-tclc__copy-icon rect { fill: currentColor; stroke: none; }
-.ui-tclc__copy-done { opacity: 0; transform: scale(0.6); filter: blur(2px); stroke-width: 1.7; }
-.ui-tclc__copy[data-copied] { color: var(--ui-tclc-accent); }
-.ui-tclc__copy[data-copied] .ui-tclc__copy-icon { opacity: 0; transform: scale(0.6); filter: blur(2px); }
-.ui-tclc__copy[data-copied] .ui-tclc__copy-done { opacity: 1; transform: none; filter: none; }
+.ui-tclc__copy-done { opacity: 0; stroke-width: 1.7; }
+.ui-tclc__copy[data-copied] { color: var(--ui-tclc-ok); }
+.ui-tclc__copy[data-copied] .ui-tclc__copy-icon { opacity: 0; }
+.ui-tclc__copy[data-copied] .ui-tclc__copy-done { opacity: 1; }
 
-/* Code: a faint panel with a 0.5px frame; wraps instead of scrolling sideways, capped blocks fade out */
+.ui-tclc__more {
+  all: unset;
+  cursor: pointer;
+  justify-self: start;
+  color: var(--ui-tclc-text);
+  font-size: 11.5px;
+  padding: 2px 0;
+}
+.ui-tclc__more:focus-visible { outline: 2px solid var(--ui-tclc-focus); outline-offset: 1px; }
+
+/* Code: plain mono text on the flat panel, capped blocks stop hard (no fade). */
 .ui-tclc__code {
   position: relative;
   margin: 0;
-  padding: 10px 12px;
-  overflow: hidden;
-  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
-  background: var(--ui-tclc-code);
-  box-shadow: inset 0 0 0 var(--hair) var(--ui-tclc-line);
-  color: var(--ui-tclc-muted);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ui-tclc-ink);
   font-family: var(--ui-tclc-mono);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 11.5px;
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  tab-size: 2;
-  transition: max-height 420ms var(--ui-tclc-ease);
 }
-.ui-tclc__code code { display: block; font: inherit; }
-.ui-tclc__code::after {
-  content: "";
-  position: absolute;
-  left: 0.5px;
-  right: 0.5px;
-  bottom: 0.5px;
-  height: 56px;
-  border-radius: 0 0 calc(var(--aui-radius-sm, 5px) + 2.5px) calc(var(--aui-radius-sm, 5px) + 2.5px);
-  background: linear-gradient(to bottom, transparent, var(--ui-tclc-code));
-  opacity: 0;
-  transition: opacity 240ms ease;
-  pointer-events: none;
-}
-.ui-tclc__code[data-capped]::after { opacity: 1; }
-.ui-tclc__code[data-scroll] { overflow-y: auto; overscroll-behavior: contain; }
-.ui-tclc__t-key { color: var(--ui-tclc-key); }
+.ui-tclc__code[data-capped] { overflow: hidden; }
+.ui-tclc__code[data-scroll] { overflow: auto; }
+.ui-tclc__t-key { color: var(--ui-tclc-key); font-weight: 500; }
 .ui-tclc__t-str { color: var(--ui-tclc-str); }
 .ui-tclc__t-num { color: var(--ui-tclc-num); }
 .ui-tclc__t-lit { color: var(--ui-tclc-lit); }
 
-.ui-tclc__more {
-  all: unset;
-  justify-self: start;
-  padding: 2px 4px;
-  margin-left: -4px;
-  border-radius: 6px;
-  color: var(--ui-tclc-text);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-/* Error: the message on a faint red panel and an optional white Retry button */
+/* Error: a flat red wash with a red rule on the left. */
 .ui-tclc__error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  min-height: 44px;
-  padding: 8px 8px 8px 12px;
-  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
+  padding: 8px 10px;
+  border-left: 2px solid var(--ui-tclc-red);
+  border-radius: 0 4px 4px 0;
   background: var(--ui-tclc-red-bg);
-  box-shadow: inset 0 0 0 var(--hair) var(--ui-tclc-red-line);
+  font-size: 12px;
 }
-.ui-tclc__error > .ui-tclc__err { flex: none; align-self: flex-start; width: 16px; height: 16px; margin-top: 6px; }
-.ui-tclc__error-text {
-  flex: 1;
-  min-width: 0;
-  /* A stack trace stops at 10 lines and scrolls, so Retry and the arguments stay close */
-  max-height: 200px;
-  margin: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  white-space: pre-line;
-  color: var(--ui-tclc-red);
-  font-size: 13px;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-}
+.ui-tclc__error .ui-tclc__err { flex: none; width: 13px; height: 13px; margin-top: 2px; fill: none; stroke-linecap: round; }
+.ui-tclc__error .ui-tclc__err circle { stroke: var(--ui-tclc-red); stroke-width: 1.5; }
+.ui-tclc__error .ui-tclc__err path { stroke: var(--ui-tclc-red); stroke-width: 1.6; }
+.ui-tclc__error-text { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ui-tclc__retry {
   all: unset;
-  box-sizing: border-box;
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--ui-tclc-line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ui-tclc-ink);
+  font-size: 11.5px;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex: none;
-  height: 28px;
-  padding: 0 10px 0 6px;
-  border-radius: calc(var(--aui-radius-sm, 5px) + 1px);
-  background: var(--aui-surface, var(--ui-tclc-card));
-  box-shadow: var(--ui-tclc-shadow);
-  color: var(--ui-tclc-strong);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 160ms ease;
+  gap: 5px;
 }
-.ui-tclc__retry svg { width: 16px; height: 16px; fill: none; stroke: var(--ui-tclc-icon); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.ui-tclc__retry:active svg { transform: rotate(-60deg); transition: transform 200ms var(--ui-tclc-ease); }
+.ui-tclc__retry svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Group: one quiet line with the tool icons stacked on small white tiles, the cards below */
-.ui-tclc-group { display: grid; }
-.ui-tclc-group__head {
-  all: unset;
-  box-sizing: border-box;
+/* Group: the same row, its last tools' icons where a single row's icon sits. */
+.ui-tclc-group__stack {
   display: flex;
   align-items: center;
-  gap: 8px;
-  justify-self: start;
-  max-width: 100%;
-  min-height: 32px;
-  margin-left: -6px;
-  padding: 4px 10px 4px 6px;
-  border-radius: calc(var(--aui-radius, 7px) + 1px);
-  color: var(--ui-tclc-ink);
-  cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
+  gap: 2px;
+  flex: none;
+  margin-left: 27px;
 }
-.ui-tclc-group__stack { display: flex; flex: none; padding: 0.5px; }
-.ui-tclc-group__stack .ui-tclc__icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--ui-tclc-card);
-  box-shadow: var(--ui-tclc-shadow);
-  animation: ui-tclc-pop 420ms var(--ui-tclc-ease) both;
-}
-.ui-tclc-group__stack .ui-tclc__icon + .ui-tclc__icon { margin-left: -4px; }
-.ui-tclc-group__stack .ui-tclc__icon > svg { width: 12px; height: 12px; stroke-width: 1.5; }
 .ui-tclc-group__title {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: 6px;
-  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
-  animation: ui-tclc-in 360ms var(--ui-tclc-ease) both;
 }
 .ui-tclc-group__label {
-  position: relative;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: inherit;
   font-weight: 500;
+  color: var(--ui-tclc-ink);
 }
-.ui-tclc-group__label.ui-tclc__shine { color: var(--ui-tclc-muted); }
-.ui-tclc-group__failed { flex: none; color: var(--ui-tclc-red); }
-.ui-tclc-group__time { flex: none; color: var(--ui-tclc-faint); font-variant-numeric: tabular-nums; }
-.ui-tclc-group__list { display: grid; gap: 8px; padding: 6px 0 2px; }
+.ui-tclc-group__failed { flex: none; color: var(--ui-tclc-red); font-size: 11.5px; font-weight: 500; }
+.ui-tclc-group__time { flex: none; color: var(--ui-tclc-faint); font-family: var(--ui-tclc-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
 
-/* A soft light sweeping over "Using tools…" */
-.ui-tclc__shine::after {
-  content: attr(data-text);
-  content: attr(data-text) / "";
-  position: absolute;
-  inset: 0;
-  white-space: nowrap;
-  color: transparent;
-  background: linear-gradient(90deg, transparent 38%, var(--ui-tclc-shine) 50%, transparent 62%) 100% 0 / 300% 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: ui-tclc-sweep 1.8s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes ui-tclc-in {
-  from { opacity: 0; transform: translateY(3px); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes ui-tclc-pop {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes ui-tclc-spin { to { transform: rotate(360deg); } }
-@keyframes ui-tclc-draw { to { stroke-dashoffset: 0; } }
-@keyframes ui-tclc-sweep {
-  from { background-position: 100% 0; }
-  to { background-position: 0% 0; }
-}
-
-/* Narrow (phones): a little less padding, the summary gives way first */
-@container (max-width: 360px) {
-  .ui-tclc__head { gap: 8px; padding: 0 12px; }
-  .ui-tclc__sections { padding: 12px 12px 12px; }
-}
-/* Touch screens: bigger tap targets */
-@media (pointer: coarse) {
-  .ui-tclc__head { min-height: 52px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .ui-tclc *,
-  .ui-tclc-group *,
-  .ui-tclc *::after,
-  .ui-tclc-group *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-  }
-  .ui-tclc__shine::after { display: none; }
+  .ui-tclc-group * { animation: none !important; transition: none !important; }
   .ui-tclc__ok path { stroke-dashoffset: 0; }
-}
-
-/* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
-:where(.dark, [data-theme="dark"]) .ui-tclc,
-:where(.dark, [data-theme="dark"]) .ui-tclc-group {
-  --ui-tclc-card: var(--aui-surface, #1c1c1e);
-  --ui-tclc-strong: var(--aui-ink, #ffffff);
-  --ui-tclc-ink: var(--aui-ink, rgba(255, 255, 255, 0.9));
-  --ui-tclc-text: var(--aui-muted, rgba(255, 255, 255, 0.62));
-  --ui-tclc-muted: var(--aui-muted, rgba(255, 255, 255, 0.46));
-  --ui-tclc-faint: var(--aui-placeholder, rgba(255, 255, 255, 0.3));
-  --ui-tclc-icon: var(--aui-muted, rgba(255, 255, 255, 0.5));
-  --ui-tclc-line: var(--aui-border, rgba(255, 255, 255, 0.08));
-  --ui-tclc-wash: var(--aui-subtle, rgba(255, 255, 255, 0.04));
-  --ui-tclc-wash-big: var(--aui-subtle, rgba(255, 255, 255, 0.025));
-  --ui-tclc-code: var(--aui-code, #212123);
-  --ui-tclc-accent: var(--aui-blue, #4fb0fe);
-  --ui-tclc-red: var(--aui-danger, #ff8a7a);
-  --ui-tclc-red-bg: color-mix(in srgb, var(--aui-red, #ff6b5f) 7%, transparent);
-  --ui-tclc-red-line: color-mix(in srgb, var(--aui-red, #ff6b5f) 18%, transparent);
-  --ui-tclc-key: rgba(255, 255, 255, 0.9);
-  --ui-tclc-str: var(--aui-cyan, #5cc6ee);
-  --ui-tclc-num: var(--aui-orange, #f2a15c);
-  --ui-tclc-lit: #cfaff5;
-  --ui-tclc-shine: #ffffff;
-  --ui-tclc-shadow: 0 0 0 var(--hair) rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ui-tclc-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
 }
 `;
