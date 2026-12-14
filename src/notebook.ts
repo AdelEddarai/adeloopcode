@@ -196,7 +196,7 @@ export function jupyterMcpCommand(url: string, token: string, launcher: McpLaunc
   const env = { JUPYTER_URL: url, ...(token ? { JUPYTER_TOKEN: token } : {}), ALLOW_IMG_OUTPUT: "true" };
   if (launcher === "uvx") return { command: "uvx", args: ["jupyter-mcp-server@latest"], env };
   if (launcher === "docker")
-    return { command: "docker", args: ["run", "-i", "--rm", "-e", "JUPYTER_URL", "-e", "JUPYTER_TOKEN", "-e", "ALLOW_IMG_OUTPUT", "datalayer/jupyter-mcp-server:latest"], env };
+    return { command: "docker", args: ["run", "-i", "--rm", "-e", "JUPYTER_URL", "-e", "JUPYTER_TOKEN", "-e", "DOCUMENT_ID", "-e", "ALLOW_IMG_OUTPUT", "datalayer/jupyter-mcp-server:latest"], env };
   return { command: "jupyter-mcp-server", args: [], env };
 }
 
@@ -232,4 +232,19 @@ export function jupyterLabUrl(baseUrl: string, token: string, relPath: string): 
   const base = baseUrl.replace(/\/+$/, "");
   const rel = relPath.replace(/\\/g, "/").replace(/^\/+/, "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
   return `${base}/lab/tree/${rel}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+}
+
+/** The settings plugin that decides JupyterLab's theme, and the built-in theme names ACode's dark/light map to. */
+export const JUPYTER_THEMES_PLUGIN = "@jupyterlab/apputils-extension:themes";
+
+export function jupyterThemeName(theme: "dark" | "light"): string {
+  return theme === "dark" ? "JupyterLab Dark" : "JupyterLab Light";
+}
+
+/**
+ * The themes settings with ACode's theme chosen: the server's current settings kept whole (font sizes, overrides),
+ * the adaptive (follow-the-OS) switch off so ACode's choice is the one JupyterLab obeys, and `theme` set.
+ */
+export function mergeJupyterThemeSettings(current: Record<string, unknown>, themeName: string): Record<string, unknown> {
+  return { ...current, theme: themeName, "adaptive-theme": false };
 }

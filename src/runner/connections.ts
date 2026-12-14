@@ -687,7 +687,7 @@ export function updateConnection(id: string, p: { enabled?: boolean; name?: stri
     if (!c) throw new Error("There's no such server.");
     if (p.enabled !== undefined) c.enabled = p.enabled;
     if (p.name && clean(p.name) !== c.name) c.name = freeName(p.name, s.servers.filter((x) => x.id !== id).map((x) => x.name));
-    for (const [k, v] of Object.entries(p.env ?? {})) if (v && c.env && k in c.env) c.env[k] = v;
+    for (const [k, v] of Object.entries(p.env ?? {})) if (v && c.env) c.env[k] = v;
     for (const [k, v] of Object.entries(p.headers ?? {})) if (v && c.headers && k in c.headers) c.headers[k] = /^(Bearer|Token|Basic)\s/i.test(v) ? v : (/^(Bearer|Token|Basic)\s/i.exec(c.headers[k]!)?.[0] ?? "") + v;
     return c;
   });

@@ -7,7 +7,14 @@
  *
  * Agents get the same server over MCP: the Plugins sheet adds Datalayer's jupyter-mcp-server as a stdio connection
  * (notebook.ts jupyterMcpCommand) pointed at this address, so a coding tool can open, edit and run cells in a live
- * kernel while the panel shows the same cells.
+ * kernel while the panel shows the same cells. A managed server gets a fresh token on every (re)start — including
+ * the restart that widens its root to cover a project — so each start/connect re-points that connection's env at
+ * the live server (syncAgents): with a stale token the agent tools fail and the agent goes looking for some other
+ * Jupyter instead of editing the notebook on screen. The notebook tab also reports which notebook it opened
+ * (jupyterOpened), which becomes the MCP server's default notebook (DOCUMENT_ID).
+ *
+ * The tab follows ACode's theme (jupyterTheme): JupyterLab's own theme setting is written through its settings API
+ * to JupyterLab Dark/Light before the tab loads, the person's other theme settings kept.
  */
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -15,7 +22,7 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, parse, resolve } from "node:path";
 import { acodeHome } from "../home-dir.js";
-import { chooseLauncher, type McpLauncher } from "../notebook.js";
+import { chooseLauncher, JUPYTER_THEMES_PLUGIN, jupyterThemeName, mergeJupyterThemeSettings, type McpLauncher } from "../notebook.js";
 import { own } from "./owned.js";
 
 export interface JupyterInfo {
@@ -249,6 +256,73 @@ async function waitAnswers(url: string, token: string, ms = 45_000): Promise<boo
   return false;
 }
 
+/**
+ * Point the agents' Jupyter MCP connection at this server: its JUPYTER_URL/JUPYTER_TOKEN env rewritten whenever
+ * they differ (a restart rotated the token, the address changed). The retest that proves it answers runs in the
+ * background — a handshake can take up to half a minute when the MCP server is slow to boot, and opening a
+ * notebook must not wait on it — and turns the connection on when it answers. Best-effort throughout: a failure
+ * here never holds up the notebook itself.
+ */
+async function syncAgents(s: Stored): Promise<void> {
+  try {
+    const { readStore, updateConnection, retestConnection } = await import("./connections.js");
+    const st = await readStore();
+    for (const c of st.servers.filter((x) => x.catalog === "jupyter" && x.env)) {
+      const want: Record<string, string> = { JUPYTER_URL: s.url, ...(s.token ? { JUPYTER_TOKEN: s.token } : {}) };
+      const diff = Object.fromEntries(Object.entries(want).filter(([k, v]) => c.env![k] !== v));
+      if (!Object.keys(diff).length) continue;
+      await updateConnection(c.id, { env: diff });
+      void retestConnection(c.id)
+        .then(async (r) => {
+          if (r.status?.ok && !r.enabled) await updateConnection(c.id, { enabled: true }).catch(() => undefined);
+        })
+        .catch(() => undefined);
+    }
+  } catch {
+    /* the agents' env is synced at the next start or connect instead */
+  }
+}
+
+/** The notebook the tab has open, as its server-relative path: the agents' MCP default notebook (DOCUMENT_ID). */
+export async function jupyterOpened(rawPath: string): Promise<{ ok: true }> {
+  const rel = rawPath.replace(/\\/g, "/").replace(/^\/+/, "").trim();
+  if (!rel) throw new Error("That notebook path doesn't look right.");
+  const s = loadStore();
+  if (s) await syncAgents(s);
+  try {
+    const { readStore, updateConnection } = await import("./connections.js");
+    const st = await readStore();
+    for (const c of st.servers.filter((x) => x.catalog === "jupyter" && x.env)) {
+      if (c.env!.DOCUMENT_ID !== rel) await updateConnection(c.id, { env: { DOCUMENT_ID: rel } });
+    }
+  } catch {
+    /* next open of the tab sets it again */
+  }
+  return { ok: true };
+}
+
+/** ACode's dark or light, written into JupyterLab's own theme setting (`theme`), its other settings kept whole. */
+export async function jupyterTheme(wantRaw: string): Promise<{ ok: true; theme: string }> {
+  if (wantRaw !== "dark" && wantRaw !== "light") throw new Error("That theme doesn't look right.");
+  const s = loadStore();
+  if (!s) throw new Error("Jupyter isn't connected.");
+  const name = jupyterThemeName(wantRaw);
+  const url = `${s.url.replace(/\/+$/, "")}/lab/api/settings/${JUPYTER_THEMES_PLUGIN}`;
+  const headers = { accept: "application/json", ...(s.token ? { authorization: `token ${s.token}` } : {}) };
+  const cur = await fetch(url, { headers, signal: AbortSignal.timeout(6_000) }).catch(() => null);
+  if (!cur?.ok) throw new Error("Jupyter didn't answer, so its theme couldn't be set to match ACode.");
+  const body = (await cur.json().catch(() => null)) as { settings?: Record<string, unknown>; data?: Record<string, unknown> } | null;
+  const merged = mergeJupyterThemeSettings(body?.settings ?? body?.data ?? {}, name);
+  const put = await fetch(url, {
+    method: "PUT",
+    headers: { ...headers, "content-type": "application/json" },
+    body: JSON.stringify({ raw: JSON.stringify(merged) }),
+    signal: AbortSignal.timeout(6_000),
+  }).catch(() => null);
+  if (!put?.ok) throw new Error(`Jupyter didn't accept the theme (HTTP ${put?.status ?? "no answer"}).`);
+  return { ok: true, theme: name };
+}
+
 /** One start at a time: two notebook tabs opening outside the root at once must not race to kill and spawn servers. */
 let startGate: Promise<unknown> = Promise.resolve();
 
@@ -275,7 +349,10 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
   if (prior && (await jupyterAnswers(prior.url, prior.token))) {
     // A server ACode started can be moved to cover a file outside its root (another volume, or a store written
     // before Windows roots defaulted to the drive). The person's own server is respected as it runs.
-    if (!wanted || !prior.managed || (prior.rootDir && sameRoot(prior.rootDir, wanted))) return infoOf(prior);
+    if (!wanted || !prior.managed || (prior.rootDir && sameRoot(prior.rootDir, wanted))) {
+      await syncAgents(prior);
+      return infoOf(prior);
+    }
     const tokenGone = prior.token;
     await reapChild();
     const end = Date.now() + 6_000;
@@ -338,6 +415,7 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
   }
   const stored: Stored = { url, token, managed: true, rootDir };
   saveStore(stored);
+  await syncAgents(stored);
   return infoOf(stored);
 }
 
@@ -355,6 +433,7 @@ export async function jupyterConnect(urlRaw: string, tokenRaw: string): Promise<
   if (!(await jupyterAnswers(url, token))) throw new Error("That Jupyter server didn't answer with this token. Check the address and token, then try again.");
   const stored: Stored = { url: parsed.href.replace(/\/+$/, ""), token, managed: false };
   saveStore(stored);
+  await syncAgents(stored);
   return infoOf(stored);
 }
 

@@ -5,6 +5,11 @@
  * JupyterLab opens a real empty notebook. Agents edit the same file on disk and through the Jupyter MCP server, and
  * JupyterLab shows those changes itself.
  *
+ * JupyterLab wears ACode's theme: the runner writes its theme setting (dark/light) before the frame loads, and a
+ * theme toggle in ACode re-keys the prep below so the frame reloads in the new theme. Opening a notebook also
+ * tells the runner (jupyter.open): that notebook becomes the agents' MCP default, so an agent asked to work in
+ * Jupyter edits the notebook on screen instead of hunting for another one.
+ *
  * The server can only open files under its root: when a project lives outside the current root (another drive, or a
  * server started from home before Windows roots defaulted to the drive), ACode's own managed server is restarted once
  * with a root that covers the file. A server the person runs themselves is used as it is. Loaded only when a notebook
@@ -18,7 +23,7 @@ import { Icon } from "./icons.js";
 import { hostApi } from "./local.js";
 import { openTab } from "./tab-open.js";
 import type { Send } from "./useSession.js";
-import type { Identity } from "./storage.js";
+import { currentTheme, type Identity, type Theme } from "./storage.js";
 import "./notebook.css";
 
 type Prep = { key: string; phase: "working" | "ready" | "error"; msg?: string };
@@ -52,6 +57,13 @@ export function NotebookPanel({
   prepRef.current = prep;
   const shownOn = shown !== false;
   const desktop = typeof window !== "undefined" && !!window.acodeDesktop;
+  // ACode's theme as showing (storage.ts currentTheme reads the class back): JupyterLab follows it below.
+  const [theme, setTheme] = useState<Theme>(() => currentTheme());
+  useEffect(() => {
+    const watch = new MutationObserver(() => setTheme(currentTheme()));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => watch.disconnect();
+  }, []);
 
   const lanes = useMemo(() => [...new Set([lane, ...Object.keys(state.engines ?? {})].filter((x): x is string => !!x))], [lane, state.engines]);
 
@@ -83,7 +95,7 @@ export function NotebookPanel({
     () => (conn.connected && conn.url && rel !== null && rel !== "" ? jupyterLabUrl(conn.url, conn.token ?? "", rel) : null),
     [conn.connected, conn.url, conn.token, rel],
   );
-  const key = url ? `${conn.url}|${rel}|${path}` : "";
+  const key = url ? `${conn.url}|${rel}|${path}|${theme}` : "";
 
   /* A project outside the managed server's root: restart ACode's own server once on a root that covers the file. */
   useEffect(() => {
@@ -114,6 +126,9 @@ export function NotebookPanel({
           const r = send ? await send({ type: "folder.write", path, content: serializeNotebook(newNotebook()), quiet: true }) : { ok: false, error: "Not connected" };
           if (!r.ok) throw new Error(r.error ?? "Couldn't create the notebook.");
         }
+        // JupyterLab wears ACode's theme: set from the runner before the frame loads (a toggle re-keys this prep,
+        // so the frame reloads dark or light). A server that refuses the setting still opens, in its own theme.
+        await hostApi(identity, "/api/runner/jupyter.theme", { method: "POST", body: JSON.stringify({ theme }) }).catch(() => undefined);
         if (live) setPrep({ key, phase: "ready" });
       } catch (e) {
         if (live) setPrep({ key, phase: "error", msg: e instanceof Error ? e.message : "Couldn't open this notebook." });
@@ -122,7 +137,16 @@ export function NotebookPanel({
     return () => {
       live = false;
     };
-  }, [conn.connected, url, needsReroot, rel, key, path, send, readText, attempt]);
+  }, [conn.connected, url, needsReroot, rel, key, path, send, readText, attempt, theme, identity]);
+
+  const readyNow = !!key && prep?.key === key && prep.phase === "ready";
+
+  /* The notebook on screen is the agents' notebook: the runner points their MCP tools at it (its default notebook,
+     DOCUMENT_ID, token included), so "work in Jupyter" lands here, not on some other notebook the agent finds. */
+  useEffect(() => {
+    if (!readyNow || !rel) return;
+    void hostApi(identity, "/api/runner/jupyter.open", { method: "POST", body: JSON.stringify({ path: rel }) }).catch(() => undefined);
+  }, [readyNow, rel, identity]);
 
   const openAsText = useCallback(() => {
     openTab({ sid, spec: { kind: "file", key: path }, where: "beside" });
@@ -182,7 +206,7 @@ export function NotebookPanel({
       </div>
     );
 
-  const ready = !!key && prep?.key === key && prep.phase === "ready";
+  const ready = readyNow;
   if (!ready) {
     const failed = prep?.phase === "error";
     return (

@@ -2,7 +2,7 @@
 // what an agent edited. The kernel itself is exercised against a real Jupyter server by hand / smoke script.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cellKey, diffCells, isNotebookPath, jupyterLabUrl, jupyterRelativePath, jupyterVolumeRoot, kernelNameOf, lineDiff, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+import { cellKey, diffCells, isNotebookPath, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterRelativePath, jupyterThemeName, jupyterVolumeRoot, kernelNameOf, lineDiff, mergeJupyterThemeSettings, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
 const sample = JSON.stringify({
   cells: [
@@ -119,4 +119,15 @@ test("mcp launch choice: uvx, then docker, then pip; commands carry the server's
   assert.equal(uvx.env.ALLOW_IMG_OUTPUT, "true");
   assert.equal(jupyterMcpCommand("http://h:1", "", "pip").command, "jupyter-mcp-server");
   assert.equal(jupyterMcpCommand("http://h:1", "", "pip").env.JUPYTER_TOKEN, undefined, "no token, no env entry");
+  // The open notebook reaches the MCP server by env on every launcher, Docker included (its -e list passes names only).
+  assert.ok(jupyterMcpCommand("http://h:1", "t", "docker").args.includes("DOCUMENT_ID"));
+});
+
+test("theme: ACode's dark and light become JupyterLab's own theme names, its other settings kept", () => {
+  assert.equal(JUPYTER_THEMES_PLUGIN, "@jupyterlab/apputils-extension:themes");
+  assert.equal(jupyterThemeName("dark"), "JupyterLab Dark");
+  assert.equal(jupyterThemeName("light"), "JupyterLab Light");
+  const merged = mergeJupyterThemeSettings({ theme: "JupyterLab Light", "adaptive-theme": true, "code-font-size": "13px" }, jupyterThemeName("dark"));
+  assert.deepEqual(merged, { theme: "JupyterLab Dark", "adaptive-theme": false, "code-font-size": "13px" });
+  assert.deepEqual(mergeJupyterThemeSettings({}, jupyterThemeName("light")), { theme: "JupyterLab Light", "adaptive-theme": false });
 });

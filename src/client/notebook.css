@@ -19,7 +19,7 @@
   --nb-card: var(--surface, #ffffff);
 }
 
-.nb-live { display: block; background: #ffffff; }
+.nb-live { display: block; background: var(--bg, #ffffff); }
 .nb-frame {
   position: absolute;
   inset: 0;
@@ -27,7 +27,7 @@
   height: 100%;
   border: 0;
   display: flex;
-  background: #ffffff;
+  background: var(--bg, #ffffff);
 }
 
 .nb-card {

@@ -147,7 +147,7 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
             Connected{conn.managed ? " — ACode's own Jupyter server" : " — your Jupyter server"} at <code>{conn.url}</code>
           </p>
           <p className="jc-dim">
-            Notebooks open as tabs beside Board and run on this kernel; agents see the same cells.
+            Notebooks open as tabs beside Board and run on this kernel; the notebook you have open is the one the agent tools work on.
             {mcpServer ? (mcpServer.status?.ok ? ` Agent tools: ${mcpServer.status.tools ?? 0} live.` : ` Agent tools need you: ${mcpServer.status?.error ?? "didn't answer."}`) : ""}
           </p>
           <KitButton type="button" variant="secondary" onClick={() => void disconnect()} disabled={!!busy}>

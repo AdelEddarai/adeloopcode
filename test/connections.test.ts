@@ -145,6 +145,17 @@ test("added: on when it answers, off with its reason when it doesn't; kept in a 
   await assert.rejects(C.addConnection({ name: "x", transport: "stdio", command: "npx", args: [], env: { K: "" }, needs: [{ where: "env", key: "K" }] }), /Fill in K first/);
 });
 
+test("updated: a new env key can be set on a connection that hasn't got it yet (the Jupyter token sync relies on it)", async () => {
+  const f = await stdioStub(["one"]);
+  const c = await C.addConnection({ name: "syncy", transport: "stdio", command: process.execPath, args: [f], env: { TOKEN: "one" }, needs: [] });
+  const updated = await C.updateConnection(c.id, { env: { TOKEN: "two", DOCUMENT_ID: "proj/nb.ipynb" } });
+  assert.equal(updated.env!.TOKEN, "two");
+  assert.equal(updated.env!.DOCUMENT_ID, "proj/nb.ipynb");
+  const stored = (await C.readStore()).servers.find((x) => x.id === c.id);
+  assert.equal(stored!.env!.DOCUMENT_ID, "proj/nb.ipynb", "the new key persists, not just in the reply");
+  await C.removeConnection(c.id);
+});
+
 test("handed to each tool: only those on; Claude Code a private file, Codex its keys in its environment and never on argv, ACP its list", async () => {
   const mounted = await C.mountedServers("codex");
   assert.deepEqual(mounted.map((m) => m.name), ["acode-mcp"]);
