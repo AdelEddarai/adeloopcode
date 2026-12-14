@@ -88,9 +88,13 @@ export function McpServersPage({ identity, onTab }: { identity: Identity; /** Cu
       <div className="page-inner">
         <PageHeader title="Plugins" />
         <div className="msv">
-          <JupyterConnect identity={identity} servers={list?.servers ?? []} onChanged={load} />
-          <EngConnectors identity={identity} servers={list?.servers ?? []} onChanged={load} />
           <Directory
+            leadCards={
+              <>
+                <JupyterConnect identity={identity} servers={list?.servers ?? []} onChanged={load} />
+                <EngConnectors identity={identity} servers={list?.servers ?? []} onChanged={load} />
+              </>
+            }
             identity={identity}
             servers={list?.servers ?? null}
             builtInApps={list?.builtInApps ?? []}

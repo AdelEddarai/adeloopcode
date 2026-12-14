@@ -24,7 +24,7 @@ import { holdAwake, knownModels, knownModelsAt, rememberModels, Runner, stayAtta
 import { autoUpdates, checkUpdates, setAutoUpdates, updateTool } from "./tool-updates.js";
 import { builtInKeys } from "./builtin-apps.js";
 import { addConnection, claudeCodeServers, fillDraft, nameFrom, parseConnection, readStore, removeConnection, retestConnection, setClaudeCodeShared, startSignin, updateConnection, viewOf, type Draft } from "./connections.js";
-import { jupyterConnect, jupyterDetect, jupyterInfo, jupyterStart, jupyterStop } from "./jupyter.js";
+import { jupyterConnect, jupyterDetect, jupyterInfo, jupyterInstallMcp, jupyterStart, jupyterStop } from "./jupyter.js";
 import { engDetect, engRender, engXlsxDump, engXlsxWrite, type CellWrite } from "./engtools.js";
 import { askCli } from "./ask.js";
 import { preflightStatePath, runPreflightScript, tryPreflightScript } from "./preflight-script.js";
@@ -259,6 +259,7 @@ export const HOST_METHODS = [
   "jupyter.start",
   "jupyter.connect",
   "jupyter.stop",
+  "jupyter.installmcp",
   // Engineering tools on this computer (runner/engtools.ts): detection, KiCad rendering, Excel read/write for the surfaces.
   "engtools.detect",
   "engtools.render",
@@ -1205,6 +1206,8 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return jupyterConnect(str(params.url, 2000), str(params.token, 400));
     case "jupyter.stop":
       return jupyterStop();
+    case "jupyter.installmcp":
+      return jupyterInstallMcp();
     // Engineering tools (engtools.ts): presence, KiCad SVG rendering, workbook dump/write for the surfaces.
     case "engtools.detect":
       return engDetect();

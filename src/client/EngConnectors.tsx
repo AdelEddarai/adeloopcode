@@ -164,8 +164,7 @@ export function EngConnectors({ identity, servers, onChanged }: { identity: Iden
 
   return (
     <>
-      <ul className="mdir-cards jc-row" aria-label="Engineering tools">
-        {TOOLS.map(({ id, icon }) => {
+      {TOOLS.map(({ id, icon }) => {
           const info = ENG_TOOL_INFO[id];
           const s = serverOf(id);
           const on = !!s?.status?.ok;
@@ -194,7 +193,6 @@ export function EngConnectors({ identity, servers, onChanged }: { identity: Iden
             </li>
           );
         })}
-      </ul>
       {openTool && openServer ? (
         <Sheet open onOpenChange={(o) => !o && setOpenId(null)}>
           <SheetContent side="right" className="mdir-sheet mdir-drawer">

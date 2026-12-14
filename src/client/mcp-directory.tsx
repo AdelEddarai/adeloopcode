@@ -586,6 +586,7 @@ export function Directory({
   claudeCodeNames,
   lead,
   actions,
+  leadCards,
   trouble,
   onChanged,
   onCustom,
@@ -597,6 +598,8 @@ export function Directory({
   /** Claude Code's own servers, while they're handed to the other tools too (McpServers.tsx ClaudeCodeSwitch). */ claudeCodeNames: string[];
   /** The header line's start: Customize's switch (customize-switch.tsx). */ lead?: ReactNode;
   /** The header line's end: the Claude Code switch and Custom server (McpServers.tsx). */ actions?: ReactNode;
+  /** Local-tool cards (Jupyter, engineering) standing in the grid with the directory's own: shown first in "All". */
+  leadCards?: ReactNode;
   /** Why the list couldn't be read, with Try again: in the cards' place before it ever was, over them after. */
   trouble?: ReactNode;
   onChanged: () => Promise<ConnectionView[]>;
@@ -803,6 +806,7 @@ export function Directory({
               {trouble}
               {cards.length ? (
                 <ul className="mdir-cards" aria-label={kind || "Every service"}>
+                  {!kind && !needle && leadCards}
                   {cards.map(card)}
                 </ul>
               ) : kind && allFound ? (

@@ -1,5 +1,4 @@
-/* The Jupyter connector card and sheet on the Plugins page (JupyterConnect.tsx), in the directory's own voice. */
-.jc-row { margin-bottom: 14px; }
+/* The Jupyter connector's sheet on the Plugins page (JupyterConnect.tsx), in the directory's own voice. */
 .jc-lines { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 14px; font-size: 13px; }
 .jc-lines p { margin: 0; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
 .jc-lines code { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; }
@@ -9,7 +8,9 @@
 .jc-box { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border, rgba(0, 0, 0, 0.1)); }
 .jc-on { margin: 0; font-size: 13px; font-weight: 550; }
 .jc-on code { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; font-weight: 400; }
-.jc-or { margin: 4px 0 0; font-size: 12px; color: var(--text-muted, inherit); }
+.jc-byo { width: 100%; font-size: 12.5px; color: var(--text-muted, inherit); }
+.jc-byo summary { cursor: pointer; padding: 4px 0; }
+.jc-byo-fields { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 8px; }
 .jc-field { display: flex; flex-direction: column; gap: 4px; width: 100%; font-size: 12px; font-weight: 500; color: var(--text-muted, inherit); }
 .jc-field input {
   box-sizing: border-box; width: 100%; height: 32px; padding: 0 10px; border-radius: 8px;

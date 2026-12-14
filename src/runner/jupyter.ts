@@ -29,6 +29,8 @@ export interface JupyterInfo {
 
 export interface JupyterDetect {
   python?: string;
+  /** The python command that answered ("python" | "python3" | "py"), for installs and managed starts. */
+  pythonCmd?: string;
   jupyter?: string;
   uvx: boolean;
   docker: boolean;
@@ -102,23 +104,48 @@ export async function jupyterAnswers(url: string, token = "", ms = 2_500): Promi
   }
 }
 
-/** What this machine has for Jupyter: python and jupyter versions, the MCP launchers, a server already running. */
+/** The first python that answers, by the usual candidates. */
+async function pyOf(): Promise<string | null> {
+  for (const py of ["python", "python3"] as const) if (await run(py, ["--version"])) return py;
+  return (await run("py", ["-3", "--version"])) ? "py" : null;
+}
+
+const pyArgs = (py: string, args: string[]): string[] => (py === "py" ? ["-3", ...args] : args);
+
+/** Whether this python can run JupyterLab, by importing it — the exe on PATH is not the only way Jupyter gets installed. */
+async function moduleProbe(py: string): Promise<string | null> {
+  return await new Promise((res) => {
+    execFile(py, pyArgs(py, ["-c", "import jupyterlab, jupyter_server, ipykernel; print(jupyter_server.__version__)"]), { timeout: 20_000, windowsHide: true }, (e, stdout) => {
+      const v = String(stdout).trim();
+      res(!e && v ? `jupyter_server : ${v.split("\n")[0]!.trim()}` : null);
+    });
+  });
+}
+
+/**
+ * What this machine has for Jupyter: python and jupyter versions (the `jupyter` exe, or the python module — pip
+ * installs often put the exe in a Scripts folder the app's PATH never sees), the MCP launchers, a server already running.
+ */
 export async function jupyterDetect(): Promise<JupyterDetect> {
-  const [pythonOut, jupyterOut, uvxV, dockerV, pip] = await Promise.all([
-    run("python", ["--version"]).then((v) => v ?? run("python3", ["--version"])),
+  const py = await pyOf();
+  const [pythonOut, jupyterOut, uvxV, dockerV, pip, mod] = await Promise.all([
+    py ? run(py, pyArgs(py, ["--version"])) : Promise.resolve(null),
     run("jupyter", ["--version"]).then((v) => v ?? run("jupyter", ["lab", "--version"])),
     run("uvx", ["--version"]),
     run("docker", ["--version"]),
     onPath("jupyter-mcp-server"),
+    py ? moduleProbe(py) : Promise.resolve(null),
   ]);
   const python = pythonOut?.split("\n")[0]?.trim() || undefined;
-  const jupyter = jupyterOut
+  const fromExe = jupyterOut
     ? (jupyterOut.split("\n").find((l) => /jupyter[_ ]server\s*:/i.test(l) || /jupyterlab\s*:/i.test(l))?.trim() ?? jupyterOut.split("\n")[0]?.trim())
     : undefined;
+  const jupyter = mod ?? fromExe;
   const running = (await jupyterAnswers(`http://127.0.0.1:${PORT}`, "", 900)) ? `http://127.0.0.1:${PORT}` : undefined;
   const has = { uvx: !!uvxV, docker: !!dockerV, pip };
   return {
     ...(python ? { python } : {}),
+    ...(py ? { pythonCmd: py } : {}),
     ...(jupyter ? { jupyter } : {}),
     uvx: has.uvx,
     docker: has.docker,
@@ -126,6 +153,47 @@ export async function jupyterDetect(): Promise<JupyterDetect> {
     mcp: chooseLauncher(has),
     ...(running ? { running } : {}),
   };
+}
+
+/** pip-install one package with this python, in the background of the connect click. Resolves with its tail for plain errors. */
+async function pipInstall(py: string, pkg: string): Promise<{ ok: boolean; tail: string }> {
+  return await new Promise((resolvePromise) => {
+    const child = spawn(py, pyArgs(py, ["-m", "pip", "install", pkg]), { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    let out = "";
+    const timer = setTimeout(() => {
+      try {
+        child.kill();
+      } catch {
+        /* already gone */
+      }
+    }, 6 * 60_000);
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      resolvePromise({ ok: false, tail: e.message });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolvePromise({ ok: code === 0, tail: out.trim().split("\n").slice(-12).join(" ").slice(0, 600) });
+    });
+  });
+}
+
+/** Install the agents' Jupyter MCP server with this machine's python (the one-click connect's background step). */
+export async function jupyterInstallMcp(): Promise<{ ok: true }> {
+  const py = await pyOf();
+  if (!py) throw new Error("Python wasn't found on this computer, so the agent tools can't be installed. Install Python, then connect again.");
+  if (await onPath("jupyter-mcp-server")) return { ok: true };
+  // Judged by the outcome, not pip's exit code alone: a network hiccup mid-install retries once, and a landed
+  // install counts even when pip exits oddly over dependency conflicts elsewhere in the environment.
+  let last = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await pipInstall(py, "jupyter-mcp-server");
+    last = r.tail;
+    if (await onPath("jupyter-mcp-server")) return { ok: true };
+  }
+  throw new Error(`The agent tools couldn't be installed (pip): ${last || "try again"}`);
 }
 
 let child: ChildProcess | null = null;
@@ -152,10 +220,20 @@ export async function jupyterStart(): Promise<JupyterInfo> {
   const prior = loadStore();
   if (prior && (await jupyterAnswers(prior.url, prior.token))) return infoOf(prior);
   if (childAlive()) throw new Error("Jupyter is starting; try again in a moment.");
-  const det = await jupyterDetect();
-  if (!det.jupyter) throw new Error("Jupyter isn't installed on this computer yet. Install it with `pip install jupyterlab`, then try again.");
   const url = `http://127.0.0.1:${PORT}`;
   if (await jupyterAnswers(url, "", 900)) throw new Error(`Something is already answering on port ${PORT} — Jupyter may already be running there. Use “Use my Jupyter server” below with its address and token.`);
+  // One click, in the background: find this machine's python, install JupyterLab into it when it is missing there,
+  // then start the server from that python (`python -m jupyterlab` — direct spawn, so stop/quit reaps the server;
+  // the `jupyter` shim's kill leaves its Python child orphaned on Windows). The exe on PATH is only a fallback.
+  const py = await pyOf();
+  let viaModule = py ? await moduleProbe(py) : null;
+  if (py && !viaModule) {
+    const installed = await pipInstall(py, "jupyterlab");
+    if (installed.ok) viaModule = await moduleProbe(py);
+    if (!viaModule && !installed.ok) throw new Error(`Jupyter couldn't be installed (pip): ${installed.tail || "try again"}`);
+  }
+  const det = viaModule ? null : await jupyterDetect();
+  if (!viaModule && !det?.jupyter) throw new Error(py ? "Jupyter still isn't available after installing. Install it with `pip install jupyterlab`, then try again." : "Python wasn't found on this computer. Install Python (with pip), then connect Jupyter again.");
   const token = randomBytes(24).toString("hex");
   const rootDir = homedir();
   const labArgs = [
@@ -169,10 +247,7 @@ export async function jupyterStart(): Promise<JupyterInfo> {
     "--ServerApp.allow_origin=*",
     "--ServerApp.disable_check_xsrf=True",
   ];
-  // Spawned as `python -m jupyterlab`, not the `jupyter` shim: on Windows the shim's kill leaves its Python child
-  // (the real server) orphaned on the port, which quitting ACode must not do. No shell either (home paths have spaces).
-  const py = (await run("python", ["--version"])) ? "python" : "python3";
-  child = spawn(py, ["-m", "jupyterlab", ...labArgs], { stdio: "ignore", windowsHide: true });
+  child = viaModule && py ? spawn(py, pyArgs(py, ["-m", "jupyterlab", ...labArgs]), { stdio: "ignore", windowsHide: true }) : spawn("jupyter", ["lab", ...labArgs], { stdio: "ignore", windowsHide: true });
   const mine = child;
   unown = own({
     alive: () => child === mine && childAlive(),

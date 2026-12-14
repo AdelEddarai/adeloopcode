@@ -46,10 +46,20 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
     void jupyterRefresh(identity);
   }, [open, identity, post]);
 
-  /** Hand the connected server to agents over MCP, when this machine has a way to launch that server. */
+  /** Hand the connected server to agents over MCP; installs the agent tools in the background when no launcher exists yet. */
   const connectAgents = useCallback(
     async (serverUrl: string, serverToken: string, launcher: McpLauncher | null): Promise<string> => {
-      if (!launcher) return "Agents will edit notebook files directly; install uv (`pip install uv`) to also let them run cells in the live kernel.";
+      if (!launcher) {
+        setBusy("Installing the agent tools (one-time, in the background)…");
+        try {
+          await post("jupyter.installmcp");
+        } catch (e) {
+          return `The notebook panel works; the agents' live kernel tools couldn't be installed: ${e instanceof Error ? e.message : "try Connect again"}.`;
+        }
+        const fresh = await post<JupyterDetect>("jupyter.detect").catch(() => null);
+        launcher = fresh?.mcp ?? null;
+        if (!launcher) return "Agents will edit notebook files directly; the live kernel tools still couldn't be set up — try Connect again.";
+      }
       if (mcpServer) return "Agents already have the live kernel tools.";
       const cmd = jupyterMcpCommand(serverUrl, serverToken, launcher);
       try {
@@ -73,7 +83,7 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
   };
 
   const startOwn = async () => {
-    setBusy("Starting Jupyter…");
+    setBusy("Starting Jupyter on this computer…");
     setErr("");
     try {
       const c = await post<{ connected: boolean; url?: string; token?: string }>("jupyter.start");
@@ -122,11 +132,11 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
           <span className={detect?.python ? "jc-yes" : "jc-no"}>{detect?.python ? "✓" : "—"}</span> Python{detect?.python ? <code> {detect.python}</code> : " not found"}
         </p>
         <p>
-          <span className={detect?.jupyter ? "jc-yes" : "jc-no"}>{detect?.jupyter ? "✓" : "—"}</span> Jupyter{detect?.jupyter ? <code> {detect.jupyter.split("\n")[0]}</code> : <> not found — install with <code>pip install jupyterlab</code></>}
+          <span className={detect?.jupyter ? "jc-yes" : "jc-no"}>{detect?.jupyter ? "✓" : "—"}</span> Jupyter{detect?.jupyter ? <code> {detect.jupyter.split("\n")[0]}</code> : detect?.python ? " not found — installed automatically on connect" : <> not found — install with <code>pip install jupyterlab</code></>}
         </p>
         <p>
           <span className={detect?.mcp ? "jc-yes" : "jc-no"}>{detect?.mcp ? "✓" : "—"}</span> Agent kernel tools
-          {detect?.mcp ? <code> ({detect.mcp})</code> : " — install uv (`pip install uv`) or Docker"}
+          {detect?.mcp ? <code> ({detect.mcp})</code> : detect?.python ? " — installed automatically on connect" : " — needs Python"}
         </p>
         {detect?.running && <p className="jc-dim">A Jupyter server is already answering at {detect.running}.</p>}
       </div>
@@ -146,21 +156,26 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
         </div>
       ) : (
         <div className="jc-box">
-          <KitButton type="button" variant="primary" onClick={() => void startOwn()} disabled={!!busy || !detect?.jupyter} title={detect && !detect.jupyter ? "Install Jupyter first (see above)" : undefined}>
-            {busy || "Start Jupyter here"}
+          <KitButton type="button" variant="primary" onClick={() => void startOwn()} disabled={!!busy}>
+            {busy || "Connect Jupyter"}
           </KitButton>
-          <p className="jc-or">or use a server you already run</p>
-          <label className="jc-field">
-            Address
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://localhost:8888" spellCheck={false} />
-          </label>
-          <label className="jc-field">
-            Token
-            <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="The server's token" autoComplete="off" />
-          </label>
-          <KitButton type="button" variant="secondary" onClick={() => void connectOwn()} disabled={!!busy || !url.trim()}>
-            Connect to it
-          </KitButton>
+          <p className="jc-dim">Starts Jupyter on this computer and connects the agent tools — one click, in the background. First connect may install Jupyter/agent tools for Python (a minute or two).</p>
+          <details className="jc-byo">
+            <summary>Use a server I already run</summary>
+            <div className="jc-byo-fields">
+              <label className="jc-field">
+                Address
+                <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://localhost:8888" spellCheck={false} />
+              </label>
+              <label className="jc-field">
+                Token
+                <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="The server's token" autoComplete="off" />
+              </label>
+              <KitButton type="button" variant="secondary" onClick={() => void connectOwn()} disabled={!!busy || !url.trim()}>
+                Connect to it
+              </KitButton>
+            </div>
+          </details>
         </div>
       )}
       {err && (
@@ -186,24 +201,22 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
 
   return (
     <>
-      <ul className="mdir-cards jc-row">
-        <li className={`mdir-card${conn.connected ? " is-on" : ""}`} onClick={() => setOpen(true)}>
-          <span className="mdir-card-top">
-            <span className="mdir-mark" style={{ width: 28, height: 28 }}>
-              <Icon name="notebook" size={16} />
-            </span>
-            <b className="mdir-name">Jupyter</b>
-            {conn.connected ? <span className="mdir-how">Connected</span> : null}
+      <li className={`mdir-card${conn.connected ? " is-on" : ""}`} onClick={() => setOpen(true)}>
+        <span className="mdir-card-top">
+          <span className="mdir-mark" style={{ width: 28, height: 28 }}>
+            <Icon name="notebook" size={16} />
           </span>
-          <span className="mdir-blurb">Run notebooks on a live kernel, with the agent editing and running cells beside you.</span>
-          <span className="mdir-card-foot">
-            <span className={`mdir-card-hint${conn.connected ? " is-on" : ""}`}>{conn.connected ? conn.url : "Python notebooks, on this computer"}</span>
-            <KitButton size="sm" variant={conn.connected ? "ghost" : "secondary"} className="mdir-act" aria-label={conn.connected ? "Jupyter: connected, manage" : "Jupyter: connect"} onClick={(ev) => (ev.stopPropagation(), setOpen(true))}>
-              {conn.connected ? "Manage" : "Connect"}
-            </KitButton>
-          </span>
-        </li>
-      </ul>
+          <b className="mdir-name">Jupyter</b>
+          {conn.connected ? <span className="mdir-how">Connected</span> : null}
+        </span>
+        <span className="mdir-blurb">Run notebooks on a live kernel, with the agent editing and running cells beside you.</span>
+        <span className="mdir-card-foot">
+          <span className={`mdir-card-hint${conn.connected ? " is-on" : ""}`}>{conn.connected ? conn.url : "Python notebooks, on this computer"}</span>
+          <KitButton size="sm" variant={conn.connected ? "ghost" : "secondary"} className="mdir-act" aria-label={conn.connected ? "Jupyter: connected, manage" : "Jupyter: connect"} onClick={(ev) => (ev.stopPropagation(), setOpen(true))}>
+            {conn.connected ? "Manage" : "Connect"}
+          </KitButton>
+        </span>
+      </li>
       {conn.connected ? (
         <Sheet open={open} onOpenChange={(o) => !o && setOpen(false)}>
           <SheetContent side="right" className="mdir-sheet mdir-drawer">
