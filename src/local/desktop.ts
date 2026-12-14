@@ -471,6 +471,24 @@ async function begin(): Promise<boolean> {
     return false;
   }
   if (!acode.already) return true;
+  // A development build borrowing a running instance would show that instance's (older) page and hide every new
+  // feature in this build — the "I see nothing new" trap. Say so and let the person choose, instead of silently
+  // opening the other app. (A packaged app borrowing the terminal edition's server keeps the old behaviour.)
+  if (!app.isPackaged) {
+    const choice = await dialog.showMessageBox({
+      type: "warning",
+      message: "Another ACode is already running",
+      detail: `This development build would open the ACode already running on this data (${acode.url}), so none of its new code would show. Quit the running ACode from the tray, then launch this build again — or open the running one as it is.`,
+      buttons: ["Quit this launch", "Open the running ACode"],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (choice.response === 0) {
+      app.exit(0);
+      return false;
+    }
+    logLine("info", "Dev build opened the already-running ACode at the person's choice");
+  }
   const pid = acode.pid;
   // Started once its process is gone (ten seconds at most): it stops answering before it has written what it keeps, and
   // starting on the folder before then would read it without the last of it.
@@ -514,8 +532,17 @@ function keepCachesSmall(): void {
 
 // ACode's own name and icon, not Electron's: the name the taskbar/Dock groups windows under and the mark they wear
 // (app-icon.ts for the image; the packaged exe's icon is stamped by electron-builder from build/icon.ico).
-app.setName("ACode");
-if (process.platform === "win32") app.setAppUserModelId("com.adeleddarai.acode.local");
+// A development run (`electron .`) gets its own name and userData, apart from any installed ACode: sharing one
+// profile made the two fight over the Chromium cache ("Unable to move the cache: Accès refusé") and made the
+// single-instance lock simply focus the older installed app, so a fresh dev build never showed.
+if (app.isPackaged) {
+  app.setName("ACode");
+  if (process.platform === "win32") app.setAppUserModelId("com.adeleddarai.acode.local");
+} else {
+  app.setName("ACode Dev");
+  app.setPath("userData", path.join(app.getPath("appData"), "ACode Dev"));
+  if (process.platform === "win32") app.setAppUserModelId("com.adeleddarai.acode.dev");
+}
 const APP_ICON = appIconImage();
 
 if (!app.requestSingleInstanceLock()) app.quit();
