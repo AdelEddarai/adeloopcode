@@ -1,8 +1,8 @@
 /* The whiteboard panel (Whiteboard.tsx). All classes are prefixed wbd- so nothing in the rest of the app's stylesheets
    (work.css also has .wb-* helpers) can collide with the board's chrome.
 
-   Shape follows DesignMe's whiteboard template (MIT): a floating tool rail at the left centre, a colour/width pill beside it,
-   the send-to-agent action top right and undo/zoom/fit/dots along the bottom right. Flat surfaces and hairlines only.
+   Shape follows DesignMe's whiteboard template (MIT): a floating tool rail at the left centre, a colour/width pill along the
+   top, the send-to-agent action top right and undo/zoom/fit/dots along the bottom right. Flat surfaces and hairlines only.
    Layout reacts to the board's own width (container queries), so a board opened in a split pane or on a phone stays usable. */
 
 .wbd {
@@ -102,11 +102,10 @@
 .wbd-btn.on { background: var(--wbd-on); color: var(--wbd-ink); }
 .wbd-sep-v { flex: none; width: 16px; height: 1px; margin: 3px auto; background: var(--wbd-line); }
 
-/* Colours and stroke widths: a pill beside the rail, centred on the same line. */
+/* Colours and stroke widths: a pill along the top, just right of where the rail sits — never mid-board. */
 .wbd-opts {
   left: 60px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 12px;
   gap: 5px;
   padding: 7px 9px;
   border-radius: 12px;

@@ -60,3 +60,10 @@ test("board layout reacts to its own pane width (container queries), not just th
   assert.ok(!/@media\s*\(max-width/.test(css), "no window-width media queries for board chrome");
   assert.ok(css.includes("container: wbd / inline-size"));
 });
+
+test("colour & stroke bar sits along the top edge, not floating mid-board", () => {
+  const block = css.match(/\.wbd-opts\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.ok(block, ".wbd-opts rule exists");
+  assert.match(block, /top:\s*12px/, "anchored to the top");
+  assert.ok(!/top:\s*50%/.test(block) && !/translateY\(-50%\)/.test(block), "not vertically centred mid-board");
+});
