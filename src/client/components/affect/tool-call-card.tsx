@@ -96,6 +96,14 @@ function sameValue(x: unknown, y: unknown): boolean {
   }
 }
 const iconKeyOf = (el: unknown): unknown => (isValidElement(el) ? (el.props as { k?: unknown }).k : el);
+
+/** The tile colour for a tool's icon, stable per name (DesignMe delegation-tree: every agent its own colour). */
+const TILE_COLORS = ["#4f6bed", "#7c5cd6", "#0e9384", "#dc6803", "#d6336c", "#2f80ed", "#12805c", "#6941c6"];
+function tileColorFor(name: string): string {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TILE_COLORS[h % TILE_COLORS.length]!;
+}
 function sameCardProps(a: ToolCallCardProps, b: ToolCallCardProps): boolean {
   return (
     a.name === b.name &&
@@ -213,7 +221,7 @@ function ToolCallCardInner({
             </svg>
           )}
         </span>
-        <span className="ui-tclc__icon" aria-hidden="true">
+        <span className="ui-tclc__icon" style={{ background: tileColorFor(name) }} aria-hidden="true">
           {icon ?? <WrenchIcon />}
         </span>
         <span className="ui-tclc__main">
@@ -337,7 +345,7 @@ export function ToolCallGroup({
       >
         <span className="ui-tclc-group__stack" aria-hidden="true">
           {icons.map((c, i) => (
-            <span className="ui-tclc__icon" key={calls.length - icons.length + i}>
+            <span className="ui-tclc__icon" style={{ background: tileColorFor(c.name ?? "") }} key={calls.length - icons.length + i}>
               {c.icon ?? <WrenchIcon />}
             </span>
           ))}
@@ -509,9 +517,10 @@ function useStopwatch(running: boolean, startedAt: number | undefined, accumulat
   return ms;
 }
 
-/** 0.4s, 12.3s, 2m 05s, 3h 12m, 2d 4h – the live timer always shows tenths below a minute */
+/** 0.4s, 12.3s, 2m 05s, 3h 12m, 2d 4h – final durations show tenths below a minute; the live timer counts whole seconds, like DesignMe's row clocks */
 function formatMs(ms: number, live: boolean) {
   if (!live && ms < 1000) return `${Math.max(1, Math.round(ms))}ms`;
+  if (live && ms < 60_000) return `${Math.floor(ms / 1000)}s`;
   if (ms < 60_000) return `${(Math.floor(ms / 100) / 10).toFixed(1)}s`;
   const s = Math.floor(ms / 1000);
   if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
@@ -642,23 +651,23 @@ const css = /* css */ `
   background: var(--ui-tclc-line);
   pointer-events: none;
 }
-/* A branch stub off the parent rail, for rows inside a group: grey while queued, tinted once the
-   flow reaches the row, the bad colour for a failed one. It draws in as the row lands. */
+/* A branch off the parent rail, for rows inside a group: a curved elbow (the corner box's left and
+   bottom borders, rounded at the join) from the parent rail into this row's mark. Grey while queued,
+   tinted once the flow reaches the row, the bad colour for a failed one. */
 .ui-tclc-group__list .ui-tclc::after {
   content: "";
   position: absolute;
-  left: -14px;
-  top: 15px;
+  left: -4px;
+  top: 0;
   width: 14px;
-  height: 1px;
-  background: var(--ui-tclc-line);
-  transform-origin: left;
-  animation: ui-tclc-stub 240ms var(--ui-tclc-ease) both;
+  height: 15px;
+  border-left: 1px solid var(--ui-tclc-line);
+  border-bottom: 1px solid var(--ui-tclc-line);
+  border-bottom-left-radius: 8px;
   pointer-events: none;
 }
-.ui-tclc-group__list .ui-tclc[data-status="running"]::after { background: var(--ui-tclc-flow); }
-.ui-tclc-group__list .ui-tclc[data-status="error"]::after { background: var(--ui-tclc-badflow); }
-@keyframes ui-tclc-stub { from { transform: scaleX(0); } }
+.ui-tclc-group__list .ui-tclc[data-status="running"]::after { border-color: var(--ui-tclc-flow); }
+.ui-tclc-group__list .ui-tclc[data-status="error"]::after { border-color: var(--ui-tclc-badflow); }
 .ui-tclc-sr {
   position: absolute;
   width: 1px;
@@ -678,11 +687,14 @@ const css = /* css */ `
   width: 100%;
   min-height: 30px;
   padding: 4px 8px 4px 0;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .ui-tclc[data-open] > .ui-tclc__head,
-.ui-tclc-group[data-open] > .ui-tclc-group__head { background: var(--ui-tclc-wash); }
+.ui-tclc-group[data-open] > .ui-tclc-group__head {
+  background: var(--ui-tclc-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-tclc-line) 55%, transparent);
+}
 .ui-tclc__head:focus-visible,
 .ui-tclc-group__head:focus-visible,
 .ui-tclc__copy:focus-visible,
@@ -713,16 +725,16 @@ const css = /* css */ `
   place-items: center;
 }
 .ui-tclc__ring {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
   box-sizing: border-box;
   border-radius: 50%;
   background: var(--ui-tclc-cut);
   box-shadow: inset 0 0 0 1.75px var(--ui-tclc-faint);
 }
 .ui-tclc__spin {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   box-sizing: border-box;
   border-radius: 50%;
   border: 2px solid color-mix(in srgb, var(--ui-tclc-accent) 22%, var(--ui-tclc-cut));
@@ -752,16 +764,19 @@ const css = /* css */ `
 .ui-tclc__disc.is-err path { stroke: #fff; stroke-width: 1.9; }
 @keyframes ui-tclc-draw { to { stroke-dashoffset: 0; } }
 
+/* The tool's tile: a 22px rounded square in the tool's colour with the glyph in white. */
 .ui-tclc__icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 15px;
-  height: 15px;
+  width: 22px;
+  height: 22px;
   margin-left: 1px;
-  color: var(--ui-tclc-icon);
+  border-radius: 6px;
+  background: var(--ui-tclc-tile, #171717);
+  color: #fff;
 }
-.ui-tclc__icon > svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ui-tclc__icon > svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .ui-tclc__main {
   display: flex;
@@ -775,9 +790,8 @@ const css = /* css */ `
   max-width: 45%;
   overflow: hidden;
   color: var(--ui-tclc-strong);
-  font-family: var(--ui-tclc-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -790,7 +804,16 @@ const css = /* css */ `
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ui-tclc[data-status="running"] .ui-tclc__summary { color: var(--ui-tclc-ink); }
+/* While it runs, its line shimmers (DesignMe's loader text): a highlight sweeps across the words. */
+.ui-tclc[data-status="running"] .ui-tclc__summary {
+  background: linear-gradient(90deg, var(--ui-tclc-ink) 0%, var(--ui-tclc-ink) 38%, var(--ui-tclc-faint) 50%, var(--ui-tclc-ink) 62%, var(--ui-tclc-ink) 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: ui-tclc-shim 2.2s linear infinite;
+}
+@keyframes ui-tclc-shim { to { background-position: -260% 0; } }
 
 .ui-tclc__time {
   flex: none;
@@ -984,6 +1007,7 @@ const css = /* css */ `
 .ui-tclc-group__label {
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 13px;
   font-weight: 500;
   color: var(--ui-tclc-ink);
 }
