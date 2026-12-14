@@ -140,6 +140,32 @@ export function pickBrief(entries: BrainEntry[], task: string, budget = BRIEF_BU
   return out.sort((a, b) => BRAIN_KINDS.indexOf(a.kind) - BRAIN_KINDS.indexOf(b.kind));
 }
 
+/**
+ * A standing instruction in a person's message, as a rule to keep: the sentences that open with a
+ * never/always/do-not/only (optionally after "please", "remember that" or "from now on") — the way
+ * people state how things are always to be done here, as against a one-off ask ("fix the login bug").
+ * Conservative on purpose: a "never" buried mid-thought is a task detail, not a rule, and is left alone.
+ * Returns the rule sentences joined (the "remember:" framing stripped), clipped to MAX_TEXT, or null.
+ */
+const RULE_START = /^(?:please\s+)?(?:remember(?:\s+that)?[\s:,-]*)?(?:from now on[\s,]*)?(?:never|always|do not|don't|dont|only)\b/i;
+export function standingRule(raw: string): string | null {
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const rules = (text.match(/[^.!?]+[.!?]?/g) ?? [])
+    .map((s) => s.trim())
+    .filter(
+      (s) =>
+        RULE_START.test(s) ||
+        /\bfrom now on\b[^.]*\b(?:never|always|only)\b/i.test(s) ||
+        /^(?:please\s+)?remember(?:\s+that)?\b[^.!?]*\b(?:never|always|only|do not|don't|dont)\b/i.test(s),
+    )
+    .map((s) => s.replace(/^(?:please\s+)?remember(?:\s+that)?[\s:,-]*/i, "").replace(/^[a-z]/, (c) => c.toUpperCase()).trim())
+    .filter(Boolean);
+  if (!rules.length) return null;
+  const joined = rules.join(" ");
+  return joined.length > MAX_TEXT ? joined.slice(0, MAX_TEXT) : joined;
+}
+
 /** The briefing as an agent reads it. */
 export function briefText(name: string, chosen: BrainEntry[], sessions: number): string {
   if (!chosen.length) return "";

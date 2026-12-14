@@ -148,7 +148,7 @@ import { askTerminal } from "./term-ask.js";
 import { freshAllDirty, readDirty, rememberDirty, type DirtyFiles } from "./vscode-dirty.js";
 import { detectStyle, plainMessage } from "./commit-text.js";
 import { remembered, repoOfFolder, surfaceOf } from "./code-brain.js";
-import { AFTER_RUN_TRIES, BRIEF_BUDGET, BrainRegistry, clipText, correctionOf, extractLessons, pickBrief, repoKeyOf, repoNameOf, type BrainEntry, type BrainKind } from "./brain.js";
+import { AFTER_RUN_TRIES, BRIEF_BUDGET, BrainRegistry, clipText, correctionOf, extractLessons, pickBrief, repoKeyOf, repoNameOf, standingRule, type BrainEntry, type BrainKind } from "./brain.js";
 import { MIN_TOOL_CALLS, transcriptOf } from "./decision-log.js";
 import { runawayIn, runawaySteer, runawayText } from "./runaway.js";
 import { briefWords, dailyBriefs, type CrewInput, type DailyBrief } from "./daily-brief.js";
@@ -3106,6 +3106,30 @@ export async function createApp(o: AppOptions) {
       }
     }
     return [map, dive, b?.text ?? ""].filter(Boolean).join("\n");
+  }
+
+  /**
+   * A standing instruction said in chat ("never run builds, only tests") is kept as a pinned lesson for this
+   * repository (brain.ts standingRule), so every later thread and lane in the project is briefed with it first —
+   * said once, held everywhere, and editable or removable in Project memory. Learning off, or no repository
+   * behind the lane, keeps nothing, as with every other lesson.
+   */
+  async function rememberStanding(sid: string, lane: string, user: { name: string }, text: string): Promise<void> {
+    const rule = standingRule(text);
+    if (!rule) return;
+    const state = await store.state(sid).catch(() => null);
+    if (!state) return;
+    const ws = workspaceOf(state);
+    if (!ws) return;
+    const brain = tenant(ws).brain;
+    if (!(await brain.enabled().catch(() => false))) return;
+    const repo = await repoFor(sid, lane, state).catch(() => null);
+    if (!repo) return;
+    const key = `standing-${createHash("sha1").update(rule.toLowerCase()).digest("hex").slice(0, 10)}`;
+    const saved = await brain
+      .learn(repo.key, repo.name, [{ key, kind: "convention", text: rule }], { tool: "person", name: user.name, sid })
+      .catch(() => []);
+    for (const e of saved) if (!e.pinned) await brain.update(repo.key, e.id, { pinned: true }).catch(() => null);
   }
 
 
@@ -10050,6 +10074,9 @@ export async function createApp(o: AppOptions) {
       // Started from Code Review's "See it through": the pull request goes to ACode's loop as the agent starts on it. Refused
       // quietly (no pull request, no folder) leaves the session as an ordinary one.
       if (r.ok && body.shepherd === true) await core.handle(sid, { id: user.id, name: user.name }, { type: "pr.shepherd", on: true }).catch(() => null);
+      // Said as a standing rule ("never run builds, only tests"): kept for the project (rememberStanding), so the
+      // next thread here is briefed with it without the person having to say it again.
+      if (r.ok) void rememberStanding(sid, lane || MAIN_LANE, user, text).catch(() => null);
       return r.ok ? json(res, 201, { seq: r.seq }) : json(res, 400, { error: r.error ?? "Could not send that." });
     }
 
