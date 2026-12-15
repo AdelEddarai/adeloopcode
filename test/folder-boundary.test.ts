@@ -44,6 +44,13 @@ after(() => rm(top, { recursive: true, force: true, maxRetries: 20, retryDelay: 
 
 const fileLink = () => existsSync(path.join(repo, "leak.txt"));
 
+test("a notebook is text: readable as the JSON it is, not refused as 'nothing useful to read'", async () => {
+  await writeFile(path.join(repo, "nb.ipynb"), JSON.stringify({ cells: [{ cell_type: "code", source: ["print(1)"] }], metadata: {} }));
+  const read = await readRepo(repo, { op: "read", path: "nb.ipynb" });
+  assert.match(read, /print\(1\)/);
+  assert.doesNotMatch(read, /isn't a text file/);
+});
+
 test("a link inside the folder to a file outside it is refused for read, write and edit", async (t) => {
   if (!fileLink()) return t.skip("no file symlinks here");
   assert.equal(await readRepo(repo, { op: "read", path: "leak.txt" }), OUT);

@@ -17,7 +17,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SessionState } from "../session/projection.js";
-import { jupyterLabUrl, jupyterRelativePath, jupyterVolumeRoot, newNotebook, serializeNotebook } from "../notebook.js";
+import { isNotebookPath, jupyterLabUrl, jupyterRelativePath, jupyterVolumeRoot, newNotebook, serializeNotebook } from "../notebook.js";
 import { jupyterRefresh, useJupyter } from "./jupyter-state.js";
 import { Icon } from "./icons.js";
 import { hostApi } from "./local.js";
@@ -78,6 +78,8 @@ export function NotebookPanel({
       try {
         const r = (await fetch(`/api/sessions/${encodeURIComponent(sid)}/repo?op=read&raw=1&path=${encodeURIComponent(path)}&invite=${encodeURIComponent(invite)}${l ? `&lane=${encodeURIComponent(l)}` : ""}`).then((x) => x.json())) as { output?: string; error?: string };
         if (!r.error) return r.output ?? "";
+        // A notebook a runner still calls "not a text file" exists all the same: the probe only asks existence.
+        if (isNotebookPath(path) && /isn't a text file/.test(r.error)) return "";
         if (!/^There's no file at /.test(r.error) && !firstErr) firstErr = r.error;
       } catch (e) {
         if (!firstErr) firstErr = e instanceof Error ? e.message : "Couldn't read the notebook.";

@@ -40,8 +40,8 @@ const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".venv",
 const MAX_FILES = 600;
 const MAX_BYTES = 120_000;
 const MAX_MATCHES = 80;
-/** Text-ish by extension: reading a binary back as UTF-8 helps nobody. */
-const TEXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|ya?ml|toml|ini|cfg|conf|log|html?|css|scss|js|jsx|ts|tsx|mjs|cjs|py|rb|go|rs|java|kt|swift|c|h|cpp|hpp|cs|php|sh|bash|zsh|sql|graphql|prisma|env|lock|gitignore|dockerfile|makefile)$/i;
+/** Text-ish by extension: reading a binary back as UTF-8 helps nobody. A notebook (.ipynb) is JSON text — agents and the notebook panel's existence probe read it as such. */
+const TEXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|ipynb|xml|ya?ml|toml|ini|cfg|conf|log|html?|css|scss|js|jsx|ts|tsx|mjs|cjs|py|rb|go|rs|java|kt|swift|c|h|cpp|hpp|cs|php|sh|bash|zsh|sql|graphql|prisma|env|lock|gitignore|dockerfile|makefile)$/i;
 const NAMED = /^(dockerfile|makefile|readme|license|\.gitignore|\.env\.example)$/i;
 
 const readable = (name: string) => TEXT.test(name) || NAMED.test(name);
