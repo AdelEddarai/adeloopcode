@@ -46,7 +46,7 @@ async function openStdio(m: Mounted, key: string): Promise<Live> {
   // answering, which silently ate every stdio connection's tools on such installs.
   const cmd = m.command!;
   const needsShell = process.platform === "win32" && (!/[\\/]/.test(cmd) || /\.(cmd|bat)$/i.test(cmd));
-  const child: ChildProcess = spawn(needsShell && cmd.includes(" ") ? `"${cmd}"` : cmd, m.args ?? [], { env: { ...process.env, ...(m.env ?? {}) }, stdio: ["pipe", "pipe", "ignore"], shell: needsShell, windowsHide: true });
+  const child: ChildProcess = spawn(needsShell && cmd.includes(" ") ? `"${cmd}"` : cmd, m.args ?? [], { env: { ...process.env, ...(process.versions.electron && cmd === process.execPath ? { ELECTRON_RUN_AS_NODE: "1" } : {}), ...(m.env ?? {}) }, stdio: ["pipe", "pipe", "ignore"], shell: needsShell, windowsHide: true });
   let next = 1;
   const waiting = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
   const fail = (e: Error) => {

@@ -801,13 +801,21 @@ export function claudeDenied(held: Record<string, Held>, ownServers: readonly st
   return [...Object.entries(held).flatMap(([server, h]) => h.blocked.map((t) => `mcp__${server}__${t}`)), ...ownServers.filter((n) => !given.has(n) && !RESERVED.has(n)).map((n) => `mcp__${n}`)];
 }
 
+/**
+ * A server ACode itself launches by node script (its shims: marimo-proxy, jupyter-proxy) names this app's own
+ * binary as the command. Under the desktop app that binary is Electron, which runs a script as Node only with
+ * ELECTRON_RUN_AS_NODE — without it the tool spawns a second app instance instead of the server (slow, and on
+ * some builds refused). acode-mcp.ts's spec does this for its own shim; connections get the same here.
+ */
+const asNodeEnv = (m: Mounted): Record<string, string> => (process.versions.electron && m.command === process.execPath ? { ELECTRON_RUN_AS_NODE: "1" } : {});
+
 /** Claude Code: its --mcp-config, written to a file only this person can read, as it carries the servers' keys. */
 export async function claudeMountFile(servers: Mounted[], key: string): Promise<string | null> {
   if (!servers.length) return null;
   const dir = path.join(stateDir(), "run");
   await mkdir(dir, { recursive: true });
   const file = path.join(dir, `mcp-${key.replace(/[^\w-]/g, "_")}.json`);
-  const mcpServers = Object.fromEntries(servers.map((m) => [m.name, m.transport === "stdio" ? { type: "stdio", command: m.command, args: m.args ?? [], env: m.env ?? {} } : { type: m.transport, url: m.url, headers: m.headers ?? {} }]));
+  const mcpServers = Object.fromEntries(servers.map((m) => [m.name, m.transport === "stdio" ? { type: "stdio", command: m.command, args: m.args ?? [], env: { ...asNodeEnv(m), ...(m.env ?? {}) } } : { type: m.transport, url: m.url, headers: m.headers ?? {} }]));
   await writeFile(file, JSON.stringify({ mcpServers }), { mode: 0o600 });
   await chmod(file, 0o600).catch(() => {});
   return file;
@@ -836,6 +844,10 @@ export function codexMount(servers: Mounted[], held?: Record<string, Held>, /** 
       const names = Object.keys(m.env ?? {});
       // Its env as Codex passes it on: the variable a server reads, set on Codex to the value kept here.
       for (const n of names) env[n] = m.env![n]!;
+      for (const [n, v] of Object.entries(asNodeEnv(m))) {
+        env[n] = v;
+        if (!names.includes(n)) names.push(n);
+      }
       if (names.length) args.push("-c", `${k}.env_vars=${toml(names)}`);
       args.push("-c", `${k}.startup_timeout_sec=60`);
     } else if (m.transport === "http") {
@@ -866,7 +878,7 @@ export async function codexOwnServers(): Promise<string[]> {
 export const acpMount = (servers: Mounted[]): AcpMcpServer[] =>
   servers.map((m) =>
     m.transport === "stdio"
-      ? { name: m.name, command: m.command!, args: m.args ?? [], env: Object.entries(m.env ?? {}).map(([name, value]) => ({ name, value })) }
+      ? { name: m.name, command: m.command!, args: m.args ?? [], env: Object.entries({ ...asNodeEnv(m), ...(m.env ?? {}) }).map(([name, value]) => ({ name, value })) }
       : { type: m.transport as "http" | "sse", name: m.name, url: m.url!, headers: Object.entries(m.headers ?? {}).map(([name, value]) => ({ name, value })) },
   );
 

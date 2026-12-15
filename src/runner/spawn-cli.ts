@@ -748,9 +748,11 @@ export class WarmAcp {
 
   /**
    * A turn on the kept tool, once it is ready, with what its parser needs to know of it. Null when it can't be kept:
-   * the turn starts its own. Readiness is raced at 8s: a tool still booting (OpenCode's first start can take far
-   * longer — plugins, migrations, a busy machine) must not hold the turn hostage behind two sequential 60s ask
-   * timeouts, then pay a second full boot on top. Whoever loses the race keeps booting in the background for the
+   * the turn starts its own. Readiness is raced at 20s: a tool still booting (OpenCode's first start — initialize,
+   * session/new with its MCP servers, a snapshot in a big repo — measured 10-20s cold under load) must not hold
+   * the turn hostage behind two sequential 60s ask timeouts, but losing the race at 8s started a second boot in
+   * parallel whose CPU/IO contention made both boots slower than just waiting for the warm one. Whoever loses
+   * the race keeps booting in the background for the
    * next turn; this turn's own process is already on its way.
    */
   async take(how: AcpHow): Promise<{ child: CliProcess; kept: AcpKept } | null> {
@@ -760,7 +762,7 @@ export class WarmAcp {
     const kept = await Promise.race([
       this.opening,
       new Promise<null>((r) => {
-        const t = setTimeout(() => r(null), 8000);
+        const t = setTimeout(() => r(null), 20_000);
         t.unref?.();
       }),
     ]);
