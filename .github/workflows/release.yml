@@ -1,0 +1,83 @@
+# Release ACode: push a vX.Y.Z tag (matching package.json's version) and this builds the installers for
+# Windows, macOS and Linux and publishes them — with electron-updater's latest.yml feeds — to GitHub
+# Releases, which is where installed copies look for updates (src/desktop-update.ts) and where the
+# download links point (README, Casks/acode.rb). Publishing is the tag push; see docs/RELEASING.md.
+# A manual run (`workflow_dispatch`, publish off) builds everything and keeps the installers as run
+# artifacts instead, so the pipeline can be rehearsed without cutting a release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to GitHub Releases (off = dry build, installers kept as artifacts)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Two platforms racing one release is fine (electron-builder merges feeds per platform); two runs of the
+# same tag are not.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+          - os: macos-latest
+            platform: macos
+          - os: ubuntu-latest
+            platform: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The tailnet binary (scripts/tailnet-bundle.mts) builds with Go where present.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - run: npm ci
+
+      # dist/ exactly as `npm run desktop` builds it (client, main, preloads, code-server bundle), then
+      # electron-builder packages it per package.json's build config (NSIS / dmg+zip / AppImage).
+      # Unsigned until signing certificates are wired (docs/RELEASING.md): Windows shows a SmartScreen
+      # prompt on first install, macOS needs right-click → Open, and macOS self-update stays unavailable
+      # (Squirrel.Mac refuses unverified apps) while Windows/Linux update normally over the sha512 feeds.
+      - name: Build the app bundle
+        run: npx tsx scripts/build-local-desktop.mts
+
+      - name: Package and publish to GitHub Releases
+        if: ${{ github.event_name == 'push' || inputs.publish }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --publish always
+
+      - name: Package only (dry run)
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --publish never
+
+      - name: Keep the installers
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: acode-${{ matrix.platform }}
+          path: release/
+          if-no-files-found: error

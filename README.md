@@ -4,7 +4,23 @@ One app for all your coding agents — Claude Code, Codex, Cursor and more — s
 
 ACode also has an optional cloud: link this computer once and your sessions stay reachable from your phone (approvals, chat, the board) even with this computer off, with ready-to-use hosted models in the picker. The local app needs no account and nothing hosted; the cloud is opt-in.
 
-## Run it (local app)
+## Download & install
+
+Grab the installer for your system from [GitHub Releases](https://github.com/AdelEddarai/adeloopcode/releases/latest):
+
+- **Windows** — `ACode-Setup.exe` (one-click, per-user install, Start-menu shortcut)
+- **macOS** — `ACode-arm64.dmg` / `ACode-x64.dmg`
+- **Linux** — `ACode-x64.AppImage`
+
+Builds are currently unsigned: Windows may show a SmartScreen prompt ("More info → Run anyway") and macOS may ask you to right-click → Open the first time. That's expected until signing certificates are wired up (see [docs/RELEASING.md](docs/RELEASING.md)).
+
+## Updating
+
+An installed copy updates itself, like any normal desktop app: it checks GitHub Releases on launch, every ten minutes, and when the app comes back to the foreground, downloads a newer version in the background, and offers a one-click restart into it (or installs it quietly the next time you quit). You can also look yourself any time: **Settings → About → Check for updates** shows your version and the state of the latest check. To opt out entirely, launch with `ACODE_NO_UPDATE_CHECK=1`.
+
+Running from source (`npm run desktop` below) does not self-update — `git pull`, then run it again. Package-manager installs (winget/Homebrew/AUR manifests live in [packaging/](packaging/) and [Casks/](Casks/)) update through their manager instead.
+
+## Run it (local app), from source
 
 Requires Node.js 22 or newer.
 
