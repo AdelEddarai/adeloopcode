@@ -680,14 +680,15 @@ export async function retestConnection(id: string, test = testConnection): Promi
   });
 }
 
-/** Turned on or off, renamed, given new values for its keys (a value left empty keeps the one it has), or repointed at another command (the Jupyter proxy upgrade). */
-export function updateConnection(id: string, p: { enabled?: boolean; name?: string; env?: Record<string, string>; headers?: Record<string, string>; command?: string; args?: string[] }): Promise<Connection> {
+/** Turned on or off, renamed, given new values for its keys (a value left empty keeps the one it has), repointed at another command (the Jupyter proxy upgrade), or at another address (a Marimo server whose token rotated). */
+export function updateConnection(id: string, p: { enabled?: boolean; name?: string; env?: Record<string, string>; headers?: Record<string, string>; command?: string; args?: string[]; url?: string }): Promise<Connection> {
   return updateStore((s) => {
     const c = s.servers.find((x) => x.id === id);
     if (!c) throw new Error("There's no such server.");
     if (p.enabled !== undefined) c.enabled = p.enabled;
     if (p.command) c.command = p.command;
     if (p.args) c.args = p.args;
+    if (p.url) c.url = p.url;
     if (p.name && clean(p.name) !== c.name) c.name = freeName(p.name, s.servers.filter((x) => x.id !== id).map((x) => x.name));
     for (const [k, v] of Object.entries(p.env ?? {})) if (v && c.env) c.env[k] = v;
     for (const [k, v] of Object.entries(p.headers ?? {})) if (v && c.headers && k in c.headers) c.headers[k] = /^(Bearer|Token|Basic)\s/i.test(v) ? v : (/^(Bearer|Token|Basic)\s/i.exec(c.headers[k]!)?.[0] ?? "") + v;

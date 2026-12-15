@@ -11,6 +11,8 @@ import { SkeletonLines } from "./ui.js";
 import { isLocal } from "./edition.js";
 import { openInCode } from "./ide/mode.js";
 import { Icon } from "./icons.js";
+import { useNotebookEnv } from "./notebook-env.js";
+import { openTab } from "./tab-open.js";
 import { panelAgents, panelProof } from "./browser/panel-agents.js";
 
 const PrPanel = lazy(() => import("./PrPanel.js").then((m) => ({ default: m.PrPanel })));
@@ -67,7 +69,7 @@ function changeOf(state: SessionState, events: SessionEvent[], path: string): { 
 }
 
 /** A file's path over what shows it, as the mock has it: the folders quiet, the name in full. */
-function PathHead({ path, code }: { path: string; /** The file in Code at this line, as the Files panel's own button has it. */ code?: { line?: number | undefined } }) {
+function PathHead({ path, code, notebook }: { path: string; /** The file in Code at this line, as the Files panel's own button has it. */ code?: { line?: number | undefined }; /** A .py Marimo notebook: the same file, in the notebook tab. */ notebook?: () => void }) {
   const cut = path.lastIndexOf("/");
   return (
     <div className="tg-path" title={path}>
@@ -80,6 +82,13 @@ function PathHead({ path, code }: { path: string; /** The file in Code at this l
       {code && isLocal() && (
         <button type="button" className="icon-btn tiny tg-open-code" title="Open in Code" aria-label="Open in Code" onClick={() => openInCode(path, code.line)}>
           <Icon name="code" size={14} />
+        </button>
+      )}
+      {/* A Python file in Marimo's own editor: the same file, live beside the code (Marimo's .py notebooks). The
+          views menu's Marimo item creates the starter; this is how an existing one opens. */}
+      {notebook && (
+        <button type="button" className="icon-btn tiny tg-open-code" title="Open in Marimo" aria-label="Open in Marimo" onClick={notebook}>
+          <Icon name="marimo" size={14} />
         </button>
       )}
     </div>
@@ -168,6 +177,7 @@ function BrowserBody({ tab, ctx, cwd, asNote }: { tab: Tab; ctx: BodyCtx; cwd: s
 }
 
 export default function TabBody({ tab, ctx }: { tab: Tab; ctx: BodyCtx }) {
+  const notebookEnv = useNotebookEnv();
   const { sid, invite, identity, state, events, me, send } = ctx;
   const { WithPatches, FileView, PreviewPanel, TerminalPanel, ChangesPanel, CommitBox, ConflictBar, FilesPanel, GitPanel, reviewVia, TreePanel } = ctx.kit;
   const canDrive = me.role === "owner" || driverOf(state, MAIN_LANE)?.id === me.id || !driverOf(state, MAIN_LANE);
@@ -179,7 +189,11 @@ export default function TabBody({ tab, ctx }: { tab: Tab; ctx: BodyCtx }) {
       return (
         <WithPatches sid={sid} invite={invite}>
           <div className="tg-file">
-            <PathHead path={tab.key} code={{ line: tab.line }} />
+            <PathHead
+              path={tab.key}
+              code={{ line: tab.line }}
+              {...(/\.py$/i.test(tab.key) && isLocal() && notebookEnv === "marimo" ? { notebook: () => openTab({ sid, spec: { kind: "notebook", key: tab.key }, where: "beside" }) } : {})}
+            />
             <FileView path={tab.key} {...(change ? { change } : {})} state={state} sid={sid} invite={invite} canEdit={false} viewer={me.role === "viewer"} {...(tab.line ? { line: tab.line } : {})} onDraft={() => {}} />
           </div>
         </WithPatches>

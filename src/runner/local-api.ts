@@ -25,6 +25,7 @@ import { autoUpdates, checkUpdates, setAutoUpdates, updateTool } from "./tool-up
 import { builtInKeys } from "./builtin-apps.js";
 import { addConnection, claudeCodeServers, fillDraft, nameFrom, parseConnection, readStore, removeConnection, retestConnection, setClaudeCodeShared, startSignin, updateConnection, viewOf, type Draft } from "./connections.js";
 import { jupyterConnect, jupyterDetect, jupyterInfo, jupyterInstallMcp, jupyterOpened, jupyterStart, jupyterStop, jupyterTheme } from "./jupyter.js";
+import { marimoConnect, marimoConvert, marimoDetect, marimoInfo, marimoInstall, marimoStart, marimoStop, marimoTheme } from "./marimo.js";
 import { engDetect, engRender, engXlsxDump, engXlsxWrite, type CellWrite } from "./engtools.js";
 import { askCli } from "./ask.js";
 import { preflightStatePath, runPreflightScript, tryPreflightScript } from "./preflight-script.js";
@@ -262,6 +263,15 @@ export const HOST_METHODS = [
   "jupyter.installmcp",
   "jupyter.theme",
   "jupyter.open",
+  // Marimo on this computer (runner/marimo.ts): its own server or the person's, the notebook environment beside Jupyter.
+  "marimo.info",
+  "marimo.detect",
+  "marimo.install",
+  "marimo.start",
+  "marimo.connect",
+  "marimo.stop",
+  "marimo.theme",
+  "marimo.convert",
   // Engineering tools on this computer (runner/engtools.ts): detection, KiCad rendering, Excel read/write for the surfaces.
   "engtools.detect",
   "engtools.render",
@@ -1214,6 +1224,23 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
       return jupyterTheme(str(params.theme, 20));
     case "jupyter.open":
       return jupyterOpened(str(params.path, 2000));
+    // Marimo on this computer (marimo.ts): what is installed, its own or the person's server, the theme, a conversion.
+    case "marimo.info":
+      return marimoInfo();
+    case "marimo.detect":
+      return marimoDetect();
+    case "marimo.install":
+      return marimoInstall();
+    case "marimo.start":
+      return marimoStart(typeof params.rootDir === "string" ? params.rootDir : undefined);
+    case "marimo.connect":
+      return marimoConnect(str(params.url, 2000), str(params.token, 400));
+    case "marimo.stop":
+      return marimoStop();
+    case "marimo.theme":
+      return marimoTheme(str(params.theme, 20));
+    case "marimo.convert":
+      return marimoConvert(str(params.from, 4000), str(params.to, 4000));
     // Engineering tools (engtools.ts): presence, KiCad SVG rendering, workbook dump/write for the surfaces.
     case "engtools.detect":
       return engDetect();

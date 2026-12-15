@@ -21,3 +21,10 @@
 .jc-field input:focus-visible { outline: 2px solid var(--ink, #171717); outline-offset: 1px; }
 .jc-err { margin: 10px 0 0; font-size: 13px; color: #b42318; }
 .jc-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-muted, inherit); }
+/* Which environment notebook tabs open in, chosen from either connector (NotebookEnvPick.tsx). */
+.jc-env { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted, inherit); }
+.jc-env-seg { display: inline-flex; border: 1px solid var(--border, rgba(0, 0, 0, 0.14)); border-radius: 7px; overflow: hidden; }
+.jc-env-seg button { all: unset; box-sizing: border-box; cursor: pointer; height: 24px; padding: 0 10px; font-size: 12px; font-weight: 550; color: var(--text-muted, inherit); }
+.jc-env-seg button + button { border-left: 1px solid var(--border, rgba(0, 0, 0, 0.14)); }
+.jc-env-seg button[aria-pressed="true"] { background: var(--ink, #171717); color: var(--bg, #ffffff); }
+.jc-env-seg button:focus-visible { outline: 2px solid var(--ink, #171717); outline-offset: -2px; }

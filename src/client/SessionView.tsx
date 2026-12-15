@@ -102,6 +102,7 @@ const TabGroups = lazy(() => tabGroupsChunk().then((m) => ({ default: m.TabGroup
 const ViewsMenu = lazy(() => tabGroupsChunk().then((m) => ({ default: m.ViewsMenu })));
 if (isLocal()) void tabGroupsChunk();
 import { openTab, VIEW_KIND } from "./tab-open.js";
+import { notebookEnvNow, notebookStarter } from "./notebook-env.js";
 import { usePaneLink } from "./pane-link.js";
 // The split's Layout control in the band (split-layout.tsx), from its own chunk, which the tab groups load too.
 
@@ -1162,7 +1163,7 @@ export function SessionView({
           // beside the chat, the keyboard going with it. A person's choice, as opening the panel was.
           ...(viewsTabs
             ? {
-                views: (kind: string) => {
+                views: (kind: string, key?: string) => {
                   try {
                     localStorage.setItem(chosenKey, "1");
                   } catch {
@@ -1170,11 +1171,12 @@ export function SessionView({
                   }
                   openTab({
                     sid,
-                    // A surface by path, as files are: the menus' Jupyter/Spreadsheet/Schematic open (or start) their
-                    // starter file in this folder; the panel creates it on first save.
+                    // A surface by path, as files are: the menus' Jupyter/Marimo/Spreadsheet/Schematic open (or start)
+                    // their starter file in this folder; the panel creates it on first save. A notebook's environment is
+                    // the one picked (notebook-env.ts), and a menu can name the file it means outright.
                     spec:
                       kind === "notebook"
-                        ? ({ kind: "notebook", key: "notebook.ipynb" } as never)
+                        ? ({ kind: "notebook", key: key ?? notebookStarter(notebookEnvNow()) } as never)
                         : kind === "sheet"
                           ? ({ kind: "sheet", key: "spreadsheet.xlsx" } as never)
                           : kind === "schematic"

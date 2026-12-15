@@ -20,6 +20,7 @@ import { ContextMenu, InlineEdit, MenuButton, placeCard, relTime, type MenuItem 
 import type { TabKit } from "./Workbench.js";
 import { shortcut } from "./Shortcuts.js";
 import { useJupyter } from "./jupyter-state.js";
+import { useMarimo } from "./marimo-state.js";
 import { useSurfaceTools } from "./surfaces.js";
 import { isPcbPath, isSchematicPath, isSheetPath } from "../engtools.js";
 import { dragEnds } from "./drag-end.js";
@@ -133,8 +134,10 @@ export interface TabGroupsProps {
 
 export function TabGroups(p: TabGroupsProps) {
   const { sid } = p;
-  // Jupyter's menu entries show only once it is connected in Plugins (jupyter-state.ts): beside Board, where views live.
+  // Jupyter's and Marimo's menu entries show only once connected in Plugins (jupyter-state.ts, marimo-state.ts): beside
+  // Board, where views live. The environment picked (notebook-env.ts) is each one's starter file.
   const jupyter = useJupyter(p.identity);
+  const marimo = useMarimo(p.identity);
   const surfaces = useSurfaceTools(p.identity);
   const cardOn = !!p.views && p.card !== undefined;
   const [layout, setLayout] = useState<L.Layout>(() => {
@@ -387,6 +390,7 @@ export function TabGroups(p: TabGroupsProps) {
     { label: "Terminal", icon: "terminal", onSelect: () => openSpec({ kind: "terminal" }, { where: viewAt(gid, "terminal") }) },
     { label: "Board", icon: "pencil", onSelect: () => openSpec({ kind: "whiteboard" }, { where: viewAt(gid, "whiteboard") }) },
     ...(jupyter.connected ? [{ label: "Jupyter", icon: "notebook" as const, onSelect: () => openSpec({ kind: "notebook", key: "notebook.ipynb" }, { where: viewAt(gid, "notebook") }) }] : []),
+    ...(marimo.connected ? [{ label: "Marimo", icon: "marimo" as const, onSelect: () => openSpec({ kind: "notebook", key: "notebook.py" }, { where: viewAt(gid, "notebook") }) }] : []),
     ...(surfaces.excel ? [{ label: "Spreadsheet", icon: "sheet" as const, onSelect: () => openSpec({ kind: "sheet", key: "spreadsheet.xlsx" }, { where: viewAt(gid, "sheet") }) }] : []),
     ...(surfaces.kicad ? [{ label: "Schematic", icon: "schematic" as const, onSelect: () => openSpec({ kind: "schematic", key: "board.kicad_sch" }, { where: viewAt(gid, "schematic") }) }] : []),
     { heading: "" },
@@ -1051,7 +1055,7 @@ export function TabGroups(p: TabGroupsProps) {
  * button, a menu of the views, each with what its panel said on it (the files changed, a dot while the agents work). The one picked
  * opens, or comes forward, as a tab in the group beside the chat. Here, in the groups' chunk, so the session screen doesn't carry it.
  */
-export function ViewsMenu({ sid, files, working, onView, identity }: { sid: string; files: number; working: boolean; onView: (k: L.TabKind) => void; /** For Jupyter's connected state (jupyter-state.ts); absent, its item stays hidden. */ identity?: Identity | null }) {
+export function ViewsMenu({ sid, files, working, onView, identity }: { sid: string; files: number; working: boolean; onView: (k: L.TabKind, key?: string) => void; /** For Jupyter's and Marimo's connected state (jupyter-state.ts, marimo-state.ts); absent, those items stay hidden. */ identity?: Identity | null }) {
   // The Thread tab's group, collapsed or open (Arun, 2026-12-05: "ok i think it should be opened by default but also collapsable as
   // well..."). One press closes it and one opens it again, as the side panel button always did (Arun, 2026-12-05: "make it easier
   // for closing the side panels", where closing took its menu and the last item in it). The views are a right click away here, and
@@ -1059,6 +1063,7 @@ export function ViewsMenu({ sid, files, working, onView, identity }: { sid: stri
   const side = useSide(sid);
   const agents = useAgents();
   const jupyter = useJupyter(identity);
+  const marimo = useMarimo(identity);
   const surfaces = useSurfaceTools(identity);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const open = side.has && side.open;
@@ -1075,11 +1080,12 @@ export function ViewsMenu({ sid, files, working, onView, identity }: { sid: stri
     // surfaces.ts): an unconnected item would open a surface that cannot run.
     {
       let at = list.findIndex((i) => i.label === "Board");
-      const put = (label: string, icon: MenuItem["icon"], kind: L.TabKind) => {
+      const put = (label: string, icon: MenuItem["icon"], kind: L.TabKind, key?: string) => {
         if (at < 0) return;
-        list.splice(++at, 0, { label, icon, onSelect: () => onView(kind) });
+        list.splice(++at, 0, { label, icon, onSelect: () => onView(kind, key) });
       };
-      if (jupyter.connected) put("Jupyter", "notebook", "notebook");
+      if (jupyter.connected) put("Jupyter", "notebook", "notebook", "notebook.ipynb");
+      if (marimo.connected) put("Marimo", "marimo", "notebook", "notebook.py");
       if (surfaces.excel) put("Spreadsheet", "sheet", "sheet");
       if (surfaces.kicad) put("Schematic", "schematic", "schematic");
     }

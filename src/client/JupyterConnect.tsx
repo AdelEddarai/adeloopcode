@@ -19,6 +19,7 @@ import type { JupyterDetect } from "../runner/jupyter.js";
 import { Icon } from "./icons.js";
 import { jupyterChanged, jupyterRefresh, useJupyter } from "./jupyter-state.js";
 import { hostApi } from "./local.js";
+import { NotebookEnvPick } from "./NotebookEnvPick.js";
 import type { Identity } from "./storage.js";
 import "./jupyter-connect.css";
 
@@ -172,6 +173,7 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
 
   const body = (
     <>
+      <NotebookEnvPick />
       <div className="jc-lines">
         <p>
           <span className={detect?.python ? "jc-yes" : "jc-no"}>{detect?.python ? "✓" : "—"}</span> Python{detect?.python ? <code> {detect.python}</code> : " not found"}

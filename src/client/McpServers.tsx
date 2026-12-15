@@ -13,6 +13,7 @@ import type { Identity } from "./storage.js";
 import { CustomizeSwitch, type CustomizeTab } from "./customize-switch.js";
 import { Directory, lineOf } from "./mcp-directory.js";
 import { JupyterConnect } from "./JupyterConnect.js";
+import { MarimoConnect } from "./MarimoConnect.js";
 import { EngConnectors } from "./EngConnectors.js";
 import "./mcp-servers.css";
 
@@ -92,6 +93,7 @@ export function McpServersPage({ identity, onTab }: { identity: Identity; /** Cu
             leadCards={
               <>
                 <JupyterConnect identity={identity} servers={list?.servers ?? []} onChanged={load} />
+                <MarimoConnect identity={identity} servers={list?.servers ?? []} onChanged={load} />
                 <EngConnectors identity={identity} servers={list?.servers ?? []} onChanged={load} />
               </>
             }

@@ -299,3 +299,106 @@ export function jupyterThemeName(theme: "dark" | "light"): string {
 export function mergeJupyterThemeSettings(current: Record<string, unknown>, themeName: string): Record<string, unknown> {
   return { ...current, theme: themeName, "adaptive-theme": false };
 }
+
+/**
+ * The Marimo view of the same file: its editor opening one notebook (server-relative path), its server's access
+ * token in the query as Marimo's own startup URL carries it. `/` is Marimo's edit page; a `file` query opens that
+ * notebook directly.
+ */
+export function marimoEditUrl(baseUrl: string, token: string, relPath: string): string {
+  const base = baseUrl.replace(/\/+$/, "");
+  const rel = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
+  const q = new URLSearchParams();
+  if (rel) q.set("file", rel);
+  if (token) q.set("access_token", token);
+  const s = q.toString();
+  return `${base}/${s ? `?${s}` : ""}`;
+}
+
+/** Marimo's MCP endpoint (its code mode: list the open notebooks, run code in one's kernel), token included. */
+export function marimoMcpUrl(baseUrl: string, token: string): string {
+  const base = baseUrl.replace(/\/+$/, "");
+  return `${base}/mcp/server${token ? `?access_token=${encodeURIComponent(token)}` : ""}`;
+}
+
+/** Whether a Python file is a Marimo notebook (the marker Marimo itself rewrites on save), not a plain script. */
+export function isMarimoNotebook(text: string): boolean {
+  return /^\s*import\s+marimo\b/m.test(text) && /\bmarimo\.App\s*\(/.test(text);
+}
+
+/**
+ * A new, empty Marimo notebook: Python cells as Marimo writes them, so its editor opens a real notebook and its
+ * `app.run()` works from a terminal too.
+ */
+export function newMarimoNotebook(): string {
+  return [
+    "import marimo",
+    "",
+    "app = marimo.App()",
+    "",
+    "",
+    "@app.cell",
+    "def _():",
+    "    import marimo as mo",
+    "    return (mo,)",
+    "",
+    "",
+    "@app.cell",
+    "def _(mo):",
+    '    mo.md("# Notebook")',
+    "    return",
+    "",
+    "",
+    'if __name__ == "__main__":',
+    "    app.run()",
+    "",
+  ].join("\n");
+}
+
+/**
+ * Marimo's config with ACode's theme set, everything else kept: the same file Marimo's own settings screen writes
+ * (display width, runtime options) is edited in place — the `theme` line of `[display]` replaced or added, other
+ * sections and comments untouched. ACode gives its managed server a config home of its own
+ * (~/.acode/marimo-config), so this never overwrites the person's own Marimo settings; the server reads it on
+ * every request, which is why a theme change needs no restart.
+ */
+export function mergeMarimoThemeConfig(current: string, theme: "dark" | "light"): string {
+  const line = `theme = "${theme}"`;
+  const normalized = current.replace(/\r\n/g, "\n");
+  const lines = normalized.split("\n");
+  let start = -1;
+  let end = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^\s*\[([^\]]+)\]\s*$/.exec(lines[i]!);
+    if (!m) continue;
+    if (start >= 0) {
+      end = i;
+      break;
+    }
+    if (m[1]!.trim() === "display") start = i;
+  }
+  if (start < 0) {
+    const base = normalized.replace(/\s+$/, "");
+    return `${base ? `${base}\n\n` : ""}[display]\n${line}\n`;
+  }
+  let replaced = false;
+  for (let i = start + 1; i < end; i++) {
+    if (/^\s*theme\s*=/.test(lines[i]!)) {
+      lines[i] = line;
+      replaced = true;
+      break;
+    }
+  }
+  if (!replaced) {
+    // Beside the section's own settings, not after its blank line: the file stays the shape Marimo writes.
+    let at = end;
+    while (at > start + 1 && lines[at - 1]!.trim() === "") at--;
+    lines.splice(at, 0, line);
+  }
+  return lines.join("\n").replace(/\n*$/, "\n");
+}
+
+/** A fresh config for a managed server's first start. */
+export function marimoThemeConfig(theme: "dark" | "light"): string {
+  return mergeMarimoThemeConfig("", theme);
+}

@@ -1,12 +1,13 @@
-/* The notebook tab (NotebookPanel.tsx): the real JupyterLab fills the tab; without a connection or a failure, a
-   small flat card in the app's voice offers the way forward. All classes are nb- prefixed. */
+/* The notebook tab (NotebookPanel.tsx): the real JupyterLab or Marimo fills the tab; above it a hairline bar names
+   the file and switches the environment, and without a connection or a failure a small flat card in the app's voice
+   offers the way forward. All classes are nb- prefixed. */
 
 .nb {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -19,7 +20,57 @@
   --nb-card: var(--surface, #ffffff);
 }
 
-.nb-live { display: block; background: var(--bg, #ffffff); }
+/* The file and the environment: one flat strip, hairline under it, nothing that floats. */
+.nb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border-bottom: 1px solid var(--nb-line);
+  background: var(--bg, #fafaf9);
+  font-size: 12px;
+}
+.nb-bar-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink, #1a1a1a);
+  font-weight: 550;
+}
+.nb-envs { display: inline-flex; align-items: center; gap: 0; margin-left: auto; border: 1px solid var(--nb-line); border-radius: 7px; overflow: hidden; }
+.nb-env {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 22px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--nb-muted);
+  background: transparent;
+}
+.nb-env + .nb-env { border-left: 1px solid var(--nb-line); }
+.nb-env[aria-pressed="true"] { background: var(--ink, #171717); color: var(--bg, #ffffff); }
+.nb-env:focus-visible { outline: 2px solid var(--ink, #171717); outline-offset: -2px; }
+.nb-bar-link {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 22px;
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--nb-muted);
+  white-space: nowrap;
+}
+.nb-bar-link:hover { color: var(--ink, #1a1a1a); }
+.nb-bar-link:focus-visible { outline: 2px solid var(--ink, #171717); outline-offset: 2px; }
+
+.nb-body { position: relative; flex: 1; min-height: 0; width: 100%; }
+.nb-center { display: flex; align-items: center; justify-content: center; }
+.nb-live { background: var(--bg, #ffffff); }
 .nb-frame {
   position: absolute;
   inset: 0;

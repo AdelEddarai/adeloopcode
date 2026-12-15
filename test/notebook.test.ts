@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { cellKey, diffCells, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, mergeJupyterThemeSettings, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+import { cellKey, diffCells, isMarimoNotebook, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, marimoEditUrl, marimoMcpUrl, marimoThemeConfig, mergeJupyterThemeSettings, mergeMarimoThemeConfig, newMarimoNotebook, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
 const sample = JSON.stringify({
   cells: [
@@ -105,6 +105,43 @@ test("jupyterlab urls: project paths relative to the server root, token carried,
   assert.equal(jupyterVolumeRoot("/home/me/nb.ipynb"), "/");
   assert.equal(jupyterLabUrl("http://127.0.0.1:8888/", "t k", "My Project/a b.ipynb"), "http://127.0.0.1:8888/lab/tree/My%20Project/a%20b.ipynb?token=t%20k");
   assert.equal(jupyterLabUrl("http://127.0.0.1:8888", "", "nb.ipynb"), "http://127.0.0.1:8888/lab/tree/nb.ipynb");
+});
+
+test("marimo: its editor page, notebook path and token; its MCP endpoint; what a Marimo notebook is", () => {
+  // Marimo's edit page is `/`; the `file` query opens one notebook, the access token travels with it.
+  assert.equal(marimoEditUrl("http://127.0.0.1:2718/", "", "nb.py"), "http://127.0.0.1:2718/?file=nb.py");
+  assert.equal(marimoEditUrl("http://127.0.0.1:2718", "abc", "proj\\nb.py"), "http://127.0.0.1:2718/?file=proj%2Fnb.py&access_token=abc");
+  assert.equal(marimoEditUrl("http://127.0.0.1:2718", "t k", ""), "http://127.0.0.1:2718/?access_token=t+k");
+  assert.equal(marimoMcpUrl("http://127.0.0.1:2718/", "t k"), "http://127.0.0.1:2718/mcp/server?access_token=t%20k");
+  assert.equal(marimoMcpUrl("https://marimo.example.com", ""), "https://marimo.example.com/mcp/server");
+  // A Marimo notebook is a Python file its own marker announces; a plain script is not one, and won't be rewritten unasked.
+  assert.equal(isMarimoNotebook("import marimo\n\napp = marimo.App()\n"), true);
+  assert.equal(isMarimoNotebook("import marimo as mo\n@app.cell\ndef _():\n    pass"), false);
+  assert.equal(isMarimoNotebook("import pandas as pd\nprint(1)\n"), false);
+  const starter = newMarimoNotebook();
+  assert.equal(isMarimoNotebook(starter), true);
+  assert.match(starter, /if __name__ == "__main__":\n {4}app\.run\(\)\n$/);
+  // Written to the private config home ACode gives its managed server; Marimo reads it per request.
+  assert.equal(marimoThemeConfig("dark"), '[display]\ntheme = "dark"\n');
+  assert.equal(marimoThemeConfig("light"), '[display]\ntheme = "light"\n');
+  // Marimo's own settings screen writes that file too: the theme changes in place, everything else stays.
+  const kept = '[runtime]\n\nauto_instantiate = true\n\n[display]\noutput_max_bytes = 4096\n# A comment\ntheme = "light"\n\n[server]\nbrowser = "none"\n';
+  assert.equal(
+    mergeMarimoThemeConfig(kept, "dark"),
+    '[runtime]\n\nauto_instantiate = true\n\n[display]\noutput_max_bytes = 4096\n# A comment\ntheme = "dark"\n\n[server]\nbrowser = "none"\n',
+  );
+  // No theme line yet: added inside [display], not after the next section.
+  assert.equal(mergeMarimoThemeConfig('[display]\noutput_max_bytes = 1\n\n[server]\nbrowser = "none"\n', "dark"), '[display]\noutput_max_bytes = 1\ntheme = "dark"\n\n[server]\nbrowser = "none"\n');
+  // No [display] at all: appended, the rest kept; Windows line endings come out as the file's own shape.
+  assert.equal(mergeMarimoThemeConfig('[runtime]\r\nauto_instantiate = true\r\n', "light"), '[runtime]\nauto_instantiate = true\n\n[display]\ntheme = "light"\n');
+});
+
+test("connect to Marimo is a write too, for the same 35 s reason as Jupyter's", () => {
+  const src = readFileSync(new URL("../src/client/MarimoConnect.tsx", import.meta.url), "utf8");
+  const call = src.split("\n").find((l) => l.includes("const post = useCallback")) ?? "";
+  assert.match(call, /method: "POST"/);
+  assert.match(call, /JSON\.stringify\(body \?\? \{\}\)/);
+  assert.doesNotMatch(src, /body \? \{ method: "POST"/, "a bodyless op must not fall back to a GET");
 });
 
 test("mcp launch choice: uvx, then docker, then pip; commands carry the server's env", async () => {
