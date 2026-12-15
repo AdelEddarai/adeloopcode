@@ -21,7 +21,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFil
 import { homedir } from "node:os";
 import { join, parse, resolve } from "node:path";
 import { acodeHome } from "../home-dir.js";
-import { marimoMcpUrl, marimoThemeConfig, mergeMarimoAutoInstantiate, mergeMarimoThemeConfig } from "../notebook.js";
+import { marimoMcpUrl, marimoThemeConfig, mergeMarimoAutoInstantiate, mergeMarimoThemeConfig, mergeMarimoWatcherOnSave } from "../notebook.js";
 import { own } from "./owned.js";
 
 export interface MarimoInfo {
@@ -448,17 +448,24 @@ async function marimoStartNow(rootDirWanted?: string): Promise<MarimoInfo> {
   mkdirSync(join(configHome(), "marimo"), { recursive: true });
   if (!existsSync(configFile())) writeFileSync(configFile(), marimoThemeConfig("dark"), "utf8");
   /* Cells run when the editor connects (notebook.ts mergeMarimoAutoInstantiate): a .py stores no outputs, so
-     without this the editor opens blank and agent reads see an empty kernel. Only where the installed Marimo
-     knows the key; an existing setting in the config (the person's own false) is kept. */
-  if (installed.version && Number(installed.version.split(".")[1] ?? 0) >= 16) {
-    let current = "";
-    try {
-      current = readFileSync(configFile(), "utf8");
-    } catch {
-      /* created above */
+     without this the editor opens blank and agent reads see an empty kernel. And cells edited outside the
+     editor run on save (watcher_on_save, Marimo's documented agent workflow) instead of only being marked
+     stale — the agent's edits show their outputs in the editor by themselves. Both only where the installed
+     Marimo knows the keys (watcher_on_save since at least 0.25.2); an existing setting in the config — the
+     person's own choice — is kept either way. */
+  {
+    const minor = installed.version ? Number(installed.version.split(".")[1] ?? 0) : 0;
+    if (minor >= 16) {
+      let current = "";
+      try {
+        current = readFileSync(configFile(), "utf8");
+      } catch {
+        /* created above */
+      }
+      let merged = mergeMarimoAutoInstantiate(current);
+      if (minor >= 24) merged = mergeMarimoWatcherOnSave(merged);
+      if (merged !== current) writeFileSync(configFile(), merged, "utf8");
     }
-    const merged = mergeMarimoAutoInstantiate(current);
-    if (merged !== current) writeFileSync(configFile(), merged, "utf8");
   }
   const args = ["-m", "marimo", "edit", "--headless", `--port=${PORT}`, "--host=127.0.0.1", "--token-password", token, "--watch", "--skip-update-check", "--no-sandbox"];
   if (installed.mcp) args.push("--mcp=code-mode");

@@ -27,7 +27,7 @@ import { createInterface } from "node:readline";
 
 const MCP_URL = process.env.MARIMO_MCP_URL || "";
 const OPEN_FILE = process.env.MARIMO_FILE || "";
-const GUIDE = " Workflow: call marimo_current_notebook to identify the open notebook; edit its cells with your file-editing tools (the ACode editor reloads the .py live) or use marimo_append_cell for a new cell; verify with marimo_execute. Note the scratchpad limits in marimo_execute's description.";
+const GUIDE = " Workflow: call marimo_current_notebook to identify the open notebook; edit its cells with your file-editing tools (the ACode editor reloads the .py live and, in ACode-managed Marimo, runs the edited cells on save) or use marimo_append_cell for a new cell; verify with marimo_execute. Note the scratchpad limits in marimo_execute's description.";
 
 const TOOLS = [
   {
@@ -59,7 +59,7 @@ const TOOLS = [
   },
   {
     name: "marimo_append_cell",
-    description: "Append a new cell containing this code to the open Marimo notebook (.py), then run the same code in its kernel and return the result. The editor shows the new cell (--watch); running it there shows the output in place, and this call's returned output verifies it now. Give cell code (imports, assignments, prints, mo.md(...)), not a whole file.",
+    description: "Append a new cell containing this code to the open Marimo notebook (.py), then run the same code in its kernel scratchpad and return the result. The editor shows the new cell (--watch) and, in ACode-managed Marimo, runs it automatically on save — its output appears in the editor; this call's returned output verifies it now. Give cell code (imports, assignments, prints, mo.md(...)), not a whole file.",
     inputSchema: {
       type: "object",
       properties: {
@@ -170,7 +170,7 @@ async function callTool(name, args) {
     } catch (e) {
       ran = "Not run in the kernel yet: " + (e instanceof Error ? e.message : String(e));
     }
-    return text("Cell appended to " + p + ". The Marimo editor shows it via --watch; run it there to see the output in place.\nScratchpad result:\n" + ran);
+    return text("Cell appended to " + p + ". The Marimo editor shows it via --watch and, in ACode-managed Marimo, runs it on save so its output appears in the editor.\nScratchpad result:\n" + ran);
   }
   throw new Error("Unknown tool " + name + ". Tools: " + TOOLS.map((t) => t.name).join(", ") + ".");
 }

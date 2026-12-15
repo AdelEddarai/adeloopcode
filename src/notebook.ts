@@ -419,6 +419,17 @@ export function mergeMarimoAutoInstantiate(current: string): string {
   return mergeMarimoSectionKey(current, "runtime", "auto_instantiate", "auto_instantiate = true", false);
 }
 
+/**
+ * ACode's managed default for agent edits: `watcher_on_save = "autorun"` — when the file changes outside the
+ * editor (an agent saving the .py), affected cells run instead of only being marked stale (Marimo's documented
+ * agent workflow, guides/editor_features/watching). Verified live against 0.26.1: the edited cell's stdout is
+ * broadcast to the editor and its variables land in the kernel. An existing setting wins, as above; the key
+ * exists since at least 0.25.2, so the runner only writes it where the installed Marimo is new enough.
+ */
+export function mergeMarimoWatcherOnSave(current: string): string {
+  return mergeMarimoSectionKey(current, "runtime", "watcher_on_save", 'watcher_on_save = "autorun"', false);
+}
+
 /** A fresh config for a managed server's first start. */
 export function marimoThemeConfig(theme: "dark" | "light"): string {
   return mergeMarimoThemeConfig("", theme);

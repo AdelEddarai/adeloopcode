@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { cellKey, diffCells, isMarimoNotebook, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, marimoEditUrl, marimoMcpUrl, marimoThemeConfig, mergeJupyterThemeSettings, mergeMarimoAutoInstantiate, mergeMarimoThemeConfig, newMarimoNotebook, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+import { cellKey, diffCells, isMarimoNotebook, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, marimoEditUrl, marimoMcpUrl, marimoThemeConfig, mergeJupyterThemeSettings, mergeMarimoAutoInstantiate, mergeMarimoThemeConfig, mergeMarimoWatcherOnSave, newMarimoNotebook, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
 const sample = JSON.stringify({
   cells: [
@@ -141,6 +141,11 @@ test("marimo: its editor page, notebook path and token; its MCP endpoint; what a
   assert.equal(mergeMarimoAutoInstantiate("[runtime]\nwatch = true\n"), "[runtime]\nwatch = true\nauto_instantiate = true\n");
   assert.equal(mergeMarimoAutoInstantiate("[runtime]\nauto_instantiate = false\n"), "[runtime]\nauto_instantiate = false\n");
   assert.equal(mergeMarimoAutoInstantiate("[runtime]\r\nauto_instantiate = true\r\n"), "[runtime]\nauto_instantiate = true\n");
+  // And on save: edits from outside the editor run instead of only going stale (Marimo's agent workflow) —
+  // likewise only when the config hasn't already chosen.
+  assert.equal(mergeMarimoWatcherOnSave(""), '[runtime]\nwatcher_on_save = "autorun"\n');
+  assert.equal(mergeMarimoWatcherOnSave('[runtime]\nauto_instantiate = true\n'), '[runtime]\nauto_instantiate = true\nwatcher_on_save = "autorun"\n');
+  assert.equal(mergeMarimoWatcherOnSave('[runtime]\nwatcher_on_save = "lazy"\n'), '[runtime]\nwatcher_on_save = "lazy"\n');
 });
 
 test("connect to Marimo is a write too, for the same 35 s reason as Jupyter's", () => {
@@ -262,6 +267,7 @@ test("opening a notebook asks where, marimo roots at the project, and agents get
   const marimo = readFileSync(new URL("../src/runner/marimo.ts", import.meta.url), "utf8");
   assert.match(marimo, /ensureMarimoProxy/);
   assert.match(marimo, /mergeMarimoAutoInstantiate/, "cells run on editor connect in the managed config");
+  assert.match(marimo, /mergeMarimoWatcherOnSave/, "agent edits run on save in the managed config");
   assert.match(marimo, /transport: "stdio"/);
   assert.match(marimo, /marimoOpened/);
   const api = readFileSync(new URL("../src/runner/local-api.ts", import.meta.url), "utf8");
