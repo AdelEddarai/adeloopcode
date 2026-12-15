@@ -20,6 +20,18 @@ a tag push:
    to microsoft/winget-pkgs; copy `Casks/acode.rb` into the homebrew tap it is served from (its URL is
    `releases/latest`, so it needs no version edit); the AUR `PKGBUILD` follows the same pattern.
 
+## The website download page
+
+The Adeloop site (the V2 repo) carries `/download/acode`: it resolves the latest release server-side
+(`lib/acode-release.ts` there) and every download button goes through the site's own
+`/api/download/acode` redirect, so visitors download from the website, never browsing GitHub. GitHub
+Releases remains the origin the page resolves from — until the files are mirrored to the site's own
+hosting: set `ACODE_DOWNLOAD_BASE_URL` in the website's environment to a base URL serving the same
+filenames (`ACode-Setup.exe`, `ACode-arm64.dmg`, `ACode-x64.dmg`, `ACode-x64.AppImage`) and the route
+redirects there instead. The in-app updater keeps its GitHub feed either way until the `publish`
+provider above switches to `generic` pointing at that base URL — a deliberate follow-up, not done
+silently here.
+
 ## Signing (not yet wired)
 
 Releases are unsigned today: first install shows Windows SmartScreen / macOS Gatekeeper prompts, and
