@@ -191,13 +191,64 @@ export function chooseLauncher(has: { uvx: boolean; docker: boolean; pip: boolea
   return has.uvx ? "uvx" : has.docker ? "docker" : has.pip ? "pip" : null;
 }
 
-/** The stdio command + env that hands a Jupyter server to agents over MCP, per launcher. */
-export function jupyterMcpCommand(url: string, token: string, launcher: McpLauncher): { command: string; args: string[]; env: Record<string, string> } {
+/**
+ * ACode's proxy in front of that server (runner/jupyter-proxy.ts, written to disk by the runner): it makes the
+ * notebook open in ACode's JupyterLab tab the path of least resistance — the open notebook is its `default`, cell
+ * tools accept it by path, basename or omission, and a `current_notebook` tool says which notebook is open. When
+ * given, agents launch the proxy (node + script) and the proxy spawns the real launcher command behind `--`.
+ */
+export interface JupyterProxy {
+  node: string;
+  script: string;
+}
+
+/** The stdio command + env that hands a Jupyter server to agents over MCP, per launcher, through the proxy when given. */
+export function jupyterMcpCommand(url: string, token: string, launcher: McpLauncher, proxy?: JupyterProxy): { command: string; args: string[]; env: Record<string, string> } {
   const env = { JUPYTER_URL: url, ...(token ? { JUPYTER_TOKEN: token } : {}), ALLOW_IMG_OUTPUT: "true" };
-  if (launcher === "uvx") return { command: "uvx", args: ["jupyter-mcp-server@latest"], env };
-  if (launcher === "docker")
-    return { command: "docker", args: ["run", "-i", "--rm", "-e", "JUPYTER_URL", "-e", "JUPYTER_TOKEN", "-e", "DOCUMENT_ID", "-e", "ALLOW_IMG_OUTPUT", "datalayer/jupyter-mcp-server:latest"], env };
-  return { command: "jupyter-mcp-server", args: [], env };
+  const base =
+    launcher === "uvx"
+      ? { command: "uvx", args: ["jupyter-mcp-server@latest"] }
+      : launcher === "docker"
+        ? { command: "docker", args: ["run", "-i", "--rm", "-e", "JUPYTER_URL", "-e", "JUPYTER_TOKEN", "-e", "DOCUMENT_ID", "-e", "ALLOW_IMG_OUTPUT", "datalayer/jupyter-mcp-server:latest"] }
+        : { command: "jupyter-mcp-server", args: [] as string[] };
+  return proxy ? { command: proxy.node, args: [proxy.script, "--", base.command, ...base.args], env } : { ...base, env };
+}
+
+/** The cell tools that act on the active notebook (the proxy's rewriting and guidance apply to these). */
+export const JUPYTER_CELL_TOOLS: readonly string[] = [
+  "read_notebook",
+  "read_cell",
+  "insert_cell",
+  "edit_cell_source",
+  "overwrite_cell_source",
+  "delete_cell",
+  "move_cell",
+  "clear_cell_output",
+  "execute_cell",
+  "insert_execute_code_cell",
+  "restart_notebook",
+];
+
+const slashNorm = (p: unknown): string => String(p ?? "").replace(/\\/g, "/").replace(/^\/+/, "");
+
+/**
+ * Whether a notebook name or path an agent guessed is the notebook open in ACode (server-relative `openRel`):
+ * "default", the path itself, a trailing slice of it, or its file name. The proxy rewrites these to "default";
+ * pure here so the rule is tested without a server.
+ */
+export function jupyterOpenAlias(name: unknown, openRel: string): boolean {
+  if (!openRel || typeof name !== "string" || !name) return false;
+  if (name === "default") return true;
+  const n = slashNorm(name);
+  const open = slashNorm(openRel);
+  return n === open || open.endsWith(`/${n}`) || n.split("/").pop() === open.split("/").pop();
+}
+
+/** The one line the proxy appends to the cell tools' descriptions while a notebook is open ("" when none is). */
+export function jupyterToolsGuide(openRel: string): string {
+  return openRel
+    ? ` The notebook open in ACode's JupyterLab tab is "${slashNorm(openRel)}" and already active here as "default": omit notebook_name (or pass "default"). Call current_notebook to confirm which notebook is open.`
+    : "";
 }
 
 const slashes = (p: string): string => p.replace(/\\/g, "/").replace(/\/+$/, "");

@@ -61,7 +61,7 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
         if (!launcher) return "Agents will edit notebook files directly; the live kernel tools still couldn't be set up — try Connect again.";
       }
       if (mcpServer) return "Agents already have the live kernel tools.";
-      const cmd = jupyterMcpCommand(serverUrl, serverToken, launcher);
+      const cmd = jupyterMcpCommand(serverUrl, serverToken, launcher, detect?.proxy);
       try {
         const r = await post<{ server: ConnectionView }>("connections.add", {
           draft: { name: "Jupyter (agents)", transport: "stdio", command: cmd.command, args: cmd.args, env: cmd.env, needs: [], catalog: "jupyter" },
@@ -73,7 +73,7 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
         return `The agents' kernel tools couldn't be added: ${e instanceof Error ? e.message : "try again"}. The notebook panel still works.`;
       }
     },
-    [identity, mcpServer, onChanged, post],
+    [identity, mcpServer, onChanged, post, detect],
   );
 
   const finish = async (serverUrl: string, serverToken: string, launcher: McpLauncher | null) => {

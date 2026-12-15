@@ -153,6 +153,9 @@ test("updated: a new env key can be set on a connection that hasn't got it yet (
   assert.equal(updated.env!.DOCUMENT_ID, "proj/nb.ipynb");
   const stored = (await C.readStore()).servers.find((x) => x.id === c.id);
   assert.equal(stored!.env!.DOCUMENT_ID, "proj/nb.ipynb", "the new key persists, not just in the reply");
+  const repointed = await C.updateConnection(c.id, { command: process.execPath, args: ["/proxy.mjs", "--", "jupyter-mcp-server"] });
+  assert.equal(repointed.command, process.execPath);
+  assert.deepEqual(repointed.args, ["/proxy.mjs", "--", "jupyter-mcp-server"]);
   await C.removeConnection(c.id);
 });
 

@@ -2,7 +2,7 @@
 // what an agent edited. The kernel itself is exercised against a real Jupyter server by hand / smoke script.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cellKey, diffCells, isNotebookPath, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterRelativePath, jupyterThemeName, jupyterVolumeRoot, kernelNameOf, lineDiff, mergeJupyterThemeSettings, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+import { cellKey, diffCells, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, mergeJupyterThemeSettings, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
 const sample = JSON.stringify({
   cells: [
@@ -121,6 +121,33 @@ test("mcp launch choice: uvx, then docker, then pip; commands carry the server's
   assert.equal(jupyterMcpCommand("http://h:1", "", "pip").env.JUPYTER_TOKEN, undefined, "no token, no env entry");
   // The open notebook reaches the MCP server by env on every launcher, Docker included (its -e list passes names only).
   assert.ok(jupyterMcpCommand("http://h:1", "t", "docker").args.includes("DOCUMENT_ID"));
+  // Through ACode's proxy: node + script, the launcher command behind --, env unchanged.
+  const proxied = jupyterMcpCommand("http://h:1", "t", "uvx", { node: "/usr/bin/node", script: "/home/me/.acode/jupyter-mcp-proxy.mjs" });
+  assert.equal(proxied.command, "/usr/bin/node");
+  assert.deepEqual(proxied.args, ["/home/me/.acode/jupyter-mcp-proxy.mjs", "--", "uvx", "jupyter-mcp-server@latest"]);
+  assert.equal(proxied.env.JUPYTER_TOKEN, "t");
+  const proxiedDocker = jupyterMcpCommand("http://h:1", "t", "docker", { node: "node", script: "p.mjs" });
+  assert.deepEqual(proxiedDocker.args.slice(0, 4), ["p.mjs", "--", "docker", "run"]);
+  assert.ok(proxiedDocker.args.includes("DOCUMENT_ID"), "the docker child still receives DOCUMENT_ID");
+});
+
+test("open-notebook alias: default, the path, its tail and its file name are the open notebook; others are not", () => {
+  const open = "MyProject/app/analysis.ipynb";
+  assert.ok(jupyterOpenAlias("default", open));
+  assert.ok(jupyterOpenAlias(open, open));
+  assert.ok(jupyterOpenAlias("app/analysis.ipynb", open), "a trailing slice of the server-relative path");
+  assert.ok(jupyterOpenAlias("analysis.ipynb", open), "the file name an agent in the project folder would guess");
+  assert.ok(jupyterOpenAlias("C:\\MyProject\\app\\analysis.ipynb", open), "an absolute path reads the same");
+  assert.ok(!jupyterOpenAlias("other.ipynb", open));
+  assert.ok(!jupyterOpenAlias("", open));
+  assert.ok(!jupyterOpenAlias("default", ""), "nothing open, nothing is an alias");
+  assert.ok(!jupyterOpenAlias(undefined, open));
+  assert.ok(!jupyterOpenAlias(42, open));
+  const guide = jupyterToolsGuide(open);
+  assert.match(guide, /MyProject\/app\/analysis\.ipynb/);
+  assert.match(guide, /current_notebook/);
+  assert.equal(jupyterToolsGuide(""), "");
+  assert.ok(JUPYTER_CELL_TOOLS.includes("insert_cell") && JUPYTER_CELL_TOOLS.includes("delete_cell") && JUPYTER_CELL_TOOLS.includes("execute_cell"));
 });
 
 test("theme: ACode's dark and light become JupyterLab's own theme names, its other settings kept", () => {

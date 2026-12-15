@@ -11,7 +11,10 @@
  * the restart that widens its root to cover a project — so each start/connect re-points that connection's env at
  * the live server (syncAgents): with a stale token the agent tools fail and the agent goes looking for some other
  * Jupyter instead of editing the notebook on screen. The notebook tab also reports which notebook it opened
- * (jupyterOpened), which becomes the MCP server's default notebook (DOCUMENT_ID).
+ * (jupyterOpened), which becomes the MCP server's default notebook (DOCUMENT_ID), and agents reach that server
+ * through ACode's proxy (jupyter-proxy.ts): the open notebook answers to "default", its path or its file name, and
+ * a `current_notebook` tool identifies it — so cell tools (read/insert/edit/delete/execute) land on the notebook on
+ * screen however the agent phrases the call.
  *
  * The tab follows ACode's theme (jupyterTheme): JupyterLab's own theme setting is written through its settings API
  * to JupyterLab Dark/Light before the tab loads, the person's other theme settings kept.
@@ -22,7 +25,8 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, parse, resolve } from "node:path";
 import { acodeHome } from "../home-dir.js";
-import { chooseLauncher, JUPYTER_THEMES_PLUGIN, jupyterThemeName, mergeJupyterThemeSettings, type McpLauncher } from "../notebook.js";
+import { chooseLauncher, JUPYTER_THEMES_PLUGIN, jupyterThemeName, mergeJupyterThemeSettings, type JupyterProxy, type McpLauncher } from "../notebook.js";
+import { ensureJupyterProxy } from "./jupyter-proxy.js";
 import { own } from "./owned.js";
 
 export interface JupyterInfo {
@@ -45,6 +49,8 @@ export interface JupyterDetect {
   pip: boolean;
   /** How agents would get the MCP server, when any way exists. */
   mcp: McpLauncher | null;
+  /** ACode's proxy in front of that server (jupyter-proxy.ts), written to disk by detect: new agent connections launch through it. */
+  proxy?: JupyterProxy;
   /** A Jupyter server already answering on the usual local port. */
   running?: string;
 }
@@ -150,6 +156,9 @@ export async function jupyterDetect(): Promise<JupyterDetect> {
   const jupyter = mod ?? fromExe;
   const running = (await jupyterAnswers(`http://127.0.0.1:${PORT}`, "", 900)) ? `http://127.0.0.1:${PORT}` : undefined;
   const has = { uvx: !!uvxV, docker: !!dockerV, pip };
+  const proxy = await ensureJupyterProxy()
+    .then((script): JupyterProxy => ({ node: process.execPath, script }))
+    .catch(() => undefined);
   return {
     ...(python ? { python } : {}),
     ...(py ? { pythonCmd: py } : {}),
@@ -158,6 +167,7 @@ export async function jupyterDetect(): Promise<JupyterDetect> {
     docker: has.docker,
     pip: has.pip,
     mcp: chooseLauncher(has),
+    ...(proxy ? { proxy } : {}),
     ...(running ? { running } : {}),
   };
 }
@@ -258,20 +268,24 @@ async function waitAnswers(url: string, token: string, ms = 45_000): Promise<boo
 
 /**
  * Point the agents' Jupyter MCP connection at this server: its JUPYTER_URL/JUPYTER_TOKEN env rewritten whenever
- * they differ (a restart rotated the token, the address changed). The retest that proves it answers runs in the
- * background — a handshake can take up to half a minute when the MCP server is slow to boot, and opening a
- * notebook must not wait on it — and turns the connection on when it answers. Best-effort throughout: a failure
- * here never holds up the notebook itself.
+ * they differ (a restart rotated the token, the address changed), and its launch upgraded to ACode's proxy
+ * (jupyter-proxy.ts) the first time, wrapping whatever launcher command it already has. The retest that proves it
+ * answers runs in the background — a handshake can take up to half a minute when the MCP server is slow to boot,
+ * and opening a notebook must not wait on it — and turns the connection on when it answers. Best-effort
+ * throughout: a failure here never holds up the notebook itself.
  */
 async function syncAgents(s: Stored): Promise<void> {
   try {
     const { readStore, updateConnection, retestConnection } = await import("./connections.js");
+    const script = await ensureJupyterProxy().catch(() => null);
     const st = await readStore();
     for (const c of st.servers.filter((x) => x.catalog === "jupyter" && x.env)) {
       const want: Record<string, string> = { JUPYTER_URL: s.url, ...(s.token ? { JUPYTER_TOKEN: s.token } : {}) };
       const diff = Object.fromEntries(Object.entries(want).filter(([k, v]) => c.env![k] !== v));
-      if (!Object.keys(diff).length) continue;
-      await updateConnection(c.id, { env: diff });
+      const alreadyProxied = !!script && c.command === process.execPath && c.args?.[0] === script;
+      const wrap = script && !alreadyProxied && c.command ? { command: process.execPath, args: [script, "--", c.command, ...(c.args ?? [])] } : null;
+      if (!Object.keys(diff).length && !wrap) continue;
+      await updateConnection(c.id, { env: diff, ...(wrap ?? {}) });
       void retestConnection(c.id)
         .then(async (r) => {
           if (r.status?.ok && !r.enabled) await updateConnection(c.id, { enabled: true }).catch(() => undefined);
