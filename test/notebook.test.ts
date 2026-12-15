@@ -1,6 +1,7 @@
 // The notebook model (notebook.ts): nbformat round trips, kernel naming, and the cell diffs the panel shows for
 // what an agent edited. The kernel itself is exercised against a real Jupyter server by hand / smoke script.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cellKey, diffCells, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, mergeJupyterThemeSettings, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
@@ -157,4 +158,15 @@ test("theme: ACode's dark and light become JupyterLab's own theme names, its oth
   const merged = mergeJupyterThemeSettings({ theme: "JupyterLab Light", "adaptive-theme": true, "code-font-size": "13px" }, jupyterThemeName("dark"));
   assert.deepEqual(merged, { theme: "JupyterLab Dark", "adaptive-theme": false, "code-font-size": "13px" });
   assert.deepEqual(mergeJupyterThemeSettings({}, jupyterThemeName("light")), { theme: "JupyterLab Light", "adaptive-theme": false });
+});
+
+test("connect to Jupyter is a write, never a read: a GET to a computer is cut off at 35 s, and a first start can take longer", () => {
+  // The bug this guards: the sheet sent start/install/detect as GETs when they had no body (api.ts waitFor gives a
+  // read through to a computer 35 s), so a start that was still installing said "ACode didn't answer in 35 s." and
+  // the agent connection was never added, although the runner finished the job.
+  const src = readFileSync(new URL("../src/client/JupyterConnect.tsx", import.meta.url), "utf8");
+  const call = src.split("\n").find((l) => l.includes("const post = useCallback")) ?? "";
+  assert.match(call, /method: "POST"/);
+  assert.match(call, /JSON\.stringify\(body \?\? \{\}\)/);
+  assert.doesNotMatch(src, /body \? \{ method: "POST"/, "a bodyless op must not fall back to a GET");
 });

@@ -22,7 +22,7 @@ import { hostApi } from "./local.js";
 import type { Identity } from "./storage.js";
 import "./jupyter-connect.css";
 
-type Op = "jupyter.detect" | "jupyter.start" | "jupyter.connect" | "jupyter.stop" | "connections.add" | "connections.remove";
+type Op = "jupyter.detect" | "jupyter.start" | "jupyter.connect" | "jupyter.stop" | "connections.add" | "connections.remove" | "connections.test";
 
 /* ── background connect status ───────────────────────────────────────────────────
  * One connect job at a time, its stage kept here rather than in the component: closing the sheet or navigating
@@ -78,7 +78,10 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
   const [token, setToken] = useState("");
   const mcpServer = servers.find((s) => s.catalog === "jupyter");
 
-  const post = useCallback(<T,>(op: Op, body?: unknown) => hostApi<T>(identity, `/api/runner/${op}`, body ? { method: "POST", body: JSON.stringify(body) } : {}), [identity]);
+  // Always a POST, even without a body: a write to a computer has no client deadline, while a GET is cut off at 35 s
+  // (api.ts waitFor) — and a first start (a JupyterLab install, a slow first answer) or the agent-tools install can
+  // take minutes. Sent as a GET, the sheet said "ACode didn't answer in 35 s." while the runner was still working.
+  const post = useCallback(<T,>(op: Op, body?: unknown) => hostApi<T>(identity, `/api/runner/${op}`, { method: "POST", body: JSON.stringify(body ?? {}) }), [identity]);
 
   useEffect(() => {
     if (!open) return;
@@ -105,7 +108,14 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
         launcher = fresh?.mcp ?? null;
         if (!launcher) return "Agents will edit notebook files directly; the live kernel tools still couldn't be set up — try Connect again.";
       }
-      if (mcpServer) return "Agents already have the live kernel tools.";
+      if (mcpServer) {
+        if (mcpServer.status?.ok) return "Agents already have the live kernel tools.";
+        stage("Retrying the agent tools…");
+        const r = await post<{ server: ConnectionView }>("connections.test", { id: mcpServer.id }).catch(() => null);
+        return r?.server.status?.ok
+          ? `Agents can edit and run cells in the live kernel (${r.server.status.tools ?? 0} tools).`
+          : `The agents' kernel tools still didn't answer: ${r?.server.status?.error ?? "try again"}. The notebook panel still works.`;
+      }
       const cmd = jupyterMcpCommand(serverUrl, serverToken, launcher, detect?.proxy);
       try {
         const r = await post<{ server: ConnectionView }>("connections.add", {
@@ -142,6 +152,15 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
       return finish(c.url, c.token ?? token, detect?.mcp ?? null, stage);
     });
 
+  /** A server that is already connected but whose agent tools aren't set up (or are failing): jupyter.start answers
+   * at once when the server is up and re-syncs the agents' token and proxy; then the connection is added or retried. */
+  const connectAgentsNow = () =>
+    void launchConnect("Connecting the agent tools…", async (stage) => {
+      const c = await post<{ connected: boolean; url?: string; token?: string }>("jupyter.start");
+      if (!c.connected || !c.url) throw new Error("Jupyter isn't answering right now. Try Connect Jupyter again.");
+      return finish(c.url, c.token ?? "", detect?.mcp ?? null, stage);
+    });
+
   const disconnect = () =>
     void launchConnect("Disconnecting…", async () => {
       await post("jupyter.stop");
@@ -174,20 +193,38 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
           </p>
           <p className="jc-dim">
             Notebooks open as tabs beside Board and run on this kernel; the notebook you have open is the one the agent tools work on.
-            {mcpServer ? (mcpServer.status?.ok ? ` Agent tools: ${mcpServer.status.tools ?? 0} live.` : ` Agent tools need you: ${mcpServer.status?.error ?? "didn't answer."}`) : ""}
+            {mcpServer
+              ? mcpServer.status?.ok
+                ? ` Agent tools: ${mcpServer.status.tools ?? 0} live.`
+                : ` Agent tools need you: ${mcpServer.status?.error ?? "didn't answer."}`
+              : " The agent tools aren't connected to agents yet."}
           </p>
-          <KitButton type="button" variant="secondary" onClick={() => void disconnect()} disabled={!!status.busy}>
-            {status.busy || "Disconnect"}
-          </KitButton>
+          <div className="jc-actions">
+            {(!mcpServer || !mcpServer.status?.ok) && (
+              <KitButton type="button" variant="primary" onClick={() => void connectAgentsNow()} disabled={!!status.busy}>
+                {status.busy || (mcpServer ? "Retry agent tools" : "Connect agent tools")}
+              </KitButton>
+            )}
+            <KitButton type="button" variant="secondary" onClick={() => void disconnect()} disabled={!!status.busy}>
+              Disconnect
+            </KitButton>
+          </div>
         </div>
       ) : (
         <div className="jc-box">
-          <KitButton type="button" variant="primary" onClick={() => void startOwn()} disabled={!!status.busy}>
-            {status.busy || "Connect Jupyter"}
-          </KitButton>
+          <div className="jc-actions">
+            <KitButton type="button" variant="primary" onClick={() => void startOwn()} disabled={!!status.busy}>
+              {status.busy || "Connect Jupyter"}
+            </KitButton>
+            {status.busy && (
+              <KitButton type="button" variant="secondary" onClick={() => setOpen(false)}>
+                Close — keep working
+              </KitButton>
+            )}
+          </div>
           <p className="jc-dim">
             {status.busy
-              ? "Connecting in the background — you can close this and keep using ACode; it finishes on its own and the card will say Connected."
+              ? "Connecting in the background — close this and keep using ACode: it finishes on its own and the card shows the stage and then Connected."
               : "Starts Jupyter on this computer and connects the agent tools — one click, in the background. First connect may install Jupyter/agent tools for Python (a minute or two), and you can leave this page while it runs."}
           </p>
           <details className="jc-byo">
