@@ -217,6 +217,12 @@ test("speed: python probes and their outcomes are remembered this run, and hidde
   assert.match(app, /showKeptSession/, "App keeps the last session mounted across routes");
   const view = readFileSync(new URL("../src/client/SessionView.tsx", import.meta.url), "utf8");
   assert.match(view, /keptHidden/, "a kept-hidden session leaves the title and keys to the route in view");
+  // A put-away notebook pane must stay laid out: display:none makes its frame a hidden page (throttled timers, a
+  // lapsed socket heartbeat, a dead session on return — the editor reloading and its kernel restarting from scratch).
+  const css = readFileSync(new URL("../src/client/tab-groups.css", import.meta.url), "utf8");
+  assert.match(css, /data-kind="notebook"\]:not\(\[data-on\]\)/, "hidden notebook panes stay laid out, invisible");
+  assert.match(panel, /setBackgroundThrottling/, "the desktop webview's guest is not throttled while put away");
+  assert.match(marimo, /--session-ttl/, "marimo sessions outlive a dropped editor connection instead of restarting the kernel");
 });
 
 test("connect to Jupyter is a write, never a read: a GET to a computer is cut off at 35 s, and a first start can take longer", () => {

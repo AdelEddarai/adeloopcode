@@ -423,6 +423,11 @@ async function marimoStartNow(rootDirWanted?: string): Promise<MarimoInfo> {
   if (!existsSync(configFile())) writeFileSync(configFile(), marimoThemeConfig("dark"), "utf8");
   const args = ["-m", "marimo", "edit", "--headless", `--port=${PORT}`, "--host=127.0.0.1", "--token-password", token, "--watch", "--skip-update-check", "--no-sandbox"];
   if (installed.mcp) args.push("--mcp=code-mode");
+  /* A session outlives a dropped editor connection for an hour instead of Marimo's two minutes: put the pane (or
+     the whole session) away, come back to a reconnect whenever it happens, and the kernel with its variables is
+     still there instead of starting the analysis from scratch. Only where the installed Marimo knows the flag —
+     an older one would refuse to start over an unknown option, and keeps its old behaviour instead. */
+  if (installed.version && Number(installed.version.split(".")[1] ?? 0) >= 16) args.push("--session-ttl", "3600");
   child = spawn(py, pyArgs(py, args), { cwd: rootDir, env: { ...process.env, XDG_CONFIG_HOME: configHome() }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   const mine = child;
   // A spawn that fails (python gone, its folder removed between the checks) must not take the runner down.

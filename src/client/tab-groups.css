@@ -108,7 +108,12 @@
 /* ── what a group shows ── */
 .tg-bodies { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; }
 .tg-pane { display: none; flex: 1 1 auto; min-width: 0; min-height: 0; flex-direction: column; }
-.tg-pane[data-on] { display: flex; }
+.tg-pane[data-on] { display: flex; position: relative; z-index: 1; }
+/* A notebook put away stays laid out, invisible under the pane in view, instead of display:none: a display:none
+   frame is a hidden page to the browser — its timers throttle, its socket heartbeat lapses, the editor's session
+   dies, and coming back reloads it and restarts its kernel from scratch. Laid out at opacity 0 it simply waits;
+   clicks pass through (pointer-events) and focus stays out (the pane is inert while put away, in TabGroups). */
+.tg-pane[data-kind="notebook"]:not([data-on]) { display: flex; position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; }
 .tg-pane > .tg-pane-body { flex: 1 1 auto; min-width: 0; min-height: 0; }
 .tg-chat > .sv-main { flex: 1 1 auto; }
 /* Another thread's chat beside this one (mock o3): its own screen, the chat alone, filling the group. */

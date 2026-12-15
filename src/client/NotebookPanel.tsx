@@ -87,6 +87,7 @@ export function NotebookPanel({
   const [convertErr, setConvertErr] = useState("");
   const prepRef = useRef(prep);
   prepRef.current = prep;
+  const frameRef = useRef<unknown>(null);
   const shownOn = shown !== false;
   const desktop = typeof window !== "undefined" && !!window.acodeDesktop;
   // ACode's theme as showing (storage.ts currentTheme reads the class back): both environments follow it below.
@@ -241,6 +242,34 @@ export function NotebookPanel({
   }, [conn.connected, conn.managed, url, needsReroot, rel, key, path, send, readText, attempt, theme, identity, env, label, convert, shownOn]);
 
   const readyNow = !!key && prep?.key === key && prep.phase === "ready";
+
+  /* The framed editor must not be throttled into a dead session while its pane (or its whole session, kept
+     hidden by App) is put away: Chromium throttles timers in backgrounded pages, the editor's socket heartbeat
+     lapses, and on return it reloads and restarts its kernel from scratch. Electron switches that off per guest
+     (the desktop app; a browser iframe has no such switch, but there the pane likewise stays laid out). */
+  useEffect(() => {
+    if (!desktop || !readyNow) return;
+    const wv = frameRef.current as {
+      getWebContents?: () => { setBackgroundThrottling?: (allowed: boolean) => void };
+      addEventListener: (n: string, f: () => void) => void;
+      removeEventListener: (n: string, f: () => void) => void;
+    } | null;
+    if (!wv?.getWebContents) return;
+    const off = () => {
+      try {
+        wv.getWebContents?.().setBackgroundThrottling?.(false);
+      } catch {
+        /* the guest doesn't take the switch; the server's session lifetime covers the gap */
+      }
+    };
+    off();
+    wv.addEventListener("did-attach", off);
+    wv.addEventListener("dom-ready", off);
+    return () => {
+      wv.removeEventListener("did-attach", off);
+      wv.removeEventListener("dom-ready", off);
+    };
+  }, [desktop, readyNow, url, attempt]);
 
   /* The notebook on screen is the agents' notebook: the runner points their MCP tools at it (its default notebook,
      DOCUMENT_ID, token included), so "work in Jupyter" lands here, not on some other notebook the agent finds. */
@@ -468,7 +497,7 @@ export function NotebookPanel({
         {desktop ? (
           // A partition of the notebooks' own: Jupyter and Marimo both live on 127.0.0.1 (cookies are per host, not
           // port), so the browser preview's session must not meet theirs, and their sessions persist across restarts.
-          <webview key={`${url}|${attempt}`} className="nb-frame" src={url!} partition="persist:notebook" />
+          <webview key={`${url}|${attempt}`} ref={(el) => (frameRef.current = el)} className="nb-frame" src={url!} partition="persist:notebook" />
         ) : (
           <iframe
             key={`${url}|${attempt}`}

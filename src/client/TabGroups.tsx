@@ -945,7 +945,7 @@ export function TabGroups(p: TabGroupsProps) {
                 </div>
               );
             return (
-              <div key={t.id} className="tg-pane" data-on={on ? "" : undefined} data-kind={t.kind}>
+              <div key={t.id} className="tg-pane" data-on={on ? "" : undefined} data-kind={t.kind} {...(t.kind === "notebook" && !on ? { inert: true } : {})}>
                 <SizedBody className="tg-pane-body">
                   <Suspense fallback={null}>
                     {(on || seenBodies.current.has(t.id)) && (
