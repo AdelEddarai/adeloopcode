@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/dass/EmptyState";
 import { useFullFiles } from "./patchSource.js";
 import { isLocal } from "./edition.js";
+import { setNotebookEnv } from "./notebook-env.js";
+import { askNotebookEnv } from "./notebook-ask.js";
 import { openInCode } from "./ide/mode.js";
 import { useFocus } from "./focusStore.js";
 import { unnumbered } from "../project-rules.js";
@@ -167,7 +169,23 @@ export function TreePanel({
     return () => removeEventListener("acode:quick-open", on);
   }, []);
 
-  const openFile = useCallback((path: string) => {
+  const openFile = useCallback((path: string, ask = true) => {
+    // A clicked notebook asks where it opens (NotebookChoice.tsx) instead of showing raw JSON here: Jupyter or
+    // Marimo goes to the notebook tab (through SessionView's open-file, with the env it already asked), text
+    // stays in the tree. A jump nobody clicked (`ask` off) keeps the old inline behaviour.
+    if (ask && isLocal() && /\.ipynb$/i.test(path)) {
+      void askNotebookEnv(path).then((choice) => {
+        if (!choice) return;
+        if (choice === "text") {
+          setTabs((t) => (t.includes(path) ? t : [...t, path]));
+          setPick(path);
+        } else {
+          setNotebookEnv(choice);
+          dispatchEvent(new CustomEvent("acode:open-file", { detail: { path, notebookEnv: choice }, cancelable: true }));
+        }
+      });
+      return;
+    }
     setTabs((t) => (t.includes(path) ? t : [...t, path]));
     setPick(path);
   }, []);
@@ -194,7 +212,7 @@ export function TreePanel({
     if (!jump || jumped.current === jump.at) return;
     if (!paths && where && !listed) return;
     jumped.current = jump.at;
-    openFile(paths ? resolvePath(paths, jump.path) : jump.path);
+    openFile(paths ? resolvePath(paths, jump.path) : jump.path, false);
   }, [jump, !!paths, listed, openFile]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A tree of a few hundred files is a slow way to reach the one whose name

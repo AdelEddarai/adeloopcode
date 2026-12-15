@@ -41,7 +41,12 @@ const HELLO_MS = 20_000;
 const keyOf = (m: Mounted) => JSON.stringify([m.name, m.transport, m.command, m.args, m.env, m.url, m.headers]);
 
 async function openStdio(m: Mounted, key: string): Promise<Live> {
-  const child: ChildProcess = spawn(m.command!, m.args ?? [], { env: { ...process.env, ...(m.env ?? {}) }, stdio: ["pipe", "pipe", "ignore"], shell: process.platform === "win32", windowsHide: true });
+  // Like testStdio (connections.ts): a shell only for a bare name or a .cmd/.bat — through a shell, an absolute
+  // command with a space in its path (this app's own node under Program Files) is split by cmd.exe and dies before
+  // answering, which silently ate every stdio connection's tools on such installs.
+  const cmd = m.command!;
+  const needsShell = process.platform === "win32" && (!/[\\/]/.test(cmd) || /\.(cmd|bat)$/i.test(cmd));
+  const child: ChildProcess = spawn(needsShell && cmd.includes(" ") ? `"${cmd}"` : cmd, m.args ?? [], { env: { ...process.env, ...(m.env ?? {}) }, stdio: ["pipe", "pipe", "ignore"], shell: needsShell, windowsHide: true });
   let next = 1;
   const waiting = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
   const fail = (e: Error) => {

@@ -203,7 +203,7 @@ test("speed: python probes and their outcomes are remembered this run, and hidde
   const marimo = readFileSync(new URL("../src/runner/marimo.ts", import.meta.url), "utf8");
   assert.match(marimo, /probeCached/, "marimo's import probe is cached per python");
   assert.match(marimo, /installedCache/, "a failed MCP-extra install is not retried by every start");
-  assert.match(marimo, /if \(!changed && c\.enabled\) continue/, "an unchanged agent connection is not re-tested on every start");
+  assert.match(marimo, /!hasEnvDiff && c\.enabled\) continue/, "an unchanged agent connection is not re-tested on every start");
   const jupyter = readFileSync(new URL("../src/runner/jupyter.ts", import.meta.url), "utf8");
   assert.match(jupyter, /pyFound/, "jupyter's python search is found once, like marimo's");
   assert.match(jupyter, /detectFactsCache/, "jupyter detect's installed facts are remembered");
@@ -223,6 +223,45 @@ test("speed: python probes and their outcomes are remembered this run, and hidde
   assert.match(css, /data-kind="notebook"\]:not\(\[data-on\]\)/, "hidden notebook panes stay laid out, invisible");
   assert.match(panel, /setBackgroundThrottling/, "the desktop webview's guest is not throttled while put away");
   assert.match(marimo, /--session-ttl/, "marimo sessions outlive a dropped editor connection instead of restarting the kernel");
+});
+
+test("opening a notebook asks where, marimo roots at the project, and agents get the shim (edit + run)", () => {
+  // Every person-opened .ipynb asks Jupyter / Marimo / text; the bench tree's ask hands its env over so the
+  // open-file handler doesn't ask a second time.
+  const ask = readFileSync(new URL("../src/client/notebook-ask.ts", import.meta.url), "utf8");
+  assert.match(ask, /askNotebookEnv/);
+  const host = readFileSync(new URL("../src/client/NotebookChoice.tsx", import.meta.url), "utf8");
+  assert.match(host, /NotebookChoiceHost/);
+  assert.match(host, /settle\("jupyter"\)/);
+  assert.match(host, /settle\("marimo"\)/);
+  const app = readFileSync(new URL("../src/client/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /<NotebookChoiceHost \/>/);
+  const groups = readFileSync(new URL("../src/client/TabGroups.tsx", import.meta.url), "utf8");
+  assert.match(groups, /askNotebookEnv\(path\)/, "tab-body file clicks ask before opening a notebook");
+  const view = readFileSync(new URL("../src/client/SessionView.tsx", import.meta.url), "utf8");
+  assert.match(view, /d\.notebookEnv/, "the open-file handler honours an already-asked environment");
+  assert.match(view, /askNotebookEnv\(at\)/, "chat/tree file opens ask too");
+  const tree = readFileSync(new URL("../src/client/Tree.tsx", import.meta.url), "utf8");
+  assert.match(tree, /notebookEnv: choice/, "the bench tree asks itself and hands the answer over");
+
+  // Marimo's managed server roots at the project folder from the panel, so its file explorer shows the project
+  // instead of the whole drive; the panel reports the open .py for the agents' tools.
+  const panel = readFileSync(new URL("../src/client/NotebookPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /rootDir: cwd/, "marimo starts rooted at the project folder");
+  assert.match(panel, /marimo\.open/, "the panel reports the open marimo notebook");
+
+  // Agents reach Marimo through ACode's shim (stdio), migrated in place from the old direct HTTP connection;
+  // the shim auto-resolves the open session and can append a cell.
+  const marimo = readFileSync(new URL("../src/runner/marimo.ts", import.meta.url), "utf8");
+  assert.match(marimo, /ensureMarimoProxy/);
+  assert.match(marimo, /transport: "stdio"/);
+  assert.match(marimo, /marimoOpened/);
+  const api = readFileSync(new URL("../src/runner/local-api.ts", import.meta.url), "utf8");
+  assert.match(api, /"marimo\.open"/);
+  const shim = readFileSync(new URL("../src/runner/marimo-proxy.ts", import.meta.url), "utf8");
+  assert.match(shim, /marimo_execute/);
+  assert.match(shim, /marimo_append_cell/);
+  assert.match(shim, /marimo_current_notebook/);
 });
 
 test("connect to Jupyter is a write, never a read: a GET to a computer is cut off at 35 s, and a first start can take longer", () => {

@@ -6,8 +6,9 @@
  * `--watch` streams the edit into the open editor.
  *
  * When the installed Marimo has its code-mode MCP (0.26+), the server also exposes list_sessions and execute_code
- * over HTTP, and this card adds that as a connection: agents can name the notebook on screen and run code in its
- * kernel. A Marimo without the MCP dependencies still runs notebooks; the card says so plainly rather than blocking.
+ * over HTTP, and this card adds ACode's shim in front of it (runner/marimo-proxy.ts) as the agents' connection:
+ * agents identify the open notebook, edit its .py (shown live), append cells, and run code in its kernel to check
+ * results. A Marimo without the MCP dependencies still runs notebooks; the card says so plainly rather than blocking.
  *
  * Like Jupyter's, connecting runs in the background: the job's progress lives in module state, so the sheet can be
  * closed (or Plugins left) while Marimo installs and starts, and the card shows the stage on return.
@@ -112,7 +113,7 @@ export function MarimoConnect({ identity, servers, onChanged }: { identity: Iden
     await marimoRefresh(identity).catch(() => undefined);
     if (!added) return "Notebooks open in Marimo. The agent tools couldn't be added — try Connect again.";
     return added.status?.ok
-      ? `Agents can see the open notebook and run code in its kernel (${added.status.tools ?? 0} tools). They edit the .py directly; Marimo shows the edits live.`
+      ? `Agents can work in the open notebook (${added.status.tools ?? 0} tools): edit its cells (the editor shows edits live) and run code in its kernel to check results.`
       : `Notebooks open in Marimo; the agent tools didn't answer yet (${added.status?.error ?? "retrying in the background"}). Agents still edit the .py directly.`;
   };
 
@@ -165,7 +166,7 @@ export function MarimoConnect({ identity, servers, onChanged }: { identity: Iden
             Notebook tabs open the <code>.py</code> itself in Marimo's editor. The agent edits that file and the server's watch mode shows the change live.
             {mcpServer
               ? mcpServer.status?.ok
-                ? ` Agent tools: ${mcpServer.status.tools ?? 0} live, so it can also run code in the notebook's kernel.`
+                ? ` Agent tools: ${mcpServer.status.tools ?? 0} live, so agents can edit its cells and run code in its kernel.`
                 : ` Agent tools need you: ${mcpServer.status?.error ?? "didn't answer."} Agents still edit the .py directly.`
               : " The agent tools aren't connected to agents yet; they still edit the .py directly."}
           </p>

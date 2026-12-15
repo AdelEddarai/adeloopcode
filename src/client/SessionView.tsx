@@ -102,7 +102,8 @@ const TabGroups = lazy(() => tabGroupsChunk().then((m) => ({ default: m.TabGroup
 const ViewsMenu = lazy(() => tabGroupsChunk().then((m) => ({ default: m.ViewsMenu })));
 if (isLocal()) void tabGroupsChunk();
 import { openTab, VIEW_KIND } from "./tab-open.js";
-import { notebookEnvNow, notebookStarter } from "./notebook-env.js";
+import { notebookEnvNow, notebookStarter, setNotebookEnv } from "./notebook-env.js";
+import { askNotebookEnv } from "./notebook-ask.js";
 import { usePaneLink } from "./pane-link.js";
 // The split's Layout control in the band (split-layout.tsx), from its own chunk, which the tab groups load too.
 
@@ -333,7 +334,7 @@ export function SessionView({
     const on = (e: Event) => {
       // Beside the thread in view, a file named here is that one's to open: in its groups, beside this chat.
       if (beside) return;
-      const d = (e as CustomEvent<{ path: string; line?: number; outside?: boolean; lane?: string; ide?: boolean; from?: Element | null; taken?: boolean }>).detail;
+      const d = (e as CustomEvent<{ path: string; line?: number; outside?: boolean; lane?: string; ide?: boolean; from?: Element | null; taken?: boolean; notebookEnv?: "jupyter" | "marimo" }>).detail;
       const { path, line, outside, lane, ide } = d;
       // Shift-click, or "Open in the IDE" on a mention (ide/file-links.ts; Arun, 2026-11-20: "Every file mention opens in the IDE"): Code on
       // the session's folder, the file at its line. Only the session the mention is in takes it: not the chat Code keeps in its column
@@ -375,6 +376,23 @@ export function SessionView({
       // Kept for them when they haven't drawn yet (their chunk still loading as the page opens), or the file was lost to an empty Files.
       const st = stateRef.current;
       const groups = isLocal() && !!st && !st.options.team && !work && !inCodeColumn;
+      // A notebook named here asks where it opens (NotebookChoice.tsx) — unless the clicker already asked (the
+      // bench tree asks itself, then hands the environment over in the detail, so nobody is asked twice).
+      if (isLocal() && /\.ipynb$/i.test(at) && (d.notebookEnv || groups)) {
+        const openNb = (choice: "jupyter" | "marimo" | "text") => {
+          if (choice !== "text") setNotebookEnv(choice);
+          openTab({
+            sid,
+            spec: choice === "text" ? { kind: "file", key: at, ...(line ? { line } : {}) } : { kind: "notebook", key: at },
+            where: "beside",
+            ...(choice === "text" ? { preview: true } : {}),
+            queue: groups,
+          });
+        };
+        if (d.notebookEnv) openNb(d.notebookEnv);
+        else void askNotebookEnv(at).then((choice) => choice && openNb(choice));
+        return;
+      }
       if (!where || where === MAIN_LANE) if (openTab({ sid, spec: { kind: "file", key: at, ...(line ? { line } : {}) }, where: "beside", preview: true, queue: groups })) return;
       setOpenFile({ path: at, ...(line ? { line } : {}), at: Date.now() });
       setFileLane(where ?? null);

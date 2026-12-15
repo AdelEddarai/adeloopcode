@@ -58,6 +58,8 @@ interface Stored {
   managed: boolean;
   rootDir?: string;
   mcp?: boolean;
+  /** The notebook the tab has open (absolute path), reported by the panel so agent tools aim at it. */
+  file?: string;
 }
 
 const PORT = 2718;
@@ -319,29 +321,40 @@ async function waitAnswers(url: string, token: string, ms = 60_000): Promise<boo
 }
 
 /**
- * Hand the open notebook to agents over Marimo's own MCP: an HTTP connection at /mcp/server with the server's
- * access token. Its URL carries the token, so a restarted managed server (a new token) updates it in place; the
- * test that proves it answers runs in the background, and turns it on when it does. Best-effort: a failure never
- * holds up the notebook.
+ * Hand the open notebook to agents through ACode's Marimo shim (marimo-proxy.ts), a stdio MCP in front of
+ * Marimo's code-mode endpoint: the shim resolves the open session, states the scratchpad's limits, and can
+ * append a cell the editor then shows. The endpoint URL (token included) and the open file travel in its env,
+ * rewritten whenever they differ (a restart rotated the token, another notebook opened). A connection added by
+ * an older ACode pointed straight at the HTTP endpoint: it is migrated in place to the shim launch. The test
+ * that proves the shim answers runs in the background when only an existing connection needs re-proving, and
+ * turns it on when it does. Best-effort throughout: a failure never holds up the notebook.
  */
 async function syncAgents(s: Stored): Promise<void> {
   // A Marimo without its code-mode dependencies still runs notebooks; there is no endpoint to hand agents.
   if (!s.mcp) return;
   try {
     const { readStore, addConnection, updateConnection, retestConnection } = await import("./connections.js");
+    const { ensureMarimoProxy } = await import("./marimo-proxy.js");
+    const script = await ensureMarimoProxy().catch(() => null);
+    if (!script) return; // without the shim there is no launch worth handing on; the next start retries
     const st = await readStore();
     const existing = st.servers.filter((c) => c.catalog === "marimo");
-    const url = marimoMcpUrl(s.url, s.token);
+    const env: Record<string, string> = { MARIMO_MCP_URL: marimoMcpUrl(s.url, s.token), ...(s.file ? { MARIMO_FILE: s.file } : {}) };
     if (!existing.length) {
-      await addConnection({ name: "Marimo (agents)", transport: "http", url, needs: [], catalog: "marimo" });
+      await addConnection({ name: "Marimo (agents)", transport: "stdio", command: process.execPath, args: [script], env, needs: [], catalog: "marimo" });
       return;
     }
     for (const c of existing) {
+      const isShim = c.transport === "stdio" && c.command === process.execPath && c.args?.[0] === script;
+      const envDiff = Object.fromEntries(Object.entries(env).filter(([k, v]) => c.env?.[k] !== v));
+      const hasEnvDiff = Object.keys(envDiff).length > 0;
       // Unchanged and already on: nothing to prove again. A full MCP handshake on every notebook open is seconds
       // of the person's time spent re-confirming what the last start already confirmed.
-      const changed = c.url !== url;
-      if (changed) await updateConnection(c.id, { url });
-      if (!changed && c.enabled) continue;
+      if (isShim && !hasEnvDiff && c.enabled) continue;
+      await updateConnection(c.id, {
+        ...(isShim ? {} : { transport: "stdio" as const, command: process.execPath, args: [script], url: "" }),
+        ...(hasEnvDiff ? { env: envDiff } : {}),
+      });
       void retestConnection(c.id)
         .then(async (r) => {
           if (r.status?.ok && !r.enabled) await updateConnection(c.id, { enabled: true }).catch(() => undefined);
@@ -351,6 +364,19 @@ async function syncAgents(s: Stored): Promise<void> {
   } catch {
     /* the connection is set up at the next start or connect instead */
   }
+}
+
+/** The notebook the tab has open, as its absolute path: the agents' Marimo tools aim at it (MARIMO_FILE). */
+export async function marimoOpened(rawPath: string): Promise<{ ok: true }> {
+  const raw = rawPath.trim();
+  if (!raw) throw new Error("That notebook path doesn't look right.");
+  const file = resolve(raw.replace(/\\/g, "/"));
+  const s = loadStore();
+  if (!s) return { ok: true };
+  const next: Stored = { ...s, file };
+  saveStore(next);
+  await syncAgents(next);
+  return { ok: true };
 }
 
 /** ACode's dark or light, written to the managed server's own Marimo config (read per request, no restart). */
@@ -479,7 +505,9 @@ export async function marimoConnect(urlRaw: string, tokenRaw: string): Promise<M
   }
   const token = tokenRaw.trim();
   if (!(await marimoAnswers(url, token))) throw new Error("That Marimo server didn't answer with this token. Check the address and token, then try again.");
-  const stored: Stored = { url: parsed.href.replace(/\/+$/, ""), token, managed: false, mcp: true };
+  // Reconnecting to the same server keeps the notebook the panel last had open there.
+  const prior = loadStore();
+  const stored: Stored = { url: parsed.href.replace(/\/+$/, ""), token, managed: false, mcp: true, ...(prior?.file && prior.url === parsed.href.replace(/\/+$/, "") ? { file: prior.file } : {}) };
   saveStore(stored);
   await syncAgents(stored);
   return infoOf(stored);

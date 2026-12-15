@@ -425,8 +425,12 @@ function testStdio(c: Pick<Connection, "command" | "args" | "env">, ms: number):
     const win = process.platform === "win32";
     let child;
     try {
-      // npx, uvx and the like are .cmd files on Windows, which only a shell starts.
-      child = spawn(c.command!, c.args ?? [], { env: { ...process.env, ...(c.env ?? {}) }, stdio: ["pipe", "pipe", "pipe"], shell: win, windowsHide: true });
+      // npx, uvx and the like are .cmd files on Windows, which only a shell starts — but a shell also splits an
+      // absolute command containing a space (this app's own node shim launches, e.g. under Program Files, died
+      // instantly that way). So: shell only for a bare name or a .cmd/.bat, quoted when it holds a space.
+      const cmd = c.command!;
+      const needsShell = win && (!path.isAbsolute(cmd) || /\.(cmd|bat)$/i.test(cmd));
+      child = spawn(needsShell && cmd.includes(" ") ? `"${cmd}"` : cmd, c.args ?? [], { env: { ...process.env, ...(c.env ?? {}) }, stdio: ["pipe", "pipe", "pipe"], shell: needsShell, windowsHide: true });
     } catch {
       return reject(new ConnError(`${c.command} couldn't be started.`, "start"));
     }
@@ -681,16 +685,21 @@ export async function retestConnection(id: string, test = testConnection): Promi
 }
 
 /** Turned on or off, renamed, given new values for its keys (a value left empty keeps the one it has), repointed at another command (the Jupyter proxy upgrade), or at another address (a Marimo server whose token rotated). */
-export function updateConnection(id: string, p: { enabled?: boolean; name?: string; env?: Record<string, string>; headers?: Record<string, string>; command?: string; args?: string[]; url?: string }): Promise<Connection> {
+export function updateConnection(id: string, p: { enabled?: boolean; name?: string; env?: Record<string, string>; headers?: Record<string, string>; command?: string; args?: string[]; url?: string; transport?: Transport }): Promise<Connection> {
   return updateStore((s) => {
     const c = s.servers.find((x) => x.id === id);
     if (!c) throw new Error("There's no such server.");
     if (p.enabled !== undefined) c.enabled = p.enabled;
+    if (p.transport) c.transport = p.transport;
     if (p.command) c.command = p.command;
     if (p.args) c.args = p.args;
-    if (p.url) c.url = p.url;
+    // An empty url clears it: a connection migrated from http to a stdio launch (the Marimo shim) keeps no stale address.
+    if (p.url !== undefined) {
+      if (p.url) c.url = p.url;
+      else delete c.url;
+    }
     if (p.name && clean(p.name) !== c.name) c.name = freeName(p.name, s.servers.filter((x) => x.id !== id).map((x) => x.name));
-    for (const [k, v] of Object.entries(p.env ?? {})) if (v && c.env) c.env[k] = v;
+    for (const [k, v] of Object.entries(p.env ?? {})) if (v) (c.env ??= {})[k] = v;
     for (const [k, v] of Object.entries(p.headers ?? {})) if (v && c.headers && k in c.headers) c.headers[k] = /^(Bearer|Token|Basic)\s/i.test(v) ? v : (/^(Bearer|Token|Basic)\s/i.exec(c.headers[k]!)?.[0] ?? "") + v;
     return c;
   });

@@ -1,0 +1,73 @@
+/* The "open this notebook where?" card (NotebookChoice.tsx): flat, one hairline border, nothing floats. */
+.nbc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.32);
+}
+.nbc-card {
+  width: min(380px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1a1a1a);
+}
+.nbc-card h2 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.nbc-file {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--text-muted, rgba(0, 0, 0, 0.55));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nbc-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nbc-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nbc-opt:hover {
+  background: color-mix(in srgb, var(--ink, #171717) 6%, transparent);
+}
+.nbc-opt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.nbc-opt-main b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.nbc-opt-main i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-muted, rgba(0, 0, 0, 0.55));
+}
+.nbc-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}

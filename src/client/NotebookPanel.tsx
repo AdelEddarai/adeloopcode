@@ -144,10 +144,14 @@ export function NotebookPanel({
     if (autoTried.has(autoKey)) return;
     autoTried.add(autoKey);
     setBoot({ key: autoKey, phase: "working", msg: `Starting ${label}…` });
-    /* One boot, on the right root: when the saved server's root doesn't cover this file, name the file's volume
-       now — otherwise it boots wide of the project and the reroot below boots it all over again. Covered files
-       send no root and the runner reuses the saved one. */
-    hostApi(identity, `/api/runner/${env}.start`, { method: "POST", body: JSON.stringify(rel === null && cwd ? { rootDir: jupyterVolumeRoot(abs) } : {}) })
+    /* One boot, on the right root: Marimo always gets the project folder (its file explorer then shows the
+       project, not the whole drive it otherwise roots at); Jupyter gets the file's volume root when the saved
+       root doesn't cover the file — otherwise it boots wide of the project and the reroot below boots it all
+       over again. A root already covering the file is reused by the runner without a restart. */
+    hostApi(identity, `/api/runner/${env}.start`, {
+      method: "POST",
+      body: JSON.stringify(env === "marimo" ? (cwd ? { rootDir: cwd } : {}) : rel === null && cwd ? { rootDir: jupyterVolumeRoot(abs) } : {}),
+    })
       .then((raw) => {
         // The start's own answer is the connection: apply it instead of re-probing the server we just started.
         const info = raw as { connected?: boolean } | null;
@@ -169,7 +173,7 @@ export function NotebookPanel({
     if (!needsReroot || !shownOn) return;
     let live = true;
     setPrep({ key: `reroot|${abs}`, phase: "working", msg: `Opening this folder in ${label}…` });
-    hostApi(identity, `/api/runner/${env}.start`, { method: "POST", body: JSON.stringify({ rootDir: jupyterVolumeRoot(abs) }) })
+    hostApi(identity, `/api/runner/${env}.start`, { method: "POST", body: JSON.stringify({ rootDir: env === "marimo" && cwd ? cwd : jupyterVolumeRoot(abs) }) })
       .then((raw) => {
         const info = raw as { connected?: boolean } | null;
         if (info?.connected) return env === "marimo" ? marimoSetCached(identity, info as MarimoConn) : jupyterSetCached(identity, info as JupyterConn);
@@ -181,7 +185,7 @@ export function NotebookPanel({
     return () => {
       live = false;
     };
-  }, [needsReroot, shownOn, abs, identity, attempt, env, label]);
+  }, [needsReroot, shownOn, abs, cwd, identity, attempt, env, label]);
 
   /* Make sure the file exists (a starter notebook is created for the environment) before handing the tab to it. */
   useEffect(() => {
@@ -280,6 +284,16 @@ export function NotebookPanel({
     openedRel.add(k);
     void hostApi(identity, "/api/runner/jupyter.open", { method: "POST", body: JSON.stringify({ path: rel }) }).catch(() => openedRel.delete(k));
   }, [readyNow, rel, identity, env, conn.url]);
+
+  /* The Marimo twin: the runner remembers which .py is open so the agents' Marimo tools (marimo-proxy.ts) aim
+     their execute/append at this notebook instead of guessing a session. */
+  useEffect(() => {
+    if (!readyNow || env !== "marimo" || !abs) return;
+    const k = `marimo|${abs}`;
+    if (openedRel.has(k)) return;
+    openedRel.add(k);
+    void hostApi(identity, "/api/runner/marimo.open", { method: "POST", body: JSON.stringify({ path: abs }) }).catch(() => openedRel.delete(k));
+  }, [readyNow, env, abs, identity]);
 
   const openAsText = useCallback(() => {
     openTab({ sid, spec: { kind: "file", key: path }, where: "beside" });

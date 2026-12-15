@@ -21,6 +21,9 @@ import type { TabKit } from "./Workbench.js";
 import { shortcut } from "./Shortcuts.js";
 import { useJupyter } from "./jupyter-state.js";
 import { useMarimo } from "./marimo-state.js";
+import { isLocal } from "./edition.js";
+import { setNotebookEnv } from "./notebook-env.js";
+import { askNotebookEnv } from "./notebook-ask.js";
 import { useSurfaceTools } from "./surfaces.js";
 import { isPcbPath, isSchematicPath, isSheetPath } from "../engtools.js";
 import { dragEnds } from "./drag-end.js";
@@ -691,14 +694,28 @@ export function TabGroups(p: TabGroupsProps) {
     events: p.events,
     me: p.me,
     send: p.send,
-    openFile: (path: string, line?: number) =>
-      /\.ipynb$/i.test(path)
+    openFile: (path: string, line?: number) => {
+      // A notebook clicked anywhere asks where it opens (NotebookChoice.tsx) instead of assuming the last
+      // environment: Jupyter, Marimo, or the raw text — the person's choice, per file, per click.
+      if (/\.ipynb$/i.test(path) && isLocal()) {
+        void askNotebookEnv(path).then((choice) => {
+          if (!choice) return;
+          if (choice === "text") openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" });
+          else {
+            setNotebookEnv(choice);
+            openSpec({ kind: "notebook", key: path }, { where: "beside" });
+          }
+        });
+        return;
+      }
+      return /\.ipynb$/i.test(path)
         ? openSpec({ kind: "notebook", key: path }, { where: "beside" })
         : isSheetPath(path)
           ? openSpec({ kind: "sheet", key: path }, { where: "beside" })
           : isSchematicPath(path) || isPcbPath(path)
             ? openSpec({ kind: "schematic", key: path }, { where: "beside" })
-            : openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" }),
+            : openSpec({ kind: "file", key: path, ...(line ? { line } : {}) }, { where: "beside" });
+    },
     onPanel: p.onPanel,
     openView: (k: L.TabKind) => openSpec({ kind: k }, { where: "beside" }),
     ...(p.tasksTop ? { tasksTop: p.tasksTop } : {}),

@@ -116,6 +116,7 @@ import { WhatsNew } from "./WhatsNew.js";
 import { LinkOffers } from "./NearbyLink.js";
 import { KeepGoingHost } from "./crew-carry-open.js";
 import { HandoffHost } from "./SessionHandoff.js";
+import { NotebookChoiceHost } from "./NotebookChoice.js";
 import { QuickPrompt } from "./QuickPrompt.js";
 import { quickText, sendQuickTo, startQuick } from "./quick-send.js";
 import { ShortcutList } from "./Shortcuts.js";
@@ -2075,6 +2076,8 @@ export function App() {
         {identity.id && isLocal() && <LinkOffers />}
         {identity.id && isLocal() && <FromTicketHost identity={identity} />}
         {identity.id && isLocal() && <EngDeskHost />}
+        {/* "Open this notebook where?" (NotebookChoice.tsx), asked on every person-opened .ipynb. */}
+        {identity.id && isLocal() && <NotebookChoiceHost />}
         {/* A new account's workspace on no paid plan: the plans, in front of everything but a shared session, which stays free to watch. */}
 
         {/* A page opened before its code has arrived shows its shape, not a blank. */}
