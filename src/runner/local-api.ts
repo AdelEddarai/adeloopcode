@@ -1243,7 +1243,7 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "marimo.open":
       return marimoOpened(str(params.path, 4000));
     case "marimo.convert":
-      return marimoConvert(str(params.from, 4000), str(params.to, 4000));
+      return marimoConvert(str(params.from, 4000), str(params.to, 4000), params.overwrite === true);
     // Engineering tools (engtools.ts): presence, KiCad SVG rendering, workbook dump/write for the surfaces.
     case "engtools.detect":
       return engDetect();

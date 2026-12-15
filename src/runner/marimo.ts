@@ -17,7 +17,7 @@
  */
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, parse, resolve } from "node:path";
 import { acodeHome } from "../home-dir.js";
@@ -513,24 +513,41 @@ export async function marimoConnect(urlRaw: string, tokenRaw: string): Promise<M
   return infoOf(stored);
 }
 
-/** Convert a Jupyter notebook to a Marimo .py notebook, keeping the original. Refused when the target exists. */
-export async function marimoConvert(fromRaw: string, toRaw: string): Promise<{ ok: true; path: string }> {
+/**
+ * Convert a Jupyter notebook to a Marimo .py notebook, keeping the original .ipynb. Refused when the target
+ * exists, unless `overwrite` — then the current target is first backed up beside it (`<name>.py.bak`, numbered
+ * when taken) and the conversion replaces it, so the choice to replace never destroys the only copy of a file.
+ */
+export async function marimoConvert(fromRaw: string, toRaw: string, overwrite = false): Promise<{ ok: true; path: string; backup?: string }> {
   const from = resolve(fromRaw);
   const to = resolve(toRaw);
   if (!/\.ipynb$/i.test(from)) throw new Error("Only a Jupyter notebook (.ipynb) can be converted.");
   if (!/\.py$/i.test(to)) throw new Error("A Marimo notebook has to end in .py.");
   if (!existsSync(from)) throw new Error(`There's no file at ${from}.`);
-  if (existsSync(to)) throw new Error(`There's already a file at ${to}: open it, or rename the notebook first.`);
+  if (existsSync(to) && !overwrite) throw new Error(`There's already a file at ${to}.`);
   const py = await pyOf();
   if (!py) throw new Error("Python wasn't found on this computer, so the notebook can't be converted.");
   // Converting is the first thing someone may ask of Marimo (an .ipynb opened in its environment): install it once,
   // in this click's background, like connecting does.
   await ensureMarimo(py);
-  const tail = await new Promise<string>((resolvePromise) => {
-    execFile(py, pyArgs(py, ["-m", "marimo", "convert", from, "-o", to]), { timeout: 90_000, windowsHide: true }, (_e, stdout, stderr) => resolvePromise(`${stdout}${stderr}`.trim()));
+  // Replacing: the current target survives beside it first (marimo convert happily overwrites, so the backup is
+  // ours to make — numbered when a .bak is already there, never clobbering an older backup either).
+  let backup: string | undefined;
+  if (overwrite && existsSync(to)) {
+    backup = `${to}.bak`;
+    for (let n = 1; existsSync(backup); n++) backup = `${to}.${n}.bak`;
+    copyFileSync(to, backup);
+  }
+  const { failed, tail } = await new Promise<{ failed: boolean; tail: string }>((resolvePromise) => {
+    execFile(py, pyArgs(py, ["-m", "marimo", "convert", from, "-o", to]), { timeout: 180_000, windowsHide: true }, (e, stdout, stderr) => resolvePromise({ failed: !!e, tail: `${stdout}${stderr}`.trim() }));
   });
-  if (!existsSync(to)) throw new Error(`The notebook couldn't be converted: ${tail.split("\n").slice(-3).join(" ").slice(0, 300) || "try again"}.`);
-  return { ok: true, path: to };
+  // Judged by the command, not the target's existence: with an overwrite the old file is still there to pass an
+  // existence check even when the conversion died — that reported success while nothing had been converted.
+  if (failed || !existsSync(to))
+    throw new Error(
+      `The notebook couldn't be converted: ${tail.split("\n").slice(-3).join(" ").slice(0, 300) || "try again"}.${backup ? ` Your previous file is backed up at ${backup}.` : ""}`,
+    );
+  return { ok: true, path: to, ...(backup ? { backup } : {}) };
 }
 
 /** Forget the connection, and stop the server when ACode started it. */

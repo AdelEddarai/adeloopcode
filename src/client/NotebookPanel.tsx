@@ -85,6 +85,8 @@ export function NotebookPanel({
   const [attempt, setAttempt] = useState(0);
   const [converting, setConverting] = useState(false);
   const [convertErr, setConvertErr] = useState("");
+  /** The .py this notebook converts to already exists: the card offers open-existing / new-name / replace. */
+  const [convertConflict, setConvertConflict] = useState(false);
   const prepRef = useRef(prep);
   prepRef.current = prep;
   const frameRef = useRef<unknown>(null);
@@ -318,16 +320,25 @@ export function NotebookPanel({
     retry();
   };
 
-  /* A Jupyter notebook opened in Marimo: convert it (the original kept) and open the .py it makes. */
+  /* A Jupyter notebook opened in Marimo: convert it (the original kept) and open the .py it makes. When that
+     .py already exists (very often the empty Marimo starter), the card stops dead-ending on the refusal and
+     offers the three honest ways forward: open the existing file, convert under a new name, or replace it
+     (the runner backs the current file up to .bak first). */
   const convertedPath = path.replace(/\.ipynb$/i, ".py");
-  const convertNow = () => {
+  const altConvertedPath = path.replace(/\.ipynb$/i, "-converted.py");
+  const convertNow = (targetRel: string = convertedPath, overwrite = false) => {
     if (!cwd || converting) return;
     setConverting(true);
     setConvertErr("");
-    const to = `${String(cwd).replace(/\\/g, "/").replace(/\/+$/, "")}/${convertedPath.replace(/\\/g, "/").replace(/^\/+/, "")}`;
-    hostApi<{ ok: boolean; path: string }>(identity, "/api/runner/marimo.convert", { method: "POST", body: JSON.stringify({ from: abs, to }) })
-      .then(() => openTab({ sid, spec: { kind: "notebook", key: convertedPath }, where: "beside" }))
-      .catch((e: unknown) => setConvertErr(e instanceof Error ? e.message : "The notebook couldn't be converted."))
+    setConvertConflict(false);
+    const to = `${String(cwd).replace(/\\/g, "/").replace(/\/+$/, "")}/${targetRel.replace(/\\/g, "/").replace(/^\/+/, "")}`;
+    hostApi<{ ok: boolean; path: string }>(identity, "/api/runner/marimo.convert", { method: "POST", body: JSON.stringify({ from: abs, to, ...(overwrite ? { overwrite: true } : {}) }) })
+      .then(() => openTab({ sid, spec: { kind: "notebook", key: targetRel }, where: "beside" }))
+      .catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : "The notebook couldn't be converted.";
+        if (/already a file at/.test(msg)) setConvertConflict(true);
+        else setConvertErr(msg);
+      })
       .finally(() => setConverting(false));
   };
 
@@ -363,16 +374,40 @@ export function NotebookPanel({
               <code>{base}</code> is a Jupyter notebook. Convert it to <code>{convertedPath.split(/[\\/]/).pop()}</code> and open it in Marimo — the original stays as it is.
             </p>
             {!cwd && <p className="nb-dim">Open this notebook from a project folder to convert it beside itself.</p>}
+            {convertConflict && (
+              <p className="nb-err" role="alert">
+                <code>{convertedPath.split(/[\\/]/).pop()}</code> already exists. Open it as it is, convert this notebook under a new name, or replace it — replacing first keeps the current file as{" "}
+                <code>{convertedPath.split(/[\\/]/).pop()}.bak</code>.
+              </p>
+            )}
             {convertErr && (
               <p className="nb-err" role="alert">
                 {convertErr}
               </p>
             )}
             <div className="nb-actions">
-              {cwd && (
-                <button type="button" className="nb-btn nb-primary" onClick={convertNow} disabled={converting}>
+              {cwd && !convertConflict && (
+                <button type="button" className="nb-btn nb-primary" onClick={() => convertNow()} disabled={converting}>
                   {converting ? "Converting…" : "Convert and open"}
                 </button>
+              )}
+              {convertConflict && (
+                <>
+                  <button
+                    type="button"
+                    className="nb-btn nb-primary"
+                    onClick={() => openTab({ sid, spec: { kind: "notebook", key: convertedPath }, where: "beside" })}
+                    disabled={converting}
+                  >
+                    Open existing {convertedPath.split(/[\\/]/).pop()}
+                  </button>
+                  <button type="button" className="nb-btn" onClick={() => convertNow(altConvertedPath)} disabled={converting}>
+                    Convert as {altConvertedPath.split(/[\\/]/).pop()}
+                  </button>
+                  <button type="button" className="nb-btn" onClick={() => convertNow(convertedPath, true)} disabled={converting}>
+                    {converting ? "Converting…" : `Replace ${convertedPath.split(/[\\/]/).pop()}`}
+                  </button>
+                </>
               )}
               <button type="button" className="nb-btn" onClick={() => setNotebookEnv("jupyter")}>
                 Use Jupyter

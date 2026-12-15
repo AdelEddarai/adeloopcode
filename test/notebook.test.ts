@@ -262,6 +262,14 @@ test("opening a notebook asks where, marimo roots at the project, and agents get
   assert.match(shim, /marimo_execute/);
   assert.match(shim, /marimo_append_cell/);
   assert.match(shim, /marimo_current_notebook/);
+
+  // Converting onto an existing .py (very often the empty starter) offers open-existing / new-name / replace
+  // instead of dead-ending; replace backs the current file up first (runner-side, numbered .bak).
+  assert.match(panel, /convertConflict/, "the convert card handles the already-exists conflict");
+  assert.match(panel, /altConvertedPath/, "convert-as-new-name is offered");
+  assert.match(panel, /convertNow\(convertedPath, true\)/, "replace goes through the overwrite path");
+  assert.match(marimo, /\.bak/, "replace backs the existing file up before converting");
+  assert.match(api, /params\.overwrite === true/, "the runner API carries the overwrite choice");
 });
 
 test("connect to Jupyter is a write, never a read: a GET to a computer is cut off at 35 s, and a first start can take longer", () => {
