@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { cellKey, diffCells, isMarimoNotebook, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, marimoEditUrl, marimoMcpUrl, marimoThemeConfig, mergeJupyterThemeSettings, mergeMarimoThemeConfig, newMarimoNotebook, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
+import { cellKey, diffCells, isMarimoNotebook, isNotebookPath, JUPYTER_CELL_TOOLS, JUPYTER_THEMES_PLUGIN, jupyterLabUrl, jupyterOpenAlias, jupyterRelativePath, jupyterThemeName, jupyterToolsGuide, jupyterVolumeRoot, kernelNameOf, lineDiff, marimoEditUrl, marimoMcpUrl, marimoThemeConfig, mergeJupyterThemeSettings, mergeMarimoAutoInstantiate, mergeMarimoThemeConfig, newMarimoNotebook, newNotebook, parseNotebook, serializeNotebook, stripAnsi } from "../src/notebook.js";
 
 const sample = JSON.stringify({
   cells: [
@@ -134,6 +134,13 @@ test("marimo: its editor page, notebook path and token; its MCP endpoint; what a
   assert.equal(mergeMarimoThemeConfig('[display]\noutput_max_bytes = 1\n\n[server]\nbrowser = "none"\n', "dark"), '[display]\noutput_max_bytes = 1\ntheme = "dark"\n\n[server]\nbrowser = "none"\n');
   // No [display] at all: appended, the rest kept; Windows line endings come out as the file's own shape.
   assert.equal(mergeMarimoThemeConfig('[runtime]\r\nauto_instantiate = true\r\n', "light"), '[runtime]\nauto_instantiate = true\n\n[display]\ntheme = "light"\n');
+  // ACode's managed default: cells run when the editor connects, so outputs show and agent reads see real state —
+  // added only when the config doesn't already choose (a person's own false is kept, verified live in Marimo).
+  assert.equal(mergeMarimoAutoInstantiate(""), "[runtime]\nauto_instantiate = true\n");
+  assert.equal(mergeMarimoAutoInstantiate('[display]\ntheme = "dark"\n'), '[display]\ntheme = "dark"\n\n[runtime]\nauto_instantiate = true\n');
+  assert.equal(mergeMarimoAutoInstantiate("[runtime]\nwatch = true\n"), "[runtime]\nwatch = true\nauto_instantiate = true\n");
+  assert.equal(mergeMarimoAutoInstantiate("[runtime]\nauto_instantiate = false\n"), "[runtime]\nauto_instantiate = false\n");
+  assert.equal(mergeMarimoAutoInstantiate("[runtime]\r\nauto_instantiate = true\r\n"), "[runtime]\nauto_instantiate = true\n");
 });
 
 test("connect to Marimo is a write too, for the same 35 s reason as Jupyter's", () => {
@@ -254,6 +261,7 @@ test("opening a notebook asks where, marimo roots at the project, and agents get
   // the shim auto-resolves the open session and can append a cell.
   const marimo = readFileSync(new URL("../src/runner/marimo.ts", import.meta.url), "utf8");
   assert.match(marimo, /ensureMarimoProxy/);
+  assert.match(marimo, /mergeMarimoAutoInstantiate/, "cells run on editor connect in the managed config");
   assert.match(marimo, /transport: "stdio"/);
   assert.match(marimo, /marimoOpened/);
   const api = readFileSync(new URL("../src/runner/local-api.ts", import.meta.url), "utf8");

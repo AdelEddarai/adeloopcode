@@ -362,8 +362,12 @@ export function newMarimoNotebook(): string {
  * (~/.acode/marimo-config), so this never overwrites the person's own Marimo settings; the server reads it on
  * every request, which is why a theme change needs no restart.
  */
-export function mergeMarimoThemeConfig(current: string, theme: "dark" | "light"): string {
-  const line = `theme = "${theme}"`;
+/**
+ * One `key = value` line set inside one `[section]` of a Marimo config, everything else kept: the shared shape
+ * of the theme merge below and the auto-instantiate default. With `replace`, an existing line is rewritten in
+ * place; without, an existing key (whatever its value — the person's own setting) wins and nothing changes.
+ */
+function mergeMarimoSectionKey(current: string, section: string, key: string, line: string, replace: boolean): string {
   const normalized = current.replace(/\r\n/g, "\n");
   const lines = normalized.split("\n");
   let start = -1;
@@ -375,15 +379,17 @@ export function mergeMarimoThemeConfig(current: string, theme: "dark" | "light")
       end = i;
       break;
     }
-    if (m[1]!.trim() === "display") start = i;
+    if (m[1]!.trim() === section) start = i;
   }
   if (start < 0) {
     const base = normalized.replace(/\s+$/, "");
-    return `${base ? `${base}\n\n` : ""}[display]\n${line}\n`;
+    return `${base ? `${base}\n\n` : ""}[${section}]\n${line}\n`;
   }
+  const keyRe = new RegExp(`^\\s*${key}\\s*=`);
   let replaced = false;
   for (let i = start + 1; i < end; i++) {
-    if (/^\s*theme\s*=/.test(lines[i]!)) {
+    if (keyRe.test(lines[i]!)) {
+      if (!replace) return lines.join("\n").replace(/\n*$/, "\n");
       lines[i] = line;
       replaced = true;
       break;
@@ -396,6 +402,21 @@ export function mergeMarimoThemeConfig(current: string, theme: "dark" | "light")
     lines.splice(at, 0, line);
   }
   return lines.join("\n").replace(/\n*$/, "\n");
+}
+
+export function mergeMarimoThemeConfig(current: string, theme: "dark" | "light"): string {
+  return mergeMarimoSectionKey(current, "display", "theme", `theme = "${theme}"`, true);
+}
+
+/**
+ * ACode's managed Marimo runs a notebook's cells when the editor connects (`runtime.auto_instantiate`), unless
+ * the config already says otherwise: a .py notebook stores no outputs, so without this the editor opens blank,
+ * the agents' scratchpad reads an empty kernel, and edited cells show nothing until run by hand. With it,
+ * opening shows results and agent reads see real state (verified live against Marimo 0.26.1). An explicit
+ * `auto_instantiate = false` in the config is the person's choice and is kept.
+ */
+export function mergeMarimoAutoInstantiate(current: string): string {
+  return mergeMarimoSectionKey(current, "runtime", "auto_instantiate", "auto_instantiate = true", false);
 }
 
 /** A fresh config for a managed server's first start. */

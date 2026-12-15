@@ -37,7 +37,7 @@ const TOOLS = [
   },
   {
     name: "marimo_execute",
-    description: "Run Python code in the open Marimo notebook's kernel scratchpad and return its stdout/result or error (30 s limit). It can read every variable the notebook defines. Limits, stated plainly: the scratchpad sees a copy of the notebook's variables, so assignments here do NOT persist into notebook cells, and its output appears here, not in a cell. To change the notebook, edit the .py (live in the editor) or marimo_append_cell; to make a result persist for later cells, the code must live in a cell the person runs. session_id is optional: omitted, the notebook ACode has open (or the only/most recent open session) is used.",
+    description: "Run Python code in the open Marimo notebook's kernel scratchpad and return its stdout/result or error (30 s limit). It can read every variable the notebook's run cells define (in ACode-managed Marimo, cells run when the editor opens). Limits, stated plainly: the scratchpad sees a copy of the notebook's variables, so assignments here do NOT persist into notebook cells, and its output appears here, not in a cell. To change the notebook, edit the .py (live in the editor) or marimo_append_cell; to make a result persist for later cells, the code must live in a cell the person runs. session_id is optional: omitted, the notebook ACode has open (or the only/most recent open session) is used.",
     inputSchema: {
       type: "object",
       properties: {
