@@ -22,10 +22,14 @@ import { Icon } from "./icons.js";
 import { hostApi } from "./local.js";
 import { marimoChanged, marimoRefresh, useMarimo } from "./marimo-state.js";
 import { NotebookEnvPick } from "./NotebookEnvPick.js";
+import { notebookEnvNow } from "./notebook-env.js";
 import type { Identity } from "./storage.js";
 import "./jupyter-connect.css";
 
 type Op = "marimo.detect" | "marimo.start" | "marimo.connect" | "marimo.stop" | "connections.remove";
+
+/** Detect warmed once per run (the mount effect below): importing Marimo in the runner costs seconds the sheet shouldn't spend showing dashes. */
+let detectWarmed = false;
 
 export interface MarimoConnectStatus {
   busy: string;
@@ -80,6 +84,15 @@ export function MarimoConnect({ identity, servers, onChanged }: { identity: Iden
   // waitFor), and a first start (Marimo install, a first kernel) takes longer than that.
   const post = useCallback(<T,>(op: Op, body?: unknown) => hostApi<T>(identity, `/api/runner/${op}`, { method: "POST", body: JSON.stringify(body ?? {}) }), [identity]);
 
+  /* Warm the runner's detect cache while this card is merely on screen (only for the chosen environment), so the
+     sheet opens already knowing instead of spending its first seconds on a Python import. Asked once per run;
+     a failure is forgotten so the sheet's own detect can retry. */
+  useEffect(() => {
+    if (detectWarmed || notebookEnvNow() !== "marimo") return;
+    detectWarmed = true;
+    void post<MarimoDetect>("marimo.detect").catch(() => (detectWarmed = false));
+  }, [post]);
+
   useEffect(() => {
     if (!open) return;
     void post<MarimoDetect>("marimo.detect")
@@ -130,15 +143,15 @@ export function MarimoConnect({ identity, servers, onChanged }: { identity: Iden
       <NotebookEnvPick />
       <div className="jc-lines">
         <p>
-          <span className={detect?.python ? "jc-yes" : "jc-no"}>{detect?.python ? "✓" : "—"}</span> Python{detect?.python ? <code> {detect.python}</code> : " not found"}
+          <span className={detect?.python ? "jc-yes" : "jc-no"}>{detect?.python ? "✓" : "—"}</span> Python{detect?.python ? <code> {detect.python}</code> : detect ? " not found" : " checking…"}
         </p>
         <p>
           <span className={detect?.marimo ? "jc-yes" : "jc-no"}>{detect?.marimo ? "✓" : "—"}</span> Marimo
-          {detect?.marimo ? <code> {detect.marimo}</code> : detect?.python ? " not found — installed automatically on connect" : <> not found — install with <code>pip install marimo</code></>}
+          {detect?.marimo ? <code> {detect.marimo}</code> : !detect ? " checking…" : detect.python ? " not found — installed automatically on connect" : <> not found — install with <code>pip install marimo</code></>}
         </p>
         <p>
           <span className={detect?.mcp ? "jc-yes" : "jc-no"}>{detect?.mcp ? "✓" : "—"}</span> Agent tools
-          {detect?.mcp ? <code> (code mode)</code> : detect?.python ? " — installed with Marimo on connect" : " — needs Python"}
+          {detect?.mcp ? <code> (code mode)</code> : !detect ? " checking…" : detect.python ? " — installed with Marimo on connect" : " — needs Python"}
         </p>
         {detect?.running && <p className="jc-dim">A Marimo server is already answering at {detect.running}.</p>}
       </div>

@@ -38,15 +38,33 @@ export function jupyterNow(): JupyterConn {
   return cache;
 }
 
+/** Apply a connection the runner just handed back (a start's own answer), so nobody re-probes for it. */
+export function jupyterSetCached(identity: Identity, c: JupyterConn): JupyterConn {
+  loadedFor = identity.id;
+  return setCacheReturn(c);
+}
+
+let inflight: { id: string; p: Promise<JupyterConn> } | null = null;
+
 /** Ask the runner for the connection again (its server may have been started or stopped since). */
 export async function jupyterRefresh(identity: Identity): Promise<JupyterConn> {
   if (!isLocal()) return setCacheReturn({ connected: false });
+  // Both hooks mounted in one tick used to fire the same probe twice; join the one already running.
+  if (inflight?.id === identity.id) return inflight.p;
+  const p = (async (): Promise<JupyterConn> => {
+    try {
+      const c = await hostApi<JupyterConn>(identity, "/api/runner/jupyter.info");
+      loadedFor = identity.id;
+      return setCacheReturn(c && typeof c.connected === "boolean" ? c : { connected: false });
+    } catch {
+      return setCacheReturn({ connected: false });
+    }
+  })();
+  inflight = { id: identity.id, p };
   try {
-    const c = await hostApi<JupyterConn>(identity, "/api/runner/jupyter.info");
-    loadedFor = identity.id;
-    return setCacheReturn(c && typeof c.connected === "boolean" ? c : { connected: false });
-  } catch {
-    return setCacheReturn({ connected: false });
+    return await p;
+  } finally {
+    if (inflight?.p === p) inflight = null;
   }
 }
 

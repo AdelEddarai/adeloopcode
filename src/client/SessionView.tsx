@@ -130,6 +130,7 @@ export function SessionView({
   overlaps,
   onOpenSession,
   beside,
+  keptHidden,
 }: {
   /**
    * Drawn as another thread's chat in a tab beside the thread in view (TabGroups.tsx, mock o3: two threads side by side, each with
@@ -137,6 +138,11 @@ export function SessionView({
    * keys left to the thread in view.
    */
   beside?: boolean;
+  /**
+   * Kept mounted by App while another route shows (the last session, hidden like Code is): its frames, socket and
+   * drafts survive the trip away and back, and its title and keys stay out of the way (offstage below).
+   */
+  keptHidden?: boolean;
   /** Files another session of yours is changing too. */
   overlaps?: Overlap[];
   /** Go and look at that session. */
@@ -165,7 +171,7 @@ export function SessionView({
   // In Code's column (IdeChatContext) while Agents is showing, this screen is kept but out of sight: it leaves the window's title and
   // keys to the one in view (Code's chats are kept apart from Agents, Arun 2026-11-19).
   const inCodeColumn = useContext(IdeChatContext) !== null;
-  const offstage = () => !!beside || (inCodeColumn && getMode() !== "code");
+  const offstage = () => !!beside || !!keptHidden || (inCodeColumn && getMode() !== "code");
   const s = useSession(sid, invite, identity);
   // Where this session's coding tools run, among your computers (open-source edition): what it asks of a computer goes there.
   useSessionMachine(beside ? undefined : isLocal() && s.state && !s.state.options.team ? sessionComputer(s.state.engines) : null);
@@ -236,11 +242,11 @@ export function SessionView({
   const [tab, setTab] = useTab(sid);
   // ⌘⇧N (Ctrl+Shift+N): this session in a window of its own (session-window.ts). Not from that window itself.
   useEffect(() => {
-    if (soloWindow() || beside) return;
+    if (soloWindow() || beside || keptHidden) return;
     const key = (e: KeyboardEvent) => (e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === "KeyN" && (e.preventDefault(), openSessionWindow(sid, invite));
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [sid, invite]);
+  }, [sid, invite, keptHidden]);
   /**
    * The panel opening by itself on what just happened (Arun, 2026-11-16: "let's add these", after T3 Code): Changes when a turn
    * ends having changed files, Pull request when the session's commit opens one. Only in a coding session, only while the panel is
@@ -256,6 +262,8 @@ export function SessionView({
     const fresh = s.events.filter((e) => e.seq > autoFrom.current!);
     if (!fresh.length) return;
     autoFrom.current = st.lastSeq;
+    // Kept hidden behind another route: the news is noted above, but no panel opens itself out of sight.
+    if (keptHidden) return;
     let chosen = false;
     try {
       chosen = localStorage.getItem(chosenKey) === "1";
@@ -287,7 +295,7 @@ export function SessionView({
     setHistory(false);
     autoRef.current = true;
     setBenchState(true);
-  }, [s.state?.lastSeq, s.partial]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.state?.lastSeq, s.partial, keptHidden]); // eslint-disable-line react-hooks/exhaustive-deps
   // The side panel opens on a card of every panel until one has been picked in this session (on this computer); after that it
   // opens on the one used last (Arun, 2026-10-24: "make the side panel when you click the side panel button page blank with a
   // vertical card with all of the options", "it will be like that unless the user already clicked an option prior to it").
@@ -589,8 +597,8 @@ export function SessionView({
         Object.keys(s.state.approvals).filter((lane) => (lane === MAIN_LANE ? s.state!.driver : s.state!.laneDrivers[lane])?.id === s.me!.id).length
       : 0;
   useEffect(() => {
-    if (title && !inCodeColumn && !beside) document.title = `${attention ? `(${attention}) ` : ""}${title} · ACode`;
-  }, [title, attention, inCodeColumn]);
+    if (title && !keptHidden && !inCodeColumn && !beside) document.title = `${attention ? `(${attention}) ` : ""}${title} · ACode`;
+  }, [title, attention, inCodeColumn, keptHidden]);
   // A wait here answered or asked (in this chat, from a toast, on another device): the Waiting on you toasts are read
   // again now, rather than at their next look a quarter of a minute later, so one answered in the chat goes at once.
   // Each agent starting or stopping too: the sidebar went on saying "working" for up to 15 seconds after a Stop (Arun, 2026-10-28:
@@ -729,7 +737,7 @@ export function SessionView({
   const jumpKeys = useRef<(e: KeyboardEvent) => void>(() => {});
   const armed = useRef(0);
   jumpKeys.current = (e) => {
-    if (beside || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+    if (beside || keptHidden || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
     if (e.key === "g") return void (armed.current = Date.now());
     if (Date.now() - armed.current > 1500) return;
     // Not before the session has loaded: `me` is declared below the loading screens, and reading it there threw.

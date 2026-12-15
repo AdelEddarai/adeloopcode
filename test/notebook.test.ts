@@ -197,6 +197,28 @@ test("theme: ACode's dark and light become JupyterLab's own theme names, its oth
   assert.deepEqual(mergeJupyterThemeSettings({}, jupyterThemeName("light")), { theme: "JupyterLab Light", "adaptive-theme": false });
 });
 
+test("speed: python probes and their outcomes are remembered this run, and hidden tabs don't boot their editors", () => {
+  // Importing marimo / JupyterLab costs seconds: re-probing on every detect and start made the sheets and the
+  // notebook tab wait on python imports again and again (measured: a second detect went from ~5-13 s to ~3 ms).
+  const marimo = readFileSync(new URL("../src/runner/marimo.ts", import.meta.url), "utf8");
+  assert.match(marimo, /probeCached/, "marimo's import probe is cached per python");
+  assert.match(marimo, /installedCache/, "a failed MCP-extra install is not retried by every start");
+  assert.match(marimo, /if \(!changed && c\.enabled\) continue/, "an unchanged agent connection is not re-tested on every start");
+  const jupyter = readFileSync(new URL("../src/runner/jupyter.ts", import.meta.url), "utf8");
+  assert.match(jupyter, /pyFound/, "jupyter's python search is found once, like marimo's");
+  assert.match(jupyter, /detectFactsCache/, "jupyter detect's installed facts are remembered");
+  assert.match(jupyter, /moduleCache/, "jupyter's import probe is cached per python");
+  // A restored layout's hidden tabs must not each boot a full editor (and a hidden tab must not move the server).
+  const panel = readFileSync(new URL("../src/client/NotebookPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /existenceReady/, "existence is proven once, theme toggles re-check only the theme");
+  assert.match(panel, /if \(!shownOn\) return;/, "prep and reroot wait until the tab is actually shown");
+  // The last session stays mounted (hidden) in App, like Code does: leaving a route must not reboot its frames.
+  const app = readFileSync(new URL("../src/client/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /showKeptSession/, "App keeps the last session mounted across routes");
+  const view = readFileSync(new URL("../src/client/SessionView.tsx", import.meta.url), "utf8");
+  assert.match(view, /keptHidden/, "a kept-hidden session leaves the title and keys to the route in view");
+});
+
 test("connect to Jupyter is a write, never a read: a GET to a computer is cut off at 35 s, and a first start can take longer", () => {
   // The bug this guards: the sheet sent start/install/detect as GETs when they had no body (api.ts waitFor gives a
   // read through to a computer 35 s), so a start that was still installing said "ACode didn't answer in 35 s." and

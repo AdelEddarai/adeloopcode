@@ -25,8 +25,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SessionState } from "../session/projection.js";
 import { isMarimoNotebook, isNotebookPath, jupyterLabUrl, jupyterRelativePath, jupyterVolumeRoot, marimoEditUrl, newMarimoNotebook, newNotebook, serializeNotebook } from "../notebook.js";
-import { jupyterRefresh, useJupyter } from "./jupyter-state.js";
-import { marimoRefresh, useMarimo } from "./marimo-state.js";
+import { jupyterRefresh, jupyterSetCached, useJupyter, type JupyterConn } from "./jupyter-state.js";
+import { marimoRefresh, marimoSetCached, useMarimo, type MarimoConn } from "./marimo-state.js";
 import { setNotebookEnv, useNotebookEnv } from "./notebook-env.js";
 import { Icon } from "./icons.js";
 import { hostApi } from "./local.js";
@@ -35,10 +35,15 @@ import type { Send } from "./useSession.js";
 import { currentTheme, type Identity, type Theme } from "./storage.js";
 import "./notebook.css";
 
-type Prep = { key: string; phase: "working" | "ready" | "error"; msg?: string; bad?: "not-marimo" };
+type Prep = { key: string; phase: "working" | "ready" | "error"; msg?: string; bad?: "not-marimo" | "marimo-in-jupyter" };
 
 /** Tabs prepared in this run, by URL: coming back to one skips the existence probe and the theme write. */
 const readyPrep = new Set<string>();
+/** Files whose existence (and kind, for the environment guards) is proven, by env|url|path: a theme toggle then
+ * re-checks only the theme, not the whole file again. */
+const existenceReady = new Set<string>();
+/** Files the person explicitly opened in the ill-fitting environment anyway ("Open anyway"), by existence key. */
+const forceOpen = new Set<string>();
 /** The theme last written per environment (a toggle back has to write again). */
 const themeSet: Record<string, string> = {};
 /** Notebooks already reported to the agents (Jupyter's DOCUMENT_ID), by server + path. */
@@ -127,6 +132,8 @@ export function NotebookPanel({
     [conn.connected, conn.url, conn.token, rel, env, convert],
   );
   const key = url ? `${env}|${url}|${rel}|${path}|${theme}` : "";
+  /** The proof-of-existence half of `key` (no theme): what a theme toggle can skip re-proving. */
+  const existKey = url ? `${env}|${url}|${rel}|${path}` : "";
 
   /* A managed server saved from an earlier run (or closed in Plugins) is started again on the way in, not a trip to
      Plugins: one start, in the background, and the tab waits on its own stage. */
@@ -136,37 +143,56 @@ export function NotebookPanel({
     if (autoTried.has(autoKey)) return;
     autoTried.add(autoKey);
     setBoot({ key: autoKey, phase: "working", msg: `Starting ${label}…` });
-    hostApi(identity, `/api/runner/${env}.start`, { method: "POST", body: "{}" })
-      .then(() => (env === "marimo" ? marimoRefresh(identity) : jupyterRefresh(identity)))
+    /* One boot, on the right root: when the saved server's root doesn't cover this file, name the file's volume
+       now — otherwise it boots wide of the project and the reroot below boots it all over again. Covered files
+       send no root and the runner reuses the saved one. */
+    hostApi(identity, `/api/runner/${env}.start`, { method: "POST", body: JSON.stringify(rel === null && cwd ? { rootDir: jupyterVolumeRoot(abs) } : {}) })
+      .then((raw) => {
+        // The start's own answer is the connection: apply it instead of re-probing the server we just started.
+        const info = raw as { connected?: boolean } | null;
+        if (info?.connected) return env === "marimo" ? marimoSetCached(identity, info as MarimoConn) : jupyterSetCached(identity, info as JupyterConn);
+        return env === "marimo" ? marimoRefresh(identity) : jupyterRefresh(identity);
+      })
       .then(() => setBoot(null))
       .catch((e: unknown) => {
         // A failure here is worth one retry on the next visit (a port freed, a slow first boot): don't remember it.
         autoTried.delete(autoKey);
         setBoot({ key: autoKey, phase: "error", msg: e instanceof Error ? e.message : `Couldn't start ${label}.` });
       });
-  }, [shownOn, conn.connected, conn.url, conn.managed, autoKey, env, identity, label, attempt]);
+  }, [shownOn, conn.connected, conn.url, conn.managed, autoKey, env, identity, label, attempt, abs, rel, cwd]);
 
-  /* A project outside the managed server's root: restart ACode's own server once on a root that covers the file. */
+  /* A project outside the managed server's root: restart ACode's own server once on a root that covers the file.
+     Only the tab on screen may move the server: two background tabs on different volumes would otherwise restart
+     it back and forth, each flip killing the other's kernels. */
   useEffect(() => {
-    if (!needsReroot) return;
+    if (!needsReroot || !shownOn) return;
     let live = true;
     setPrep({ key: `reroot|${abs}`, phase: "working", msg: `Opening this folder in ${label}…` });
     hostApi(identity, `/api/runner/${env}.start`, { method: "POST", body: JSON.stringify({ rootDir: jupyterVolumeRoot(abs) }) })
-      .then(() => (env === "marimo" ? marimoRefresh(identity) : jupyterRefresh(identity)))
+      .then((raw) => {
+        const info = raw as { connected?: boolean } | null;
+        if (info?.connected) return env === "marimo" ? marimoSetCached(identity, info as MarimoConn) : jupyterSetCached(identity, info as JupyterConn);
+        return env === "marimo" ? marimoRefresh(identity) : jupyterRefresh(identity);
+      })
       .catch((e: unknown) => {
         if (live) setPrep({ key: `reroot|${abs}`, phase: "error", msg: e instanceof Error ? e.message : `Couldn't open this folder in ${label}.` });
       });
     return () => {
       live = false;
     };
-  }, [needsReroot, abs, identity, attempt, env, label]);
+  }, [needsReroot, shownOn, abs, identity, attempt, env, label]);
 
   /* Make sure the file exists (a starter notebook is created for the environment) before handing the tab to it. */
   useEffect(() => {
     if (!conn.connected || !url || needsReroot || rel === null || convert) return;
+    /* A tab restored behind another (or in a background group) waits its turn: booting every hidden editor at
+       once is seconds of CPU and RAM for notebooks nobody is looking at. Shown, it preps then — in parallel. */
+    if (!shownOn) return;
+    /* Whether the server already wears this theme (or the theme step doesn't apply: a BYO Marimo keeps its own). */
+    const themeDone = !(env === "jupyter" || conn.managed) || themeSet[env] === theme;
     const have = prepRef.current;
-    if (have?.key === key) return;
-    if (readyPrep.has(key)) {
+    if (have?.key === key && (have.phase !== "ready" || themeDone)) return;
+    if (readyPrep.has(key) && themeDone) {
       setPrep({ key, phase: "ready" });
       return;
     }
@@ -174,24 +200,35 @@ export function NotebookPanel({
     setPrep({ key, phase: "working", msg: `Opening in ${label}…` });
     void (async () => {
       try {
-        const text = await readText();
-        if (text === null) {
-          const content = env === "marimo" ? newMarimoNotebook() : serializeNotebook(newNotebook());
-          const r = send ? await send({ type: "folder.write", path, content, quiet: true }) : { ok: false, error: "Not connected" };
-          if (!r.ok) throw new Error(r.error ?? "Couldn't create the notebook.");
-        } else if (env === "marimo" && !isMarimoNotebook(text)) {
-          // Marimo would rewrite a plain script in its own format on save: don't hand it one unasked.
-          if (live) setPrep({ key, phase: "error", bad: "not-marimo", msg: `This Python file isn't a Marimo notebook.` });
-          return;
+        /* The theme write doesn't depend on the file probe, so it runs beside it instead of after it: the tab
+           waits for the slower of the two, not both in turn. A refusal still opens the notebook. */
+        const themeOp =
+          themeSet[env] !== theme && (env === "jupyter" || conn.managed)
+            ? hostApi(identity, `/api/runner/${env === "marimo" ? "marimo" : "jupyter"}.theme`, { method: "POST", body: JSON.stringify({ theme }) })
+                .then(() => (themeSet[env] = theme))
+                .catch(() => undefined)
+            : Promise.resolve();
+        if (!existenceReady.has(existKey)) {
+          const text = await readText();
+          if (text === null) {
+            const content = env === "marimo" ? newMarimoNotebook() : serializeNotebook(newNotebook());
+            const r = send ? await send({ type: "folder.write", path, content, quiet: true }) : { ok: false, error: "Not connected" };
+            if (!r.ok) throw new Error(r.error ?? "Couldn't create the notebook.");
+          } else if (env === "marimo" && !isMarimoNotebook(text) && !forceOpen.has(existKey)) {
+            // Marimo would rewrite a plain script in its own format on save: don't hand it one unasked.
+            if (live) setPrep({ key, phase: "error", bad: "not-marimo", msg: `This Python file isn't a Marimo notebook.` });
+            return;
+          } else if (env === "jupyter" && /\.py$/i.test(path) && isMarimoNotebook(text) && !forceOpen.has(existKey)) {
+            // JupyterLab would open a Marimo notebook as plain text, away from its cells: say so, and let the person choose.
+            if (live) setPrep({ key, phase: "error", bad: "marimo-in-jupyter", msg: `This is a Marimo notebook, not a Jupyter one.` });
+            return;
+          }
+          existenceReady.add(existKey);
         }
         // JupyterLab/Marimo wear ACode's theme: set from the runner before the frame loads (a toggle re-keys this
         // prep, so the frame reloads dark or light). Marimo reads its theme from the config home ACode gives the server
-        // it starts, so a server the person runs themselves keeps its own theme. A refusal still opens the notebook.
-        if (themeSet[env] !== theme && (env === "jupyter" || conn.managed)) {
-          await hostApi(identity, `/api/runner/${env === "marimo" ? "marimo" : "jupyter"}.theme`, { method: "POST", body: JSON.stringify({ theme }) })
-            .then(() => (themeSet[env] = theme))
-            .catch(() => undefined);
-        }
+        // it starts, so a server the person runs themselves keeps its own theme.
+        await themeOp;
         readyPrep.add(key);
         if (live) setPrep({ key, phase: "ready" });
       } catch (e) {
@@ -201,7 +238,7 @@ export function NotebookPanel({
     return () => {
       live = false;
     };
-  }, [conn.connected, conn.managed, url, needsReroot, rel, key, path, send, readText, attempt, theme, identity, env, label, convert]);
+  }, [conn.connected, conn.managed, url, needsReroot, rel, key, path, send, readText, attempt, theme, identity, env, label, convert, shownOn]);
 
   const readyNow = !!key && prep?.key === key && prep.phase === "ready";
 
@@ -230,6 +267,12 @@ export function NotebookPanel({
     if (conn.url) autoTried.delete(autoKey);
     setBoot(null);
     setAttempt((n) => n + 1);
+  };
+
+  /** The person's explicit "open it anyway": remembered for this file, so the environment guards don't re-ask. */
+  const openAnyway = () => {
+    if (existKey) forceOpen.add(existKey);
+    retry();
   };
 
   /* A Jupyter notebook opened in Marimo: convert it (the original kept) and open the .py it makes. */
@@ -382,15 +425,30 @@ export function NotebookPanel({
             <span className="nb-logo">
               <Icon name={env === "marimo" ? "marimo" : "notebook"} size={36} />
             </span>
-            <h2>{failed ? (prep?.bad === "not-marimo" ? "This isn't a Marimo notebook" : `Couldn't open ${label}`) : `Opening ${label}…`}</h2>
+            <h2>{failed ? (prep?.bad === "not-marimo" ? "This isn't a Marimo notebook" : prep?.bad === "marimo-in-jupyter" ? "This is a Marimo notebook" : `Couldn't open ${label}`) : `Opening ${label}…`}</h2>
             <p className={failed ? "nb-err" : "nb-dim"} role={failed ? "alert" : "status"}>
               {prep?.bad === "not-marimo"
                 ? `${base} is a plain Python file: Marimo would rewrite it in its own format when it saves. ACode won't do that unless you ask.`
-                : (prep?.msg ?? `Opening in ${label}…`)}
+                : prep?.bad === "marimo-in-jupyter"
+                  ? `${base} is a Marimo notebook: JupyterLab can only show it as plain text, away from its cells. Open it in Marimo, or use JupyterLab anyway.`
+                  : (prep?.msg ?? `Opening in ${label}…`)}
             </p>
             {failed && (
               <div className="nb-actions">
-                {prep?.bad !== "not-marimo" && (
+                {prep?.bad === "not-marimo" ? (
+                  <button type="button" className="nb-btn nb-primary" onClick={openAnyway}>
+                    Open in Marimo anyway
+                  </button>
+                ) : prep?.bad === "marimo-in-jupyter" ? (
+                  <>
+                    <button type="button" className="nb-btn nb-primary" onClick={() => setNotebookEnv("marimo")}>
+                      Open in Marimo
+                    </button>
+                    <button type="button" className="nb-btn" onClick={openAnyway}>
+                      Use JupyterLab anyway
+                    </button>
+                  </>
+                ) : (
                   <button type="button" className="nb-btn nb-primary" onClick={retry}>
                     Try again
                   </button>

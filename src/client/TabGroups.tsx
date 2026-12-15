@@ -186,6 +186,10 @@ export function TabGroups(p: TabGroupsProps) {
   const widthNow = useRef(0);
   const layoutNow = useRef(layout);
   layoutNow.current = layout;
+  /* Tab bodies that have been shown at least once in this mount: a restored layout mounts a body only on its
+     first activation (a file read, a terminal, a browser or notebook frame is seconds of boot for a tab nobody
+     is looking at), and keeps it after — switching back stays instant, as before. */
+  const seenBodies = useRef(new Set<string>());
   const [, setShort] = useState(false);
   useLayoutEffect(() => {
     const el = root.current;
@@ -918,6 +922,7 @@ export function TabGroups(p: TabGroupsProps) {
         <div className="tg-bodies" onDragOver={(e) => bodyOver(e, gid)} onDrop={dropped}>
           {g.tabs.map((t) => {
             const on = g.active === t.id;
+            if (on) seenBodies.current.add(t.id);
             if (t.kind === "thread")
               return (
                 <div key={t.id} className="tg-pane tg-chat" data-on={on ? "" : undefined}>
@@ -943,6 +948,7 @@ export function TabGroups(p: TabGroupsProps) {
               <div key={t.id} className="tg-pane" data-on={on ? "" : undefined} data-kind={t.kind}>
                 <SizedBody className="tg-pane-body">
                   <Suspense fallback={null}>
+                    {(on || seenBodies.current.has(t.id)) && (
                     <TabBody
                       tab={t}
                       ctx={{
@@ -958,6 +964,7 @@ export function TabGroups(p: TabGroupsProps) {
                         },
                       }}
                     />
+                    )}
                   </Suspense>
                 </SizedBody>
               </div>

@@ -102,12 +102,21 @@ child.on("exit", (code) => process.exit(code === null ? 0 : code));
 
 const stateDir = () => process.env.ACODE_STATE_DIR || path.join(acodeHome());
 
-/** The proxy script on disk, written when it is missing or this runner's copy is newer. */
-export async function ensureJupyterProxy(): Promise<string> {
-  const file = path.join(stateDir(), "jupyter-mcp-proxy.mjs");
-  if ((await readFile(file, "utf8").catch(() => "")) !== JUPYTER_PROXY) {
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, JUPYTER_PROXY);
-  }
-  return file;
+/** The proxy script on disk, written when it is missing or this runner's copy is newer. Checked once per run:
+ * detect and every agent sync used to re-read the whole script from disk to compare it. */
+let ensured: Promise<string> | null = null;
+export function ensureJupyterProxy(): Promise<string> {
+  if (!ensured)
+    ensured = (async () => {
+      const file = path.join(stateDir(), "jupyter-mcp-proxy.mjs");
+      if ((await readFile(file, "utf8").catch(() => "")) !== JUPYTER_PROXY) {
+        await mkdir(path.dirname(file), { recursive: true });
+        await writeFile(file, JUPYTER_PROXY);
+      }
+      return file;
+    })().catch((e: unknown) => {
+      ensured = null;
+      throw e;
+    });
+  return ensured;
 }

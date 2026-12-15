@@ -136,7 +136,30 @@ async function marimoHealth(url: string, ms = 1_200): Promise<boolean> {
   }
 }
 
-/** Marimo's version for this python, and whether its code-mode MCP can be imported: one probe, both answers. */
+/**
+ * Marimo's version for this python, and whether its code-mode MCP can be imported: one probe, both answers.
+ * Importing Marimo costs seconds (measured ~8 s cold on this machine) and the answer doesn't change under a
+ * running ACode — a pip install through ACode clears the cache — so a found version is remembered per python
+ * instead of re-importing on every detect and start. A probe that finds nothing is not cached: missing is
+ * cheap to re-ask and may be fixed by an install outside ACode.
+ */
+let probeCache: { py: string; value: MarimoInstall } | null = null;
+async function probeCached(py: string): Promise<MarimoInstall> {
+  if (probeCache?.py === py) return probeCache.value;
+  const value = await probe(py);
+  if (value.version) probeCache = { py, value };
+  return value;
+}
+
+/** The python version line, remembered with the probe: re-spawning `python --version` for it every detect adds up. */
+let pyVersionCache: { py: string; value: string | null } | null = null;
+async function pythonVersion(py: string): Promise<string | null> {
+  if (pyVersionCache?.py === py) return pyVersionCache.value;
+  const value = (await run(py, pyArgs(py, ["--version"])))?.split("\n")[0]?.trim() || null;
+  pyVersionCache = { py, value };
+  return value;
+}
+
 async function probe(py: string): Promise<MarimoInstall> {
   return await new Promise((resolvePromise) => {
     execFile(
@@ -179,26 +202,41 @@ async function pipInstall(py: string): Promise<{ ok: boolean; tail: string }> {
 }
 
 let installGate: Promise<MarimoInstall> | null = null;
+/** The last outcome, remembered: without this every start after a failed MCP-extra install re-runs both pip attempts. */
+let installedCache: { py: string; value: MarimoInstall } | null = null;
 
 /**
  * Make sure this python has a Marimo whose code-mode MCP can run. Judged by the outcome, not pip's exit code: a
  * network hiccup retries once, and a landed install counts even when pip exits oddly over conflicts elsewhere in the
  * environment. When only the MCP extra is missing, Marimo itself is still usable and the caller starts it without
- * the tools rather than refusing to open notebooks.
+ * the tools rather than refusing to open notebooks. The outcome (tools or the note) is remembered for this ACode
+ * run; an explicit install (the Connect click) forces a fresh try with `force`.
  */
-function ensureMarimo(py: string): Promise<MarimoInstall> {
+function ensureMarimo(py: string, force = false): Promise<MarimoInstall> {
+  if (!force && installedCache?.py === py) return Promise.resolve(installedCache.value);
   if (!installGate)
     installGate = (async () => {
-      let p = await probe(py);
-      if (p.version && p.mcp) return p;
+      let p = await probeCached(py);
+      if (p.version && p.mcp) {
+        installedCache = { py, value: p };
+        return p;
+      }
       let tail = "";
       for (let attempt = 0; attempt < 2; attempt++) {
         const r = await pipInstall(py);
         tail = r.tail;
-        p = await probe(py);
-        if (p.version && p.mcp) return p;
+        probeCache = null; // what pip just landed is not what the cached probe saw
+        p = await probeCached(py);
+        if (p.version && p.mcp) {
+          installedCache = { py, value: p };
+          return p;
+        }
       }
-      if (p.version) return { ...p, note: `Marimo's agent tools couldn't be installed (pip): ${tail || "try Connect again"}. Notebooks still open.` };
+      if (p.version) {
+        const value = { ...p, note: `Marimo's agent tools couldn't be installed (pip): ${tail || "try Connect again"}. Notebooks still open.` };
+        installedCache = { py, value };
+        return value;
+      }
       throw new Error(`Marimo couldn't be installed (pip): ${tail || "try again"}`);
     })().finally(() => (installGate = null));
   return installGate;
@@ -210,8 +248,7 @@ function ensureMarimo(py: string): Promise<MarimoInstall> {
  */
 export async function marimoDetect(): Promise<MarimoDetect> {
   const py = await pyOf();
-  const [pythonOut, p, running] = await Promise.all([py ? run(py, pyArgs(py, ["--version"])) : Promise.resolve(null), py ? probe(py) : Promise.resolve<MarimoInstall>({ mcp: false }), marimoHealth(`http://127.0.0.1:${PORT}`, 700)]);
-  const python = pythonOut?.split("\n")[0]?.trim() || undefined;
+  const [python, p, running] = await Promise.all([py ? pythonVersion(py) : Promise.resolve(null), py ? probeCached(py) : Promise.resolve<MarimoInstall>({ mcp: false }), marimoHealth(`http://127.0.0.1:${PORT}`, 700)]);
   return {
     ...(python ? { python } : {}),
     ...(py ? { pythonCmd: py } : {}),
@@ -225,7 +262,8 @@ export async function marimoDetect(): Promise<MarimoDetect> {
 export async function marimoInstall(): Promise<MarimoInstall> {
   const py = await pyOf();
   if (!py) throw new Error("Python wasn't found on this computer, so Marimo can't be installed. Install Python, then connect again.");
-  return ensureMarimo(py);
+  // The explicit click is the retry: a remembered outcome (say, the MCP extra that failed earlier) is not enough.
+  return ensureMarimo(py, true);
 }
 
 let child: ChildProcess | null = null;
@@ -299,7 +337,11 @@ async function syncAgents(s: Stored): Promise<void> {
       return;
     }
     for (const c of existing) {
-      if (c.url !== url) await updateConnection(c.id, { url });
+      // Unchanged and already on: nothing to prove again. A full MCP handshake on every notebook open is seconds
+      // of the person's time spent re-confirming what the last start already confirmed.
+      const changed = c.url !== url;
+      if (changed) await updateConnection(c.id, { url });
+      if (!changed && c.enabled) continue;
       void retestConnection(c.id)
         .then(async (r) => {
           if (r.status?.ok && !r.enabled) await updateConnection(c.id, { enabled: true }).catch(() => undefined);
@@ -323,7 +365,8 @@ export async function marimoTheme(wantRaw: string): Promise<{ ok: true; theme: s
     } catch {
       /* first theme for this config home */
     }
-    writeFileSync(configFile(), mergeMarimoThemeConfig(current, wantRaw), "utf8");
+    const merged = mergeMarimoThemeConfig(current, wantRaw);
+    if (merged !== current) writeFileSync(configFile(), merged, "utf8");
   } catch (e) {
     throw new Error(`Marimo's theme couldn't be set: ${e instanceof Error ? e.message : "the config folder is blocked"}.`);
   }
@@ -380,10 +423,17 @@ async function marimoStartNow(rootDirWanted?: string): Promise<MarimoInfo> {
   if (!existsSync(configFile())) writeFileSync(configFile(), marimoThemeConfig("dark"), "utf8");
   const args = ["-m", "marimo", "edit", "--headless", `--port=${PORT}`, "--host=127.0.0.1", "--token-password", token, "--watch", "--skip-update-check", "--no-sandbox"];
   if (installed.mcp) args.push("--mcp=code-mode");
-  child = spawn(py, pyArgs(py, args), { cwd: rootDir, env: { ...process.env, XDG_CONFIG_HOME: configHome() }, stdio: "ignore", windowsHide: true });
+  child = spawn(py, pyArgs(py, args), { cwd: rootDir, env: { ...process.env, XDG_CONFIG_HOME: configHome() }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   const mine = child;
   // A spawn that fails (python gone, its folder removed between the checks) must not take the runner down.
   mine.on("error", () => undefined);
+  // The boot log, capped, so a failed start can say why instead of insisting the person reproduce it in a terminal.
+  let bootLog = "";
+  const tap = (d: Buffer) => {
+    bootLog = (bootLog + d.toString()).slice(-4000);
+  };
+  mine.stdout?.on("data", tap);
+  mine.stderr?.on("data", tap);
   unown = own({
     alive: () => child === mine && childAlive(),
     signal: (sig) => {
@@ -403,7 +453,8 @@ async function marimoStartNow(rootDirWanted?: string): Promise<MarimoInfo> {
     child = null;
     unown?.();
     unown = null;
-    throw new Error("Marimo didn't start. Check it runs in a terminal with `marimo edit`, then try again.");
+    const tail = bootLog.trim().split("\n").slice(-3).join(" ").slice(0, 300);
+    throw new Error(`Marimo didn't start${tail ? `: ${tail}` : ""}. Check it runs in a terminal with \`marimo edit\`, then try again.`);
   }
   const stored: Stored = { url, token, managed: true, rootDir, mcp: installed.mcp };
   saveStore(stored);

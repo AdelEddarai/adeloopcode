@@ -38,15 +38,33 @@ export function marimoNow(): MarimoConn {
   return cache;
 }
 
+/** Apply a connection the runner just handed back (a start's own answer), so nobody re-probes for it. */
+export function marimoSetCached(identity: Identity, c: MarimoConn): MarimoConn {
+  loadedFor = identity.id;
+  return setCache(c);
+}
+
+let inflight: { id: string; p: Promise<MarimoConn> } | null = null;
+
 /** Ask the runner for the connection again (its server may have been started or stopped since). */
 export async function marimoRefresh(identity: Identity): Promise<MarimoConn> {
   if (!isLocal()) return setCache({ connected: false });
+  // Both hooks mounted in one tick used to fire the same probe twice; join the one already running.
+  if (inflight?.id === identity.id) return inflight.p;
+  const p = (async (): Promise<MarimoConn> => {
+    try {
+      const c = await hostApi<MarimoConn>(identity, "/api/runner/marimo.info");
+      loadedFor = identity.id;
+      return setCache(c && typeof c.connected === "boolean" ? c : { connected: false });
+    } catch {
+      return setCache({ connected: false });
+    }
+  })();
+  inflight = { id: identity.id, p };
   try {
-    const c = await hostApi<MarimoConn>(identity, "/api/runner/marimo.info");
-    loadedFor = identity.id;
-    return setCache(c && typeof c.connected === "boolean" ? c : { connected: false });
-  } catch {
-    return setCache({ connected: false });
+    return await p;
+  } finally {
+    if (inflight?.p === p) inflight = null;
   }
 }
 

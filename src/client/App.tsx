@@ -1574,6 +1574,21 @@ export function App() {
     }
   }, [inCode]);
   const codeMounted = isLocal() && codeEnabled() && !!identity.id && (inCode || codeKept);
+  // The last session stays loaded, hidden, after its route is left (like Code above, for a quarter of an hour):
+  // its notebook, browser and terminal frames, its socket and its drafts survive a hop to Plugins or home and
+  // back instead of booting again — a JupyterLab or a terminal reconnect each time was seconds of the person's
+  // time. One session at a time (the last one, lastSession above); opening another, Code, or the quarter hour
+  // passing lets it go.
+  const [sessionKept, setSessionKept] = useState(false);
+  useEffect(() => {
+    if (route.kind === "session") return setSessionKept(true);
+    if (!sessionKept) return;
+    const t = window.setTimeout(() => setSessionKept(false), 15 * 60_000);
+    return () => window.clearTimeout(t);
+  }, [route.kind, sessionKept]);
+  const keptSession = lastSession.current;
+  const onKeptSession = route.kind === "session" && keptSession?.sid === route.sid;
+  const showKeptSession = !inCode && !!identity.id && !!keptSession && (onKeptSession || sessionKept);
   const lastSid = useRef<string | null>(null);
   if (activeSid) lastSid.current = activeSid;
   // The folder Code shows: only one the person chose (mode.ts setIdeRoot). None at first: Code opens on its start screen.
@@ -2084,6 +2099,34 @@ export function App() {
             </Suspense>
           </div>
         )}
+        {/* The last session, drawn here whether its route shows it or another page does (hidden then): one element
+            in one place, so leaving and coming back never remounts it — only its `keptHidden` flag changes. */}
+        {showKeptSession && keptSession && (
+          <div style={{ display: onKeptSession ? "contents" : "none" }}>
+          <Suspense fallback={onKeptSession ? <SessionSkeleton /> : null}>
+          <ThreadsCtx.Provider value={threadsData}>
+          <SessionView
+            key={`${keptSession.sid}|${switches}`}
+            keptHidden={!onKeptSession}
+            onRemove={sessionCalls.onRemove}
+            onActions={setSessionActions}
+            sid={keptSession.sid}
+            invite={route.kind === "session" && keptSession.sid === route.sid ? route.invite : keptSession.invite}
+            identity={identity}
+            agents={agents}
+            onSeen={remember}
+            overlaps={attention.overlaps.get(keptSession.sid)}
+            onOpenSession={sessionCalls.onOpenSession}
+            onInvites={setSessionInvites}
+            plan={planNow(workspace)}
+            connections={connections}
+            doc={docLayout}
+            onDocChange={sessionCalls.onDocChange}
+          />
+          </ThreadsCtx.Provider>
+          </Suspense>
+          </div>
+        )}
         {!inCode && <Suspense key={switches} fallback={route.kind === "session" ? <SessionSkeleton /> : <PageSkeleton />}>
         {!identity.id ? null : route.kind === "home" ? (
           teamTabOn ? <TeamHome identity={identity} needs={attention.items} onOpen={(r) => navigate({ kind: "session", sid: r.sid, invite: r.invite })} /> :
@@ -2108,27 +2151,7 @@ export function App() {
             recents={recents}
             onOpenBoard={() => navigate({ kind: "board" })}
           />
-        ) : route.kind === "session" ? (
-          <ThreadsCtx.Provider value={threadsData}>
-          <SessionView
-            key={route.sid}
-            onRemove={sessionCalls.onRemove}
-            onActions={setSessionActions}
-            sid={route.sid}
-            invite={route.invite}
-            identity={identity}
-            agents={agents}
-            onSeen={remember}
-            overlaps={attention.overlaps.get(route.sid)}
-            onOpenSession={sessionCalls.onOpenSession}
-            onInvites={setSessionInvites}
-            plan={planNow(workspace)}
-            connections={connections}
-            doc={docLayout}
-            onDocChange={sessionCalls.onDocChange}
-          />
-          </ThreadsCtx.Provider>
-        ) : route.kind === "automations" ? (
+        ) : route.kind === "session" ? null : route.kind === "automations" ? (
           automations()
         ) : route.kind === "overview" ? (
           <ProjectOverview

@@ -117,22 +117,86 @@ export async function jupyterAnswers(url: string, token = "", ms = 2_500): Promi
   }
 }
 
-/** The first python that answers, by the usual candidates. */
-async function pyOf(): Promise<string | null> {
-  for (const py of ["python", "python3"] as const) if (await run(py, ["--version"])) return py;
-  return (await run("py", ["-3", "--version"])) ? "py" : null;
+/** The first python that answers, by the usual candidates, found once per ACode run (it does not move under a running app). */
+let pyFound: Promise<string | null> | null = null;
+function pyOf(): Promise<string | null> {
+  if (!pyFound)
+    pyFound = (async () => {
+      for (const py of ["python", "python3"] as const) if (await run(py, ["--version"])) return py;
+      return (await run("py", ["-3", "--version"])) ? "py" : null;
+    })();
+  return pyFound;
 }
 
 const pyArgs = (py: string, args: string[]): string[] => (py === "py" ? ["-3", ...args] : args);
 
-/** Whether this python can run JupyterLab, by importing it — the exe on PATH is not the only way Jupyter gets installed. */
+/**
+ * Whether this python can run JupyterLab, by importing it — the exe on PATH is not the only way Jupyter gets installed.
+ * Importing JupyterLab costs seconds and the answer doesn't change under a running ACode, so a found version is
+ * remembered per python (a pip install through ACode clears it) instead of re-importing on every detect and start.
+ */
+let moduleCache: { py: string; value: string } | null = null;
 async function moduleProbe(py: string): Promise<string | null> {
-  return await new Promise((res) => {
+  if (moduleCache?.py === py) return moduleCache.value;
+  const value = await new Promise<string | null>((res) => {
     execFile(py, pyArgs(py, ["-c", "import jupyterlab, jupyter_server, ipykernel; print(jupyter_server.__version__)"]), { timeout: 20_000, windowsHide: true }, (e, stdout) => {
       const v = String(stdout).trim();
       res(!e && v ? `jupyter_server : ${v.split("\n")[0]!.trim()}` : null);
     });
   });
+  if (value) moduleCache = { py, value };
+  return value;
+}
+
+type DetectFacts = Omit<JupyterDetect, "running">;
+
+/**
+ * The installed-facts half of detect (versions, launchers, proxy): six process spawns whose slowest (importing
+ * JupyterLab) takes seconds, re-answered identically until ACode itself installs something — which clears the
+ * cache. Remembered per ACode run and shared between concurrent callers; the running-server probe below stays
+ * fresh on every detect, since a server can start or stop at any moment.
+ */
+let detectFactsCache: Promise<DetectFacts> | null = null;
+function invalidateDetect(): void {
+  detectFactsCache = null;
+  moduleCache = null;
+}
+function detectFacts(): Promise<DetectFacts> {
+  if (!detectFactsCache)
+    detectFactsCache = (async (): Promise<DetectFacts> => {
+      const py = await pyOf();
+      const [pythonOut, jupyterOut, uvxV, dockerV, pip, mod] = await Promise.all([
+        py ? run(py, pyArgs(py, ["--version"])) : Promise.resolve(null),
+        run("jupyter", ["--version"]).then((v) => v ?? run("jupyter", ["lab", "--version"])),
+        run("uvx", ["--version"]),
+        run("docker", ["--version"]),
+        onPath("jupyter-mcp-server"),
+        py ? moduleProbe(py) : Promise.resolve(null),
+      ]);
+      const python = pythonOut?.split("\n")[0]?.trim() || undefined;
+      const fromExe = jupyterOut
+        ? (jupyterOut.split("\n").find((l) => /jupyter[_ ]server\s*:/i.test(l) || /jupyterlab\s*:/i.test(l))?.trim() ?? jupyterOut.split("\n")[0]?.trim())
+        : undefined;
+      const jupyter = mod ?? fromExe;
+      const has = { uvx: !!uvxV, docker: !!dockerV, pip };
+      const proxy = await ensureJupyterProxy()
+        .then((script): JupyterProxy => ({ node: process.execPath, script }))
+        .catch(() => undefined);
+      return {
+        ...(python ? { python } : {}),
+        ...(py ? { pythonCmd: py } : {}),
+        ...(jupyter ? { jupyter } : {}),
+        uvx: has.uvx,
+        docker: has.docker,
+        pip: has.pip,
+        mcp: chooseLauncher(has),
+        ...(proxy ? { proxy } : {}),
+      };
+    })().catch((e: unknown) => {
+      detectFactsCache = null;
+      throw e;
+    });
+  return detectFactsCache;
 }
 
 /**
@@ -140,36 +204,9 @@ async function moduleProbe(py: string): Promise<string | null> {
  * installs often put the exe in a Scripts folder the app's PATH never sees), the MCP launchers, a server already running.
  */
 export async function jupyterDetect(): Promise<JupyterDetect> {
-  const py = await pyOf();
-  const [pythonOut, jupyterOut, uvxV, dockerV, pip, mod] = await Promise.all([
-    py ? run(py, pyArgs(py, ["--version"])) : Promise.resolve(null),
-    run("jupyter", ["--version"]).then((v) => v ?? run("jupyter", ["lab", "--version"])),
-    run("uvx", ["--version"]),
-    run("docker", ["--version"]),
-    onPath("jupyter-mcp-server"),
-    py ? moduleProbe(py) : Promise.resolve(null),
-  ]);
-  const python = pythonOut?.split("\n")[0]?.trim() || undefined;
-  const fromExe = jupyterOut
-    ? (jupyterOut.split("\n").find((l) => /jupyter[_ ]server\s*:/i.test(l) || /jupyterlab\s*:/i.test(l))?.trim() ?? jupyterOut.split("\n")[0]?.trim())
-    : undefined;
-  const jupyter = mod ?? fromExe;
+  const facts = await detectFacts();
   const running = (await jupyterAnswers(`http://127.0.0.1:${PORT}`, "", 900)) ? `http://127.0.0.1:${PORT}` : undefined;
-  const has = { uvx: !!uvxV, docker: !!dockerV, pip };
-  const proxy = await ensureJupyterProxy()
-    .then((script): JupyterProxy => ({ node: process.execPath, script }))
-    .catch(() => undefined);
-  return {
-    ...(python ? { python } : {}),
-    ...(py ? { pythonCmd: py } : {}),
-    ...(jupyter ? { jupyter } : {}),
-    uvx: has.uvx,
-    docker: has.docker,
-    pip: has.pip,
-    mcp: chooseLauncher(has),
-    ...(proxy ? { proxy } : {}),
-    ...(running ? { running } : {}),
-  };
+  return { ...facts, ...(running ? { running } : {}) };
 }
 
 /** pip-install one package with this python, in the background of the connect click. Resolves with its tail for plain errors. */
@@ -201,14 +238,20 @@ async function pipInstall(py: string, pkg: string): Promise<{ ok: boolean; tail:
 export async function jupyterInstallMcp(): Promise<{ ok: true }> {
   const py = await pyOf();
   if (!py) throw new Error("Python wasn't found on this computer, so the agent tools can't be installed. Install Python, then connect again.");
-  if (await onPath("jupyter-mcp-server")) return { ok: true };
+  if (await onPath("jupyter-mcp-server")) {
+    invalidateDetect(); // the remembered facts may still say the pip launcher is missing
+    return { ok: true };
+  }
   // Judged by the outcome, not pip's exit code alone: a network hiccup mid-install retries once, and a landed
   // install counts even when pip exits oddly over dependency conflicts elsewhere in the environment.
   let last = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await pipInstall(py, "jupyter-mcp-server");
     last = r.tail;
-    if (await onPath("jupyter-mcp-server")) return { ok: true };
+    if (await onPath("jupyter-mcp-server")) {
+      invalidateDetect();
+      return { ok: true };
+    }
   }
   throw new Error(`The agent tools couldn't be installed (pip): ${last || "try again"}`);
 }
@@ -327,6 +370,8 @@ export async function jupyterTheme(wantRaw: string): Promise<{ ok: true; theme: 
   if (!cur?.ok) throw new Error("Jupyter didn't answer, so its theme couldn't be set to match ACode.");
   const body = (await cur.json().catch(() => null)) as { settings?: Record<string, unknown>; data?: Record<string, unknown> } | null;
   const merged = mergeJupyterThemeSettings(body?.settings ?? body?.data ?? {}, name);
+  // Already wearing this theme (a server restart kept its settings): the PUT would only rewrite the same words.
+  if (body && JSON.stringify(merged) === JSON.stringify(body.settings ?? body.data)) return { ok: true, theme: name };
   const put = await fetch(url, {
     method: "PUT",
     headers: { ...headers, "content-type": "application/json" },
@@ -383,13 +428,19 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
   let viaModule = py ? await moduleProbe(py) : null;
   if (py && !viaModule) {
     const installed = await pipInstall(py, "jupyterlab");
-    if (installed.ok) viaModule = await moduleProbe(py);
+    if (installed.ok) {
+      invalidateDetect(); // what pip just landed is not what the remembered facts (or import probe) saw
+      viaModule = await moduleProbe(py);
+    }
     if (!viaModule && !installed.ok) throw new Error(`Jupyter couldn't be installed (pip): ${installed.tail || "try again"}`);
   }
   const det = viaModule ? null : await jupyterDetect();
   if (!viaModule && !det?.jupyter) throw new Error(py ? "Jupyter still isn't available after installing. Install it with `pip install jupyterlab`, then try again." : "Python wasn't found on this computer. Install Python (with pip), then connect Jupyter again.");
   const token = randomBytes(24).toString("hex");
-  const rootDir = wanted ?? defaultRoot();
+  // A server left on a wider root (another volume) keeps that root across a restart, so the notebook on that
+  // volume opens in this one start instead of booting to the drive root and immediately rerooting again.
+  const keptRoot = prior?.managed && prior.rootDir && existsSync(prior.rootDir) ? prior.rootDir : null;
+  const rootDir = wanted ?? keptRoot ?? defaultRoot();
   const labArgs = [
     "--no-browser",
     "--ServerApp.ip=127.0.0.1",
@@ -404,8 +455,16 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
     // loopback origin); allow ACode's own loopback pages to frame it. The desktop's webview is not framed anyway.
     `--ServerApp.tornado_settings=${JSON.stringify({ headers: { "Content-Security-Policy": "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" } })}`,
   ];
-  child = viaModule && py ? spawn(py, pyArgs(py, ["-m", "jupyterlab", ...labArgs]), { stdio: "ignore", windowsHide: true }) : spawn("jupyter", ["lab", ...labArgs], { stdio: "ignore", windowsHide: true });
+  child = viaModule && py ? spawn(py, pyArgs(py, ["-m", "jupyterlab", ...labArgs]), { stdio: ["ignore", "pipe", "pipe"], windowsHide: true }) : spawn("jupyter", ["lab", ...labArgs], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   const mine = child;
+  // The boot log, kept only so a failed start can say why (the person's terminal would have shown it). Capped:
+  // JupyterLab logs for the server's whole life, and this tap stays attached after a successful start.
+  let bootLog = "";
+  const tap = (d: Buffer) => {
+    bootLog = (bootLog + d.toString()).slice(-4000);
+  };
+  mine.stdout?.on("data", tap);
+  mine.stderr?.on("data", tap);
   unown = own({
     alive: () => child === mine && childAlive(),
     signal: (sig) => {
@@ -425,7 +484,8 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
     child = null;
     unown?.();
     unown = null;
-    throw new Error("Jupyter didn't start. Check it runs in a terminal with `jupyter lab`, then try again.");
+    const tail = bootLog.trim().split("\n").slice(-3).join(" ").slice(0, 300);
+    throw new Error(`Jupyter didn't start${tail ? `: ${tail}` : ""}. Check it runs in a terminal with \`jupyter lab\`, then try again.`);
   }
   const stored: Stored = { url, token, managed: true, rootDir };
   saveStore(stored);

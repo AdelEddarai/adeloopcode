@@ -20,10 +20,14 @@ import { Icon } from "./icons.js";
 import { jupyterChanged, jupyterRefresh, useJupyter } from "./jupyter-state.js";
 import { hostApi } from "./local.js";
 import { NotebookEnvPick } from "./NotebookEnvPick.js";
+import { notebookEnvNow } from "./notebook-env.js";
 import type { Identity } from "./storage.js";
 import "./jupyter-connect.css";
 
 type Op = "jupyter.detect" | "jupyter.start" | "jupyter.connect" | "jupyter.stop" | "connections.add" | "connections.remove" | "connections.test";
+
+/** Detect warmed once per run (the mount effect below): importing JupyterLab in the runner costs seconds the sheet shouldn't spend showing dashes. */
+let detectWarmed = false;
 
 /* ── background connect status ───────────────────────────────────────────────────
  * One connect job at a time, its stage kept here rather than in the component: closing the sheet or navigating
@@ -83,6 +87,15 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
   // (api.ts waitFor) — and a first start (a JupyterLab install, a slow first answer) or the agent-tools install can
   // take minutes. Sent as a GET, the sheet said "ACode didn't answer in 35 s." while the runner was still working.
   const post = useCallback(<T,>(op: Op, body?: unknown) => hostApi<T>(identity, `/api/runner/${op}`, { method: "POST", body: JSON.stringify(body ?? {}) }), [identity]);
+
+  /* Warm the runner's detect cache while this card is merely on screen (only for the chosen environment), so the
+     sheet opens already knowing instead of spending its first seconds on a Python import. Asked once per run;
+     a failure is forgotten so the sheet's own detect can retry. */
+  useEffect(() => {
+    if (detectWarmed || notebookEnvNow() !== "jupyter") return;
+    detectWarmed = true;
+    void post<JupyterDetect>("jupyter.detect").catch(() => (detectWarmed = false));
+  }, [post]);
 
   useEffect(() => {
     if (!open) return;
@@ -176,14 +189,14 @@ export function JupyterConnect({ identity, servers, onChanged }: { identity: Ide
       <NotebookEnvPick />
       <div className="jc-lines">
         <p>
-          <span className={detect?.python ? "jc-yes" : "jc-no"}>{detect?.python ? "✓" : "—"}</span> Python{detect?.python ? <code> {detect.python}</code> : " not found"}
+          <span className={detect?.python ? "jc-yes" : "jc-no"}>{detect?.python ? "✓" : "—"}</span> Python{detect?.python ? <code> {detect.python}</code> : detect ? " not found" : " checking…"}
         </p>
         <p>
-          <span className={detect?.jupyter ? "jc-yes" : "jc-no"}>{detect?.jupyter ? "✓" : "—"}</span> Jupyter{detect?.jupyter ? <code> {detect.jupyter.split("\n")[0]}</code> : detect?.python ? " not found — installed automatically on connect" : <> not found — install with <code>pip install jupyterlab</code></>}
+          <span className={detect?.jupyter ? "jc-yes" : "jc-no"}>{detect?.jupyter ? "✓" : "—"}</span> Jupyter{detect?.jupyter ? <code> {detect.jupyter.split("\n")[0]}</code> : !detect ? " checking…" : detect.python ? " not found — installed automatically on connect" : <> not found — install with <code>pip install jupyterlab</code></>}
         </p>
         <p>
           <span className={detect?.mcp ? "jc-yes" : "jc-no"}>{detect?.mcp ? "✓" : "—"}</span> Agent kernel tools
-          {detect?.mcp ? <code> ({detect.mcp})</code> : detect?.python ? " — installed automatically on connect" : " — needs Python"}
+          {detect?.mcp ? <code> ({detect.mcp})</code> : !detect ? " checking…" : detect.python ? " — installed automatically on connect" : " — needs Python"}
         </p>
         {detect?.running && <p className="jc-dim">A Jupyter server is already answering at {detect.running}.</p>}
       </div>
