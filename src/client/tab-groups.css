@@ -77,6 +77,8 @@
 
 /* The header's buttons, at the end of the top right bar where no window band holds them. */
 .tg-end:empty { display: none; }
+/* The header cluster never shrinks (measured: letting it shrink pushes its buttons past the bar's edge — the
+   tabs give way instead, and at tiny widths the cluster's passive items fold, below). */
 .tg-end { display: flex; align-items: center; flex: 0 0 auto; margin-left: auto; padding: 0 8px 0 4px; min-width: 0; }
 .tg-end .tb-right-wrap { display: flex; align-items: center; min-width: 0; }
 .tg-end .tb-right { gap: 2px; }
@@ -268,6 +270,16 @@ html.desktop-mac[data-band="session"][data-tabs] #band-slot :is(button, a, [role
 /* Its count gives way first: the view itself shows it. */
 .tg-bar[data-short] .tg-tab[data-view].on .tg-badge { display: none; }
 
+/* Tiny (TabGroups.tsx shortBar): room for barely the lead and one tab beside the buttons — a split pane
+   squeezed or a small window. The thread strip folds to its marks (the tab in front keeps its name) and the
+   header cluster sheds its passive items (who is watching) before its actions: the +, ···, gear, views and
+   panel buttons stay reachable at every width instead of clipping past the bar's edge. */
+.tg-bar[data-tiny] .thr-tabs { min-width: 0; }
+.tg-bar[data-tiny] .thr-tab { min-width: 0; }
+.tg-bar[data-tiny] .thr-tab:not(.on) .thr-name { max-width: 0; padding: 0; margin-right: -7px; overflow: hidden; }
+.tg-bar[data-tiny] .tg-tab[data-tab="card:card"]:not(.on) .tg-name { max-width: 0; padding: 0; margin-right: -7px; }
+.tg-bar[data-tiny] .tg-end .presence-bar, .tg-bar[data-tiny] .tg-end .watchers { display: none; }
+
 /* The Thread tab (TabGroups.tsx; Arun, 2026-12-05, board B: "I like B"): the thread card as it is, its rows and agents unchanged,
    filling its group's width and scrolling in it; the chrome it had over the chat (its place, width, frame, corners and shadow) let go. */
 .tg-pane[data-kind="card"] { overflow-y: auto; overscroll-behavior: contain; }
@@ -302,4 +314,9 @@ html.desktop-mac[data-band="session"][data-tabs] #band-slot :is(button, a, [role
   .tg-tab:not(.on) .tg-name, .tg-tab:not(.on) .tg-x { display: none; }
   .tg-tab.on { flex: 0 1 auto; width: auto; min-width: 96px; max-width: min(36vw, 160px); }
   .tg-bar .tg-tabs { gap: 3px; }
+  /* Same give-way as a tiny bar (above), from the first pixel: the actions keep their room, passive items fold. */
+  .tg-bar .thr-tabs { min-width: 0; }
+  .tg-bar .thr-tab { min-width: 0; }
+  .tg-bar .thr-tab:not(.on) .thr-name { max-width: 0; padding: 0; margin-right: -7px; overflow: hidden; }
+  .tg-end .presence-bar, .tg-end .watchers { display: none; }
 }

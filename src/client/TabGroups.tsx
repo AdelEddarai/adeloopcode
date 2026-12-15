@@ -1016,6 +1016,9 @@ export function TabGroups(p: TabGroupsProps) {
           const flex = node.px ? (fixed > 0 ? `0 1 ${fixed}px` : "1 1 0px") : `${node.sizes[i]} 1 0px`;
           // A collapsed group and the seam that leads to it are out of sight; the others share its room.
           const gone = out(k);
+          // No render-time minimum (least is the seam drag's floor, in Seam above): a window smaller than the
+          // panes' leasts shrinks the cells instead — their bars go tiny and fold their extras — rather than
+          // pushing the right pane's buttons past the window's edge where nothing can reach them.
           return [
             ...(i > 0 && !gone && node.kids.slice(0, i).some((x) => !out(x))
               ? [
@@ -1030,7 +1033,7 @@ export function TabGroups(p: TabGroupsProps) {
                   />,
                 ]
               : []),
-            <div key={"g" in k ? k.g : `n${i}`} className="tg-cell" data-hidden={gone ? "" : undefined} style={{ flex, [across]: narrow ? 0 : least[i] }}>
+            <div key={"g" in k ? k.g : `n${i}`} className="tg-cell" data-hidden={gone ? "" : undefined} style={{ flex, [across]: 0 }}>
               {nodeView(k, [...path, i])}
             </div>,
           ];
@@ -1159,10 +1162,15 @@ const SHORT = new Set<L.TabKind>(["changes", "tasks", "terminal", "whiteboard", 
 function shortBar(row: HTMLElement) {
   const bar = row.parentElement;
   if (!bar) return;
-  if (!row.querySelector(".tg-tab[data-view]")) return void bar.removeAttribute("data-short");
   const cs = getComputedStyle(bar);
   let room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   for (const k of bar.children as HTMLCollectionOf<HTMLElement>) if (k !== row && !k.classList.contains("tg-fill")) room -= k.offsetWidth;
+  /* Too narrow for the lead and one tab beside the bar's buttons (a split pane squeezed, a small window): the
+     bar goes tiny — the thread strip folds to its marks and the header cluster sheds its passive items (who is
+     watching) before its actions, so the + ··· and header buttons themselves never clip out of the bar
+     (tab-groups.css). Room here is what's left for the tabs after every other child took its width. */
+  bar.toggleAttribute("data-tiny", room < 144);
+  if (!row.querySelector(".tg-tab[data-view]")) return void bar.removeAttribute("data-short");
   let need = 0;
   for (const k of row.children as HTMLCollectionOf<HTMLElement>) {
     const name = k.classList.contains("tg-tab") ? k.querySelector<HTMLElement>(".tg-name") : null;
