@@ -454,6 +454,28 @@ const DROPPED = new Set(["disconnected", "shutdown", "replaced"]);
 const CARRY_ON_MS = 30 * 60_000;
 
 
+/**
+ * A turn-start wait with a deadline: briefing, routing, splitting plans and git checkpoints are all
+ * enhancements around a turn, never its substance — a slow store, a big repo scan or a queued planner
+ * model must not hold a person's "hi" for minutes while nothing happens on screen (measured live:
+ * 49 s brief assembly + 205 s to first message in one session). On timeout the turn goes ahead with the
+ * fallback (no brief, no split, no undo checkpoint — each already a graceful absence elsewhere).
+ */
+async function withDeadline<T>(p: Promise<T> | T, ms: number, fallback: T): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(p),
+      new Promise<T>((res) => {
+        timer = setTimeout(() => res(fallback), ms);
+        timer.unref?.();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /** A runner's folders beside its own, as it says them: paths only, at most 8, each at most 400 characters. */
 function cleanDirs(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -1700,9 +1722,14 @@ class LaneHost {
       // which turn it puts back (cutTurnOf), and a runner that finished it can say so.
       // A person's heavy task, about to start a run: offered to be split into parts first (spec 25 item 3). Planned, it is held or
       // taken above on the next pass; not planned, it runs here as one task.
+      // The run's checkpoint read starts here, beside the splitter check, instead of after it: both gate the
+      // delivery write below, and in a big repo the git read is seconds of it (deadline at the await, below).
+      const shaP: Promise<string> =
+        run.status !== "running" && !this.selfCheckpoint ? this.readRepo({ op: "checkpoint", query: "run" }).then((s) => s.trim()).catch(() => "") : Promise.resolve("");
       if (run.status !== "running" && !free && this.splitter) {
         const first = pending.find((q) => ((e) => e?.body.type === "instruction" && e.actor.kind === "human" && !e.body.approval && !e.body.keepGoing)(events.find((x) => x.seq === q)));
-        if (first !== undefined && (await this.splitter(first).catch(() => false))) continue;
+        // The plan check (a model call for heavy first tasks) gets a deadline: past it the task runs as one, as it always could.
+        if (first !== undefined && (await withDeadline(this.splitter(first).catch(() => false), 15_000, false))) continue;
       }
       const turnId = randomUUID().slice(0, 8);
       // One of a person's tasks a turn, in the order they were sent; the next is the turn after (oneTaskAhead).
@@ -1713,7 +1740,7 @@ class LaneHost {
       if (run.status !== "running") {
         // Anyone else's is asked for now. A machine in plan mode or a folder outside git answers with a sentence, not an
         // id, and that run simply has no undo.
-        const sha = this.selfCheckpoint ? "" : (await this.readRepo({ op: "checkpoint", query: "run" })).trim();
+        const sha = this.selfCheckpoint ? "" : await withDeadline(shaP, 15_000, "");
         // The machine may have gone while it was asked (a lid shut): nothing is started or marked delivered on a link that is
         // gone, so the message waits for it to come back, as the room was told it would. And what is queued is read again:
         // a message taken back or edited meanwhile is not the one to run.
@@ -1787,7 +1814,13 @@ class LaneHost {
       const picked = laneNextModel(state, this.lane);
       const routing = (picked ?? this.info.model) === "auto" ? this.autoRoute(turn.prompt, attachments?.length ?? 0, state, events, byPerson) : (this.shadowRoute(turn.prompt, attachments?.length ?? 0, state, events), undefined);
       const building = performance.now();
-      const [brief, routed, note] = await Promise.all([briefing, routing, this.systemNote(events)]);
+      // Each with a deadline (withDeadline): a slow brief/store/routing must not hold the turn hostage — the
+      // brief is context, routing falls back to the lane's model, and the note falls back to its sync core.
+      const [brief, routed, note] = await Promise.all([
+        withDeadline(briefing, 10_000, ""),
+        withDeadline(routing, 5_000, undefined),
+        withDeadline(this.systemNote(events), 5_000, this.freehand ? "" : this.importedNote(events)),
+      ]);
       slowly(`a turn's brief for ${this.sid}`, building, { events: events.length });
       // The shield hides typed keys from the agent too: told once, wherever in what it gets (a catch-up included) one is.
       let prompt = withShieldNote(`${brief}${catchUp}${decided}${missed}${turn.prompt}`);
@@ -1872,7 +1905,7 @@ class LaneHost {
       // The other threads on its project, and to ask them (ask_session) rather than guess at what they know (agent-mesh threadsNote;
       // Arun, 2026-11-18: "make the agents use ask_session automatically when they need info"): said when it changes, so a tool
       // that has heard it isn't told again every turn.
-      const threads = this.info.tool && !command && !free && this.mesh ? await this.mesh.threadsFor(this.sid, this.lane).catch(() => "") : "";
+      const threads = this.info.tool && !command && !free && this.mesh ? await withDeadline(this.mesh.threadsFor(this.sid, this.lane).catch(() => ""), 5_000, "") : "";
       if (threads !== this.threadsSaid) {
         if (threads) prompt = `${threads}\n\n${prompt}`;
         this.threadsSaid = threads;
