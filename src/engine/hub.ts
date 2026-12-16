@@ -409,8 +409,13 @@ export const compactAt = (window?: number, team = false): number => {
   return window ? Math.min(set, Math.round(window / 2)) : set;
 };
 
-/** The tools whose own /compact ACode runs headless: Claude Code as typed, Codex over its app-server (runner.ts ownCommand). */
-const COMPACTS = new Set<EngineTool>(["claude", "codex"]);
+/**
+ * The tools whose own /compact ACode runs headless: Claude Code as typed, Codex over its app-server
+ * (runner.ts ownCommand), OpenCode over ACP — its "/compact" prompt compacts for real (verified live:
+ * a 10k-token context fell to 249 input tokens after). OpenCode was missing here, so its lanes never
+ * compacted and grew until every turn took minutes of prefill (measured 112k tokens, 100-680s/turn).
+ */
+const COMPACTS = new Set<EngineTool>(["claude", "codex", "opencode"]);
 
 /**
  * Whether this lane's tool should compact its conversation before its next turn: its last turn ended with its context past
@@ -424,7 +429,11 @@ export function shouldCompact(events: SessionEvent[], lane: string, tool: Engine
     if (e.body.type === "context.compacted") return null;
     if (e.body.type === "agent.usage" && e.body.tool === tool) {
       const ctx = e.body.context ?? 0;
-      return ctx >= compactAt(e.body.window, team) ? { before: ctx, ...(e.body.window ? { window: e.body.window } : {}) } : null;
+      // OpenCode lanes run free/fast models where prefill latency dominates long before window limits
+      // (measured: turns at 112k+ context took 100-680s): cap their trigger at 100k whatever the window
+      // claims. ACODE_COMPACT_AT can still lower it further.
+      const at = tool === "opencode" ? Math.min(compactAt(e.body.window, team), 100_000) : compactAt(e.body.window, team);
+      return ctx >= at ? { before: ctx, ...(e.body.window ? { window: e.body.window } : {}) } : null;
     }
   }
   return null;

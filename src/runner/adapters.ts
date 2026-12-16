@@ -2382,7 +2382,9 @@ function acp(p: AcpProfile): Adapter {
           const u = r.result?.usage ?? {};
           const [inp, cached, outp, total] = [count(u.inputTokens), count(u.cachedReadTokens), count(u.outputTokens), count(u.totalTokens)];
           const holdsCache = !total || Math.abs(total - (inp + outp)) <= Math.abs(total - (inp + cached + outp));
-          const out = usage(holdsCache ? Math.max(0, inp - cached) : inp, cached, outp, undefined, ranOn ? { model: ranOn } : {});
+          // The context the next turn re-reads (input + cache + this output): without it the log's usage says
+          // nothing about size, and the hub cannot tell this lane it has grown past where turns turn slow.
+          const out = usage(holdsCache ? Math.max(0, inp - cached) : inp, cached, outp, { context: holdsCache ? inp + outp : inp + cached + outp }, ranOn ? { model: ranOn } : {});
           const stop = str(r.result?.stopReason);
           const why =
             stop === "refusal" ? "It declined to do that." : stop === "max_tokens" ? "It ran out of room for its answer." : stop === "max_turn_requests" ? "It reached its limit of steps for one turn." : undefined;
