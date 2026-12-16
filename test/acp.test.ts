@@ -74,13 +74,21 @@ test("Manual: files change unasked, a command is put to a person, and the answer
 
   // As Copilot 1.0.95 counts: input holds the cache reads and writes, and the total is input plus output.
   const end = a.say({ id: prompt, result: { stopReason: "end_turn", usage: { inputTokens: 100, cachedReadTokens: 40, cachedWriteTokens: 30, outputTokens: 20, totalTokens: 120 } } });
-  assert.deepEqual(end, [{ kind: "usage", input: 60, cached: 40, output: 20 }, { kind: "done" }]);
-  // As OpenCode 1.19 counts: input leaves the cache reads out, and input, cache reads and output make the total.
+  assert.deepEqual(end, [{ kind: "usage", input: 60, cached: 40, output: 20, context: 120 }, { kind: "done" }]);
+  // As OpenCode 1.19 counts: input leaves the cache reads out, and input, cache reads and output make the total. Without a
+  // usage_update the turn's summed tokens are the only size it gave; with one, that is the conversation's own size.
   const other = agent();
   other.say({ id: 0, result: {} });
   other.say({ id: other.last().id, result: { sessionId: "s2" } });
   const counted = other.say({ id: other.last().id, result: { stopReason: "end_turn", usage: { inputTokens: 37836, outputTokens: 5, totalTokens: 39633, cachedReadTokens: 1792 } } });
-  assert.deepEqual(counted[0], { kind: "usage", input: 37836, cached: 1792, output: 5 });
+  assert.deepEqual(counted[0], { kind: "usage", input: 37836, cached: 1792, output: 5, context: 39633 });
+  const sized = agent();
+  sized.say({ id: 0, result: {} });
+  sized.say({ id: sized.last().id, result: { sessionId: "s3" } });
+  const prompt3 = sized.last().id;
+  assert.deepEqual(sized.update({ sessionUpdate: "usage_update", used: 71721, size: 200000, cost: { amount: 0.01, currency: "USD" } }), []);
+  const measured = sized.say({ id: prompt3, result: { stopReason: "end_turn", usage: { inputTokens: 37836, outputTokens: 5, totalTokens: 39633, cachedReadTokens: 1792 } } });
+  assert.deepEqual(measured[0], { kind: "usage", input: 37836, cached: 1792, output: 5, context: 71721, window: 200000 }, "usage_update, not the turn's summed tokens, is the conversation's size");
   assert.ok(a.ended(), "its stdin is closed, so it exits");
 });
 
@@ -188,6 +196,11 @@ test("not signed in, Stop, and requests ACode never offered", () => {
   a.say({ id: 0, result: {} });
   const out = a.say({ id: a.last().id, error: { code: -32000, message: "Authentication required" } });
   assert.match(copilot.explain((out.at(-1) as { error: string }).error), /copilot login/);
+  assert.match(
+    copilot.explain("The turn failed: Internal error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."),
+    /free models have reached their usage limit[\s\S]*pick another model/,
+    "OpenCode's free-limit error reads as what to do, not as an internal error",
+  );
 
   const b = agent({ ask: true });
   b.say({ id: 0, result: {} });

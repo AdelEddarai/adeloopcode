@@ -15,11 +15,16 @@ test("past the limit, by its own tool, on its own lane, and once until it grows 
   assert.deepEqual(shouldCompact([ev(1, usage(120_000))], "main", "claude", true), { before: 120_000, window: 1_000_000 }, "a teammate past 100k");
   assert.deepEqual(shouldCompact([ev(1, usage(430_000))], "main", "claude"), { before: 430_000, window: 1_000_000 });
   assert.equal(shouldCompact([ev(1, usage(120_000))], "main", "claude"), null, "under it");
-  assert.equal(shouldCompact([ev(1, usage(430_000))], "main", "opencode"), null, "a tool ACode can't compact headless");
+  assert.equal(shouldCompact([ev(1, usage(430_000))], "main", "opencode"), null, "another tool's size");
   assert.equal(shouldCompact([ev(1, usage(430_000, 1_000_000, "codex"))], "main", "claude"), null, "another tool's size");
   assert.equal(shouldCompact([ev(1, usage(430_000), "l2")], "main", "claude"), null, "another lane's");
   assert.equal(shouldCompact([ev(1, usage(430_000)), ev(2, { type: "context.compacted", tool: "claude", before: 430_000 })], "main", "claude"), null, "already done");
   assert.ok(shouldCompact([ev(1, usage(430_000)), ev(2, { type: "context.compacted", tool: "claude", before: 430_000 }), ev(3, usage(260_000))], "main", "claude"), "grown past it again");
+  // OpenCode compacts at 100k at most, whatever the window says, and trusts the usage_update size (used) rather than the
+  // turn's summed tokens from its ACP prompt answer.
+  assert.equal(shouldCompact([ev(1, usage(80_000, 200_000, "opencode"))], "main", "opencode"), null, "OpenCode under 100k");
+  assert.deepEqual(shouldCompact([ev(1, usage(100_000, 200_000, "opencode"))], "main", "opencode"), { before: 100_000, window: 200_000 }, "OpenCode at 100k");
+  assert.deepEqual(shouldCompact([ev(1, usage(430_000, 1_000_000, "opencode"))], "main", "opencode"), { before: 430_000, window: 1_000_000 }, "OpenCode capped at 100k");
   const was = process.env.ACODE_COMPACT_AT;
   process.env.ACODE_COMPACT_AT = "0";
   assert.equal(shouldCompact([ev(1, usage(900_000))], "main", "claude"), null, "turned off");

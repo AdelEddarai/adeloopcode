@@ -1880,7 +1880,6 @@ class LaneHost {
       const long = !command && !free && !this.compactFailed ? shouldCompact(events, this.lane, this.info.tool, !!state.options.team) : null;
       if (long) {
         this.inFlight = pending;
-        await this.append({ type: "context.compacted", tool: this.info.tool!, ...long }).catch((e) => console.error("[engine] compact:", e));
         this.toldBefore.clear();
         this.modeTold = "code";
         this.modeSaid = "";
@@ -1888,6 +1887,9 @@ class LaneHost {
         const c = await this.runTurn("/compact", [], note, undefined, "/compact", model, undefined, cap, false).finally(() => (this.compacting = false));
         this.inFlight = null;
         if (this.closed || (c.outcome === "error" && this.requeued)) return;
+        // Logged after the compacting turn, not before: the /compact turn's own agent.usage still reports the conversation's
+        // size before the summary, and behind the marker it would read as grown past the limit again on the very next turn.
+        await this.append({ type: "context.compacted", tool: this.info.tool!, ...long }).catch((e) => console.error("[engine] compact:", e));
         if (c.outcome === "error") {
           this.compactFailed = true;
           console.log(`[engine] ${this.actor.name} couldn't compact (${c.error ?? "no reason"}); going on without`);

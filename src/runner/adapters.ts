@@ -2291,6 +2291,8 @@ function acp(p: AcpProfile): Adapter {
       let sid = "";
       /** `session/load` plays the conversation back before it answers: that is history, not this turn. */
       let replaying = false;
+      /** The conversation's size as its own `usage_update` last reported it: what the next request re-reads, not the turn's total. */
+      let liveContext: { context: number; window?: number } | null = null;
       let over = false;
       let text = "";
       let thought = "";
@@ -2374,6 +2376,7 @@ function acp(p: AcpProfile): Adapter {
           }, 500);
           nudging.unref?.();
         }
+        liveContext = null;
         ask("session/prompt", { sessionId: sid, prompt: blocks() }, (r) => {
           clearInterval(nudging);
           if (r.error) return failed("The turn failed", r.error);
@@ -2382,9 +2385,11 @@ function acp(p: AcpProfile): Adapter {
           const u = r.result?.usage ?? {};
           const [inp, cached, outp, total] = [count(u.inputTokens), count(u.cachedReadTokens), count(u.outputTokens), count(u.totalTokens)];
           const holdsCache = !total || Math.abs(total - (inp + outp)) <= Math.abs(total - (inp + cached + outp));
-          // The context the next turn re-reads (input + cache + this output): without it the log's usage says
-          // nothing about size, and the hub cannot tell this lane it has grown past where turns turn slow.
-          const out = usage(holdsCache ? Math.max(0, inp - cached) : inp, cached, outp, { context: holdsCache ? inp + outp : inp + cached + outp }, ranOn ? { model: ranOn } : {});
+          // The context the next turn re-reads: ACP's usage_update says it outright (the last step's tokens, which OpenCode
+          // sends); a prompt's usage sums every step of the turn (measured 3.6M cached over one turn on a ~70k conversation),
+          // so it is only a fallback for an agent that sends no update.
+          const ctx = liveContext ?? { context: holdsCache ? inp + outp : inp + cached + outp };
+          const out = usage(holdsCache ? Math.max(0, inp - cached) : inp, cached, outp, ctx, ranOn ? { model: ranOn } : {});
           const stop = str(r.result?.stopReason);
           const why =
             stop === "refusal" ? "It declined to do that." : stop === "max_tokens" ? "It ran out of room for its answer." : stop === "max_turn_requests" ? "It reached its limit of steps for one turn." : undefined;
@@ -2560,6 +2565,13 @@ function acp(p: AcpProfile): Adapter {
 
       const update = (u: any): AdapterOut[] => {
         switch (u?.sessionUpdate) {
+          case "usage_update": {
+            // ACP's own measure of the conversation's size (used) and the model's window (size). OpenCode sends it after a
+            // turn's model calls with the last call's tokens, unlike the prompt's summed usage.
+            const used = count(u.used);
+            if (used > 0) liveContext = { context: used, ...(count(u.size) > 0 ? { window: count(u.size) } : {}) };
+            return [];
+          }
           case "agent_message_chunk":
           case "agent_thought_chunk": {
             const s = blockText([u.content]);
@@ -2653,6 +2665,8 @@ function acp(p: AcpProfile): Adapter {
     explain(e) {
       const own = p.explain?.(e);
       if (own && own !== e) return own;
+      // OpenCode's free models run out for the account, and say so at the end of a turn: a person needs a way on, not "Internal error".
+      if (/free usage limit reached/i.test(e)) return `${name}'s free models have reached their usage limit on this account. Connect a model provider or subscribe to OpenCode Go, or pick another model, then send the instruction again.`;
       if (/authentication required|auth_required|not (?:logged|signed) in|unauthori[sz]ed|please (?:log|sign) in/i.test(e))
         return `${name} isn't signed in on the computer it runs on. Run \`${[p.bins[0], ...p.login].join(" ")}\` there, then send the instruction again.`;
       if (/session\/load failed/i.test(e)) return `${name} couldn't find its earlier conversation, so the next instruction starts a fresh one.`;
@@ -2714,6 +2728,72 @@ export const copilot: Adapter = acp({
 const openCodeRules = (mode: EngineMode): Record<string, string> =>
   mode === "full" ? {} : mode === "plan" ? { edit: "deny", bash: "ask", webfetch: "ask" } : { bash: "ask", webfetch: "ask" };
 
+/** A JSONC/JSON config as OpenCode writes it; null when missing or unreadable. Never logged: it can hold keys. */
+function openCodeJson(raw: string): Record<string, any> | null {
+  try {
+    const text = raw.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, s: string | undefined) => s ?? "").replace(/,(\s*[}\]])/g, "$1");
+    const o = JSON.parse(text);
+    return o && typeof o === "object" && !Array.isArray(o) ? (o as Record<string, any>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The MCP servers a config object declares, in either the current (`mcp.servers`) or the older (`mcp.<name>`) shape. */
+function openCodeMcpServers(cfg: Record<string, any> | null): Record<string, Record<string, unknown>> {
+  const mcp = cfg?.mcp;
+  if (!mcp || typeof mcp !== "object" || Array.isArray(mcp)) return {};
+  const out: Record<string, Record<string, unknown>> = {};
+  const add = (list: Record<string, any>) => {
+    for (const [name, s] of Object.entries(list)) {
+      if (s && typeof s === "object" && !Array.isArray(s) && ("type" in s || "command" in s || "url" in s)) out[name] = s as Record<string, unknown>;
+    }
+  };
+  const nested = mcp.servers;
+  if (nested && typeof nested === "object" && !Array.isArray(nested)) add(nested);
+  const old = Object.fromEntries(Object.entries(mcp).filter(([k]) => !["servers", "timeout", "enabled"].includes(k)));
+  add(old);
+  return out;
+}
+
+/**
+ * OpenCode's speed settings when ACode runs it. Its own config's MCP servers are turned off for these processes: ACode hands
+ * each conversation the servers from its Connections over ACP, while OpenCode starts the config's ones itself before the
+ * conversation opens, and a slow one stalls every cold start (a `npx trigger.dev mcp` in the person's config timed out at
+ * 40-60s per process, measured). The override repeats each server's own fields because a higher-precedence config replaces
+ * the whole object (an override with only `disabled` is dropped as malformed).
+ */
+function openCodeEnv(t: TurnSpec): Record<string, string> {
+  const env: Record<string, string> = { OPENCODE_DISABLE_AUTOUPDATE: "1" };
+  if (t.mode !== "full") env.OPENCODE_PERMISSION = JSON.stringify(openCodeRules(t.mode));
+  const dir = process.env.OPENCODE_CONFIG_DIR || path.join(process.env.XDG_CONFIG_HOME || path.join(homedir(), ".config"), "opencode");
+  const files = [process.env.OPENCODE_CONFIG, path.join(dir, "opencode.json"), path.join(dir, "opencode.jsonc")].filter((f): f is string => !!f);
+  const servers: Record<string, Record<string, unknown>> = {};
+  for (const f of files) {
+    if (!existsSync(f)) continue;
+    try {
+      Object.assign(servers, openCodeMcpServers(openCodeJson(readFileSync(f, "utf8"))));
+    } catch {
+      /* unreadable config: OpenCode's own config load will say so */
+    }
+  }
+  const prior = process.env.OPENCODE_CONFIG_CONTENT ? openCodeJson(process.env.OPENCODE_CONFIG_CONTENT) : null;
+  Object.assign(servers, openCodeMcpServers(prior));
+  if (!Object.keys(servers).length) return env;
+  const disabled: Record<string, Record<string, unknown>> = {};
+  for (const [name, s] of Object.entries(servers)) {
+    const { enabled: _enabled, ...rest } = s;
+    disabled[name] = { ...rest, type: rest.type ?? (rest.url ? "remote" : "local"), disabled: true };
+  }
+  const beforeMcp = prior?.mcp && typeof prior.mcp === "object" && !Array.isArray(prior.mcp) ? prior.mcp : {};
+  const priorServers = beforeMcp.servers && typeof beforeMcp.servers === "object" && !Array.isArray(beforeMcp.servers) ? beforeMcp.servers : {};
+  // An older mcp.<name> entry in the existing content moves into servers as the disabled one, so it isn't left enabled beside it.
+  const keptMcp = { ...beforeMcp };
+  for (const name of Object.keys(servers)) delete keptMcp[name];
+  env.OPENCODE_CONFIG_CONTENT = JSON.stringify({ ...(prior ?? {}), mcp: { ...keptMcp, servers: { ...priorServers, ...disabled } } });
+  return env;
+}
+
 // No sign-in is still a working OpenCode: it runs OpenCode Zen's free models with none ("Big Pickle", 1.19.0).
 export const opencode: Adapter = acp({
   tool: "opencode",
@@ -2722,7 +2802,7 @@ export const opencode: Adapter = acp({
   logout: ["auth", "logout"],
   status: credentials(["auth", "list"]),
   args: () => ["acp"],
-  env: (t): Record<string, string> => (t.mode === "full" ? {} : { OPENCODE_PERMISSION: JSON.stringify(openCodeRules(t.mode)) }),
+  env: openCodeEnv,
 });
 
 // Kilo asks before a command by itself, and its plan mode only reads. On Windows its ACP server opened a conversation and then never
