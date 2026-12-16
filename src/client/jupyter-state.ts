@@ -15,6 +15,12 @@ export interface JupyterConn {
   token?: string;
   managed?: boolean;
   rootDir?: string;
+  /** Which kernel runtime the local JupyterLab is wired to. */
+  runtime?: "local" | "colab" | "kaggle";
+  /** Non-secret summary of a saved remote runtime (kind + host). */
+  remote?: { kind: "colab" | "kaggle"; host: string };
+  /** Why a saved remote runtime isn't answering right now. */
+  error?: string;
 }
 
 export const JUPYTER_EVENT = "acode:jupyter";

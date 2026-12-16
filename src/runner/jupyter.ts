@@ -22,12 +22,17 @@
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { join, parse, resolve } from "node:path";
 import { acodeHome } from "../home-dir.js";
 import { chooseLauncher, JUPYTER_THEMES_PLUGIN, jupyterThemeName, mergeJupyterThemeSettings, type JupyterProxy, type McpLauncher } from "../notebook.js";
 import { ensureJupyterProxy } from "./jupyter-proxy.js";
+import { parseRemoteRuntime, remoteRuntimeInfo, remoteRuntimeKey, runtimeTarget, type RemoteRuntimeConfig, type RemoteRuntimeKind } from "./notebook-runtime.js";
+import { startNotebookTunnel, type NotebookTunnel } from "./notebook-tunnel.js";
 import { own } from "./owned.js";
+
+export type JupyterRuntime = "local" | RemoteRuntimeKind;
 
 export interface JupyterInfo {
   connected: boolean;
@@ -36,6 +41,12 @@ export interface JupyterInfo {
   token?: string;
   managed?: boolean;
   rootDir?: string;
+  /** Which kernel runtime the local JupyterLab is wired to: this computer, Google Colab or Kaggle. */
+  runtime?: JupyterRuntime;
+  /** Non-secret remote runtime summary (kind and host; never its token or link path) when one is saved. */
+  remote?: { kind: RemoteRuntimeKind; host: string };
+  /** Why a saved remote runtime isn't answering, when it isn't. */
+  error?: string;
 }
 
 export interface JupyterDetect {
@@ -60,6 +71,9 @@ interface Stored {
   token: string;
   managed: boolean;
   rootDir?: string;
+  runtime?: JupyterRuntime;
+  /** The remote runtime's link (secret: kept only in ~/.acode/jupyter.json, never returned to the page). */
+  remote?: RemoteRuntimeConfig;
 }
 
 const PORT = 8888;
@@ -385,42 +399,89 @@ export async function jupyterTheme(wantRaw: string): Promise<{ ok: true; theme: 
 /** One start at a time: two notebook tabs opening outside the root at once must not race to kill and spawn servers. */
 let startGate: Promise<unknown> = Promise.resolve();
 
-/**
- * Start ACode's own Jupyter server: bound to this computer, its own token, a root folder wide enough for this
- * person's projects (the drive on Windows, home elsewhere, or `rootDirWanted` when the notebook panel opens a file
- * outside the current root — a managed server is restarted once to cover that volume), CORS open to ACode's local
- * origin. Registered with owned.ts: quitting ACode stops it. Throws in plain words when Jupyter is not installed or
- * the port is already taken.
- */
-export function jupyterStart(rootDirWanted?: string): Promise<JupyterInfo> {
-  const mine = startGate.then(
-    () => jupyterStartNow(rootDirWanted),
-    () => jupyterStartNow(rootDirWanted),
-  );
-  startGate = mine.catch(() => undefined);
-  return mine;
+/* ── remote runtimes (Google Colab / Kaggle) ────────────────────────────────────────────────────────────────
+ * A remote runtime is an active Jupyter Server on Colab or Kaggle. ACode's own JupyterLab stays the notebook
+ * host — local files, local settings, theme, collaboration and the agents' MCP server all stay on this computer
+ * — and Jupyter Server's built-in gateway mode sends kernel REST + WebSocket traffic through a loopback tunnel
+ * (notebook-tunnel.ts) to the remote runtime. So cells run on the remote GPU while the .ipynb stays in the
+ * project. The runtime's link (and any token) lives only in ~/.acode/jupyter.json (0600), never in JupyterInfo. */
+let tunnel: { key: string; info: NotebookTunnel; cfg: RemoteRuntimeConfig } | null = null;
+
+async function closeTunnel(): Promise<void> {
+  const t = tunnel;
+  tunnel = null;
+  if (t) await t.info.close().catch(() => undefined);
 }
 
-async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
-  const wanted = rootDirWanted && rootDirWanted.trim() ? resolve(rootDirWanted.trim()) : null;
-  if (wanted && !existsSync(wanted)) throw new Error(`That folder doesn't exist: ${wanted}`);
-  const prior = loadStore();
-  if (prior && (await jupyterAnswers(prior.url, prior.token))) {
-    // A server ACode started can be moved to cover a file outside its root (another volume, or a store written
-    // before Windows roots defaulted to the drive). The person's own server is respected as it runs.
-    if (!wanted || !prior.managed || (prior.rootDir && sameRoot(prior.rootDir, wanted))) {
-      await syncAgents(prior);
-      return infoOf(prior);
+const tunnelOpenFor = (cfg: RemoteRuntimeConfig): NotebookTunnel | null =>
+  tunnel && tunnel.key === remoteRuntimeKey(cfg) ? tunnel.info : null;
+
+async function openTunnel(cfg: RemoteRuntimeConfig): Promise<NotebookTunnel> {
+  const existing = tunnelOpenFor(cfg);
+  if (existing) return existing;
+  await closeTunnel();
+  const info = await startNotebookTunnel(() => runtimeTarget(cfg));
+  tunnel = { key: remoteRuntimeKey(cfg), info, cfg };
+  return info;
+}
+
+/** Why a remote runtime through this tunnel isn't usable, or null when it answers. Never names the link. */
+async function remoteProblem(tunnelUrl: string, ms = 2_500): Promise<string | null> {
+  const base = tunnelUrl.replace(/\/+$/, "");
+  const probe = async (path: string): Promise<Response | null> => {
+    try {
+      return await fetch(`${base}${path}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(ms) });
+    } catch {
+      return null;
     }
-    const tokenGone = prior.token;
-    await reapChild();
-    const end = Date.now() + 6_000;
-    while (Date.now() < end && (await jupyterAnswers(prior.url, tokenGone, 400))) await new Promise((r) => setTimeout(r, 250));
+  };
+  const expired = (status: number) => `The remote runtime refused the link (HTTP ${status}). It may have expired — paste a fresh link from the running runtime.`;
+  const status = await probe("/api/status");
+  if (status?.ok) return null;
+  if (status?.status === 404) {
+    const specs = await probe("/api/kernelspecs");
+    if (specs?.ok) return null;
+    if (!specs) return "The remote runtime didn't answer. Check it's still running, then paste a fresh link.";
+    if (specs.status === 401 || specs.status === 403) return expired(specs.status);
+    return `The remote runtime answered HTTP ${specs.status}. Check it's still running, then try a fresh link.`;
   }
-  if (childAlive()) throw new Error("Jupyter is starting; try again in a moment.");
-  await reapChild();
-  const url = `http://127.0.0.1:${PORT}`;
-  if (await jupyterAnswers(url, "", 900)) throw new Error(`Something is already answering on port ${PORT} — Jupyter may already be running there. Use “Use my Jupyter server” below with its address and token.`);
+  if (!status) return "The remote runtime didn't answer. Check it's still running, then paste a fresh link if it has expired.";
+  if (status.status === 401 || status.status === 403) return expired(status.status);
+  if (status.status === 502) {
+    const body = (await status.json().catch(() => null)) as { message?: string } | null;
+    if (body?.message) return body.message.replace(/^ACode couldn't reach the remote notebook runtime/, "ACode couldn't reach the remote runtime");
+  }
+  return `The remote runtime answered HTTP ${status.status}. Check it's still running, then try again.`;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** A free loopback port for a gateway-mode local server, so a person's own Jupyter on 8888 never blocks Colab/Kaggle. */
+function freePort(): Promise<number> {
+  return new Promise((resolvePort, reject) => {
+    const srv = createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const address = srv.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      srv.close(() => resolvePort(port));
+    });
+  });
+}
+
+interface ManagedOpts {
+  rootDir: string;
+  /** When set, the local JupyterLab runs in gateway mode against this loopback tunnel URL. */
+  gatewayUrl?: string;
+}
+
+/**
+ * Start ACode's own Jupyter server for one root, installing JupyterLab first when this python lacks it. With
+ * `gatewayUrl` the server runs Jupyter Server's gateway mode: kernel specs, kernels and kernel WebSockets are
+ * proxied there, while contents, settings and the collaboration documents stay local.
+ */
+async function startManagedServer(opts: ManagedOpts): Promise<Stored> {
+  const gateway = !!opts.gatewayUrl;
   // One click, in the background: find this machine's python, install JupyterLab into it when it is missing there,
   // then start the server from that python (`python -m jupyterlab` — direct spawn, so stop/quit reaps the server;
   // the `jupyter` shim's kill leaves its Python child orphaned on Windows). The exe on PATH is only a fallback.
@@ -436,26 +497,34 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
   }
   const det = viaModule ? null : await jupyterDetect();
   if (!viaModule && !det?.jupyter) throw new Error(py ? "Jupyter still isn't available after installing. Install it with `pip install jupyterlab`, then try again." : "Python wasn't found on this computer. Install Python (with pip), then connect Jupyter again.");
+  if (childAlive()) throw new Error("Jupyter is starting; try again in a moment.");
+  await reapChild();
+  // Remote runtimes get an ephemeral loopback port of their own; local JupyterLab keeps the familiar 8888.
+  const port = gateway ? await freePort() : PORT;
+  const url = `http://127.0.0.1:${port}`;
+  if (!gateway && (await jupyterAnswers(url, "", 900))) throw new Error(`Something is already answering on port ${PORT} — Jupyter may already be running there. Use “Use my Jupyter server” below with its address and token.`);
   const token = randomBytes(24).toString("hex");
-  // A server left on a wider root (another volume) keeps that root across a restart, so the notebook on that
-  // volume opens in this one start instead of booting to the drive root and immediately rerooting again.
-  const keptRoot = prior?.managed && prior.rootDir && existsSync(prior.rootDir) ? prior.rootDir : null;
-  const rootDir = wanted ?? keptRoot ?? defaultRoot();
   const labArgs = [
     "--no-browser",
     "--ServerApp.ip=127.0.0.1",
-    `--ServerApp.port=${PORT}`,
+    `--ServerApp.port=${port}`,
     "--ServerApp.open_browser=False",
     `--ServerApp.token=${token}`,
     "--ServerApp.password=",
-    `--ServerApp.root_dir=${rootDir}`,
+    `--ServerApp.root_dir=${opts.rootDir}`,
     "--ServerApp.allow_origin=*",
     "--ServerApp.disable_check_xsrf=True",
     // Jupyter sends frame-ancestors 'self' by default, which stops the browser edition's iframe (ACode is another
     // loopback origin); allow ACode's own loopback pages to frame it. The desktop's webview is not framed anyway.
     `--ServerApp.tornado_settings=${JSON.stringify({ headers: { "Content-Security-Policy": "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*" } })}`,
   ];
-  child = viaModule && py ? spawn(py, pyArgs(py, ["-m", "jupyterlab", ...labArgs]), { stdio: ["ignore", "pipe", "pipe"], windowsHide: true }) : spawn("jupyter", ["lab", ...labArgs], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+  const spawnOpts: { stdio: ["ignore", "pipe", "pipe"]; windowsHide: true; env?: NodeJS.ProcessEnv } = { stdio: ["ignore", "pipe", "pipe"], windowsHide: true };
+  if (gateway && opts.gatewayUrl) {
+    const gatewayWs = opts.gatewayUrl.replace(/^http/i, "ws");
+    spawnOpts.env = { ...process.env, JUPYTER_GATEWAY_URL: opts.gatewayUrl, JUPYTER_GATEWAY_WS_URL: gatewayWs };
+    labArgs.push(`--GatewayClient.url=${opts.gatewayUrl}`, `--GatewayClient.ws_url=${gatewayWs}`);
+  }
+  child = viaModule && py ? spawn(py, pyArgs(py, ["-m", "jupyterlab", ...labArgs]), spawnOpts) : spawn("jupyter", ["lab", ...labArgs], spawnOpts);
   const mine = child;
   // The boot log, kept only so a failed start can say why (the person's terminal would have shown it). Capped:
   // JupyterLab logs for the server's whole life, and this tap stays attached after a successful start.
@@ -487,10 +556,125 @@ async function jupyterStartNow(rootDirWanted?: string): Promise<JupyterInfo> {
     const tail = bootLog.trim().split("\n").slice(-3).join(" ").slice(0, 300);
     throw new Error(`Jupyter didn't start${tail ? `: ${tail}` : ""}. Check it runs in a terminal with \`jupyter lab\`, then try again.`);
   }
-  const stored: Stored = { url, token, managed: true, rootDir };
+  return { url, token, managed: true, rootDir: opts.rootDir };
+}
+
+/**
+ * Start ACode's own Jupyter server: bound to this computer, its own token, a root folder wide enough for this
+ * person's projects (the drive on Windows, home elsewhere, or `rootDirWanted` when the notebook panel opens a file
+ * outside the current root — a managed server is restarted once to cover that volume), CORS open to ACode's local
+ * origin. Registered with owned.ts: quitting ACode stops it. A saved remote runtime (Colab/Kaggle) resumes here
+ * too, with the same local server in gateway mode. Throws in plain words when Jupyter is not installed or the
+ * port is already taken.
+ */
+export function jupyterStart(rootDirWanted?: string, opts?: { local?: boolean }): Promise<JupyterInfo> {
+  const mine = startGate.then(
+    () => jupyterStartNow(rootDirWanted, opts),
+    () => jupyterStartNow(rootDirWanted, opts),
+  );
+  startGate = mine.catch(() => undefined);
+  return mine;
+}
+
+async function jupyterStartNow(rootDirWanted?: string, opts?: { local?: boolean }): Promise<JupyterInfo> {
+  const wanted = rootDirWanted && rootDirWanted.trim() ? resolve(rootDirWanted.trim()) : null;
+  if (wanted && !existsSync(wanted)) throw new Error(`That folder doesn't exist: ${wanted}`);
+  let prior = loadStore();
+  const forceLocal = opts?.local === true;
+  if (forceLocal && prior?.remote) {
+    // Switching back to this computer's own kernel: drop the saved runtime and its tunnel; any gateway-mode
+    // server is reaped so a normal local server starts below.
+    await reapChild();
+    await closeTunnel();
+    forgetStore();
+    prior = null;
+  }
+  const remote = !forceLocal && prior?.remote && (prior.runtime === "colab" || prior.runtime === "kaggle") ? prior.remote : null;
+  if (remote) {
+    const hadTunnel = !!tunnelOpenFor(remote);
+    const t = await openTunnel(remote);
+    const problem = await remoteProblem(t.url, 3_000);
+    if (problem) throw new Error(problem);
+    // A local gateway server is only reusable when this process already ran its tunnel and it still answers;
+    // after an ACode restart the tunnel is new, so the server has to start against it.
+    if (prior && hadTunnel && tunnelOpenFor(remote) === t && (await jupyterAnswers(prior.url, prior.token))) {
+      if (!wanted || !prior.managed || (prior.rootDir && sameRoot(prior.rootDir, wanted))) {
+        await syncAgents(prior);
+        return infoOf(prior);
+      }
+      await reapChild();
+      const end = Date.now() + 6_000;
+      while (Date.now() < end && (await jupyterAnswers(prior.url, prior.token, 400))) await sleep(250);
+    } else if (childAlive()) {
+      await reapChild();
+    }
+    const keptRoot = prior?.managed && prior.rootDir && existsSync(prior.rootDir) ? prior.rootDir : null;
+    const rootDir = wanted ?? keptRoot ?? defaultRoot();
+    const base = await startManagedServer({ rootDir, gatewayUrl: t.url });
+    const stored: Stored = { ...base, runtime: remote.kind, remote };
+    saveStore(stored);
+    await syncAgents(stored);
+    return infoOf(stored);
+  }
+  if (prior && (!prior.runtime || prior.runtime === "local") && (await jupyterAnswers(prior.url, prior.token))) {
+    // A server ACode started can be moved to cover a file outside its root (another volume, or a store written
+    // before Windows roots defaulted to the drive). The person's own server is respected as it runs.
+    if (!wanted || !prior.managed || (prior.rootDir && sameRoot(prior.rootDir, wanted))) {
+      await syncAgents(prior);
+      return infoOf(prior);
+    }
+    const tokenGone = prior.token;
+    await reapChild();
+    const end = Date.now() + 6_000;
+    while (Date.now() < end && (await jupyterAnswers(prior.url, tokenGone, 400))) await sleep(250);
+  }
+  if (childAlive()) throw new Error("Jupyter is starting; try again in a moment.");
+  await reapChild();
+  await closeTunnel();
+  // A server left on a wider root (another volume) keeps that root across a restart, so the notebook on that
+  // volume opens in this one start instead of booting to the drive root and immediately rerooting again.
+  const keptRoot = prior?.managed && prior.rootDir && existsSync(prior.rootDir) ? prior.rootDir : null;
+  const rootDir = wanted ?? keptRoot ?? defaultRoot();
+  const base = await startManagedServer({ rootDir });
+  const stored: Stored = { ...base, runtime: "local" };
   saveStore(stored);
   await syncAgents(stored);
   return infoOf(stored);
+}
+
+/**
+ * Connect Google Colab or Kaggle as the kernel runtime: parse the link copied from the running runtime, prove
+ * the runtime answers through a disposable tunnel, then start ACode's own JupyterLab in gateway mode against a
+ * fresh tunnel. The current connection stays untouched when the new link is bad or expired.
+ */
+export async function jupyterConnectRemote(kindRaw: string, inputRaw: string, tokenRaw = ""): Promise<JupyterInfo> {
+  const cfg = parseRemoteRuntime(kindRaw, inputRaw, tokenRaw);
+  const probe = await startNotebookTunnel(() => runtimeTarget(cfg));
+  const problem = await remoteProblem(probe.url, 6_000);
+  if (problem) {
+    await probe.close().catch(() => undefined);
+    throw new Error(problem);
+  }
+  const prior = loadStore();
+  await closeTunnel();
+  await reapChild();
+  if (prior?.managed) {
+    const end = Date.now() + 6_000;
+    while (Date.now() < end && (await jupyterAnswers(prior.url, prior.token, 400))) await sleep(250);
+  }
+  tunnel = { key: remoteRuntimeKey(cfg), info: probe, cfg };
+  try {
+    const keptRoot = prior?.managed && prior.rootDir && existsSync(prior.rootDir) ? prior.rootDir : null;
+    const rootDir = keptRoot ?? defaultRoot();
+    const base = await startManagedServer({ rootDir, gatewayUrl: probe.url });
+    const stored: Stored = { ...base, runtime: cfg.kind, remote: cfg };
+    saveStore(stored);
+    await syncAgents(stored);
+    return infoOf(stored);
+  } catch (e) {
+    if (tunnel?.info === probe) await closeTunnel();
+    throw e;
+  }
 }
 
 /** Connect to a Jupyter server the person already runs, by address and token. Refused plainly when it doesn't answer. */
@@ -505,28 +689,60 @@ export async function jupyterConnect(urlRaw: string, tokenRaw: string): Promise<
   }
   const token = tokenRaw.trim();
   if (!(await jupyterAnswers(url, token))) throw new Error("That Jupyter server didn't answer with this token. Check the address and token, then try again.");
-  const stored: Stored = { url: parsed.href.replace(/\/+$/, ""), token, managed: false };
+  const prior = loadStore();
+  if (prior?.remote || tunnel) {
+    // Replacing a remote-runtime gateway server: close its tunnel and stop our own managed server; a person's
+    // own server on another port keeps running as before.
+    await closeTunnel();
+    await reapChild();
+    const end = Date.now() + 6_000;
+    while (Date.now() < end && prior?.managed && (await jupyterAnswers(prior.url, prior.token, 400))) await sleep(250);
+  }
+  const stored: Stored = { url: parsed.href.replace(/\/+$/, ""), token, managed: false, runtime: "local" };
   saveStore(stored);
   await syncAgents(stored);
   return infoOf(stored);
 }
 
-/** Forget the connection, and stop the server when ACode started it. */
+/** Forget the connection, and stop the server when ACode started it (and any remote-runtime tunnel). */
 export async function jupyterStop(): Promise<{ ok: true }> {
+  await closeTunnel();
   await reapChild();
   forgetStore();
   return { ok: true };
 }
 
 function infoOf(s: Stored): JupyterInfo {
-  return { connected: true, url: s.url, token: s.token, managed: s.managed, ...(s.rootDir ? { rootDir: s.rootDir } : {}) };
+  const runtime: JupyterRuntime = s.runtime ?? "local";
+  const remote = runtime !== "local" && s.remote ? remoteRuntimeInfo(s.remote) : undefined;
+  return { connected: true, url: s.url, token: s.token, managed: s.managed, runtime, ...(remote ? { remote } : {}), ...(s.rootDir ? { rootDir: s.rootDir } : {}) };
 }
 
-/** The saved connection, when its server answers: the panel's kernel address. The token travels only then. */
+/** The saved connection, when its server (and remote runtime, if any) answers: the panel's kernel address. The token travels only then. */
 export async function jupyterInfo(): Promise<JupyterInfo> {
   const s = loadStore();
   if (!s) return { connected: false };
-  if (!(await jupyterAnswers(s.url, s.token, 1_500))) return { connected: false, url: s.url, managed: s.managed, ...(s.rootDir ? { rootDir: s.rootDir } : {}) };
+  const runtime: JupyterRuntime = s.runtime ?? "local";
+  const remote = runtime !== "local" && s.remote ? remoteRuntimeInfo(s.remote) : undefined;
+  const offline: JupyterInfo = {
+    connected: false,
+    url: s.url,
+    managed: s.managed,
+    runtime,
+    ...(remote ? { remote } : {}),
+    ...(s.rootDir ? { rootDir: s.rootDir } : {}),
+  };
+  if (runtime !== "local" && s.remote) {
+    const active = tunnelOpenFor(s.remote);
+    // After an ACode restart the saved runtime isn't wired up yet: not an error, just offline until resumed
+    // (jupyterStart reopens the tunnel and the gateway server; the Plugins card offers Resume).
+    if (!active) return offline;
+    if (!(await jupyterAnswers(s.url, s.token, 1_500))) return offline;
+    const problem = await remoteProblem(active.url, 1_800);
+    if (problem) return { ...offline, error: problem };
+    return infoOf(s);
+  }
+  if (!(await jupyterAnswers(s.url, s.token, 1_500))) return offline;
   return infoOf(s);
 }
 

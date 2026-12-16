@@ -24,7 +24,7 @@ import { holdAwake, knownModels, knownModelsAt, rememberModels, Runner, stayAtta
 import { autoUpdates, checkUpdates, setAutoUpdates, updateTool } from "./tool-updates.js";
 import { builtInKeys } from "./builtin-apps.js";
 import { addConnection, claudeCodeServers, fillDraft, nameFrom, parseConnection, readStore, removeConnection, retestConnection, setClaudeCodeShared, startSignin, updateConnection, viewOf, type Draft } from "./connections.js";
-import { jupyterConnect, jupyterDetect, jupyterInfo, jupyterInstallMcp, jupyterOpened, jupyterStart, jupyterStop, jupyterTheme } from "./jupyter.js";
+import { jupyterConnect, jupyterConnectRemote, jupyterDetect, jupyterInfo, jupyterInstallMcp, jupyterOpened, jupyterStart, jupyterStop, jupyterTheme } from "./jupyter.js";
 import { marimoConnect, marimoConvert, marimoDetect, marimoInfo, marimoInstall, marimoOpened, marimoStart, marimoStop, marimoTheme } from "./marimo.js";
 import { engDetect, engRender, engXlsxDump, engXlsxWrite, type CellWrite } from "./engtools.js";
 import { askCli } from "./ask.js";
@@ -259,6 +259,7 @@ export const HOST_METHODS = [
   "jupyter.detect",
   "jupyter.start",
   "jupyter.connect",
+  "jupyter.connectremote",
   "jupyter.stop",
   "jupyter.installmcp",
   "jupyter.theme",
@@ -1214,9 +1215,11 @@ async function callHostNow(method: string, params: Record<string, unknown> = {},
     case "jupyter.detect":
       return jupyterDetect();
     case "jupyter.start":
-      return jupyterStart(typeof params.rootDir === "string" ? params.rootDir : undefined);
+      return jupyterStart(typeof params.rootDir === "string" ? params.rootDir : undefined, params.runtime === "local" ? { local: true } : undefined);
     case "jupyter.connect":
       return jupyterConnect(str(params.url, 2000), str(params.token, 400));
+    case "jupyter.connectremote":
+      return jupyterConnectRemote(str(params.kind, 30), str(params.url, 8000), str(params.token, 8000));
     case "jupyter.stop":
       return jupyterStop();
     case "jupyter.installmcp":

@@ -347,6 +347,14 @@ export function NotebookPanel({
       <span className="nb-bar-file" title={path}>
         {base}
       </span>
+      {env === "jupyter" && jup.connected && jup.runtime && jup.runtime !== "local" && (
+        <span
+          className="nb-runtime"
+          title={`Kernels run on ${jup.runtime === "colab" ? "Google Colab" : "Kaggle"}${jup.remote?.host ? ` (${jup.remote.host})` : ""}; notebook files stay on this computer.`}
+        >
+          {jup.runtime === "colab" ? "Colab" : "Kaggle"}
+        </span>
+      )}
       <span className="nb-envs" role="group" aria-label="Notebook environment">
         <button type="button" className="nb-env" aria-pressed={env === "jupyter"} onClick={() => setNotebookEnv("jupyter")}>
           Jupyter
@@ -448,6 +456,11 @@ export function NotebookPanel({
               Connect {env === "marimo" ? "Marimo" : "Jupyter"} once in Plugins and <code>{base}</code> opens in {label} itself — the real interface, right inside this tab.
             </p>
             <p className="nb-dim">One click starts it on this computer; the first connect installs it in the background.</p>
+            {env === "jupyter" && jup.error && boot?.phase !== "error" && (
+              <p className="nb-err" role="alert">
+                {jup.error}
+              </p>
+            )}
             {boot?.phase === "error" && (
               <p className="nb-err" role="alert">
                 {boot.msg}
