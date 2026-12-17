@@ -15,29 +15,25 @@ import {
 } from "react";
 
 /*
- * Tool Call Card (Tree) – one tool call of an AI agent, in a single self-contained file.
- * Delegation-tree style, flat (inspired by DesignMe's delegation-tree, MIT: status discs cut out
- * of the rail, branches that tint as the flow reaches them): rows stacked flush with no card
- * chrome — a hairline rail down the left joins the calls, each row shows its status mark on the
- * rail (ring while queued, spinner while running, a filled disc with a tick or cross when it
- * lands), the tool's icon, its name in mono, a one-line summary of what it did (file, query,
- * command), the duration, and a chevron. Inside a group each row also draws a branch stub off the
- * parent rail, tinted by its flow. Click a row open for the arguments/result (or the caller's
- * rich body: a diff, a terminal) in a flat hairline panel; long blocks cap hard with "Show all".
- * Errors show the message and a Retry button. ToolCallGroup folds several cards into one quiet
- * line: "Used 3 tools · 2.4s".
- * Rows are memoised (value-compared) and share one 250ms clock while running, so a long session's
- * feed re-renders only what changed. The styles are injected below, no extra files needed.
+ * Tool Call Card (Tree) – flat, compact delegation tree for AI tool execution.
+ * Monochrome-first rows aligned on a hairline trunk and elbow connectors: each row has a compact
+ * status node, a muted 13px tool glyph, concise action + target, optional inline telemetry,
+ * duration, and chevron. Expanding a row anchors its details cleanly under its own node rail
+ * with zero double-boxed nesting. ToolCallGroup folds a turn's calls into one crisp line.
  */
 
 export type ToolCallStatus = "queued" | "running" | "success" | "error";
 
 export type ToolCallCardProps = {
-  /** Tool name as the agent calls it, shown in mono – e.g. "search_web" */
+  /** Tool name or concise action verb – e.g. "Read" or "search_web" */
   name: string;
-  /** Short human summary – e.g. "Searched the web for 'CRM pricing 2026'" */
+  /** Optional concise action label shown instead of mono tool name when provided */
+  action?: ReactNode;
+  /** Short human summary / target – e.g. "src/app.ts" or "npm test" */
   summary?: ReactNode;
-  /** Icon in the tile on the left – defaults to a wrench */
+  /** Optional right-aligned compact telemetry (e.g. "+12 −3", "14 passed") */
+  meta?: ReactNode;
+  /** Monochrome glyph – defaults to a wrench */
   icon?: ReactNode;
   status: ToolCallStatus;
   /** Arguments the tool was called with – objects are pretty-printed, JSON strings parsed */
@@ -62,7 +58,7 @@ export type ToolCallCardProps = {
   /** Height in px after which arguments and result are capped with a fade and "Show all" */
   maxCodeHeight?: number;
   className?: string;
-  /** The call drawn as what it is (a diff, a terminal, test counts: client/RichSteps.tsx StepBody), in place of its raw arguments and result. */
+  /** Rich call body (diff, terminal, test counts, file list) in place of raw arguments/result. */
   body?: ReactNode;
 };
 
@@ -83,7 +79,6 @@ export type ToolCallGroupProps = {
 
 /* ---------- Card ---------- */
 
-/** Value equality for memo: steps are rebuilt per feed event, so args/result compare by content (small), icons by their tool key. */
 function sameValue(x: unknown, y: unknown): boolean {
   if (Object.is(x, y)) return true;
   if (typeof x !== "object" || typeof y !== "object" || !x || !y) return false;
@@ -97,17 +92,12 @@ function sameValue(x: unknown, y: unknown): boolean {
 }
 const iconKeyOf = (el: unknown): unknown => (isValidElement(el) ? (el.props as { k?: unknown }).k : el);
 
-/** The tile colour for a tool's icon, stable per name (DesignMe delegation-tree: every agent its own colour). */
-const TILE_COLORS = ["#4f6bed", "#7c5cd6", "#0e9384", "#dc6803", "#d6336c", "#2f80ed", "#12805c", "#6941c6"];
-function tileColorFor(name: string): string {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return TILE_COLORS[h % TILE_COLORS.length]!;
-}
 function sameCardProps(a: ToolCallCardProps, b: ToolCallCardProps): boolean {
   return (
     a.name === b.name &&
+    a.action === b.action &&
     a.summary === b.summary &&
+    a.meta === b.meta &&
     a.status === b.status &&
     a.startedAt === b.startedAt &&
     a.duration === b.duration &&
@@ -128,7 +118,9 @@ function sameCardProps(a: ToolCallCardProps, b: ToolCallCardProps): boolean {
 
 function ToolCallCardInner({
   name,
+  action,
   summary,
+  meta,
   icon,
   status,
   args,
@@ -172,7 +164,6 @@ function ToolCallCardInner({
   const measured = useStopwatch(status === "running", startedAt, false);
   const ms = status === "running" ? (measured ?? 0) : (duration ?? measured);
 
-  // A command call (args carry `command`): drawn as a terminal below, live output included.
   const cmdRaw = !body && args && typeof args === "object" ? (args as { command?: unknown }).command : undefined;
   const cmd = typeof cmdRaw === "string" && cmdRaw.trim() ? cmdRaw : null;
   const cmdOut = useMemo(() => {
@@ -181,6 +172,15 @@ function ToolCallCardInner({
     const clean = text.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
     return clean.length > 8000 ? `… ${clean.slice(-8000)}` : clean;
   }, [cmd, result]);
+
+  const hasBody = !!(
+    body ||
+    cmd ||
+    status === "error" ||
+    status === "running" ||
+    args !== undefined ||
+    result !== undefined
+  );
 
   const announce =
     status === "queued"
@@ -196,8 +196,8 @@ function ToolCallCardInner({
       className={["ui-tclc", className].filter(Boolean).join(" ")}
       data-status={status}
       data-open={open || undefined}
+      data-rich={body ? "1" : undefined}
     >
-      {/* React 19 hoists this into <head> once, no matter how many cards render */}
       <style href="ui-tool-call-clean" precedence="default">
         {css}
       </style>
@@ -208,9 +208,11 @@ function ToolCallCardInner({
       <button
         type="button"
         className="ui-tclc__head"
-        aria-expanded={open}
+        disabled={!hasBody}
+        aria-expanded={hasBody ? open : undefined}
         aria-controls={`${id}-body`}
         onClick={() => {
+          if (!hasBody) return;
           setAutoOpened(false);
           setOpen(!open);
         }}
@@ -220,40 +222,47 @@ function ToolCallCardInner({
           {status === "running" && <span className="ui-tclc__spin" />}
           {status === "success" && (
             <svg className="ui-tclc__disc is-ok" viewBox="0 0 16 16">
-              <circle cx="8" cy="8" r="7" />
+              <circle cx="8" cy="8" r="6.5" />
               <path d="M5.2 8.3 7.2 10.2 10.9 6" pathLength={1} />
             </svg>
           )}
           {status === "error" && (
             <svg className="ui-tclc__disc is-err" viewBox="0 0 16 16">
-              <circle cx="8" cy="8" r="7" />
-              <path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" />
+              <circle cx="8" cy="8" r="6.5" />
+              <path d="M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5" />
             </svg>
           )}
         </span>
-        <span className="ui-tclc__icon" style={{ background: tileColorFor(name) }} aria-hidden="true">
+        <span className="ui-tclc__icon" aria-hidden="true">
           {icon ?? <WrenchIcon />}
         </span>
         <span className="ui-tclc__main">
-          <code className="ui-tclc__name" title={name}>
-            {name}
-          </code>
+          {action !== undefined ? (
+            <span className="ui-tclc__action">{action}</span>
+          ) : (
+            <code className="ui-tclc__name" title={name}>
+              {name}
+            </code>
+          )}
           {summary != null && (
             <span className="ui-tclc__summary" dir="auto" title={typeof summary === "string" ? summary : undefined}>
               {summary}
             </span>
           )}
         </span>
-        <span className="ui-tclc__time" key={status}>
-          {status === "error" ? "Failed" : ms != null ? formatMs(ms, status === "running") : null}
-        </span>
-        <Chevron />
+        {meta != null && <span className="ui-tclc__meta">{meta}</span>}
+        {(status === "error" || ms != null) && (
+          <span className="ui-tclc__time" key={status}>
+            {status === "error" ? "Failed" : ms != null ? formatMs(ms, status === "running") : null}
+          </span>
+        )}
+        {hasBody && <Chevron />}
       </button>
 
       <div className="ui-tclc__body" id={`${id}-body`} inert={!open}>
         <div className="ui-tclc__clip">
-          <div className="ui-tclc__sections">
-            {status === "error" && (
+          <div className={`ui-tclc__sections${body ? " is-flat" : ""}`}>
+            {status === "error" && !body && (
               <div className="ui-tclc__error">
                 <ErrorIcon />
                 <p className="ui-tclc__error-text" dir="auto">{error ?? "The tool call failed."}</p>
@@ -270,7 +279,6 @@ function ToolCallCardInner({
             )}
             {body && <div className="ui-tclc__rich">{body}</div>}
             {!body && cmd ? (
-              /* A command call drawn as the terminal it runs in, live or done, instead of its raw JSON. */
               <div className="ui-tclc__term">
                 <div className="ui-tclc__term-cmd">
                   <span aria-hidden="true">$</span>
@@ -322,15 +330,12 @@ export function ToolCallGroup({
   const [openState, setOpenState] = useState(defaultOpen);
   const open = openProp ?? openState;
 
-  // Read the cards' props to summarise them in the header
   const calls = Children.toArray(children)
     .filter(isValidElement)
     .map((c) => (c as ReactElement<Partial<ToolCallCardProps>>).props);
   const running = calls.some((c) => c.status === "running");
   const failed = calls.filter((c) => c.status === "error").length;
 
-  // Time spent with tools running, added up across stretches (e.g. a pause before a retry)
-  // Counts from the earliest running card that knows when it started, so the group never shows less than its cards
   const since = calls.reduce<number | undefined>(
     (min, c) => (c.status === "running" && c.startedAt != null && (min == null || c.startedAt < min) ? c.startedAt : min),
     undefined,
@@ -341,12 +346,12 @@ export function ToolCallGroup({
 
   const count = `Used ${calls.length.toLocaleString("en-US")} ${calls.length === 1 ? "tool" : "tools"}`;
   const title = running ? runningLabel : (label ?? count);
-  const icons = calls.slice(-3);
 
   return (
     <div
       className={["ui-tclc-group", className].filter(Boolean).join(" ")}
       data-running={running || undefined}
+      data-failed={failed > 0 || undefined}
       data-open={open || undefined}
     >
       <style href="ui-tool-call-clean" precedence="default">
@@ -366,21 +371,17 @@ export function ToolCallGroup({
           onOpenChange?.(!open);
         }}
       >
-        <span className="ui-tclc-group__stack" aria-hidden="true">
-          {icons.map((c, i) => (
-            <span className="ui-tclc__icon" style={{ background: tileColorFor(c.name ?? "") }} key={calls.length - icons.length + i}>
-              {c.icon ?? <WrenchIcon />}
-            </span>
-          ))}
+        <span className="ui-tclc-group__mark" aria-hidden="true">
+          <Chevron className="ui-tclc-group__chev" />
         </span>
+        {running && <span className="ui-tclc__spin ui-tclc-group__spin" aria-hidden="true" />}
         <span className="ui-tclc-group__title" key={running ? "busy" : "done"}>
           <span className={running ? "ui-tclc-group__label ui-tclc__shine" : "ui-tclc-group__label"} data-text={title}>
             {title}
           </span>
           {!running && failed > 0 && <span className="ui-tclc-group__failed">· {failed} failed</span>}
-          {ms != null && <span className="ui-tclc-group__time">· {formatMs(ms, running)}</span>}
         </span>
-        <Chevron />
+        {ms != null && <span className="ui-tclc-group__time">{formatMs(ms, running)}</span>}
       </button>
 
       <div className="ui-tclc__body" id={`${id}-list`} inert={!open}>
@@ -402,15 +403,10 @@ function CodeSection({ label, value, cap }: { label: string; value: unknown; cap
   const [full, setFull] = useState(false);
   const [height, setHeight] = useState(0);
 
-  // Natural height of the block – decides whether it needs the cap and how far "Show all" opens. Read in the ResizeObserver's
-  // callback (it calls once on observe), where the frame's layout is done already: read at mount, each card laid the whole page out
-  // again, and a long session's feed spent more on that than on anything else (soak profile, 2026-11-30).
   useLayoutEffect(() => {
     const el = pre.current;
     const inner = el?.firstElementChild;
     if (!el || !inner) return;
-    // Kept only as far as it changes what is drawn (capped or not, and how far it opens up to OPEN_MAX): the block's height changes
-    // with every width the feed is laid out at, and each change drew the card again as the sidebar folded or opened.
     const ro = new ResizeObserver(() => setHeight(el.scrollHeight > cap + 24 ? Math.min(el.scrollHeight, OPEN_MAX + 1) : 0));
     ro.observe(inner);
     return () => ro.disconnect();
@@ -429,7 +425,6 @@ function CodeSection({ label, value, cap }: { label: string; value: unknown; cap
         className="ui-tclc__code"
         data-capped={(capped && !full) || undefined}
         data-scroll={(capped && full && height > OPEN_MAX) || undefined}
-        // Open, a very long block stops at a few screens and scrolls inside – no 200,000px card
         style={capped ? { maxHeight: full ? Math.min(height, OPEN_MAX) : cap } : undefined}
       >
         <code>{json && text.length <= 4000 ? highlight(text) : text}</code>
@@ -480,10 +475,10 @@ function ErrorIcon() {
   );
 }
 
-function Chevron() {
+function Chevron({ className }: { className?: string }) {
   return (
-    <svg className="ui-tclc__chevron" viewBox="0 0 12 12" aria-hidden="true">
-      <path d="M3.5 5.25 6 7.75l2.5-2.5" />
+    <svg className={className ? `ui-tclc__chevron ${className}` : "ui-tclc__chevron"} viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M4.25 2.75 7.5 6 4.25 9.25" />
     </svg>
   );
 }
@@ -498,11 +493,6 @@ function WrenchIcon() {
 
 /* ---------- Helpers ---------- */
 
-/**
- * Every running card shares ONE 250ms ticker (it used to be a 100ms interval per running card: a busy session
- * with dozens of live calls re-rendered them all ten times a second each). The timer exists only while a
- * subscriber does.
- */
 const tickers = new Set<() => void>();
 let tickerTimer: number | null = null;
 function everyTick(fn: () => void): () => void {
@@ -517,7 +507,6 @@ function everyTick(fn: () => void): () => void {
   };
 }
 
-/** Live ms while running, the final value after. accumulate = add up several running stretches. */
 function useStopwatch(running: boolean, startedAt: number | undefined, accumulate: boolean) {
   const start = useRef<number | null>(null);
   const base = useRef(0);
@@ -540,7 +529,6 @@ function useStopwatch(running: boolean, startedAt: number | undefined, accumulat
   return ms;
 }
 
-/** 0.4s, 12.3s, 2m 05s, 3h 12m, 2d 4h – final durations show tenths below a minute; the live timer counts whole seconds, like DesignMe's row clocks */
 function formatMs(ms: number, live: boolean) {
   if (!live && ms < 1000) return `${Math.max(1, Math.round(ms))}ms`;
   if (live && ms < 60_000) return `${Math.floor(ms / 1000)}s`;
@@ -559,7 +547,7 @@ function toText(value: unknown): { text: string; json: boolean } {
       try {
         return { text: JSON.stringify(JSON.parse(t), null, 2), json: true };
       } catch {
-        /* not JSON – shown as plain text */
+        /* plain text */
       }
     }
     return { text: value, json: false };
@@ -572,7 +560,6 @@ function toText(value: unknown): { text: string; json: boolean } {
   }
 }
 
-// Strings (keys when followed by a colon), literals and numbers – everything else stays punctuation
 const TOKEN = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
 
 function highlight(text: string): ReactNode[] {
@@ -608,7 +595,6 @@ async function copyText(text: string) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Older browsers and non-secure contexts
     const area = document.createElement("textarea");
     area.value = text;
     area.style.cssText = "position:fixed;opacity:0";
@@ -624,73 +610,64 @@ const css = /* css */ `
 .ui-tclc,
 .ui-tclc-group {
   --ui-tclc-card: var(--aui-surface, #ffffff);
-  --ui-tclc-strong: var(--aui-ink, #000000);
+  --ui-tclc-strong: var(--aui-ink, rgba(0, 0, 0, 0.9));
   --ui-tclc-ink: var(--aui-ink, rgba(0, 0, 0, 0.88));
   --ui-tclc-text: var(--aui-muted, rgba(0, 0, 0, 0.61));
-  --ui-tclc-muted: var(--aui-muted, rgba(0, 0, 0, 0.45));
-  --ui-tclc-faint: var(--aui-placeholder, rgba(0, 0, 0, 0.32));
-  --ui-tclc-icon: var(--aui-muted, rgba(0, 0, 0, 0.45));
-  --ui-tclc-line: var(--aui-border, rgba(0, 0, 0, 0.09));
+  --ui-tclc-muted: var(--aui-muted, rgba(0, 0, 0, 0.48));
+  --ui-tclc-faint: var(--aui-placeholder, rgba(0, 0, 0, 0.36));
+  --ui-tclc-icon: var(--aui-muted, rgba(0, 0, 0, 0.52));
+  --ui-tclc-line: var(--aui-border-strong, rgba(0, 0, 0, 0.12));
   --ui-tclc-wash: var(--aui-subtle, rgba(0, 0, 0, 0.04));
-  --ui-tclc-code: var(--aui-code, #fafafa);
-  --ui-tclc-cut: var(--aui-surface, #ffffff);
-  --ui-tclc-accent: rgba(0, 96, 226, 0.85);
-  --ui-tclc-flow: color-mix(in srgb, rgba(0, 96, 226, 0.85) 38%, var(--ui-tclc-line));
-  --ui-tclc-ok: var(--aui-success, #1a7f37);
-  --ui-tclc-red: var(--aui-red, #d92d20);
-  --ui-tclc-badflow: color-mix(in srgb, var(--aui-red, #d92d20) 55%, var(--ui-tclc-line));
-  --ui-tclc-red-bg: color-mix(in srgb, var(--aui-red, #d92d20) 6%, transparent);
-  --ui-tclc-key: rgba(0, 0, 0, 0.88);
-  --ui-tclc-str: color-mix(in srgb, var(--aui-cyan, #0e7295) 90%, transparent);
-  --ui-tclc-num: var(--aui-warning, #b25e00);
-  --ui-tclc-lit: var(--aui-purple, #6941c6);
-  --ui-tclc-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
-  --ui-tclc-ease: var(--aui-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  --ui-tclc-code: var(--aui-code, #f5f5f3);
+  --ui-tclc-cut: var(--bg, var(--aui-surface, #ffffff));
+  --ui-tclc-accent: var(--aui-blue, #2563eb);
+  --ui-tclc-flow: color-mix(in srgb, var(--ui-tclc-accent) 45%, var(--ui-tclc-line));
+  --ui-tclc-ok: var(--aui-success, #137337);
+  --ui-tclc-red: var(--aui-red, #c62828);
+  --ui-tclc-badflow: color-mix(in srgb, var(--ui-tclc-red) 50%, var(--ui-tclc-line));
+  --ui-tclc-red-bg: var(--aui-danger-soft, rgba(198, 40, 40, 0.08));
+  --ui-tclc-key: var(--ui-tclc-ink);
+  --ui-tclc-str: var(--aui-cyan, #0f766e);
+  --ui-tclc-num: var(--aui-warning, #9a5507);
+  --ui-tclc-lit: var(--aui-purple, #7c5cd6);
+  --ui-tclc-focus: var(--aui-focus, rgba(37, 99, 235, 0.55));
+  --ui-tclc-ease: var(--aui-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
   --ui-tclc-mono: var(--aui-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
   box-sizing: border-box;
   min-width: 0;
   color: var(--ui-tclc-ink);
-  font-family: var(--aui-font, "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--aui-font, "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
   font-size: 12.5px;
   line-height: 18px;
   -webkit-font-smoothing: antialiased;
 }
+:where(.dark, [data-theme="dark"]) .ui-tclc,
+:where(.dark, [data-theme="dark"]) .ui-tclc-group {
+  --ui-tclc-card: var(--aui-surface, #1f1f1f);
+  --ui-tclc-strong: var(--aui-ink, #ededed);
+  --ui-tclc-ink: var(--aui-ink, #ededed);
+  --ui-tclc-text: var(--aui-muted, #929292);
+  --ui-tclc-muted: var(--aui-muted, #929292);
+  --ui-tclc-faint: var(--aui-placeholder, #6e6e73);
+  --ui-tclc-icon: var(--aui-muted, #929292);
+  --ui-tclc-line: var(--aui-border-strong, rgba(255, 255, 255, 0.12));
+  --ui-tclc-wash: var(--aui-subtle, rgba(255, 255, 255, 0.05));
+  --ui-tclc-code: var(--aui-code, #161616);
+  --ui-tclc-cut: var(--bg, #191919);
+  --ui-tclc-accent: var(--aui-blue, #6b9bf5);
+  --ui-tclc-ok: var(--aui-success, #3fb67b);
+  --ui-tclc-red: var(--aui-red, #ef5b5b);
+  --ui-tclc-red-bg: var(--aui-danger-soft, rgba(239, 91, 91, 0.12));
+  --ui-tclc-str: var(--aui-cyan, #43d1c2);
+  --ui-tclc-num: var(--aui-warning, #f2b453);
+  --ui-tclc-lit: var(--aui-purple, #a58bf0);
+}
 .ui-tclc *,
 .ui-tclc-group * { box-sizing: border-box; }
 
-/* The delegation tree: one hairline rail down the left, a status mark on it per row, rows flush.
-   No card, no shadow, no tile: the line and the marks say what is queued, running, done, or failed. */
 .ui-tclc,
-.ui-tclc-group { position: relative; animation: ui-tclc-in 180ms ease both; }
-@keyframes ui-tclc-in { from { opacity: 0; } }
-.ui-tclc::before,
-.ui-tclc-group::before {
-  content: "";
-  position: absolute;
-  left: 10px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--ui-tclc-line);
-  pointer-events: none;
-}
-/* A branch off the parent rail, for rows inside a group: a curved elbow (the corner box's left and
-   bottom borders, rounded at the join) from the parent rail into this row's mark. Grey while queued,
-   tinted once the flow reaches the row, the bad colour for a failed one. */
-.ui-tclc-group__list .ui-tclc::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  top: 0;
-  width: 14px;
-  height: 15px;
-  border-left: 1px solid var(--ui-tclc-line);
-  border-bottom: 1px solid var(--ui-tclc-line);
-  border-bottom-left-radius: 8px;
-  pointer-events: none;
-}
-.ui-tclc-group__list .ui-tclc[data-status="running"]::after { border-color: var(--ui-tclc-flow); }
-.ui-tclc-group__list .ui-tclc[data-status="error"]::after { border-color: var(--ui-tclc-badflow); }
+.ui-tclc-group { position: relative; }
+
 .ui-tclc-sr {
   position: absolute;
   width: 1px;
@@ -700,23 +677,158 @@ const css = /* css */ `
   white-space: nowrap;
 }
 
-.ui-tclc__head,
+/* ---------- Tree Connectors (pixel-locked to 26px group head & 25px child rows) ---------- */
+/* Group trunk starts directly below the 14px left chevron (center at x = 10px) when open. */
+.ui-tclc-group[data-open] > .ui-tclc-group__head::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 20px;
+  bottom: 0;
+  width: 1px;
+  background: var(--ui-tclc-line);
+  pointer-events: none;
+}
+
+.ui-tclc-group__list {
+  display: grid;
+  gap: 0;
+  padding-left: 20px;
+}
+
+/* Child trunk continues for all non-last siblings; stops cleanly at the last sibling's elbow. */
+.ui-tclc-group__list > * {
+  position: relative;
+  min-width: 0;
+}
+.ui-tclc-group__list > :not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ui-tclc-line);
+  pointer-events: none;
+}
+/* Curved branch elbow from trunk (x = -10px) into row center (y = 12.5px) touching the node (x = 2px). */
+.ui-tclc-group__list > *::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 0;
+  width: 12px;
+  height: 13px;
+  border-left: 1px solid var(--ui-tclc-line);
+  border-bottom: 1px solid var(--ui-tclc-line);
+  border-bottom-left-radius: 5px;
+  pointer-events: none;
+}
+.ui-tclc-group__list > .ui-tclc[data-status="running"]::after { border-color: var(--ui-tclc-flow); }
+.ui-tclc-group__list > .ui-tclc[data-status="error"]::after { border-color: var(--ui-tclc-badflow); }
+
+/* Expanded card body connects directly under its own node (center at x = 9px). */
+.ui-tclc[data-open] > .ui-tclc__body > .ui-tclc__clip {
+  position: relative;
+}
+.ui-tclc[data-open] > .ui-tclc__body > .ui-tclc__clip::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 8px;
+  width: 1px;
+  background: var(--ui-tclc-line);
+  pointer-events: none;
+}
+
+/* ---------- Group Header ---------- */
 .ui-tclc-group__head {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 6px 2px 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.ui-tclc-group__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.ui-tclc-group__chev {
+  transition: transform 160ms var(--ui-tclc-ease), stroke 120ms ease;
+}
+.ui-tclc-group[data-open] > .ui-tclc-group__head .ui-tclc-group__chev {
+  transform: rotate(90deg);
+}
+.ui-tclc-group__spin {
+  width: 11px !important;
+  height: 11px !important;
+  flex: none;
+}
+.ui-tclc-group__title {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ui-tclc-group__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ui-tclc-text);
+  transition: color 120ms ease;
+}
+.ui-tclc-group[data-running] .ui-tclc-group__label,
+.ui-tclc-group[data-open] .ui-tclc-group__label,
+.ui-tclc-group__head:hover .ui-tclc-group__label {
+  color: var(--ui-tclc-ink);
+}
+.ui-tclc-group__failed {
+  flex: none;
+  color: var(--ui-tclc-red);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.ui-tclc-group__time {
+  flex: none;
+  margin-left: auto;
+  color: var(--ui-tclc-faint);
+  font-family: var(--ui-tclc-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Row Header ---------- */
+.ui-tclc__head {
   all: unset;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   width: 100%;
-  min-height: 30px;
-  padding: 4px 8px 4px 0;
-  border-radius: 8px;
+  min-height: 25px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 6px;
   cursor: pointer;
+  transition: background-color 120ms ease;
 }
-.ui-tclc[data-open] > .ui-tclc__head,
-.ui-tclc-group[data-open] > .ui-tclc-group__head {
+.ui-tclc__head:disabled { cursor: default; }
+.ui-tclc[data-open] > .ui-tclc__head {
   background: var(--ui-tclc-wash);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-tclc-line) 55%, transparent);
 }
 .ui-tclc__head:focus-visible,
 .ui-tclc-group__head:focus-visible,
@@ -724,120 +836,152 @@ const css = /* css */ `
 .ui-tclc__more:focus-visible,
 .ui-tclc__retry:focus-visible {
   outline: 2px solid var(--ui-tclc-focus);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 @media (hover: hover) {
-  .ui-tclc__head:hover,
+  .ui-tclc__head:not(:disabled):hover,
   .ui-tclc-group__head:hover { background: var(--ui-tclc-wash); }
   .ui-tclc__head:hover .ui-tclc__chevron,
   .ui-tclc-group__head:hover .ui-tclc__chevron { stroke: var(--ui-tclc-ink); }
+  .ui-tclc__head:hover .ui-tclc__icon,
+  .ui-tclc[data-open] > .ui-tclc__head .ui-tclc__icon { color: var(--ui-tclc-ink); }
   .ui-tclc__copy:hover { background: var(--ui-tclc-wash); color: var(--ui-tclc-ink); }
   .ui-tclc__more:hover { color: var(--ui-tclc-ink); }
   .ui-tclc__retry:hover { background: var(--ui-tclc-wash); }
 }
 
-/* Status marks on the rail, cut out of the line by a surface-coloured ring: a hollow ring while
-   queued, a spinner while running, a filled disc with a white tick or cross once it lands. */
+/* Status node (14x14 centered at x = 9px) */
 .ui-tclc__node {
   position: relative;
   z-index: 1;
   flex: none;
-  width: 21px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
   display: grid;
   place-items: center;
 }
 .ui-tclc__ring {
-  width: 14px;
-  height: 14px;
-  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--ui-tclc-cut);
-  box-shadow: inset 0 0 0 1.75px var(--ui-tclc-faint);
+  box-shadow: inset 0 0 0 1.5px var(--ui-tclc-faint);
 }
 .ui-tclc__spin {
-  width: 14px;
-  height: 14px;
-  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--ui-tclc-accent) 22%, var(--ui-tclc-cut));
+  border: 1.5px solid color-mix(in srgb, var(--ui-tclc-accent) 24%, var(--ui-tclc-cut));
   border-top-color: var(--ui-tclc-accent);
   background: var(--ui-tclc-cut);
-  animation: ui-tclc-rot 0.8s linear infinite;
+  animation: ui-tclc-rot 0.75s linear infinite;
 }
 @keyframes ui-tclc-rot { to { transform: rotate(360deg); } }
 .ui-tclc__disc {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--ui-tclc-cut);
+  background: var(--ui-tclc-cut);
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ui-tclc__disc.is-ok circle { fill: var(--ui-tclc-ok); }
+.ui-tclc__disc.is-ok circle { fill: color-mix(in srgb, var(--ui-tclc-ok) 16%, var(--ui-tclc-cut)); }
 .ui-tclc__disc.is-ok path {
-  stroke: #fff;
-  stroke-width: 1.9;
+  stroke: var(--ui-tclc-ok);
+  stroke-width: 1.7;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: ui-tclc-draw 300ms var(--ui-tclc-ease) forwards;
+  animation: ui-tclc-draw 240ms var(--ui-tclc-ease) forwards;
 }
-.ui-tclc__disc.is-err circle { fill: var(--ui-tclc-red); }
-.ui-tclc__disc.is-err path { stroke: #fff; stroke-width: 1.9; }
+.ui-tclc__disc.is-err circle { fill: color-mix(in srgb, var(--ui-tclc-red) 18%, var(--ui-tclc-cut)); }
+.ui-tclc__disc.is-err path { stroke: var(--ui-tclc-red); stroke-width: 1.7; }
 @keyframes ui-tclc-draw { to { stroke-dashoffset: 0; } }
 
-/* The tool's tile: a 22px rounded square in the tool's colour with the glyph in white. */
+/* Monochrome 13px tool glyph (no candy background tile) */
 .ui-tclc__icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 22px;
-  height: 22px;
-  margin-left: 1px;
-  border-radius: 6px;
-  background: var(--ui-tclc-tile, #171717);
-  color: #fff;
+  width: 14px;
+  height: 14px;
+  color: var(--ui-tclc-icon);
+  transition: color 120ms ease;
 }
-.ui-tclc__icon > svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ui-tclc__icon > svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ui-tclc[data-status="error"] .ui-tclc__icon { color: var(--ui-tclc-red); }
 
 .ui-tclc__main {
   display: flex;
   align-items: baseline;
-  gap: 7px;
-  flex: 1;
+  gap: 6px;
+  flex: 1 1 0;
   min-width: 0;
+}
+.ui-tclc__action {
+  flex: none;
+  color: var(--ui-tclc-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ui-tclc[data-status="queued"] .ui-tclc__action,
+.ui-tclc[data-status="queued"] .ui-tclc__name {
+  color: var(--ui-tclc-faint);
+}
+.ui-tclc[data-status="error"] .ui-tclc__action {
+  color: var(--ui-tclc-red);
 }
 .ui-tclc__name {
   flex: 0 1 auto;
   max-width: 45%;
   overflow: hidden;
   color: var(--ui-tclc-strong);
-  font-size: 12.5px;
+  font-family: var(--ui-tclc-mono);
+  font-size: 12px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ui-tclc[data-status="queued"] .ui-tclc__name { color: var(--ui-tclc-faint); font-weight: 500; }
 .ui-tclc__summary {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   color: var(--ui-tclc-text);
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* While it runs, its line shimmers (DesignMe's loader text): a highlight sweeps across the words. */
-.ui-tclc[data-status="running"] .ui-tclc__summary {
-  background: linear-gradient(90deg, var(--ui-tclc-ink) 0%, var(--ui-tclc-ink) 38%, var(--ui-tclc-faint) 50%, var(--ui-tclc-ink) 62%, var(--ui-tclc-ink) 100%) 0 0 / 260% 100%;
+.ui-tclc[data-status="running"] .ui-tclc__summary,
+.ui-tclc__shine {
+  background: linear-gradient(90deg, var(--ui-tclc-text) 0%, var(--ui-tclc-text) 35%, var(--ui-tclc-ink) 50%, var(--ui-tclc-text) 65%, var(--ui-tclc-text) 100%) 0 0 / 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: ui-tclc-shim 2.2s linear infinite;
+  animation: ui-tclc-shim 1.9s linear infinite;
 }
 @keyframes ui-tclc-shim { to { background-position: -260% 0; } }
 
+.ui-tclc__meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ui-tclc-text);
+  font-family: var(--ui-tclc-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .ui-tclc__time {
   flex: none;
   color: var(--ui-tclc-faint);
@@ -850,24 +994,23 @@ const css = /* css */ `
 
 .ui-tclc__chevron {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   fill: none;
   stroke: var(--ui-tclc-faint);
-  stroke-width: 1.4;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 180ms var(--ui-tclc-ease), stroke 160ms ease;
+  transition: transform 160ms var(--ui-tclc-ease), stroke 120ms ease;
 }
-.ui-tclc[data-open] > .ui-tclc__head .ui-tclc__chevron,
-.ui-tclc-group[data-open] > .ui-tclc-group__head .ui-tclc__chevron { transform: rotate(180deg); }
+.ui-tclc[data-open] > .ui-tclc__head .ui-tclc__chevron { transform: rotate(90deg); }
 
-/* Body: grows from 0fr to 1fr. The panel inside is flat and indented past the rail. */
+/* ---------- Body ---------- */
 .ui-tclc__body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 220ms var(--ui-tclc-ease), opacity 160ms ease;
+  transition: grid-template-rows 180ms var(--ui-tclc-ease), opacity 140ms ease;
 }
 .ui-tclc[data-open] > .ui-tclc__body,
 .ui-tclc-group[data-open] > .ui-tclc__body {
@@ -875,44 +1018,49 @@ const css = /* css */ `
   opacity: 1;
 }
 .ui-tclc__clip { min-height: 0; overflow: hidden; }
+
 .ui-tclc__sections {
   display: grid;
-  gap: 10px;
-  margin: 2px 4px 8px 22px;
-  padding: 9px 11px;
+  gap: 8px;
+  margin: 2px 0 6px 20px;
+  padding: 8px 10px;
   border: 1px solid var(--ui-tclc-line);
   border-radius: 6px;
   background: var(--ui-tclc-code);
 }
-.ui-tclc-group__list { display: grid; margin-left: 14px; }
+.ui-tclc__sections.is-flat {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 
-.ui-tclc__section { display: grid; gap: 5px; min-width: 0; }
+.ui-tclc__section { display: grid; gap: 4px; min-width: 0; }
 .ui-tclc__section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 24px;
+  min-height: 20px;
 }
 .ui-tclc__label {
   color: var(--ui-tclc-muted);
-  font-size: 10px;
-  line-height: 16px;
+  font-size: 10.5px;
+  line-height: 14px;
   font-weight: 500;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
 }
 .ui-tclc__pending { margin: 0; color: var(--ui-tclc-muted); font-size: 12px; line-height: 16px; }
 .ui-tclc__rich { min-width: 0; }
 
-/* Flat hairline icon buttons: no shadow, no fill. */
 .ui-tclc__copy {
   all: unset;
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 5px;
   border: 1px solid var(--ui-tclc-line);
   color: var(--ui-tclc-icon);
@@ -920,8 +1068,8 @@ const css = /* css */ `
 }
 .ui-tclc__copy svg {
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
@@ -945,7 +1093,6 @@ const css = /* css */ `
 }
 .ui-tclc__more:focus-visible { outline: 2px solid var(--ui-tclc-focus); outline-offset: 1px; }
 
-/* Code: plain mono text on the flat panel, capped blocks stop hard (no fade). */
 .ui-tclc__code {
   position: relative;
   margin: 0;
@@ -955,7 +1102,7 @@ const css = /* css */ `
   color: var(--ui-tclc-ink);
   font-family: var(--ui-tclc-mono);
   font-size: 11.5px;
-  line-height: 1.6;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -966,12 +1113,11 @@ const css = /* css */ `
 .ui-tclc__t-num { color: var(--ui-tclc-num); }
 .ui-tclc__t-lit { color: var(--ui-tclc-lit); }
 
-/* Error: a flat red wash with a red rule on the left. */
 .ui-tclc__error {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 6px 9px;
   border-left: 2px solid var(--ui-tclc-red);
   border-radius: 0 4px 4px 0;
   background: var(--ui-tclc-red-bg);
@@ -984,7 +1130,7 @@ const css = /* css */ `
 .ui-tclc__retry {
   all: unset;
   flex: none;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border: 1px solid var(--ui-tclc-line);
   border-radius: 5px;
   background: transparent;
@@ -997,78 +1143,37 @@ const css = /* css */ `
 }
 .ui-tclc__retry svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Group: the same row, its last tools' icons where a single row's icon sits; a small accent dot
-   while anything in it runs. */
-.ui-tclc-group__stack {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  margin-left: 27px;
-}
-.ui-tclc-group__title {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.ui-tclc-group[data-running] .ui-tclc-group__label::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ui-tclc-accent);
-  margin-right: 7px;
-  display: inline-block;
-  vertical-align: 1px;
-  animation: ui-tclc-pulse 1.2s ease-in-out infinite;
-}
-@keyframes ui-tclc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.ui-tclc-group__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ui-tclc-ink);
-}
-.ui-tclc-group__failed { flex: none; color: var(--ui-tclc-red); font-size: 11.5px; font-weight: 500; }
-.ui-tclc-group__time { flex: none; color: var(--ui-tclc-faint); font-family: var(--ui-tclc-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
-
-/* A command call as a terminal: dark inset, bright command line, soft output; red-tinted on failure. */
 .ui-tclc__term { overflow: hidden; border: 1px solid var(--ui-tclc-line); border-radius: 6px; background: #101418; }
 .ui-tclc[data-status="error"] .ui-tclc__term { border-color: var(--ui-tclc-badflow); }
 .ui-tclc__term-cmd {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   align-items: baseline;
-  padding: 7px 10px;
+  padding: 6px 9px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.03);
   color: #f2f5f9;
   font-family: var(--ui-tclc-mono);
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 11.5px;
+  font-weight: 500;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .ui-tclc__term-cmd > span:first-child { color: #7ee787; user-select: none; flex: none; }
 .ui-tclc[data-status="error"] .ui-tclc__term-cmd { background: color-mix(in srgb, var(--ui-tclc-red) 12%, transparent); }
 .ui-tclc__term-out {
-  max-height: 260px;
+  max-height: 220px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 7px 9px;
   overflow: auto;
   color: #c9d4e3;
   font-family: var(--ui-tclc-mono);
   font-size: 11.5px;
-  line-height: 1.65;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.ui-tclc__term-wait { margin: 0; padding: 8px 10px; color: #8b98ab; font-size: 12px; }
+.ui-tclc__term-wait { margin: 0; padding: 7px 9px; color: #8b98ab; font-size: 11.5px; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-tclc *,

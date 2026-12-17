@@ -26,7 +26,7 @@ export function doingOfWords(words: string): string {
   if (/^thinking|^planning|^working it out/.test(w)) return "think";
   if (/^search|^looking up|^browsing/.test(w)) return "search";
   if (/^read|^looking at|^opening/.test(w)) return "read";
-  if (/^edit|^chang|^writing (to )?[\w./-]+\.\w+|^creat|^updat/.test(w)) return "edit";
+  if (/^edit|^chang|^delet|^remov|^writing (to )?[\w./-]+\.\w+|^creat|^updat/.test(w)) return "edit";
   if (/^run|^build|^testing|^installing/.test(w)) return "run";
   if (/^writing/.test(w)) return "type";
   if (/^waiting/.test(w)) return "";

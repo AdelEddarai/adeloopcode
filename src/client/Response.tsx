@@ -229,16 +229,28 @@ export function stepFor(call: ToolCall, args: Record<string, unknown>, askedName
       return { mark: "≡", verb: "Listed", target: s("path") || "the folder" };
     case "search":
     case "search_code":
-      return { mark: "⌕", verb: "Searched", target: s("query", "pattern") };
+    case "grep":
+    case "glob":
+    case "find_files":
+      return { mark: "⌕", verb: "Searched", target: s("query", "pattern", "path") };
     case "shell":
     case "run_command":
       return { mark: "›_", verb: "Ran", target: s("command") };
     case "edit":
     case "edit_file":
-      return { mark: "±", verb: "Edited", target: base(s("path", "file_path")) };
+    case "multiedit":
+    case "str_replace":
+      return { mark: "±", verb: "Edited", target: base(s("path", "file_path", "filePath")) };
     case "write":
     case "write_file":
-      return { mark: "+", verb: "Wrote", target: base(s("path", "file_path")) };
+    case "create_file":
+      return { mark: "+", verb: "Wrote", target: base(s("path", "file_path", "filePath")) };
+    case "delete":
+    case "delete_file":
+    case "remove_file":
+    case "unlink":
+    case "rm":
+      return { mark: "−", verb: "Deleted", target: base(s("path", "file_path", "filePath")) };
     case "web_search":
       return { mark: "⌕", verb: "Searched the web", target: s("query") };
     case "fetch_url":
@@ -303,7 +315,7 @@ function RunStrip({ steps, onPick }: { steps: Step[]; onPick: (id: string) => vo
 
 /** A step's mark, drawn: the text glyphs it is named by came out in four sizes from as many fallback fonts, the search one a
  * speck beside the edit one (Arun, 2026-10-28: "a look for like the little details and designs… for the whole app too"). */
-const MARK_ICONS: Record<string, IconName> = { "≡": "file", "⌕": "search", "›_": "terminal", "±": "pencil", "+": "plus", "↗": "globe", "✎": "memory", "☐": "list", "?": "help", "→": "handoff", "◇": "skills", "⇄": "plug" };
+const MARK_ICONS: Record<string, IconName> = { "≡": "file", "⌕": "search", "›_": "terminal", "±": "pencil", "+": "plus", "−": "trash", "↗": "globe", "✎": "memory", "☐": "list", "?": "help", "→": "handoff", "◇": "skills", "⇄": "plug" };
 export function StepMark({ mark }: { mark: string }) {
   const icon = MARK_ICONS[mark];
   return (

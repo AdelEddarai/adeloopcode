@@ -10,7 +10,7 @@ type StepLike = { mark: string; verb: string; target?: string; state?: string };
 const secs = (s: number) => (s < 60 ? `${s}s` : `${Math.round(s / 60)}m`);
 const n = (count: number, one: string, many: string) => (count === 1 ? one : `${count} ${many}`);
 /** A step still under way, said as such: "Running npm test", never "Ran". */
-const DOING: Record<string, string> = { Ran: "Running", Read: "Reading", Listed: "Listing", Searched: "Searching", "Searched the web": "Searching the web", Edited: "Editing", Wrote: "Writing", Opened: "Opening", Noted: "Noting", Planned: "Planning", Used: "Using" };
+const DOING: Record<string, string> = { Ran: "Running", Read: "Reading", Listed: "Listing", Searched: "Searching", "Searched the web": "Searching the web", Edited: "Editing", Wrote: "Writing", Deleted: "Deleting", Opened: "Opening", Noted: "Noting", Planned: "Planning", Used: "Using" };
 export const doingVerb = (verb: string) => DOING[verb] ?? `${verb}…`;
 
 export function stepsSummary(all: StepLike[], thoughtSecs = 0): string {
@@ -37,6 +37,7 @@ export function stepsSummary(all: StepLike[], thoughtSecs = 0): string {
     const c = targets.length;
     if (k === "read") parts.push(files.length === 1 ? `Read ${files[0]}` : `Read ${n(files.length || c, "a file", "files")}`);
     else if (k === "edit") parts.push(files.length === 1 ? `Edited ${files[0]}` : `Edited ${n(files.length || c, "a file", "files")}`);
+    else if (k === "delete") parts.push(files.length === 1 ? `Deleted ${files[0]}` : `Deleted ${n(files.length || c, "a file", "files")}`);
     else if (k === "run") parts.push(`Ran ${n(c, "a command", "commands")}`);
     else if (k === "search") parts.push(c === 1 ? "Searched the code" : `Searched the code ${c} times`);
     else if (k === "web") parts.push(c === 1 ? "Searched the web" : `Searched the web ${c} times`);

@@ -5,11 +5,14 @@ import { stepsSummary } from "../src/step-summary.js";
 const run = (cmd: string, state = "done") => ({ mark: "›_", verb: "Ran", target: cmd, state });
 const read = (f: string) => ({ mark: "≡", verb: "Read", target: f, state: "done" });
 const edit = (f: string) => ({ mark: "±", verb: "Edited", target: f, state: "done" });
+const del = (f: string) => ({ mark: "−", verb: "Deleted", target: f, state: "done" });
 
 test("a stretch of work is one line, kinds in the order they happened", () => {
   assert.equal(stepsSummary([run("npm test"), run("git status")]), "Ran 2 commands");
   assert.equal(stepsSummary([run("ls"), read("a.ts"), read("b.ts"), read("c.ts")]), "Ran a command, read 3 files");
   assert.equal(stepsSummary([read("App.tsx"), edit("App.tsx")]), "Read App.tsx, edited App.tsx");
+  assert.equal(stepsSummary([edit("a.ts"), del("old.ts")]), "Edited a.ts, deleted old.ts");
+  assert.equal(stepsSummary([del("a.ts"), del("b.ts")]), "Deleted 2 files");
   // The same file read twice is one file.
   assert.equal(stepsSummary([read("a.ts"), read("a.ts")]), "Read a.ts");
   assert.equal(stepsSummary([{ mark: "⌕", verb: "Searched the web", target: "electron webcontentsview", state: "done" }]), "Searched the web");

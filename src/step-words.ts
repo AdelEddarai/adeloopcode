@@ -42,6 +42,11 @@ export function doingWords(d: { name: string; target?: string }): string {
     case "write":
     case "write_file":
       return t ? `Writing ${base(t)}` : "Writing";
+    case "delete":
+    case "delete_file":
+    case "remove_file":
+    case "unlink":
+      return t ? `Deleting ${base(t)}` : "Deleting";
     case "read":
     case "read_file":
       return t ? `Reading ${base(t)}` : "Reading";
